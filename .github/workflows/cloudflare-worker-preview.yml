@@ -54,5 +54,26 @@ jobs:
       - name: Generate Prisma client
         run: npm run db:generate
 
+      - name: Verify configured database with read-only query
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { neon } from "@neondatabase/serverless";
+          if (!process.env.DATABASE_URL) {
+            console.error("Missing repository secret DATABASE_URL");
+            process.exit(2);
+          }
+          try {
+            const sql = neon(process.env.DATABASE_URL);
+            const rows = await sql`SELECT 1 AS ok`;
+            if (Number(rows[0]?.ok) !== 1) throw new Error("Unexpected query response");
+            console.log("Database connection verified with read-only SELECT 1.");
+          } catch {
+            console.error("Database check failed; error details suppressed to protect credentials.");
+            process.exit(1);
+          }
+          NODE
+
       - name: Deploy isolated Cloudflare Worker Preview
         run: npx cf previews deploy --preview-name cinelva-api-pr-904

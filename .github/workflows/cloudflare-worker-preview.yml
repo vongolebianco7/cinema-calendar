@@ -69,8 +69,11 @@ jobs:
             const rows = await sql`SELECT 1 AS ok`;
             if (Number(rows[0]?.ok) !== 1) throw new Error("Unexpected query response");
             console.log("Database connection verified with read-only SELECT 1.");
-          } catch {
-            console.error("Database check failed; error details suppressed to protect credentials.");
+          } catch (error) {
+            const code = error && typeof error === "object" && "code" in error
+              ? String(error.code).replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 80)
+              : "unspecified";
+            console.error(`Database check failed; sanitized error code: ${code || "unspecified"}`);
             process.exit(1);
           }
           NODE

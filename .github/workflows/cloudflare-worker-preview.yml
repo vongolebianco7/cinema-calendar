@@ -26,6 +26,11 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.source_ref }}
+          persist-credentials: false
+
       - name: Require Cloudflare credentials
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" || {
@@ -36,11 +41,6 @@ jobs:
             echo "Missing repository variable CLOUDFLARE_ACCOUNT_ID"
             exit 1
           }
-
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          ref: ${{ inputs.source_ref }}
-          persist-credentials: false
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:

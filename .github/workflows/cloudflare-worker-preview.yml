@@ -54,5 +54,18 @@ jobs:
       - name: Generate Prisma client
         run: npm run db:generate
 
+      - name: Ensure isolated preview R2 cache bucket
+        run: |
+          bucket="cinelva-api-preview-cache-bodies"
+          if ! npx wrangler r2 bucket list > /tmp/cinelva-r2-buckets.txt; then
+            echo "Could not list R2 buckets; refusing to create or deploy resources."
+            exit 1
+          fi
+          if grep -Fq "$bucket" /tmp/cinelva-r2-buckets.txt; then
+            echo "Preview cache bucket already exists."
+          else
+            npx wrangler r2 bucket create "$bucket"
+          fi
+
       - name: Deploy isolated Cloudflare Worker Preview
         run: npx cf previews deploy --preview-name cinelva-api-pr-904

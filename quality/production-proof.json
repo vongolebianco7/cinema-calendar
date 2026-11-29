@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head_sha": "6a893d0104f6f6ceb939782b56d0f347223d935c",
-  "verified_at": "2026-11-29T02:16:17.030Z",
-  "note": "Exact-source CI receipt for PR #904 source head 6a893d0104f6f6ceb939782b56d0f347223d935c; executable digest 20fd3d335853a46b956eed84d66c2652feeca1c00174d5eeda64393741c7e848. Required workflows passed on this exact source head: Autonomous quality gate run 46213743728, CINELVA smoke tests run 46213743666, Validate frontend run 46213743632, and Reproducible backend build run 46213743774. The exact-source head also passed full Python contracts, brand identity, backup safety, mobile layout, continuous visual QA, and completeness scorecard. The migration preserves existing feedback rate-limit schema and documents local-storage migration to Cloudflare Pages. This is a receipt-only commit; final-head checks are required before merge."
+  "head_sha": "8a7940b9941e73a6db5ad805358cb66a82af7367",
+  "verified_at": "2026-11-29T04:38:17Z",
+  "note": "Exact-source CI receipt for PR #914. Executable source digest cd675927900c11064ca492ee492a5a1eeb0a6a8eb5f817f81e04a264234cc17e. Required pull_request workflows succeeded on this exact head: Autonomous quality gate run 46225012905, CINELVA smoke tests run 46225011143, Validate frontend run 46225011322, and Reproducible backend build run 46225011088. Full required suite also passed: brand identity 46225011148, backup safety 46225011094, mobile layout 46225011123, continuous visual QA 46225011119, and completeness scorecard 46225011098. Receipt-only update; no executable source changes."
 }

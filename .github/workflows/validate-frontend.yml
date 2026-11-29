@@ -334,6 +334,8 @@ jobs:
           node --check js/cinelva-theater-schedule.js
           node --test tests/cinelva-theater-schedule.test.cjs
   now-playing:
+    needs: browser-scope
+    if: needs.browser-scope.outputs.run_browser == 'true'
     name: Nationwide now-playing shared controls (Chromium + WebKit)
     runs-on: ubuntu-24.04
     timeout-minutes: 8
@@ -361,6 +363,8 @@ jobs:
           path: artifacts/now-playing/
           if-no-files-found: warn
   reported-audit:
+    needs: browser-scope
+    if: needs.browser-scope.outputs.run_browser == 'true'
     name: Reported UI and data regressions (Chromium + WebKit)
     runs-on: ubuntu-24.04
     timeout-minutes: 8

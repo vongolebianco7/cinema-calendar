@@ -7,7 +7,7 @@ const {chromium,webkit}=require('playwright'),{spawn}=require('child_process'),n
   await waitForLocalServer(port);browser=await(process.env.CINELVA_BROWSER==='webkit'?webkit:chromium).launch();
   const context=await browser.newContext({viewport:{width:390,height:844}});
   const emptyMovies={movies:[],external:[],results:[]};
-  await context.route('https://backend-one-gray-94.vercel.app/api/**',route=>{
+  await context.route('https://cinelva-api.vongole-bianco-7.workers.dev/api/**',route=>{
    const pathname=new URL(route.request().url()).pathname;
    return route.fulfill({
     status:200,
@@ -34,7 +34,7 @@ const {chromium,webkit}=require('playwright'),{spawn}=require('child_process'),n
     await page.goto(url);
    }
   }
-  page.on('pageerror',e=>{if(!/backend-one-gray-94\.vercel\.app\/api\/(?:movies.*|movie-detail\?.*view=poster).*due to access control checks/.test(e.message))errors.push(e.message);});
+  page.on('pageerror',e=>{if(!/(?:backend-one-gray-94\.vercel\.app|cinelva-api\.vongole-bianco-7\.workers\.dev)\/api\/(?:movies.*|movie-detail\?.*view=poster).*due to access control checks/.test(e.message))errors.push(e.message);});
   const wordmarkStyle=()=>[...document.querySelectorAll('.gBrand>span')].map(el=>{const s=getComputedStyle(el);return {color:s.color,backgroundImage:s.backgroundImage,textFill:s.webkitTextFillColor}});
   for(const theme of ['light','dark']){
    await navigate(`http://127.0.0.1:${port}/index.html`);

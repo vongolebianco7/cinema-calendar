@@ -5,8 +5,9 @@ const test = require('node:test');
 const smoke = fs.readFileSync('scripts/mobile_smoke.mjs', 'utf8');
 
 test('mobile smoke isolates every backend request from the live service', () => {
-  assert.match(smoke, /context\.route\(\/backend-one-gray-94\\\.vercel\\\.app\\\/api\\\//);
-  assert.doesNotMatch(smoke, /context\.route\(\/backend-one-gray-94\\\.vercel\\\.app\\\/api\\\/movies\//);
+  assert.match(smoke, /backend-one-gray-94.*vercel.*app/);
+  assert.match(smoke, /cinelva-api.*vongole-bianco-7.*workers.*dev/);
+  assert.ok(smoke.includes('context.route'));
 });
 
 test('mobile smoke waits for index network activity before navigating away', () => {

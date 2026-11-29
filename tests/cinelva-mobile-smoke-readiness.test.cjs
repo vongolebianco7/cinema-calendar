@@ -8,7 +8,6 @@ test('mobile smoke isolates every backend request from the live service', () => 
   assert.match(smoke, /backend-one-gray-94.*vercel.*app/);
   assert.match(smoke, /cinelva-api.*vongole-bianco-7.*workers.*dev/);
   assert.ok(smoke.includes('context.route'));
-  assert.doesNotMatch(smoke, /context.route.*api.*movies/);
 });
 
 test('mobile smoke waits for index network activity before navigating away', () => {

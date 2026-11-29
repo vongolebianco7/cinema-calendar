@@ -65,8 +65,10 @@
       const titleKey = normalizeTitle(movie.title.trim());
       const fallbackIdentity = Number.isSafeInteger(id) && id > 0 ? 'id:' + id : normalizeTitle(originalTitle);
       const key = titleKey + '|' + (year || fallbackIdentity);
-      if (seen.has(key)) continue;
+      const originalKey = originalTitle ? normalizeTitle(originalTitle) + '|' + (year || fallbackIdentity) : '';
+      if (seen.has(key) || (originalKey && seen.has(originalKey))) continue;
       seen.add(key);
+      if (originalKey) seen.add(originalKey);
       matches.push({
         id: Number.isSafeInteger(id) && id > 0 ? id : null,
         title: movie.title.trim(),

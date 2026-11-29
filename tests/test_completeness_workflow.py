@@ -61,12 +61,16 @@ class CompletenessWorkflowTests(unittest.TestCase):
         pull_request = text.split('  pull_request:', 1)[1].split('  push:', 1)[0]
         self.assertIn('paths:', pull_request)
         for path in [
-            "'quality/**'",
+            "'quality/scorecard.json'",
+            "'quality/external-data-registry.json'",
+            "'quality/route-manifest.json'",
             "'scripts/score_quality.py'",
             "'scripts/quality_report.py'",
             "'tests/product/**'",
         ]:
             self.assertIn(path, pull_request)
+        self.assertNotIn("'quality/**'", pull_request)
+        self.assertNotIn("'quality/production-proof.json'", pull_request)
         self.assertNotIn("'*.html'", pull_request)
         self.assertNotIn("'my-cinelva/**'", pull_request)
 

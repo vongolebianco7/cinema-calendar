@@ -9,11 +9,11 @@ const browser=await browserType.launch();
 const watchdog=setTimeout(()=>{console.error(`${browserName}: mobile smoke exceeded 150 seconds; terminating hung browser`);process.exit(124)},150000);
 watchdog.unref();
 const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3});
-await context.route(/backend-one-gray-94\.vercel\.app\/api\//,route=>route.fulfill({status:200,contentType:'application/json',body:'{"results":[],"movies":[],"theaters":[],"schedules":[]}'}));
+await context.route(/(?:backend-one-gray-94\.vercel\.app|cinelva-api\.vongole-bianco-7\.workers\.dev)\/api\//,route=>route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{"results":[],"movies":[],"theaters":[],"schedules":[]}'}));
 await context.route('https://image.tmdb.org/t/p/**',route=>route.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aQXcAAAAASUVORK5CYII=','base64')}));
 const page=await context.newPage();
 const errors=[];
-const optionalMovieBackendError=/backend-one-gray-94\.vercel\.app\/api\/movies.*access control checks|127\.0\.0\.1:4173\/data\/streaming-official-current\.json.*access control checks/i;
+const optionalMovieBackendError=/(?:backend-one-gray-94\.vercel\.app|cinelva-api\.vongole-bianco-7\.workers\.dev)\/api\/movies.*access control checks|127\.0\.0\.1:4173\/data\/streaming-official-current\.json.*access control checks/i;
 page.on('pageerror',e=>{if(!optionalMovieBackendError.test(e.message))errors.push('pageerror: '+e.message)});
 fs.mkdirSync('artifacts/mobile-smoke',{recursive:true});
 async function navigate(path){
@@ -37,9 +37,13 @@ for(const path of candidates){
   if(await frame.getAttribute('data-stage')!=='1')errors.push('poster-quiz.html: first reveal did not advance');
   await page.locator('.revealButton').click();
   if(await frame.getAttribute('data-stage')!=='2')errors.push('poster-quiz.html: second reveal did not advance');
-  await page.locator('.answerInput').fill('存在しない映画');
+  const input=page.locator('.answerInput');
+  await input.fill('存在しない映画');
   await page.locator('.answerButton').click();
-  if(!(await page.locator('.posterFeedback').innerText()).includes('違う'))errors.push('poster-quiz.html: wrong answer feedback missing');
+  const feedback=await page.locator('.posterFeedback').innerText();
+  if(!feedback.includes('不正解'))errors.push('poster-quiz.html: wrong answer feedback missing');
+  if(!(await input.isEnabled())||await input.inputValue()!=='存在しない映画')errors.push('poster-quiz.html: answer should remain editable after a wrong guess');
+  if(!feedback.includes('点'))errors.push('poster-quiz.html: current possible score missing after a wrong guess');
  }
  await page.waitForTimeout(250);
  console.log(`${browserName}: DOM ready ${path}`);

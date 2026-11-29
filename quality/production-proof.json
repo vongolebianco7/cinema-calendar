@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head_sha": "791f7fc87cb9ef6bf328c47162b320a15557fd11",
-  "verified_at": "2026-11-29T04:48:32Z",
-  "note": "Exact-source CI receipt for PR #916, whose executable source is identical to current main (digest 5cbea0720a58222e2b4b371c67ec1c93c4e0803164fe46df703310317b77b6a3). Required pull_request workflows passed on this exact head: Autonomous quality gate run 46225996571, CINELVA smoke tests run 46225996552, Validate frontend run 46225996582, and Reproducible backend build run 46225996556. Mobile layout, continuous visual QA, and completeness scorecard also passed on the same head. Receipt-only update; no executable source changes."
+  "head_sha": "6703b07bbe9c7f5168f840470fcedee170db5335",
+  "verified_at": "2026-11-29T04:56:55Z",
+  "note": "Exact-source CI receipt for current main source tested by PR #917 head 6703b07bbe9c7f5168f840470fcedee170db5335; executable digest 5cbea0720a58222e2b4b371c67ec1c93c4e0803164fe46df703310317b77b6a3. Required pull_request workflows passed on this exact head: Autonomous quality gate run 46226559314, CINELVA smoke tests run 46226559311, Validate frontend run 46226559374, and Reproducible backend build run 46226559333. Mobile layout, continuous visual QA, and completeness scorecard also passed on this exact head. Receipt-only update; no executable source changes."
 }

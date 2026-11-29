@@ -6,7 +6,12 @@ const browser=await ({chromium,webkit}[name]).launch();
 const base=process.env.CINELVA_TEST_BASE||'http://127.0.0.1:4173';
 const pages=fs.readdirSync('.').filter(file=>file.endsWith('.html'));
 const context=await browser.newContext({viewport:{width:390,height:844},colorScheme:'light',reducedMotion:'reduce'});
-await context.route(/(?:cinelva-api\.vongole-bianco-7\.workers\.dev|cinelva-api\.vongole-bianco-7\.workers\.dev)\/api\//,route=>route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':route.request().headers().origin||new URL(route.request().headers().referer||'http://127.0.0.1').origin,'access-control-allow-credentials':'true','access-control-allow-methods':'GET, OPTIONS','access-control-allow-headers':route.request().headers()['access-control-request-headers']||'content-type'},body:'{"results":[],"movies":[]}'}));
+await context.route('https://cinelva-api.vongole-bianco-7.workers.dev/api/**',async route=>{
+ const request=route.request(),requestHeaders=request.headers();
+ const origin=requestHeaders.origin||new URL(requestHeaders.referer||'http://127.0.0.1').origin;
+ const headers={'access-control-allow-origin':origin,'access-control-allow-credentials':'true','access-control-allow-methods':'GET, OPTIONS','access-control-allow-headers':requestHeaders['access-control-request-headers']||'content-type'};
+ if(request.method()==='OPTIONS')return route.fulfill({status:204,headers});
+ return route.fulfill({status:200,contentType:'application/json',headers,body:'{"results":[],"movies":[]}'});});
 const page=await context.newPage();
 const errors=[];
 page.on('pageerror',error=>errors.push(error.stack||error.message));

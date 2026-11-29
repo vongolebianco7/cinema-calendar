@@ -41,6 +41,15 @@ test('ポスター公開回数と誤答数に応じて得点を減らし、0点�
   assert.equal(quiz.scoreForAnswer(4, 9), 0);
 });
 
+test('100作品カタログから重複なしのランダムな10問を選ぶ', () => {
+  const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/poster-quiz-catalog.json'), 'utf8'));
+  const first = quiz.pickQuestions(catalog.questions, 10, () => 0.2);
+  const second = quiz.pickQuestions(catalog.questions, 10, () => 0.8);
+  assert.equal(first.length, 10);
+  assert.equal(new Set(first.map(movie => movie.tmdbId)).size, 10);
+  assert.notDeepEqual(first.map(movie => movie.tmdbId), second.map(movie => movie.tmdbId));
+});
+
 test('100問カタログは重複のないTMDBポスター100件で構成される', () => {
   const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/poster-quiz-catalog.json'), 'utf8'));
   assert.equal(catalog.questions.length, 100);

@@ -195,7 +195,7 @@
     };
     picks.forEach(movie => { fetchPoster(movie); });
     const sharePrompt = document.createElement('div'); sharePrompt.className = 'sharePrompt';
-    sharePrompt.innerHTML = '<div><strong>あなたはどの組織？</strong><br><span>結果を送って、相手の所属も見てみよう。</span></div>';
+    sharePrompt.innerHTML = '<div><strong>あなたはどの組織？</strong><br><span>結果画像と診断リンクをInstagramかXでシェア。</span></div>';
     result.append(sharePrompt);
     const actions = document.createElement('div'); actions.className = 'resultActions';
     actions.innerHTML = '<small>回答は保存されません。</small>';

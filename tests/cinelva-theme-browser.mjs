@@ -5,7 +5,7 @@ const name=process.env.CINEMAP_BROWSER||'chromium';
 const browser=await ({chromium,webkit}[name]).launch();
 const base=process.env.CINELVA_TEST_BASE||'http://127.0.0.1:4173';
 const pages=fs.readdirSync('.').filter(file=>file.endsWith('.html'));
-const context=await browser.newContext({viewport:{width:390,height:844},colorScheme:'light',reducedMotion:'reduce'});
+const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,colorScheme:'light',reducedMotion:'reduce',serviceWorkers:'block'});
 await context.route(/(?:cinelva-api\.vongole-bianco-7\.workers\.dev|cinelva-api\.vongole-bianco-7\.workers\.dev)\/api\//,route=>route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{"results":[],"movies":[]}'}));
 const page=await context.newPage();
 const errors=[];

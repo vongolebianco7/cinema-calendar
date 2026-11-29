@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head_sha": "cbfc4e49fee23f275da45bf15a41106ac835fa3d",
-  "verified_at": "2026-11-29T06:58:52Z",
-  "note": "Exact-source CI receipt for PR #919 code head cbfc4e49fee23f275da45bf15a41106ac835fa3d; Cloudflare production workflow executable digest 6a6c19b5868a2ec81f64bd016bdc6e6a4803ca3aa09f56659fbad821d1e4fbc1. Required pull_request workflows all succeeded on this exact head: Autonomous quality gate run 46235271902, CINELVA smoke tests run 46235271908, Validate frontend run 46235271926, and Reproducible backend build run 46235271962. Mobile layout run 46235271906, continuous visual QA run 46235271904, and completeness scorecard run 46235271961 also succeeded. Scorecard contract run 46235271914 succeeded."
+  "head_sha": "652bbc1d71ea9a505cbe606575de258fca53daa5",
+  "verified_at": "2026-11-29T12:44:29.918Z",
+  "note": "Exact-source CI receipt for PR #927 code head 652bbc1d71ea9a505cbe606575de258fca53daa5. Required pull_request workflows all succeeded on this exact head: Autonomous quality gate run 46263140094, CINELVA smoke tests run 46263140064, Validate frontend run 46263140090, and Reproducible backend build run 46263140091. The source change is workflow/test-only; this receipt update does not modify app source or generated data. Cloudflare Pages PR preview succeeded at https://2ef87356.cinema-calendar.pages.dev. Production Worker remains unverified."
 }

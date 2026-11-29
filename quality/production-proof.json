@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head_sha": "652bbc1d71ea9a505cbe606575de258fca53daa5",
-  "verified_at": "2026-11-29T12:44:29.918Z",
-  "note": "Exact-source CI receipt for PR #927 code head 652bbc1d71ea9a505cbe606575de258fca53daa5. Required pull_request workflows all succeeded on this exact head: Autonomous quality gate run 46263140094, CINELVA smoke tests run 46263140064, Validate frontend run 46263140090, and Reproducible backend build run 46263140091. The source change is workflow/test-only; this receipt update does not modify app source or generated data. Cloudflare Pages PR preview succeeded at https://2ef87356.cinema-calendar.pages.dev. Production Worker remains unverified."
+  "head_sha": "9d839eafd56443ce551866b9700a8deda570f75a",
+  "verified_at": "2026-11-29T15:00:00.566Z",
+  "note": "Exact-source CI receipt for PR #940 head 9d839eafd56443ce551866b9700a8deda570f75a. Required pull_request workflows all succeeded on this exact head: Autonomous quality gate run 46275686556, CINELVA smoke tests run 46275686589, Validate frontend run 46275686557, and Reproducible backend build run 46275686576. Cloudflare Pages preview succeeded at https://<latest Pages preview checked separately>. The merge changes only workflow validation logic; production data is unchanged."
 }

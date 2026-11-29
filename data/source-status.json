@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-29T02:24:25.737Z",
+  "generated_at": "2026-11-29T02:25:04.514Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -166,9 +166,9 @@
       "status": "automated",
       "source": "TMDB API",
       "source_url": "https://developer.themoviedb.org/",
-      "source_observed_at": "2026-11-23T05:32:10.427Z",
+      "source_observed_at": "2026-11-29T02:25:04.119Z",
       "max_age_hours": 48,
-      "freshness": "stale",
+      "freshness": "within_window",
       "workflow": ".github/workflows/update-now-playing.yml",
       "trigger": "毎日18:13 UTCと手動実行。",
       "coverage": "TMDBで公開中として返る作品。全劇場の上映時間や上映館別回数ではない。",

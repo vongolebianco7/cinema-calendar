@@ -201,9 +201,16 @@ jobs:
             console.error("Production health check failed", JSON.stringify({ status: health?.status ?? 0, database: health?.body?.database ?? "unknown", code: health?.body?.database_error_code ?? null }));
             process.exit(1);
           }
-          const statusResponse = await fetch(`${base}/api/status`, { cache: "no-store" });
-          const status = await statusResponse.json();
-          if (!statusResponse.ok || !status.ok || status.database !== "up") throw new Error("Production status API check failed");
+          let status;
+          for (let attempt = 0; attempt < 8; attempt++) {
+            try {
+              const response = await fetch(`${base}/api/status?migration_probe=${attempt}`, { cache: "no-store" });
+              status = await response.json();
+              if (response.ok && status.ok && status.database === "up") break;
+            } catch { status = null; }
+            await new Promise(resolve => setTimeout(resolve, 1500));
+          }
+          if (!status?.ok || status.database !== "up") throw new Error("Production status API check failed after retries");
           const moviesResponse = await fetch(`${base}/api/movies?limit=5`, { cache: "no-store" });
           const movies = await moviesResponse.json();
           if (!moviesResponse.ok || !Array.isArray(movies.movies) || movies.count !== movies.movies.length) {

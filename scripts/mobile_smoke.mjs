@@ -33,7 +33,7 @@ for(const path of candidates){
  if(path==='poster-quiz.html'){
   await page.locator('.posterFrame').waitFor();
   const frame=page.locator('.posterFrame');
-  if(await page.locator('.posterQuizCounter').innerText()!=='1 / 100 問')errors.push('poster-quiz.html: should start a 100-question game');
+  if(await page.locator('.posterQuizCounter').innerText()!=='1 / 10 問')errors.push('poster-quiz.html: should start a 10-question game');
   const fragmentClip=await page.locator('.posterRevealImage').evaluate(image=>getComputedStyle(image).clipPath);
   if(!fragmentClip.includes('circle(13%'))errors.push('poster-quiz.html: first view should reveal only a poster fragment');
   await page.locator('.revealButton').click();

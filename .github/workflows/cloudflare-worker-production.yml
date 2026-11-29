@@ -252,15 +252,20 @@ jobs:
           trap 'kill "$tail_pid" 2>/dev/null || true; wait "$tail_pid" 2>/dev/null || true; rm -f "$WORKER_LOG_FILE" "$WORKER_TAIL_ERROR_FILE"' EXIT
           # Cloudflare notes that filtered tails can take up to 60 seconds to exit sampling mode.
           sleep 65
+          tail_exit_code=0
+          tail_exited_early=false
           if ! kill -0 "$tail_pid" 2>/dev/null; then
             set +e
             wait "$tail_pid"
             tail_exit_code=$?
             set -e
-            WORKER_TAIL_EXIT_CODE="$tail_exit_code" node --input-type=module <<'NODE'
-            import { readFileSync, statSync } from "node:fs";
-            const errorFile = process.env.WORKER_TAIL_ERROR_FILE;
-            const stderr = readFileSync(errorFile, "utf8");
+            tail_exited_early=true
+          fi
+          WORKER_TAIL_EXIT_CODE="$tail_exit_code" WORKER_TAIL_EXITED_EARLY="$tail_exited_early" node --input-type=module <<'NODE'
+          import { readFileSync, statSync } from "node:fs";
+          const early = process.env.WORKER_TAIL_EXITED_EARLY === "true";
+          if (early) {
+            const stderr = readFileSync(process.env.WORKER_TAIL_ERROR_FILE, "utf8");
             const lower = stderr.toLowerCase();
             let failureCategory = "unknown_tail_exit";
             if (/permission|unauthorized|forbidden|http.?403|code.?10000/.test(lower)) failureCategory = "authorization";
@@ -278,9 +283,9 @@ jobs:
               tail_stderr_bytes: Buffer.byteLength(stderr),
               failure_category: failureCategory,
             }));
-            NODE
-            exit 1
-          fi
+            process.exit(1);
+          }
+          NODE
           node --input-type=module <<'NODE'
           const runId = process.env.GITHUB_RUN_ID;
           const url = new URL("https://cinelva-api.vongole-bianco-7.workers.dev/api/health");

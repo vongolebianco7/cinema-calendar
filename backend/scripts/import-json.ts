@@ -181,23 +181,8 @@ async function importTv() {
 
   const data = [...broadcasts.values()];
   await prisma.$transaction(async (tx) => {
-    for (const item of data) {
-      await tx.tvBroadcast.upsert({
-        where: { fingerprint: item.fingerprint },
-        create: item,
-        update: {
-          title: item.title,
-          date: item.date,
-          time: item.time,
-          service: item.service,
-          program: item.program,
-          payload: item.payload,
-        },
-      });
-    }
-    await tx.tvBroadcast.deleteMany({
-      where: { fingerprint: { notIn: data.map(item => item.fingerprint) } },
-    });
+    await tx.tvBroadcast.deleteMany({});
+    await tx.tvBroadcast.createMany({ data });
   });
 
   const persistedCount = await prisma.tvBroadcast.count();

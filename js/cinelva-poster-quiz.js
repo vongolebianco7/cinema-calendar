@@ -46,6 +46,25 @@
     return [movie.title, ...aliases].some(title => normalizeTitle(title) === normalized);
   }
 
+  function titleSuggestions(query, candidates) {
+    const normalizedQuery = normalizeTitle(query);
+    const movies = Array.isArray(candidates) ? candidates : [];
+    const matches = [];
+    const seen = new Set();
+    for (const movie of movies) {
+      if (!movie || typeof movie.title !== 'string') continue;
+      const titles = [movie.title, ...(TITLE_ALIASES.get(Number(movie.tmdbId)) || [])];
+      for (const title of titles) {
+        const normalized = normalizeTitle(title);
+        if (!seen.has(normalized) && (!normalizedQuery || normalized.includes(normalizedQuery))) {
+          seen.add(normalized);
+          matches.push(title);
+        }
+      }
+    }
+    return matches;
+  }
+
   function scoreForAnswer(revealCount, wrongCount) {
     const reveals = Math.max(0, Math.min(POINTS_PER_POSTER, Math.floor(Number(revealCount) || 0)));
     const wrong = Math.max(0, Math.floor(Number(wrongCount) || 0));
@@ -118,9 +137,17 @@
     input.autocomplete = 'off';
     input.placeholder = '映画タイトル';
     input.setAttribute('aria-label', '映画タイトル');
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-controls', 'posterAnswerSuggestions');
+    input.setAttribute('aria-expanded', 'false');
+    const suggestions = el('div', 'posterAnswerSuggestions');
+    suggestions.id = 'posterAnswerSuggestions';
+    suggestions.setAttribute('role', 'listbox');
+    suggestions.hidden = true;
     const submit = el('button', 'posterQuizButton answerButton', '答える');
     submit.type = 'submit';
-    form.append(input, submit);
+    form.append(input, submit, suggestions);
 
     const skip = button('posterQuizTextButton skipButton', 'この問題を飛ばす');
     skip.hidden = true;
@@ -145,6 +172,26 @@
       progressBar.style.width = (questionIndex / questions.length * 100) + '%';
     }
 
+    function updateSuggestions() {
+      suggestions.replaceChildren();
+      const titles = titleSuggestions(input.value, candidates).slice(0, 9);
+      for (const title of titles) {
+        const option = button('posterAnswerSuggestion', title);
+        option.setAttribute('role', 'option');
+        option.setAttribute('aria-selected', 'false');
+        option.addEventListener('mousedown', event => event.preventDefault());
+        option.addEventListener('click', () => {
+          input.value = title;
+          suggestions.hidden = true;
+          input.setAttribute('aria-expanded', 'false');
+        });
+        suggestions.append(option);
+      }
+      const open = !answered && titles.length > 0;
+      suggestions.hidden = !open;
+      input.setAttribute('aria-expanded', String(open));
+    }
+
     function renderQuestion() {
       const movie = questions[questionIndex];
       revealCount = 0;
@@ -157,6 +204,9 @@
       feedback.textContent = 'ポスターを見せると、少しずつ鮮明になります。';
       feedback.className = 'posterFeedback';
       input.value = '';
+      suggestions.replaceChildren();
+      suggestions.hidden = true;
+      input.setAttribute('aria-expanded', 'false');
       input.disabled = false;
       submit.disabled = false;
       form.hidden = false;
@@ -186,6 +236,8 @@
         feedback.className = 'posterFeedback isError';
       }
       form.hidden = true;
+      suggestions.hidden = true;
+      input.setAttribute('aria-expanded', 'false');
       reveal.hidden = true;
       skip.hidden = true;
       next.hidden = false;
@@ -222,6 +274,9 @@
       result.append(label, heading, total, share, restart, status);
       container.append(result);
     }
+
+    input.addEventListener('input', updateSuggestions);
+    input.addEventListener('focus', updateSuggestions);
 
     reveal.addEventListener('click', () => {
       if (answered || revealCount >= 3) return;
@@ -272,5 +327,5 @@
     return { questions, get score() { return totalScore; }, get correctCount() { return correctCount; } };
   }
 
-  return { POINTS_PER_POSTER, pickQuestions, normalizeTitle, matchesAnswer, scoreForAnswer, mount };
+  return { POINTS_PER_POSTER, pickQuestions, normalizeTitle, matchesAnswer, titleSuggestions, scoreForAnswer, mount };
 });

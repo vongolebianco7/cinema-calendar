@@ -13,6 +13,7 @@ export default defineConfig(({ isPreview }) => ({
     },
     env: {
       ASSETS: bindings.assets(),
+      DATABASE_URL: bindings.secret(),
     },
   }),
 }));

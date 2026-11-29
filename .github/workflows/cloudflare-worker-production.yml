@@ -118,9 +118,6 @@ jobs:
           }
           NODE
 
-      - name: Deploy production Worker from reviewed main
-        run: npm run deploy:vinext
-
       - name: Prepare production Worker secrets without exposing values
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
@@ -129,7 +126,10 @@ jobs:
           WORKER_SECRETS_FILE: ${{ runner.temp }}/cinelva-production-secrets.json
           EXISTING_SECRET_LIST: ${{ runner.temp }}/cinelva-production-secret-list.json
         run: |
-          npx --yes wrangler@4.169.0 secret list --json --name cinelva-api > "$EXISTING_SECRET_LIST"
+          if ! npx --yes wrangler@4.169.0 secret list --json --name cinelva-api > "$EXISTING_SECRET_LIST"; then
+            printf '[]' > "$EXISTING_SECRET_LIST"
+            echo "No existing production Worker secret bindings were found."
+          fi
           node --input-type=module <<'NODE'
           import { randomBytes } from "node:crypto";
           import { readFileSync, writeFileSync } from "node:fs";
@@ -154,6 +154,14 @@ jobs:
           writeFileSync(file, JSON.stringify(secrets), { mode: 0o600 });
           console.log("Production Worker secret names prepared; values suppressed.");
           NODE
+
+      - name: Build production Worker output
+        run: npm run build:vinext
+
+      - name: Deploy production Worker from reviewed main with initial secrets
+        env:
+          WORKER_SECRETS_FILE: ${{ runner.temp }}/cinelva-production-secrets.json
+        run: ./node_modules/.bin/cf deploy --prebuilt --mode production --secrets-file "$WORKER_SECRETS_FILE"
 
       - name: Bind production secrets
         env:

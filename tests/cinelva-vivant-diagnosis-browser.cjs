@@ -60,18 +60,25 @@ assert.match(diagnosisHtml, /class="gSearchForm"/);
       await page.locator('#nextButton').click();
     }
     assert.equal(await page.locator('.favoriteChoices .choice').count(), 9);
-    await page.locator('.favoriteChoices .choice').filter({ hasText: 'ショーシャンクの空に' }).click();
+    const firstRoundTitles = await page.locator('.favoriteChoices .favoriteTitle').allInnerTexts();
+    const firstFavorite = firstRoundTitles[0];
+    await page.locator('.favoriteChoices .choice').first().click();
     assert.equal(await page.locator('.favoriteChoices .choice[aria-pressed="true"]').count(), 1, 'the selected favorite is visibly marked');
     assert.equal(await page.locator('.favoriteChoices .choice[aria-pressed="true"] .favoriteChoiceCheck').innerText(), '✓ 選択中', 'selected poster has a concrete selected badge');
     await page.locator('#nextButton').click();
-    await page.locator('.favoriteChoices .choice').filter({ hasText: '千と千尋の神隠し' }).click();
+    const secondRoundTitles = await page.locator('.favoriteChoices .favoriteTitle').allInnerTexts();
+    assert.equal(secondRoundTitles.length, 9);
+    assert.ok(secondRoundTitles.every(title => !firstRoundTitles.includes(title)), 'the second favorite question uses a disjoint set of nine films');
+    const secondFavorite = secondRoundTitles[0];
+    await page.locator('.favoriteChoices .choice').first().click();
     await page.locator('#nextButton').click();
     await page.getByRole('heading', { name: '診断結果' }).waitFor();
+    assert.equal(await page.locator('.favoriteResult').count(), 0, 'selected favorite titles are not printed on the result screen');
     assert.deepEqual(errors, [], 'result rendering has no uncaught browser errors');
     assert.equal(await page.locator('.movie').count(), 3);
     assert.equal(await page.locator('.identityBlock').count(), 2);
-    assert.match(await page.locator('.favoriteResult').innerText(), /ショーシャンクの空に.*千と千尋の神隠し/);
-    assert.ok(!((await page.locator('.movie h3').allInnerTexts()).some(title => /ショーシャンクの空に|千と千尋の神隠し/.test(title))));
+    assert.ok(firstFavorite && secondFavorite && firstFavorite !== secondFavorite, 'both questions retain different selected films');
+    assert.ok(!((await page.locator('.movie h3').allInnerTexts()).some(title => [firstFavorite, secondFavorite].includes(title))));
     await page.locator('.moviePoster img').first().waitFor({ state: 'visible' });
     const contrast = await page.locator('.identityBlock strong').first().evaluate(el => ({ color: getComputedStyle(el).color, background: getComputedStyle(el.closest('.identity')).backgroundColor }));
     assert.notEqual(contrast.color, contrast.background, 'result label must remain visible in light theme');
@@ -107,7 +114,7 @@ assert.match(diagnosisHtml, /class="gSearchForm"/);
     }
     await home.close();
     assert.deepEqual(errors, [], 'no uncaught browser errors');
-    console.log(`VIVANT diagnosis ${process.env.CINELVA_BROWSER || 'chromium'} 320px/390px journey passed; shared header matched, eight answer checks and two poster checks were visible, and three recommendation columns and saved data were preserved.`);
+    console.log(`VIVANT diagnosis ${process.env.CINELVA_BROWSER || 'chromium'} 320px/390px journey passed; shared header matched, eight answer checks and two disjoint nine-film poster rounds were visible; three recommendation columns and saved data were preserved.`);
     await context.close();
   } finally {
     if (browser) await browser.close();

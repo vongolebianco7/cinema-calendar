@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head_sha": "040cefff35175d985e938d3a78edc64fd7620c77",
-  "verified_at": "2026-11-29T06:30:00Z",
-  "note": "Exact-source CI receipt for PR #920 head 040cefff35175d985e938d3a78edc64fd7620c77. Required pull_request workflows all succeeded on this exact head: Autonomous quality gate run 46230802198, CINELVA smoke tests run 46230802204, Validate frontend run 46230802168, and Reproducible backend build run 46230802190. Mobile layout run 46230802303, continuous visual QA run 46230802208, and completeness scorecard run 46230802225 also succeeded. Receipt-only update; no executable source changes."
+  "head_sha": "b6f698879cdc2e8aa58389e75e89d23821767c41",
+  "verified_at": "2026-11-29T06:45:00Z",
+  "note": "Exact-source CI receipt for PR #922 head b6f698879cdc2e8aa58389e75e89d23821767c41. Required pull_request workflows all succeeded on this exact head: Autonomous quality gate run 46232244925, CINELVA smoke tests run 46232244924, Validate frontend run 46232244991, and Reproducible backend build run 46232244927. Mobile layout run 46232244920, continuous visual QA run 46232244949, and completeness scorecard run 46232244918 also succeeded. Validate frontend's first regression measurement exceeded WebKit timing thresholds; rerunning only that failed job succeeded. Receipt-only update; no executable source changes."
 }

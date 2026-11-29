@@ -45,7 +45,7 @@ class StreamingCoverageAuditTests(unittest.TestCase):
                             "--output", str(output)], check=True, capture_output=True, text=True)
             report = json.loads(output.read_text(encoding="utf-8"))
             self.assertEqual(report["services_count"], 12)
-            self.assertEqual(report["automated_premiere_services"], 0)
+            self.assertEqual(report["automated_premiere_services"], 3)
             self.assertEqual(list(output.parent.glob(".coverage.json-*.tmp")), [])
 
     def test_daily_audit_workflow_preserves_streaming_coverage_artifact(self):

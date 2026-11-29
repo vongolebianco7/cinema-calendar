@@ -1,6 +1,20 @@
 name: Cinemap completeness scorecard
 
 on:
+  pull_request:
+    paths:
+      - 'quality/**'
+      - 'scripts/score_quality.py'
+      - 'scripts/quality_report.py'
+      - 'scripts/ci_touched_areas.py'
+      - 'scripts/map_ocean_metrics.py'
+      - 'scripts/map_data_compliance_metrics.py'
+      - 'tests/test_score_quality.py'
+      - 'tests/test_quality_report.py'
+      - 'tests/test_ci_touched_areas.py'
+      - 'tests/test_map_ocean_metrics.py'
+      - 'tests/test_data_compliance_metrics.py'
+      - 'tests/product/**'
   push:
     branches: [main]
   workflow_dispatch:

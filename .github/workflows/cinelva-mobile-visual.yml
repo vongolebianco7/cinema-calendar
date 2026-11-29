@@ -9,7 +9,6 @@ on:
       - 'tests/cinelva-rating-visible.cjs'
       - 'js/cinelva-quick-rate.js'
       - 'index.html'
-      - '.github/workflows/cinelva-mobile-visual.yml'
   workflow_dispatch:
 jobs:
   mobile-layout:

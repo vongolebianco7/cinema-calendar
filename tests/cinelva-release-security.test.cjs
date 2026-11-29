@@ -10,7 +10,7 @@ function load(file,extras={}){
 function agent(){const http=load('backend/lib/http.ts');return load('backend/app/api/agent/route.ts',{...http,fetch:async()=>{throw Error('fixture upstream credential must never escape')}});}
 function req(body,headers={'Content-Type':'application/json'}){return new Request('https://fixture/api/agent',{method:'POST',headers,body});}
 test('static frontend rejects framing, object embeds and base URL injection',()=>{
- const headers=Object.fromEntries(require('../scripts/source-configuration.cjs').readSourceConfiguration('vercel.json').headers?.find(x=>x.source==='/(.*)')?.headers.map(x=>[x.key.toLowerCase(),x.value])||[]);
+ const headers=Object.fromEntries(require('../scripts/source-configuration.cjs').readSourceConfiguration('cloudflare').headers?.find(x=>x.source==='/(.*)')?.headers.map(x=>[x.key.toLowerCase(),x.value])||[]);
  assert.equal(headers['x-content-type-options'],'nosniff');assert.equal(headers['x-frame-options'],'DENY');
  for(const directive of ["frame-ancestors 'none'","object-src 'none'","base-uri 'none'"])assert.ok(headers['content-security-policy']?.includes(directive),directive);
 });
@@ -64,7 +64,7 @@ test('stalled body has a bounded deadline and split UTF-8 is decoded correctly',
 
 test('agent JSON POST preflight is allowed without enabling catalog writes',async()=>{
  const http=load('backend/lib/http.ts');const api=load('backend/app/api/agent/route.ts',http);
- const preflight=await api.OPTIONS(new Request('https://fixture/api/agent',{method:'OPTIONS',headers:{Origin:'https://cinelva.vercel.app','Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'content-type'}}));
+ const preflight=await api.OPTIONS(new Request('https://fixture/api/agent',{method:'OPTIONS',headers:{Origin:'https://cinelva.app','Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'content-type'}}));
  assert.equal(preflight.status,204);assert.match(preflight.headers.get('access-control-allow-methods'),/POST/);assert.doesNotMatch(preflight.headers.get('access-control-allow-methods'),/DELETE|PUT/);
  assert.equal(http.options(new Request('https://fixture/api/movies')).headers.get('access-control-allow-methods'),'GET,OPTIONS');
 });

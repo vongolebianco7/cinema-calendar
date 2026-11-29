@@ -65,7 +65,7 @@ const { chromium, request } = require("playwright"),
           });
         if (process.env.CINELVA_OFFLINE_API)
           await context.route(
-            "https://backend-one-gray-94.vercel.app/**",
+            "https://cinelva-api.vongole-bianco-7.workers.dev/**",
             (route) => route.abort(),
           );
         await context.addInitScript(

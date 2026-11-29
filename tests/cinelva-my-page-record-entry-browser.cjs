@@ -30,7 +30,7 @@ async function freePort() {
     const browserName=process.env.CINELVA_BROWSER==='webkit'?'webkit':'chromium';
     browser = await ({chromium,webkit})[browserName].launch({ headless: true });
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    await page.route('https://backend-one-gray-94.vercel.app/**', route => route.abort());
+    await page.route('https://cinelva-api.vongole-bianco-7.workers.dev/**', route => route.abort());
     await page.goto(`${base}/search.html?id=${encodeURIComponent(movie.id)}&search=${encodeURIComponent(movie.title)}`, { waitUntil: 'domcontentloaded' });
 
     async function expectDirectReview(title) {

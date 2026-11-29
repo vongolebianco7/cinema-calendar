@@ -14,7 +14,7 @@ from pathlib import Path
 from enrich_award_catalog import normalized
 
 ROOT=Path(__file__).resolve().parents[1]
-API='https://backend-one-gray-94.vercel.app/api/movies'
+API='https://cinelva-api.vongole-bianco-7.workers.dev/api/movies'
 
 @functools.lru_cache(maxsize=2000)
 def details(mid):

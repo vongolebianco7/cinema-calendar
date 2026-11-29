@@ -41,7 +41,7 @@ async function freePort() {
     const errors = [];
     let page = await context.newPage();
     page.on('pageerror', error => errors.push(error.message));
-    await context.route('https://backend-one-gray-94.vercel.app/**', route => route.abort());
+    await context.route('https://cinelva-api.vongole-bianco-7.workers.dev/**', route => route.abort());
     const navigate = async (url, options) => {
       for (let attempt = 0; ; attempt += 1) {
         try {

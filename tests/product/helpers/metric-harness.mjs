@@ -36,7 +36,7 @@ export async function assertNoPageOverflow(page, tolerance = 2) {
 export async function routeDeterministicMovieBackend(context, payload) {
   // No scorecard request should depend on the serving DB, its quota or CORS.
   // Keep browser/pageerror/overflow assertions intact; exercise reviewed snapshots.
-  await context.route(/^https:\/\/backend-one-gray-94\.vercel\.app\/api\//, async route => {
+  await context.route(/^https:\/\/cinelva-api\.vongole-bianco-7\.workers\.dev\/api\//, async route => {
     const url = new URL(route.request().url());
     const q = url.searchParams;
     let data;

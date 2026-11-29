@@ -44,12 +44,15 @@
  function boot(){
   if(typeof document==='undefined'||document.documentElement.dataset.globalSearchMounted)return;
   const script=document.currentScript?.src||new URL('js/cinelva-global-search.js',location.href).href;
-  const searchUrl=new URL('../search.html',script).href,api='https://backend-one-gray-94.vercel.app';
+  const searchUrl=new URL('../search.html',script).href;
   const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const normalize=normalizeName;
   const onSearchPage=/\/search\.html$/.test(location.pathname);
   const cache=new Map(),profiles=new Map();let localCatalog,localPeople,savedDirectors,featureIndex,sequence=0;
   const dataUrl=name=>new URL('../data/'+name,script).href;
+  let backendBasePromise=null;
+  const backendBase=()=>backendBasePromise??=(get(dataUrl('backend.json')).then(c=>c?.enabled&&typeof c.base_url==='string'&&/^https:\/\//.test(c.base_url)?c.base_url.replace(/\/$/,''):null).catch(()=>null));
+  const apiGet=async(path,signal,timeout=6000)=>{const base=await backendBase();if(!base)throw Error('backend unavailable');return get(base+path,signal,timeout);};
   const get=async(url,signal,timeout=6000)=>{const controller=new AbortController(),abort=()=>controller.abort();if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});const timer=setTimeout(abort,timeout);try{const r=await fetch(url,{signal:controller.signal});if(!r.ok)throw Error('search unavailable');return await r.json();}finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}};
   const catalog=()=>localCatalog||(localCatalog=get(dataUrl('movies.json')).then(d=>Array.isArray(d)?d:d.movies||[]).catch(()=>[]));
   const directors=()=>localPeople||(localPeople=get(dataUrl('director_name_readings.json')).then(d=>Object.entries(d.directors||{}).map(([id,p])=>({...p,id:Number(id),name:p.nameJa||p.original_name}))).catch(()=>[]));
@@ -58,7 +61,7 @@
    const result=()=>{seen.clear();const known=local.filter(p=>[p.name,p.nameJa,p.original_name,...(p.also_known_as||[])].some(t=>normalize(t).includes(key))).map(p=>({...p,department:'Directing'}));
     // Prefer live photos/identity when the reading index contains the same person.
     return {people:peopleCandidates([...(remote?.people||[]),...known]).filter(p=>{if(seen.has(Number(p.id)))return false;seen.add(Number(p.id));return true;}).slice(0,6),failed:!remote};};
-   await Promise.allSettled([get(api+'/api/people?q='+encodeURIComponent(term),signal,12000).then(d=>{remote=d;if(!signal?.aborted)partial?.(result());}),directors().then(d=>{local=d;if(!signal?.aborted)partial?.(result());})]);
+   await Promise.allSettled([apiGet('/api/people?q='+encodeURIComponent(term),signal,12000).then(d=>{remote=d;if(!signal?.aborted)partial?.(result());}),directors().then(d=>{local=d;if(!signal?.aborted)partial?.(result());})]);
    return result();
   }
   async function candidates(term,signal,partial){
@@ -69,7 +72,7 @@
     return {movies,people,failed:!remote&&peopleFailed};};
    const emit=()=>{if(!signal?.aborted)partial?.({...result(),pending:true});};
    const updatePeople=d=>{people=d.people;peopleFailed=d.failed;emit();};
-   await Promise.allSettled([get(api+'/api/movies?q='+encodeURIComponent(term)+'&limit=100',signal,15000).then(d=>{remote=d;emit();}),personMatches(term,signal,updatePeople).then(updatePeople),catalog().then(d=>{local=d;emit();})]);
+   await Promise.allSettled([apiGet('/api/movies?q='+encodeURIComponent(term)+'&limit=100',signal,15000).then(d=>{remote=d;emit();}),personMatches(term,signal,updatePeople).then(updatePeople),catalog().then(d=>{local=d;emit();})]);
    if(signal?.aborted)throw Error('cancelled');
    const d=result();if(remote&&!peopleFailed){if(cache.size>=32)cache.delete(cache.keys().next().value);cache.set(key,d);}return d;
   }
@@ -99,7 +102,7 @@
    const current=++sequence;const grid=document.getElementById('grid');if(!grid)return;document.body.dataset.personSearch='true';grid.hidden=true;document.getElementById('globalSearchPeople')?.remove();document.getElementById('status').textContent='';
    let host=document.getElementById('globalPersonProfile');if(!host){host=document.createElement('section');host.id='globalPersonProfile';grid.before(host);}host.innerHTML='<p role="status">人物情報を読み込み中…</p>';
    try{
-    if(!profiles.has(id))profiles.set(id,get(api+'/api/people?id='+id+'&profile=1').catch(error=>{profiles.delete(id);throw error;}));
+    if(!profiles.has(id))profiles.set(id,apiGet('/api/people?id='+id+'&profile=1').catch(error=>{profiles.delete(id);throw error;}));
     let local;directors().then(rows=>{local=rows.find(p=>Number(p.id)===id);});
     const [remote,index]=await Promise.all([profiles.get(id).catch(()=>null),role==='director'?(featureIndex||(featureIndex=get(dataUrl('director-feature-index.json')).catch(()=>{featureIndex=null;return null;}))):null]);if(current!==sequence)return;if(!remote?.person||role==='director'&&!index){try{const saved=await (savedDirectors||(savedDirectors=get(dataUrl('directors-mobile.json')).catch(error=>{savedDirectors=null;throw error;})));local=saved.directors?.[String(id)];}catch{local=null;}if(current!==sequence)return;}
     if(!remote?.person&&!local)throw Error('person unavailable');

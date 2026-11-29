@@ -64,7 +64,7 @@ jobs:
         env:
           CINELVA_BROWSER: ${{ matrix.browser }}
           CINELVA_VIEWPORT_WIDTH: ${{ matrix.width }}
-          CINELVA_BASE_URL: https://cinelva.vercel.app
+          CINELVA_BASE_URL: https://cinelva.app
         run: node scripts/production-poster-acceptance.mjs
       - uses: actions/upload-artifact@v4
         if: always()

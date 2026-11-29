@@ -41,7 +41,7 @@ assert.match(diagnosisHtml, /class="gSearchForm"/);
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.route('https://backend-one-gray-94.vercel.app/api/movies**', async route => {
+    await page.route('https://cinelva-api.vongole-bianco-7.workers.dev/api/movies**', async route => {
       const title = new URL(route.request().url()).searchParams.get('q') || '';
       await route.fulfill({ json: { movies: [], external: [{ id: 987654, title, poster: 'https://image.tmdb.org/t/p/w342/cinelva-test.jpg' }] } });
     });

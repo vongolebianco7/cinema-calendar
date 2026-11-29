@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 test('scorecard read API fixtures cover snapshots and CORS without reaching the serving database',async()=>{
  const {routeDeterministicMovieBackend}=await import('./product/helpers/metric-harness.mjs');
  let pattern,handler;await routeDeterministicMovieBackend({route:async(p,h)=>{pattern=p;handler=h;}});
- const base='https://backend-one-gray-94.vercel.app';
+ const base='https://cinelva-api.vongole-bianco-7.workers.dev';
  const sample=require('../data/movies.json').movies.find(m=>m.title);assert.ok(sample);
  assert.ok(pattern.test(base+'/api/calendar'));
  assert.equal(pattern.test('https://unrelated.example/api/calendar'),false);

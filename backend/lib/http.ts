@@ -1,13 +1,11 @@
 const ALLOWED_ORIGINS = new Set([
-  "https://cinema-calendar-three.vercel.app",
-  "https://cinema-calendar-vongole1.vercel.app",
-  "https://cinema-calendar-git-main-vongole1.vercel.app",
+  "https://cinelva.app",
   "https://vongolebianco7.github.io",
 ]);
 
 function allowedOrigin(request?: Request) {
   // Public read-only movie APIs do not use cookies or browser credentials.
-  // Use wildcard CORS so GitHub Pages, Vercel aliases and a future custom domain
+  // Use wildcard CORS so GitHub Pages, Cloudflare Pages previews and a future custom domain
   // can all consume the same catalog without silently losing movie results.
   return "*";
 }

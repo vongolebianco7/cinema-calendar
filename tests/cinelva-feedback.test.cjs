@@ -3,7 +3,7 @@ let f;try{f=require('../backend/lib/feedback.cjs');}catch{}
 test('feedback module provides private request handler',()=>assert.equal(typeof f?.createHandler,'function'));
 test('public support guidance points to private feedback form, not public GitHub issues',()=>{
  const credits=require('node:fs').readFileSync(require('node:path').join(__dirname,'../credits.html'),'utf8');
- assert.match(credits,/<b>Q\. 不具合や改善要望を伝えたい。<\/b>[\s\S]*?<a href="(?:https:\/\/cinelva\.vercel\.app\/)?feedback\.html"[^>]*>[^<]*ご意見・ご要望フォーム[^<]*<\/a>/);
+ assert.match(credits,/<b>Q\. 不具合や改善要望を伝えたい。<\/b>[\s\S]*?<a href="(?:https:\/\/cinelva\.app\/)?feedback\.html"[^>]*>[^<]*ご意見・ご要望フォーム[^<]*<\/a>/);
  assert.match(credits,/個人情報、秘密情報、鑑賞履歴、バックアップ内容は記載しないでください/);
  assert.doesNotMatch(credits,/href="https:\/\/github\.com\/[^\"]+\/issues/);
 });
@@ -11,7 +11,7 @@ test('reject invalid types, long/blank body and non-object input; legacy email i
  assert.ok(f);for(const v of [null,[],{}, {kind:'other',body:'abc'}, {kind:'bug',body:'  '}, {kind:'bug',body:'a'.repeat(4001)}])assert.throws(()=>f.validate(v));
  assert.deepEqual(f.validate({kind:'bug',body:' <img src=x>\u0000 ',email:'old@example.com'}),{kind:'bug',body:'<img src=x>',email:null});
 });
-const token='a'.repeat(40),origin='https://cinelva.vercel.app';
+const token='a'.repeat(40),origin='https://cinelva.app';
 function setup(){const rows=[];return{rows,handle:f.createHandler({adminToken:token,rateSecret:'b'.repeat(40),origins:[origin],store:{submit:async(data,key)=>{rows.push({...data,id:'one',status:'new'});return true;},list:async()=>rows,update:async(id,status)=>{const r=rows.find(r=>r.id===id);if(!r)return false;r.status=status;return true;}}})};}
 const req=(path,method='GET',body,auth)=>new Request('https://backend.test/api/'+path,{method,headers:{origin,'content-type':'application/json',...(auth?{authorization:'Bearer '+auth}:{})},...(body?{body:JSON.stringify(body)}:{})});
 test('anonymous submit -> private admin list -> status update; no public or invalid token read',async()=>{

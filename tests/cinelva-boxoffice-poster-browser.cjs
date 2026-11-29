@@ -34,7 +34,7 @@ async function freePort() {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     page.on('pageerror', error => console.error('Box-office browser page error:', error.stack || error.message));
     const backendQueries = [];
-    await page.route('https://backend-one-gray-94.vercel.app/**', route => { backendQueries.push(new URL(route.request().url()).searchParams.get('q') || ''); return route.abort(); });
+    await page.route('https://cinelva-api.vongole-bianco-7.workers.dev/**', route => { backendQueries.push(new URL(route.request().url()).searchParams.get('q') || ''); return route.abort(); });
     await page.route('https://image.tmdb.org/**', route => route.abort());
 
     for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {

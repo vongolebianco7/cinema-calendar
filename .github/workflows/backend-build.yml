@@ -76,8 +76,10 @@ jobs:
         run: git checkout -- backend/next-env.d.ts
       - name: Verify built read APIs with the database unavailable
         run: node tests/cinelva-backend-snapshot-smoke.cjs
-      - name: Verify complete quality gate with materialized backend configuration
-        run: node tests/cinelva-materialized-config-quality.cjs
+      - name: Verify Cloudflare Pages configuration and complete quality gate
+        run: |
+          node --test tests/cinelva-source-configuration.test.cjs
+          python scripts/quality_gate.py
       - name: Reject compilation changes to tracked source
         run: git diff --exit-code -- backend
       - name: Preserve dependency evidence

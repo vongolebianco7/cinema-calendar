@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0a0c0f">
   <title>VIVANT診断 | Cinelva</title>
   <meta name="description" content="VIVANTの世界での所属と役割を診断。">
-  <meta property="og:image" content="https://cinelva.vercel.app/assets/cinelva_original_colors_transparent.png">
+  <meta property="og:image" content="https://cinelva.app/assets/cinelva_original_colors_transparent.png">
   <link rel="icon" href="assets/cinelva_original_colors_transparent.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/cinelva_original_colors_transparent.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -173,7 +173,7 @@
       const box = [...cards.querySelectorAll('.movie')].find(card => card.querySelector('h3')?.textContent === movie.title)?.querySelector('.moviePoster');
       if (!box) return;
       try {
-        const response = await fetch('https://backend-one-gray-94.vercel.app/api/movies?q=' + encodeURIComponent(movie.title) + '&limit=30', { signal: AbortSignal.timeout(10000) });
+        const response = await fetch('https://cinelva-api.vongole-bianco-7.workers.dev/api/movies?q=' + encodeURIComponent(movie.title) + '&limit=30', { signal: AbortSignal.timeout(10000) });
         if (!response.ok) throw new Error('poster lookup');
         const data = await response.json();
         const rows = [...(data.movies || []), ...(data.external || [])].filter(row => posterKey(row.title || row.name) === posterKey(movie.title) && (row.poster || row.poster_path));
@@ -209,7 +209,7 @@
       const texts=[...wrap(profile.reason,22).slice(0,2),...picks.map((movie,i)=>`${i+1}. ${movie.title} · ${movie.genre}`)];
       const escapeXml=value=>escapeHtml(value);
       const body=texts.map((line,i)=>`<text x="88" y="${760+i*58}" fill="#f4f1e8" font-size="32">${escapeXml(line)}</text>`).join('');
-      const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350"><defs><linearGradient id="b" x2="1" y2="1"><stop stop-color="#201b10"/><stop offset="1" stop-color="#090a0c"/></linearGradient></defs><rect width="1080" height="1350" rx="40" fill="url(#b)"/><rect x="38" y="38" width="1004" height="1274" rx="28" fill="none" stroke="#b28b47" stroke-width="2"/><text x="88" y="128" fill="#dfbd70" font-size="34" letter-spacing="7">CINELVA / VIVANT</text><text x="88" y="240" fill="#f4f1e8" font-size="46">あなたの所属は</text><text x="88" y="360" fill="#f3ce77" font-size="78" font-weight="700">${escapeXml(profile.organization)}</text><text x="88" y="445" fill="#aaa69a" font-size="29">役割</text><text x="88" y="525" fill="#fff" font-size="54" font-weight="700">${escapeXml(profile.role)}</text><text x="88" y="665" fill="#dfbd70" font-size="28">この結果になった理由</text>${body}<text x="88" y="1190" fill="#dfbd70" font-size="38" font-weight="700">あなたはどの組織？</text><text x="88" y="1255" fill="#aaa69a" font-size="22">非公式ファン企画 · cinelva.vercel.app</text></svg>`;
+      const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350"><defs><linearGradient id="b" x2="1" y2="1"><stop stop-color="#201b10"/><stop offset="1" stop-color="#090a0c"/></linearGradient></defs><rect width="1080" height="1350" rx="40" fill="url(#b)"/><rect x="38" y="38" width="1004" height="1274" rx="28" fill="none" stroke="#b28b47" stroke-width="2"/><text x="88" y="128" fill="#dfbd70" font-size="34" letter-spacing="7">CINELVA / VIVANT</text><text x="88" y="240" fill="#f4f1e8" font-size="46">あなたの所属は</text><text x="88" y="360" fill="#f3ce77" font-size="78" font-weight="700">${escapeXml(profile.organization)}</text><text x="88" y="445" fill="#aaa69a" font-size="29">役割</text><text x="88" y="525" fill="#fff" font-size="54" font-weight="700">${escapeXml(profile.role)}</text><text x="88" y="665" fill="#dfbd70" font-size="28">この結果になった理由</text>${body}<text x="88" y="1190" fill="#dfbd70" font-size="38" font-weight="700">あなたはどの組織？</text><text x="88" y="1255" fill="#aaa69a" font-size="22">非公式ファン企画 · cinelva.app</text></svg>`;
       try {
         const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'})); const img=new Image();
         await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url;});

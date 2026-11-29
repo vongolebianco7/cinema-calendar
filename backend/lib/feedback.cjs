@@ -27,7 +27,7 @@ function authorized(request,token){
  return timingSafeEqual(createHash('sha256').update(value).digest(),createHash('sha256').update('Bearer '+token).digest());
 }
 function rateKey(request,secret,now=Date.now()){
- // Vercel replaces x-forwarded-for; never persist raw request headers/IP.
+ // The hosting proxy may replace x-forwarded-for; never persist raw request headers/IP.
  const ip=request.headers.get('x-forwarded-for')?.split(',')[0].trim()||'unknown';
  return createHmac('sha256',secret).update(Math.floor(now/86400000)+':'+ip).digest('hex');
 }

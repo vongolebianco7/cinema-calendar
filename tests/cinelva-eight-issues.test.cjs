@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const read=p=>fs.readFileSync(p,'utf8');
 const page=read('index.html'),ranking=read('rankings.html'),experience=read('experience.html'),search=read('search.html');
 test('official CINELVA URL and legacy-preserving routing',()=>{
- assert.match(page,/rel="canonical" href="https:\/\/cinelva\.vercel\.app\//);
+ assert.match(page,/rel="canonical" href="https:\/\/cinelva\.app\//);
  assert.match(page,/href="my-cinelva\/" class="heroAction ghost"/);
  assert.match(read('README.md'),/Legacy frontend origin/);
 });

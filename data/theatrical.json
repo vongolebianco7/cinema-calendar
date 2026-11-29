@@ -1,521 +1,17 @@
 {
-  "generated_at": "2026-11-23T05:32:43.866372+00:00",
+  "generated_at": "2026-11-29T06:02:53.851260+00:00",
   "refresh_policy": {
     "near_term": [
-      "2026-10-24",
-      "2027-03-23"
+      "2026-10-30",
+      "2027-03-29"
     ],
     "background_slice": [
-      "2027-05-17",
-      "2027-07-15"
+      "2026-03-29",
+      "2026-05-27"
     ],
     "max_detail_requests": 40
   },
   "movies": [
-    {
-      "id": 1464631,
-      "title": "Take Me Drunk I'm Home",
-      "original_title": "Take Me Drunk I'm Home",
-      "date": "2025-11-23",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/oOlOzOF0aZ6QEXu45zgwycAgOG9.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1464631",
-      "director": "Nolan J. Downs",
-      "director_id": 2083322,
-      "cast": [
-        "Nolan J. Downs",
-        "Sarah Schmidt",
-        "Ian Ballantyne",
-        "Samuel Buroker"
-      ],
-      "countries": [
-        "United States of America"
-      ],
-      "runtime": 11,
-      "genres": [
-        "アニメーション",
-        "コメディ",
-        "ドラマ"
-      ]
-    },
-    {
-      "id": 1629313,
-      "title": "サイレントナイト",
-      "original_title": "サイレントナイト",
-      "date": "2025-11-25",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/fJ0yDNnwqT5XolRCKdR78frWGPJ.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1629313",
-      "director": "藤原健一",
-      "director_id": 545495,
-      "cast": [
-        "菅田俊",
-        "矢野優花",
-        "荒井敦史",
-        "小木茂光"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 90,
-      "genres": []
-    },
-    {
-      "id": 931404,
-      "title": "くまじろう！ちきゅうをすくえ！ ～熊出没～",
-      "original_title": "熊出没·重返地球",
-      "date": "2025-11-28",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/o3qnlWkWc6ANtq98szmZhyz22RP.jpg",
-      "score": 6.8,
-      "votes": 17,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/931404",
-      "director": "Huida Lin",
-      "director_id": 2239433,
-      "cast": [
-        "Zhang Bingjun",
-        "Wanyao Li",
-        "Tan Xiao",
-        "Zhang Wei"
-      ],
-      "countries": [
-        "China"
-      ],
-      "runtime": 99,
-      "genres": [
-        "アニメーション",
-        "ファミリー",
-        "サイエンスフィクション",
-        "アドベンチャー",
-        "コメディ"
-      ]
-    },
-    {
-      "id": 1078605,
-      "title": "WEAPONS／ウェポンズ",
-      "original_title": "Weapons",
-      "date": "2025-11-28",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/yahu8opC1qh8zspPogJ4yI520ZN.jpg",
-      "score": 7.262,
-      "votes": 3970,
-      "overview": "深夜2時17分、あるクラスの生徒全員が同時に目を覚まし、無言で家を出て、そのまま闇へと消えた。ただ一人アレックスだけが残される。子供たちを最後に見たとされる教師・ジャスティン、元刑事の父親・アーチャーも事件に巻き込まれていくが…。",
-      "tmdb": "https://www.themoviedb.org/movie/1078605",
-      "director": "ザック・クレッガー",
-      "director_id": 84833,
-      "cast": [
-        "ジュリア・ガーナー",
-        "ジョシュ・ブローリン",
-        "アルデン・エーレンライク",
-        "オースティン・エイブラムス"
-      ],
-      "countries": [
-        "United States of America"
-      ],
-      "runtime": 129,
-      "genres": [
-        "ホラー",
-        "謎"
-      ]
-    },
-    {
-      "id": 1555417,
-      "title": "제이홉 투어 '홉 온 더 스테이지' 더 무비",
-      "original_title": "제이홉 투어 '홉 온 더 스테이지' 더 무비",
-      "date": "2025-11-28",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/qBPGwW2hFRmwMwqteRM9LcE3od2.jpg",
-      "score": 10.0,
-      "votes": 2,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1555417",
-      "director": "Park Jun-soo",
-      "director_id": 2042738,
-      "cast": [
-        "제이홉",
-        "진",
-        "JUNG KOOK",
-        "크러쉬"
-      ],
-      "countries": [
-        "South Korea"
-      ],
-      "runtime": 90,
-      "genres": [
-        "ドキュメンタリー",
-        "音楽"
-      ]
-    },
-    {
-      "id": 1636105,
-      "title": "ゴチゾウちょうれい",
-      "original_title": "ゴチゾウちょうれい",
-      "date": "2025-11-28",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/kh1r4ImZLg7SvQuyqk1H6xNKrg6.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1636105",
-      "director": "塩川純平",
-      "director_id": 1476299,
-      "cast": [
-        "櫻井皓基",
-        "東海林亜祐"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 2,
-      "genres": []
-    },
-    {
-      "id": 1598426,
-      "title": "2025年版 漫才 爆笑問題のツーショット",
-      "original_title": "2025年版 漫才 爆笑問題のツーショット",
-      "date": "2025-11-28",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/4hfkBnp9ehIfWHSUvQ0b9N92nk4.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "爆笑問題のオリジナル撮り下ろし単独漫才ライブステージ「爆笑問題のツーショット」。２０２５年の出来事を６０分超えのノンストップ漫才で総括！  人気お笑いコンビ、爆笑問題のライフワークともいえるオリジナル撮り下ろし漫才「爆笑問題のツーショット」。2006年にスタートし、今回で第21弾となるシリーズ最新作“2025年度版”を独占放送・配信する。\r その年に起きた政治、経済、芸能、スポーツなど幅広いジャンルの出来事を、60分超えのノンストップ漫才で笑いに昇華！グッドなニュースもバッドなニュースも、悲喜こもごもさまざまな出来事があった2025年。果たして爆笑問題の2人はどの時事ネタを取り上げ、どのような漫才にしてみせるのか……！？普段のテレビ番組ではなかなか観ることのできない貴重なオリジナルステージ。1年の締めくくりに、ぜひとも爆笑問題の世界に引きずり込まれてほしい。",
-      "tmdb": "https://www.themoviedb.org/movie/1598426",
-      "director": null,
-      "director_id": null,
-      "cast": [
-        "太田光",
-        "田中裕二"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 0,
-      "genres": []
-    },
-    {
-      "id": 1591402,
-      "title": "セフレの品格 慟哭",
-      "original_title": "セフレの品格 慟哭",
-      "date": "2025-11-28",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/gD3ud4YnNbY0GjOBOYLhPcqqeNy.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1591402",
-      "director": "城定秀夫",
-      "director_id": 572028,
-      "cast": [
-        "行平あい佳",
-        "青柳翔",
-        "片山萌美",
-        "Riria Sakagami"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 89,
-      "genres": [
-        "ロマンス",
-        "ドラマ"
-      ]
-    },
-    {
-      "id": 1576359,
-      "title": "MGA MAGICAL 10 YEARS ANNIVERSARY LIVE ～FJORD～ ON SCREEN",
-      "original_title": "MGA MAGICAL 10 YEARS ANNIVERSARY LIVE ～FJORD～ ON SCREEN",
-      "date": "2025-11-28",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/7xFWrLR6orhKvL2lMuJPO2apnbL.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "大森元貴（Vo/Gt）、若井滉斗（Gt）、藤澤涼架（Key）によるスリーピースバンド「Mrs. GREEN APPLE」。2025年にデビュー10周年を迎えた彼らは、7月26日・27日に横浜・山下ふ頭の特設会場で野外ライブを開催。会場、配信、ライブビューイングを含め、2日間で延べ35万人以上を熱狂させた。本作では、同バンド史上最大規模となったライブの模様をカメラに収め、「コロンブス」「ライラック」「天国」「StaRt」といった人気曲や、ライブで披露された新曲「Variety」など、全23曲のパフォーマンスを新たな映像と編集で再構築。日本人アーティストによるライブフィルムとしては初となるIMAX上映も実施し、圧巻のステージパフォーマンスと会場の熱気を没入感たっぷりにスクリーンに再現する。",
-      "tmdb": "https://www.themoviedb.org/movie/1576359",
-      "director": "稲垣哲朗",
-      "director_id": 3016408,
-      "cast": [
-        "大森元貴",
-        "若井滉斗",
-        "藤澤涼架"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 158,
-      "genres": [
-        "ドキュメンタリー",
-        "音楽"
-      ]
-    },
-    {
-      "id": 1576350,
-      "title": "MGA MAGICAL 10 YEARS DOCUMENTARY FILM 〜THE ORIGIN〜",
-      "original_title": "MGA MAGICAL 10 YEARS DOCUMENTARY FILM 〜THE ORIGIN〜",
-      "date": "2025-11-28",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/pDs73n48ol717Uk2QvEIY08V3jr.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "大森元貴（Vo/Gt）、若井滉斗（Gt）、藤澤涼架（Key）の3人で構成されるバンド「Mrs. GREEN APPLE」。数々の記録を打ち立て、令和の音楽界を牽引する彼らは、音楽はもちろん、演技やMCなど多彩な活躍でエンタメシーンを盛りあげ続けている。そんな彼らにとって初のドキュメンタリー映画となる本作では、映画とともに生まれた楽曲「Variety」が観客に届くまでの300日間に密着。大森が楽曲をゼロから作りあげていく姿が初めて明かされるほか、トップランナーであり続ける彼らの原点でもある“ひたすらに音楽に真摯に向きあう姿”をカメラがとらえる。そして唯一無二の3人が抱える葛藤と思いが、赤裸々に映し出される。",
-      "tmdb": "https://www.themoviedb.org/movie/1576350",
-      "director": "豊島圭介",
-      "director_id": 133693,
-      "cast": [
-        "大森元貴",
-        "若井滉斗",
-        "藤澤涼架"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 125,
-      "genres": [
-        "ドキュメンタリー",
-        "音楽"
-      ]
-    },
-    {
-      "id": 1557351,
-      "title": "そこにきみはいて",
-      "original_title": "そこにきみはいて",
-      "date": "2025-11-28",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/t1h8BhEr5kDadPpLwu64An2aPDp.jpg",
-      "score": 7.0,
-      "votes": 1,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1557351",
-      "director": "竹馬靖具",
-      "director_id": 455286,
-      "cast": [
-        "福地桃子",
-        "寛一郎",
-        "中川龍太郎",
-        "兒玉遥"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 97,
-      "genres": [
-        "ドラマ"
-      ]
-    },
-    {
-      "id": 1548626,
-      "title": "栄光のバックホーム",
-      "original_title": "栄光のバックホーム",
-      "date": "2025-11-28",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/8cwA3PUqjEL7XMwr1vZEFXLsz5e.jpg",
-      "score": 7.0,
-      "votes": 2,
-      "overview": "2013年のドラフト会議で、阪神タイガースから2位指名を受けた18歳の横田慎太郎。16年の開幕戦では一軍のスタメンに抜てきされ、初ヒットを記録するなど、誰もがその将来に大きな期待を寄せていた。ところが間もなく、慎太郎の視界にボールが二重に見えるという異変が生じる。医師の診断は脳腫瘍という、21歳の若者には過酷なものだった。それでも慎太郎は、家族や恩師、チームメイトら多くの人々に支えられながら、病との闘いに立ち向かっていく。19年9月の引退試合では、奇跡のバックホームを披露し、スタジアムを感動に包んだ。しかし、慎太郎のドラマはそこで終わりではなかった。",
-      "tmdb": "https://www.themoviedb.org/movie/1548626",
-      "director": "秋山純",
-      "director_id": 2202638,
-      "cast": [
-        "Takaya Matsutani",
-        "鈴木京香",
-        "前田拳太郎",
-        "伊原六花"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 135,
-      "genres": [
-        "ドラマ"
-      ]
-    },
-    {
-      "id": 1538906,
-      "title": "仮面ライダーガヴ ギルティ・パルフェ",
-      "original_title": "仮面ライダーガヴ ギルティ・パルフェ",
-      "date": "2025-11-28",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/xALW2RPKoC8W2CXPF8oxGXpz8jK.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "史上初！　お菓子の仮面ライダー誕生!! 人間と“グラニュート”の間に生まれた青年・ショウマは、人間の世界で仮面ライダーガヴとして戦い、ストマック社やグラニュート界の大統領ボッカ・ジャルダックを追いつめ、闇菓子をこの世から消し去ることに成功した。 ショウマは人間界で、闇菓子に代わる「光菓子」の研究を進め、 絆斗はフリーライターとして、仮面ライダーたちの戦いの日々の記録を残すべく、 いまも取材を続けていた。そしてラキアはひとり、グラニュート界に残った。 しかし、平穏だった人間界で新たな事件が発生、ショウマをふたたび戦いの場へと急がせる。 絆斗の身体に起こった、重大な異変とは？ そして人間界で生き残っていた、大統領令嬢リゼル・ジャルダックの現在は？ ここに、お菓子の仮面ライダーたちの、最後の戦いが始まった……！",
-      "tmdb": "https://www.themoviedb.org/movie/1538906",
-      "director": "柴崎貴行",
-      "director_id": 1107015,
-      "cast": [
-        "知念英和",
-        "日野友輔",
-        "宮部のぞみ",
-        "庄司浩平"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 58,
-      "genres": [
-        "アクション",
-        "ファンタジー",
-        "アドベンチャー"
-      ]
-    },
-    {
-      "id": 1537620,
-      "title": "消滅世界",
-      "original_title": "消滅世界",
-      "date": "2025-11-28",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/vQmkn610Vj7iQOHeo6DrdPD0f4S.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1537620",
-      "director": null,
-      "director_id": null,
-      "cast": [
-        "蒔田彩珠",
-        "栁俊太郎",
-        "恒松祐里",
-        "結木滉星"
-      ],
-      "countries": [],
-      "runtime": 115,
-      "genres": [
-        "ドラマ"
-      ]
-    },
-    {
-      "id": 1536538,
-      "title": "Ryuichi Sakamoto: Diaries",
-      "original_title": "Ryuichi Sakamoto: Diaries",
-      "date": "2025-11-28",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/btXkHsBrpA2xKnKcF2RotDdQgT4.jpg",
-      "score": 8.0,
-      "votes": 1,
-      "overview": "命が尽きるその瞬間まで音楽への情熱を貫き、創作し続けた坂本龍一。本人が綴った「日記」を軸に、遺族全面協力のもと提供された貴重なプライベート映像やポートレート、未発表の音楽を交え、稀代の音楽家の最後の3年半の軌跡を辿る。今なお国も世代も超えて我々の心を掴み続ける坂本龍一は、命の終わりとどう向き合い、何を残そうとしたのか──。",
-      "tmdb": "https://www.themoviedb.org/movie/1536538",
-      "director": "Kensho Omori",
-      "director_id": 5742427,
-      "cast": [
-        "坂本龍一",
-        "田中泯"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 96,
-      "genres": [
-        "ドキュメンタリー",
-        "音楽"
-      ]
-    },
-    {
-      "id": 1499101,
-      "title": "ナイトフラワー",
-      "original_title": "ナイトフラワー",
-      "date": "2025-11-28",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/5mMiHhND3BWx5n53dhErTpnOLR7.jpg",
-      "score": 7.0,
-      "votes": 3,
-      "overview": "借金取りに追われ、2人の子どもを連れて東京へ逃げてきた永島夏希は、昼も夜も必死に働いてもなお、明日の食べものにさえ困る生活を送っていた。そんなある日、夜の街でドラッグの密売現場に遭遇した彼女は、自らも売人になることを決意する。心に深い孤独を抱える格闘家・芳井多摩恵と出会った夏希は、ボディガード役を買って出た彼女とタッグを組み、さらに危険な取引に手を伸ばす。しかし、ある女子大学生の死をきっかけに、夏希と多摩恵の運命は思わぬ方向へ転がりはじめる。",
-      "tmdb": "https://www.themoviedb.org/movie/1499101",
-      "director": "内田英治",
-      "director_id": 579313,
-      "cast": [
-        "北川景子",
-        "森田望智",
-        "佐久間大介",
-        "渋川清彦"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 124,
-      "genres": [
-        "ドラマ"
-      ]
-    },
-    {
-      "id": 1461775,
-      "title": "兄を持ち運べるサイズに",
-      "original_title": "兄を持ち運べるサイズに",
-      "date": "2025-11-28",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/bJRpVBQZBYU8vXT3ZPEj6xF7BD4.jpg",
-      "score": 6.8,
-      "votes": 8,
-      "overview": "ある日、理子のもとに警察から電話が入る。それは、何年も会っていない兄が死んだという知らせだった。発見したのは、兄と暮らしていた息子の良一だという。「早く、兄を持ち運べるサイズにしてしまおう」。そう考えた理子は東北へ向かい、警察署で7年ぶりに兄の元妻・加奈子と、その娘・満里奈と再会する。兄たちが住んでいたゴミ屋敷と化したアパートを片づけていた3人は、壁に貼られた家族写真を見つける。そこには、子ども時代の兄と理子が写ったものや、兄と加奈子、満里奈、良一という、兄が築いた家庭の写真などがあった。同じように迷惑をかけられたはずの加奈子は、兄の後始末をしながら悪口を言い続ける理子に、「もしかしたら、理子ちゃんには、あの人の知らないところがあるのかな」と言う。これをきっかけに、理子たちはそれぞれに家族を見つめ直すことになる。",
-      "tmdb": "https://www.themoviedb.org/movie/1461775",
-      "director": "中野量太",
-      "director_id": 1147289,
-      "cast": [
-        "柴咲コウ",
-        "満島ひかり",
-        "オダギリジョー",
-        "青山姫乃"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 126,
-      "genres": [
-        "ドラマ",
-        "コメディ"
-      ]
-    },
-    {
-      "id": 1449863,
-      "title": "佐藤さんと佐藤さん",
-      "original_title": "佐藤さんと佐藤さん",
-      "date": "2025-11-28",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/vJNZqmzBLRpQPsLCTK7JfdSDSG9.jpg",
-      "score": 6.833,
-      "votes": 3,
-      "overview": "佐藤サチ（22）は、ダンス好きの活発なアウトドア派。佐藤タモツ（23）は、正義感の強い真面目なインドア派 。2人は正反対な性格だがなぜか気が合い、程なくして付き合い同棲を始める。そして5年後。弁護士を夢見るタモツは、司法試験を受けるが不合格が続く。会社員として働いていたサチは、 一人孤独に頑張るタモツを助けようと、一緒に勉強を始める。数年経ってもタモツは相変わらず不合格だった一方で、サチが司法試験に合格。そんな中、サチの妊娠が発覚し、2人は結婚することになる。  産後すぐに、弁護士として働き出したサチに対し、 タモツは塾講師のアルバイトをしながら家で息子の世話をし、その片手間に司法試験の勉強をする。そんな中、忙しいサチが息子の支度を忘れたり、家でのだらしない姿にタモツはイライラが募る。 育児に対する考え方も全く違う2人は対立し、次第に絶妙に保たれていたはずのバランスが崩れ始める。",
-      "tmdb": "https://www.themoviedb.org/movie/1449863",
-      "director": "天野千尋",
-      "director_id": 1385969,
-      "cast": [
-        "岸井ゆきの",
-        "宮沢氷魚",
-        "藤原さくら",
-        "三浦獠太"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 114,
-      "genres": [
-        "ドラマ",
-        "ロマンス"
-      ]
-    },
     {
       "id": 1617338,
       "title": "ミュージカル『エリザベート』",
@@ -20835,7 +20331,7 @@
         "音楽",
         "ドキュメンタリー"
       ],
-      "checked_at": "2026-11-21T23:14:35.761772+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 517815,
@@ -20864,7 +20360,7 @@
       "genres": [
         "ドラマ"
       ],
-      "checked_at": "2026-11-21T23:14:35.761772+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1102390,
@@ -20893,7 +20389,7 @@
       "genres": [
         "ドラマ"
       ],
-      "checked_at": "2026-11-21T23:14:35.761772+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1400940,
@@ -20903,8 +20399,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/6ttcIVdQbS6esi5wPEUuVKQN8SX.jpg",
-      "score": 7.398,
-      "votes": 467,
+      "score": 7.4,
+      "votes": 485,
       "overview": "ゴッサムの路地裏で育った少年から、ハリウッドの主演俳優へ。瞬く間にスターの座へ駆け上がったマット・ヘイゲンだったが、地元の犯罪組織のボスによって顔を無残に損なわれ、その輝かしいキャリアは突然、悲劇的な終わりを迎える。周囲のスタッフにも見捨てられ、すべてを失ったマットは、最先端の治療に最後の望みを託す。奇跡的に元の姿を取り戻した彼だったが、その治療は思いもよらぬ形で彼の現実感覚を蝕んでいく。やがてマットは、すべてを呑み込むほどの復讐心に駆られ、破滅への道を転がり落ちていく——。",
       "tmdb": "https://www.themoviedb.org/movie/1400940",
       "director": "ジェームズ・ワトキンス",
@@ -20916,7 +20412,7 @@
         "マックス・ミンゲラ"
       ],
       "countries": [
-        "United States of America"
+        "United States"
       ],
       "runtime": 109,
       "genres": [
@@ -20924,7 +20420,7 @@
         "スリラー",
         "サイエンスフィクション"
       ],
-      "checked_at": "2026-11-21T23:14:35.761772+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1748514,
@@ -20953,7 +20449,7 @@
       "genres": [
         "ドラマ"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1646897,
@@ -20983,7 +20479,7 @@
         "犯罪",
         "ドラマ"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1555226,
@@ -21012,7 +20508,7 @@
       "genres": [
         "ドラマ"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 164328,
@@ -21043,7 +20539,7 @@
         "ドラマ",
         "ファミリー"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1575667,
@@ -21074,7 +20570,7 @@
         "ホラー",
         "スリラー"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1807431,
@@ -21103,7 +20599,7 @@
       "genres": [
         "ドラマ"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1785779,
@@ -21141,8 +20637,8 @@
       "event": "theatrical",
       "service": "リバイバル上映",
       "poster": "https://image.tmdb.org/t/p/w500/4iwcFGxdnsMWrvoqsgmU2TQfL6K.jpg",
-      "score": 7.712,
-      "votes": 1114,
+      "score": 7.7,
+      "votes": 1119,
       "overview": "2071年、火星。高速道路でタンクローリーが爆発事故を起こし、タンクから漏れだした物質で500人以上が死傷する大惨事となる。正体不明のバイオ兵器を使用したテロの可能性があることから、火星政府は犯人に史上最高の懸賞金をかけると発表。貧困に喘ぐビバップ号クルーたちが眼の色を変えたのは当然だった……。",
       "tmdb": "https://www.themoviedb.org/movie/11299",
       "director": "渡辺信一郎",
@@ -21162,7 +20658,7 @@
         "アニメーション",
         "サイエンスフィクション"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00",
+      "checked_at": "2026-11-29T06:02:53.851260+00:00",
       "revival": true,
       "original_jp_release_date": "2001-09-01",
       "revival_evidence": "TMDB JP theatrical release history"
@@ -21190,7 +20686,7 @@
       "countries": [],
       "runtime": 114,
       "genres": [],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1814090,
@@ -21222,7 +20718,7 @@
         "戦争",
         "ドラマ"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1807421,
@@ -21246,7 +20742,7 @@
       "genres": [
         "ドキュメンタリー"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1807401,
@@ -21272,7 +20768,7 @@
       "genres": [
         "ドキュメンタリー"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1369767,
@@ -21302,7 +20798,7 @@
         "ドラマ",
         "音楽"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1820214,
@@ -21328,7 +20824,7 @@
         "ドラマ",
         "謎"
       ],
-      "checked_at": "2026-11-21T23:14:35.761772+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1381071,
@@ -21338,8 +20834,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/zpcoFlZwyLnBt7bb5wmvGDCdg06.jpg",
-      "score": 7.69,
-      "votes": 232,
+      "score": 7.6,
+      "votes": 320,
       "overview": "第96回アカデミー賞でアジア映画として初の視覚効果賞を受賞するなど、世界的に大きな話題を集めた「ゴジラ－1.0」の続編。山崎貴が引き続き監督・脚本・VFXを担い、前作から2年後の世界を舞台に、再び姿を現したゴジラとの新たな戦いを描き出す。  戦争によって「無（ゼロ）」となった日本を、ゴジラが「負（マイナス）」に叩き落としてから2年。もがき苦しみながらも復興を遂げ、ようやく取り戻したはずの日常に、再びゴジラが襲いかかる。人々はこの戦いを終わらせるべく、総力を結集して新たな作戦に乗り出す。  キャストは、前作でゴジラと壮絶な死闘を繰り広げた主人公・敷島浩一役の神木隆之介、ゴジラに襲われながらも奇跡的に一命をとりとめたヒロイン・敷島典子役の浜辺美波をはじめ、山田裕貴、佐々木蔵之介、安藤サクラ、吉岡秀隆ら前作の顔ぶれが再集結。さらに新たなメンバーとして、気象台から大型災害対策事務局に出向した天才気象予報官・青山真琴役で長澤まさみ、戦争で心に深い傷を負った生物学者・村上寛治役で田中泯、医師・緒方役で國村隼が出演。",
       "tmdb": "https://www.themoviedb.org/movie/1381071",
       "director": "山崎貴",
@@ -21347,8 +20843,8 @@
       "cast": [
         "神木隆之介",
         "浜辺美波",
-        "田中泯",
-        "吉岡秀隆"
+        "吉岡秀隆",
+        "田中泯"
       ],
       "countries": [
         "Japan"
@@ -21359,7 +20855,7 @@
         "ホラー",
         "アクション"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1797226,
@@ -21388,7 +20884,7 @@
       "genres": [
         "音楽"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1278101,
@@ -21399,7 +20895,7 @@
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/5le1y4AKBSUJ5XTIG4ClGDL2rpC.jpg",
       "score": 8.8,
-      "votes": 161,
+      "votes": 162,
       "overview": "フィクションとドキュメンタリー双方で活躍するヤン・リーナーの監督作品。障がいを持ちながらも力強く生きる若者を、その母、祖母との関係のなかに描く。『少年の君』（19）でスターとなったイー・ヤンチェンシーが主演。",
       "tmdb": "https://www.themoviedb.org/movie/1278101",
       "director": "Yang Lina",
@@ -21418,7 +20914,7 @@
         "ドラマ",
         "ファミリー"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1773014,
@@ -21447,7 +20943,7 @@
       "genres": [
         "ドラマ"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1707282,
@@ -21476,7 +20972,7 @@
       "genres": [
         "ドラマ"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1567149,
@@ -21496,7 +20992,7 @@
         "佐藤祐基",
         "徳山秀典",
         "加藤和樹",
-        "弓削智久"
+        "荒木飛羽"
       ],
       "countries": [
         "Japan"
@@ -21507,7 +21003,7 @@
         "アクション",
         "ドラマ"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1527427,
@@ -21538,7 +21034,7 @@
         "ロマンス",
         "ドラマ"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1313587,
@@ -21568,9 +21064,10 @@
         "アニメーション",
         "サイエンスフィクション",
         "アクション",
-        "ドラマ"
+        "ドラマ",
+        "音楽"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1283515,
@@ -21579,9 +21076,9 @@
       "date": "2026-11-06",
       "event": "theatrical",
       "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/rmaNMA1seHqpjtnYKzyynFAr1g8.jpg",
-      "score": 7.0,
-      "votes": 728,
+      "poster": "https://image.tmdb.org/t/p/w500/tDTM8p0ho8mOAd642J0XEnuJVbG.jpg",
+      "score": 6.976,
+      "votes": 801,
       "overview": "仕事にも人生にも行き詰まっている売れない作家ローウェン・アシュリー（ダコタ・ジョンソン）のもとへ、突然、驚くようなオファーが届く。それは交通事故で生死を彷徨う人気作家ヴェリティ・クロフォード（アン・ハサウェイ）のためのゴーストライター業だった。なぜ自分が選ばれたのか疑問を持ちながらも、またとないチャンスを引き受けるべく、ローウェンは人里離れたクロフォード家の邸宅へと移り住む。次第にヴェリティの夫ジェレミー（ジョシュ・ハートネット）と親密な関係になっていくローウェンだったが、ある日ヴェリティが書いたと思われる不気味な原稿を発見してしまう。そこには、夫との性愛や子供たちへの激しい感情、そして自らにまつわる衝撃の告白が記されていた── クロフォード家に一体何があったのか？ 善悪の境界線が揺らぐ中、やがてローウェンは闇深い真実に辿り着く…。",
       "tmdb": "https://www.themoviedb.org/movie/1283515",
       "director": "マイケル・ショウォーター",
@@ -21593,14 +21090,14 @@
         "Brady Wagner"
       ],
       "countries": [
-        "United States of America"
+        "United States"
       ],
       "runtime": 117,
       "genres": [
         "謎",
         "スリラー"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1795736,
@@ -21610,8 +21107,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/cvOS0T7bals4dRLsYu15YOMmgsM.jpg",
-      "score": 0.0,
-      "votes": 0,
+      "score": 8.0,
+      "votes": 1,
       "overview": "中学生の頃、いじめが原因で学校へ通えなくなり、義務教育を十分に受けられないまま大人になった潤間さやか  （桜田ひより）。学歴への引け目や生きづらさを抱えながらフリーターとして日々を過ごしていたある日、さまさまな事情から学ぶ機会を失った人たちのための\"夜間中学”があることを知る。  「もう一度やり直したいーー」勇気を振り絞って夜間中学の門を叩いたさやかは、中国残留孤児の蕗子（浅野温子）、ベトナム出身のスアン（ナターシャ）、料亭で修業に励む健児（小林虎之介）、韓国料理店を営む正子（中尾ミエ）、戦後の混乱の中で十分な教育を受けられなかった  遠見（山本學）ら、年齢も国籍も境遇も異なる仲間たちと出会う。生徒たちに寄り添う担任教師・江口（真木よう子） や夜間中学を取材する漫画家・用瀬（小泉孝太郎）  らの支えのもと、さやかの2度目の中学生活が始まる。  仲間たちとの出会いは、止まっていた彼女の人生を少しずつ動かしていくのだった。",
       "tmdb": "https://www.themoviedb.org/movie/1795736",
       "director": "中川龍太郎",
@@ -21629,7 +21126,7 @@
       "genres": [
         "ドラマ"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1807529,
@@ -21658,7 +21155,7 @@
       "genres": [
         "ドラマ"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1755423,
@@ -21686,7 +21183,7 @@
         "コメディ",
         "ドラマ"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1807445,
@@ -21716,7 +21213,7 @@
         "サイエンスフィクション",
         "ドラマ"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 106378,
@@ -21746,7 +21243,7 @@
         "ドラマ",
         "コメディ"
       ],
-      "checked_at": "2026-11-21T23:14:35.761772+00:00",
+      "checked_at": "2026-11-29T06:02:53.851260+00:00",
       "revival": true,
       "original_jp_release_date": "2009-08-08",
       "revival_evidence": "TMDB JP theatrical release history"
@@ -22028,8 +21525,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/pLEenJ0I1XqySVezRdETf2n2w7H.jpg",
-      "score": 6.792,
-      "votes": 171,
+      "score": 6.794,
+      "votes": 172,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/1147710",
       "director": "Kim Sung-han",
@@ -22049,7 +21546,7 @@
         "スリラー",
         "犯罪"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1807470,
@@ -23078,6 +22575,36 @@
       "checked_at": "2026-11-20T00:36:26.268128+00:00"
     },
     {
+      "id": 1115085,
+      "title": "ブルース・リーと101匹ドラゴン大行進!",
+      "original_title": "Enter the Clones of Bruce",
+      "date": "2026-11-27",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/fK0vCpD0Jm0KqZVIG8WQ5aM6rUm.jpg",
+      "score": 7.4,
+      "votes": 15,
+      "overview": "1973年に32歳の若さで急逝した伝説のアクションスター、ブルース・リー。彼の死後、香港をはじめ世界中の映画会社が“第2のブルース・リー”を求めて、無数のそっくりさん映画「ブルースプロイテーション」を量産した。本作は、生前の貴重な秘蔵映像と、ブルース・リィ、ブルース・リ、ドラゴン・リーといった当時のクローン俳優たちやサモ・ハン、倉田保昭ら香港映画界の関係者への6年間にわたるインタビューを通じ、熱狂と狂乱の映画史の裏側に迫るドキュメンタリー。",
+      "tmdb": "https://www.themoviedb.org/movie/1115085",
+      "director": "David Gregory",
+      "director_id": 219783,
+      "cast": [
+        "Bruce Le",
+        "Dragon Lee",
+        "ブルース・リャン",
+        "Ho Tsung-Tao"
+      ],
+      "countries": [
+        "United States"
+      ],
+      "runtime": 94,
+      "genres": [
+        "ドキュメンタリー",
+        "履歴"
+      ],
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
+    },
+    {
       "id": 1552998,
       "title": "インサイド・ガザ 封鎖の内側から",
       "original_title": "Inside Gaza",
@@ -23866,6 +23393,28 @@
         "ロマンス"
       ],
       "checked_at": "2026-11-20T23:58:58.152220+00:00"
+    },
+    {
+      "id": 1841655,
+      "title": "雷電",
+      "original_title": "雷電",
+      "date": "2026-12-11",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/teZDCOnHBRpxNDrHQtqNQA2FBMT.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1841655",
+      "director": null,
+      "director_id": null,
+      "cast": [],
+      "countries": [],
+      "runtime": 96,
+      "genres": [
+        "ドラマ"
+      ],
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1759805,
@@ -25328,6 +24877,40 @@
       "checked_at": "2026-11-20T00:36:26.268128+00:00"
     },
     {
+      "id": 1596332,
+      "title": "アメリカン・ドクター ガザ、沈黙しない医師たち",
+      "original_title": "American Doctor",
+      "date": "2027-01-30",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/sOSrlaXvItVdwU1P5Qpttcl12sd.jpg",
+      "score": 8.538,
+      "votes": 13,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1596332",
+      "director": "Poh Si Teng",
+      "director_id": 2515867,
+      "cast": [
+        "Thaer Ahmad",
+        "Mark Perlmutter",
+        "Feroze Sidhwa",
+        "Rizk Abu Shaaira"
+      ],
+      "countries": [
+        "United States",
+        "Palestinian Territories",
+        "Denmark",
+        "Malaysia",
+        "Qatar"
+      ],
+      "runtime": 90,
+      "genres": [
+        "ドキュメンタリー",
+        "戦争"
+      ],
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
+    },
+    {
       "id": 1788769,
       "title": "ガチャ-廻世界-",
       "original_title": "ガチャ-廻世界-",
@@ -25631,6 +25214,37 @@
       "checked_at": "2026-11-18T00:57:11.075241+00:00"
     },
     {
+      "id": 1329016,
+      "title": "TONY トニー",
+      "original_title": "Tony",
+      "date": "2027-02-11",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/9K3oAdknMn2uy3NwNmbRLQsPGJ8.jpg",
+      "score": 7.298,
+      "votes": 243,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1329016",
+      "director": "Matt Johnson",
+      "director_id": 1144092,
+      "cast": [
+        "ドミニク・セッサ",
+        "アントニオ・バンデラス",
+        "エミリア・ジョーンズ",
+        "Stavros Halkias"
+      ],
+      "countries": [
+        "United States",
+        "Canada"
+      ],
+      "runtime": 107,
+      "genres": [
+        "ドラマ",
+        "コメディ"
+      ],
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
+    },
+    {
       "id": 1825690,
       "title": "声よ広がれ",
       "original_title": "声よ広がれ",
@@ -25649,6 +25263,36 @@
       "runtime": 0,
       "genres": [],
       "checked_at": "2026-11-14T22:42:50.120824+00:00"
+    },
+    {
+      "id": 666,
+      "title": "セントラル・ステーション",
+      "original_title": "Central do Brasil",
+      "date": "2027-02-12",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/pL1Oc01uCmKytbwYyRY9CtnhaDC.jpg",
+      "score": 8.118,
+      "votes": 1095,
+      "overview": "かつて教師をしていたドーラは、今はリオデジャネイロの中央駅で代筆業を営んでいる。字の書けない人のために手紙を書くのが彼女の仕事だが、次第に何の感情も持たないようになり、その手紙を実際に出すことはほとんどなくなっていた。",
+      "tmdb": "https://www.themoviedb.org/movie/666",
+      "director": "ウォルター・サレス",
+      "director_id": 8574,
+      "cast": [
+        "フェルナンダ・モンテネグロ",
+        "Vinícius de Oliveira",
+        "マリリア・ペーラ",
+        "オトン・バストス"
+      ],
+      "countries": [
+        "Brazil",
+        "France"
+      ],
+      "runtime": 111,
+      "genres": [
+        "ドラマ"
+      ],
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1677235,
@@ -25767,6 +25411,37 @@
         "ドラマ"
       ],
       "checked_at": "2026-11-09T23:57:18.887336+00:00"
+    },
+    {
+      "id": 1844992,
+      "title": "劇場版ウルトラマンテオ逆襲のメネシアス",
+      "original_title": "劇場版ウルトラマンテオ逆襲のメネシアス",
+      "date": "2027-02-23",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/3WUGuAML9rFE81jxHUzSGodF6Q.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1844992",
+      "director": null,
+      "director_id": null,
+      "cast": [
+        "岩崎碧",
+        "Amane Kamiya",
+        "中田乃愛",
+        "上村侑"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 0,
+      "genres": [
+        "アクション",
+        "ドラマ",
+        "サイエンスフィクション"
+      ],
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1649075,
@@ -25999,6 +25674,35 @@
       "checked_at": "2026-11-12T18:56:17.831849+00:00"
     },
     {
+      "id": 1847501,
+      "title": "プリズム",
+      "original_title": "プリズム",
+      "date": "2027-03-05",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/j9bSIVfOYQ9iZg9HPrnsUFumyy.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1847501",
+      "director": "針生悠伺",
+      "director_id": 1699770,
+      "cast": [
+        "髙橋海人",
+        "醍醐虎汰朗",
+        "後藤剛範",
+        "Yukito Hidaka"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 112,
+      "genres": [
+        "ドラマ"
+      ],
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
+    },
+    {
       "id": 1729133,
       "title": "ダーウィンズゲーム",
       "original_title": "ダーウィンズゲーム",
@@ -26084,6 +25788,37 @@
         "履歴"
       ],
       "checked_at": "2026-11-20T00:36:26.268128+00:00"
+    },
+    {
+      "id": 1058424,
+      "title": "HOPE／ホープ",
+      "original_title": "호프",
+      "date": "2027-03-12",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/lsXPOJ8f6EIgMZItWsvUhtEcjpW.jpg",
+      "score": 6.9,
+      "votes": 799,
+      "overview": "南北国境の非武装地帯（DMZ）にほど近い海辺の静かな村「ホポ港」。無残に傷つけられた牛の死骸が発見され、虎の出没が噂される。警察署長ボムソクと猟師ソンギが調査に乗り出すが、不可解な異変が次々と発生。やがて外部との通信は途絶え、人々は恐怖と混乱に陥っていく。気づけば、村は壊滅していた。これは災厄か、それとも人類が触れてはならなかった領域なのか。小さな村で始まった異変は猛烈な勢いで暴走し、世界、そして宇宙の秩序さえも揺るがしていく。",
+      "tmdb": "https://www.themoviedb.org/movie/1058424",
+      "director": "ナ・ホンジン",
+      "director_id": 75915,
+      "cast": [
+        "ファン・ジョンミン",
+        "チョ・インソン",
+        "チョン・ホヨン",
+        "アリシア・ヴィキャンデル"
+      ],
+      "countries": [
+        "South Korea"
+      ],
+      "runtime": 157,
+      "genres": [
+        "サイエンスフィクション",
+        "謎",
+        "アクション"
+      ],
+      "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
       "id": 1275096,

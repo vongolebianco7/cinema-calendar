@@ -16,11 +16,13 @@ jobs:
           node-version: '22'
       - name: Static and data smoke tests
         run: node scripts/smoke-test.mjs
-      - name: Verify Vercel publish paths
+      - name: Verify static publish paths
         run: |
           mkdir -p public
-          cp *.html *.png *.svg *.webmanifest public/
+          cp *.html *.png *.svg *.webmanifest _headers _redirects public/
           cp -R assets js data preview my-cinelva public/
+          test -f public/_headers
+          test -f public/_redirects
           test -f public/index.html
           test -f public/my-cinelva/index.html
           test -f public/js/my-cinemap-art.js

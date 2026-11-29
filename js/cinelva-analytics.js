@@ -10,9 +10,4 @@ w.CinelvaAnalyticsQueue=[];
 function mountConsent(){const box=document.getElementById?.('anonymousMetrics');if(!box)return;box.checked=consent;box.disabled=w.navigator.doNotTrack==='1'||Boolean(w.navigator.globalPrivacyControl);box.addEventListener('change',()=>{consent=box.checked;try{w.localStorage.setItem(consentKey,consent?'yes':'no');}catch{}});}
 w.addEventListener?.('storage',event=>{if(event.key!==consentKey&&event.key!==null)return;try{consent=w.localStorage?.getItem(consentKey)==='yes';}catch{consent=false;}const box=document.getElementById?.('anonymousMetrics');if(box)box.checked=consent;});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountConsent);else mountConsent();
-// Paid Vercel custom-event calls are never used.
-if(w.location.hostname!=='cinelva.app'||w.location.pathname.includes('admin-feedback')||w.navigator.doNotTrack==='1'||w.navigator.globalPrivacyControl)return;
-w.va=w.va||function(){(w.vaq=w.vaq||[]).push(arguments);};
-w.va('beforeSend',event=>{try{const url=new URL(event.url);if(url.pathname.includes('admin-feedback'))return null;url.search='';url.hash='';return{...event,url:url.href};}catch{return null;}});
-const script=document.createElement('script');script.defer=true;script.src='/_vercel/insights/script.js';document.head.append(script);
 })();

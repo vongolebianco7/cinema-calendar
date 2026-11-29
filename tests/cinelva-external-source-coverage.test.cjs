@@ -15,9 +15,12 @@ test('streaming provider observations are not described as complete premiere cov
 
   assert.ok(sources.services.length > 0, 'provider inventory remains explicit');
   assert.ok(sources.services.every((service) => service.official_url), 'each listed service retains an official reference');
+  const officialFeedServices = new Set(feeds.feeds.map((feed) => feed.service));
+  const autoDiscoveryServices = sources.services.filter((service) => service.auto_premiere_discovery === true);
+  assert.ok(autoDiscoveryServices.length > 0, 'official-feed candidate discovery remains enabled');
   assert.ok(
-    sources.services.every((service) => service.auto_premiere_discovery === false),
-    'do not claim automated premiere discovery without a verified feed',
+    autoDiscoveryServices.every((service) => officialFeedServices.has(service.name)),
+    'automated discovery is limited to services with verified official RSS/Atom feeds',
   );
   assert.deepEqual(
     feeds.feeds.map(({ service, source_id, url, format }) => ({ service, source_id, url, format })),

@@ -56,15 +56,19 @@ class CompletenessWorkflowTests(unittest.TestCase):
         self.assertIn('pattern: completeness-*-metrics', text)
         self.assertIn('merge-multiple: true', text)
 
-    def test_non_ui_audit_changes_do_not_install_two_browsers(self):
+    def test_scorecard_browsers_run_only_for_scorecard_changes(self):
         text = WORKFLOW.read_text(encoding='utf-8')
-        self.assertIn('paths-ignore:', text)
+        pull_request = text.split('  pull_request:', 1)[1].split('  push:', 1)[0]
+        self.assertIn('paths:', pull_request)
         for path in [
-            "'docs/**'",
-            "'tests/**/*.py'",
-            "'quality/external-data-registry.json'",
+            "'quality/**'",
+            "'scripts/score_quality.py'",
+            "'scripts/quality_report.py'",
+            "'tests/product/**'",
         ]:
-            self.assertIn(path, text)
+            self.assertIn(path, pull_request)
+        self.assertNotIn("'*.html'", pull_request)
+        self.assertNotIn("'my-cinelva/**'", pull_request)
 
 
 if __name__ == '__main__':

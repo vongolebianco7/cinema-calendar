@@ -19,6 +19,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "data/streaming-official-feeds.json"
 OUTPUT = ROOT / "data/streaming-announcement-candidates.json"
 VERIFIED_CATALOG = ROOT / "data/streaming-official-current.json"
+SERVICE_REGISTRY = ROOT / "data/streaming_sources.json"
 KEYWORDS = re.compile(r"配信|映画|作品|prime video|netflix|disney|apple tv|unext|u-next|wowow|hulu", re.I)
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -107,8 +108,15 @@ def discover(config=CONFIG, output=OUTPUT, opener=urllib.request.urlopen,
     if not isinstance(verified_movies, list):
         raise ValueError("Verified streaming catalog must contain a movies list")
 
+    registry_data = json.loads(SERVICE_REGISTRY.read_text(encoding="utf-8"))
+    enabled_services = {
+        item.get("name") for item in registry_data.get("services", [])
+        if isinstance(item, dict) and item.get("auto_premiere_discovery") is True
+    }
     candidates = []
     for feed in feeds.get("feeds", []):
+        if feed.get("service") not in enabled_services:
+            raise ValueError("Official feed service does not have premiere discovery enabled")
         url = feed["url"]
         if not url.startswith("https://") or not feed.get("service"):
             raise ValueError("Official feed must have HTTPS URL and service")

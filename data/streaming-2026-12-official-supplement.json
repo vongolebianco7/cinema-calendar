@@ -4,21 +4,558 @@
   "status": "verified announced subset",
   "movies": [
     {
-      "title": "ザ・ファーザー・ミスアドベンチャー・オブ・クリフ・ブース",
-      "original_title": "THE FURTHER MIS-ADVENTURES OF CLIFF BOOTH",
-      "date": "2026-12-23",
+      "title": "トラベラー",
+      "date": "2026-12-01",
+      "event": "streaming",
+      "service": "FOD",
+      "source": "FOD公式 2026年12月上半期新規配信予定（FODプレミアム見放題）",
+      "source_url": "https://help.fod.fujitv.co.jp/hc/ja/articles/52844311173273-12%E6%9C%88%E4%B8%8A%E5%8D%8A%E6%9C%9F%E6%96%B0%E8%A6%8F%E9%85%8D%E4%BF%A1%E4%BA%88%E5%AE%9A-FOD%E3%83%97%E3%83%AC%E3%83%9F%E3%82%A2%E3%83%A0-%E3%83%AC%E3%83%B3%E3%82%BF%E3%83%AB",
+      "source_published_at": "2026-11-29",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "The Witch 魔女",
+      "date": "2026-12-01",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "アメリカン・ビューティー",
+      "date": "2026-12-01",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "ある愛の詩",
+      "date": "2026-12-01",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "エルヴィス",
+      "date": "2026-12-01",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "エルフ～サンタの国からやってきた～",
+      "date": "2026-12-01",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "キングコング：髑髏島の巨神",
+      "date": "2026-12-01",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "コラテラル",
+      "date": "2026-12-01",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "サバイビング・アース（原題）",
+      "date": "2026-12-01",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "ジャッカス ナンバー２ ザ・ムービー",
+      "date": "2026-12-01",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "スター・トレックⅠ",
+      "date": "2026-12-01",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "スター・トレックII カーンの逆襲",
+      "date": "2026-12-01",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "スター・トレックIV 故郷への長い道",
+      "date": "2026-12-01",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "スター・トレックX ネメシス",
+      "date": "2026-12-01",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "スリーピー・ホロウ",
+      "date": "2026-12-01",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "パパ VS 新しいパパ",
+      "date": "2026-12-01",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "パパ VS 新しいパパ 2",
+      "date": "2026-12-01",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "ファイブ・ナイツ・アット・フレディーズ",
+      "date": "2026-12-01",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "ポーラー・エクスプレス",
+      "date": "2026-12-01",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "ランゴ",
+      "date": "2026-12-01",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "俺たちフィギュアスケーター",
+      "date": "2026-12-01",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "流転の地球－太陽系脱出計画－",
+      "date": "2026-12-01",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "LA BOLA NEGRA",
+      "original_title": "LA BOLA NEGRA",
+      "date": "2026-12-02",
       "event": "streaming",
       "service": "Netflix",
-      "source": "Netflix Tudum release announcement; Japan Netflix title page verified",
-      "source_url": "https://www.netflix.com/tudum/articles/david-fincher-new-film-release-date",
-      "region_source_url": "https://www.netflix.com/jp/title/82054606",
-      "source_published_at": "2026-09-21",
-      "checked_at": "2026-11-22",
-      "id": 1457866,
-      "tmdb_id": 1457866,
-      "tmdb": "https://www.themoviedb.org/movie/1457866",
+      "source": "Netflix公式「新着作品」および日本向け作品ページ",
+      "source_url": "https://about.netflix.com/ja/new-to-watch",
+      "region_source_url": "https://www.netflix.com/jp/title/82964412",
       "release_year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w500/gEqfmochcRmyDQFThatTKQfH9GT.jpg"
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "デイズド・アンド・クリスマス",
+      "original_title": "In a Holidaze",
+      "date": "2026-12-02",
+      "event": "streaming",
+      "service": "Netflix",
+      "source": "Netflix公式「新着作品」および日本向け作品ページ",
+      "source_url": "https://about.netflix.com/ja/new-to-watch",
+      "region_source_url": "https://www.netflix.com/jp/title/81901411",
+      "release_year": 2026,
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "マルコス: もうひとつの世界は可能だ",
+      "original_title": "Marcos: Another World Is Possible",
+      "date": "2026-12-02",
+      "event": "streaming",
+      "service": "Netflix",
+      "source": "Netflix公式「新着作品」および日本向け作品ページ",
+      "source_url": "https://about.netflix.com/ja/new-to-watch",
+      "region_source_url": "https://www.netflix.com/jp/title/81783065",
+      "release_year": 2026,
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "サンタクロースと魔法の袋",
+      "date": "2026-12-02",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "Jão: 死後の回想録",
+      "original_title": "Jão: Tales from the Void",
+      "date": "2026-12-03",
+      "event": "streaming",
+      "service": "Netflix",
+      "source": "Netflix公式「新着作品」および日本向け作品ページ",
+      "source_url": "https://about.netflix.com/ja/new-to-watch",
+      "region_source_url": "https://www.netflix.com/jp/title/82972444",
+      "release_year": 2026,
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "呪儀 BODY PARTS",
+      "date": "2026-12-03",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "グレッグのダメ日記 にげだしたいよ！",
+      "date": "2026-12-04",
+      "event": "streaming",
+      "service": "Disney+",
+      "source": "Disney+ Japan 公式「今月のおすすめ動画ラインナップ」",
+      "source_url": "https://www.disneyplus.com/ja-jp/explore/articles/new-to-disney-plus",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "銀行家未亡人を殺したのは誰なのか",
+      "original_title": "Who Killed the Banker’s Widow?",
+      "date": "2026-12-04",
+      "event": "streaming",
+      "service": "Netflix",
+      "source": "Netflix公式「新着作品」および日本向け作品ページ",
+      "source_url": "https://about.netflix.com/ja/new-to-watch",
+      "region_source_url": "https://www.netflix.com/jp/title/81742745",
+      "release_year": 2026,
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "FUKUYAMA MASAHARU LIVE FILM@NAGASAKI 月光 ずっとこの光につながっていたんだ",
+      "date": "2026-12-04",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "劇場版 天元突破グレンラガン 紅蓮篇",
+      "date": "2026-12-04",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "劇場版 天元突破グレンラガン 螺巌篇",
+      "date": "2026-12-04",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "OUTZONE",
+      "date": "2026-12-05",
+      "event": "streaming",
+      "service": "FOD",
+      "source": "FOD公式 2026年12月上半期新規配信予定（FODプレミアム見放題）",
+      "source_url": "https://help.fod.fujitv.co.jp/hc/ja/articles/52844311173273-12%E6%9C%88%E4%B8%8A%E5%8D%8A%E6%9C%9F%E6%96%B0%E8%A6%8F%E9%85%8D%E4%BF%A1%E4%BA%88%E5%AE%9A-FOD%E3%83%97%E3%83%AC%E3%83%9F%E3%82%A2%E3%83%A0-%E3%83%AC%E3%83%B3%E3%82%BF%E3%83%AB",
+      "source_published_at": "2026-11-29",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "サクラ花 ―桜花最期の特攻―",
+      "date": "2026-12-05",
+      "event": "streaming",
+      "service": "FOD",
+      "source": "FOD公式 2026年12月上半期新規配信予定（FODプレミアム見放題）",
+      "source_url": "https://help.fod.fujitv.co.jp/hc/ja/articles/52844311173273-12%E6%9C%88%E4%B8%8A%E5%8D%8A%E6%9C%9F%E6%96%B0%E8%A6%8F%E9%85%8D%E4%BF%A1%E4%BA%88%E5%AE%9A-FOD%E3%83%97%E3%83%AC%E3%83%9F%E3%82%A2%E3%83%A0-%E3%83%AC%E3%83%B3%E3%82%BF%E3%83%AB",
+      "source_published_at": "2026-11-29",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "貧困女子は、『自助論』で世界を救えるか！？",
+      "date": "2026-12-05",
+      "event": "streaming",
+      "service": "FOD",
+      "source": "FOD公式 2026年12月上半期新規配信予定（FODプレミアム見放題）",
+      "source_url": "https://help.fod.fujitv.co.jp/hc/ja/articles/52844311173273-12%E6%9C%88%E4%B8%8A%E5%8D%8A%E6%9C%9F%E6%96%B0%E8%A6%8F%E9%85%8D%E4%BF%A1%E4%BA%88%E5%AE%9A-FOD%E3%83%97%E3%83%AC%E3%83%9F%E3%82%A2%E3%83%A0-%E3%83%AC%E3%83%B3%E3%82%BF%E3%83%AB",
+      "source_published_at": "2026-11-29",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "サヴェージ家",
+      "date": "2026-12-05",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "劇場版 ほんとうにあった怖い話～ゾクッ事故物件芸人～",
+      "date": "2026-12-05",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "フォールガイ",
+      "date": "2026-12-06",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "TURNING POINT",
+      "date": "2026-12-10",
+      "event": "streaming",
+      "service": "FOD",
+      "source": "FOD公式 2026年12月上半期新規配信予定（FODプレミアム見放題）",
+      "source_url": "https://help.fod.fujitv.co.jp/hc/ja/articles/52844311173273-12%E6%9C%88%E4%B8%8A%E5%8D%8A%E6%9C%9F%E6%96%B0%E8%A6%8F%E9%85%8D%E4%BF%A1%E4%BA%88%E5%AE%9A-FOD%E3%83%97%E3%83%AC%E3%83%9F%E3%82%A2%E3%83%A0-%E3%83%AC%E3%83%B3%E3%82%BF%E3%83%AB",
+      "source_published_at": "2026-11-29",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "TURNING POINT2",
+      "date": "2026-12-10",
+      "event": "streaming",
+      "service": "FOD",
+      "source": "FOD公式 2026年12月上半期新規配信予定（FODプレミアム見放題）",
+      "source_url": "https://help.fod.fujitv.co.jp/hc/ja/articles/52844311173273-12%E6%9C%88%E4%B8%8A%E5%8D%8A%E6%9C%9F%E6%96%B0%E8%A6%8F%E9%85%8D%E4%BF%A1%E4%BA%88%E5%AE%9A-FOD%E3%83%97%E3%83%AC%E3%83%9F%E3%82%A2%E3%83%A0-%E3%83%AC%E3%83%B3%E3%82%BF%E3%83%AB",
+      "source_published_at": "2026-11-29",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "TURNING POINT3",
+      "date": "2026-12-10",
+      "event": "streaming",
+      "service": "FOD",
+      "source": "FOD公式 2026年12月上半期新規配信予定（FODプレミアム見放題）",
+      "source_url": "https://help.fod.fujitv.co.jp/hc/ja/articles/52844311173273-12%E6%9C%88%E4%B8%8A%E5%8D%8A%E6%9C%9F%E6%96%B0%E8%A6%8F%E9%85%8D%E4%BF%A1%E4%BA%88%E5%AE%9A-FOD%E3%83%97%E3%83%AC%E3%83%9F%E3%82%A2%E3%83%A0-%E3%83%AC%E3%83%B3%E3%82%BF%E3%83%AB",
+      "source_published_at": "2026-11-29",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "TURNING POINT4",
+      "date": "2026-12-10",
+      "event": "streaming",
+      "service": "FOD",
+      "source": "FOD公式 2026年12月上半期新規配信予定（FODプレミアム見放題）",
+      "source_url": "https://help.fod.fujitv.co.jp/hc/ja/articles/52844311173273-12%E6%9C%88%E4%B8%8A%E5%8D%8A%E6%9C%9F%E6%96%B0%E8%A6%8F%E9%85%8D%E4%BF%A1%E4%BA%88%E5%AE%9A-FOD%E3%83%97%E3%83%AC%E3%83%9F%E3%82%A2%E3%83%A0-%E3%83%AC%E3%83%B3%E3%82%BF%E3%83%AB",
+      "source_published_at": "2026-11-29",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "TURNING POINT5",
+      "date": "2026-12-10",
+      "event": "streaming",
+      "service": "FOD",
+      "source": "FOD公式 2026年12月上半期新規配信予定（FODプレミアム見放題）",
+      "source_url": "https://help.fod.fujitv.co.jp/hc/ja/articles/52844311173273-12%E6%9C%88%E4%B8%8A%E5%8D%8A%E6%9C%9F%E6%96%B0%E8%A6%8F%E9%85%8D%E4%BF%A1%E4%BA%88%E5%AE%9A-FOD%E3%83%97%E3%83%AC%E3%83%9F%E3%82%A2%E3%83%A0-%E3%83%AC%E3%83%B3%E3%82%BF%E3%83%AB",
+      "source_published_at": "2026-11-29",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "ロバータ",
+      "date": "2026-12-10",
+      "event": "streaming",
+      "service": "FOD",
+      "source": "FOD公式 2026年12月上半期新規配信予定（FODプレミアム見放題）",
+      "source_url": "https://help.fod.fujitv.co.jp/hc/ja/articles/52844311173273-12%E6%9C%88%E4%B8%8A%E5%8D%8A%E6%9C%9F%E6%96%B0%E8%A6%8F%E9%85%8D%E4%BF%A1%E4%BA%88%E5%AE%9A-FOD%E3%83%97%E3%83%AC%E3%83%9F%E3%82%A2%E3%83%A0-%E3%83%AC%E3%83%B3%E3%82%BF%E3%83%AB",
+      "source_published_at": "2026-11-29",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "空中レヴュー時代",
+      "date": "2026-12-10",
+      "event": "streaming",
+      "service": "FOD",
+      "source": "FOD公式 2026年12月上半期新規配信予定（FODプレミアム見放題）",
+      "source_url": "https://help.fod.fujitv.co.jp/hc/ja/articles/52844311173273-12%E6%9C%88%E4%B8%8A%E5%8D%8A%E6%9C%9F%E6%96%B0%E8%A6%8F%E9%85%8D%E4%BF%A1%E4%BA%88%E5%AE%9A-FOD%E3%83%97%E3%83%AC%E3%83%9F%E3%82%A2%E3%83%A0-%E3%83%AC%E3%83%B3%E3%82%BF%E3%83%AB",
+      "source_published_at": "2026-11-29",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "コードギアス 反逆のルルーシュⅠ 興道",
+      "date": "2026-12-11",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "コードギアス 反逆のルルーシュⅡ 叛道",
+      "date": "2026-12-11",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "コードギアス 反逆のルルーシュⅢ 皇道",
+      "date": "2026-12-11",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "コードギアス 復活のルルーシュ",
+      "date": "2026-12-11",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "正直不動産",
+      "date": "2026-12-11",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "名無し",
+      "date": "2026-12-11",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "デッドマンズ・ワイヤー",
+      "original_title": "Dead Man's Wire",
+      "date": "2026-12-13",
+      "event": "streaming",
+      "service": "WOWOWオンデマンド",
+      "source": "WOWOWオンデマンド official film page",
+      "source_url": "https://wod.wowow.co.jp/program/207651",
+      "checked_at": "2026-11-23",
+      "id": 1263012,
+      "tmdb_id": 1263012,
+      "tmdb": "https://www.themoviedb.org/movie/1263012",
+      "poster": "https://image.tmdb.org/t/p/w500/vJfJM1L0J0OxOS4zvbEnSqOmUrh.jpg",
+      "runtime": 106
+    },
+    {
+      "title": "密輸 1970",
+      "date": "2026-12-14",
+      "event": "streaming",
+      "service": "FOD",
+      "source": "FOD公式 2026年12月上半期新規配信予定（FODプレミアム見放題）",
+      "source_url": "https://help.fod.fujitv.co.jp/hc/ja/articles/52844311173273-12%E6%9C%88%E4%B8%8A%E5%8D%8A%E6%9C%9F%E6%96%B0%E8%A6%8F%E9%85%8D%E4%BF%A1%E4%BA%88%E5%AE%9A-FOD%E3%83%97%E3%83%AC%E3%83%9F%E3%82%A2%E3%83%A0-%E3%83%AC%E3%83%B3%E3%82%BF%E3%83%AB",
+      "source_published_at": "2026-11-29",
+      "checked_at": "2026-11-29"
     },
     {
       "title": "5 - 嵐という時間 -",
@@ -37,19 +574,71 @@
       "poster": "https://image.tmdb.org/t/p/w342/eEXFBWG5F6fOwQjekuCZTNMKVOG.jpg"
     },
     {
-      "title": "デッドマンズ・ワイヤー",
-      "original_title": "Dead Man's Wire",
-      "date": "2026-12-13",
+      "title": "室井慎次 生き続ける者",
+      "date": "2026-12-15",
       "event": "streaming",
-      "service": "WOWOWオンデマンド",
-      "source": "WOWOWオンデマンド official film page",
-      "source_url": "https://wod.wowow.co.jp/program/207651",
-      "checked_at": "2026-11-23",
-      "id": 1263012,
-      "tmdb_id": 1263012,
-      "tmdb": "https://www.themoviedb.org/movie/1263012",
-      "poster": "https://image.tmdb.org/t/p/w500/vJfJM1L0J0OxOS4zvbEnSqOmUrh.jpg",
-      "runtime": 106
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "ロマンティック・キラー",
+      "date": "2026-12-18",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "フィネガン家の4人",
+      "date": "2026-12-19",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "ザ・ファーザー・ミスアドベンチャー・オブ・クリフ・ブース",
+      "original_title": "THE FURTHER MIS-ADVENTURES OF CLIFF BOOTH",
+      "date": "2026-12-23",
+      "event": "streaming",
+      "service": "Netflix",
+      "source": "Netflix Tudum release announcement; Japan Netflix title page verified",
+      "source_url": "https://www.netflix.com/tudum/articles/david-fincher-new-film-release-date",
+      "region_source_url": "https://www.netflix.com/jp/title/82054606",
+      "source_published_at": "2026-09-21",
+      "checked_at": "2026-11-22",
+      "id": 1457866,
+      "tmdb_id": 1457866,
+      "tmdb": "https://www.themoviedb.org/movie/1457866",
+      "release_year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w500/gEqfmochcRmyDQFThatTKQfH9GT.jpg"
+    },
+    {
+      "title": "ビリー・アイリッシュ - Hit Me Hard and Soft: The Tour",
+      "date": "2026-12-24",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
+    },
+    {
+      "title": "Michael／マイケル",
+      "date": "2026-12-25",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
     },
     {
       "title": "シンシン アンド ザ マウス／SINSIN AND THE MOUSE",
@@ -65,6 +654,16 @@
       "tmdb": "https://www.themoviedb.org/movie/1370545",
       "release_year": 2026,
       "poster": "https://image.tmdb.org/t/p/w500/djnoeys978pM0Fr82wck5NVIBo.jpg"
+    },
+    {
+      "title": "ランド・オブ・バッド",
+      "date": "2026-12-26",
+      "event": "streaming",
+      "service": "Prime Video",
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "source_published_at": "2026-11-27",
+      "checked_at": "2026-11-29"
     }
   ]
 }

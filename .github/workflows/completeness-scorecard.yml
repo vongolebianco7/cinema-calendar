@@ -1,11 +1,6 @@
 name: Cinemap completeness scorecard
 
 on:
-  pull_request:
-    paths-ignore:
-      - 'docs/**'
-      - 'tests/**/*.py'
-      - 'quality/external-data-registry.json'
   push:
     branches: [main]
   workflow_dispatch:

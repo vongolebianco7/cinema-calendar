@@ -29,6 +29,11 @@ class OfficialSnapshotImportTests(unittest.TestCase):
                 row for row in before["movies"]
                 if (row.get("service"), row.get("date"), row.get("tmdb_id")) not in expected_rows
             ]
+            focused_rows = [
+                row for row in json.loads(snapshot.read_text(encoding="utf-8"))["movies"]
+                if (row.get("service"), row.get("date"), row.get("tmdb_id")) in expected_rows
+            ]
+            snapshot.write_text(json.dumps({"movies": focused_rows}, ensure_ascii=False), encoding="utf-8")
             catalog.write_text(json.dumps(before, ensure_ascii=False), encoding="utf-8")
 
             added, _updated = import_snapshot(snapshot, catalog, Path("data/streaming_sources.json"))

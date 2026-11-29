@@ -15,7 +15,7 @@ class StreamingCoverageAuditTests(unittest.TestCase):
         result = audit()
         self.assertEqual(result["services_count"], 12)
         self.assertEqual(len(result["services"]), 12)
-        self.assertEqual(result["automated_premiere_services"], 0)
+        self.assertEqual(result["automated_premiere_services"], 3)
         snapshot = json.loads((ROOT / "data" / "streaming.json").read_text(encoding="utf-8"))
         cited = [record for record in snapshot["movies"]
                  if isinstance(record.get("title"), str) and record["title"].strip()
@@ -31,7 +31,9 @@ class StreamingCoverageAuditTests(unittest.TestCase):
             self.assertEqual(row["registered_approved_feeds"], expected_feeds.get(row["service"], 0))
             self.assertTrue(row["limitation"] is None or "not continuous discovery" in row["limitation"]
                             or "does not mean no releases" in row["limitation"])
-            if row["records_with_https_citations"]:
+            if row["service"] in {"Netflix", "Prime Video", "Apple TV+"}:
+                self.assertEqual(row["premiere_discovery"], "automated_verified")
+            elif row["records_with_https_citations"]:
                 self.assertEqual(row["premiere_discovery"], "manual_curated_with_citations")
             else:
                 self.assertEqual(row["premiere_discovery"], "no_cited_premiere_records")

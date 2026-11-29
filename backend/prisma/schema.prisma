@@ -6,6 +6,14 @@ generator client {
   moduleFormat = "esm"
 }
 
+generator nodeClient {
+  provider     = "prisma-client"
+  output       = "../generated/node"
+  engineType   = "client"
+  runtime      = "nodejs"
+  moduleFormat = "esm"
+}
+
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
@@ -85,7 +93,6 @@ model TheaterShowtime {
   @@index([title])
 }
 
-
 model Theater {
   id           String   @id @default(cuid())
   source       String
@@ -119,14 +126,6 @@ model Feedback {
 
   @@index([createdAt, id])
   @@index([status, createdAt, id])
-}
-
-model FeedbackRateBucket {
-  key       String   @id
-  count     Int
-  expiresAt DateTime
-
-  @@index([expiresAt])
 }
 
 // Anonymous, opt-in daily counts only. No visitor IDs or event payloads.

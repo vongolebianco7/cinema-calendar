@@ -1,10 +1,12 @@
 'use strict';
 const assert = require('node:assert/strict');
 const test = require('node:test');
+const fs = require('node:fs');
+const path = require('node:path');
 const quiz = require('../js/cinelva-poster-quiz.js');
 const diagnosis = require('../js/vivant-diagnosis.js');
 
-test('5問は既存TMDBポスターから重複なく選ぶ', () => {
+test('既存TMDBポスターから重複なく問題を選ぶ', () => {
   const questions = quiz.pickQuestions(diagnosis.FAVORITE_CHOICES, 5, () => 0.4);
   assert.equal(questions.length, 5);
   assert.equal(new Set(questions.map(movie => movie.tmdbId)).size, 5);
@@ -32,8 +34,16 @@ test('候補検索はクイズ外の映画も含め、邦題・原題で絞り�
   assert.deepEqual(quiz.movieSuggestions(payload, 'godfather').map(movie => movie.title), ['ゴッドファーザー']);
 });
 test('ポスター公開回数と誤答数に応じて得点を減らし、0点を下回らない', () => {
-  assert.equal(quiz.scoreForAnswer(0, 0), 3);
-  assert.equal(quiz.scoreForAnswer(1, 0), 2);
-  assert.equal(quiz.scoreForAnswer(2, 1), 0);
-  assert.equal(quiz.scoreForAnswer(3, 5), 0);
+  assert.equal(quiz.scoreForAnswer(0, 0), 5);
+  assert.equal(quiz.scoreForAnswer(1, 0), 4);
+  assert.equal(quiz.scoreForAnswer(4, 0), 1);
+  assert.equal(quiz.scoreForAnswer(2, 3), 0);
+  assert.equal(quiz.scoreForAnswer(4, 9), 0);
+});
+
+test('100問カタログは重複のないTMDBポスター100件で構成される', () => {
+  const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/poster-quiz-catalog.json'), 'utf8'));
+  assert.equal(catalog.questions.length, 100);
+  assert.equal(new Set(catalog.questions.map(movie => movie.tmdbId)).size, 100);
+  assert.ok(catalog.questions.every(movie => movie.title && movie.poster.startsWith('https://image.tmdb.org/t/p/')));
 });

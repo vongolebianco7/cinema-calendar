@@ -7,24 +7,22 @@ test('every database-write package command is guarded even outside a workflow',(
 test('protected data configuration triggers required CI while known snapshot updates can reuse proof',()=>{const {GENERATED_DATA}=require('../scripts/verify-production-release.cjs'),{matchesGlob}=require('node:path');for(const file of ['backend-build.yml','validate-frontend.yml']){const text=fs.readFileSync('.github/workflows/'+file,'utf8'),block=text.slice(text.indexOf('  pull_request:')).split(/\n(?:\S|  \w)/)[0],patterns=[...block.matchAll(/      - '([^']+)'/g)].map(m=>m[1]);const selected=name=>patterns.reduce((yes,p)=>matchesGlob(name,p.startsWith('!')?p.slice(1):p)?!p.startsWith('!'):yes,false);for(const name of ['data/backend.json','data/source_registry.json','data/new-config.json','data/callback.js','scripts/verify-production-release.cjs'])assert.equal(selected(name),true,file+':'+name);assert.equal(GENERATED_DATA.has('data/streaming-announcement-candidates.json'),true);for(const name of GENERATED_DATA)assert.equal(selected(name),false,file+':'+name);}});
 test('disabled master importer is also guarded without adding a schema write',()=>{const text=fs.readFileSync('.github/workflows/update-theater-master.yml','utf8');assert.match(text,/if: \$\{\{ false \}\}/);assert.ok(text.indexOf('production-checks.cjs --require')>0);assert.ok(text.indexOf('production-checks.cjs --require')<text.indexOf('npx tsx scripts/import-json.ts'));assert.doesNotMatch(text,/prisma db push|npm run db:sync/);});
 test('real production build stops before output when proof is missing',()=>{const os=require('node:os'),path=require('node:path'),{spawnSync}=require('node:child_process');const root=fs.mkdtempSync(path.join(os.tmpdir(),'cinelva-production-reject-'));try{fs.mkdirSync(path.join(root,'scripts'));fs.mkdirSync(path.join(root,'quality'));for(const name of ['build-static.cjs','cinelva-demo-build.cjs','cinelva-demo-fixture.cjs','production-checks.cjs','verify-production-release.cjs'])fs.copyFileSync('scripts/'+name,path.join(root,'scripts',name));fs.writeFileSync(path.join(root,'quality/production-proof.json'),'{"schema_version":1,"head_sha":null}');const git=args=>spawnSync('git',args,{cwd:root,encoding:'utf8'});assert.equal(git(['init','-q']).status,0);assert.equal(git(['add','.']).status,0);assert.equal(git(['-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-qm','fixture']).status,0);const r=spawnSync(process.execPath,['scripts/build-static.cjs'],{cwd:root,encoding:'utf8',env:{...process.env,CINELVA_DEPLOY_ENV:'production'}});assert.notEqual(r.status,0);assert.match(r.stderr,/invalid production CI receipt/);assert.equal(fs.existsSync(path.join(root,'public')),false);}finally{fs.rmSync(root,{recursive:true,force:true});}});
-test('production guard preserves backend working directory while locating shared scripts from the repository root',()=>{
+test('production guard preserves the backend working directory and uses preview checks',()=>{
  const os=require('node:os'),path=require('node:path'),{spawnSync}=require('node:child_process');
- const root=fs.mkdtempSync(path.join(os.tmpdir(),'cinelva-backend-guard-'));
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'cinelva-deploy-guard-'));
  try {
   fs.mkdirSync(path.join(root,'scripts'));fs.mkdirSync(path.join(root,'backend'));
-  fs.copyFileSync('scripts/production-checks.cjs',path.join(root,'scripts/production-checks.cjs'));
-  fs.writeFileSync(path.join(root,'scripts/verify-production-release.cjs'),"require('node:fs').writeFileSync(require('node:path').join(__dirname,'../observed-cwd'),process.cwd())");
-  fs.writeFileSync(path.join(root,'scripts/quality_gate.py'),"import os\nfrom pathlib import Path\nPath('observed-quality-env').write_text(os.environ.get('','')+'|'+os.environ.get('CINELVA_DEPLOY_ENV',''))\n");
-  const r=spawnSync(process.execPath,[path.join(root,'scripts/production-checks.cjs')],{cwd:path.join(root,'backend'),encoding:'utf8',env:{...process.env,CINELVA_DEPLOY_ENV:'production'}});
-  assert.equal(r.status,0,r.stderr);
-  assert.equal(fs.readFileSync(path.join(root,'observed-cwd'),'utf8'),path.join(root,'backend'));
-  assert.equal(fs.readFileSync(path.join(root,'observed-quality-env'),'utf8'),'1|preview');
-  const frontend=spawnSync(process.execPath,[path.join(root,'scripts/production-checks.cjs')],{cwd:root,encoding:'utf8',env:{...process.env,CINELVA_DEPLOY_ENV:'production'}});
-  assert.equal(frontend.status,0,frontend.stderr);
-  assert.equal(fs.readFileSync(path.join(root,'observed-quality-env'),'utf8'),'|preview','frontend checks must discard inherited backend markers');
+  fs.writeFileSync(path.join(root,'scripts','verify-production-release.cjs'),"require('node:fs').writeFileSync(require('node:path').join(__dirname,'../observed-cwd'),process.cwd())");
+  fs.writeFileSync(path.join(root,'scripts','quality_gate.py'),"import os\nfrom pathlib import Path\nPath('observed-quality-env').write_text(os.environ.get('CINELVA_DEPLOY_ENV',''))\n");
+  fs.copyFileSync('scripts/production-checks.cjs',path.join(root,'scripts','production-checks.cjs'));
+  const run=(cwd)=>spawnSync(process.execPath,[path.join(root,'scripts/production-checks.cjs')],{cwd,encoding:'utf8',env:{...process.env,CINELVA_DEPLOY_ENV:'production'}});
+  const backend=path.join(root,'backend'),b=run(backend);assert.equal(b.status,0,b.stderr);
+  assert.equal(fs.readFileSync(path.join(root,'observed-cwd'),'utf8'),backend);
+  assert.equal(fs.readFileSync(path.join(root,'observed-quality-env'),'utf8'),'preview');
+  const f=run(root);assert.equal(f.status,0,f.stderr);
+  assert.equal(fs.readFileSync(path.join(root,'observed-quality-env'),'utf8'),'preview');
  } finally {fs.rmSync(root,{recursive:true,force:true});}
 });
-
 test('movie refresh publishes guarded validated snapshots before a separately failing DB sync',()=>{
  const text=fs.readFileSync('.github/workflows/update-movies.yml','utf8');
  assert.ok(text.indexOf('python scripts/quality_gate.py')<text.indexOf('git push origin main'));

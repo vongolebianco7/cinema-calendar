@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head_sha": "b6f698879cdc2e8aa58389e75e89d23821767c41",
-  "verified_at": "2026-11-29T06:45:00Z",
-  "note": "Exact-source CI receipt for PR #922 head b6f698879cdc2e8aa58389e75e89d23821767c41. Required pull_request workflows all succeeded on this exact head: Autonomous quality gate run 46232244925, CINELVA smoke tests run 46232244924, Validate frontend run 46232244991, and Reproducible backend build run 46232244927. Mobile layout run 46232244920, continuous visual QA run 46232244949, and completeness scorecard run 46232244918 also succeeded. Validate frontend's first regression measurement exceeded WebKit timing thresholds; rerunning only that failed job succeeded. Receipt-only update; no executable source changes."
+  "head_sha": "cbfc4e49fee23f275da45bf15a41106ac835fa3d",
+  "verified_at": "2026-11-29T06:58:52Z",
+  "note": "Exact-source CI receipt for PR #919 code head cbfc4e49fee23f275da45bf15a41106ac835fa3d; Cloudflare production workflow executable digest 6a6c19b5868a2ec81f64bd016bdc6e6a4803ca3aa09f56659fbad821d1e4fbc1. Required pull_request workflows all succeeded on this exact head: Autonomous quality gate run 46235271902, CINELVA smoke tests run 46235271908, Validate frontend run 46235271926, and Reproducible backend build run 46235271962. Mobile layout run 46235271906, continuous visual QA run 46235271904, and completeness scorecard run 46235271961 also succeeded. Scorecard contract run 46235271914 succeeded."
 }

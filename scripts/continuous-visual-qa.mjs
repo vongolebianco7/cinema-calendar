@@ -18,7 +18,7 @@ try{
   const context=await browser.newContext({viewport:{width,height:844},deviceScaleFactor:1});
   // The visual audit validates layout and runtime rendering. Avoid making it
   // depend on the protected production API, whose access state can vary by CI.
-  await context.route(/^https:\/\/backend-one-gray-94\.vercel\.app\/api\//,async route=>{
+  await context.route(/^https:\/\/(?:backend-one-gray-94\.vercel\.app|cinelva-api\.vongole-bianco-7\.workers\.dev)\/api\//,async route=>{
    const pathname=new URL(route.request().url()).pathname;
    let body={movies:[],external:[],results:[],people:[],ids:[],providers:[],theaters:[],events:[],tv:[],items:[]};
    if(pathname.endsWith('/movie-detail'))body={movie:null};

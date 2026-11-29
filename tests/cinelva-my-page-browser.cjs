@@ -25,8 +25,13 @@ const { chromium, webkit } = require("playwright"),
       viewport: { width: 390, height: 844 },
       acceptDownloads: true,
     });
-    await context.route("https://backend-one-gray-94.vercel.app/**", (r) =>
-      r.abort(),
+    await context.route(
+      /^https:\/\/(?:backend-one-gray-94\.vercel\.app|cinelva-api\.vongole-bianco-7\.workers\.dev)\/api\//,
+      (r) => r.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ movies: [], external: [], results: [], people: [], ids: [], providers: [], theaters: [], events: [], tv: [], items: [] }),
+      }),
     );
     const directors = JSON.parse(
       fs.readFileSync("data/directors-mobile.json"),

@@ -253,11 +253,32 @@ jobs:
           # Cloudflare notes that filtered tails can take up to 60 seconds to exit sampling mode.
           sleep 65
           if ! kill -0 "$tail_pid" 2>/dev/null; then
-            if grep -qiE 'permission|unauthorized|forbidden|403' "$WORKER_TAIL_ERROR_FILE"; then
-              echo "Cloudflare Worker tail stream authorization failed; runtime log acceptance remains blocked."
-            else
-              echo "Cloudflare Worker tail stream exited before the probe; details suppressed."
-            fi
+            set +e
+            wait "$tail_pid"
+            tail_exit_code=$?
+            set -e
+            WORKER_TAIL_EXIT_CODE="$tail_exit_code" node --input-type=module <<'NODE'
+            import { readFileSync, statSync } from "node:fs";
+            const errorFile = process.env.WORKER_TAIL_ERROR_FILE;
+            const stderr = readFileSync(errorFile, "utf8");
+            const lower = stderr.toLowerCase();
+            let failureCategory = "unknown_tail_exit";
+            if (/permission|unauthorized|forbidden|http.?403|code.?10000/.test(lower)) failureCategory = "authorization";
+            else if (/enotfound|etimedout|econn|fetch failed|network|socket/.test(lower)) failureCategory = "network";
+            else if (/missing.{0,20}token|api.?token/.test(lower)) failureCategory = "token_configuration";
+            else if (/worker.{0,30}(not found|does not exist)|script.{0,30}(not found|does not exist)/.test(lower)) failureCategory = "worker_not_found";
+            else if (/429|rate.?limit/.test(lower)) failureCategory = "rate_limited";
+            else if (/100[0-9]{2}/.test(lower)) failureCategory = "cloudflare_api_error";
+            else if (stderr.trim()) failureCategory = "tail_stderr";
+            console.error(JSON.stringify({
+              runtime_events_captured: 0,
+              tail_process_exited_early: true,
+              tail_exit_code: Number(process.env.WORKER_TAIL_EXIT_CODE),
+              tail_output_bytes: statSync(process.env.WORKER_LOG_FILE).size,
+              tail_stderr_bytes: Buffer.byteLength(stderr),
+              failure_category: failureCategory,
+            }));
+            NODE
             exit 1
           fi
           node --input-type=module <<'NODE'

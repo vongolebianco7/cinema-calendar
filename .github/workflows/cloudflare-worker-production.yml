@@ -137,8 +137,12 @@ jobs:
           const secrets = JSON.parse(readFileSync(file, "utf8"));
           if (!process.env.TMDB_API_KEY) throw new Error("TMDB_API_KEY is required");
           secrets.TMDB_API_KEY = process.env.TMDB_API_KEY;
-          if (process.env.FEEDBACK_ADMIN_TOKEN) secrets.FEEDBACK_ADMIN_TOKEN = process.env.FEEDBACK_ADMIN_TOKEN;
+          if (process.env.FEEDBACK_ADMIN_TOKEN) {
+            if (process.env.FEEDBACK_ADMIN_TOKEN.length < 32) throw new Error("FEEDBACK_ADMIN_TOKEN must contain at least 32 characters");
+            secrets.FEEDBACK_ADMIN_TOKEN = process.env.FEEDBACK_ADMIN_TOKEN;
+          }
           if (process.env.FEEDBACK_RATE_SECRET) {
+            if (process.env.FEEDBACK_RATE_SECRET.length < 32) throw new Error("FEEDBACK_RATE_SECRET must contain at least 32 characters");
             secrets.FEEDBACK_RATE_SECRET = process.env.FEEDBACK_RATE_SECRET;
           } else {
             const listed = JSON.parse(readFileSync(process.env.EXISTING_SECRET_LIST, "utf8"));
@@ -188,8 +192,21 @@ jobs:
           if (!moviesResponse.ok || !Array.isArray(movies.movies) || movies.count !== movies.movies.length) {
             throw new Error("Production movies API check failed");
           }
+          for (const path of ["/api/feedback", "/api/metrics"]) {
+            const preflight = await fetch(`${base}${path}`, {
+              method: "OPTIONS",
+              headers: {
+                Origin: "https://cinema-calendar.pages.dev",
+                "Access-Control-Request-Method": "POST",
+              },
+            });
+            if (preflight.status !== 204 || preflight.headers.get("access-control-allow-origin") !== "https://cinema-calendar.pages.dev") {
+              throw new Error(`Production CORS preflight failed for ${path}`);
+            }
+          }
           console.log(JSON.stringify({
             health: "ok",
+            pages_cors_preflight: "ok",
             database_binding: true,
             counts: {
               movies: status.datasets?.movies?.count ?? null,

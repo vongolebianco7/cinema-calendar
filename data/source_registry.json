@@ -317,6 +317,21 @@
         "Suppress numerical comparisons after60 days or beyond next review horizon",
         "Never infer visitor eligibility/showtime availability or stack discounts; show required steps, enrolment/recurring/card fees and initial-offer conditions"
       ]
+    },
+    {
+      "id": "manual_curated_tv_schedule",
+      "name": "放送局公式のテレビ映画番組表（手動確認）",
+      "mode": "approved",
+      "purpose": [
+        "tv_schedule"
+      ],
+      "basis": "Upcoming movie listings are entered manually from official broadcaster schedule pages. No automated HTML collection or redistribution of broadcaster artwork/text is performed; only factual title, date, start time, channel and a source link are retained.",
+      "requirements": [
+        "Manual review of each item against the broadcaster's official listing",
+        "Record the official source URL and checked date for every schedule",
+        "Do not scrape pages or copy broadcaster artwork or descriptive text",
+        "Keep past broadcasts out of current/upcoming views and preserve last verified dates"
+      ]
     }
   ]
 }

@@ -108,7 +108,10 @@ jobs:
               throw new Error("Not the Cinelva database");
             }
             const password = randomBytes(32).toString("base64url");
-            await sql`ALTER ROLE cinelva_preview_ro WITH PASSWORD ${password}`;
+            if (!/^[A-Za-z0-9_-]{40,}$/.test(password)) throw new Error("Invalid generated password");
+          // Neon SQL template parameters cannot be used in ALTER ROLE's PASSWORD clause.
+          // The value is generated here and restricted to a safe literal charset above.
+          await sql.query(`ALTER ROLE cinelva_preview_ro WITH PASSWORD '${password}'`);
             const url = new URL(source);
             url.username = "cinelva_preview_ro";
             url.password = password;

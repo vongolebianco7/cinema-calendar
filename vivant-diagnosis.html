@@ -54,6 +54,7 @@
     @media(max-width:620px){.identityGrid{grid-template-columns:minmax(0,1fr) clamp(112px,34vw,136px);gap:10px}.identityVisual{grid-column:auto;grid-row:auto;width:100%;height:auto;aspect-ratio:1;justify-self:stretch;align-self:center}.favoriteChoices{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.favoriteChoices .choice{min-height:0;padding:6px 4px;text-align:left;font-size:10px;line-height:1.25}.favoriteChoices .favoriteChoice[aria-pressed="true"]{padding:5px 3px}.favoriteTitle{font-size:10px}.movies{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.movie{display:flex;flex-direction:column;gap:4px;padding:7px}.moviePoster{width:100%;grid-column:auto;grid-row:auto}.movieInfo{grid-column:auto;grid-row:auto;min-width:0}.movieInfo h3{font-size:11px;line-height:1.25;margin:3px 0}.movieInfo .genre{font-size:9px}.fieldTraceRow{grid-template-columns:76px 1fr 20px}}
   
     .shareInstagramButton{background:linear-gradient(110deg,#d94b83,#a93072);color:#fff}.shareXButton{background:#111;color:#fff;border:1px solid #606060}html[data-theme="light"] .shareXButton{background:#141414;color:#fff}
+  .shareActions button:disabled{opacity:.62;cursor:wait}
   </style>
 </head>
 <body>
@@ -253,7 +254,7 @@
         const file = await shareFilePromise;
         const payload = {files:[file], title:'VIVANT診断', text:shareText, url:shareLink};
         const supportsFileShare = typeof navigator.share === 'function' && (typeof navigator.canShare !== 'function' || navigator.canShare({files:[file]}));
-        if (supportsFileShare) { await navigator.share(payload); status.textContent = '共有シートから' + platform + 'を選んでください。画像とリンクをまとめて共有します。'; return; }
+        if (supportsFileShare) { await navigator.share(payload); status.textContent = '画像と診断リンクを共有しました。'; return; }
         downloadShareFile(file);
         try { await navigator.clipboard.writeText(shareText + ' ' + shareLink); } catch {}
         status.textContent = platform + '用の画像を保存し、URLと投稿文をコピーしました。投稿画面に両方を貼り付けてください。';
@@ -263,6 +264,9 @@
     const xShare = document.createElement('button'); xShare.type = 'button'; xShare.className = 'shareButton shareXButton'; xShare.textContent = 'Xでシェア'; xShare.addEventListener('click', () => shareFor('X'));
     const saveCard = document.createElement('button'); saveCard.type='button'; saveCard.className='saveCardButton'; saveCard.textContent='画像を保存';
     saveCard.addEventListener('click', async () => { try { downloadShareFile(await shareFilePromise); status.textContent='結果画像を保存しました'; } catch { status.textContent='画像を作成できませんでした。'; } });
+    const shareButtons = [instagramShare, xShare, saveCard]; shareButtons.forEach(button => { button.disabled = true; });
+    status.textContent = '共有画像を準備しています。';
+    shareFilePromise.then(() => { shareButtons.forEach(button => { button.disabled = false; }); status.textContent = ''; }).catch(() => { shareButtons.forEach(button => { button.disabled = false; }); status.textContent = '共有画像を準備できませんでした。'; });
     shareActions.append(instagramShare, xShare, saveCard); actions.append(status,shareActions);
     const restart = document.createElement('button'); restart.type = 'button'; restart.className = 'action'; restart.textContent = 'もう一度診断する';
     restart.addEventListener('click', () => { answers.fill(null); watched.clear(); favoriteTitles.fill(null); favoriteRounds = data.createFavoriteRounds(); index = 0; result.classList.add('hidden'); drawQuestion(); document.getElementById('quiz').scrollIntoView({behavior:'smooth',block:'start'}); });

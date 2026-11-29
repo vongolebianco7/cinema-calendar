@@ -2,6 +2,7 @@ name: Validate frontend
 
 on:
   push:
+    branches: [main]
     paths:
       - "*.html"
       - "preview/ocean/**/*.html"

@@ -35,6 +35,18 @@ class DiscoveryTests(unittest.TestCase):
             self.assertEqual(json.loads(first)["candidates"], [])
 
 
+    def test_rejects_feed_for_service_without_discovery_enabled(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            config = root / "feeds.json"
+            config.write_text(json.dumps({"feeds": [{
+                "service": "Hulu", "url": "https://news.hulu.jp/feed/"
+            }]}), encoding="utf-8")
+            def no_network(*args, **kwargs):
+                raise AssertionError("disabled service must be rejected before network access")
+            with self.assertRaisesRegex(ValueError, "discovery enabled"):
+                discover(config, root / "out.json", opener=no_network)
+
     def test_parses_registered_rss_and_atom_as_review_candidates(self):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)

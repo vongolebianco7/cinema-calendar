@@ -247,7 +247,7 @@ jobs:
           WORKER_LOG_FILE: ${{ runner.temp }}/cinelva-production-tail.jsonl
           WORKER_TAIL_ERROR_FILE: ${{ runner.temp }}/cinelva-production-tail-error.txt
         run: |
-          npx --yes wrangler@4.169.0 tail cinelva-api --format json --ip self > "$WORKER_LOG_FILE" 2> "$WORKER_TAIL_ERROR_FILE" &
+          npx --yes wrangler@4.169.0 tail cinelva-api --format json --header "x-cinelva-migration-probe: 1" > "$WORKER_LOG_FILE" 2> "$WORKER_TAIL_ERROR_FILE" &
           tail_pid=$!
           trap 'kill "$tail_pid" 2>/dev/null || true; wait "$tail_pid" 2>/dev/null || true; rm -f "$WORKER_LOG_FILE" "$WORKER_TAIL_ERROR_FILE"' EXIT
           sleep 12
@@ -260,7 +260,7 @@ jobs:
             exit 1
           fi
           node --input-type=module <<'NODE'
-          const response = await fetch("https://cinelva-api.vongole-bianco-7.workers.dev/api/health?migration_log_probe=1", { cache: "no-store" });
+          const response = await fetch("https://cinelva-api.vongole-bianco-7.workers.dev/api/health?migration_log_probe=1", { cache: "no-store", headers: { "x-cinelva-migration-probe": "1" } });
           if (!response.ok) process.exit(1);
           await response.arrayBuffer();
           NODE

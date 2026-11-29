@@ -9,6 +9,7 @@
     "db:push": "node ../scripts/production-checks.cjs --require && prisma db push",
     "db:sync": "node ../scripts/production-checks.cjs --require && prisma db push && tsx scripts/import-json.ts",
     "db:sync:theaters": "node ../scripts/production-checks.cjs --require && prisma db push && tsx scripts/import-json.ts --theaters-only",
+    "db:sync:tv": "node ../scripts/production-checks.cjs --require && prisma generate && tsx scripts/import-json.ts --tv-only",
     "db:sync:theater-master": "node ../scripts/production-checks.cjs --require && prisma db push && tsx scripts/import-json.ts --theater-master-only",
     "dev:vinext": "vite dev --port 3001",
     "build:vinext": "vite build",

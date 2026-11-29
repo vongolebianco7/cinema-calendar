@@ -117,7 +117,7 @@ jobs:
           git fetch --no-tags origin "$GITHUB_BASE_REF" --depth=1
           BASE_SHA="$(git rev-parse FETCH_HEAD)"
           git diff --name-only "$BASE_SHA" HEAD > /tmp/cinelva-frontend-changed
-          if [ -s /tmp/cinelva-frontend-changed ] && ! grep -Ev '^(assets/vivant-result(-sprites)?\.webp|js/vivant-diagnosis\.js|tests/cinelva-vivant-diagnosis(-browser)?\.cjs|vivant-diagnosis\.html|\.github/workflows/validate-frontend\.yml)$' /tmp/cinelva-frontend-changed >/dev/null; then
+          if [ -s /tmp/cinelva-frontend-changed ] && ! grep -Ev '^(assets/vivant-result(-art|-sprites)?\.webp|js/vivant-diagnosis\.js|tests/cinelva-vivant-diagnosis(-browser)?\.cjs|vivant-diagnosis\.html|\.github/workflows/validate-frontend\.yml)$' /tmp/cinelva-frontend-changed >/dev/null; then
             echo 'run_browser=false' >> "$GITHUB_OUTPUT"
             echo 'run_vivant=true' >> "$GITHUB_OUTPUT"
             echo 'Running only the VIVANT diagnosis Chromium + WebKit journey.' >> "$GITHUB_STEP_SUMMARY"

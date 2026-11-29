@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T06:04:10.128614+00:00",
+  "generated_at": "2026-11-29T06:26:19.444227+00:00",
   "note": "Calendar events only: verified Japan theatrical releases plus separately curated official streaming premiere dates. Current-availability snapshots are excluded.",
   "movies": [
     {
@@ -23485,7 +23485,7 @@
       "event": "streaming",
       "service": "Prime Video",
       "score": 7.135,
-      "votes": 3051,
+      "votes": 3054,
       "overview": "1920年代のシカゴ。スターを夢見るロキシーは、キャバレーの専属歌手ヴェルマのステージを羨望の眼差しで見ていた。そんなロキシーはある日、ショーに売り込むとの約束を守らなかった愛人と諍いを起こし、ついに彼を撃ち殺してしまう。そして逮捕され留置所に送られたロキシーは、驚くことにあのヴェルマと出会った。彼女は不倫した夫と妹を殺した罪に問われていた。しかし、マスコミ操作に長けた辣腕弁護士ビリーのおかげで、巷では一躍スター扱い。ロキシーも同じ手段でヴェルマ以上の注目を浴びようとビリーを雇う。",
       "poster": "https://image.tmdb.org/t/p/w500/bDFpVBeyqiyPssli6bi6noHEJWd.jpg",
       "source": "Prime Video公式配信予定",
@@ -29725,7 +29725,7 @@
       "original_title": "カウボーイビバップ 天国の扉",
       "date": "2026-10-30",
       "event": "theatrical",
-      "service": "劇場公開",
+      "service": "リバイバル上映",
       "poster": "https://image.tmdb.org/t/p/w500/4iwcFGxdnsMWrvoqsgmU2TQfL6K.jpg",
       "score": 7.7,
       "votes": 1119,
@@ -29748,7 +29748,10 @@
         "アニメーション",
         "サイエンスフィクション"
       ],
-      "checked_at": "2026-11-29T06:02:53.851260+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00",
+      "revival": true,
+      "original_jp_release_date": "2001-09-01",
+      "revival_evidence": "TMDB JP theatrical release history"
     },
     {
       "id": 1820858,
@@ -32547,7 +32550,7 @@
       "original_title": "南極料理人",
       "date": "2026-11-13",
       "event": "theatrical",
-      "service": "劇場公開",
+      "service": "リバイバル上映",
       "poster": "https://image.tmdb.org/t/p/w500/99vPuzrGf8cDIvpaLaTdyj0s9tF.jpg",
       "score": 7.1,
       "votes": 54,
@@ -32569,7 +32572,10 @@
         "ドラマ",
         "コメディ"
       ],
-      "checked_at": "2026-11-29T06:02:53.851260+00:00"
+      "checked_at": "2026-11-29T06:02:53.851260+00:00",
+      "revival": true,
+      "original_jp_release_date": "2009-08-08",
+      "revival_evidence": "TMDB JP theatrical release history"
     },
     {
       "id": 1306816,
@@ -32599,7 +32605,7 @@
         "コメディ",
         "ドラマ"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 338969,
@@ -32609,8 +32615,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/cCWojb6N9UcTzNVtS4bOM3vQ30x.jpg",
-      "score": 5.935,
-      "votes": 475,
+      "score": 5.943,
+      "votes": 480,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/338969",
       "director": "メイコン・ブレア",
@@ -32622,7 +32628,7 @@
         "ジュリア・デイヴィス"
       ],
       "countries": [
-        "United States of America"
+        "United States"
       ],
       "runtime": 102,
       "genres": [
@@ -32630,7 +32636,7 @@
         "コメディ",
         "サイエンスフィクション"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 467905,
@@ -32640,8 +32646,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/adIG9Tsf9FkUkJ1euYjtktSMOyT.jpg",
-      "score": 6.861,
-      "votes": 874,
+      "score": 6.839,
+      "votes": 894,
       "overview": "生まれながらに大富豪一族から追放され、貧しい生活を余儀なくされたベケット・レッドフェロー。280億ドルの遺産と「ふさわしい人生」を取り戻すため、相続に立ちはだかる親族たちを巧妙な「事故」に見せかけ抹殺していく。母親仕込みの知性を武器に暗躍するベケットだったが、ジュリアの登場で完璧な計画は狂い始め……。",
       "tmdb": "https://www.themoviedb.org/movie/467905",
       "director": "ジョン・パットン・フォード",
@@ -32662,7 +32668,7 @@
         "スリラー",
         "犯罪"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1567605,
@@ -32672,8 +32678,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/zy5CBj2ZHOqPWCW124oE4a74dZE.jpg",
-      "score": 7.7,
-      "votes": 82,
+      "score": 7.538,
+      "votes": 211,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/1567605",
       "director": "タイ・ウェスト",
@@ -32681,11 +32687,11 @@
       "cast": [
         "ジョニー・デップ",
         "ルパート・グリント",
-        "イアン・マッケラン",
-        "アンドレア・ライズボロー"
+        "デイジー・リドリー",
+        "イアン・マッケラン"
       ],
       "countries": [
-        "United States of America",
+        "United States",
         "United Kingdom"
       ],
       "runtime": 115,
@@ -32693,7 +32699,7 @@
         "ファンタジー",
         "コメディ"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1759179,
@@ -32723,7 +32729,7 @@
         "ドラマ",
         "ロマンス"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1560309,
@@ -32733,8 +32739,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/hu59kewfoT7Brzimj8KOliuh5Ih.jpg",
-      "score": 0.0,
-      "votes": 0,
+      "score": 6.0,
+      "votes": 2,
       "overview": "人との関わりを拒み孤独に生きてきた主人公の冬子が、年上の男性三束と出会い、自らの孤独や感情と向き合う物語。",
       "tmdb": "https://www.themoviedb.org/movie/1560309",
       "director": "岨手由貴子",
@@ -32753,7 +32759,7 @@
         "ドラマ",
         "ロマンス"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1236857,
@@ -32785,7 +32791,7 @@
         "アクション",
         "アドベンチャー"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1707955,
@@ -32838,7 +32844,7 @@
       "countries": [],
       "runtime": 38,
       "genres": [],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1147710,
@@ -32898,7 +32904,7 @@
       "genres": [
         "ドラマ"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1807459,
@@ -32927,7 +32933,7 @@
       "genres": [
         "ドラマ"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1433339,
@@ -32937,8 +32943,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/dJVt8OJLIzwiOcpJJiwHg88xrdb.jpg",
-      "score": 7.108,
-      "votes": 125,
+      "score": 7.107,
+      "votes": 126,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/1433339",
       "director": "イザベル・コイシェ",
@@ -32958,7 +32964,7 @@
         "ドラマ",
         "ロマンス"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 507244,
@@ -32967,8 +32973,8 @@
       "date": "2026-11-13",
       "event": "theatrical",
       "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/xR0IhVBjbNU34b8erhJCgRbjXo3.jpg",
-      "score": 6.175,
+      "poster": "https://image.tmdb.org/t/p/w500/fSXZFZVfJmC2v0TkW711QD5o76N.jpg",
+      "score": 6.196,
       "votes": 382,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/507244",
@@ -32981,7 +32987,7 @@
         "サミュエル・Ｌ・ジャクソン"
       ],
       "countries": [
-        "United States of America",
+        "United States",
         "United Kingdom",
         "Slovakia"
       ],
@@ -32991,7 +32997,7 @@
         "サイエンスフィクション",
         "コメディ"
       ],
-      "checked_at": "2026-11-21T23:14:35.761772+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1822524,
@@ -33018,7 +33024,7 @@
       "genres": [
         "アニメーション"
       ],
-      "checked_at": "2026-11-18T00:57:11.075241+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1823861,
@@ -33048,7 +33054,7 @@
         "ドラマ",
         "ロマンス"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "title": "Being Heumann",
@@ -33212,7 +33218,7 @@
       "genres": [
         "ドキュメンタリー"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1807502,
@@ -33236,7 +33242,7 @@
       "genres": [
         "ドキュメンタリー"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "title": "THE FINAL：スキル･オブ･ファイト",
@@ -33673,7 +33679,7 @@
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/ph4rTUcsXsGMcLIysFlYxWUdlYu.jpg",
       "score": 6.4,
-      "votes": 369,
+      "votes": 372,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/1159206",
       "director": "ジム・ジャームッシュ",
@@ -33685,7 +33691,7 @@
         "シャーロット・ランプリング"
       ],
       "countries": [
-        "United States of America",
+        "United States",
         "France",
         "Ireland",
         "Italy",
@@ -33696,7 +33702,7 @@
       "genres": [
         "ドラマ"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1411577,
@@ -33706,8 +33712,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/qg0MKxZtg5CROXqfXBGVZmaxGbK.jpg",
-      "score": 6.1,
-      "votes": 15,
+      "score": 6.125,
+      "votes": 16,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/1411577",
       "director": "김태용",
@@ -33726,7 +33732,7 @@
         "ファンタジー",
         "ドラマ"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1400837,
@@ -33736,26 +33742,26 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/qs0kHXbRadmtDIH5EmIoiqV0rX1.jpg",
-      "score": 6.334,
-      "votes": 452,
-      "overview": "",
+      "score": 6.579,
+      "votes": 653,
+      "overview": "同じ顔。同じ声。でも、ママじゃない。 “それ”は、最も大切な人の姿で現れる―― 　 あなたはもう、自分の家族を信じられない アカデミー賞®受賞俳優 ジェシカ・チャステイン主演　鬼才ジェームズ・ワンが仕掛ける日常侵蝕ホラー 　夫婦関係に問題を抱える家庭で過ごす7歳の少女、ベラ。 ある日、彼女は自分の部屋のクローゼットから出てきた母親と全く同じ見た目の“何か”と出会う。ベラが「アザ―・マミー」と呼ぶその存在は、ある質問を繰り返し問いかけ、次第に彼女や家族を脅かす存在となってゆく―――。",
       "tmdb": "https://www.themoviedb.org/movie/1400837",
       "director": "ロブ・サヴェージ",
       "director_id": 1129908,
       "cast": [
         "ジェシカ・チャステイン",
-        "Arabella Olivia Clark",
         "ジェイ・デュプラス",
+        "Arabella Olivia Clark",
         "カレン・アレン"
       ],
       "countries": [
-        "United States of America"
+        "United States"
       ],
       "runtime": 93,
       "genres": [
         "ホラー"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1767360,
@@ -33784,7 +33790,7 @@
       "genres": [
         "ドラマ"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1754757,
@@ -33813,7 +33819,7 @@
       "genres": [
         "ドラマ"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1746633,
@@ -33823,8 +33829,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/m2pk8MqzzfpVdWzxwqhV9ZMJ7dQ.jpg",
-      "score": 0.0,
-      "votes": 0,
+      "score": 4.0,
+      "votes": 1,
       "overview": "日曜のあと\r 2026年製作／日本\r 配給：ラビットハウス\r 劇場公開日：2026年11月20日",
       "tmdb": "https://www.themoviedb.org/movie/1746633",
       "director": "加藤拓也",
@@ -33842,7 +33848,7 @@
       "genres": [
         "ドラマ"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1724371,
@@ -33860,7 +33866,9 @@
       "director_id": 589922,
       "cast": [
         "原菜乃華",
-        "作間龍斗"
+        "作間龍斗",
+        "向井怜衣",
+        "八神慶仁郎"
       ],
       "countries": [
         "Japan"
@@ -33870,7 +33878,7 @@
         "ドラマ",
         "ロマンス"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1694711,
@@ -33880,8 +33888,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/2EQ3JA0NT6bDg0xoZlYWGSBbzqO.jpg",
-      "score": 0.0,
-      "votes": 0,
+      "score": 9.5,
+      "votes": 2,
       "overview": "アストラギウス銀河を二分するギルガメスとバララント。 この二つの勢力は、原因すら定かではない戦争を100年近く続けていた。  “百年戦争”末期――アスガルズ星系第二惑星ヴァルキュリアⅡの前線基地に、一人の女性士官マキ・シュタウフェンベルクが赴任する。 彼女は、寄せ集めの兵士で構成された懲罰部隊にあって、どんな過酷な作戦でもただ一人生還することから“魔女”と呼ばれる兵士、アッシュ・ヴァンプスを調査する任務を密かに受けていた。  戦場の真実は、戦場でしか知ることはできない。  アッシュの部隊に命じられた敵陣への強行降下作戦に、AT（アーマードトルーパー）のパイロットとしてマキは参加を決意する。  生還不可能にも見える作戦の中、戦況は刻一刻と絶望へ向かう。 戦火の中でアッシュを追うマキは、やがて彼女に秘められた真実へと近づいていく――。",
       "tmdb": "https://www.themoviedb.org/movie/1694711",
       "director": "押井守",
@@ -33902,7 +33910,7 @@
         "アクション",
         "戦争"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 920167,
@@ -33912,8 +33920,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/cCujIxpgUxGg0X1X2ItSXCso9ws.jpg",
-      "score": 0.0,
-      "votes": 0,
+      "score": 9.0,
+      "votes": 1,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/920167",
       "director": "近藤光",
@@ -33927,13 +33935,13 @@
       "countries": [
         "Japan"
       ],
-      "runtime": 125,
+      "runtime": 130,
       "genres": [
         "アニメーション",
         "ファンタジー",
         "ドラマ"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1802704,
@@ -33961,7 +33969,7 @@
         "ドキュメンタリー",
         "音楽"
       ],
-      "checked_at": "2026-11-17T01:51:35.947376+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1069537,
@@ -33990,7 +33998,7 @@
       "genres": [
         "ドラマ"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1160984,
@@ -34020,7 +34028,7 @@
         "コメディ",
         "アクション"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1088140,
@@ -34050,7 +34058,7 @@
         "ロマンス",
         "履歴"
       ],
-      "checked_at": "2026-11-20T23:58:58.152220+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1837576,
@@ -34596,8 +34604,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/gEqfmochcRmyDQFThatTKQfH9GT.jpg",
-      "score": 0.0,
-      "votes": 0,
+      "score": 7.842,
+      "votes": 19,
       "overview": "舞台は1977年のロサンゼルス。『ワンス・アポン・ア・タイム・イン・ハリウッド』から約8年後、クリフ・ブースはスタントマンを引退し、映画館のスタッフやバーテンダーとして働きながら、ハリウッドの裏問題を処理する“スタジオ・フィクサー”として暗躍している。ある日、タレントエージェントのカレン・クロスビーから依頼を受け、人気TVスターのチャーリー・ピーターズをめぐるトラブルに巻き込まれていく。さらに、チャーリーの妻トニー、元プロフットボール選手で今は映画スターの“ホット・ロッド”ことロデリック・ハリソン、そしてロサンゼルスで暗躍する謎のギャング“ヴェルドゥスコ兄弟”らが入り乱れ、クリフは再び暴力・陰謀・欲望が渦巻くハリウッドの闇へ踏み込んでいく。",
       "tmdb": "https://www.themoviedb.org/movie/1457866",
       "director": "デヴィッド・フィンチャー",
@@ -34609,15 +34617,15 @@
         "ヤーヤ・アブドゥル＝マティーン2世"
       ],
       "countries": [
-        "United States of America"
+        "United States"
       ],
       "runtime": 141,
       "genres": [
-        "コメディ",
+        "スリラー",
         "ドラマ",
-        "スリラー"
+        "コメディ"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "title": "モスキートボウル",
@@ -34735,7 +34743,7 @@
         "音楽",
         "ドキュメンタリー"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1368166,
@@ -34745,8 +34753,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/1bhR7OMdCvBYiEmqvwesfcN5qKT.jpg",
-      "score": 7.232,
-      "votes": 3378,
+      "score": 7.227,
+      "votes": 3407,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/1368166",
       "director": "ポール・フェイグ",
@@ -34758,25 +34766,25 @@
         "Michele Morrone"
       ],
       "countries": [
-        "United States of America"
+        "United States"
       ],
       "runtime": 131,
       "genres": [
         "謎",
         "スリラー"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1302904,
-      "title": "プラティカル・マジック／魔女たちの秘密",
+      "title": "プラクティカル・マジック／魔女たちの秘密",
       "original_title": "Practical Magic 2",
       "date": "2026-11-27",
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/ogwQOLbCfncjvBhFb5l0OmQH8KC.jpg",
-      "score": 7.186,
-      "votes": 401,
+      "score": 7.171,
+      "votes": 412,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/1302904",
       "director": "スサンネ・ビア",
@@ -34788,7 +34796,7 @@
         "ストッカード・チャニング"
       ],
       "countries": [
-        "United States of America"
+        "United States"
       ],
       "runtime": 130,
       "genres": [
@@ -34796,7 +34804,7 @@
         "ファンタジー",
         "コメディ"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1739765,
@@ -34814,7 +34822,9 @@
       "director_id": 1406394,
       "cast": [
         "北村匠海",
-        "出口夏希"
+        "出口夏希",
+        "佐野晶哉",
+        "宮﨑優"
       ],
       "countries": [
         "Japan"
@@ -34824,7 +34834,7 @@
         "ドラマ",
         "ロマンス"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1718930,
@@ -34852,36 +34862,40 @@
       "genres": [
         "ドラマ"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1700953,
-      "title": "タコピーの原罪 -ありがとう、また明日-",
-      "original_title": "タコピーの原罪 -ありがとう、また明日-",
+      "title": "映画『タコピーの原罪 -ありがとう、また明日-』",
+      "original_title": "映画『タコピーの原罪 -ありがとう、また明日-』",
       "date": "2026-11-27",
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/dM9eKAo5g5XiQcgEynX02WxTWr4.jpg",
-      "score": 0.0,
-      "votes": 0,
+      "score": 8.0,
+      "votes": 1,
       "overview": "ハッピーを広めるため地球に降り立った ハッピー星人のタコピーは、 人間の女の子しずかと出会う。 ピンチを救ってもらったタコピーは、 しずかの笑顔を取り戻すため、 不思議な力を持つハッピー道具で奔走する。 しかし、しずかはおうちと学校で 何か事情を抱えているようで･･･。 これは、ぼくときみの 最高にハッピーな物語────",
       "tmdb": "https://www.themoviedb.org/movie/1700953",
       "director": "飯野慎也",
       "director_id": 1819861,
       "cast": [
-        "間宮くるみ"
+        "間宮くるみ",
+        "上田麗奈",
+        "小原好美",
+        "永瀬アンナ"
       ],
       "countries": [
         "Japan"
       ],
-      "runtime": 0,
+      "runtime": 153,
       "genres": [
         "アニメーション",
         "ドラマ",
         "サイエンスフィクション",
-        "ファンタジー"
+        "ファンタジー",
+        "スリラー"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1660754,
@@ -34941,7 +34955,7 @@
         "ロマンス",
         "ドラマ"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1807521,
@@ -34970,7 +34984,7 @@
       "genres": [
         "ドラマ"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1807509,
@@ -35001,7 +35015,7 @@
         "音楽",
         "ドキュメンタリー"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1381027,
@@ -35011,8 +35025,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/d3EhDr1vCtXD67Yc3I5Ln1JBSbz.jpg",
-      "score": 7.212,
-      "votes": 401,
+      "score": 7.203,
+      "votes": 409,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/1381027",
       "director": "Jan Komasa",
@@ -35033,7 +35047,7 @@
         "謎",
         "ホラー"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00"
+      "checked_at": "2026-11-29T06:25:16.813825+00:00"
     },
     {
       "id": 1115085,

@@ -324,8 +324,11 @@ def enrich(path=INPUT, api_key=None, opener=urllib.request.urlopen, delay=0.35, 
             if needs_identity_recheck:
                 movie.pop("poster_match_status", None)
                 movie.pop("poster_match_query", None)
-            if identity.get("release_year") or identity.get("year"):
-                movie["release_year"] = identity.get("release_year") or identity.get("year")
+            identity_year = identity.get("release_year") or identity.get("year")
+            if identity_year is None:
+                identity_year = str(identity.get("release_date") or "")[:4]
+            if str(identity_year).isdigit() and 1888 <= int(identity_year) <= 2100:
+                movie["release_year"] = int(identity_year)
             if (not needs_poster or movie.get("poster")) and (not needs_runtime or movie.get("runtime")):
                 enriched += 1
             else:

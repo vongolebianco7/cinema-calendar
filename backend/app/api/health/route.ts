@@ -34,6 +34,7 @@ export async function GET(request: Request) {
         database: "down",
         database_binding: Boolean(process.env.DATABASE_URL),
         database_error_code: errorCode,
+        database_error_frames: frames,
         timestamp: new Date().toISOString(),
       },
       { status: 503 }

@@ -125,8 +125,8 @@
             return response.json();
           })
           .then(config => {
-            const baseUrl = String(config && config.base_url || '').replace(/\\/+$/, '');
-            if (!config || config.enabled !== true || !/^https?:\\/\\//i.test(baseUrl)) {
+            const baseUrl = String(config && config.base_url || '').replace(/\/+$/, '');
+            if (!config || config.enabled !== true || !/^https?:\/\//i.test(baseUrl)) {
               throw new Error('Movie API is not configured');
             }
             return baseUrl + '/api/movies';

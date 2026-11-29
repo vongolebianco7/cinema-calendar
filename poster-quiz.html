@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a0c0f">
-<title>ポスター当て | Cinelva</title><meta name="description" content="映画ポスターの一部を見て作品名を当てる全100問ゲーム。">
+<title>ポスター当て | Cinelva</title><meta name="description" content="100作品からランダムに出題するポスター当てゲーム。">
 <meta property="og:image" content="https://cinelva.vercel.app/assets/cinelva_original_colors_transparent.png"><link rel="icon" href="assets/cinelva_original_colors_transparent.png" type="image/png"><link rel="apple-touch-icon" href="assets/cinelva_original_colors_transparent.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css"><script src="js/theme.js?v=20261023-frame-2"></script>
 <style>
 
@@ -115,7 +115,7 @@ html[data-theme="light"] .posterQuizNote,html[data-theme="light"] .posterFeedbac
 <a href="feedback.html">ご意見・ご要望</a>
 </aside>
 
-<main class="posterMain"><section class="posterHero" aria-labelledby="posterTitle"><span class="eyebrow">Cinelva / GAME</span><h1 id="posterTitle">ポスター当て</h1><p>全100問。ポスターの一部から推理しよう。</p></section><section class="posterQuiz" id="posterQuiz" aria-label="ポスター当てゲーム"></section><footer class="footer">Cinelva</footer></main>
+<main class="posterMain"><section class="posterHero" aria-labelledby="posterTitle"><span class="eyebrow">Cinelva / GAME</span><h1 id="posterTitle">ポスター当て</h1><p>100作品からランダムに10問。ポスターの一部から推理しよう。</p></section><section class="posterQuiz" id="posterQuiz" aria-label="ポスター当てゲーム"></section><footer class="footer">Cinelva</footer></main>
 <script>(()=>{const b=document.getElementById("gMenuBtn"),d=document.getElementById("gDrawer"),m=document.getElementById("gDrawerMask"),x=document.getElementById("gDrawerClose");if(!b||!d||!m)return;const open=()=>{d.classList.add("show");m.classList.add("show")},close=()=>{d.classList.remove("show");m.classList.remove("show")};b.addEventListener("click",open);m.addEventListener("click",close);x&&x.addEventListener("click",close);document.addEventListener("keydown",e=>{if(e.key==="Escape")close()})})();</script>
-<script src="js/cinelva-poster-quiz.js"></script><script>(()=>{const quiz=document.getElementById("posterQuiz");quiz.textContent="問題を準備しています…";fetch("data/poster-quiz-catalog.json",{cache:"force-cache"}).then(response=>{if(!response.ok)throw new Error("catalog unavailable");return response.json()}).then(catalog=>{if(!Array.isArray(catalog.questions)||catalog.questions.length<100)throw new Error("catalog incomplete");window.CinelvaPosterQuiz.mount(quiz,catalog.questions,{count:100})}).catch(()=>{quiz.textContent="問題を読み込めませんでした。時間をおいて再度お試しください。"})})();</script>
+<script src="js/cinelva-poster-quiz.js"></script><script>(()=>{const quiz=document.getElementById("posterQuiz");quiz.textContent="問題を準備しています…";fetch("data/poster-quiz-catalog.json",{cache:"force-cache"}).then(response=>{if(!response.ok)throw new Error("catalog unavailable");return response.json()}).then(catalog=>{if(!Array.isArray(catalog.questions)||catalog.questions.length<100)throw new Error("catalog incomplete");window.CinelvaPosterQuiz.mount(quiz,catalog.questions,{count:10})}).catch(()=>{quiz.textContent="問題を読み込めませんでした。時間をおいて再度お試しください。"})})();</script>
 </body></html>

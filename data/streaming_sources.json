@@ -7,7 +7,7 @@
       "official_url": "https://about.netflix.com/ja/newsroom",
       "announcement_collection": "editorial_verified_only",
       "availability_source": "TMDB_JP_if_returned",
-      "auto_premiere_discovery": false,
+      "auto_premiere_discovery": true,
       "reviewed_premiere_hosts": [
         "about.netflix.com",
         "movies.shochiku.co.jp",
@@ -20,7 +20,7 @@
       "official_url": "https://www.aboutamazon.jp/news/entertainment",
       "announcement_collection": "editorial_verified_only",
       "availability_source": "TMDB_JP_if_returned",
-      "auto_premiere_discovery": false,
+      "auto_premiere_discovery": true,
       "reviewed_premiere_hosts": [
         "www.aboutamazon.jp"
       ],
@@ -66,7 +66,7 @@
       "official_url": "https://www.apple.com/tv-pr/news/",
       "announcement_collection": "editorial_verified_only",
       "availability_source": "TMDB_JP_if_returned",
-      "auto_premiere_discovery": false,
+      "auto_premiere_discovery": true,
       "reviewed_premiere_hosts": [
         "www.apple.com"
       ]

@@ -161,7 +161,7 @@ class StreamingPosterEnrichmentTests(unittest.TestCase):
         self.assertEqual(len(requests), 1)
         self.assertEqual(counts, (0, 1, 0))
 
-    def test_ambiguous_match_does_not_use_poster_fallback_even_when_enabled(self):
+    def test_ambiguous_exact_titles_do_not_assign_poster_or_identity(self):
         data, _, counts = self.run_fixture(
             [{"title": "The Example", "release_year": 2024}],
             {"results": [
@@ -172,6 +172,7 @@ class StreamingPosterEnrichmentTests(unittest.TestCase):
         )
         movie = data["movies"][0]
         self.assertNotIn("poster", movie)
+        self.assertNotIn("poster_match_status", movie)
         self.assertNotIn("id", movie)
         self.assertNotIn("tmdb", movie)
         self.assertEqual(counts, (0, 1, 0))

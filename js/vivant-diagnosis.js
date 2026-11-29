@@ -149,7 +149,8 @@
     const titleKey = value => String(value || '').normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
     const favoriteTitles = (Array.isArray(favoriteTitle) ? favoriteTitle : [favoriteTitle]).filter(Boolean);
     const favorites = favoriteTitles.map(title => movies.find(movie => titleKey(movie.title) === titleKey(title))).filter(Boolean);
-    favorites.forEach(favorite => exclud    const seenTitles = new Set();
+    favorites.forEach(favorite => excluded.add(favorite.id));
+    const seenTitles = new Set();
     const ranked = movies.filter(movie => {
       if (excluded.has(movie.id) || seenTitles.has(movie.title)) return false;
       seenTitles.add(movie.title);

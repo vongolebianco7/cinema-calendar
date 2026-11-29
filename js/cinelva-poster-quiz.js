@@ -46,21 +46,30 @@
     return [movie.title, ...aliases].some(title => normalizeTitle(title) === normalized);
   }
 
-  function titleSuggestions(query, candidates) {
+  function movieSuggestions(payload, query) {
     const normalizedQuery = normalizeTitle(query);
-    const movies = Array.isArray(candidates) ? candidates : [];
+    if (!normalizedQuery) return [];
+    const rows = [
+      ...(Array.isArray(payload?.movies) ? payload.movies : []),
+      ...(Array.isArray(payload?.external) ? payload.external : [])
+    ];
     const matches = [];
     const seen = new Set();
-    for (const movie of movies) {
-      if (!movie || typeof movie.title !== 'string') continue;
-      const titles = [movie.title, ...(TITLE_ALIASES.get(Number(movie.tmdbId)) || [])];
-      for (const title of titles) {
-        const normalized = normalizeTitle(title);
-        if (!seen.has(normalized) && (!normalizedQuery || normalized.includes(normalizedQuery))) {
-          seen.add(normalized);
-          matches.push(title);
-        }
-      }
+    for (const movie of rows) {
+      if (!movie || typeof movie.title !== 'string' || !movie.title.trim()) continue;
+      const id = Number(movie.tmdbId || movie.id);
+      const aliases = Number.isSafeInteger(id) ? TITLE_ALIASES.get(id) || [] : [];
+      const originalTitle = String(movie.original_title || movie.originalTitle || '').trim();
+      if (![movie.title, originalTitle, ...aliases].some(title => normalizeTitle(title).includes(normalizedQuery))) continue;
+      const key = Number.isSafeInteger(id) && id > 0 ? String(id) : normalizeTitle(movie.title);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      matches.push({
+        id: Number.isSafeInteger(id) && id > 0 ? id : null,
+        title: movie.title.trim(),
+        originalTitle,
+        year: String(movie.year || movie.release_date || movie.date || '').slice(0, 4)
+      });
     }
     return matches;
   }
@@ -101,6 +110,12 @@
     let revealCount = 0;
     let wrongCount = 0;
     let answered = false;
+    let suggestionTimer = null;
+    let suggestionController = null;
+    let suggestionSequence = 0;
+    let composing = false;
+    const suggestionCache = new Map();
+    const MOVIE_SEARCH_API = 'https://backend-one-gray-94.vercel.app/api/movies';
 
     const top = el('div', 'posterQuizTop');
     const counter = el('span', 'posterQuizCounter');
@@ -172,24 +187,76 @@
       progressBar.style.width = (questionIndex / questions.length * 100) + '%';
     }
 
-    function updateSuggestions() {
+    function hideSuggestions() {
+      suggestions.hidden = true;
+      input.setAttribute('aria-expanded', 'false');
+    }
+
+    function showSuggestions(payload, term, fallback) {
+      if (answered || input.value.trim() !== term) return;
       suggestions.replaceChildren();
-      const titles = titleSuggestions(input.value, candidates).slice(0, 9);
-      for (const title of titles) {
-        const option = button('posterAnswerSuggestion', title);
+      if (fallback) {
+        const note = el('p', 'posterAnswerSuggestionNote', '全映画候補を取得できません。登録済み作品を表示します。');
+        suggestions.append(note);
+      }
+      const movies = movieSuggestions(payload, term).slice(0, 8);
+      for (const movie of movies) {
+        const option = button('posterAnswerSuggestion', '');
         option.setAttribute('role', 'option');
         option.setAttribute('aria-selected', 'false');
+        const title = el('span', '', movie.title);
+        option.append(title);
+        if (movie.year || movie.originalTitle) {
+          const detail = [movie.year, movie.originalTitle && movie.originalTitle !== movie.title ? movie.originalTitle : ''].filter(Boolean).join(' · ');
+          option.append(el('small', '', detail));
+        }
         option.addEventListener('mousedown', event => event.preventDefault());
         option.addEventListener('click', () => {
-          input.value = title;
-          suggestions.hidden = true;
-          input.setAttribute('aria-expanded', 'false');
+          input.value = movie.title;
+          hideSuggestions();
+          input.focus();
         });
         suggestions.append(option);
       }
-      const open = !answered && titles.length > 0;
-      suggestions.hidden = !open;
-      input.setAttribute('aria-expanded', String(open));
+      if (!movies.length) {
+        suggestions.append(el('p', 'posterAnswerSuggestionNote', fallback
+          ? '候補が見つかりません。タイトルをそのまま入力できます。'
+          : '候補がありません。タイトルをそのまま入力できます。'));
+      }
+      suggestions.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+    }
+
+    function updateSuggestions() {
+      clearTimeout(suggestionTimer);
+      suggestionController?.abort();
+      const term = input.value.trim();
+      const key = normalizeTitle(term);
+      const sequence = ++suggestionSequence;
+      suggestions.replaceChildren();
+      hideSuggestions();
+      if (answered || key.length < 2) return;
+      if (suggestionCache.has(key)) {
+        showSuggestions(suggestionCache.get(key), term, false);
+        return;
+      }
+      suggestionTimer = setTimeout(async () => {
+        const controller = new AbortController();
+        suggestionController = controller;
+        try {
+          const url = MOVIE_SEARCH_API + '?q=' + encodeURIComponent(term) + '&limit=20';
+          const response = await fetch(url, { signal: controller.signal });
+          if (!response.ok) throw new Error('Movie search unavailable');
+          const payload = await response.json();
+          if (suggestionCache.size >= 30) suggestionCache.delete(suggestionCache.keys().next().value);
+          suggestionCache.set(key, payload);
+          if (sequence === suggestionSequence) showSuggestions(payload, term, false);
+        } catch (error) {
+          if (!error || error.name !== 'AbortError') {
+            if (sequence === suggestionSequence) showSuggestions({ movies: candidates }, term, true);
+          }
+        }
+      }, 250);
     }
 
     function renderQuestion() {
@@ -205,8 +272,8 @@
       feedback.className = 'posterFeedback';
       input.value = '';
       suggestions.replaceChildren();
-      suggestions.hidden = true;
-      input.setAttribute('aria-expanded', 'false');
+      hideSuggestions();
+      suggestionController?.abort();
       input.disabled = false;
       submit.disabled = false;
       form.hidden = false;
@@ -236,8 +303,8 @@
         feedback.className = 'posterFeedback isError';
       }
       form.hidden = true;
-      suggestions.hidden = true;
-      input.setAttribute('aria-expanded', 'false');
+      hideSuggestions();
+      suggestionController?.abort();
       reveal.hidden = true;
       skip.hidden = true;
       next.hidden = false;
@@ -275,8 +342,18 @@
       container.append(result);
     }
 
-    input.addEventListener('input', updateSuggestions);
-    input.addEventListener('focus', updateSuggestions);
+    input.addEventListener('compositionstart', () => {
+      composing = true;
+      clearTimeout(suggestionTimer);
+      suggestionController?.abort();
+    });
+    input.addEventListener('compositionend', () => {
+      composing = false;
+      updateSuggestions();
+    });
+    input.addEventListener('input', () => {
+      if (!composing) updateSuggestions();
+    });
 
     reveal.addEventListener('click', () => {
       if (answered || revealCount >= 3) return;
@@ -327,5 +404,5 @@
     return { questions, get score() { return totalScore; }, get correctCount() { return correctCount; } };
   }
 
-  return { POINTS_PER_POSTER, pickQuestions, normalizeTitle, matchesAnswer, titleSuggestions, scoreForAnswer, mount };
+  return { POINTS_PER_POSTER, pickQuestions, normalizeTitle, matchesAnswer, movieSuggestions, scoreForAnswer, mount };
 });

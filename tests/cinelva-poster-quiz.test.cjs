@@ -18,12 +18,15 @@ test('タイトル判定は全角・半角や空白の違いを吸収する', ()
   assert.equal(quiz.matchesAnswer('別の映画', diagnosis.FAVORITE_CHOICES[0]), false);
 });
 
-test('入力に一致する日本語・英語の候補を既存9作品から表示する', () => {
-  assert.deepEqual(quiz.titleSuggestions('トップガン', diagnosis.FAVORITE_CHOICES), ['トップガン マーヴェリック']);
-  assert.deepEqual(quiz.titleSuggestions('maverick', diagnosis.FAVORITE_CHOICES), ['Top Gun: Maverick']);
-  assert.equal(quiz.titleSuggestions('', diagnosis.FAVORITE_CHOICES).length, 18);
+test('候補検索はクイズ外の映画も含め、邦題・原題で絞り込む', () => {
+  const payload = {
+    movies: [{ id: 999, title: 'デューン 砂の惑星 PART2', original_title: 'Dune: Part Two', year: '2024' }],
+    external: [{ id: 1000, title: 'ゴッドファーザー', original_title: 'The Godfather', year: '1972' }]
+  };
+  assert.deepEqual(quiz.movieSuggestions(payload, 'Dune').map(movie => movie.title), ['デューン 砂の惑星 PART2']);
+  assert.deepEqual(quiz.movieSuggestions(payload, '砂の惑星').map(movie => movie.title), ['デューン 砂の惑星 PART2']);
+  assert.deepEqual(quiz.movieSuggestions(payload, 'godfather').map(movie => movie.title), ['ゴッドファーザー']);
 });
-
 test('ポスター公開回数と誤答数に応じて得点を減らし、0点を下回らない', () => {
   assert.equal(quiz.scoreForAnswer(0, 0), 3);
   assert.equal(quiz.scoreForAnswer(1, 0), 2);

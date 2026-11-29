@@ -172,3 +172,29 @@ jobs:
           console.log(JSON.stringify({ secret_present: true, health: result }));
           if (!result?.body?.ok || result.body.database !== "up") process.exit(1);
           NODE
+
+      - name: Verify read-only API data routes
+        run: |
+          node --input-type=module <<'NODE'
+          const base = "https://cinelva-api-pr-904-cinelva-api-preview.vongole-bianco-7.workers.dev";
+          const statusResponse = await fetch(`${base}/api/status`, { cache: "no-store" });
+          const status = await statusResponse.json();
+          if (!statusResponse.ok || !status.ok || status.database !== "up") {
+            throw new Error("Read-only status API check failed");
+          }
+          const moviesResponse = await fetch(`${base}/api/movies?limit=5`, { cache: "no-store" });
+          const movies = await moviesResponse.json();
+          if (!moviesResponse.ok || !Array.isArray(movies.movies) || movies.count !== movies.movies.length) {
+            throw new Error("Read-only movies API check failed");
+          }
+          console.log(JSON.stringify({
+            status: "ok",
+            counts: {
+              movies: status.datasets?.movies?.count ?? null,
+              releases: status.datasets?.releases?.count ?? null,
+              tv: status.datasets?.tv?.count ?? null,
+              theaters: status.datasets?.theaters?.count ?? null,
+            },
+            movies_route_returned: movies.movies.length,
+          }));
+          NODE

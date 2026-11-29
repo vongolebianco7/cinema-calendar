@@ -171,9 +171,11 @@
       selected.push(item.movie);
       genres.add(item.movie.genre);
     }
-    for (const item of ranked) if (!selected.some(movie => movie.id === item.movie.id)) {
-      selected.push(item.movie);
-      if (selected.length === 3) break;
+    if (selected.length < 3) {
+      for (const item of ranked) {
+        if (selected.length >= 3) break;
+        if (!selected.some(movie => movie.id === item.movie.id)) selected.push(item.movie);
+      }
     }
     return selected;
   }

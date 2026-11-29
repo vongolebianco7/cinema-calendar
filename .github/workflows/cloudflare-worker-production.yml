@@ -71,7 +71,9 @@ jobs:
             console.error("Missing repository secret DATABASE_URL");
             process.exit(2);
           }
-          const role = "cinelva_worker_prod";
+          const runId = process.env.GITHUB_RUN_ID;
+          if (!/^\\d+$/.test(runId ?? "")) throw new Error("Invalid GitHub Actions run ID");
+          const role = `cinelva_worker_prod_${runId}`;
           try {
             const sql = neon(source);
             const tables = await sql`SELECT
@@ -89,12 +91,7 @@ jobs:
 
             const password = randomBytes(32).toString("base64url");
             if (!/^[A-Za-z0-9_-]{40,}$/.test(password)) throw new Error("Invalid generated password");
-            const roles = await sql`SELECT rolname FROM pg_roles WHERE rolname = ${role}`;
-            if (roles.length) {
-              await sql.query(`ALTER ROLE ${role} WITH LOGIN PASSWORD '${password}' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT`);
-            } else {
-              await sql.query(`CREATE ROLE ${role} LOGIN PASSWORD '${password}' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT`);
-            }
+            await sql.query(`CREATE ROLE ${role} LOGIN PASSWORD '${password}' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT`);
             await sql.query(`GRANT USAGE ON SCHEMA public TO ${role}`);
             await sql.query(`GRANT SELECT ON TABLE public."Movie", public."Release", public."TvBroadcast", public."TheaterShowtime", public."Theater" TO ${role}`);
             await sql.query(`GRANT SELECT, INSERT, UPDATE ON TABLE public."Feedback" TO ${role}`);

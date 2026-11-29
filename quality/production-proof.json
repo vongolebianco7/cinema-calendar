@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head_sha": "9d839eafd56443ce551866b9700a8deda570f75a",
-  "verified_at": "2026-11-29T15:00:18.174Z",
-  "note": "Exact-source CI receipt for PR #940 head 9d839eafd56443ce551866b9700a8deda570f75a. Required pull_request workflows succeeded on this exact head: Autonomous quality gate run 46275686556, CINELVA smoke tests run 46275686589, Validate frontend run 46275686557, and Reproducible backend build run 46275686576. Cloudflare Pages preview succeeded at https://c54872a1.cinema-calendar.pages.dev. This receipt records verification only; production data and Worker were not changed by this commit."
+  "head_sha": "367a36be6fe2fb6dfa26bba69fd6c25db3be27ab",
+  "verified_at": "2026-11-29T22:59:30.006Z",
+  "note": "Exact-source CI receipt for poster supplement PR #943 head 367a36be6fe2fb6dfa26bba69fd6c25db3be27ab. Required pull_request workflows succeeded on this exact head: Autonomous quality gate run 46320295354, CINELVA smoke tests run 46320295334, Validate frontend run 46320295340, and Reproducible backend build run 46320295385. This receipt records verification only; production streaming data is refreshed only after the approved source reaches main."
 }

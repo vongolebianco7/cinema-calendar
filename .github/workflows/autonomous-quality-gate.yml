@@ -36,7 +36,19 @@ jobs:
           git fetch --no-tags origin "$GITHUB_BASE_REF" --depth=1
           BASE_SHA="$(git rev-parse FETCH_HEAD)"
           git diff --name-only "$BASE_SHA" HEAD > /tmp/cinelva-mobile-changed
-          if [ -s /tmp/cinelva-mobile-changed ] && ! grep -Ev '^(assets/vivant-result(-art|-sprites)?[.]webp|js/vivant-diagnosis[.]js|tests/cinelva-vivant-diagnosis(-browser|[.]test)?[.]cjs|vivant-diagnosis[.]html|[.]github/workflows/(autonomous-quality-gate|validate-frontend)[.]yml)
+          if [ -s /tmp/cinelva-mobile-changed ] && ! grep -Ev '^(assets/vivant-result(-art|-sprites)?[.]webp|js/vivant-diagnosis[.]js|tests/cinelva-vivant-diagnosis(-browser|[.]test)?[.]cjs|vivant-diagnosis[.]html|[.]github/workflows/(autonomous-quality-gate|validate-frontend)[.]yml)$' /tmp/cinelva-mobile-changed >/dev/null; then
+            echo 'run_mobile=false' >> "$GITHUB_OUTPUT"
+            echo 'run_vivant=true' >> "$GITHUB_OUTPUT"
+            echo 'VIVANT-only PR: the focused Chromium + WebKit journey covers the changed UI.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'run_vivant=false' >> "$GITHUB_OUTPUT"
+            if [ ! -s /tmp/cinelva-mobile-changed ] || grep -Ev '^(backend/|[.]github/workflows/(autonomous-quality-gate|backend-build|validate-frontend|cloudflare-worker-runtime-logs|sync-tv-cloudflare-production)[.]yml)$' /tmp/cinelva-mobile-changed >/dev/null; then
+              echo 'run_mobile=true' >> "$GITHUB_OUTPUT"
+            else
+              echo 'run_mobile=false' >> "$GITHUB_OUTPUT"
+              echo 'Skipping Chromium/WebKit mobile checks for backend-only changes.' >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
 
   deterministic:
     name: Deterministic checks (no AI)

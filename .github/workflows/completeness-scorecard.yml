@@ -2,10 +2,19 @@ name: Cinemap completeness scorecard
 
 on:
   pull_request:
-    paths-ignore:
-      - 'docs/**'
-      - 'tests/**/*.py'
+    paths:
+      - 'quality/scorecard.json'
       - 'quality/external-data-registry.json'
+      - 'quality/route-manifest.json'
+      - 'scripts/score_quality.py'
+      - 'scripts/quality_report.py'
+      - 'scripts/ci_touched_areas.py'
+      - 'scripts/map_data_compliance_metrics.py'
+      - 'tests/test_score_quality.py'
+      - 'tests/test_quality_report.py'
+      - 'tests/test_ci_touched_areas.py'
+      - 'tests/test_data_compliance_metrics.py'
+      - 'tests/product/**'
   push:
     branches: [main]
   workflow_dispatch:

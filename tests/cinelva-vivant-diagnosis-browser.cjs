@@ -94,6 +94,7 @@ assert.match(diagnosisHtml, /class="gSearchForm"/);
     });
     assert.match(shared.text, /VIVANT診断/);
     assert.match(shared.text, /おすすめ映画/);
+    assert.match(shared.text, /https:\/\/cinelva\.app\/vivant-diagnosis/);
     assert.equal(shared.url, 'https://cinelva.app/vivant-diagnosis');
     assert.equal(shared.files.length, 1);
     assert.equal(shared.files[0].name, 'vivant-diagnosis.png');

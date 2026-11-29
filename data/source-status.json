@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-29T12:44:43.642Z",
+  "generated_at": "2026-11-29T13:25:49.041Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -8,16 +8,16 @@
       "status": "automated",
       "source": "TMDB watch/providers (JustWatch)",
       "source_url": "https://developer.themoviedb.org/reference/movie-watch-providers",
-      "source_observed_at": "2026-11-29T07:09:03.278Z",
+      "source_observed_at": "2026-11-29T12:47:52.501Z",
       "max_age_hours": 168,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-movies.yml",
       "trigger": "daily 18:17 UTC and manual",
       "coverage": "Japan observations for configured providers; 7-day UI freshness is evaluated per movie checked_at. Successful observations become due after6days; daily capacity adapts from60 to200 with a hard cap and six-minute batch deadline, proportional to the eligible catalogue. API failures and overflow remain explicit; not a complete provider catalogue.",
       "observations": {
-        "total": 5185,
-        "fresh": 3768,
-        "stale": 1417,
+        "total": 5260,
+        "fresh": 4082,
+        "stale": 1178,
         "unknown": 0
       }
     },
@@ -27,13 +27,13 @@
       "status": "manual",
       "source": "source-reviewed official service announcements",
       "source_url": null,
-      "source_observed_at": "2026-11-29T11:42:02.915Z",
+      "source_observed_at": "2026-11-29T13:25:30.534Z",
       "max_age_hours": 168,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-movies.yml",
       "trigger": "日次の検証・取込と公式発表データ更新時。公式フィードの自動発見候補または手動確認した公式発表を、映画・日本向け日付・作品IDの審査後に公開。",
       "coverage": "dated premieres with citations; not current availability",
-      "record_count": 553
+      "record_count": 571
     },
     {
       "id": "streaming-premiere-discovery",
@@ -41,7 +41,7 @@
       "status": "automated",
       "source": "Netflix・Amazon Japan・Apple TV Pressの公式RSS/Atom",
       "source_url": null,
-      "source_observed_at": "2026-11-29T11:42:12.816Z",
+      "source_observed_at": "2026-11-29T13:25:48.807Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/refresh-official-streaming.yml",
@@ -89,7 +89,7 @@
       "workflow": ".github/workflows/update-movies.yml",
       "trigger": "日次18:17 UTC: TMDB作品情報の照合。番組表の新規取得・放送予定の自動更新はなし。",
       "coverage": "現行ファイル内の放送予定だけ。全国全局の網羅を保証しない。",
-      "record_count": 22
+      "record_count": 44
     },
     {
       "id": "anime-film-tv-broadcasts",
@@ -125,13 +125,13 @@
       "status": "automated",
       "source": "TMDB API plus source-reviewed release records",
       "source_url": "https://developer.themoviedb.org/",
-      "source_observed_at": "2026-11-29T07:07:47.026Z",
+      "source_observed_at": "2026-11-29T12:46:31.452Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-movies.yml",
       "trigger": "daily 18:17 UTC and manual",
       "coverage": "configured calendar/discovery catalogue; poster fallback remains explicit",
-      "record_count": 1390
+      "record_count": 1475
     },
     {
       "id": "awards",

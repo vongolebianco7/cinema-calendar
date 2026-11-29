@@ -34,7 +34,14 @@ jobs:
           git fetch --no-tags origin "$GITHUB_BASE_REF" --depth=1
           BASE_SHA="$(git rev-parse FETCH_HEAD)"
           git diff --name-only "$BASE_SHA" HEAD > /tmp/cinelva-mobile-changed
-          if [ ! -s /tmp/cinelva-mobile-changed ] || grep -Ev '^(backend/|\\.github/workflows/(autonomous-quality-gate|backend-build|validate-frontend|cloudflare-worker-runtime-logs|sync-tv-cloudflare-production)\\.yml)
+          if [ ! -s /tmp/cinelva-mobile-changed ] || grep -Ev '^(backend/|[.]github/workflows/(autonomous-quality-gate|backend-build|validate-frontend|cloudflare-worker-runtime-logs|sync-tv-cloudflare-production)[.]yml)$' /tmp/cinelva-mobile-changed >/dev/null; then
+            echo 'run_mobile=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'run_mobile=false' >> "$GITHUB_OUTPUT"
+            echo 'Skipping Chromium/WebKit mobile checks for backend-only changes.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  deterministic:
     name: Deterministic checks (no AI)
     runs-on: ubuntu-24.04
     timeout-minutes: 8
@@ -50,6 +57,8 @@ jobs:
         run: python scripts/quality_gate.py
 
   mobile-smoke:
+    needs: mobile-scope
+    if: needs.mobile-scope.outputs.run_mobile == 'true'
     needs: mobile-scope
     if: needs.mobile-scope.outputs.run_mobile == 'true'
     name: iPhone-size smoke test (Chromium + WebKit, no AI)

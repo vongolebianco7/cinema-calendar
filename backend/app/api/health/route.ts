@@ -18,9 +18,15 @@ export async function GET(request: Request) {
       ? String(error.code)
       : "";
     const errorCode = /^[A-Za-z0-9_.-]{1,32}$/.test(rawCode) ? rawCode : "unknown";
+    const frames = error && typeof error === "object" && "stack" in error
+      ? String(error.stack).split("\n").slice(1, 6).map((line) =>
+          line.replace(/[^A-Za-z0-9_./@:$ ()-]/g, "").slice(0, 180)
+        )
+      : [];
     console.error("Cinelva database health check failed", JSON.stringify({
       code: errorCode,
       databaseBinding: Boolean(process.env.DATABASE_URL),
+      frames,
     }));
     return json(
       {

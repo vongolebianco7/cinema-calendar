@@ -86,7 +86,7 @@ assert.match(diagnosisHtml, /class="gSearchForm"/);
     const contrast = await page.locator('.identityBlock strong').first().evaluate(el => ({ color: getComputedStyle(el).color, background: getComputedStyle(el.closest('.identity')).backgroundColor }));
     assert.notEqual(contrast.color, contrast.background, 'result label must remain visible in light theme');
     await page.evaluate(() => { Object.defineProperty(navigator, 'share', { configurable: true, value: async payload => { window.__sharedPayload = payload; } }); });
-    await page.locator('.shareButton').click();
+    await page.getByRole('button', { name: 'Instagramでシェア' }).click();
     await page.waitForFunction(() => Boolean(window.__sharedPayload));
     const shared = await page.evaluate(() => window.__sharedPayload);
     assert.match(shared.text, /VIVANT診断/);

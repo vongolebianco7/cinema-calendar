@@ -88,9 +88,17 @@ assert.match(diagnosisHtml, /class="gSearchForm"/);
     await page.evaluate(() => { Object.defineProperty(navigator, 'share', { configurable: true, value: async payload => { window.__sharedPayload = payload; } }); });
     await page.getByRole('button', { name: 'Instagramでシェア' }).click();
     await page.waitForFunction(() => Boolean(window.__sharedPayload));
-    const shared = await page.evaluate(() => window.__sharedPayload);
+    const shared = await page.evaluate(() => {
+      const payload = window.__sharedPayload;
+      return { title: payload.title, text: payload.text, url: payload.url, files: payload.files.map(file => ({name:file.name, type:file.type, size:file.size})) };
+    });
     assert.match(shared.text, /VIVANT診断/);
     assert.match(shared.text, /おすすめ映画/);
+    assert.equal(shared.url, 'https://cinelva.app/vivant-diagnosis');
+    assert.equal(shared.files.length, 1);
+    assert.equal(shared.files[0].name, 'vivant-diagnosis.png');
+    assert.equal(shared.files[0].type, 'image/png');
+    assert.ok(shared.files[0].size > 10000, 'share payload includes the generated result image');
     const imageDownload = page.waitForEvent('download');
     await page.locator('.saveCardButton').click();
     assert.equal((await imageDownload).suggestedFilename(), 'vivant-diagnosis.png');

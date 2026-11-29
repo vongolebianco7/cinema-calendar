@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head_sha": "b6f698879cdc2e8aa58389e75e89d23821767c41",
-  "verified_at": "2026-11-29T06:45:00Z",
-  "note": "Exact-source CI receipt for PR #922 head b6f698879cdc2e8aa58389e75e89d23821767c41. Required pull_request workflows all succeeded on this exact head: Autonomous quality gate run 46232244925, CINELVA smoke tests run 46232244924, Validate frontend run 46232244991, and Reproducible backend build run 46232244927. Mobile layout run 46232244920, continuous visual QA run 46232244949, and completeness scorecard run 46232244918 also succeeded. Validate frontend's first regression measurement exceeded WebKit timing thresholds; rerunning only that failed job succeeded. Receipt-only update; no executable source changes."
+  "head_sha": "97454ff181572b2d7c1162e0012a92fce58fe695",
+  "verified_at": "2026-11-29T06:40:25Z",
+  "note": "Exact-source CI receipt for PR #919 head 97454ff181572b2d7c1162e0012a92fce58fe695; executable digest 6a6c19b5868a2ec81f64bd016bdc6e6a4803ca3aa09f56659fbad821d1e4fbc1. Required pull_request workflows passed on this exact head: Autonomous quality gate run 46233631120, CINELVA smoke tests run 46233631144, Validate frontend run 46233631151, and Reproducible backend build run 46233631176. Mobile layout run 46233631117, continuous visual QA run 46233631135, and completeness scorecard run 46233631179 also passed on this exact head. Validate frontend's first browser attempt had intermittent timeouts and an external Worker API request assertion; rerunning only failed browser jobs succeeded. Receipt-only update; no executable source changes."
 }

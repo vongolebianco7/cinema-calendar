@@ -1099,9 +1099,16 @@
       "date": "2026-12-15",
       "event": "streaming",
       "service": "Netflix",
-      "source": "Netflix公式「新作情報」映画タブ（2026年12月）",
+      "source": "Netflix公式日本語作品ページでタイトル・あらすじ確認; TMDB title/year/poster matched",
       "source_url": "https://about.netflix.com/ja/new-to-watch",
-      "checked_at": "2026-11-29"
+      "checked_at": "2026-11-29",
+      "region_source_url": "https://www.netflix.com/jp/title/82068175",
+      "id": 1780021,
+      "tmdb_id": 1780021,
+      "tmdb": "https://www.themoviedb.org/movie/1780021-another-disaster-holiday",
+      "original_title": "Another Disaster Holiday",
+      "release_year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w500/bEXZjPJn5jhxBbAAqkmm12gVVhj.jpg"
     },
     {
       "title": "ギミ・サム・シュガ ～ベーカリーの奇跡～",

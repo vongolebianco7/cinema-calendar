@@ -22,7 +22,7 @@ for (const count of [0, 1, 1000]) {
     const before = [...stored];
     for (const route of routes) {
       const source = fs.readFileSync(route, 'utf8');
-      const location = new URL(`https://cinelva.vercel.app/${route}?retirement-test=${count}#records`);
+      const location = new URL(`https://cinelva.app/${route}?retirement-test=${count}#records`);
       let destination;
       location.replace = url => { destination = new URL(url); };
       vm.runInNewContext(source.match(/<script>([^]*?)<\/script>/)[1], {

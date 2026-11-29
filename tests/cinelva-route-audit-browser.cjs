@@ -57,7 +57,7 @@ async function freePort() {
       for (const theme of ['light', 'dark']) {
         const context = await browser.newContext({ viewport: { width, height: 844 } });
         await context.addInitScript(value => localStorage.setItem('cinelva-theme-v1', value), theme);
-        await context.route('https://backend-one-gray-94.vercel.app/**', route => route.abort());
+        await context.route('https://cinelva-api.vongole-bianco-7.workers.dev/**', route => route.abort());
         // Exercise attribution artwork failure without changing source or API attribution.
         await context.route('https://www.themoviedb.org/assets/2/v4/logos/v2/**', route => route.abort());
         for (const route of routes) {

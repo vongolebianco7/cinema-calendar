@@ -8,7 +8,7 @@ const browserName = process.env.CINELVA_BROWSER || 'chromium';
 const browserType = { chromium, webkit }[browserName];
 if (!browserType) throw new Error(`Unsupported browser: ${browserName}`);
 
-const base = new URL(process.env.CINELVA_BASE_URL || 'https://cinelva.vercel.app');
+const base = new URL(process.env.CINELVA_BASE_URL || 'https://cinelva.app');
 if (base.protocol !== 'https:' && base.hostname !== '127.0.0.1') {
   throw new Error(`Refusing non-HTTPS acceptance target: ${base.origin}`);
 }

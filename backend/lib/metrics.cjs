@@ -1,6 +1,6 @@
 'use strict';
 const {readBody}=require('./feedback.cjs');
-const allowedOrigins=new Set(['https://cinelva.vercel.app','https://cinema-calendar.pages.dev']);
+const allowedOrigins=new Set(['https://cinelva.app','https://cinema-calendar.pages.dev']);
 function createMetricHandler({enabled,store}){
  return async request=>{
   const origin=request.headers.get('origin');

@@ -26,7 +26,7 @@ const { chromium, webkit } = require("playwright"),
       acceptDownloads: true,
     });
     await context.route(
-      /^https:\/\/(?:backend-one-gray-94\.vercel\.app|cinelva-api\.vongole-bianco-7\.workers\.dev)\/api\//,
+      /^https:\/\/(?:cinelva-api\.vongole-bianco-7\.workers\.dev|cinelva-api\.vongole-bianco-7\.workers\.dev)\/api\//,
       (r) => r.fulfill({
         status: 200,
         contentType: "application/json",
@@ -286,7 +286,7 @@ const { chromium, webkit } = require("playwright"),
     const dense = await browser.newContext({
       viewport: { width: 390, height: 844 },
     });
-    await dense.route("https://backend-one-gray-94.vercel.app/**", (r) =>
+    await dense.route("https://cinelva-api.vongole-bianco-7.workers.dev/**", (r) =>
       r.abort(),
     );
     await dense.addInitScript(() => {
@@ -345,7 +345,7 @@ const { chromium, webkit } = require("playwright"),
     );
     await dense.close();
     const empty=await browser.newContext({viewport:{width:390,height:844}});
-    await empty.route('https://backend-one-gray-94.vercel.app/**',r=>r.abort());
+    await empty.route('https://cinelva-api.vongole-bianco-7.workers.dev/**',r=>r.abort());
     const ep=await empty.newPage();
     await ep.goto(base+'/my-cinelva/');
     await ep.waitForFunction(()=>document.querySelectorAll('#yearHeatmap .cy-month').length===12);

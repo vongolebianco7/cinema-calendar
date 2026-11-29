@@ -3,7 +3,7 @@
   const FONT_KEY='cinemap-my-font-style';
   const FONT_VALUES=['modern','clean','classic'];
   const CINEMA_THEME_KEY='cinemap-my-cinema-theme';
-  const API='https://backend-one-gray-94.vercel.app';
+  const API='https://cinelva-api.vongole-bianco-7.workers.dev';
   const HYDRATION_CONCURRENCY=3;
   const REMOVED_THEMES=['bluegray','cinema-artdeco'];
   const directorRequests=new Map();

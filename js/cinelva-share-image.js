@@ -48,7 +48,7 @@
       ctx.fillStyle = '#706d63'; ctx.font = `${Math.min(18, cardWidth/10)}px system-ui`; ctx.fillText(`${movie.year || '公開年不明'}${movie.rating == null ? ' · 未評価' : ` · ★ ${Number(movie.rating).toFixed(1)}`}`, x + 12, y + cardHeight - 14, cardWidth - 24);
     });
     if (!list.length) { ctx.fillStyle='#292821';ctx.font='36px system-ui';ctx.fillText('この期間の鑑賞記録はありません。',70,top+60); }
-    ctx.fillStyle = '#706d63'; ctx.font = '18px system-ui'; ctx.fillText('Created with CINELVA · cinelva.vercel.app', 70, height - 35);
+    ctx.fillStyle = '#706d63'; ctx.font = '18px system-ui'; ctx.fillText('Created with CINELVA · cinelva.app', 70, height - 35);
     if(withPosters&&loaded.some(Boolean)){ctx.font='14px system-ui';ctx.fillText('Poster images: TMDB · © respective rights holders',70,height-58);}
     const average = list.filter(item => typeof item.rating === 'number');
     $('summary').textContent = allTime ? '生涯の鑑賞実績' : `${year}年の鑑賞実績`;

@@ -64,7 +64,7 @@ test('stalled body has a bounded deadline and split UTF-8 is decoded correctly',
 
 test('agent JSON POST preflight is allowed without enabling catalog writes',async()=>{
  const http=load('backend/lib/http.ts');const api=load('backend/app/api/agent/route.ts',http);
- const preflight=await api.OPTIONS(new Request('https://fixture/api/agent',{method:'OPTIONS',headers:{Origin:'https://cinelva.vercel.app','Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'content-type'}}));
+ const preflight=await api.OPTIONS(new Request('https://fixture/api/agent',{method:'OPTIONS',headers:{Origin:'https://cinelva.app','Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'content-type'}}));
  assert.equal(preflight.status,204);assert.match(preflight.headers.get('access-control-allow-methods'),/POST/);assert.doesNotMatch(preflight.headers.get('access-control-allow-methods'),/DELETE|PUT/);
  assert.equal(http.options(new Request('https://fixture/api/movies')).headers.get('access-control-allow-methods'),'GET,OPTIONS');
 });

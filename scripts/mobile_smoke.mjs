@@ -9,11 +9,11 @@ const browser=await browserType.launch();
 const watchdog=setTimeout(()=>{console.error(`${browserName}: mobile smoke exceeded 150 seconds; terminating hung browser`);process.exit(124)},150000);
 watchdog.unref();
 const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3});
-await context.route(/(?:backend-one-gray-94\.vercel\.app|cinelva-api\.vongole-bianco-7\.workers\.dev)\/api\//,route=>route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{"results":[],"movies":[],"theaters":[],"schedules":[]}'}));
+await context.route(/(?:cinelva-api\.vongole-bianco-7\.workers\.dev|cinelva-api\.vongole-bianco-7\.workers\.dev)\/api\//,route=>route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{"results":[],"movies":[],"theaters":[],"schedules":[]}'}));
 await context.route('https://image.tmdb.org/t/p/**',route=>route.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aQXcAAAAASUVORK5CYII=','base64')}));
 const page=await context.newPage();
 const errors=[];
-const optionalMovieBackendError=/(?:backend-one-gray-94\.vercel\.app|cinelva-api\.vongole-bianco-7\.workers\.dev)\/api\/movies.*access control checks|127\.0\.0\.1:4173\/data\/streaming-official-current\.json.*access control checks/i;
+const optionalMovieBackendError=/(?:cinelva-api\.vongole-bianco-7\.workers\.dev|cinelva-api\.vongole-bianco-7\.workers\.dev)\/api\/movies.*access control checks|127\.0\.0\.1:4173\/data\/streaming-official-current\.json.*access control checks/i;
 page.on('pageerror',e=>{if(!optionalMovieBackendError.test(e.message))errors.push('pageerror: '+e.message)});
 fs.mkdirSync('artifacts/mobile-smoke',{recursive:true});
 async function navigate(path){

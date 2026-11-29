@@ -25,7 +25,7 @@ const recordsMs=performance.now()-recordsStart;
 const activeCases=[];
 for(const width of [390,1280])for(const count of [0,1000]){
  const isolated=await browser.newContext({viewport:{width,height:844}});
- await isolated.route('https://backend-one-gray-94.vercel.app/**',route=>route.abort());
+ await isolated.route('https://cinelva-api.vongole-bianco-7.workers.dev/**',route=>route.abort());
  await isolated.route('https://image.tmdb.org/**',route=>route.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aYl8AAAAASUVORK5CYII=','base64')}));
  await isolated.addInitScript(size=>{
   const records={};for(let i=0;i<size;i++)records[String(9000000+i)]={id:String(9000000+i),_localRecord:true,title:'性能検証 '+String(i).padStart(4,'0'),rating:4,watchedAt:'2026-06-15',year:2000+i%20,genres:['ドラマ'],countries:['日本'],viewingMethod:i%2?'映画館':'配信'};

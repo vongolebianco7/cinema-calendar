@@ -1,7 +1,7 @@
 const ALLOWED_ORIGINS = new Set([
-  "https://cinema-calendar-three.vercel.app",
-  "https://cinema-calendar-vongole1.vercel.app",
-  "https://cinema-calendar-git-main-vongole1.vercel.app",
+  "https://cinelva.app",
+  "https://cinelva.app",
+  "https://cinelva.app",
   "https://vongolebianco7.github.io",
 ]);
 

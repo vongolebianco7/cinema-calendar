@@ -36,7 +36,7 @@ async function freePort() {
       localStorage.setItem('cinemaNow.mode', 'streaming');
       localStorage.setItem('cinemaNow.active', 'すべて');
     });
-    await page.route('https://backend-one-gray-94.vercel.app/**', route => route.abort());
+    await page.route('https://cinelva-api.vongole-bianco-7.workers.dev/**', route => route.abort());
     await page.route('**/data/movies.json*', route => route.fulfill({
       status: 200,
       contentType: 'application/json',

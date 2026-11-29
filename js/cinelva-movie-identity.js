@@ -210,7 +210,7 @@
       try {
         if (wanted) {
           const r = await requestWithRateLimitRetry(
-            "https://backend-one-gray-94.vercel.app/api/movie-detail?" +
+            "https://cinelva-api.vongole-bianco-7.workers.dev/api/movie-detail?" +
               new URLSearchParams({ id: String(wanted), view: "poster" }),
           );
           if (!r.ok) return cached || null;
@@ -220,7 +220,7 @@
             ? ingest(movie) : cached || null;
         }
         const r = await requestWithRateLimitRetry(
-          "https://backend-one-gray-94.vercel.app/api/movies?" +
+          "https://cinelva-api.vongole-bianco-7.workers.dev/api/movies?" +
             new URLSearchParams({ q: title, limit: "30" }),
         );
         if (!r.ok) return cached;

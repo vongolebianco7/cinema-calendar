@@ -1,9 +1,9 @@
 from pathlib import Path
 
 forbidden = [
-    'cinema-calendar-three.vercel.app',
-    'cinema-calendar-vongole1.vercel.app',
-    'cinema-calendar-git-main-vongole1.vercel.app',
+    'cinelva.app',
+    'cinelva.app',
+    'cinelva.app',
 ]
 files = list(Path('.').glob('*.html')) + list(Path('js').rglob('*.js'))
 hits = []

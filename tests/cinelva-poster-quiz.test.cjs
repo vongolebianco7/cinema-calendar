@@ -20,10 +20,14 @@ test('タイトル判定は全角・半角や空白の違いを吸収する', ()
 
 test('候補検索はクイズ外の映画も含め、邦題・原題で絞り込む', () => {
   const payload = {
-    movies: [{ id: 999, title: 'デューン 砂の惑星 PART2', original_title: 'Dune: Part Two', year: '2024' }],
+    movies: [
+      { id: 999, title: 'デューン 砂の惑星 PART2', original_title: 'Dune: Part Two', year: '2024' },
+      { id: 1999, title: 'DUNE/デューン 砂の惑星 PART2', original_title: 'Dune: Part Two', year: '2024' }
+    ],
     external: [{ id: 1000, title: 'ゴッドファーザー', original_title: 'The Godfather', year: '1972' }]
   };
   assert.deepEqual(quiz.movieSuggestions(payload, 'Dune').map(movie => movie.title), ['デューン 砂の惑星 PART2']);
+  assert.equal(quiz.movieSuggestions(payload, 'Dune').length, 1);
   assert.deepEqual(quiz.movieSuggestions(payload, '砂の惑星').map(movie => movie.title), ['デューン 砂の惑星 PART2']);
   assert.deepEqual(quiz.movieSuggestions(payload, 'godfather').map(movie => movie.title), ['ゴッドファーザー']);
 });

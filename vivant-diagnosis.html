@@ -202,7 +202,7 @@
     actions.innerHTML = '<small>回答は保存されません。</small>';
     const status = document.createElement('span'); status.className = 'shareStatus'; status.setAttribute('aria-live', 'polite');
     const shareActions = document.createElement('div'); shareActions.className = 'shareActions';
-    const status = document.createElement('span'); status.className = 'shareStatus'; status.setAttribute('aria-live', 'polite');
+    
     const shareLink = 'https://cinelva.app/vivant-diagnosis';
     const shareText = 'VIVANT診断の結果は「' + profile.organization + '／' + profile.role + '」でした。おすすめ映画は「' + picks.map(movie => movie.title).join('」「') + '」。あなたはどの組織？ #VIVANT診断 #Cinelva';
     const makeShareFile = async () => {

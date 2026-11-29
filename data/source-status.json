@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-29T08:59:53.514Z",
+  "generated_at": "2026-11-29T10:51:43.746Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -27,13 +27,13 @@
       "status": "manual",
       "source": "source-reviewed official service announcements",
       "source_url": null,
-      "source_observed_at": "2026-11-22T22:59:04.888Z",
+      "source_observed_at": "2026-11-29T10:51:38.176Z",
       "max_age_hours": 168,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-movies.yml",
       "trigger": "日次の検証・取込と公式発表データ更新時。公式フィードの自動発見候補または手動確認した公式発表を、映画・日本向け日付・作品IDの審査後に公開。",
       "coverage": "dated premieres with citations; not current availability",
-      "record_count": 468
+      "record_count": 527
     },
     {
       "id": "streaming-premiere-discovery",
@@ -41,7 +41,7 @@
       "status": "automated",
       "source": "Netflix・Amazon Japan・Apple TV Pressの公式RSS/Atom",
       "source_url": null,
-      "source_observed_at": "2026-11-29T08:59:53.334Z",
+      "source_observed_at": "2026-11-29T10:51:43.583Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/refresh-official-streaming.yml",

@@ -1,6 +1,5 @@
 /* Read-only CI proof. Uses the workflow token only for authenticated GitHub metadata reads. */
 const {createHash}=require('node:crypto');
-const {isDeepStrictEqual}=require('node:util');
 const {execFileSync}=require('node:child_process');
 const fs=require('node:fs'),path=require('node:path');
 const REPOSITORY='vongolebianco7/cinema-calendar';
@@ -8,19 +7,6 @@ const RECEIPT='quality/production-proof.json';
 const REQUIRED_WORKFLOWS=['.github/workflows/autonomous-quality-gate.yml','.github/workflows/cinelva-smoke.yml','.github/workflows/validate-frontend.yml','.github/workflows/backend-build.yml'];
 const SHA=/^[a-f0-9]{40}$/;
 const GENERATED_DATA=new Set(['availability','awards','boxoffice','director-feature-index','streaming-announcement-candidates','streaming-official-current','director_name_readings','directors-mobile','directors','events','movies','now_playing','outdoor-events','rankings','rankings_extra','rankings_year','release_history','revival_screenings','source-status','special_screenings','streaming','theater_schedules','theaters_master','theaters_osm','theatrical','tv'].map(name=>`data/${name}.json`));
-function unchangedConfiguration(name,original,current,context={}){
- if(!['vercel.json','backend/vercel.json'].includes(name))return false;
- try{
-  const a=JSON.parse(original),b=JSON.parse(current);
-  if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)||Array.isArray(b))return false;
-  if(isDeepStrictEqual(a,b))return true;
-  // Vercel's backend project can materialize its effective config at repo root.
-  // Accept only the exact CI-verified backend config, and only in that build.
-  if(name!=='vercel.json'||context.vercel!==true||context.appDirectory!=='backend'||!context.backendConfiguration)return false;
-  const expected=JSON.parse(context.backendConfiguration);
-  return !!expected&&typeof expected==='object'&&!Array.isArray(expected)&&isDeepStrictEqual(expected,b);
- }catch{return false;}
-}
 function relevant(name){return name!==RECEIPT&&!name.startsWith('docs/')&&!name.endsWith('.md')&&!GENERATED_DATA.has(name)&&!/^data\/rankings\/[^/]+\.json$/.test(name);}
 function sourceDigest(entries){
  if(!Array.isArray(entries))throw Error('Invalid source tree');
@@ -61,29 +47,15 @@ async function readJson(route){
  return response.json();
 }
 async function main(argv=process.argv.slice(2),env=process.env){
- if(env.VERCEL_ENV!=='production'&&!argv.includes('--require')){console.log('Production CI proof: local/CI compilation; production verification is required at publication.');return;}
+ if(env.CINELVA_DEPLOY_ENV!=='production'&&!argv.includes('--require')){console.log('Production CI proof: local/CI compilation; production verification is required at publication.');return;}
  const root=execFileSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8'}).trim();
  const git=(args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'});
  const currentEntries=git(['ls-tree','-rz','--full-tree','HEAD']).split('\0').filter(Boolean).map(line=>{const [metadata,...name]=line.split('\t');const [mode,type,sha]=metadata.split(' ');return {path:name.join('\t'),mode,type,sha};});
  const dirtyPaths=[...git(['diff','--name-only','-z','HEAD']).split('\0'),...git(['ls-files','--others','--exclude-standard','-z']).split('\0')].filter(Boolean);
- const protectedDirtyPaths=dirtyPaths.filter(name=>{
-  if(!['vercel.json','backend/vercel.json'].includes(name))return true;
-  try{
-   const file=path.join(root,name);
-   if(!fs.lstatSync(file).isFile())return true;
-   const original=git(['show',`HEAD:${name}`]),current=fs.readFileSync(file,'utf8');
-   const context={vercel:env.VERCEL==='1',appDirectory:path.relative(root,process.cwd()).split(path.sep).join('/')};
-   if(name==='vercel.json'&&context.vercel&&context.appDirectory==='backend')context.backendConfiguration=git(['show','HEAD:backend/vercel.json']);
-   if(unchangedConfiguration(name,original,current,context))return false;
-   const a=JSON.parse(original),b=JSON.parse(current);
-   const keys=[...new Set([...Object.keys(a||{}),...Object.keys(b||{})])].filter(key=>!isDeepStrictEqual(a?.[key],b?.[key]));
-   console.error('Production configuration changed keys:',JSON.stringify({path:name,keys,current_keys:Object.keys(b||{})}));
-  }catch{/* Missing, unreadable or invalid configuration remains protected. */}
-  return true;
- });
+ const protectedDirtyPaths=dirtyPaths;
  const receipt=JSON.parse(fs.readFileSync(path.join(root,RECEIPT),'utf8'));
  const proof=await verifyProof({receipt,currentEntries,dirtyPaths:protectedDirtyPaths,readJson});
  console.log(`Production CI proof passed: ${proof.head_sha}, source ${proof.source_digest}; all${proof.workflows.length} required workflows succeeded.`);
 }
-module.exports={unchangedConfiguration,relevant,sourceDigest,verifyProof,REQUIRED_WORKFLOWS,GENERATED_DATA,main};
+module.exports={relevant,sourceDigest,verifyProof,REQUIRED_WORKFLOWS,GENERATED_DATA,main};
 if(require.main===module)main().catch(error=>{console.error('Production publication refused:',error.message);process.exitCode=1;});

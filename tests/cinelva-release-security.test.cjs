@@ -10,7 +10,7 @@ function load(file,extras={}){
 function agent(){const http=load('backend/lib/http.ts');return load('backend/app/api/agent/route.ts',{...http,fetch:async()=>{throw Error('fixture upstream credential must never escape')}});}
 function req(body,headers={'Content-Type':'application/json'}){return new Request('https://fixture/api/agent',{method:'POST',headers,body});}
 test('static frontend rejects framing, object embeds and base URL injection',()=>{
- const headers=Object.fromEntries(require('../scripts/source-configuration.cjs').readSourceConfiguration('vercel.json').headers?.find(x=>x.source==='/(.*)')?.headers.map(x=>[x.key.toLowerCase(),x.value])||[]);
+ const headers=Object.fromEntries(require('../scripts/source-configuration.cjs').readSourceConfiguration('cloudflare').headers?.find(x=>x.source==='/(.*)')?.headers.map(x=>[x.key.toLowerCase(),x.value])||[]);
  assert.equal(headers['x-content-type-options'],'nosniff');assert.equal(headers['x-frame-options'],'DENY');
  for(const directive of ["frame-ancestors 'none'","object-src 'none'","base-uri 'none'"])assert.ok(headers['content-security-policy']?.includes(directive),directive);
 });

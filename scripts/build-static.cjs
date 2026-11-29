@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const cinelvaDemo = require('./cinelva-demo-build.cjs');
-if (process.env.VERCEL_ENV === 'production') require('./production-checks.cjs').checkProduction();
+if (process.env.CINELVA_DEPLOY_ENV === 'production') require('./production-checks.cjs').checkProduction();
 
 const root = process.cwd();
 const output = process.env.CINELVA_STATIC_OUTPUT

@@ -1,4 +1,4 @@
-// Exercise the actual Vercel policy on isolated local pages, never production records.
+// Exercise the actual Cloudflare Pages policy on isolated local pages, never production records.
 const assert=require('node:assert/strict'),fs=require('node:fs'),net=require('node:net'),os=require('node:os'),path=require('node:path');
 const {spawn,spawnSync}=require('node:child_process'),{waitForLocalServer}=require('./helpers/local-server.cjs');
 (async()=>{
@@ -11,8 +11,8 @@ const {spawn,spawnSync}=require('node:child_process'),{waitForLocalServer}=requi
  let browser;
  try{
   await waitForLocalServer(port);browser=await browserType.launch({headless:true});
-  const headers=Object.fromEntries(JSON.parse(fs.readFileSync('vercel.json')).headers.find(x=>x.source==='/(.*)').headers.map(x=>[x.key.toLowerCase(),x.value]));
-  assert.ok(headers['content-security-policy'], 'Vercel static response policy must be present');
+  const headers=Object.fromEntries(require('../scripts/source-configuration.cjs').readSourceConfiguration('cloudflare').headers[0].headers.map(x=>[x.key.toLowerCase(),x.value]));
+  assert.ok(headers['content-security-policy'], 'Cloudflare Pages static response policy must be present');
   const context=await browser.newContext({viewport:{width:390,height:844},ignoreHTTPSErrors:true});
   // Serve actual policy over local TLS: upgrade-insecure-requests promotes
   // HTTP on WebKit, so an HTTP-only fixture would test a broken transport.

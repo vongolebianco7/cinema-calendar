@@ -23,6 +23,8 @@ test('production build omits retired Ocean payload while preserving legacy redir
   t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
   const files = {
     'index.html': '<h1>CINELVA</h1>',
+    '_headers': fs.readFileSync(path.join(root, '_headers'), 'utf8'),
+    '_redirects': fs.readFileSync(path.join(root, '_redirects'), 'utf8'),
     'my-cinemap.html': '<h1>Records</h1>',
     'icon.png': 'icon',
     'logo.svg': '<svg/>',
@@ -43,8 +45,8 @@ test('production build omits retired Ocean payload while preserving legacy redir
     fs.writeFileSync(target, content);
   }
   fs.cpSync(path.join(root, 'scripts'), path.join(fixture, 'scripts'), { recursive: true });
-  const config = readSourceConfiguration('vercel.json');
-  const result = spawnSync(config.buildCommand, { cwd: fixture, shell: true, encoding: 'utf8', env: { PATH: process.env.PATH, GITHUB_EVENT_NAME: '', VERCEL_ENV: '', CF_PAGES_BRANCH: '' } });
+  const config = readSourceConfiguration('cloudflare');
+  const result = spawnSync(config.buildCommand, { cwd: fixture, shell: true, encoding: 'utf8', env: { PATH: process.env.PATH, GITHUB_EVENT_NAME: '', CINELVA_DEPLOY_ENV: '', CF_PAGES_BRANCH: '' } });
   assert.equal(result.status, 0, result.stderr || result.stdout);
   const output = path.join(fixture, config.outputDirectory);
   assert.equal(fs.existsSync(path.join(output, 'preview/ocean/assets/texture.png')), false, 'retired textures are not published');
@@ -53,7 +55,7 @@ test('production build omits retired Ocean payload while preserving legacy redir
   for (const route of retiredRoutes) {
     assert.equal(fs.readFileSync(path.join(output, route), 'utf8'), files[route], `${route} keeps its original redirect and query/hash handling`);
   }
-  for (const relative of ['index.html', 'my-cinemap.html', 'icon.png', 'logo.svg', 'site.webmanifest', 'assets/poster.png', 'js/cinelva-library-records.js', 'data/movies.json', 'my-cinelva/index.html', 'preview/brand/index.html']) {
+  for (const relative of ['index.html', 'my-cinemap.html', 'icon.png', 'logo.svg', 'site.webmanifest', 'assets/poster.png', 'js/cinelva-library-records.js', 'data/movies.json', 'my-cinelva/index.html', 'preview/brand/index.html', '_headers', '_redirects']) {
     assert.equal(fs.readFileSync(path.join(output, relative), 'utf8'), files[relative], `${relative} is preserved`);
   }
 });

@@ -115,7 +115,25 @@
     let suggestionSequence = 0;
     let composing = false;
     const suggestionCache = new Map();
-    const MOVIE_SEARCH_API = 'https://backend-one-gray-94.vercel.app/api/movies';
+    let movieSearchApiPromise = null;
+
+    function getMovieSearchApi() {
+      if (!movieSearchApiPromise) {
+        movieSearchApiPromise = fetch('/data/backend.json', { cache: 'no-store' })
+          .then(response => {
+            if (!response.ok) throw new Error('Movie API configuration unavailable');
+            return response.json();
+          })
+          .then(config => {
+            const baseUrl = String(config && config.base_url || '').replace(/\\/+$/, '');
+            if (!config || config.enabled !== true || !/^https?:\\/\\//i.test(baseUrl)) {
+              throw new Error('Movie API is not configured');
+            }
+            return baseUrl + '/api/movies';
+          });
+      }
+      return movieSearchApiPromise;
+    }
 
     const top = el('div', 'posterQuizTop');
     const counter = el('span', 'posterQuizCounter');
@@ -244,7 +262,8 @@
         const controller = new AbortController();
         suggestionController = controller;
         try {
-          const url = MOVIE_SEARCH_API + '?q=' + encodeURIComponent(term) + '&limit=20';
+          const api = await getMovieSearchApi();
+          const url = api + '?q=' + encodeURIComponent(term) + '&limit=20';
           const response = await fetch(url, { signal: controller.signal });
           if (!response.ok) throw new Error('Movie search unavailable');
           const payload = await response.json();
@@ -373,7 +392,7 @@
         return;
       }
       wrongCount++;
-      feedback.textContent = 'まだ違うみたい。もう一度考えてみて。';
+      feedback.textContent = '不正解。入力を直して再回答できます。正解時は +' + scoreForAnswer(revealCount, wrongCount) + ' 点。';
       feedback.className = 'posterFeedback isError';
     });
 

@@ -204,7 +204,7 @@
     const shareActions = document.createElement('div'); shareActions.className = 'shareActions';
     
     const shareLink = 'https://cinelva.app/vivant-diagnosis';
-    const shareText = 'VIVANT診断の結果は「' + profile.organization + '／' + profile.role + '」でした。おすすめ映画は「' + picks.map(movie => movie.title).join('」「') + '」。あなたはどの組織？ #VIVANT診断 #Cinelva';
+    const shareText = 'VIVANT診断の結果は「' + profile.organization + '／' + profile.role + '」でした。おすすめ映画は「' + picks.map(movie => movie.title).join('」「') + '」。あなたはどの組織？ ' + shareLink + ' #VIVANT診断 #Cinelva';
     const makeShareFile = async () => {
       const canvas = document.createElement('canvas'); canvas.width = 1080; canvas.height = 1350;
       const ctx = canvas.getContext('2d'); if (!ctx) throw Error('canvas');
@@ -256,7 +256,7 @@
         const supportsFileShare = typeof navigator.share === 'function' && (typeof navigator.canShare !== 'function' || navigator.canShare({files:[file]}));
         if (supportsFileShare) { await navigator.share(payload); status.textContent = '画像と診断リンクを共有しました。'; return; }
         downloadShareFile(file);
-        try { await navigator.clipboard.writeText(shareText + ' ' + shareLink); } catch {}
+        try { await navigator.clipboard.writeText(shareText); } catch {}
         status.textContent = platform + '用の画像を保存し、URLと投稿文をコピーしました。投稿画面に両方を貼り付けてください。';
       } catch (error) { if (error.name !== 'AbortError') status.textContent = '共有画像を準備できませんでした。もう一度お試しください。'; }
     };

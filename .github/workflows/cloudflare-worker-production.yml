@@ -72,7 +72,7 @@ jobs:
             process.exit(2);
           }
           const runId = process.env.GITHUB_RUN_ID;
-          if (!/^\\d+$/.test(runId ?? "")) throw new Error("Invalid GitHub Actions run ID");
+          if (!/^[0-9]+$/.test(runId ?? "")) throw new Error("Invalid GitHub Actions run ID");
           const role = `cinelva_worker_prod_${runId}`;
           try {
             const sql = neon(source);

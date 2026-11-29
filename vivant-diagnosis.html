@@ -52,6 +52,8 @@
     .identityGrid{grid-template-columns:minmax(0,1fr) clamp(128px,34vw,176px);align-items:center;gap:18px}.identityCopy{min-width:0;display:grid;gap:12px}.identityReason{margin:4px 0 0;padding-top:10px}.identityVisual{width:100%;max-width:176px;height:auto;aspect-ratio:1;border:1px solid #61502b;border-radius:14px;background-color:#111;background-image:url("assets/vivant-result-sprites.webp");background-size:600% 300%;background-position:0 0;background-repeat:no-repeat;overflow:hidden}.favoriteQuestionInput{width:100%;min-height:54px;border:1px solid #49443a;border-radius:9px;background:#111;color:var(--text);padding:12px 14px;font-size:16px}.favoriteQuestionHint{color:var(--muted);font-size:12px;line-height:1.6;margin-top:9px}.movie{display:grid;grid-template-columns:84px minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:6px 13px;min-height:0}.moviePoster{grid-column:1;grid-row:1 / span 3;width:84px;aspect-ratio:2/3;border-radius:6px;background:linear-gradient(145deg,#302817,#111);display:grid;place-items:center;overflow:hidden;border:1px solid #403721;color:#c5a451;font-size:10px;letter-spacing:.12em}.moviePoster img{width:100%;height:100%;object-fit:cover;display:block}.movieInfo{grid-column:2;grid-row:1 / span 3;min-width:0;display:flex;flex-direction:column;align-items:flex-start}.movieInfo .movieNum{margin-top:2px}.movieInfo h3{margin:8px 0 5px}.movieInfo .genre{margin:0}.movieInfo .replace{width:100%;margin-top:auto;padding:8px 5px}.fieldTrace{margin-top:17px;padding-top:13px;border-top:1px solid var(--line)}.fieldTraceTitle{color:var(--muted);font-size:11px;margin-bottom:8px}.fieldTraceRow{display:grid;grid-template-columns:90px 1fr 24px;align-items:center;gap:8px;margin:7px 0;font-size:11px;color:var(--muted)}.fieldTraceBar{height:4px;border-radius:9px;background:#292929;overflow:hidden}.fieldTraceBar i{display:block;height:100%;background:linear-gradient(90deg,#b98f3e,#e7cf8a)}.posterLoading{font-size:9px;color:var(--muted)}.favoriteChoices .favoriteChoice{position:relative;display:flex;min-width:0;flex-direction:column;align-items:stretch;gap:7px;min-height:0;padding:7px;text-align:left;font-size:12px}.favoriteChoices .favoriteChoice[aria-pressed="true"]{border:2px solid var(--gold);padding:6px;box-shadow:0 0 0 2px rgba(229,182,77,.28);background:#211c10}.favoriteChoices .favoriteChoice[aria-pressed="true"] .favoriteChoiceCheck{display:block;position:absolute;top:5px;right:5px;width:auto;height:auto;padding:3px 5px;border-radius:4px;font-size:10px;line-height:1.2}.favoritePoster{display:grid;place-items:center;width:100%;aspect-ratio:2/3;overflow:hidden;border-radius:5px;background:linear-gradient(145deg,#302817,#111);color:#bda66f;font-size:10px}.favoritePoster img{display:block;width:100%;height:100%;object-fit:cover}.favoriteTitle{display:block;min-height:2.5em;font-size:12px;line-height:1.25}
     html[data-theme="light"] .identityVisual{border-color:#b89a5b}html[data-theme="light"] .favoriteQuestionInput{background:#fff;color:#292a27;border-color:#c8c4bb}html[data-theme="light"] .moviePoster{background:linear-gradient(145deg,#eee5d0,#ded8ca);border-color:#c4b78f}html[data-theme="light"] .favoritePoster{background:linear-gradient(145deg,#eee5d0,#ded8ca);color:#65552c}html[data-theme="light"] .favoriteChoices .favoriteChoice[aria-pressed="true"]{background:#eee3ca;color:#3e2d0b}
     @media(max-width:620px){.identityGrid{grid-template-columns:minmax(0,1fr) clamp(112px,34vw,136px);gap:10px}.identityVisual{grid-column:auto;grid-row:auto;width:100%;height:auto;aspect-ratio:1;justify-self:stretch;align-self:center}.favoriteChoices{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.favoriteChoices .choice{min-height:0;padding:6px 4px;text-align:left;font-size:10px;line-height:1.25}.favoriteChoices .favoriteChoice[aria-pressed="true"]{padding:5px 3px}.favoriteTitle{font-size:10px}.movies{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.movie{display:flex;flex-direction:column;gap:4px;padding:7px}.moviePoster{width:100%;grid-column:auto;grid-row:auto}.movieInfo{grid-column:auto;grid-row:auto;min-width:0}.movieInfo h3{font-size:11px;line-height:1.25;margin:3px 0}.movieInfo .genre{font-size:9px}.fieldTraceRow{grid-template-columns:76px 1fr 20px}}
+  
+    .shareInstagramButton{background:linear-gradient(110deg,#d94b83,#a93072);color:#fff}.shareXButton{background:#111;color:#fff;border:1px solid #606060}html[data-theme="light"] .shareXButton{background:#141414;color:#fff}
   </style>
 </head>
 <body>
@@ -199,28 +201,69 @@
     actions.innerHTML = '<small>回答は保存されません。</small>';
     const status = document.createElement('span'); status.className = 'shareStatus'; status.setAttribute('aria-live', 'polite');
     const shareActions = document.createElement('div'); shareActions.className = 'shareActions';
-    const share = document.createElement('button'); share.type = 'button'; share.className = 'shareButton'; share.textContent = '結果をシェア';
-    share.addEventListener('click', async () => {
-      const text = `VIVANT診断の結果、私は「${profile.organization}／${profile.role}」でした。おすすめ映画は「${picks.map(movie => movie.title).join('」「')}」。あなたはどの組織？ #VIVANT診断 #Cinelva`;
-      try { if (navigator.share) await navigator.share({title:'VIVANT診断', text, url:location.href.split('#')[0]}); else { await navigator.clipboard.writeText(`${text} ${location.href.split('#')[0]}`); status.textContent='結果をコピーしました'; } }
-      catch (error) { if (error.name !== 'AbortError') status.textContent='共有できませんでした。'; }
-    });
-    const saveCard = document.createElement('button'); saveCard.type='button'; saveCard.className='saveCardButton'; saveCard.textContent='画像で保存';
-    saveCard.addEventListener('click', async () => {
-      const wrap = (value, size) => { const chars=Array.from(value); const lines=[]; while(chars.length) lines.push(chars.splice(0,size).join('')); return lines; };
-      const texts=[...wrap(profile.reason,22).slice(0,2),...picks.map((movie,i)=>`${i+1}. ${movie.title} · ${movie.genre}`)];
-      const escapeXml=value=>escapeHtml(value);
-      const body=texts.map((line,i)=>`<text x="88" y="${760+i*58}" fill="#f4f1e8" font-size="32">${escapeXml(line)}</text>`).join('');
-      const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350"><defs><linearGradient id="b" x2="1" y2="1"><stop stop-color="#201b10"/><stop offset="1" stop-color="#090a0c"/></linearGradient></defs><rect width="1080" height="1350" rx="40" fill="url(#b)"/><rect x="38" y="38" width="1004" height="1274" rx="28" fill="none" stroke="#b28b47" stroke-width="2"/><text x="88" y="128" fill="#dfbd70" font-size="34" letter-spacing="7">CINELVA / VIVANT</text><text x="88" y="240" fill="#f4f1e8" font-size="46">あなたの所属は</text><text x="88" y="360" fill="#f3ce77" font-size="78" font-weight="700">${escapeXml(profile.organization)}</text><text x="88" y="445" fill="#aaa69a" font-size="29">役割</text><text x="88" y="525" fill="#fff" font-size="54" font-weight="700">${escapeXml(profile.role)}</text><text x="88" y="665" fill="#dfbd70" font-size="28">この結果になった理由</text>${body}<text x="88" y="1190" fill="#dfbd70" font-size="38" font-weight="700">あなたはどの組織？</text><text x="88" y="1255" fill="#aaa69a" font-size="22">非公式ファン企画 · cinelva.app</text></svg>`;
+    const status = document.createElement('span'); status.className = 'shareStatus'; status.setAttribute('aria-live', 'polite');
+    const shareLink = 'https://cinelva.app/vivant-diagnosis';
+    const shareText = 'VIVANT診断の結果は「' + profile.organization + '／' + profile.role + '」でした。あなたはどの組織？ #VIVANT診断 #Cinelva';
+    const makeShareFile = async () => {
+      const canvas = document.createElement('canvas'); canvas.width = 1080; canvas.height = 1350;
+      const ctx = canvas.getContext('2d'); if (!ctx) throw Error('canvas');
+      const gradient = ctx.createLinearGradient(0, 0, 1080, 1350); gradient.addColorStop(0, '#201b10'); gradient.addColorStop(1, '#090a0c');
+      ctx.fillStyle = gradient; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = '#b28b47'; ctx.lineWidth = 3; ctx.strokeRect(38, 38, 1004, 1274);
+      const sprite = new Image(); const spriteReady = new Promise((resolve, reject) => { sprite.onload = resolve; sprite.onerror = reject; });
+      sprite.src = new URL('assets/vivant-result-sprites.webp', location.href).href;
+      if (!sprite.complete) await spriteReady;
+      if (!sprite.naturalWidth) throw Error('result-art');
+      const cellWidth = sprite.naturalWidth / 6, cellHeight = sprite.naturalHeight / 3;
+      ctx.drawImage(sprite, (resultArtIndex % 6) * cellWidth, Math.floor(resultArtIndex / 6) * cellHeight, cellWidth, cellHeight, 738, 180, 260, 260);
+      ctx.strokeStyle = '#b28b47'; ctx.lineWidth = 3; ctx.strokeRect(738, 180, 260, 260);
+      const drawWrapped = (value, x, y, maxWidth, lineHeight, maxLines) => {
+        const lines = []; let line = '';
+        for (const character of Array.from(String(value))) {
+          const next = line + character;
+          if (line && ctx.measureText(next).width > maxWidth) { lines.push(line); line = character; } else line = next;
+        }
+        if (line) lines.push(line);
+        const shown = lines.slice(0, maxLines);
+        shown.forEach((text, index) => ctx.fillText(text + (index === maxLines - 1 && lines.length > maxLines ? '…' : ''), x, y + index * lineHeight));
+        return y + shown.length * lineHeight;
+      };
+      ctx.textBaseline = 'top'; ctx.fillStyle = '#dfbd70'; ctx.font = '700 34px system-ui, sans-serif'; ctx.fillText('Cinelva  /  VIVANT', 80, 76);
+      ctx.fillStyle = '#f4f1e8'; ctx.font = '46px system-ui, sans-serif'; ctx.fillText('あなたの所属は', 80, 194);
+      ctx.fillStyle = '#f3ce77'; ctx.font = '700 64px system-ui, sans-serif';
+      const orgBottom = drawWrapped(profile.organization, 80, 276, 610, 76, 2);
+      ctx.fillStyle = '#aaa69a'; ctx.font = '29px system-ui, sans-serif'; ctx.fillText('役割', 80, Math.max(390, orgBottom + 12));
+      ctx.fillStyle = '#fff'; ctx.font = '700 42px system-ui, sans-serif';
+      const roleBottom = drawWrapped(profile.role, 80, Math.max(438, orgBottom + 56), 610, 54, 2);
+      ctx.fillStyle = '#dfbd70'; ctx.font = '700 28px system-ui, sans-serif'; ctx.fillText('この結果になった理由', 80, Math.max(570, roleBottom + 38));
+      ctx.fillStyle = '#f4f1e8'; ctx.font = '28px system-ui, sans-serif';
+      const reasonBottom = drawWrapped(profile.reason, 80, Math.max(620, roleBottom + 82), 900, 42, 3);
+      ctx.fillStyle = '#dfbd70'; ctx.font = '700 30px system-ui, sans-serif'; ctx.fillText('おすすめ映画', 80, Math.max(820, reasonBottom + 34));
+      ctx.fillStyle = '#f4f1e8'; ctx.font = '27px system-ui, sans-serif';
+      picks.forEach((movie, index) => ctx.fillText((index + 1) + '. ' + movie.title + '  ·  ' + movie.genre, 80, Math.max(880, reasonBottom + 90) + index * 54, 920));
+      ctx.fillStyle = '#dfbd70'; ctx.font = '700 36px system-ui, sans-serif'; ctx.fillText('あなたはどの組織？', 80, 1166);
+      ctx.fillStyle = '#c9c2af'; ctx.font = '23px system-ui, sans-serif'; ctx.fillText('診断してみる  ·  cinelva.app/vivant-diagnosis', 80, 1228);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png')); if (!blob) throw Error('png');
+      return new File([blob], 'cinelva-vivant-result.png', {type:'image/png'});
+    };
+    const shareFilePromise = makeShareFile();
+    const downloadShareFile = file => { const objectUrl = URL.createObjectURL(file); const link = document.createElement('a'); link.href = objectUrl; link.download = file.name || 'cinelva-vivant-result.png'; link.click(); setTimeout(() => URL.revokeObjectURL(objectUrl), 5000); };
+    const shareFor = async platform => {
       try {
-        const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'})); const img=new Image();
-        await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url;});
-        const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;canvas.getContext('2d').drawImage(img,0,0);URL.revokeObjectURL(url);
-        const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('png');
-        const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vivant-diagnosis.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);status.textContent='シェア画像を保存しました';
-      } catch { status.textContent='画像を作成できませんでした。シェアボタンをお試しください。'; }
-    });
-    shareActions.append(share,saveCard); actions.append(status,shareActions);
+        const file = await shareFilePromise;
+        const payload = {files:[file], title:'VIVANT診断', text:shareText, url:shareLink};
+        const supportsFileShare = typeof navigator.share === 'function' && (typeof navigator.canShare !== 'function' || navigator.canShare({files:[file]}));
+        if (supportsFileShare) { await navigator.share(payload); status.textContent = '共有シートから' + platform + 'を選んでください。画像とリンクをまとめて共有します。'; return; }
+        downloadShareFile(file);
+        try { await navigator.clipboard.writeText(shareText + ' ' + shareLink); } catch {}
+        status.textContent = platform + '用の画像を保存し、URLと投稿文をコピーしました。投稿画面に両方を貼り付けてください。';
+      } catch (error) { if (error.name !== 'AbortError') status.textContent = '共有画像を準備できませんでした。もう一度お試しください。'; }
+    };
+    const instagramShare = document.createElement('button'); instagramShare.type = 'button'; instagramShare.className = 'shareButton shareInstagramButton'; instagramShare.textContent = 'Instagramでシェア'; instagramShare.addEventListener('click', () => shareFor('Instagram'));
+    const xShare = document.createElement('button'); xShare.type = 'button'; xShare.className = 'shareButton shareXButton'; xShare.textContent = 'Xでシェア'; xShare.addEventListener('click', () => shareFor('X'));
+    const saveCard = document.createElement('button'); saveCard.type='button'; saveCard.className='saveCardButton'; saveCard.textContent='画像を保存';
+    saveCard.addEventListener('click', async () => { try { downloadShareFile(await shareFilePromise); status.textContent='結果画像を保存しました'; } catch { status.textContent='画像を作成できませんでした。'; } });
+    shareActions.append(instagramShare, xShare, saveCard); actions.append(status,shareActions);
     const restart = document.createElement('button'); restart.type = 'button'; restart.className = 'action'; restart.textContent = 'もう一度診断する';
     restart.addEventListener('click', () => { answers.fill(null); watched.clear(); favoriteTitles.fill(null); favoriteRounds = data.createFavoriteRounds(); index = 0; result.classList.add('hidden'); drawQuestion(); document.getElementById('quiz').scrollIntoView({behavior:'smooth',block:'start'}); });
     actions.append(restart); result.append(actions);

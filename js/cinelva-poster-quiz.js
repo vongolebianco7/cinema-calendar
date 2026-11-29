@@ -61,14 +61,17 @@
       const aliases = Number.isSafeInteger(id) ? TITLE_ALIASES.get(id) || [] : [];
       const originalTitle = String(movie.original_title || movie.originalTitle || '').trim();
       if (![movie.title, originalTitle, ...aliases].some(title => normalizeTitle(title).includes(normalizedQuery))) continue;
-      const key = Number.isSafeInteger(id) && id > 0 ? String(id) : normalizeTitle(movie.title);
+      const year = String(movie.year || movie.release_date || movie.date || '').slice(0, 4);
+      const titleKey = normalizeTitle(movie.title.trim());
+      const fallbackIdentity = Number.isSafeInteger(id) && id > 0 ? 'id:' + id : normalizeTitle(originalTitle);
+      const key = titleKey + '|' + (year || fallbackIdentity);
       if (seen.has(key)) continue;
       seen.add(key);
       matches.push({
         id: Number.isSafeInteger(id) && id > 0 ? id : null,
         title: movie.title.trim(),
         originalTitle,
-        year: String(movie.year || movie.release_date || movie.date || '').slice(0, 4)
+        year
       });
     }
     return matches;

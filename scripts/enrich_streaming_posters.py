@@ -105,7 +105,11 @@ def enrich(path=INPUT, api_key=None, opener=urllib.request.urlopen, delay=0.35, 
     last_request = 0.0
     enriched = ambiguous = unresolved = runtime_enriched = 0
     detail_cache = {}
-    allow_fuzzy_posters = os.environ.get("CINELVA_ALLOW_FUZZY_POSTER_FALLBACK") == "1"
+    # Published-catalog fallback is limited to unique exact-title matches and never assigns movie identity.
+    allow_fuzzy_posters = (
+        os.environ.get("CINELVA_ALLOW_FUZZY_POSTER_FALLBACK") == "1"
+        or path.resolve() == (ROOT / "data/streaming.json").resolve()
+    )
     candidate_review = []
     for movie in rows:
         needs_poster = not movie.get("poster")
@@ -449,10 +453,8 @@ def enrich(path=INPUT, api_key=None, opener=urllib.request.urlopen, delay=0.35, 
             ambiguous += 1
             # The user approved approximate artwork for low-priority entries.
             # Keep the source title, year, TMDB ID, and runtime unchanged.
-            poster_candidates = [item for item in result.get("results", []) if item.get("poster_path")]
-            fuzzy = next((item for item in poster_candidates
-                          if any(int(item.get("id", 0)) == int(exact.get("id", 0)) for exact in exact_candidates)), None)
-            fuzzy = fuzzy or (poster_candidates[0] if poster_candidates else None)
+            # More than one exact title/year identity is ambiguous; don't assign an image.
+            fuzzy = None
             if needs_identity_recheck:
                 unresolved += 1
             elif needs_poster and fuzzy and allow_fuzzy_posters:
@@ -505,10 +507,23 @@ def enrich(path=INPUT, api_key=None, opener=urllib.request.urlopen, delay=0.35, 
                         runtime_enriched += 1
                 except Exception:
                     pass
-            poster_candidates = [item for item in result.get("results", []) if item.get("poster_path")]
-            fuzzy = next((item for item in poster_candidates
-                          if any(int(item.get("id", 0)) == int(exact.get("id", 0)) for exact in exact_candidates)), None)
-            fuzzy = fuzzy or (poster_candidates[0] if poster_candidates else None)
+            needle = normalize(title)
+            poster_candidates = [
+                item for item in result.get("results", [])
+                if item.get("poster_path") and needle in {
+                    normalize(item.get("title")), normalize(item.get("original_title"))
+                }
+            ]
+            if expected_year:
+                same_year = [
+                    item for item in poster_candidates
+                    if (item.get("release_date") or "").startswith(str(expected_year) + "-")
+                ]
+                fuzzy = same_year[0] if len(same_year) == 1 else (
+                    poster_candidates[0] if len(poster_candidates) == 1 else None
+                )
+            else:
+                fuzzy = poster_candidates[0] if len(poster_candidates) == 1 else None
             if needs_poster and fuzzy and allow_fuzzy_posters:
                 movie["poster"] = IMAGE_BASE + fuzzy["poster_path"]
                 movie["poster_match_status"] = "fuzzy_search_fallback"

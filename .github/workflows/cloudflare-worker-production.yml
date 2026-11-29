@@ -250,7 +250,8 @@ jobs:
           npx --yes wrangler@4.169.0 tail cinelva-api --format json --header "x-cinelva-migration-probe: 1" > "$WORKER_LOG_FILE" 2> "$WORKER_TAIL_ERROR_FILE" &
           tail_pid=$!
           trap 'kill "$tail_pid" 2>/dev/null || true; wait "$tail_pid" 2>/dev/null || true; rm -f "$WORKER_LOG_FILE" "$WORKER_TAIL_ERROR_FILE"' EXIT
-          sleep 12
+          # Cloudflare notes that filtered tails can take up to 60 seconds to exit sampling mode.
+          sleep 65
           if ! kill -0 "$tail_pid" 2>/dev/null; then
             if grep -qiE 'permission|unauthorized|forbidden|403' "$WORKER_TAIL_ERROR_FILE"; then
               echo "Cloudflare Worker tail stream authorization failed; runtime log acceptance remains blocked."

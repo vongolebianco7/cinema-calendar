@@ -245,10 +245,10 @@
       ctx.fillStyle = '#dfbd70'; ctx.font = '700 36px system-ui, sans-serif'; ctx.fillText('あなたはどの組織？', 80, 1166);
       ctx.fillStyle = '#c9c2af'; ctx.font = '23px system-ui, sans-serif'; ctx.fillText('診断してみる  ·  cinelva.app/vivant-diagnosis', 80, 1228);
       const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png')); if (!blob) throw Error('png');
-      return new File([blob], 'cinelva-vivant-result.png', {type:'image/png'});
+      return new File([blob], 'vivant-diagnosis.png', {type:'image/png'});
     };
     const shareFilePromise = makeShareFile();
-    const downloadShareFile = file => { const objectUrl = URL.createObjectURL(file); const link = document.createElement('a'); link.href = objectUrl; link.download = file.name || 'cinelva-vivant-result.png'; link.click(); setTimeout(() => URL.revokeObjectURL(objectUrl), 5000); };
+    const downloadShareFile = file => { const objectUrl = URL.createObjectURL(file); const link = document.createElement('a'); link.href = objectUrl; link.download = file.name || 'vivant-diagnosis.png'; link.click(); setTimeout(() => URL.revokeObjectURL(objectUrl), 5000); };
     const shareFor = async platform => {
       try {
         const file = await shareFilePromise;

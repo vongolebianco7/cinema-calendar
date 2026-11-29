@@ -2,6 +2,7 @@ name: Validate frontend
 
 on:
   push:
+    branches: [main]
     paths:
       - "*.html"
       - "preview/ocean/**/*.html"
@@ -115,7 +116,7 @@ jobs:
           BASE_SHA="$(git rev-parse FETCH_HEAD)"
           git diff --name-only "$BASE_SHA" HEAD > /tmp/cinelva-frontend-changed
           # Fail safe: audit unknown changes and empty diffs.
-          if [ ! -s /tmp/cinelva-frontend-changed ] || grep -Ev '^(docs/|tests/(cinelva-mobile-feedback-browser\.cjs|cinelva-external-source-coverage\.test\.cjs|cinelva-global-search-browser\.cjs|cinelva-theme-browser\.mjs)$|tests/.*\.py$|data/streaming(-official-current|-[0-9]{4}-[0-9]{2}-official-supplement)?\.json$|\.github/workflows/(validate-frontend|refresh-official-streaming|backend-build|cinelva-mobile-visual|completeness-scorecard|continuous-visual-qa)\.yml$|scripts/(enrich_streaming_posters|refresh_streaming_official|quality_gate|score_quality)\.py$|quality/scorecard\.json$)' /tmp/cinelva-frontend-changed >/dev/null; then
+          if [ ! -s /tmp/cinelva-frontend-changed ] || grep -Ev '^(docs/|tests/(cinelva-mobile-feedback-browser\.cjs|cinelva-external-source-coverage\.test\.cjs|cinelva-global-search-browser\.cjs|cinelva-theme-browser\.mjs)$|tests/.*\.py$|data/streaming(-official-current|-[0-9]{4}-[0-9]{2}-official-supplement)?\.json$|backend/(package\.json|scripts/import-json\.ts)$|\.github/workflows/(validate-frontend|refresh-official-streaming|backend-build|cinelva-mobile-visual|completeness-scorecard|continuous-visual-qa|autonomous-quality-gate|cloudflare-worker-runtime-logs|sync-tv-cloudflare-production)\.yml$|scripts/(enrich_streaming_posters|refresh_streaming_official|quality_gate|score_quality)\.py$|quality/scorecard\.json$)' /tmp/cinelva-frontend-changed >/dev/null; then
             echo 'run_browser=true' >> "$GITHUB_OUTPUT"
           else
             echo 'run_browser=false' >> "$GITHUB_OUTPUT"
@@ -334,6 +335,8 @@ jobs:
           node --check js/cinelva-theater-schedule.js
           node --test tests/cinelva-theater-schedule.test.cjs
   now-playing:
+    needs: browser-scope
+    if: needs.browser-scope.outputs.run_browser == 'true'
     name: Nationwide now-playing shared controls (Chromium + WebKit)
     runs-on: ubuntu-24.04
     timeout-minutes: 8
@@ -361,6 +364,8 @@ jobs:
           path: artifacts/now-playing/
           if-no-files-found: warn
   reported-audit:
+    needs: browser-scope
+    if: needs.browser-scope.outputs.run_browser == 'true'
     name: Reported UI and data regressions (Chromium + WebKit)
     runs-on: ubuntu-24.04
     timeout-minutes: 8

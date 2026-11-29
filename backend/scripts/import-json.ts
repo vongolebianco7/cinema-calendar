@@ -153,24 +153,43 @@ async function importRows(rows: MovieJson[]) {
 async function importTv() {
   const tv = await load<{ movies?: MovieJson[] }>("tv.json");
   const rows = tv.movies || [];
-  await prisma.tvBroadcast.deleteMany({});
+  const broadcasts = new Map<string, {
+    fingerprint: string;
+    title: string;
+    date: Date;
+    time: string | null;
+    service: string;
+    program: string | null;
+    payload: object;
+  }>();
   for (const item of rows) {
     if (!item.title || !item.date || !item.service) continue;
     const date = new Date(item.date + "T00:00:00.000Z");
     if (Number.isNaN(date.getTime())) continue;
-    await prisma.tvBroadcast.create({
-      data: {
-        fingerprint: fingerprint([item.title, item.date, item.time, item.service, item.program]),
-        title: item.title,
-        date,
-        time: item.time || null,
-        service: item.service,
-        program: item.program || null,
-        payload: JSON.parse(JSON.stringify(item)),
-      },
+    const key = fingerprint([item.title, item.date, item.time, item.service, item.program]);
+    broadcasts.set(key, {
+      fingerprint: key,
+      title: item.title,
+      date,
+      time: item.time || null,
+      service: item.service,
+      program: item.program || null,
+      payload: JSON.parse(JSON.stringify(item)),
     });
   }
-  return rows.length;
+  if (broadcasts.size === 0) throw new Error("TV snapshot contains no valid broadcasts; existing production rows were preserved");
+
+  const data = [...broadcasts.values()];
+  await prisma.$transaction(async (tx) => {
+    await tx.tvBroadcast.deleteMany({});
+    await tx.tvBroadcast.createMany({ data });
+  });
+
+  const persistedCount = await prisma.tvBroadcast.count();
+  if (persistedCount !== data.length) {
+    throw new Error(`TV snapshot verification failed: expected ${data.length} unique rows, found ${persistedCount}`);
+  }
+  return persistedCount;
 }
 
 async function importTheaterMaster() {
@@ -251,8 +270,15 @@ async function importTheaters() {
 }
 
 async function main() {
+  const tvOnly = process.argv.includes("--tv-only");
   const theatersOnly = process.argv.includes("--theaters-only");
   const theaterMasterOnly = process.argv.includes("--theater-master-only");
+
+  if (tvOnly) {
+    const tvCount = await importTv();
+    console.log(JSON.stringify({ ok: true, tvCount }));
+    return;
+  }
 
   if (theaterMasterOnly) {
     const theaterMasterCount = await importTheaterMaster();

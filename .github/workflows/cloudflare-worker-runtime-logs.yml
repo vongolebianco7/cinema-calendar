@@ -1,0 +1,90 @@
+name: Verify Cloudflare Worker runtime logs
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_read_only_check:
+        description: Send harmless health probes and read production Worker logs (no deploy)
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cinelva-cloudflare-runtime-log-check
+  cancel-in-progress: false
+
+jobs:
+  verify-logs:
+    if: github.ref == 'refs/heads/main' && inputs.confirm_read_only_check
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      LOG_FILE: ${{ runner.temp }}/cinelva-worker-tail.jsonl
+      ERROR_FILE: ${{ runner.temp }}/cinelva-worker-tail.err
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Require Cloudflare read access
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "Missing CLOUDFLARE_API_TOKEN"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "Missing CLOUDFLARE_ACCOUNT_ID"; exit 1; }
+      - name: Tail production Worker and verify a health request appears in logs
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4.169.0 tail cinelva-api --format json --sampling-rate 1 > "$LOG_FILE" 2> "$ERROR_FILE" &
+          tail_pid=$!
+          trap 'kill "$tail_pid" 2>/dev/null || true; wait "$tail_pid" 2>/dev/null || true; rm -f "$LOG_FILE" "$ERROR_FILE"' EXIT
+          sleep 8
+          node --input-type=module <<'NODE'
+          import { appendFileSync } from "node:fs";
+          const runId = process.env.GITHUB_RUN_ID;
+          const endpoint = "https://cinelva-api.vongole-bianco-7.workers.dev/api/health";
+          let ok = false;
+          for (let i = 0; i < 5; i++) {
+            try {
+              const url = new URL(endpoint);
+              url.searchParams.set("runtime_log_probe", runId);
+              const response = await fetch(url, { cache: "no-store" });
+              const body = await response.json();
+              if (response.ok && body?.ok && body?.database === "up") ok = true;
+            } catch {}
+            if (!ok) await new Promise(resolve => setTimeout(resolve, 1500));
+          }
+          if (!ok) throw new Error("Production health probe failed; response values suppressed");
+          NODE
+          sleep 5
+          node --input-type=module <<'NODE'
+          import { readFileSync, existsSync } from "node:fs";
+          const runId = process.env.GITHUB_RUN_ID;
+          const lines = existsSync(process.env.LOG_FILE)
+            ? readFileSync(process.env.LOG_FILE, "utf8").split(/\r?\n/).filter(Boolean)
+            : [];
+          let parsed = 0;
+          let matching = 0;
+          for (const line of lines) {
+            try {
+              const event = JSON.parse(line);
+              parsed++;
+              const requestUrl = event?.event?.request?.url ?? event?.request?.url;
+              if (requestUrl && new URL(requestUrl).searchParams.get("runtime_log_probe") === runId) matching++;
+            } catch {}
+          }
+          if (!matching) {
+            let category = "no_matching_runtime_event";
+            if (existsSync(process.env.ERROR_FILE)) {
+              const stderr = readFileSync(process.env.ERROR_FILE, "utf8").toLowerCase();
+              if (/permission|unauthorized|forbidden|403/.test(stderr)) category = "authorization";
+              else if (/network|socket|timeout|enotfound/.test(stderr)) category = "network";
+              else if (stderr.trim()) category = "tail_stderr";
+            }
+            console.error(JSON.stringify({ runtime_events_captured: 0, tail_json_events: parsed, failure_category: category }));
+            process.exit(1);
+          }
+          console.log(JSON.stringify({ runtime_events_captured: matching, tail_json_events: parsed, probe: "health_only" }));
+          NODE

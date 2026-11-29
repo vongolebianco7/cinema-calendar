@@ -4,7 +4,7 @@
 // Register this fallback before scenario-specific routes; later routes win.
 module.exports = async function mockBackendApi(routeable) {
   await routeable.route(
-    /^https:\/\/backend-one-gray-94\.vercel\.app\/api\//,
+    /^https:\/\/(?:backend-one-gray-94\.vercel\.app|cinelva-api\.vongole-bianco-7\.workers\.dev)\/api\//,
     async (route) => {
       const pathname = new URL(route.request().url()).pathname;
       let body = {

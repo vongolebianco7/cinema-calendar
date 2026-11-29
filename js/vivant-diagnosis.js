@@ -142,30 +142,33 @@
     }
     return [shuffled.slice(0, 9), shuffled.slice(9, 18)];
   }
-  function recommendMovies(answerIds, watchedIds = [], favoriteTitle = '') {
+  function recommendMovies(answerIds, watchedIds = [], favoriteTitle = '', random = Math.random) {
     const profile = scoreAnswers(answerIds);
     const result = getResult(answerIds);
     const excluded = new Set(watchedIds);
     const titleKey = value => String(value || '').normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
     const favoriteTitles = (Array.isArray(favoriteTitle) ? favoriteTitle : [favoriteTitle]).filter(Boolean);
     const favorites = favoriteTitles.map(title => movies.find(movie => titleKey(movie.title) === titleKey(title))).filter(Boolean);
-    favorites.forEach(favorite => excluded.add(favorite.id));
-    const seed = hash((answerIds || []).join('|'));
-    const seenTitles = new Set();
+    favorites.forEach(favorite => exclud    const seenTitles = new Set();
     const ranked = movies.filter(movie => {
       if (excluded.has(movie.id) || seenTitles.has(movie.title)) return false;
       seenTitles.add(movie.title);
       return true;
     }).map(movie => ({
       movie,
-      score: similarity(profile, movie.traits) + similarity(result.vector, movie.traits) * 0.2 + (favorites.some(favorite => movie.genre === favorite.genre) ? 20 : 0) + (hash(`${seed}:${movie.id}`) % 1000) / 100000
+      score: similarity(profile, movie.traits) + similarity(result.vector, movie.traits) * 0.2 + (favorites.some(favorite => movie.genre === favorite.genre) ? 20 : 0)
     })).sort((a, b) => b.score - a.score || a.movie.id.localeCompare(b.movie.id));
     const selected = [];
     const genres = new Set();
-    for (const item of ranked) {
-      if (genres.has(item.movie.genre)) continue;
-      selected.push(item.movie); genres.add(item.movie.genre);
-      if (selected.length === 3) return selected;
+    while (selected.length < 3) {
+      const available = ranked.filter(item => !genres.has(item.movie.genre) && !selected.some(movie => movie.id === item.movie.id));
+      if (!available.length) break;
+      // Stay near the strongest profile matches while varying each diagnosis.
+      const shortlist = available.slice(0, Math.min(10, available.length));
+      const roll = Math.max(0, Math.min(0.999999999, Number(random()) || 0));
+      const item = shortlist[Math.floor(roll * shortlist.length)];
+      selected.push(item.movie);
+      genres.add(item.movie.genre);
     }
     for (const item of ranked) if (!selected.some(movie => movie.id === item.movie.id)) {
       selected.push(item.movie);

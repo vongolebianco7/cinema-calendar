@@ -9,6 +9,11 @@ on:
         type: choice
         options:
           - codex/cloudflare-fullstack-migration-20261125
+      verify_database:
+        description: Run the read-only DATABASE_URL SELECT 1 check
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -26,6 +31,11 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.source_ref }}
+          persist-credentials: false
+
       - name: Require Cloudflare credentials
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" || {
@@ -36,11 +46,6 @@ jobs:
             echo "Missing repository variable CLOUDFLARE_ACCOUNT_ID"
             exit 1
           }
-
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          ref: ${{ inputs.source_ref }}
-          persist-credentials: false
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
@@ -54,5 +59,142 @@ jobs:
       - name: Generate Prisma client
         run: npm run db:generate
 
-      - name: Deploy Cloudflare Worker Preview
+      - name: Verify configured database with read-only query
+        if: inputs.verify_database
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { neon } from "@neondatabase/serverless";
+          if (!process.env.DATABASE_URL) {
+            console.error("Missing repository secret DATABASE_URL");
+            process.exit(2);
+          }
+          try {
+            const sql = neon(process.env.DATABASE_URL);
+            const rows = await sql`SELECT 1 AS ok`;
+            if (Number(rows[0]?.ok) !== 1) throw new Error("Unexpected query response");
+            console.log("Database connection verified with read-only SELECT 1.");
+          } catch (error) {
+            const code = error && typeof error === "object" && "code" in error
+              ? String(error.code).replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 80)
+              : "unspecified";
+            console.error(`Database check failed; sanitized error code: ${code || "unspecified"}`);
+            process.exit(1);
+          }
+          NODE
+
+      - name: Prepare least-privilege database secret for Worker Preview
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          PREVIEW_SECRETS_FILE: ${{ runner.temp }}/cinelva-preview-secrets.json
+        run: |
+          node --input-type=module <<'NODE'
+          import { randomBytes } from "node:crypto";
+          import { writeFileSync } from "node:fs";
+          import { neon } from "@neondatabase/serverless";
+
+          const source = process.env.DATABASE_URL;
+          if (!source) {
+            console.error("Missing repository secret DATABASE_URL");
+            process.exit(2);
+          }
+          try {
+            const sql = neon(source);
+            const tables = await sql`SELECT
+              to_regclass('public."Movie"') AS movies,
+              to_regclass('public."Release"') AS releases`;
+            if (!tables[0]?.movies || !tables[0]?.releases) {
+              throw new Error("Not the Cinelva database");
+            }
+            const password = randomBytes(32).toString("base64url");
+            if (!/^[A-Za-z0-9_-]{40,}$/.test(password)) throw new Error("Invalid generated password");
+          // Neon SQL template parameters cannot be used in ALTER ROLE's PASSWORD clause.
+          // The value is generated here and restricted to a safe literal charset above.
+          await sql.query(`ALTER ROLE cinelva_preview_ro WITH PASSWORD '${password}'`);
+            const url = new URL(source);
+            url.username = "cinelva_preview_ro";
+            url.password = password;
+            const previewSql = neon(url.toString());
+            const previewCheck = await previewSql`SELECT 1 AS ok`;
+            if (Number(previewCheck[0]?.ok) !== 1) throw new Error("Preview database role check failed");
+            console.log("Least-privilege preview database role verified with read-only SELECT 1.");
+            writeFileSync(
+              process.env.PREVIEW_SECRETS_FILE,
+              JSON.stringify({ DATABASE_URL: url.toString() }),
+              { mode: 0o600 },
+            );
+            console.log("Prepared a read-only Cinelva database binding; value suppressed.");
+          } catch (error) {
+            const code = error && typeof error === "object" && "code" in error
+              ? String(error.code).replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 80)
+              : "unspecified";
+            console.error(`Preview database preparation failed; sanitized error code: ${code || "unspecified"}`);
+            process.exit(1);
+          }
+          NODE
+
+      - name: Deploy isolated Cloudflare Worker Preview with read-only database
+        env:
+          PREVIEW_SECRETS_FILE: ${{ runner.temp }}/cinelva-preview-secrets.json
         run: npx cf previews deploy --preview-name cinelva-api-pr-904
+
+      - name: Attach least-privilege database secret to Worker Preview
+        env:
+          PREVIEW_SECRETS_FILE: ${{ runner.temp }}/cinelva-preview-secrets.json
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4.169.0 preview secret bulk "$PREVIEW_SECRETS_FILE" --name cinelva-api-pr-904 --worker-name cinelva-api-preview
+
+      - name: Verify preview binding and database health
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes wrangler@4.169.0 preview secret list --json --name cinelva-api-pr-904 --worker-name cinelva-api-preview > "$RUNNER_TEMP/cinelva-preview-secret-list.json"
+          node --input-type=module <<'NODE'
+          import { readFileSync } from "node:fs";
+          const listed = JSON.parse(readFileSync(process.env.RUNNER_TEMP + "/cinelva-preview-secret-list.json", "utf8"));
+          const names = Array.isArray(listed) ? listed.map(item => item.name) : [];
+          if (!names.includes("DATABASE_URL")) throw new Error("Worker Preview does not have DATABASE_URL");
+          const url = "https://cinelva-api-pr-904-cinelva-api-preview.vongole-bianco-7.workers.dev/api/health";
+          let result;
+          for (let attempt = 0; attempt < 12; attempt++) {
+            try {
+              const response = await fetch(url, { cache: "no-store" });
+              result = { status: response.status, body: await response.json() };
+              if (response.ok && result.body?.ok && result.body?.database === "up") break;
+            } catch {
+              result = { status: 0, body: null };
+            }
+            await new Promise(resolve => setTimeout(resolve, 2000));
+          }
+          console.log(JSON.stringify({ secret_present: true, health: result }));
+          if (!result?.body?.ok || result.body.database !== "up") process.exit(1);
+          NODE
+
+      - name: Verify read-only API data routes
+        run: |
+          node --input-type=module <<'NODE'
+          const base = "https://cinelva-api-pr-904-cinelva-api-preview.vongole-bianco-7.workers.dev";
+          const statusResponse = await fetch(`${base}/api/status`, { cache: "no-store" });
+          const status = await statusResponse.json();
+          if (!statusResponse.ok || !status.ok || status.database !== "up") {
+            throw new Error("Read-only status API check failed");
+          }
+          const moviesResponse = await fetch(`${base}/api/movies?limit=5`, { cache: "no-store" });
+          const movies = await moviesResponse.json();
+          if (!moviesResponse.ok || !Array.isArray(movies.movies) || movies.count !== movies.movies.length) {
+            throw new Error("Read-only movies API check failed");
+          }
+          console.log(JSON.stringify({
+            status: "ok",
+            counts: {
+              movies: status.datasets?.movies?.count ?? null,
+              releases: status.datasets?.releases?.count ?? null,
+              tv: status.datasets?.tv?.count ?? null,
+              theaters: status.datasets?.theaters?.count ?? null,
+            },
+            movies_route_returned: movies.movies.length,
+          }));
+          NODE

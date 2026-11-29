@@ -1,5 +1,17 @@
 generator client {
-  provider = "prisma-client-js"
+  provider     = "prisma-client"
+  output       = "../generated/prisma"
+  engineType   = "client"
+  runtime      = "workerd"
+  moduleFormat = "esm"
+}
+
+generator nodeClient {
+  provider     = "prisma-client"
+  output       = "../generated/node"
+  engineType   = "client"
+  runtime      = "nodejs"
+  moduleFormat = "esm"
 }
 
 datasource db {
@@ -81,7 +93,6 @@ model TheaterShowtime {
   @@index([title])
 }
 
-
 model Theater {
   id           String   @id @default(cuid())
   source       String
@@ -96,7 +107,7 @@ model Theater {
   sourceUrl    String
   payload      Json
   createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  updatedAt   DateTime @updatedAt
 
   @@index([prefecture])
   @@index([municipality])
@@ -130,5 +141,6 @@ model FeatureMetric {
   day DateTime @default(dbgenerated("CURRENT_DATE")) @db.Date
   event String
   count Int
+
   @@id([day, event])
 }

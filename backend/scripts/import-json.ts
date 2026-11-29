@@ -1,9 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient } from "../generated/node/client";
+import { PrismaNeon } from "@prisma/adapter-neon";
 
-const prisma = new PrismaClient();
+const adapter = new PrismaNeon({ connectionString: process.env.DATABASE_URL || "postgresql://cinelva:build-only@127.0.0.1:5432/cinelva" });
+const prisma = new PrismaClient({ adapter });
 const root = path.resolve(process.cwd(), "..");
 
 type MovieJson = {

@@ -114,7 +114,8 @@ class BrandIdentityTests(unittest.TestCase):
             self.assertIn(f'<link rel="apple-touch-icon" href="{prefix}{ICON_ASSET}">', text, relative)
             self.assertIn(f'<link rel="manifest" href="{prefix}manifest.webmanifest">', text, relative)
             self.assertIn('name="theme-color" content="#0a0c0f"', text, relative)
-            self.assertIn('property="og:image" content="https://cinelva.vercel.app/' + ICON_ASSET + '"', text, relative)
+            og_host = "https://cinema-calendar.pages.dev/" if relative == "data-backup.html" else "https://cinelva.vercel.app/"
+            self.assertIn('property="og:image" content="' + og_host + ICON_ASSET + '"', text, relative)
 
     def test_uploaded_brand_assets_exist(self):
         self.assertTrue((ROOT / BRAND_ASSET).exists())

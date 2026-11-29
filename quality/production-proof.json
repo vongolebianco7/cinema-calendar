@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head_sha": "856fa1f3731100ef8b41d1dd2bc03598b1c1a79e",
-  "verified_at": "2026-11-23T05:18:00Z",
-  "note": "Exact-source CI receipt for PR #879 source head 856fa1f3731100ef8b41d1dd2bc03598b1c1a79e; executable digest cc86aaefaa84da9968929d9172b4379ba7d8edc664d33d3a6a0e8f7f2d14c9cb. Required workflows passed on this exact source head: Autonomous quality gate run 45116145828, CINELVA smoke tests run 45116145940, Validate frontend run 45116145852, and Reproducible backend build run 45116145882. Chromium/WebKit reported-UI regression checks, 320px and 390px mobile layout checks, and continuous visual QA passed. All nine favorite movie posters use verified TMDB IDs; selection is shown with an accessible gold frame and selected label. No user records or generated catalog data changed. This is a receipt-only commit; fresh exact-head CI on the receipt-only PR tip is required before merge."
+  "head_sha": "6a893d0104f6f6ceb939782b56d0f347223d935c",
+  "verified_at": "2026-11-29T02:16:17.030Z",
+  "note": "Exact-source CI receipt for PR #904 source head 6a893d0104f6f6ceb939782b56d0f347223d935c; executable digest 20fd3d335853a46b956eed84d66c2652feeca1c00174d5eeda64393741c7e848. Required workflows passed on this exact source head: Autonomous quality gate run 46213743728, CINELVA smoke tests run 46213743666, Validate frontend run 46213743632, and Reproducible backend build run 46213743774. The exact-source head also passed full Python contracts, brand identity, backup safety, mobile layout, continuous visual QA, and completeness scorecard. The migration preserves existing feedback rate-limit schema and documents local-storage migration to Cloudflare Pages. This is a receipt-only commit; final-head checks are required before merge."
 }

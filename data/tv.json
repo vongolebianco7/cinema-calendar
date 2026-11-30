@@ -2,8 +2,8 @@
   "generated_at": "2026-11-07",
   "note": "Partial television schedule coverage: curated records plus anime-related movie broadcasts from a public feed. This is not a nationwide all-channel listing; schedules may change and source links are retained per item.",
   "automation_source": "syoboi_calendar",
-  "automation_generated_at": "2026-11-30T00:01:48.486412Z",
-  "automation_checked_at": "2026-11-30T00:01:48.498988Z",
+  "automation_generated_at": "2026-11-30T13:59:27.582844Z",
+  "automation_checked_at": "2026-11-30T13:59:27.606338Z",
   "automated_movies": [
     {
       "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
@@ -20,7 +20,9 @@
       "source_title_id": "7738",
       "original_title": "Girls und Panzer: Motto Love Love Sakusen Desu!",
       "release_year": 2025,
-      "year": 2025
+      "year": 2025,
+      "poster": "https://image.tmdb.org/t/p/w500/dugOSr2KtXpPzjt8XEK1kGErFPU.jpg",
+      "poster_match_status": "fuzzy_tmdb_search_fallback"
     },
     {
       "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
@@ -37,7 +39,9 @@
       "source_title_id": "7738",
       "original_title": "Girls und Panzer: Motto Love Love Sakusen Desu!",
       "release_year": 2025,
-      "year": 2025
+      "year": 2025,
+      "poster": "https://image.tmdb.org/t/p/w500/dugOSr2KtXpPzjt8XEK1kGErFPU.jpg",
+      "poster_match_status": "fuzzy_tmdb_search_fallback"
     },
     {
       "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
@@ -54,7 +58,9 @@
       "source_title_id": "7738",
       "original_title": "Girls und Panzer: Motto Love Love Sakusen Desu!",
       "release_year": 2025,
-      "year": 2025
+      "year": 2025,
+      "poster": "https://image.tmdb.org/t/p/w500/dugOSr2KtXpPzjt8XEK1kGErFPU.jpg",
+      "poster_match_status": "fuzzy_tmdb_search_fallback"
     },
     {
       "title": "映画 おしりたんてい テントウムシいせきの なぞ",
@@ -70,7 +76,10 @@
       "source_program_id": "726595",
       "source_title_id": "6012",
       "release_year": 2020,
-      "year": 2020
+      "year": 2020,
+      "runtime": 40,
+      "poster": "https://image.tmdb.org/t/p/w500/cAcjnLxwReS3gG9UXjwaDGhwYzM.jpg",
+      "poster_match_status": "matched"
     }
   ],
   "movies": [
@@ -531,7 +540,10 @@
       "release_year": 2015,
       "year": 2015,
       "source_id": "manual_curated_tv_schedule",
-      "checked_at": "2026-11-29"
+      "checked_at": "2026-11-29",
+      "runtime": 92,
+      "poster": "https://image.tmdb.org/t/p/w500/lv0KGOS9QRKxSYtarAab9MU6qTn.jpg",
+      "poster_match_status": "matched"
     },
     {
       "title": "フェア・ゲーム",
@@ -545,7 +557,9 @@
       "release_year": 1995,
       "year": 1995,
       "source_id": "manual_curated_tv_schedule",
-      "checked_at": "2026-11-29"
+      "checked_at": "2026-11-29",
+      "poster": "https://image.tmdb.org/t/p/w500/qcxsWOzBaF7MZNNThtRQWQ9Wrdk.jpg",
+      "poster_match_status": "fuzzy_tmdb_search_fallback"
     },
     {
       "title": "戦略大作戦",
@@ -563,7 +577,8 @@
       "id": 11589,
       "tmdb": "https://www.themoviedb.org/movie/11589",
       "poster": "https://image.tmdb.org/t/p/w342/hleMxFKSC42yT0TClS4G29HV11n.jpg",
-      "poster_match_status": "matched"
+      "poster_match_status": "matched",
+      "runtime": 144
     },
     {
       "title": "ランペイジ　巨獣大乱闘",
@@ -577,7 +592,10 @@
       "release_year": 2018,
       "year": 2018,
       "source_id": "manual_curated_tv_schedule",
-      "checked_at": "2026-11-29"
+      "checked_at": "2026-11-29",
+      "runtime": 107,
+      "poster": "https://image.tmdb.org/t/p/w500/qm88e4HCPuRPiHJUBXQ7PbN28eM.jpg",
+      "poster_match_status": "matched"
     },
     {
       "title": "シザーハンズ",
@@ -591,7 +609,10 @@
       "release_year": 1991,
       "year": 1991,
       "source_id": "manual_curated_tv_schedule",
-      "checked_at": "2026-11-29"
+      "checked_at": "2026-11-29",
+      "runtime": 98,
+      "poster": "https://image.tmdb.org/t/p/w500/qZ7UXcsCPUYn9XtaYKw79n8FPQI.jpg",
+      "poster_match_status": "matched"
     },
     {
       "title": "デイ・アフター　首都水没",
@@ -619,7 +640,10 @@
       "release_year": 2013,
       "year": 2013,
       "source_id": "manual_curated_tv_schedule",
-      "checked_at": "2026-11-29"
+      "checked_at": "2026-11-29",
+      "runtime": 91,
+      "poster": "https://image.tmdb.org/t/p/w500/bgpJCkxuCufj7MKHdplipBPpSNc.jpg",
+      "poster_match_status": "matched"
     },
     {
       "title": "ロマンシング・ストーン／秘宝の谷",
@@ -637,7 +661,8 @@
       "id": 9326,
       "tmdb": "https://www.themoviedb.org/movie/9326",
       "poster": "https://image.tmdb.org/t/p/w342/lvcGoSsZyOL662572sX5u0uOdTj.jpg",
-      "poster_match_status": "matched"
+      "poster_match_status": "matched",
+      "runtime": 106
     },
     {
       "title": "シティヒート",
@@ -651,7 +676,9 @@
       "release_year": 1984,
       "year": 1984,
       "source_id": "manual_curated_tv_schedule",
-      "checked_at": "2026-11-29"
+      "checked_at": "2026-11-29",
+      "poster": "https://image.tmdb.org/t/p/w500/sInSvvKq5sj2OxWGdbuonbD9pKK.jpg",
+      "poster_match_status": "fuzzy_tmdb_search_fallback"
     },
     {
       "title": "エグゼクティブ・デシジョン",
@@ -665,7 +692,10 @@
       "release_year": 1996,
       "year": 1996,
       "source_id": "manual_curated_tv_schedule",
-      "checked_at": "2026-11-29"
+      "checked_at": "2026-11-29",
+      "runtime": 132,
+      "poster": "https://image.tmdb.org/t/p/w500/8jG3e4mBdvtCLv2grg7mrSn9x5Z.jpg",
+      "poster_match_status": "matched"
     },
     {
       "title": "踊る大捜査線 THE FINAL 新たなる希望",
@@ -683,7 +713,8 @@
       "id": 193402,
       "tmdb": "https://www.themoviedb.org/movie/193402",
       "poster": "https://image.tmdb.org/t/p/w342/eknDKoJ42BbwBsBxHaXcD9mp7Zr.jpg",
-      "poster_match_status": "matched"
+      "poster_match_status": "matched",
+      "runtime": 126
     },
     {
       "title": "ダブル・インパクト",
@@ -697,7 +728,10 @@
       "release_year": 1991,
       "year": 1991,
       "source_id": "manual_curated_tv_schedule",
-      "checked_at": "2026-11-29"
+      "checked_at": "2026-11-29",
+      "runtime": 110,
+      "poster": "https://image.tmdb.org/t/p/w500/tmzwvSqoMC37Tgqwj4mA2dHNSmw.jpg",
+      "poster_match_status": "matched"
     },
     {
       "title": "メンフィス・ベル",
@@ -715,7 +749,8 @@
       "id": 12651,
       "tmdb": "https://www.themoviedb.org/movie/12651",
       "poster": "https://image.tmdb.org/t/p/w342/cBcyJtThX8gcbPHhreAntBnY5vg.jpg",
-      "poster_match_status": "matched"
+      "poster_match_status": "matched",
+      "runtime": 107
     },
     {
       "title": "ナイルの宝石",
@@ -729,7 +764,9 @@
       "release_year": 1985,
       "year": 1985,
       "source_id": "manual_curated_tv_schedule",
-      "checked_at": "2026-11-29"
+      "checked_at": "2026-11-29",
+      "poster": "https://image.tmdb.org/t/p/w500/6VjsIhnIcrz2XdQVHdsMj5DdSa1.jpg",
+      "poster_match_status": "fuzzy_tmdb_search_fallback"
     },
     {
       "title": "荒鷲の要塞",
@@ -747,7 +784,8 @@
       "id": 11046,
       "tmdb": "https://www.themoviedb.org/movie/11046",
       "poster": "https://image.tmdb.org/t/p/w342/bXtTfUATijlv81ubNzuQmnrsRfK.jpg",
-      "poster_match_status": "matched"
+      "poster_match_status": "matched",
+      "runtime": 160
     },
     {
       "title": "オーロラの彼方へ",
@@ -765,7 +803,8 @@
       "id": 10559,
       "tmdb": "https://www.themoviedb.org/movie/10559",
       "poster": "https://image.tmdb.org/t/p/w342/aFuw2yow5Og0e2M7uEHQtpS5GPz.jpg",
-      "poster_match_status": "matched"
+      "poster_match_status": "matched",
+      "runtime": 118
     },
     {
       "title": "アルゴ",
@@ -798,7 +837,10 @@
       "release_year": 2008,
       "year": 2008,
       "source_id": "manual_curated_tv_schedule",
-      "checked_at": "2026-11-29"
+      "checked_at": "2026-11-29",
+      "runtime": 112,
+      "poster": "https://image.tmdb.org/t/p/w500/f4djEBW3nyGRPLTcDlWYyaO43mx.jpg",
+      "poster_match_status": "matched"
     },
     {
       "title": "愛がこわれるとき",
@@ -863,7 +905,8 @@
       "id": 1285375,
       "tmdb": "https://www.themoviedb.org/movie/1285375",
       "poster": "https://image.tmdb.org/t/p/w342/yxHZ1rAm14sDaxUSv9CHDf6JQ6A.jpg",
-      "poster_match_status": "matched"
+      "poster_match_status": "matched",
+      "runtime": 117
     },
     {
       "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
@@ -880,7 +923,9 @@
       "source_title_id": "7738",
       "original_title": "Girls und Panzer: Motto Love Love Sakusen Desu!",
       "release_year": 2025,
-      "year": 2025
+      "year": 2025,
+      "poster": "https://image.tmdb.org/t/p/w500/dugOSr2KtXpPzjt8XEK1kGErFPU.jpg",
+      "poster_match_status": "fuzzy_tmdb_search_fallback"
     },
     {
       "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
@@ -897,7 +942,9 @@
       "source_title_id": "7738",
       "original_title": "Girls und Panzer: Motto Love Love Sakusen Desu!",
       "release_year": 2025,
-      "year": 2025
+      "year": 2025,
+      "poster": "https://image.tmdb.org/t/p/w500/dugOSr2KtXpPzjt8XEK1kGErFPU.jpg",
+      "poster_match_status": "fuzzy_tmdb_search_fallback"
     },
     {
       "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
@@ -914,7 +961,9 @@
       "source_title_id": "7738",
       "original_title": "Girls und Panzer: Motto Love Love Sakusen Desu!",
       "release_year": 2025,
-      "year": 2025
+      "year": 2025,
+      "poster": "https://image.tmdb.org/t/p/w500/dugOSr2KtXpPzjt8XEK1kGErFPU.jpg",
+      "poster_match_status": "fuzzy_tmdb_search_fallback"
     },
     {
       "title": "映画 おしりたんてい テントウムシいせきの なぞ",
@@ -930,7 +979,10 @@
       "source_program_id": "726595",
       "source_title_id": "6012",
       "release_year": 2020,
-      "year": 2020
+      "year": 2020,
+      "runtime": 40,
+      "poster": "https://image.tmdb.org/t/p/w500/cAcjnLxwReS3gG9UXjwaDGhwYzM.jpg",
+      "poster_match_status": "matched"
     }
   ],
   "source_cache_control": "max-age=180, s-maxage=180"

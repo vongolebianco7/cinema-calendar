@@ -6,6 +6,17 @@ const path = require('node:path');
 const quiz = require('../js/cinelva-poster-quiz.js');
 const diagnosis = require('../js/vivant-diagnosis.js');
 
+test('ポスタークイズは古い画面部品を再利用しないようHTMLを再検証し、実行部品とカタログを版指定する', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../poster-quiz.html'), 'utf8');
+  const headers = fs.readFileSync(path.join(__dirname, '../_headers'), 'utf8');
+  assert.match(html, /cinelva-poster-quiz\.js\?v=20261130-cachefix-1/);
+  assert.match(html, /poster-quiz-catalog\.json\?v=20261130-cachefix-1/);
+  assert.match(html, /clip-path:circle\(8%/);
+  assert.match(html, /cache:"no-cache"/);
+  assert.match(headers, /\/poster-quiz\.html\n\s+Cache-Control: no-cache, must-revalidate/);
+  assert.match(headers, /\/poster-quiz\n\s+Cache-Control: no-cache, must-revalidate/);
+});
+
 test('既存TMDBポスターから重複なく問題を選ぶ', () => {
   const questions = quiz.pickQuestions(diagnosis.FAVORITE_CHOICES, 5, () => 0.4);
   assert.equal(questions.length, 5);

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head_sha": "79dab5dcb34266469800381b6ff39eba349a9d8a",
-  "verified_at": "2026-11-30T14:45:48Z",
-  "note": "Exact-source CI receipt for VIVANT diagnosis PR #945 code head 79dab5dcb34266469800381b6ff39eba349a9d8a. Autonomous quality gate run 46439822347, CINELVA smoke tests run 46439822424, Validate frontend run 46439822864 (attempt 2, all jobs succeeded), and Reproducible backend build run 46439822316 all succeeded on this exact head. Final receipt-only PR head requires the same four checks before merge."
+  "head_sha": "f6de1361c6d185f6be94477f86bf8cf79fd36c60",
+  "verified_at": "2026-11-30T15:22:29Z",
+  "note": "Exact-source CI receipt for poster quiz cache, larger reveal circles and WebKit smoke isolation PR #949 code head f6de1361c6d185f6be94477f86bf8cf79fd36c60. Autonomous quality gate run 46448431426, CINELVA smoke tests run 46448431458, Validate frontend run 46448431442, and Reproducible backend build run 46448431494 all succeeded on this exact head. The final receipt-only PR head still requires CI before merge."
 }

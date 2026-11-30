@@ -9,7 +9,8 @@ const browser=await browserType.launch();
 const watchdog=setTimeout(()=>{console.error(`${browserName}: mobile smoke exceeded 150 seconds; terminating hung browser`);process.exit(124)},150000);
 watchdog.unref();
 const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3});
-await context.route(/(?:cinelva-api\.vongole-bianco-7\.workers\.dev|cinelva-api\.vongole-bianco-7\.workers\.dev)\/api\//,route=>route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{"results":[],"movies":[],"theaters":[],"schedules":[]}'}));
+await context.addInitScript(()=>{const nativeFetch=window.fetch.bind(window);window.fetch=(resource,options)=>{const address=typeof resource==='string'?resource:resource?.url;if(address&&new URL(address,location.href).pathname.includes('/api/'))return Promise.resolve(new Response('{"results":[],"movies":[],"theaters":[],"schedules":[]}',{status:200,headers:{'content-type':'application/json'}}));return nativeFetch(resource,options)}});
+await context.route('**/*',route=>{const request=route.request(),url=new URL(request.url());if(!url.pathname.includes('/api/'))return route.continue();const requestHeaders=request.headers(),method=requestHeaders['access-control-request-method']||'GET';return route.fulfill({status:request.method()==='OPTIONS'?204:200,contentType:'application/json',headers:{'access-control-allow-origin':'http://127.0.0.1:4173','access-control-allow-methods':`${method}, OPTIONS`,'access-control-allow-headers':requestHeaders['access-control-request-headers']||'content-type,authorization'},body:request.method()==='OPTIONS'?'':'{"results":[],"movies":[],"theaters":[],"schedules":[]}'});});
 await context.route('https://image.tmdb.org/t/p/**',route=>route.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aQXcAAAAASUVORK5CYII=','base64')}));
 const page=await context.newPage();
 const errors=[];
@@ -36,7 +37,7 @@ for(const path of candidates){
   if(await page.locator('.posterQuizCounter').innerText()!=='1 / 10 問')errors.push('poster-quiz.html: should start a 10-question game');
   const fragment=page.locator('.posterRevealSpot').first();
   const fragmentClip=await fragment.evaluate(image=>getComputedStyle(image).clipPath);
-  if(!fragmentClip.includes('circle(5.5%'))errors.push('poster-quiz.html: first view should reveal a small poster fragment');
+  if(!fragmentClip.includes('circle(8%'))errors.push('poster-quiz.html: first view should reveal a small poster fragment');
   if(await page.locator('.posterRevealSpot').count()!==1)errors.push('poster-quiz.html: should start with one reveal circle');
   const skip=page.locator('.skipButton');
   const skipStyle=await skip.evaluate(button=>({background:getComputedStyle(button).backgroundColor,border:getComputedStyle(button).borderTopColor}));

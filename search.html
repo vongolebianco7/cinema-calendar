@@ -176,8 +176,8 @@ function movieReleaseYear(m){
 function movieTmdbId(m){
  return m.tmdbId||m.tmdb_id||String(m.tmdb||"").match(/^https:\/\/(?:www\.)?themoviedb\.org\/movie\/(\d+)(?:[/?#-]|$)/)?.[1]||(m.catalog||m.source==="tmdb"?m.id:null);
 }
-function movieDateLabel(m){return window.CinelvaMovieIdentity?.eventDateLabel(m)||({streaming:"配信開始日",tv:"TV放映日",theatrical:"劇場公開日",revival:"再上映日"})[m.event]||"日本公開日";}
-function movieDateValue(m){return window.CinelvaMovieIdentity?.eventDateText(m)||"未確認";}
+function movieDateLabel(m){return globalThis.CinelvaMovieIdentity?.eventDateLabel(m)||({streaming:"配信開始日",tv:"TV放映日",theatrical:"劇場公開日",revival:"再上映日"})[m.event]||"日本公開日";}
+function movieDateValue(m){return globalThis.CinelvaMovieIdentity?.eventDateText(m)||"未確認";}
 let searchRequest=0;
 async function search(){
 try { if(window.CinelvaAnalytics)window.CinelvaAnalytics.count('search');else(window.CinelvaAnalyticsQueue=window.CinelvaAnalyticsQueue||[]).push('search'); } catch (_) {}

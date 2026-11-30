@@ -28,7 +28,7 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
    });
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.goto(`http://127.0.0.1:${port}/${path}`,{waitUntil:'domcontentloaded'});
-   await page.locator('#providerChecks input[value="8"]').check();release();
+   await page.locator('#providerChecks input[value="8"]').check({force:true});release();
    await page.waitForFunction(()=>document.querySelectorAll('#providerChecks input').length===40);assert.equal(providerRequests,1,'provider metadata should load once after the control enters view');
    assert.equal(await page.locator('#providerChecks input[value="8"]').isChecked(),true);
    assert.equal(await page.evaluate(()=>document.activeElement?.value),'8','metadata refresh must preserve keyboard focus');

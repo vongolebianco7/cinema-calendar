@@ -24,7 +24,7 @@ assert.equal(by(r,'screenx').score,4,'Nomadland ScreenX should recognize spatial
 r=score(movie('THE FIRST SLAM DUNK',2022,{id:783675,genres:['Animation','Drama','Sport'],overview:'A basketball game driven by sprinting, jumping, collisions, ball impacts, crowd sound, court spacing and rapid lateral movement.'}));
 assert.equal(by(r,'imax').score,3,'The First Slam Dunk IMAX should get scale/audio benefit without expanded-ratio evidence');
 assert.equal(by(r,'dolby_cinema').score,4,'The First Slam Dunk Dolby should reflect strong sound and solid visuals');
-assert.equal(by(r,'motion').score,4,'The First Slam Dunk motion should reflect sustained physicality');
+assert.equal(by(r,'motion').score,2,'The First Slam Dunk motion is capped: animation is not a fit for motion-seat formats (product decision)');
 assert.equal(by(r,'screenx').score,4,'The First Slam Dunk ScreenX should reflect court breadth and lateral movement');
 
 r=score(movie('Spider-Man: Brand New Day',2026,{id:969681,genres:['Science Fiction','Action','Adventure'],overview:'Spider-Man returns in a large-scale superhero action film with major action set pieces, city movement, impacts and spectacle.'}));
@@ -65,6 +65,12 @@ assert.equal(model.pickBest(rows).key,'motion','confirmed 4DX version with stron
 assert.equal(by(rows,'motion').name,'4DX','confirmed 4DX-only release is labelled 4DX');
 assert.equal(by(rows,'screenx').unavailable,true,'explicit official_screenx:false marks ScreenX as unavailable');
 assert.equal(by(rows,'screenx').recommendable,false,'unavailable formats are never recommended');}
+
+// product decision: animation never fits motion-seat formats
+{const db={default:evidence.default,films:{'9002':{official_4dx:true}}};
+const rows=model.scoreMovie(movie('Anime Race',2026,{id:9002,genres:['アニメーション','アクション'],overview:'カーチェイスと戦闘機の空中戦。'}),db);
+assert.ok(by(rows,'motion').score<=2,'animation must stay <=2 for 4DX/MX4D');
+assert.notEqual(model.pickBest(rows).key,'motion','animation must never get 4DX/MX4D as the headline pick');}
 
 r=score(movie('Quiet Romance',2025,{genres:['Romance','Drama'],overview:'Two people talk quietly in small rooms and cafes.'}));
 assert.equal(by(r,'standard').score,4,'standard rises to 4 when no special format has a strong case');

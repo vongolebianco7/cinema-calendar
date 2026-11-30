@@ -38,7 +38,7 @@
     const blockbuster=(/action|アクション/.test(g)&&/science fiction|サイエンスフィクション|adventure|アドベンチャー|fantasy|ファンタジー/.test(g))?1:0;
     const horror=/horror|ホラー/.test(g)?1:0;
     // A vehicle mention counts fully only in genres where it is likely to be an on-screen set piece, not a passing detail of a drama.
-    const kinetic=/action|アクション|adventure|アドベンチャー|science fiction|サイエンスフィクション|animation|アニメーション|thriller|スリラー|war|戦争|family|ファミリー/.test(g)?1:0;
+    const kinetic=/action|アクション|adventure|アドベンチャー|science fiction|サイエンスフィクション|thriller|スリラー|war|戦争|family|ファミリー/.test(g)?1:0;
     const ride=hitk('ride'),aerial=hitk('aerial');
     const concert=/music|音楽/.test(g)&&RE.sound.test(t)?1:0;
     return {
@@ -55,6 +55,7 @@
       sports:level(1,[sports]),
       ride:level(1,[ride,ride*kinetic,aerial*kinetic,hitk('speed')*kinetic]),
       horror:horror?4:1,
+      animation:/animation|アニメーション|anime/.test(g)?4:1,
       concert:concert?4:1
     };
   }
@@ -132,12 +133,15 @@
     const runtime=Number(m&&m.runtime)||0;
     const long=runtime>=160;
     if(long&&!official)score=Math.min(score,3);
+    // Product decision: animation is not a fit for motion-seat formats, even when a 4DX/MX4D version exists.
+    const anime=(tr.animation||1)>=4;
+    if(anime)score=Math.min(score,2);
     const stat=officialStatus('motion',e);
-    let reason=ride>=4?'乗り物の加速・旋回・振動など、座席の動きにそのまま変換しやすい場面が中心にあります。':
+    let reason=anime?'アニメーション作品のため、座席の動きや体感効果より通常・大画面・音響での鑑賞が向いています。':ride>=4?'乗り物の加速・旋回・振動など、座席の動きにそのまま変換しやすい場面が中心にあります。':
       score>=4?'移動・衝撃・加速など身体感覚に変換しやすい重要場面が複数あります。':
       horror>=4&&score===3?'驚かせる演出や風・水しぶきなど、ホラー演出と体感効果が噛み合う場面があります。':
       score===3?'体感演出が効く場面はありますが、作品全体を通した身体性は中程度です。':'座席の動きや体感効果が作品の中心になりやすい場面は多くありません。';
-    if(long)reason+=`上映時間が約${runtime}分と長く、体感上映では疲れやすい点に注意。`;
+    if(long&&!anime)reason+=`上映時間が約${runtime}分と長く、体感上映では疲れやすい点に注意。`;
     const variant=e.official_4dx===true&&e.official_mx4d===true?'4DX / MX4D':e.official_4dx===true?'4DX':e.official_mx4d===true?'MX4D':LABELS.motion;
     return {key:'motion',name:variant,score,reason,availability:stat.label,verifiedVersion:stat.verified,authored:true,sources:sourceList('motion',e),details:{runtime:runtime||null,ride}};
   }

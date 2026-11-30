@@ -62,6 +62,24 @@
   function mergeTraits(m,e){
     return {...extractedTraits(m),...((m&&m.cinematic_traits)||{}),...((e&&e.cinematic_traits)||{})};
   }
+  // Must stay identical to norm_title() in scripts/sync_live_formats.py.
+  const TAG_RE=/[\[［(（][^\]］)）]+[\]］)）]/g;
+  const normTitle=t=>String(t||'').replace(TAG_RE,'').normalize('NFKC').replace(/[\s/:・\-~〜!?.,、。'"“”…]/g,'').toLowerCase();
+  // Formats seen on official theater schedules confirm that version is released in Japan.
+  function liveEvidence(m,db){
+    const titles=(db.live_formats&&db.live_formats.titles)||{};
+    const hit=[m.title,m.original_title].map(normTitle).filter(Boolean).map(k=>titles[k]).find(Boolean);
+    if(!hit)return {};
+    const f=new Set(hit.formats||[]),out={};
+    if(f.has('imax'))out.official_imax_release=true;
+    if(f.has('dolby_cinema'))out.dolby_cinema_release=true;
+    if(f.has('4dx'))out.official_4dx=true;
+    if(f.has('mx4d'))out.official_mx4d=true;
+    if(f.has('screenx'))out.official_screenx=true;
+    const map={imax:'imax',dolby_cinema:'dolby_cinema','4dx':'motion',mx4d:'motion',screenx:'screenx'};
+    out._liveSource={label:'劇場公式上映スケジュール（'+(hit.theaters||0)+'館・'+(hit.last_seen||'')+'時点）',url:'',formats:[...new Set([...f].map(x=>map[x]).filter(Boolean))]};
+    return out;
+  }
   function evidenceFor(m,db){
     db=db||{};
     const def=db.default||{};
@@ -69,7 +87,14 @@
     const year=String(m.year||String(m.date||'').slice(0,4)||'');
     const fixtures=db.title_fixtures||{};
     const candidates=[m.title,m.original_title].filter(Boolean).map(t=>fixtures[String(t)+'|'+year]||{});
-    return Object.assign({},def,(db.films||{})[id]||{},...candidates);
+    const merged=Object.assign({},def,(db.films||{})[id]||{},...candidates);
+    const live=liveEvidence(m,db);
+    if(live._liveSource){
+      merged.sources=[...(merged.sources||[]),live._liveSource];
+      delete live._liveSource;
+      Object.assign(merged,live);
+    }
+    return merged;
   }
   const known=v=>v!==undefined&&v!==null&&v!=='unknown';
   // verified: an official version/release is confirmed. unavailable: official info explicitly says there is none.
@@ -188,8 +213,8 @@
   }
   function renderReason(row){
     const sub=row.subscores?`<div class="screeningSubscores"><span>映像 ${stars(row.subscores.picture)}</span><span>音響 ${stars(row.subscores.audio)}</span></div>`:'';
-    const src=row.sources&&row.sources.length?`<div class="screeningSources">${row.sources.map(s=>`<a target="_blank" rel="noopener noreferrer" href="${String(s.url||'')}">${String(s.label||'公式情報')} ↗</a>`).join('')}</div>`:'';
+    const src=row.sources&&row.sources.length?`<div class="screeningSources">${row.sources.map(s=>s.url?`<a target="_blank" rel="noopener noreferrer" href="${String(s.url)}">${String(s.label||'公式情報')} ↗</a>`:`<span>${String(s.label||'')}</span>`).join('')}</div>`:'';
     return `${sub}<div class="screeningReason">${row.reason}</div><div class="screeningEvidenceState">${row.availability}</div>${src}`;
   }
-  return {ORDER,LABELS,stars,evidenceFor,extractedTraits,scoreMovie,pickBest,renderReason};
+  return {ORDER,LABELS,stars,normTitle,evidenceFor,extractedTraits,scoreMovie,pickBest,renderReason};
 });

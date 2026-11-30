@@ -79,6 +79,14 @@ assert.equal(model.pickBest(rows).key,'dolby_cinema','Doomsday headline pick is 
 {const rows=score(movie('デューン 砂の惑星PART3',2026,{id:1170608,genres:['サイエンスフィクション','アドベンチャー'],runtime:150}));
 assert.equal(model.pickBest(rows).key,'imax','Dune: Part Three (Filmed For IMAX) headline pick is IMAX');}
 
+// live formats from official theater schedules confirm authored versions
+{const db={default:evidence.default,films:{},title_fixtures:{},live_formats:{titles:{[model.normTitle('Ride Hard')]:{formats:['4dx','screenx'],theaters:2,last_seen:'2026-12-01'}}}};
+const rows=model.scoreMovie(movie('Ride Hard',2026,{genres:['アクション'],overview:'カーチェイスとカーレースが続く。'}),db);
+assert.equal(by(rows,'motion').verifiedVersion,true,'4DX seen on an official schedule counts as a confirmed version');
+assert.equal(by(rows,'screenx').verifiedVersion,true,'ScreenX seen on an official schedule counts as a confirmed version');
+assert.ok(by(rows,'motion').sources.some(s=>/上映スケジュール/.test(s.label)),'live schedule is cited as a source');
+assert.equal(model.normTitle('アベンジャーズ／ドゥームズデイ[4DX・字幕]'),model.normTitle('アベンジャーズ/ドゥームズデイ'),'schedule tags and full-width punctuation are normalised');}
+
 r=score(movie('Quiet Romance',2025,{genres:['Romance','Drama'],overview:'Two people talk quietly in small rooms and cafes.'}));
 assert.equal(by(r,'standard').score,4,'standard rises to 4 when no special format has a strong case');
 for(const key of ['imax','motion','screenx']) assert.ok(by(r,key).score>=2,'special formats must not drop below 2 merely from missing evidence');

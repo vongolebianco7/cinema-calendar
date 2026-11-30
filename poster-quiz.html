@@ -51,12 +51,15 @@ html[data-theme="light"] .specialCard{background:#fffefa;color:#242521;border-co
 .posterQuizProgress span{display:block;width:0;height:100%;background:var(--gold);transition:width .2s}
 .posterQuizContent{display:grid;grid-template-columns:minmax(210px,320px) minmax(0,1fr);gap:clamp(18px,4vw,38px);align-items:center;padding-top:20px}
 .posterFrame{position:relative;margin:0;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:#1d232c;box-shadow:0 8px 28px #0008}
-.posterImage{width:100%;height:100%;object-fit:cover;display:block;filter:blur(27px) brightness(.5);transform:scale(1.18);transition:filter .45s ease,transform .45s ease}
+.posterImage{width:100%;height:100%;object-fit:cover;display:block;filter:blur(34px) brightness(.32);transform:scale(1.2);transition:filter .45s ease,transform .45s ease}
 .posterRevealImage{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;visibility:hidden;clip-path:circle(13% at var(--poster-reveal-x,50%) var(--poster-reveal-y,50%));transition:clip-path .45s ease}
 .posterFrame[data-ready="true"] .posterRevealImage{visibility:visible}
 .posterFrame[data-stage="1"] .posterRevealImage{clip-path:circle(22% at var(--poster-reveal-x,50%) var(--poster-reveal-y,50%))}
+.posterFrame[data-stage="1"] .posterImage{filter:blur(27px) brightness(.4)}
 .posterFrame[data-stage="2"] .posterRevealImage{clip-path:circle(34% at var(--poster-reveal-x,50%) var(--poster-reveal-y,50%))}
+.posterFrame[data-stage="2"] .posterImage{filter:blur(19px) brightness(.52)}
 .posterFrame[data-stage="3"] .posterRevealImage{clip-path:circle(48% at var(--poster-reveal-x,50%) var(--poster-reveal-y,50%))}
+.posterFrame[data-stage="3"] .posterImage{filter:blur(10px) brightness(.68)}
 .posterFrame[data-stage="4"] .posterRevealImage{clip-path:circle(100% at 50% 50%)}
 .posterFrame[data-stage="4"] .posterImage{filter:none;transform:scale(1)}
 .posterUnavailable{position:absolute;inset:0;display:grid;place-items:center;color:#d6d7dc;font-size:14px;padding:20px;text-align:center}
@@ -82,7 +85,7 @@ html[data-theme="light"] .specialCard{background:#fffefa;color:#242521;border-co
 .answerInput{min-width:0;flex:1;height:46px;border:1px solid #414141;border-radius:8px;background:#090909;color:#fff;padding:0 12px;font:inherit;font-size:16px}
 .answerInput::placeholder{color:#777}.answerInput:focus{outline:2px solid var(--gold);outline-offset:1px}
 .posterQuizAttribution{margin:14px 0 0;text-align:right;font-size:10px;color:#777}.posterQuizAttribution a{color:inherit;text-decoration:underline;text-underline-offset:2px}
-.posterQuizResult{text-align:center;padding:clamp(30px,8vw,72px) 10px}.posterQuizResult h2{font-size:clamp(28px,7vw,42px);margin:12px 0}.posterQuizResultScore{font-size:22px;color:var(--gold);font-weight:800;margin:0 0 20px}.posterQuizResult .restartButton{display:block;margin:12px auto}
+.posterQuizResult{text-align:center;padding:clamp(30px,8vw,72px) 10px}.posterQuizResult h2{font-size:clamp(28px,7vw,42px);margin:12px 0}.posterQuizRankNote,.posterQuizCorrectCount{color:#aaa;font-size:14px;line-height:1.6}.posterQuizResultScore{font-size:clamp(28px,7vw,40px);color:var(--gold);font-weight:850;margin:12px 0}.posterQuizResult .restartButton{display:block;margin:12px auto}
 html[data-theme="light"] .posterQuiz{background:#fffefa;border-color:#d2cec4}
 html[data-theme="light"] .posterQuizButton:not(.answerButton):not(.shareButton){color:#242521;background:#f2efe8;border-color:#c8c1b4}
 html[data-theme="light"] .answerInput{background:#fff;color:#242521;border-color:#c8c1b4}

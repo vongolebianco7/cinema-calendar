@@ -4,7 +4,7 @@
   if (root) root.CinelvaPosterQuiz = api;
 })(typeof window !== 'undefined' ? window : globalThis, function () {
   'use strict';
-  const POINTS_PER_POSTER = 5;
+  const POINTS_PER_POSTER = 10;
   const REVEAL_STEPS = 4;
 
   function pickQuestions(candidates, count, random) {
@@ -216,7 +216,7 @@
 
     function updateTop() {
       counter.textContent = (questionIndex + 1) + ' / ' + questions.length + ' 問';
-      scoreLabel.textContent = totalScore + ' 点';
+      scoreLabel.textContent = totalScore + ' / ' + (questions.length * POINTS_PER_POSTER) + ' 点';
       progressBar.style.width = (questionIndex / questions.length * 100) + '%';
     }
 
@@ -375,13 +375,24 @@
     }
 
     function showResults() {
-      const shareText = 'Cinelva ポスタークイズ：' + questions.length + '問中' +
-        correctCount + '問正解、' + totalScore + '点！';
+      const maxScore = questions.length * POINTS_PER_POSTER;
+      const rate = maxScore ? totalScore / maxScore : 0;
+      const rank = rate >= 0.9
+        ? { title: '映画博士', message: 'ポスターの細部から名作を見抜く、圧巻の映画知識です。' }
+        : rate >= 0.7
+          ? { title: '映画通', message: '名作の記憶とひらめきが光っています。' }
+          : rate >= 0.4
+            ? { title: '映画好き', message: '映画愛は十分。次はヒントを減らして上を目指しましょう。' }
+            : { title: '名画開拓中', message: 'ここから名作を知っていく楽しみが待っています。' };
+      const shareText = 'Cinelva ポスタークイズ：' + totalScore + ' / ' + maxScore + '点、' +
+        correctCount + ' / ' + questions.length + '問正解。あなたは「' + rank.title + '」！';
       container.replaceChildren();
       const result = el('section', 'posterQuizResult');
       const label = el('span', 'posterQuizEyebrow', 'RESULT');
-      const heading = el('h2', '', correctCount + ' / ' + questions.length + ' 問正解');
-      const total = el('p', 'posterQuizResultScore', totalScore + ' 点');
+      const heading = el('h2', '', 'あなたは「' + rank.title + '」');
+      const rankNote = el('p', 'posterQuizRankNote', rank.message);
+      const correct = el('p', 'posterQuizCorrectCount', correctCount + ' / ' + questions.length + ' 問正解');
+      const total = el('p', 'posterQuizResultScore', totalScore + ' / ' + maxScore + ' 点');
       const share = button('posterQuizButton shareButton', '結果をシェア');
       const restart = button('posterQuizTextButton restartButton', 'もう一度遊ぶ');
       const status = el('p', 'posterFeedback');
@@ -401,7 +412,7 @@
         }
       });
       restart.addEventListener('click', () => mount(container, candidates, opts));
-      result.append(label, heading, total, share, restart, status);
+      result.append(label, heading, rankNote, total, correct, share, restart, status);
       container.append(result);
     }
 

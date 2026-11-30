@@ -9,7 +9,7 @@ const context=await browser.newContext({viewport:{width:390,height:844},colorSch
 await context.route('https://cinelva-api.vongole-bianco-7.workers.dev/api/**',async route=>{
  const request=route.request(),requestHeaders=request.headers();
  const origin=requestHeaders.origin||new URL(requestHeaders.referer||'http://127.0.0.1').origin;
- const headers={'access-control-allow-origin':origin,'access-control-allow-credentials':'true','access-control-allow-methods':'GET, OPTIONS','access-control-allow-headers':requestHeaders['access-control-request-headers']||'content-type'};
+ const headers={'access-control-allow-origin':'*','access-control-allow-methods':'GET, OPTIONS','access-control-allow-headers':requestHeaders['access-control-request-headers']||'content-type'};
  if(request.method()==='OPTIONS')return route.fulfill({status:204,headers});
  return route.fulfill({status:200,contentType:'application/json',headers,body:'{"results":[],"movies":[]}'});});
 const page=await context.newPage();

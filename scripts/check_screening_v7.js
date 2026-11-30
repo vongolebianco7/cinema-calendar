@@ -49,6 +49,23 @@ assert.equal(model.pickBest([{key:'standard',score:4,verifiedVersion:true},{key:
 assert.equal(model.pickBest([{key:'standard',score:4},{key:'imax',score:3}]).key,'standard','standard still wins when strictly higher');
 assert.equal(model.pickBest([{key:'standard',score:3},{key:'imax',score:4,verifiedVersion:false},{key:'dolby_cinema',score:4,verifiedVersion:true}]).key,'dolby_cinema','verified version wins ties between special formats');
 
+// vehicles drive 4DX/MX4D fit
+{const rows=score(movie('Sky Pilot',2026,{genres:['アクション','ドラマ'],overview:'伝説のパイロットが戦闘機で超低空飛行の極秘任務に挑む。'}));
+assert.ok(by(rows,'motion').score>=4,'fighter-jet action must score 4DX/MX4D fit >= 4');
+assert.equal(by(rows,'motion').recommendable,false,'4DX/MX4D without a confirmed version must not be the headline pick');
+assert.notEqual(model.pickBest(rows).key,'standard','a vehicle-driven action film must not default to standard');}
+{const rows=score(movie('Family Trip',2026,{genres:['ドラマ'],overview:'飛行機で故郷へ帰る家族の会話劇。'}));
+assert.ok(by(rows,'motion').score<=3,'a passing vehicle mention in a drama must not make 4DX/MX4D a strong fit');}
+{const rows=score(movie('Long Ride',2026,{genres:['アクション','アドベンチャー'],overview:'カーチェイスと戦闘機の空中戦が続く。',runtime:175}));
+assert.ok(by(rows,'motion').score<=3,'very long films are capped for motion formats unless officially confirmed');
+assert.ok(/疲れやすい/.test(by(rows,'motion').reason),'long-runtime caveat must be explained');}
+{const db={default:evidence.default,films:{'9001':{official_4dx:true,official_screenx:false}}};
+const rows=model.scoreMovie(movie('Race',2026,{id:9001,genres:['アクション'],overview:'カーチェイスとカーレースが連続する。'}),db);
+assert.equal(model.pickBest(rows).key,'motion','confirmed 4DX version with strong ride fit becomes the headline pick');
+assert.equal(by(rows,'motion').name,'4DX','confirmed 4DX-only release is labelled 4DX');
+assert.equal(by(rows,'screenx').unavailable,true,'explicit official_screenx:false marks ScreenX as unavailable');
+assert.equal(by(rows,'screenx').recommendable,false,'unavailable formats are never recommended');}
+
 r=score(movie('Quiet Romance',2025,{genres:['Romance','Drama'],overview:'Two people talk quietly in small rooms and cafes.'}));
 assert.equal(by(r,'standard').score,4,'standard rises to 4 when no special format has a strong case');
 for(const key of ['imax','motion','screenx']) assert.ok(by(r,key).score>=2,'special formats must not drop below 2 merely from missing evidence');

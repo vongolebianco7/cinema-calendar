@@ -15,7 +15,8 @@
     "official_mx4d": "unknown",
     "official_screenx": "unknown",
     "native_3d_or_stereo_authored": "unknown",
-    "sources": []
+    "sources": [],
+    "dolby_cinema_release": "unknown"
   },
   "films": {
     "155": {
@@ -327,5 +328,6 @@
         }
       ]
     }
-  }
+  },
+  "availability_policy": "official_* / dolby_cinema_release: true = confirmed Japanese release, false = confirmed none, unknown = unverified. 4DX/MX4D and ScreenX are recommended only when confirmed."
 }

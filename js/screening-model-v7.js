@@ -25,6 +25,9 @@
     lateral:kw(['lateral','court','field','road','city','crowd','landscape','horizon','cityscape'],['横移動','コート','フィールド','道路','都市','群衆','風景','地平線','街並み']),
     speed:kw(['speed','sprint','dash','running','dribble','high speed'],['高速','疾走','ダッシュ','ドリブル','スピード']),
     spectacle:kw(['spectacle','climax','epic','blockbuster','large scale','apocalypse','end of the world','multiverse','alien invasion','giant monster'],['大規模','スペクタクル','クライマックス','壮大','世界の終わり','滅亡','マルチバース','侵略']),
+    // Vehicles/rides map directly onto 4DX/MX4D seat motion (pitch, roll, acceleration).
+    ride:kw(['car','cars','racing','race car','motorcycle','motorbike','bike chase','train','bullet train','airplane','plane','jet','fighter jet','pilot','aviation','helicopter','spaceship','starship','spacecraft','ship','boat','submarine','roller coaster','horse riding','dragon riding','skateboard','skateboarding','ski','skiing','snowboard','surfing','drift','street racing','tank'],['カーチェイス','カーレース','レース場','レーシング','レーサー','バイク','列車','電車','新幹線','機関車','飛行機','戦闘機','パイロット','ヘリコプター','宇宙船','戦艦','潜水艦','ボート','ジェットコースター','乗馬','騎乗','ドラゴンに乗','スケボー','スキー','サーフィン','ドリフト','暴走族','戦車','カーアクション']),
+    aerial:kw(['flight','flying','aerial','sky','skydiving','pilot','fighter jet','airplane'],['飛行','空を飛','大空','上空','空中','スカイダイビング']),
     sound:kw(['sound','bass','atmos','roar','live','tour','concert film','horror','scream'],['音響','低音','轟音','歓声','ツアー','ライブ','ホラー','絶叫','音楽','ミュージカル'])
   };
   function extractedTraits(m){
@@ -34,18 +37,25 @@
     const g=names(m.genres).toLowerCase();
     const blockbuster=(/action|アクション/.test(g)&&/science fiction|サイエンスフィクション|adventure|アドベンチャー|fantasy|ファンタジー/.test(g))?1:0;
     const horror=/horror|ホラー/.test(g)?1:0;
+    // A vehicle mention counts fully only in genres where it is likely to be an on-screen set piece, not a passing detail of a drama.
+    const kinetic=/action|アクション|adventure|アドベンチャー|science fiction|サイエンスフィクション|animation|アニメーション|thriller|スリラー|war|戦争|family|ファミリー/.test(g)?1:0;
+    const ride=hitk('ride'),aerial=hitk('aerial');
+    const concert=/music|音楽/.test(g)&&RE.sound.test(t)?1:0;
     return {
-      scale:level(2,[action,travel,sports,blockbuster]),
-      spatial:level(2,[travel,crowd,lateral]),
-      motion:level(1,[action,sports,impact,hitk('speed'),blockbuster]),
+      scale:level(2,[action,travel,sports,blockbuster,aerial*kinetic]),
+      spatial:level(2,[travel,crowd,lateral,aerial,concert]),
+      motion:level(1,[action,sports,impact,hitk('speed'),blockbuster,ride]),
       physical:level(1,[impact,action,sports,blockbuster,horror]),
       setpiece:level(1,[action,sports,blockbuster,spectacle]),
       visual:level(2,[dark,colorful,travel,blockbuster]),
-      audio:level(2,[music,action,sports,blockbuster,hitk('sound')]),
+      audio:level(2,[music,action,sports,blockbuster,hitk('sound'),ride*kinetic]),
       contemplative:level(1,[quiet]),
       framing:2,
-      lateral:level(1,[lateral,sports,travel]),
-      sports:level(1,[sports])
+      lateral:level(1,[lateral,sports,travel,aerial]),
+      sports:level(1,[sports]),
+      ride:level(1,[ride,ride*kinetic,aerial*kinetic,hitk('speed')*kinetic]),
+      horror:horror?4:1,
+      concert:concert?4:1
     };
   }
   function mergeTraits(m,e){
@@ -61,22 +71,26 @@
     return Object.assign({},def,(db.films||{})[id]||{},...candidates);
   }
   const known=v=>v!==undefined&&v!==null&&v!=='unknown';
+  // verified: an official version/release is confirmed. unavailable: official info explicitly says there is none.
   function officialStatus(key,e){
-    if(key==='standard')return {verified:true,label:'基本上映'};
+    if(key==='standard')return {verified:true,unavailable:false,label:'基本上映'};
     if(key==='imax'){
       const v=known(e.imax_camera)||known(e.imax_expanded_ratio)||e.filmed_for_imax===true||e.imax_dmr_only===true||e.official_imax_release===true;
-      return {verified:v,label:v?'IMAX作品情報あり':'IMAX作品情報は未確認'};
+      const none=!v&&e.official_imax_release===false;
+      return {verified:v,unavailable:none,label:none?'日本でのIMAX上映なし':v?'IMAX作品情報あり':'IMAX作品情報は未確認'};
     }
     if(key==='dolby_cinema'){
-      const v=e.dolby_vision_master===true||e.dolby_atmos_mix===true;
-      return {verified:v,label:v?'Dolby作品情報あり':'Dolby作品情報は未確認'};
+      const v=e.dolby_vision_master===true||e.dolby_atmos_mix===true||e.dolby_cinema_release===true;
+      const none=e.dolby_cinema_release===false;
+      return {verified:v&&!none,unavailable:none,label:none?'日本でのDolby Cinema上映なし':v?'Dolby作品情報あり':'Dolby作品情報は未確認'};
     }
     if(key==='motion'){
       const v=e.official_4dx===true||e.official_mx4d===true;
-      return {verified:v,label:v?'公式4DX/MX4D版を確認':'公式4DX/MX4D版は未確認'};
+      const none=e.official_4dx===false&&e.official_mx4d===false;
+      return {verified:v,unavailable:none,label:none?'4DX/MX4D版なし':e.official_4dx===true&&e.official_mx4d===true?'公式4DX・MX4D版を確認':e.official_4dx===true?'公式4DX版を確認':e.official_mx4d===true?'公式MX4D版を確認':'公式4DX/MX4D版は未確認'};
     }
-    const v=e.official_screenx===true;
-    return {verified:v,label:v?'公式ScreenX版を確認':'公式ScreenX版は未確認'};
+    const v=e.official_screenx===true,none=e.official_screenx===false;
+    return {verified:v,unavailable:none,label:none?'ScreenX版なし':v?'公式ScreenX版を確認':'公式ScreenX版は未確認'};
   }
   function sourceList(key,e){return (e.sources||[]).filter(s=>(s.formats||[]).includes(key));}
   function imaxRow(tr,e){
@@ -107,42 +121,65 @@
     const stat=officialStatus('dolby_cinema',e);
     return {key:'dolby_cinema',name:LABELS.dolby_cinema,score,reason:p+'。'+a+'。',availability:stat.label,verifiedVersion:stat.verified,sources:sourceList('dolby_cinema',e),subscores:{picture,audio}};
   }
-  function motionRow(tr,e){
+  function motionRow(tr,e,m){
+    const physical=Math.max(tr.motion,tr.physical),scene=Math.max(tr.setpiece,tr.sports),ride=tr.ride||1,horror=tr.horror||1;
+    const official=e.official_4dx===true||e.official_mx4d===true;
     let score=2;
-    const physical=Math.max(tr.motion,tr.physical),scene=Math.max(tr.setpiece,tr.sports);
-    if((e.official_4dx===true||e.official_mx4d===true)&&physical>=5&&scene>=4)score=5;
-    else if(physical>=4&&scene>=4)score=4;
-    else if(physical>=3&&scene>=3)score=3;
-    if(tr.contemplative>=4&&physical<4)score=2;
+    if(official&&((physical>=5&&scene>=4)||(ride>=4&&physical>=4)))score=5;
+    else if((physical>=4&&scene>=4)||ride>=4||(ride>=3&&physical>=3))score=4;
+    else if((physical>=3&&scene>=3)||ride>=3||horror>=4)score=3;
+    if(tr.contemplative>=4&&physical<4&&ride<3)score=2;
+    const runtime=Number(m&&m.runtime)||0;
+    const long=runtime>=160;
+    if(long&&!official)score=Math.min(score,3);
     const stat=officialStatus('motion',e);
-    const reason=score>=4?'移動・衝撃・加速など身体感覚に変換しやすい重要場面が複数あります。':score===3?'体感演出が効く場面はありますが、作品全体を通した身体性は中程度です。':'座席の動きや体感効果が作品の中心になりやすい場面は多くありません。';
-    return {key:'motion',name:LABELS.motion,score,reason,availability:stat.label,verifiedVersion:stat.verified,sources:sourceList('motion',e)};
+    let reason=ride>=4?'乗り物の加速・旋回・振動など、座席の動きにそのまま変換しやすい場面が中心にあります。':
+      score>=4?'移動・衝撃・加速など身体感覚に変換しやすい重要場面が複数あります。':
+      horror>=4&&score===3?'驚かせる演出や風・水しぶきなど、ホラー演出と体感効果が噛み合う場面があります。':
+      score===3?'体感演出が効く場面はありますが、作品全体を通した身体性は中程度です。':'座席の動きや体感効果が作品の中心になりやすい場面は多くありません。';
+    if(long)reason+=`上映時間が約${runtime}分と長く、体感上映では疲れやすい点に注意。`;
+    const variant=e.official_4dx===true&&e.official_mx4d===true?'4DX / MX4D':e.official_4dx===true?'4DX':e.official_mx4d===true?'MX4D':LABELS.motion;
+    return {key:'motion',name:variant,score,reason,availability:stat.label,verifiedVersion:stat.verified,authored:true,sources:sourceList('motion',e),details:{runtime:runtime||null,ride}};
   }
   function screenxRow(tr,e){
     const breadth=Math.max(tr.spatial,tr.lateral);
+    const concert=tr.concert||1;
     let score=2;
-    if(e.official_screenx===true&&breadth>=4&&tr.framing<=3)score=5;
-    else if(breadth>=4&&tr.framing<=3)score=4;
+    if(e.official_screenx===true&&breadth>=4)score=5;
+    else if(breadth>=4||concert>=4)score=4;
     else if(breadth>=3)score=3;
-    if(tr.framing>=5)score=Math.min(score,3);
     const stat=officialStatus('screenx',e);
-    const reason=score>=4?'広い景観・競技空間・横方向の移動など、周辺視野まで広がることで活きる空間表現があります。':score===3?'横方向への広がりが効く場面はありますが、作品全体の核とまでは言いにくい構成です。':'周辺視野への拡張が作品体験の中心になりやすい場面は多くありません。';
-    return {key:'screenx',name:LABELS.screenx,score,reason,availability:stat.label,verifiedVersion:stat.verified,sources:sourceList('screenx',e)};
+    const reason=(score>=4?(concert>=4&&breadth<4?'ライブ会場の空間や観客の広がりを左右の画面で再現しやすい作品です。':'広い景観・競技空間・横方向の移動など、周辺視野まで広がることで活きる空間表現があります。'):score===3?'横方向への広がりが効く場面はありますが、作品全体の核とまでは言いにくい構成です。':'周辺視野への拡張が作品体験の中心になりやすい場面は多くありません。')+'（ScreenXの左右拡張は一部の場面のみの作品が一般的です）';
+    return {key:'screenx',name:LABELS.screenx,score,reason,availability:stat.label,verifiedVersion:stat.verified,authored:true,sources:sourceList('screenx',e)};
   }
   function standardRow(maxSpecial){
     const score=maxSpecial>=4?3:4;
     return {key:'standard',name:LABELS.standard,score,reason:score===4?'特殊上映で大きく伸びる決定的な要素は少なく、通常上映でも作品の中心的な表現を十分に受け取りやすい構成です。':'特殊上映で伸びる要素がありますが、通常上映でも作品の基本的な映像・音響は楽しめます。',availability:'基本上映',verifiedVersion:true,sources:[]};
   }
+  // Whether a format may be the headline recommendation.
+  // 4DX/MX4D and ScreenX need a per-film authored version, so they qualify only when that version is confirmed.
+  // IMAX/Dolby Cinema without confirmation qualify only for large-scale/sound-driven films, which are the ones routinely given those releases.
+  function recommendable(row,tr){
+    if(row.key==='standard')return true;
+    const stat=officialStatus(row.key,row._e);
+    if(stat.unavailable)return false;
+    if(stat.verified)return true;
+    if(row.authored)return false;
+    return tr.scale>=3||tr.setpiece>=3||tr.audio>=4;
+  }
   function scoreMovie(m,db){
     const e=evidenceFor(m,db),tr=mergeTraits(m,e);
-    const special=[imaxRow(tr,e),dolbyRow(tr,e),motionRow(tr,e),screenxRow(tr,e)];
-    const standard=standardRow(Math.max(...special.map(x=>x.score)));
+    const special=[imaxRow(tr,e),dolbyRow(tr,e),motionRow(tr,e,m),screenxRow(tr,e)];
+    for(const r of special){r._e=e;r.recommendable=recommendable(r,tr);r.unavailable=officialStatus(r.key,e).unavailable;delete r._e;}
+    const available=special.filter(r=>!r.unavailable).map(x=>x.score);
+    const standard=standardRow(available.length?Math.max(...available):0);
+    standard.recommendable=true;
     return [standard,...special];
   }
-  // Highest score wins. Ties prefer an officially verified version, then a special format over standard, then ORDER.
+  // Non-recommendable rows never win. Highest score wins. Ties prefer an officially verified version, then a special format over standard, then ORDER.
   function pickBest(rows){
     if(!rows||!rows.length)return null;
-    const rank=r=>[r.score,r.key!=='standard'&&r.verifiedVersion?1:0,r.key==='standard'?0:1,-ORDER.indexOf(r.key)];
+    const rank=r=>[r.recommendable===false?0:1,r.score,r.key!=='standard'&&r.verifiedVersion?1:0,r.key==='standard'?0:1,-ORDER.indexOf(r.key)];
     return rows.reduce((a,b)=>{const x=rank(a),y=rank(b);for(let i=0;i<x.length;i++){if(y[i]!==x[i])return y[i]>x[i]?b:a;}return a;});
   }
   function renderReason(row){

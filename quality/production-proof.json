@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head_sha": "46aa401089ba945e12732c0ab51d5cfa81c5fb7d",
-  "verified_at": "2026-11-30T16:10:04Z",
-  "note": "Exact-source CI receipt for latest-main Cinelva updates plus poster quiz recognizable films, larger reveal circles and answer title card PR #951 code head 46aa401089ba945e12732c0ab51d5cfa81c5fb7d. Autonomous quality gate run 46456574960, CINELVA smoke tests run 46456575061, Validate frontend run 46456575089, and Reproducible backend build run 46456575042 all succeeded on this exact head. The final receipt-only PR head still requires CI before merge."
+  "head_sha": "9c59284320b7fd1cc9c53f763eb5ed64d89bb0aa",
+  "verified_at": "2026-11-30T16:36:48Z",
+  "note": "Exact-source CI receipt for production marketing screenshot capture PR #953 code head 9c59284320b7fd1cc9c53f763eb5ed64d89bb0aa, based on latest main. Autonomous quality gate run 46462628974, CINELVA smoke tests run 46462628609, Validate frontend run 46462628473, and Reproducible backend build run 46462629268 all succeeded on this exact head. Capture script syntax passed locally. Final receipt-only PR head requires the same four checks before merge."
 }

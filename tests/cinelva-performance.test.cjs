@@ -25,6 +25,18 @@ test('requested targets never pass absent or invalid measurements',async()=>{
   }
  }
 });
+test('large static JSON uses conditional browser revalidation instead of bypassing its cache',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const routes=['index.html','discover.html','streaming.html','rankings.html','theaters.html'];
+ const source=routes.map(file=>fs.readFileSync(path.join(__dirname,'..',file),'utf8')).join('\n');
+ for(const asset of ['availability.json','movies.json','tv.json','theater_schedules.json']){
+  assert.doesNotMatch(source,new RegExp(`fetch\\([\\"']data/${asset}\\?[^)]*Date\\.now`),`${asset} must not use a unique cache-busting URL`);
+  assert.doesNotMatch(source,new RegExp(`fetch\\([\\"']data/${asset}[\\"'],\\s*\\{\\s*cache:\\s*[\\"']no-store`),`${asset} must allow HTTP ETag revalidation`);
+ }
+ // Backend routing can be changed independently and therefore stays uncached.
+ assert.match(source,/data\/backend\.json\?/);
+ assert.match(source,/cache:\s*["']no-store["']/);
+});
 test('CLS measures the largest session rather than summing separate bursts',async()=>{
  const {layoutShiftScore}=await helper;
  assert.equal(layoutShiftScore([{startTime:0,value:.06},{startTime:500,value:.07},{startTime:2000,value:.1}]),.13);

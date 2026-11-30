@@ -32,7 +32,7 @@ async function getPort(){
   browser=await (process.env.CINELVA_BROWSER==='webkit'?webkit:chromium).launch({headless:true});
   const context=await browser.newContext({viewport:{width:390,height:844}});
   const page=await context.newPage();
-  await page.route('**/data/rankings.json?*',route=>route.fulfill({json:{rankings:{'邦画':{'ドラマ':{'2020年代':[
+  await page.route('**/data/rankings.json*',route=>route.fulfill({json:{rankings:{'邦画':{'ドラマ':{'2020年代':[
    {id:991101,title:'Ranking score fixture',year:'2024',score:8.4,votes:200}
   ]}}}}}));
   // Test the real existing ranking DOM and calendar DOM, while keeping

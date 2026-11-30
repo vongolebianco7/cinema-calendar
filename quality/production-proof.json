@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head_sha": "996d9cbc54cad3bace06cd0c5b43026f45c3a21a",
-  "verified_at": "2026-11-30T02:26:27.652Z",
-  "note": "Exact-source CI receipt for Cinelva feedback PR #944 code head 996d9cbc54cad3bace06cd0c5b43026f45c3a21a. Required pull_request workflows succeeded on this exact head: Autonomous quality gate run 46340192435, CINELVA smoke tests run 46340192478, Validate frontend run 46340192475, and Reproducible backend build run 46340192555. This receipt-only update records verification; poster data refresh will use existing verified TMDB artwork after the approved source reaches main."
+  "head_sha": "887c0905fd90696e95c41a517554f0f4adf28545",
+  "verified_at": "2026-11-30T13:46:42Z",
+  "note": "Exact-source CI receipt for Cinelva poster quiz PR #946 code head 887c0905fd90696e95c41a517554f0f4adf28545. Required pull_request workflows succeeded on this exact head: Autonomous quality gate run 46430643590, CINELVA smoke tests run 46430644091, Validate frontend run 46430643800, and Reproducible backend build run 46430643966. This receipt-only update records verification; production release remains subject to the hosting deployment check."
 }

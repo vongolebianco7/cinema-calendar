@@ -44,7 +44,10 @@ A=np.clip((A-0.5)/0.035+0.5,0,1)[...,None]   # ~1.5px edge at 2048 → crisp aft
 reg=up(region.astype(np.float32))[...,None]
 under=blur*reg+img*(1-reg)
 img=under*(1-A)+cream*A
-R=S*0.2237; w=S*0.006
+R=S*0.2237
+# iOS clips roughly the outer 1% of the icon, so the gold band runs from the
+# edge to 2.2% inside; about half of it remains visible on the home screen.
+w=S*0.022
 def rr(inset,r=None):
     m=Image.new('L',(S,S),0); ImageDraw.Draw(m).rounded_rectangle((inset,inset,S-1-inset,S-1-inset),radius=(R-inset) if r is None else r,fill=255); return np.asarray(m,np.float32)[...,None]/255
 # brushed-metal gold: diagonal light with a soft highlight at upper-left and lower-right sheen

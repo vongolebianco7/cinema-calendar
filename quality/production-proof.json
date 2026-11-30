@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head_sha": "c6400dfd1ee6125550bb3361c526477b5469c932",
-  "verified_at": "2026-11-30T15:42:38Z",
-  "note": "Exact-source CI receipt for VIVANT illustration resolution PR #950 code head c6400dfd1ee6125550bb3361c526477b5469c932. Autonomous quality gate run 46452339091, CINELVA smoke tests run 46452339146, Validate frontend run 46452339171, and Reproducible backend build run 46452339443 all succeeded on this exact head. The sprite source is 1774x887 and page/share URLs are cache-busted. Final receipt-only PR head requires the same four checks before merge."
+  "head_sha": "46aa401089ba945e12732c0ab51d5cfa81c5fb7d",
+  "verified_at": "2026-11-30T16:10:04Z",
+  "note": "Exact-source CI receipt for latest-main Cinelva updates plus poster quiz recognizable films, larger reveal circles and answer title card PR #951 code head 46aa401089ba945e12732c0ab51d5cfa81c5fb7d. Autonomous quality gate run 46456574960, CINELVA smoke tests run 46456575061, Validate frontend run 46456575089, and Reproducible backend build run 46456575042 all succeeded on this exact head. The final receipt-only PR head still requires CI before merge."
 }

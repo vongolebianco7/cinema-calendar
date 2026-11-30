@@ -174,6 +174,12 @@
     potentialScore.setAttribute('aria-live', 'polite');
     const feedback = el('p', 'posterFeedback', 'ポスターの一部から映画を当ててください。');
     feedback.setAttribute('aria-live', 'polite');
+    const answerReveal = el('div', 'posterAnswerReveal');
+    answerReveal.hidden = true;
+    const answerRevealLabel = el('span', 'posterAnswerRevealLabel', '正解作品');
+    const answerRevealTitle = el('strong', 'posterAnswerRevealTitle');
+    const answerRevealYear = el('span', 'posterAnswerRevealYear');
+    answerReveal.append(answerRevealLabel, answerRevealTitle, answerRevealYear);
 
     const reveal = button('posterQuizButton revealButton', 'もう少し見せる（-1点）');
     reveal.setAttribute('aria-label', 'もう少し見せる。正解時の得点が1点下がります');
@@ -201,7 +207,7 @@
     next.hidden = true;
     const actions = el('div', 'posterQuizActions');
     actions.append(reveal, skip, next);
-    controls.append(eyebrow, prompt, scoreNote, potentialScore, feedback, actions, form);
+    controls.append(eyebrow, prompt, scoreNote, potentialScore, feedback, answerReveal, actions, form);
     content.append(figure, controls);
 
     const attribution = el('p', 'posterQuizAttribution');
@@ -348,6 +354,9 @@
       feedback.textContent = 'ポスターの一部から映画を当ててください。';
       feedback.className = 'posterFeedback';
       input.value = '';
+      answerReveal.hidden = true;
+      answerRevealTitle.textContent = '';
+      answerRevealYear.textContent = '';
       suggestions.replaceChildren();
       hideSuggestions();
       suggestionController?.abort();
@@ -374,7 +383,7 @@
         totalScore += earned;
         figure.dataset.complete = 'true';
         image.alt = '正解した映画のポスター';
-        feedback.textContent = '正解！『' + movie.title + '』 +' + earned + '点';
+        feedback.textContent = '正解！ +' + earned + '点';
         feedback.className = 'posterFeedback isCorrect';
       } else {
         figure.dataset.complete = 'true';
@@ -382,6 +391,9 @@
         feedback.textContent = 'スキップしました。『' + movie.title + '』です。0点';
         feedback.className = 'posterFeedback';
       }
+      answerRevealTitle.textContent = movie.title;
+      answerRevealYear.textContent = movie.year ? movie.year + '年公開' : '';
+      answerReveal.hidden = false;
       form.hidden = true;
       potentialScore.hidden = true;
       hideSuggestions();

@@ -69,7 +69,7 @@ test('every price retains reviewed primary provenance and bounded manual coverag
  assert.equal(data.venues.length,6);
  const registry=JSON.parse(fs.readFileSync('data/source_registry.json','utf8'));
  assert.equal(registry.sources.find(x=>x.id==='manual_cinema_discount_facts').mode,'approved');
- assert.equal(registry.sources.find(x=>x.id==='109cinemas').mode,'disabled');
+ {const c109=registry.sources.find(x=>x.id==='109cinemas');assert.ok(c109.mode==='disabled'||String(c109.purpose)==='showtimes','109 Cinemas automation is limited to showtimes; prices stay manual');}
  const ids=new Set();
  for(const v of data.venues){
   assert.ok(!ids.has(v.id));ids.add(v.id);

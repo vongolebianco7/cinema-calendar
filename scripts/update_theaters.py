@@ -1,4 +1,6 @@
-import json, datetime, re, urllib.request
+import json, datetime, re, time, urllib.request, sys, pathlib
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from sync_live_formats import formats_of
 from bs4 import BeautifulSoup
 
 # 109シネマズ公式サイトで現在案内されている全20劇場。
@@ -40,6 +42,7 @@ for th in THEATERS:
     for day in days:
         ymd=day.strftime("%Y-%m-%d")
         url=f"https://cinema.109cinemas.net/cgi-bin/pc/site/det.cgi?tsc={th['code']}&ymd={ymd}"
+        time.sleep(1.5)  # polite pacing: one request at a time, ~1.5s apart
         try:
             req=urllib.request.Request(url,headers=ua)
             with urllib.request.urlopen(req,timeout=30) as r:
@@ -91,6 +94,7 @@ for th in THEATERS:
                         "screen":txt,
                         "start":start_time,
                         "end":end_time,
+                        "formats":formats_of(current_title,txt),
                         "source_url":url
                     })
                     theater_row_count+=1

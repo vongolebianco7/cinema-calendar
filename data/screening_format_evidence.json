@@ -490,5 +490,41 @@
       "official_mx4d": true
     }
   },
-  "availability_policy": "official_* / dolby_cinema_release: true = confirmed Japanese release, false = confirmed none, unknown = unverified. 4DX/MX4D and ScreenX are recommended only when confirmed."
+  "availability_policy": "official_* / dolby_cinema_release: true = confirmed Japanese release, false = confirmed none, unknown = unverified. 4DX/MX4D and ScreenX are recommended only when confirmed.",
+  "live_formats": {
+    "generated_at": "2026-11-30T23:33:33.864206+00:00",
+    "source": "109シネマズ公式上映スケジュール",
+    "schedule_generated_at": "2026-09-24T12:10:06.014736+00:00",
+    "policy": "Auto-generated from official theater schedules. A format seen here confirms a Japanese release of that version; absence proves nothing.",
+    "titles": {
+      "アベンジャーズエンドゲーム": {
+        "formats": [
+          "screenx"
+        ],
+        "theaters": 1,
+        "last_seen": "2026-10-01"
+      },
+      "オデュッセイア": {
+        "formats": [
+          "imax"
+        ],
+        "theaters": 3,
+        "last_seen": "2026-10-01"
+      },
+      "ディスクロージャーデイ": {
+        "formats": [
+          "imax"
+        ],
+        "theaters": 3,
+        "last_seen": "2026-10-01"
+      },
+      "超かぐや姫": {
+        "formats": [
+          "screenx"
+        ],
+        "theaters": 1,
+        "last_seen": "2026-10-01"
+      }
+    }
+  }
 }

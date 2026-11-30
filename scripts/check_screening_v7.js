@@ -36,6 +36,9 @@ assert.equal(by(r,'imax').score,4,'Disclosure Day IMAX should be 4 with verified
 r=score(movie('The Odyssey',2026,{genres:['Action','Adventure','Drama'],overview:'Christopher Nolan epic shot entirely on IMAX film cameras and presented in IMAX 70mm with an expansive large-format image.'}));
 assert.equal(by(r,'imax').score,5,'The Odyssey IMAX must be 5 because the film was shot entirely with IMAX film cameras and has 1.43:1 IMAX 70mm presentation');
 
+r=score(movie('アベンジャーズ／ドゥームズデイ',2026,{id:1003596,genres:['サイエンスフィクション','アクション','アドベンチャー'],overview:'異なる3つの世界から集いし愛すべき英雄たちが、破滅的な衝突の運命に直面する。'}));
+{const best=r.reduce((a,b)=>b.score>a.score?b:a,r[0]);assert.notEqual(best.key,'standard','action+SF/adventure blockbusters must not default to standard even with a short overview');}
+
 r=score(movie('Quiet Romance',2025,{genres:['Romance','Drama'],overview:'Two people talk quietly in small rooms and cafes.'}));
 assert.equal(by(r,'standard').score,4,'standard rises to 4 when no special format has a strong case');
 for(const key of ['imax','motion','screenx']) assert.ok(by(r,key).score>=2,'special formats must not drop below 2 merely from missing evidence');

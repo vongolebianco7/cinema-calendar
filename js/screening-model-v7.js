@@ -22,15 +22,17 @@
     const quiet=hit(t,/quiet|静か|contemplative|内省|romance|恋愛|drama|ドラマ|conversation|会話|日常/);
     const crowd=hit(t,/crowd|群衆|観客|arena|アリーナ|stadium|スタジアム|court|コート/);
     const impact=hit(t,/impact|衝撃|collision|接触|jump|ジャンプ|fall|落下|explosion|爆発|crash|クラッシュ|water|水|storm|嵐|wind|風/);
+    const g=names(m.genres).toLowerCase();
+    const blockbuster=(/action|アクション/.test(g)&&/science fiction|サイエンスフィクション|sf|adventure|アドベンチャー|fantasy|ファンタジー/.test(g))?1:0;
     const lateral=hit(t,/lateral|横移動|court|コート|field|フィールド|road|道路|city|都市|crowd|群衆|landscape|風景|horizon|地平線/);
     return {
-      scale:level(2,[action,travel,sports]),
+      scale:level(2,[action,travel,sports,blockbuster]),
       spatial:level(2,[travel,crowd,lateral]),
-      motion:level(1,[action,sports,impact,hit(t,/speed|高速|sprint|ダッシュ|running|走|dribble|ドリブル/)]),
-      physical:level(1,[impact,action,sports]),
-      setpiece:level(1,[action,sports,hit(t,/major|大規模|spectacle|スペクタクル|climax|クライマックス/)]),
-      visual:level(2,[dark,colorful,travel]),
-      audio:level(2,[music,action,sports,hit(t,/sound|音響|bass|低音|atmos|歓声|crowd/)]),
+      motion:level(1,[action,sports,impact,hit(t,/speed|高速|sprint|ダッシュ|running|走|dribble|ドリブル/),blockbuster]),
+      physical:level(1,[impact,action,sports,blockbuster]),
+      setpiece:level(1,[action,sports,blockbuster,hit(t,/major|大規模|spectacle|スペクタクル|climax|クライマックス/)]),
+      visual:level(2,[dark,colorful,travel,blockbuster]),
+      audio:level(2,[music,action,sports,blockbuster,hit(t,/sound|音響|bass|低音|atmos|歓声|crowd/)]),
       contemplative:level(1,[quiet]),
       framing:2,
       lateral:level(1,[lateral,sports,travel]),

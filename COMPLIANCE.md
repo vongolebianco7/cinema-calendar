@@ -127,7 +127,7 @@ Production Cinelva must not require OpenAI or another paid generative-AI API. Th
 
 ### Social exports
 
-Do not embed third-party movie posters or other copyrighted artwork in user-generated social export images unless redistribution rights for that exact use have been verified. In-app reference/display and export/republication are treated as separate uses.
+Owner decision (2026-12-01): My Best 10 social export images include TMDB poster thumbnails. This was chosen knowingly by the owner despite the unverified redistribution rights for that use; it is an accepted risk, not a verified license. Every export image must keep the visible "Poster images: TMDB" credit and the cinelva.app/best10 source line. Do not add other third-party artwork (stills, logos, key visuals) to exports, and do not use posters in paid promotion or advertising creatives. Revisit this decision if TMDB, a rights holder, or a platform raises an objection; removing posters from exports must remain a one-line change.
 
 
 ## 批評の出典と費用

@@ -98,6 +98,8 @@ jobs:
           path: ${{ runner.temp }}/availability-freshness.json
           retention-days: 7
           if-no-files-found: warn
+      - name: Build My Best 10 candidate list
+        run: python scripts/build_best10_candidates.py
       - name: Archive sourced publication history
         run: python scripts/update_history.py
 

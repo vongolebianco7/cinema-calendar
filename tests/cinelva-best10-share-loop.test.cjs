@@ -1,0 +1,70 @@
+const fs=require('node:fs'),vm=require('node:vm'),test=require('node:test'),assert=require('node:assert/strict');
+function renderer(){
+ const calls={text:[],shares:[],opened:[]};
+ const ctx=new Proxy({save(){},restore(){},createLinearGradient(){return {addColorStop(){}}},measureText(s){return {width:String(s).length*22}},fillText(s){calls.text.push(String(s))},drawImage(){}},{get(o,k){return k in o?o[k]:(()=>{})},set(o,k,v){o[k]=v;return true}});
+ const canvas={getContext:()=>ctx,setAttribute(){},toBlob(cb){cb({})}};
+ const elements={artCanvas:canvas,share:{},msg:{},format:{value:'portrait'},layout:{value:'double'},theme:{value:'minimal'},fontSize:{value:'medium'},fontStyle:{value:'modern'},title:{value:'MY BEST 10 — 2026'},sub:{value:''},cinemaBackground:{value:'none'},artworkTitleMode:{value:'japanese'},showMyRating:{checked:false}};
+ class Image{set src(v){this._src=v}get src(){return this._src}}
+ const context={document:{getElementById:id=>elements[id]||null},Image,File:function(parts,name){this.name=name},URL:{},fetch:async()=>({ok:false}),setTimeout(){return 1},clearTimeout(){},requestAnimationFrame(){return 1},
+  navigator:{canShare:()=>true,share:async data=>{calls.shares.push(data)}},picks:[]};
+ context.window=context;context.addEventListener=()=>{};context.open=(url)=>calls.opened.push(url);
+ vm.createContext(context);vm.runInContext(fs.readFileSync('js/my-cinemap-art.js','utf8'),context);
+ return {calls,elements,context};
+}
+test('every export image names cinelva.app/best10 and credits TMDB posters',()=>{
+ const r=renderer();r.context.drawArtwork([{title:'映画A'}]);
+ assert.ok(r.calls.text.some(t=>t.includes('cinelva.app/best10')),'source URL is drawn');
+ assert.ok(r.calls.text.includes('Poster images: TMDB'),'poster credit is drawn');
+});
+test('sharing carries text, hashtags and the best10 URL, not only the image',async()=>{
+ const r=renderer();r.context.drawArtwork([{title:'映画A'},{title:'映画B'}]);
+ vm.runInContext('artworkFile={name:"my-cinelva.png"};artworkReady=()=>true;',r.context);
+ await r.context.shareArtwork();
+ const data=r.calls.shares[0];
+ assert.ok(data&&data.files,'image is shared');
+ assert.match(data.text,/1位は「映画A」/);assert.match(data.text,/#映画ベスト10/);assert.match(data.text,/https:\/\/cinelva\.app\/best10/);
+ r.context.openXPost();
+ assert.match(r.calls.opened[0],/^https:\/\/x\.com\/intent\/post\?text=.+&url=https%3A%2F%2Fcinelva\.app%2Fbest10$/);
+});
+test('the page is reachable at /best10 with a large link preview',()=>{
+ const redirects=fs.readFileSync('_redirects','utf8'),html=fs.readFileSync('my-best10.html','utf8');
+ assert.match(redirects,/^\/best10 \/my-best10\.html 302$/m);
+ assert.ok(redirects.indexOf('/best10 ')<redirects.indexOf('/cinelva/*'),'rewrite precedes wildcard rules');
+ const firstOg=html.match(/property="og:image" content="([^"]+)"/)[1];
+ assert.equal(firstOg,'https://cinelva.app/assets/og-best10.png');
+ assert.match(html,/name="twitter:card" content="summary_large_image"/);
+ assert.ok(fs.statSync('assets/og-best10.png').size>1000);
+ assert.match(html,/id="postX"/);assert.match(html,/https:\/\/cinelva\.app\/best10";await navigator\.clipboard/);
+ assert.match(html,/js\/best10-quick-picker\.js\?v=/);assert.match(html,/id="quickPicker"/);
+});
+test('quick-pick candidates are already-released theatrical films with TMDB posters only',()=>{
+ const d=JSON.parse(fs.readFileSync('data/best10-candidates.json','utf8'));
+ assert.ok(d.films.length>=50,'enough films to pick from');
+ for(const f of d.films){
+  assert.equal(f.year,String(d.year));assert.ok(f.date<=d.generated_at,f.title);
+  assert.ok(!f.poster||/^https:\/\/image\.tmdb\.org\/t\/p\/w342\//.test(f.poster),f.poster);
+ }
+ assert.equal(new Set(d.films.map(f=>f.id)).size,d.films.length,'no duplicates');
+});
+test('quick picker toggles picks through the shared page state and caps at ten',async()=>{
+ const html='<div id="quickPicker"></div>';void html;
+ const els={},make=(cls)=>{const el={className:cls,children:[],hidden:false,textContent:'',dataset:{},classList:{add(c){el.className+=' '+c}},append(...c){el.children.push(...c)},replaceChildren(){el.children=[]},setAttribute(k,v){el[k]=v},addEventListener(t,f){el['on'+t]=f},querySelector:()=>null};return el};
+ const grid=make('qpGrid'),filter=make('qpFilter'),more=make('qpMore'),status=make('qpStatus'),head=make('qpHead');filter.value='';
+ const root={querySelector:s=>({'.qpGrid':grid,'.qpFilter':filter,'.qpMore':more,'.qpStatus':status,'.qpHead':head})[s]};
+ const films=Array.from({length:12},(_,i)=>({id:String(i),tmdbId:String(i),title:'作品'+i,year:'2026',poster:'',votes:12-i}));
+ let persisted=0;
+ const context={document:{getElementById:id=>id==='quickPicker'?root:id==='msg'?els.msg||(els.msg={textContent:''}):null,createElement:()=>make('')},
+  fetch:async()=>({ok:true,json:async()=>({year:2026,films})}),picks:[],persist(){persisted++}};
+ context.window=context;vm.createContext(context);
+ vm.runInContext('var picks=[];function persist(){window.persistCount=(window.persistCount||0)+1}',context);
+ vm.runInContext(fs.readFileSync('js/best10-quick-picker.js','utf8'),context);
+ await new Promise(r=>setImmediate(r));await new Promise(r=>setImmediate(r));
+ assert.equal(head.textContent,'2026年公開作から選ぶ');
+ for(let i=0;i<11;i++){grid.children[i].onclick()}
+ const picks=vm.runInContext('picks',context);
+ assert.equal(picks.length,10,'capped at ten');
+ assert.equal(picks[0].title,'作品0');assert.ok(!('votes' in picks[0]),'internal fields are not stored');
+ grid.children[0].onclick();
+ assert.equal(vm.runInContext('picks.length',context),9,'tapping a picked film removes it');
+ void persisted;
+});

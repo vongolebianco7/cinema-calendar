@@ -1,0 +1,46 @@
+/* My Best 10: pick this year's theatrical releases by tapping posters.
+   Uses the page-level `picks` array and `persist()` from my-best10.html. */
+(function(){
+  const PAGE=12;
+  const root=document.getElementById('quickPicker');
+  if(!root)return;
+  const bar=root.querySelector('.qpBar'),grid=root.querySelector('.qpGrid'),filter=root.querySelector('.qpFilter'),more=root.querySelector('.qpMore'),status=root.querySelector('.qpStatus');
+  let films=[],shown=PAGE;
+  const norm=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[\s・:：\-－!！?？、。,.]/g,'');
+  const keyOf=m=>String(m.tmdbId||m.tmdb_id||m.id||'')||norm(m.title)+'-'+String(m.year||'');
+  const rankOf=m=>{const k=keyOf(m);return picks.findIndex(p=>keyOf(p)===k)};
+  function message(text){const msg=document.getElementById('msg');if(msg)msg.textContent=text}
+  function toggle(film){
+    const list=picks,idx=rankOf(film);
+    if(idx>=0){list.splice(idx,1);persist();message('「'+film.title+'」を外しました。');return}
+    if(list.length>=10){message('ランキングは10作品までです。外したい作品をタップしてください。');return}
+    const {votes,...movie}=film;list.push(movie);persist();message('「'+film.title+'」を'+list.length+'位に追加しました。');
+  }
+  function visible(){const q=norm(filter.value);return q?films.filter(f=>norm(f.title).includes(q)||norm(f.original_title).includes(q)||norm(f.director).includes(q)):films}
+  function paint(){
+    const list=visible();grid.replaceChildren();
+    list.slice(0,shown).forEach(film=>{
+      const b=document.createElement('button');b.type='button';b.className='qpItem';
+      const r=rankOf(film);if(r>=0){b.classList.add('on');b.dataset.rank=String(r+1)}
+      b.setAttribute('aria-pressed',r>=0?'true':'false');b.setAttribute('aria-label',film.title+(r>=0?'（'+(r+1)+'位・タップで外す）':'（タップで追加）'));
+      if(film.poster){const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.alt='';img.src=film.poster.replace('/w342/','/w185/');b.append(img)}
+      else{const ph=document.createElement('span');ph.className='qpNoPoster';ph.textContent=film.title;b.append(ph)}
+      const t=document.createElement('span');t.className='qpTitle';t.textContent=film.title;b.append(t);
+      b.onclick=()=>toggle(film);grid.append(b);
+    });
+    more.hidden=list.length<=shown;
+    if(bar){const n=picks.length,count=bar.querySelector('.qpCount');if(count)count.textContent=n+'/10 選択中';bar.hidden=!n}
+    status.textContent=list.length?'':'該当する作品がありません。上の検索から探せます。';
+  }
+  const jump=root.querySelector('.qpJump');
+  if(jump)jump.addEventListener('click',()=>{const art=document.getElementById('art');if(art)art.scrollIntoView({behavior:'smooth',block:'center'})});
+  filter.addEventListener('input',()=>{shown=PAGE;paint()});
+  more.addEventListener('click',()=>{shown+=PAGE*2;paint()});
+  const list=document.getElementById('list');
+  if(list&&window.MutationObserver)new MutationObserver(()=>films.length&&paint()).observe(list,{childList:true});
+  fetch('data/best10-candidates.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(d=>{
+    films=Array.isArray(d.films)?d.films:[];
+    const head=root.querySelector('.qpHead');if(head&&d.year)head.textContent=d.year+'年公開作から選ぶ';
+    paint();
+  }).catch(()=>{status.textContent='作品一覧を読み込めませんでした。上の検索から追加できます。'});
+})();

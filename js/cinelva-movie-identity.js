@@ -409,6 +409,8 @@
         image = document.createElement("img");
         image.loading = "lazy";
         image.alt = String(m.title || "映画") + "のポスター";
+        if (container.matches?.(".hero")) image.className = "poster";
+        else image.style.cssText = "display:block;width:100%;height:100%;object-fit:cover";
         container.appendChild(image);
       }
       hydratePoster(image, m);

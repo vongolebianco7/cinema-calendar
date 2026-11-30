@@ -14,6 +14,11 @@ def approved_markup(text):
     return re.sub(r"assets/cinelva_original_colors_transparent\.png(?:\?[^\"]*)?", ICON_ASSET, text)
 
 ICON_ASSET = UPLOADED_ICON
+# Home-screen icons are opaque, full-bleed renders of the same symbol so iOS
+# does not fill the transparent margin with a white frame.
+HOME_ICON = "apple-touch-icon.png"
+HOME_ICON_VERSION = "?v=20261201-fullbleed"
+MANIFEST_ICONS = {"icon-192.png", "icon-512.png"}
 
 
 class VisibleCopyParser(HTMLParser):
@@ -60,7 +65,7 @@ class BrandIdentityTests(unittest.TestCase):
         for page in PAGES:
             text = approved_markup((ROOT / page).read_text(encoding="utf-8"))
             self.assertIn(f'rel="icon" href="{ICON_ASSET}" type="image/png"', text, page)
-            self.assertIn(f'rel="apple-touch-icon" href="{ICON_ASSET}"', text, page)
+            self.assertIn(f'rel="apple-touch-icon" href="{HOME_ICON}{HOME_ICON_VERSION}"', text, page)
             self.assertIn('rel="manifest" href="manifest.webmanifest"', text, page)
             self.assertIn('name="theme-color" content="#0a0c0f"', text, page)
 
@@ -111,7 +116,7 @@ class BrandIdentityTests(unittest.TestCase):
             prefix = "../" if relative.startswith(("cinelva/", "my-cinelva/")) else ""
             text = approved_markup(page.read_text(encoding="utf-8"))
             self.assertIn(f'<link rel="icon" href="{prefix}{ICON_ASSET}" type="image/png">', text, relative)
-            self.assertIn(f'<link rel="apple-touch-icon" href="{prefix}{ICON_ASSET}">', text, relative)
+            self.assertIn(f'<link rel="apple-touch-icon" href="{prefix}{HOME_ICON}{HOME_ICON_VERSION}">', text, relative)
             self.assertIn(f'<link rel="manifest" href="{prefix}manifest.webmanifest">', text, relative)
             self.assertIn('name="theme-color" content="#0a0c0f"', text, relative)
             og_host = "https://cinelva.app/"
@@ -130,8 +135,19 @@ class BrandIdentityTests(unittest.TestCase):
         manifest = json.loads((ROOT / "manifest.webmanifest").read_text(encoding="utf-8"))
         self.assertEqual(manifest["name"], "Cinelva")
         self.assertEqual(manifest["short_name"], "Cinelva")
-        self.assertTrue(all(item["src"].split("?")[0] == UPLOADED_ICON for item in manifest["icons"]))
+        self.assertTrue(all(item["src"].split("?")[0] in MANIFEST_ICONS for item in manifest["icons"]))
+        self.assertTrue(any(item.get("purpose") == "maskable" for item in manifest["icons"]))
         self.assertEqual(manifest["theme_color"], "#0a0c0f")
+
+    def test_home_screen_icons_are_opaque_full_bleed(self):
+        # PNG colour type 2 = RGB without alpha: no transparent margin for iOS to fill white.
+        import struct
+        for name, size in [(HOME_ICON, 180), ("icon-192.png", 192), ("icon-512.png", 512)]:
+            data = (ROOT / name).read_bytes()
+            self.assertEqual(data[12:16], b"IHDR", name)
+            width, height, _depth, color_type = struct.unpack(">IIBB", data[16:26])
+            self.assertEqual((width, height), (size, size), name)
+            self.assertEqual(color_type, 2, name)
 
 if __name__ == "__main__":
     unittest.main()

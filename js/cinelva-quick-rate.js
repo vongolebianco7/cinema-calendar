@@ -413,9 +413,10 @@ function attachInlineScore(button,movie) {
   controls.dataset.actionLayout=wide?'wide':'stacked';
  };
  // 52px actions + 5px padding + room for "MY 未鑑賞" / "TMDB 0.0" (~48px).
- const fitActions=()=>{const width=controls.getBoundingClientRect().width;if(width)applyActionGeometry(width>=105)};
+ // Geometry changes are deferred to the next frame and applied only when the layout mode flips, so the observer never re-enters within one frame.
+ const fitActions=()=>{const width=controls.getBoundingClientRect().width;if(!width)return;const wide=width>=105;if(controls.dataset.actionLayout!==(wide?'wide':'stacked'))applyActionGeometry(wide)};
  applyActionGeometry(true);fitActions();
- if(typeof ResizeObserver==='function'){(window.__cinelvaActionResize||(window.__cinelvaActionResize=new ResizeObserver(entries=>{for(const entry of entries)entry.target.__cinelvaFitActions?.()}))).observe(controls);controls.__cinelvaFitActions=fitActions;}
+ if(typeof ResizeObserver==='function'){controls.__cinelvaFitActions=fitActions;(window.__cinelvaActionResize||(window.__cinelvaActionResize=new ResizeObserver(entries=>{const targets=entries.map(entry=>entry.target);requestAnimationFrame(()=>{for(const target of targets)target.__cinelvaFitActions?.()})}))).observe(controls);}
  root.addEventListener('cinelva-record-updated',updatePersonal);
  updatePersonal();
  for(const type of ['pointerdown','pointermove','pointerup','touchstart','touchmove','touchend','mousedown','mouseup','click','dblclick']){

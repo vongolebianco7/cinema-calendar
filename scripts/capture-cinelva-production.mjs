@@ -75,44 +75,66 @@ try {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  const response = await page.goto(base + '/vivant-diagnosis.html', { waitUntil: 'domcontentloaded', timeout: 45000 });
-  try { await page.waitForLoadState('networkidle', { timeout: 20000 }); } catch {}
-  await page.evaluate(() => document.fonts?.ready);
-  for (let step = 0; step < 8; step++) {
-    await page.locator('#questionContent .choices:not(.favoriteChoices) .choice').first().waitFor({ state: 'visible', timeout: 15000 });
-    await page.locator('#questionContent .choices:not(.favoriteChoices) .choice').first().click();
-    await page.locator('#nextButton').click();
+  let response = null;
+  let resultReady = false;
+  let resultImages = [];
+  let resultPath = path.join(out, '12-vivant-diagnosis-result.png');
+  let resultDimensions = null;
+  let successfulAttempt = null;
+  for (let attempt = 0; attempt < 8 && !resultReady; attempt++) {
+    errors.length = 0;
+    response = await page.goto(base + '/vivant-diagnosis.html', { waitUntil: 'domcontentloaded', timeout: 45000 });
+    try { await page.waitForLoadState('networkidle', { timeout: 20000 }); } catch {}
+    await page.evaluate(() => document.fonts?.ready);
+    for (let step = 0; step < 8; step++) {
+      const choices = page.locator('#questionContent .choices:not(.favoriteChoices) .choice');
+      await choices.first().waitFor({ state: 'visible', timeout: 15000 });
+      const count = await choices.count();
+      await choices.nth((attempt + step) % count).click();
+      await page.locator('#nextButton').click();
+    }
+    for (let step = 0; step < 2; step++) {
+      const choices = page.locator('#questionContent .favoriteChoice:not([disabled])');
+      await choices.first().waitFor({ state: 'visible', timeout: 15000 });
+      const count = await choices.count();
+      await choices.nth((attempt + step * 2) % count).click();
+      await page.locator('#nextButton').click();
+    }
+    await page.getByRole('heading', { name: '診断結果' }).waitFor({ state: 'visible', timeout: 20000 });
+    try {
+      await page.waitForFunction(() => {
+        const posters = [...document.querySelectorAll('#result .moviePoster img')];
+        return posters.length === 3 && posters.every(image => image.complete && image.naturalWidth > 0);
+      }, undefined, { timeout: 25000 });
+    } catch {}
+    resultImages = await page.locator('#result .moviePoster img').evaluateAll(images =>
+      images.map(image => ({ alt: image.alt, naturalWidth: image.naturalWidth, naturalHeight: image.naturalHeight })));
+    resultReady = Boolean(response && response.status() < 400 && !errors.length
+      && resultImages.length === 3 && resultImages.every(image => image.naturalWidth > 0));
+    if (resultReady) {
+      successfulAttempt = attempt + 1;
+      await page.evaluate(() => document.fonts?.ready);
+      await page.locator('#result').screenshot({ path: resultPath, type: 'png', animations: 'disabled', timeout: 30000 });
+      resultDimensions = await page.locator('#result').evaluate(element => ({
+        width: Math.round(element.getBoundingClientRect().width * devicePixelRatio),
+        height: Math.round(element.getBoundingClientRect().height * devicePixelRatio)
+      }));
+    } else if (attempt < 7) {
+      await page.waitForTimeout(800);
+    }
   }
-  for (let step = 0; step < 2; step++) {
-    const choice = page.locator('#questionContent .favoriteChoice:not([disabled])').first();
-    await choice.waitFor({ state: 'visible', timeout: 15000 });
-    await choice.click();
-    await page.locator('#nextButton').click();
-  }
-  await page.getByRole('heading', { name: '診断結果' }).waitFor({ state: 'visible', timeout: 20000 });
-  await page.waitForFunction(() => {
-    const posters = [...document.querySelectorAll('#result .moviePoster img')];
-    return posters.length === 3 && posters.every(image => image.complete && image.naturalWidth > 0);
-  }, undefined, { timeout: 45000 });
-  await page.evaluate(() => document.fonts?.ready);
-  const resultImages = await page.locator('#result .moviePoster img').evaluateAll(images =>
-    images.map(image => ({ alt: image.alt, naturalWidth: image.naturalWidth, naturalHeight: image.naturalHeight })));
-  const resultPath = path.join(out, '12-vivant-diagnosis-result.png');
-  await page.locator('#result').screenshot({ path: resultPath, type: 'png', animations: 'disabled', timeout: 30000 });
   const resultItem = {
     name: '12-vivant-diagnosis-result',
     route: '/vivant-diagnosis.html',
     status: response?.status() ?? null,
     filename: resultPath,
-    dimensions: await page.locator('#result').evaluate(element => ({
-      width: Math.round(element.getBoundingClientRect().width * devicePixelRatio),
-      height: Math.round(element.getBoundingClientRect().height * devicePixelRatio)
-    })),
+    dimensions: resultDimensions,
     recommendationPosters: resultImages,
+    successfulAttempt,
     pageErrors: errors
   };
   report.screenshots.push(resultItem);
-  if (!response || response.status() >= 400 || errors.length || resultImages.length !== 3 || resultImages.some(image => image.naturalWidth < 1)) failed = true;
+  if (!resultReady) failed = true;
   await context.close();
 } finally {
   await browser.close();

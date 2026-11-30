@@ -21,7 +21,7 @@ const mockBackendApi=require('./helpers/mock-backend-api.cjs');
   await context.route('**/api/people?*',r=>r.fulfill({json:{ids:[movie.id]}}));
   await context.route('**/api/discover?*',r=>r.fulfill({json:{movies:[movie,{id:141052,tmdbId:141052,title:'Justice League',year:2017},{id:57729,tmdbId:57729,title:'The Cobol Job',year:2010}],total_pages:1,total_results:3}}));
   await page.goto(`http://127.0.0.1:${port}/discover.html?person=525&role=${encodeURIComponent('監督')}&name=Nolan`,{waitUntil:'domcontentloaded'});
-  await page.locator('#grid .card').waitFor();assert.equal(await page.locator('#grid .card').count(),1);
+  await page.locator('#grid .card').waitFor();assert.equal(await page.locator('#grid .card').count(),1);await page.locator('#grid .title').filter({hasText:movie.title}).waitFor();
   assert.equal(await page.locator('#grid .title').innerText(),movie.title);
   await page.locator('#grid .cinelva-rate-button').waitFor();await page.locator('#grid .cinelva-rate-button').click();assert.equal(await page.locator('#cinelvaRateTitle').innerText(),movie.title);await page.locator('#cinelvaRateClose').click();
   // Let independent discovery shelves settle before replacing the document.

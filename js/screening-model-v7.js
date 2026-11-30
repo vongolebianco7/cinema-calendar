@@ -9,30 +9,39 @@
   const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
   const names=x=>(Array.isArray(x)?x:[]).map(v=>typeof v==='string'?v:(v&&v.name)||'').join(' ');
   const textOf=m=>[m.title,m.original_title,m.overview,names(m.genres),names(m.keywords),m.tagline].filter(Boolean).join(' ').toLowerCase();
-  const hit=(text,re)=>re.test(text)?1:0;
-  const level=(base,signals)=>clamp(base+signals.reduce((n,v)=>n+v,0));
+    const level=(base,signals)=>clamp(base+signals.reduce((n,v)=>n+v,0));
+  // English terms use word boundaries (so "art" no longer hits "heart"); Japanese terms are 2+ chars to avoid "海外"/"山田"-style false hits.
+  const kw=(en,ja)=>new RegExp('\\b(?:'+en.join('|')+')(?:s|es)?\\b'+(ja&&ja.length?'|'+ja.join('|'):''),'i');
+  const RE={
+    action:kw(['action','battle','fight','war','explosion','chase','race','racing','car chase','vehicle','flight','fighter jet','superhero','super power','martial arts','shootout','heist'],['アクション','バトル','戦闘','戦争','爆発','追跡','カーチェイス','レース','乗り物','飛行','戦闘機','激闘','死闘','決戦','戦い','戦う','襲撃','逃走','脱出']),
+    travel:kw(['journey','adventure','road trip','road','highway','wilderness','desert','mountain','ocean','sea','space','outer space','landscape','horizon','nature','planet','galaxy'],['旅路','旅立','荒野','砂漠','山脈','雪山','海洋','大海','宇宙','風景','地平線','大自然','惑星','銀河','の星','大地','絶景','孤島','冒険','アドベンチャー','海底','大海原','旅に','旅を','の旅']),
+    sports:kw(['sport','basketball','soccer','football','baseball','boxing','court','stadium','tournament','match'],['スポーツ','バスケ','サッカー','野球','ボクシング','コート','スタジアム','試合','大会']),
+    music:kw(['music','musical','concert','song','singer','band','opera','dance'],['音楽','劇伴','コンサート','ライブ','ミュージカル','歌手','バンド','ダンス']),
+    dark:kw(['dark','night','noir','gotham','horror','thriller','rain','neon','zombie','infected'],['暗闇','暗黒','深夜','夜の','夜に','ノワール','ゴッサム','ホラー','スリラー','雨の','ネオン','ゾンビ','感染','悪魔','呪い','恐怖']),
+    colorful:kw(['color','colour','animation','anime','fantasy','visual','animated','science fiction'],['色彩','アニメ','ファンタジー','美術','映像美','サイエンスフィクション','炎','神秘']),
+    quiet:kw(['quiet','contemplative','romance','drama','conversation','everyday life','slice of life'],['静か','内省','恋愛','ドラマ','会話','日常']),
+    crowd:kw(['crowd','audience','arena','stadium','court'],['群衆','観客','アリーナ','スタジアム','コート']),
+    impact:kw(['impact','collision','jump','fall','explosion','crash','water','storm','wind','earthquake','tsunami','monster','kaiju','dinosaur'],['衝撃','衝突','ジャンプ','落下','爆発','クラッシュ','水中','嵐','暴風','地震','津波','怪獣','恐竜']),
+    lateral:kw(['lateral','court','field','road','city','crowd','landscape','horizon','cityscape'],['横移動','コート','フィールド','道路','都市','群衆','風景','地平線','街並み']),
+    speed:kw(['speed','sprint','dash','running','dribble','high speed'],['高速','疾走','ダッシュ','ドリブル','スピード']),
+    spectacle:kw(['spectacle','climax','epic','blockbuster','large scale','apocalypse','end of the world','multiverse','alien invasion','giant monster'],['大規模','スペクタクル','クライマックス','壮大','世界の終わり','滅亡','マルチバース','侵略']),
+    sound:kw(['sound','bass','atmos','roar','live','tour','concert film','horror','scream'],['音響','低音','轟音','歓声','ツアー','ライブ','ホラー','絶叫','音楽','ミュージカル'])
+  };
   function extractedTraits(m){
     const t=textOf(m);
-    const action=hit(t,/action|アクション|battle|戦闘|war|戦争|explosion|爆発|chase|追跡|race|レース|car|車|vehicle|乗り物|flight|飛行|fighter|戦闘機/);
-    const travel=hit(t,/journey|旅|road|道路|highway|荒野|desert|砂漠|mountain|山|ocean|海|space|宇宙|landscape|風景|horizon|地平線|nature|自然/);
-    const sports=hit(t,/sport|スポーツ|basketball|バスケット|サッカー|football|baseball|野球|court|コート|stadium|スタジアム|game|試合/);
-    const music=hit(t,/music|音楽|score|劇伴|concert|ライブ|musical|ミュージカル|song|歌/);
-    const dark=hit(t,/dark|暗|night|夜|noir|ノワール|gotham|ゴッサム|horror|ホラー|thriller|スリラー|rain|雨|neon|ネオン/);
-    const colorful=hit(t,/color|colour|色彩|animation|アニメ|fantasy|ファンタジー|art|美術|visual|映像/);
-    const quiet=hit(t,/quiet|静か|contemplative|内省|romance|恋愛|drama|ドラマ|conversation|会話|日常/);
-    const crowd=hit(t,/crowd|群衆|観客|arena|アリーナ|stadium|スタジアム|court|コート/);
-    const impact=hit(t,/impact|衝撃|collision|接触|jump|ジャンプ|fall|落下|explosion|爆発|crash|クラッシュ|water|水|storm|嵐|wind|風/);
+    const hitk=k=>RE[k].test(t)?1:0;
+    const action=hitk('action'),travel=hitk('travel'),sports=hitk('sports'),music=hitk('music'),dark=hitk('dark'),colorful=hitk('colorful'),quiet=hitk('quiet'),crowd=hitk('crowd'),impact=hitk('impact'),lateral=hitk('lateral'),spectacle=hitk('spectacle');
     const g=names(m.genres).toLowerCase();
-    const blockbuster=(/action|アクション/.test(g)&&/science fiction|サイエンスフィクション|sf|adventure|アドベンチャー|fantasy|ファンタジー/.test(g))?1:0;
-    const lateral=hit(t,/lateral|横移動|court|コート|field|フィールド|road|道路|city|都市|crowd|群衆|landscape|風景|horizon|地平線/);
+    const blockbuster=(/action|アクション/.test(g)&&/science fiction|サイエンスフィクション|adventure|アドベンチャー|fantasy|ファンタジー/.test(g))?1:0;
+    const horror=/horror|ホラー/.test(g)?1:0;
     return {
       scale:level(2,[action,travel,sports,blockbuster]),
       spatial:level(2,[travel,crowd,lateral]),
-      motion:level(1,[action,sports,impact,hit(t,/speed|高速|sprint|ダッシュ|running|走|dribble|ドリブル/),blockbuster]),
-      physical:level(1,[impact,action,sports,blockbuster]),
-      setpiece:level(1,[action,sports,blockbuster,hit(t,/major|大規模|spectacle|スペクタクル|climax|クライマックス/)]),
+      motion:level(1,[action,sports,impact,hitk('speed'),blockbuster]),
+      physical:level(1,[impact,action,sports,blockbuster,horror]),
+      setpiece:level(1,[action,sports,blockbuster,spectacle]),
       visual:level(2,[dark,colorful,travel,blockbuster]),
-      audio:level(2,[music,action,sports,blockbuster,hit(t,/sound|音響|bass|低音|atmos|歓声|crowd/)]),
+      audio:level(2,[music,action,sports,blockbuster,hitk('sound')]),
       contemplative:level(1,[quiet]),
       framing:2,
       lateral:level(1,[lateral,sports,travel]),
@@ -130,10 +139,16 @@
     const standard=standardRow(Math.max(...special.map(x=>x.score)));
     return [standard,...special];
   }
+  // Highest score wins. Ties prefer an officially verified version, then a special format over standard, then ORDER.
+  function pickBest(rows){
+    if(!rows||!rows.length)return null;
+    const rank=r=>[r.score,r.key!=='standard'&&r.verifiedVersion?1:0,r.key==='standard'?0:1,-ORDER.indexOf(r.key)];
+    return rows.reduce((a,b)=>{const x=rank(a),y=rank(b);for(let i=0;i<x.length;i++){if(y[i]!==x[i])return y[i]>x[i]?b:a;}return a;});
+  }
   function renderReason(row){
     const sub=row.subscores?`<div class="screeningSubscores"><span>映像 ${stars(row.subscores.picture)}</span><span>音響 ${stars(row.subscores.audio)}</span></div>`:'';
     const src=row.sources&&row.sources.length?`<div class="screeningSources">${row.sources.map(s=>`<a target="_blank" rel="noopener noreferrer" href="${String(s.url||'')}">${String(s.label||'公式情報')} ↗</a>`).join('')}</div>`:'';
     return `${sub}<div class="screeningReason">${row.reason}</div><div class="screeningEvidenceState">${row.availability}</div>${src}`;
   }
-  return {ORDER,LABELS,stars,evidenceFor,extractedTraits,scoreMovie,renderReason};
+  return {ORDER,LABELS,stars,evidenceFor,extractedTraits,scoreMovie,pickBest,renderReason};
 });

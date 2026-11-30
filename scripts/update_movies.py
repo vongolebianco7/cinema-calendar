@@ -17,7 +17,7 @@ def get(path,params={}):
  LAST_TMDB_REQUEST_AT=time.monotonic()
  return data
 def details(mid):
- return get(f"/movie/{mid}",{"append_to_response":"release_dates,credits"})
+ return get(f"/movie/{mid}",{"append_to_response":"release_dates,credits,keywords"})
 today=datetime.date.today(); start=today-datetime.timedelta(days=365); end=today+datetime.timedelta(days=365)
 os.makedirs("data",exist_ok=True)
 
@@ -121,6 +121,7 @@ for mid,m in sorted(discovered.items(),key=lambda kv:(0 if kv[0] not in items el
   "countries":[x.get("name") for x in d.get("production_countries",[]) if x.get("name")],
   "runtime":d.get("runtime"),
   "genres":[x.get("name") for x in d.get("genres",[]) if x.get("name")],
+  "keywords":[x.get("name") for x in d.get("keywords",{}).get("keywords",[])[:30] if x.get("name")],
   "checked_at":now_iso,
  }
 

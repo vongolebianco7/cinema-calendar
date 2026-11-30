@@ -39,6 +39,16 @@ assert.equal(by(r,'imax').score,5,'The Odyssey IMAX must be 5 because the film w
 r=score(movie('アベンジャーズ／ドゥームズデイ',2026,{id:1003596,genres:['サイエンスフィクション','アクション','アドベンチャー'],overview:'異なる3つの世界から集いし愛すべき英雄たちが、破滅的な衝突の運命に直面する。'}));
 {const best=r.reduce((a,b)=>b.score>a.score?b:a,r[0]);assert.notEqual(best.key,'standard','action+SF/adventure blockbusters must not default to standard even with a short overview');}
 
+// word boundaries: "heart"/"start" must not count as "art"/visual, "Oscar" must not count as "car"/action
+{const a=model.extractedTraits(movie('Heart Start',2025,{overview:'A heartfelt start for an Oscar winner.'}));const b=model.extractedTraits(movie('X',2025,{overview:''}));
+assert.deepEqual(a,b,'substrings inside longer English words must not trigger traits');}
+// keywords from TMDB feed traits
+{const k=model.extractedTraits(movie('K',2026,{keywords:['superhero','explosion','spectacle']}));assert.ok(k.setpiece>=3&&k.motion>=3,'TMDB keywords must contribute to traits');}
+// ties: a special format beats standard at the same score
+assert.equal(model.pickBest([{key:'standard',score:4,verifiedVersion:true},{key:'dolby_cinema',score:4,verifiedVersion:false}]).key,'dolby_cinema','special format wins a tie against standard');
+assert.equal(model.pickBest([{key:'standard',score:4},{key:'imax',score:3}]).key,'standard','standard still wins when strictly higher');
+assert.equal(model.pickBest([{key:'standard',score:3},{key:'imax',score:4,verifiedVersion:false},{key:'dolby_cinema',score:4,verifiedVersion:true}]).key,'dolby_cinema','verified version wins ties between special formats');
+
 r=score(movie('Quiet Romance',2025,{genres:['Romance','Drama'],overview:'Two people talk quietly in small rooms and cafes.'}));
 assert.equal(by(r,'standard').score,4,'standard rises to 4 when no special format has a strong case');
 for(const key of ['imax','motion','screenx']) assert.ok(by(r,key).score>=2,'special formats must not drop below 2 merely from missing evidence');

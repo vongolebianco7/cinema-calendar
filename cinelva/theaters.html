@@ -265,23 +265,23 @@ function renderDirectory(){
 async function loadDirectory(base){
  let loaded=[];
  if(base){try{const r=await fetch(base+"/api/theater-directory",{cache:"no-store"});if(r.ok){const d=await r.json();loaded=d.theaters||[]}}catch(_){}}
- if(!loaded.length){try{const r=await fetch("data/theaters_master.json?"+Date.now(),{cache:"no-store"});if(r.ok){const d=await r.json();loaded=d.theaters||d||[]}}catch(_){}}
+ if(!loaded.length){try{const r=await fetch("data/theaters_master.json");if(r.ok){const d=await r.json();loaded=d.theaters||d||[]}}catch(_){}}
  theaters=Array.isArray(loaded)?loaded:[];
- try{const r=await fetch("data/theaters_osm.json?"+Date.now(),{cache:"no-store"});if(r.ok){const d=await r.json();osmTheaters=d.theaters||[]}}catch(_){}
+ try{const r=await fetch("data/theaters_osm.json");if(r.ok){const d=await r.json();osmTheaters=d.theaters||[]}}catch(_){}
  renderDirectory();
  const all=[...theaters,...osmTheaters],keys=new Set(all.map(t=>String(t.name||"").replace(/[\\s　]/g,"").toLowerCase()+"|"+String(t.prefecture||"")+"|"+String(t.municipality||"")));
  $("#scheduleMeta").textContent=keys.size+"館収録"
 }
 async function loadSchedules(){
  try{
-  const r=await fetch("data/theater_schedules.json?"+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error();
+  const r=await fetch("data/theater_schedules.json");if(!r.ok)throw new Error();
   scheduleData=await r.json();selectedTheater=param("theater")||"";selectedDate=param("date");if(selectedTheater&&$("#scheduleQ"))$("#scheduleQ").value=selectedTheater;renderTheaterChips();renderTheaterDetail()
  }catch(_){
   const sc=document.getElementById("scheduleCount");if(sc)sc.textContent="";
   $("#theaterChips").innerHTML="";$("#theaterDetail").innerHTML='<div class="empty">上映スケジュールを取得できませんでした。</div>'
  }
 }
-async function boot(){const base=await backend();try{const fr=await fetch("data/theater_formats.json?"+Date.now(),{cache:"no-store"});if(fr.ok)formatData=await fr.json()}catch(_){}await loadDirectory(base);await loadSchedules();if(selectedFormat)renderFormatDirectory()}
+async function boot(){const base=await backend();try{const fr=await fetch("data/theater_formats.json");if(fr.ok)formatData=await fr.json()}catch(_){}await loadDirectory(base);await loadSchedules();if(selectedFormat)renderFormatDirectory()}
 $("#q").addEventListener("input",()=>{selectedFormat="";renderDirectory()});$("#scheduleQ").addEventListener("input",()=>{selectedTheater="";selectedDate="";renderTheaterChips();$("#theaterDetail").innerHTML=""});
 const initialSearch=new URLSearchParams(location.search).get("search")||"";
 if(initialSearch){selectedFormat="";$("#q").value=initialSearch}

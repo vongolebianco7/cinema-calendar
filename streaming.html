@@ -110,7 +110,7 @@ let theatricalGenerated="";
 async function load(){
  const note=$("dataNote");
  try{
-  const [avRes,movieRes,playingRes,theatricalRes]=await Promise.all([fetch("data/availability.json",{cache:"no-store"}),fetch("data/movies.json",{cache:"no-store"}),fetch("data/now_playing.json",{cache:"no-store"}),fetch("data/theatrical.json",{cache:"no-store"})]);
+  const [avRes,movieRes,playingRes,theatricalRes]=await Promise.all([fetch("data/availability.json"),fetch("data/movies.json"),fetch("data/now_playing.json"),fetch("data/theatrical.json")]);
   if(!avRes.ok||!movieRes.ok||!playingRes.ok||!theatricalRes.ok)throw Error("data");
   const [av,moviesJson,playing,theatricalJson]=await Promise.all([avRes.json(),movieRes.json(),playingRes.json(),theatricalRes.json()]);
   const movies=Array.isArray(moviesJson)?moviesJson:(moviesJson.movies||[]),byId=new Map(movies.map(m=>[String(m.tmdbId||m.tmdb_id||m.id||""),m]));

@@ -1,33 +1,28 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-30T14:36:00Z",
-  "status": "production_verified",
+  "updated_at": "2026-11-30T16:50:22.181Z",
+  "status": "blocked",
   "issue": 239,
   "base_branch": "main",
-  "base_sha": "a134fce8738fd2f1629b61d3b84e2b704b49150c",
-  "branch": "codex/poster-quiz-300-circle-skip-20261130",
-  "head_sha": "50f18c8691e6bc719cbef881f880581b149e0243",
+  "base_sha": "49fd5237776f92440e38fef28d9be464dabe5514",
+  "branch": "main",
+  "head_sha": "49fd5237776f92440e38fef28d9be464dabe5514",
   "pull_request": {
-    "number": 947,
-    "url": "https://github.com/vongolebianco7/cinema-calendar/pull/947",
+    "number": 953,
+    "url": "https://github.com/vongolebianco7/cinema-calendar/pull/953",
     "state": "merged",
-    "merge_sha": "50f18c8691e6bc719cbef881f880581b149e0243"
+    "merge_sha": "1a05f9c5772f5e1a9abaf7006d757b09b7e83006"
   },
   "open_pull_requests": [
     {
-      "number": 945,
-      "url": "https://github.com/vongolebianco7/cinema-calendar/pull/945",
-      "title": "fix: restore VIVANT recommendation posters and share card"
+      "number": 901,
+      "url": "https://github.com/vongolebianco7/cinema-calendar/pull/901",
+      "title": "test: verify persisted feedback status"
     },
     {
       "number": 903,
       "url": "https://github.com/vongolebianco7/cinema-calendar/pull/903",
       "title": "chore: prevent backend preview deployment fan-out"
-    },
-    {
-      "number": 901,
-      "url": "https://github.com/vongolebianco7/cinema-calendar/pull/901",
-      "title": "test: verify persisted feedback status"
     }
   ],
   "work_items": [
@@ -88,6 +83,22 @@
       "status": "deployment_pending",
       "issue": 585,
       "acceptance": "Feedback form no longer asks for email; verify submission, admin triage, and analytics on the deployed service."
+    },
+    {
+      "id": "P0-952-STATIC-ETAG-AND-MOBILE-DETAIL",
+      "title": "Static JSON ETag revalidation and mobile movie-detail alignment",
+      "status": "merged",
+      "issue": 239,
+      "pr": 952,
+      "acceptance": "PR #952 merged as 1946472551bf82618d92b083f6f8d9fa5b486926 after exact-head required CI passed. Repeat availability.json request returned HTTP 304 with zero body bytes; this is not an initial-load timing claim."
+    },
+    {
+      "id": "P1-953-PRODUCTION-SCREENSHOTS",
+      "title": "Capture complete iPhone WebKit marketing screenshot set",
+      "status": "blocked",
+      "issue": 239,
+      "pr": 953,
+      "acceptance": "PR #953 merged as 1a05f9c5772f5e1a9abaf7006d757b09b7e83006 after exact-head checks passed. Post-merge run 46465080926 timed out waiting 45 seconds for all three VIVANT recommendation posters. Partial artifact ID 15400293382 contains 11 screen captures and a report; full VIVANT result capture remains incomplete."
     }
   ],
   "verification": [
@@ -174,17 +185,22 @@
     {
       "check": "Checkpoint documentation PR #900",
       "result": "Two documentation files record the current main, tests, open issues and deployment block. Local state schema and git diff checks pass; PR checks are pending."
+    },
+    {
+      "check": "PR #952 and #953 CI plus post-merge capture — 2026-12-01 JST",
+      "result": "PR #952 head 67325803ca4dfb32e227da76590303cdb8ef4b04: Autonomous quality gate 46461514640, CINELVA smoke 46461514696, frontend 46461514769, backup safety 46461514710, isolated Pages stage 46461514904, Full Python contract 46461514899, brand identity 46461514627, backend build 46461514750 all succeeded; merged as 1946472551bf82618d92b083f6f8d9fa5b486926. PR #953 head 4842a0046a3c1df5a176556001de528e244fdb1a: smoke 46463930609, scorecard 46463930815, quality gate 46463930711, frontend 46463930629, backend build 46463930699 all succeeded; merged as 1a05f9c5772f5e1a9abaf7006d757b09b7e83006. Post-merge capture run 46465080926 failed at VIVANT poster readiness (45-second timeout); partial artifact 15400293382 was uploaded."
     }
   ],
   "blockers": [
-    "No licensed premiere-date or change/cancellation feeds were identified for most streaming providers; do not infer availability or cancellation."
+    "No licensed premiere-date or change/cancellation feeds were identified for most streaming providers; do not infer availability or cancellation.",
+    "PR #953 screenshot set is incomplete: production VIVANT diagnosis recommendation posters did not all load within the capture timeout; cause not determined. See workflow run 46465080926."
   ],
   "deployment": {
     "status": "production_verified",
     "canonical_url": "https://cinelva.app/",
     "production_verified": true,
     "change_live": true,
-    "latest_main_sha": "a134fce8738fd2f1629b61d3b84e2b704b49150c",
+    "latest_main_sha": "49fd5237776f92440e38fef28d9be464dabe5514",
     "latest_ready_sha": "a134fce8738fd2f1629b61d3b84e2b704b49150c",
     "latest_ready_url": "https://cinelva.app/",
     "visual_acceptance_verified": false,
@@ -195,5 +211,5 @@
     "No scraping, paid service, billing action, user secret, alternate account, or Vercel deployment was used.",
     "Cinelva public production was verified through the Cloudflare-facing canonical domain; mobile visual CI passed in Chromium and WebKit."
   ],
-  "next_action": "Cinelva poster quiz PR #947 is production-verified. Re-evaluate the current #239 queue and independent open PRs on latest main; preserve Cloudflare as the deployment verification target."
+  "next_action": "Investigate the three VIVANT recommendation poster requests on the production diagnosis result, determine whether source data or load behavior is responsible, then rerun the screenshot workflow and verify the complete artifact. Recheck PRs #901/#903 against current main before selecting further work."
 }

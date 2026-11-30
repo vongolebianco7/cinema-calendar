@@ -38,7 +38,7 @@ jobs:
           LOG_FILE="$RUNNER_TEMP/cinelva-worker-tail.jsonl"
           ERROR_FILE="$RUNNER_TEMP/cinelva-worker-tail.err"
           export LOG_FILE ERROR_FILE
-          npx --yes wrangler@4.169.0 tail cinelva-api --format json --sampling-rate 1 > "$LOG_FILE" 2> "$ERROR_FILE" &
+          npx --yes wrangler@4.169.0 tail cinelva-api --format json > "$LOG_FILE" 2> "$ERROR_FILE" &
           tail_pid=$!
           trap 'kill "$tail_pid" 2>/dev/null || true; wait "$tail_pid" 2>/dev/null || true; rm -f "$LOG_FILE" "$ERROR_FILE"' EXIT
           sleep 8

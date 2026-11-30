@@ -34,10 +34,10 @@ test('候補検索はクイズ外の映画も含め、邦題・原題で絞り�
   assert.deepEqual(quiz.movieSuggestions(payload, 'godfather').map(movie => movie.title), ['ゴッドファーザー']);
 });
 test('ポスター公開回数と誤答数に応じて得点を減らし、0点を下回らない', () => {
-  assert.equal(quiz.scoreForAnswer(0, 0), 5);
-  assert.equal(quiz.scoreForAnswer(1, 0), 4);
-  assert.equal(quiz.scoreForAnswer(4, 0), 1);
-  assert.equal(quiz.scoreForAnswer(2, 3), 0);
+  assert.equal(quiz.scoreForAnswer(0, 0), 10);
+  assert.equal(quiz.scoreForAnswer(1, 0), 9);
+  assert.equal(quiz.scoreForAnswer(4, 0), 6);
+  assert.equal(quiz.scoreForAnswer(2, 3), 5);
   assert.equal(quiz.scoreForAnswer(4, 9), 0);
 });
 

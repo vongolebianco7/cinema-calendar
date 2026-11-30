@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a0c0f">
-<title>ポスター当て | Cinelva</title><meta name="description" content="有名な名画からランダムに10問を出題するポスター当てゲーム。">
+<title>ポスタークイズ | Cinelva</title><meta name="description" content="名画のポスターから映画タイトルを当てる10問のポスタークイズ。">
 <meta property="og:image" content="https://cinelva.app/assets/cinelva_original_colors_transparent.png"><link rel="icon" href="assets/cinelva_original_colors_transparent.png" type="image/png"><link rel="apple-touch-icon" href="assets/cinelva_original_colors_transparent.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css"><script src="js/theme.js?v=20261023-frame-2"></script>
 <style>
 
@@ -51,18 +51,19 @@ html[data-theme="light"] .specialCard{background:#fffefa;color:#242521;border-co
 .posterQuizProgress span{display:block;width:0;height:100%;background:var(--gold);transition:width .2s}
 .posterQuizContent{display:grid;grid-template-columns:minmax(210px,320px) minmax(0,1fr);gap:clamp(18px,4vw,38px);align-items:center;padding-top:20px}
 .posterFrame{position:relative;margin:0;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:#1d232c;box-shadow:0 8px 28px #0008}
-.posterImage{width:100%;height:100%;object-fit:cover;display:block;filter:blur(27px) brightness(.5);transform:scale(1.18);transition:filter .45s ease,transform .45s ease}
-.posterRevealImage{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;clip-path:circle(13% at var(--poster-reveal-x,50%) var(--poster-reveal-y,50%));transition:clip-path .45s ease}
-.posterFrame[data-stage="1"] .posterRevealImage{clip-path:circle(22% at var(--poster-reveal-x,50%) var(--poster-reveal-y,50%))}
-.posterFrame[data-stage="2"] .posterRevealImage{clip-path:circle(34% at var(--poster-reveal-x,50%) var(--poster-reveal-y,50%))}
-.posterFrame[data-stage="3"] .posterRevealImage{clip-path:circle(48% at var(--poster-reveal-x,50%) var(--poster-reveal-y,50%))}
-.posterFrame[data-stage="4"] .posterRevealImage{clip-path:circle(100% at 50% 50%)}
-.posterFrame[data-stage="4"] .posterImage{filter:none;transform:scale(1)}
+.posterImage{width:100%;height:100%;object-fit:cover;display:block;filter:blur(34px) brightness(.32);transform:scale(1.2);transition:filter .25s ease,transform .25s ease}
+.posterRevealLayer{position:absolute;inset:0;pointer-events:none;visibility:hidden}
+.posterFrame[data-ready="true"] .posterRevealLayer{visibility:visible}
+.posterRevealSpot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;clip-path:circle(7% at var(--poster-spot-x,50%) var(--poster-spot-y,50%));opacity:0;transition:opacity .18s ease}
+.posterRevealSpot[data-loaded="true"]{opacity:1}
+.posterFrame[data-complete="true"] .posterRevealLayer{display:none}
+.posterFrame[data-complete="true"] .posterImage{filter:none;transform:scale(1)}
 .posterUnavailable{position:absolute;inset:0;display:grid;place-items:center;color:#d6d7dc;font-size:14px;padding:20px;text-align:center}
 .posterUnavailable[hidden]{display:none}
 .posterQuizControls{min-width:0}.posterQuizEyebrow{color:var(--gold);font-size:10px;font-weight:800;letter-spacing:.16em}
 .posterQuizPrompt{font-size:clamp(22px,4vw,32px);line-height:1.25;margin:10px 0 8px}
 .posterQuizNote,.posterFeedback{font-size:13px;color:#aaa;line-height:1.55;margin:0 0 13px}
+.posterPotentialScore{display:inline-flex;align-items:center;min-height:36px;margin:0 0 12px;padding:7px 11px;border:1px solid #8b6f32;border-radius:999px;background:#201b10;color:#f0c85f;font-size:14px;font-weight:800}
 .posterFeedback{min-height:21px}.posterFeedback.isCorrect{color:#9be1ae}.posterFeedback.isError{color:#f1b27d}
 .posterQuizActions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .posterQuizButton,.posterQuizTextButton{min-height:46px;border:1px solid #444;border-radius:8px;background:#1c1c1c;color:#f4f4f4;padding:10px 14px;font:inherit;font-size:14px;font-weight:750;cursor:pointer;touch-action:manipulation}
@@ -80,16 +81,16 @@ html[data-theme="light"] .specialCard{background:#fffefa;color:#242521;border-co
 .answerInput{min-width:0;flex:1;height:46px;border:1px solid #414141;border-radius:8px;background:#090909;color:#fff;padding:0 12px;font:inherit;font-size:16px}
 .answerInput::placeholder{color:#777}.answerInput:focus{outline:2px solid var(--gold);outline-offset:1px}
 .posterQuizAttribution{margin:14px 0 0;text-align:right;font-size:10px;color:#777}.posterQuizAttribution a{color:inherit;text-decoration:underline;text-underline-offset:2px}
-.posterQuizResult{text-align:center;padding:clamp(30px,8vw,72px) 10px}.posterQuizResult h2{font-size:clamp(28px,7vw,42px);margin:12px 0}.posterQuizResultScore{font-size:22px;color:var(--gold);font-weight:800;margin:0 0 20px}.posterQuizResult .restartButton{display:block;margin:12px auto}
+.posterQuizResult{text-align:center;padding:clamp(30px,8vw,72px) 10px}.posterQuizResult h2{font-size:clamp(28px,7vw,42px);margin:12px 0}.posterQuizRankNote,.posterQuizCorrectCount{color:#aaa;font-size:14px;line-height:1.6}.posterQuizResultScore{font-size:clamp(28px,7vw,40px);color:var(--gold);font-weight:850;margin:12px 0}.posterQuizResult .restartButton{display:block;margin:12px auto}
 html[data-theme="light"] .posterQuiz{background:#fffefa;border-color:#d2cec4}
 html[data-theme="light"] .posterQuizButton:not(.answerButton):not(.shareButton){color:#242521;background:#f2efe8;border-color:#c8c1b4}
 html[data-theme="light"] .answerInput{background:#fff;color:#242521;border-color:#c8c1b4}
 html[data-theme="light"] .posterAnswerSuggestions{background:#fffefa;border-color:#c8c1b4}
 html[data-theme="light"] .posterAnswerSuggestion{background:#f2efe8;color:#242521;border-color:#d2cec4}
 html[data-theme="light"] .posterAnswerSuggestion small,html[data-theme="light"] .posterAnswerSuggestionNote{color:#565750}
-html[data-theme="light"] .posterQuizNote,html[data-theme="light"] .posterFeedback{color:#565750}
+html[data-theme="light"] .posterQuizNote,html[data-theme="light"] .posterFeedback{color:#565750}html[data-theme="light"] .posterPotentialScore{background:#f8efd8;color:#684c13;border-color:#c7a854}
 @media(max-width:620px){.posterMain{padding:24px 14px max(42px,env(safe-area-inset-bottom))}.posterQuizContent{grid-template-columns:1fr;gap:18px}.posterFrame{width:min(62vw,250px);margin:auto}.posterQuizControls{width:100%}.posterQuizActions{gap:6px}.posterQuizButton,.posterQuizTextButton{min-height:48px}}
-@media(prefers-reduced-motion:reduce){.posterImage,.posterQuizProgress span{transition:none}}
+@media(prefers-reduced-motion:reduce){.posterImage,.posterRevealSpot,.posterQuizProgress span{transition:none}}
 
 </style></head><body>
 <header class="gTop"><div class="wrap gNav">
@@ -115,7 +116,7 @@ html[data-theme="light"] .posterQuizNote,html[data-theme="light"] .posterFeedbac
 <a href="feedback.html">ご意見・ご要望</a>
 </aside>
 
-<main class="posterMain"><section class="posterHero" aria-labelledby="posterTitle"><span class="eyebrow">Cinelva / GAME</span><h1 id="posterTitle">ポスター当て</h1><p>名画からランダムに10問。わからない作品は0点でスキップできます。</p></section><section class="posterQuiz" id="posterQuiz" aria-label="ポスター当てゲーム"></section><footer class="footer">Cinelva</footer></main>
+<main class="posterMain"><section class="posterHero" aria-labelledby="posterTitle"><span class="eyebrow">Cinelva / GAME</span><h1 id="posterTitle">ポスタークイズ</h1><p>名画からランダムに10問。わからない作品は0点でスキップできます。</p></section><section class="posterQuiz" id="posterQuiz" aria-label="ポスタークイズ"></section><footer class="footer">Cinelva</footer></main>
 <script>(()=>{const b=document.getElementById("gMenuBtn"),d=document.getElementById("gDrawer"),m=document.getElementById("gDrawerMask"),x=document.getElementById("gDrawerClose");if(!b||!d||!m)return;const open=()=>{d.classList.add("show");m.classList.add("show")},close=()=>{d.classList.remove("show");m.classList.remove("show")};b.addEventListener("click",open);m.addEventListener("click",close);x&&x.addEventListener("click",close);document.addEventListener("keydown",e=>{if(e.key==="Escape")close()})})();</script>
 <script src="js/cinelva-poster-quiz.js"></script><script>(()=>{const quiz=document.getElementById("posterQuiz");quiz.textContent="問題を準備しています…";fetch("data/poster-quiz-catalog.json",{cache:"force-cache"}).then(response=>{if(!response.ok)throw new Error("catalog unavailable");return response.json()}).then(catalog=>{if(!Array.isArray(catalog.questions)||catalog.questions.length<10)throw new Error("catalog incomplete");window.CinelvaPosterQuiz.mount(quiz,catalog.questions,{count:10})}).catch(()=>{quiz.textContent="問題を読み込めませんでした。時間をおいて再度お試しください。"})})();</script>
 </body></html>

@@ -40,7 +40,11 @@ test('120本前後の有名映画からジャンルが重ならない3本を推�
   assert.equal(new Set(picks.map(movie => movie.title)).size, 3);
   assert.ok(new Set(picks.map(movie => movie.genre)).size >= 2);
   assert.ok(diagnosis.MOVIES.filter(movie => /spy|espionage|スパイ|諜報/i.test(`${movie.genre} ${movie.title}`)).length < 12);
-  assert.equal(diagnosis.FAVORITE_CHOICES.length, 9);
+  assert.equal(diagnosis.FAVORITE_CHOICES.length, 18);
+  const [firstRound, secondRound] = diagnosis.createFavoriteRounds(() => 0.5);
+  assert.equal(firstRound.length, 9);
+  assert.equal(secondRound.length, 9);
+  assert.equal(new Set([...firstRound, ...secondRound].map(movie => movie.title)).size, 18);
 });
 
 test('2本の好きな映画を推薦から除外し、どちらのジャンルも推薦に反映する', () => {

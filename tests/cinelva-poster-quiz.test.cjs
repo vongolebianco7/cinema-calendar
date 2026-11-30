@@ -41,7 +41,7 @@ test('ポスター公開回数と誤答数に応じて得点を減らし、0点�
   assert.equal(quiz.scoreForAnswer(4, 9), 0);
 });
 
-test('300作品カタログから重複なしのランダムな10問を選ぶ', () => {
+test('14作品の名画カタログから重複なしのランダムな10問を選ぶ', () => {
   const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/poster-quiz-catalog.json'), 'utf8'));
   const first = quiz.pickQuestions(catalog.questions, 10, () => 0.2);
   const second = quiz.pickQuestions(catalog.questions, 10, () => 0.8);
@@ -50,9 +50,9 @@ test('300作品カタログから重複なしのランダムな10問を選ぶ', 
   assert.notDeepEqual(first.map(movie => movie.tmdbId), second.map(movie => movie.tmdbId));
 });
 
-test('300問カタログは重複のないTMDBポスター300件で構成される', () => {
+test('名画カタログは重複のないTMDBポスター14件で構成される', () => {
   const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/poster-quiz-catalog.json'), 'utf8'));
-  assert.equal(catalog.questions.length, 300);
-  assert.equal(new Set(catalog.questions.map(movie => movie.tmdbId)).size, 300);
+  assert.equal(catalog.questions.length, 14);
+  assert.equal(new Set(catalog.questions.map(movie => movie.tmdbId)).size, 14);
   assert.ok(catalog.questions.every(movie => movie.title && movie.poster.startsWith('https://image.tmdb.org/t/p/')));
 });

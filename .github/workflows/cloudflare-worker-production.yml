@@ -282,6 +282,12 @@ jobs:
               tail_output_bytes: statSync(process.env.WORKER_LOG_FILE).size,
               tail_stderr_bytes: Buffer.byteLength(stderr),
               failure_category: failureCategory,
+              // Redacted, length-limited excerpt so the cause is diagnosable without leaking identifiers or secrets.
+              tail_stderr_excerpt: stderr.split(/\r?\n/).filter(Boolean).slice(0, 4).map((line) => line
+                .replace(/https?:\/\/\S+/g, "<url>")
+                .replace(/[A-Fa-f0-9]{32}/g, "<id>")
+                .replace(/[A-Za-z0-9_-]{24,}/g, "<redacted>")
+                .slice(0, 160)),
             }));
             process.exit(1);
           }

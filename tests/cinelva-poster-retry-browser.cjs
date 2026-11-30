@@ -48,7 +48,7 @@ const { chromium, webkit } = require("playwright"),
     assert.match(await page.locator("#poster").innerText(), /ポスター未取得/);
     await page.waitForFunction(() => document.querySelector(".rankCard img")?.dataset.posterFailed === "1");
     assert.equal(await page.locator(".rankCard img").isVisible(), false, "ranking cards hide failed images");
-    assert.equal(await page.locator(".rankCard [data-poster-fallback]").innerText(), "画像なし", "ranking cards expose a readable fallback");
+    assert.equal(await page.locator(".rankCard [data-poster-fallback]").innerText(), "ポスター未確認", "ranking cards expose a readable fallback");
     release();
     await page.waitForFunction(
       () => document.querySelector("#poster img")?.naturalWidth > 0 && document.querySelector(".rankCard img")?.naturalWidth > 0,

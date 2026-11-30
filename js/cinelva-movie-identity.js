@@ -26,12 +26,28 @@
     Number(
       m?.release_year || m?.year || String(m?.release_date || "").slice(0, 4),
     ) || 0;
+  function movieReleaseDate(m) {
+    const raw = String(m?.jp_release_date || m?.release_date || m?.releaseDate || "").slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+    const yearOnly = String(m?.release_year || m?.year || raw.slice(0, 4)).trim();
+    return /^\d{4}$/.test(yearOnly) ? yearOnly : "";
+  }
+  function formatMovieDate(value) {
+    const match = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return match ? `${match[1]}年${Number(match[2])}月${Number(match[3])}日` : /^\d{4}$/.test(String(value || "")) ? `${value}年` : "未確認";
+  }
+  function eventDateLabel(m) {
+    return ({ theatrical: "劇場公開日", revival: "再上映日", streaming: "配信開始日", tv: "TV放映日" })[String(m?.event || "")] || "日本公開日";
+  }
+  function eventDateText(m) {
+    const event = ["theatrical", "revival", "streaming", "tv"].includes(String(m?.event || ""));
+    return formatMovieDate(event ? m?.date : movieReleaseDate(m));
+  }
   function movieMetadata(m) {
     const runtime = Number(m?.runtime);
-    const rawDate = String(m?.release_date || m?.releaseDate || m?.date || "").slice(0, 10);
-    const yearOnly = String(m?.release_year || m?.year || rawDate.slice(0, 4)).trim();
-    const releaseDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate.replaceAll("-", "/") : /^\d{4}$/.test(yearOnly) ? `${yearOnly}年` : "";
-    return [Number.isFinite(runtime) && runtime > 0 ? `${runtime}分` : "", releaseDate].filter(Boolean).join(" · ");
+    const release = movieReleaseDate(m);
+    const releaseText = release ? "日本公開日 " + formatMovieDate(release) : "";
+    return [Number.isFinite(runtime) && runtime > 0 ? `${runtime}分` : "", releaseText].filter(Boolean).join(" · ");
   }
   const positive = (v) =>
     Number.isSafeInteger(Number(v)) && Number(v) > 0 ? Number(v) : 0;
@@ -305,7 +321,7 @@
       if (parent && !fallback) {
         fallback = document.createElement("span");
         fallback.dataset.posterFallback = "";
-        fallback.textContent = "画像なし";
+        fallback.textContent = "ポスター未確認";
         parent.append(fallback);
       }
       if (fallback){fallback.hidden = false;fallback.style.removeProperty('display');}
@@ -376,6 +392,15 @@
     if (!container || !m) return;
     const card = container.closest?.(".card,.filmCandidate,.presetCard,.rankCard,.streamMovie,.tvMovie,.want-watch-item,.filmCard") || container.parentElement;
     decorateMovieMetadata(card, m);
+    let fallback = container.querySelector("[data-poster-fallback],.rankPosterPlaceholder");
+    if (!fallback) {
+      fallback = document.createElement("span");
+      fallback.dataset.posterFallback = "";
+      fallback.textContent = "ポスター未確認";
+      fallback.style.cssText = "display:flex;align-items:center;justify-content:center;min-height:100%;padding:8px;color:#aaa;font-size:12px;text-align:center";
+      container.appendChild(fallback);
+    }
+    fallback.hidden = false;
     if(id(m))container.dataset.nowFilmId=id(m);
     const apply = (url) => {
       if (!url || !container.isConnected) return;
@@ -383,7 +408,9 @@
       if (!image) {
         image = document.createElement("img");
         image.loading = "lazy";
-        image.alt = "";
+        image.alt = String(m.title || "映画") + "のポスター";
+        if (container.matches?.(".hero")) image.className = "poster";
+        else image.style.cssText = "display:block;width:100%;height:100%;object-fit:cover";
         container.appendChild(image);
       }
       hydratePoster(image, m);
@@ -525,6 +552,10 @@
     id,
     year,
     movieMetadata,
+    movieReleaseDate,
+    formatMovieDate,
+    eventDateLabel,
+    eventDateText,
     fromApi,
     normalizePoster,
     ingest,

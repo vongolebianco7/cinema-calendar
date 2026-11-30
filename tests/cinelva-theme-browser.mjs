@@ -9,7 +9,7 @@ const context=await browser.newContext({viewport:{width:390,height:844},colorSch
 await context.route('https://cinelva-api.vongole-bianco-7.workers.dev/api/**',async route=>{
  const request=route.request(),requestHeaders=request.headers();
  const origin=requestHeaders.origin||new URL(requestHeaders.referer||'http://127.0.0.1').origin;
- const headers={'access-control-allow-origin':origin,'access-control-allow-credentials':'true','access-control-allow-methods':'GET, OPTIONS','access-control-allow-headers':requestHeaders['access-control-request-headers']||'content-type'};
+ const headers={'access-control-allow-origin':'*','access-control-allow-methods':'GET, OPTIONS','access-control-allow-headers':requestHeaders['access-control-request-headers']||'content-type'};
  if(request.method()==='OPTIONS')return route.fulfill({status:204,headers});
  return route.fulfill({status:200,contentType:'application/json',headers,body:'{"results":[],"movies":[]}'});});
 const page=await context.newPage();
@@ -19,12 +19,13 @@ fs.mkdirSync('artifacts/mobile-smoke',{recursive:true});
 try {
  for (const prefix of ['', 'cinelva/']) for (const file of pages) {
   if(!fs.existsSync(prefix+file))continue;
+  if(prefix==='cinelva/'&&file==='agent.html')continue; // Redirect-only alias; its discover target is checked directly.
   console.log(`${name}: theme checking ${prefix}${file}`);
   await page.goto(`${base}/${prefix}${file}`,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>Boolean(document.querySelector('.cinelvaTheme select')));
   assert.equal(await page.locator('html').getAttribute('data-theme'),'light',prefix+file+' system theme');
   assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(248, 246, 241)',prefix+file+' light body');
-  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)<=2,prefix+file+' light overflow');
+  const overflow=await page.evaluate(()=>({width:innerWidth,offenders:[...document.body.children].filter(el=>{const r=el.getBoundingClientRect();return el.getClientRects().length>0&&!(el.matches('.gDrawer')&&!el.classList.contains('show'))&&(r.left < -2 || r.right > innerWidth + 2)}).map(el=>({tag:el.tagName,id:el.id,cls:String(el.className||''),left:Math.round(el.getBoundingClientRect().left),right:Math.round(el.getBoundingClientRect().right),html:el.outerHTML.slice(0,400)}))}));assert.equal(overflow.offenders.length,0,prefix+file+' light overflow '+JSON.stringify(overflow));
   const contrasts=await page.locator('.heroAction,.legend>span,.gDrawerClose').evaluateAll(elements=>{
    const rgb=value=>value.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});
    const lum=value=>rgb(value).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);

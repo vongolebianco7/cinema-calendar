@@ -70,7 +70,7 @@ const mockBackendApi=require('./helpers/mock-backend-api.cjs');
   assert.equal(await page.locator('#theatricalGrid .card').count(),1,'the Japan Now Playing snapshot populates the theatrical section');
   const theaterCard=page.locator('#theatricalGrid .card').filter({hasText:'Netflixの映画'});
   assert.match(await theaterCard.innerText(),/121分/,'runtime is shown on theatrical cards');
-  assert.match(await theaterCard.innerText(),/日本公開 2026年11月9日/,'verified Japanese theatrical release date is shown');
+  assert.match(await theaterCard.innerText(),/日本公開日 2026年11月9日/,'verified Japanese theatrical release date is shown');
   assert.equal(await theaterCard.locator('.cinelva-rating-controls').count(),1,'theatrical card uses the shared MY/TMDB/review/bookmark controls');
   assert.equal(await theaterCard.locator('.cinelva-rating-pair').innerText().then(text=>text.includes('4.2')) ,true,'existing MY rating is read from the existing record key');
   assert.equal(await theaterCard.locator('.cinelva-bookmark-button').getAttribute('aria-pressed'),'true','existing bookmark is read from the existing bookmark key');

@@ -14,7 +14,7 @@
 <link rel="icon" href="assets/cinelva_original_colors_transparent.png?v=20261023-clean" type="image/png">
 <link rel="apple-touch-icon" href="assets/cinelva_original_colors_transparent.png?v=20261023-clean">
 <script src="js/theme.js?v=20261029-series-films"></script>
-<script src="js/cinelva-movie-identity.js?v=20261107-movie-metadata"></script>
+<script src="js/cinelva-movie-identity.js?v=20261130-movie-info"></script>
 <style>
 :root{--bg:#0a0a0a;--panel:#111;--panel2:#171717;--text:#f2f2f2;--muted:#888;--accent:#ef3f3f;--line:#262626}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-size:14px}button,input,select{font:inherit}
@@ -67,8 +67,8 @@ function posterFor(m,entry){
  return typeof url==="string"&&url.trim()?url:null;
 }
 function metaDate(movie, theatricalEntry){
- const raw=theatricalEntry?.date||movie.jp_release_date||"";
- if(/^\d{4}-\d{2}-\d{2}$/.test(raw)){const d=new Date(raw+"T00:00:00Z");return "日本公開 "+d.getUTCFullYear()+"年"+(d.getUTCMonth()+1)+"月"+d.getUTCDate()+"日"}
+ const raw=movie.jp_release_date||movie.release_date||theatricalEntry?.date||"";
+ if(/^\d{4}-\d{2}-\d{2}$/.test(raw)){const d=new Date(raw+"T00:00:00Z");return "日本公開日 "+d.getUTCFullYear()+"年"+(d.getUTCMonth()+1)+"月"+d.getUTCDate()+"日"}
  return "日本公開日未確認";
 }
 function verifiedAvailabilitySource(row,section){

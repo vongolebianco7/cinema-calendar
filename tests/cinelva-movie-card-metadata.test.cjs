@@ -9,7 +9,7 @@ const globalSearch = fs.readFileSync(path.join(root, 'js/cinelva-global-search.j
 const experience = fs.readFileSync(path.join(root, 'experience.html'), 'utf8');
 
 assert.match(identity, /function movieMetadata\(m\)/);
-assert.match(identity, /release_date \|\| m\?\.releaseDate \|\| m\?\.date/);
+assert.match(identity, /jp_release_date \|\| m\?\.release_date \|\| m\?\.releaseDate/);
 assert.match(identity, /Number\.isFinite\(runtime\) && runtime > 0/);
 assert.match(identity, /m\?\.release_year \|\| m\?\.year/);
 assert.match(identity, /function decorateMovieMetadata\(card, m\)/);

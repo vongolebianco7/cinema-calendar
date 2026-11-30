@@ -30,7 +30,7 @@ class CurrentStreamingCatalogContractTests(unittest.TestCase):
     def test_homepage_links_to_catalog(self):
         home = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn('href="streaming.html"', home)
-        self.assertIn("配信中の映画", home)
+        self.assertIn("劇場公開中・配信中", home)
 
     def test_current_snapshot_has_substantial_japan_availability_observations(self):
         data = json.loads((ROOT / "data/availability.json").read_text(encoding="utf-8"))

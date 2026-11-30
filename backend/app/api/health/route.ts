@@ -4,8 +4,8 @@ import { json, rateLimited, options } from "../../../lib/http";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const limited = rateLimited(request, 60); if (limited) return limited;
   try {
+    const limited = rateLimited(request, 60); if (limited) return limited;
     await prisma.$queryRaw`SELECT 1`;
     return json({
       ok: true,
@@ -18,8 +18,11 @@ export async function GET(request: Request) {
       ? String(error.code)
       : "";
     const errorCode = /^[A-Za-z0-9_.-]{1,32}$/.test(rawCode) ? rawCode : "unknown";
+    const rawName = error instanceof Error ? error.name : typeof error;
+    const errorName = /^[A-Za-z0-9_.-]{1,48}$/.test(rawName) ? rawName : "unknown";
     console.error("Cinelva database health check failed", JSON.stringify({
       code: errorCode,
+      name: errorName,
       databaseBinding: Boolean(process.env.DATABASE_URL),
     }));
     return json(
@@ -28,6 +31,7 @@ export async function GET(request: Request) {
         database: "down",
         database_binding: Boolean(process.env.DATABASE_URL),
         database_error_code: errorCode,
+        database_error_name: errorName,
         timestamp: new Date().toISOString(),
       },
       { status: 503 }

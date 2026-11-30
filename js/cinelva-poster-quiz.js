@@ -5,7 +5,7 @@
 })(typeof window !== 'undefined' ? window : globalThis, function () {
   'use strict';
   const POINTS_PER_POSTER = 10;
-  const REVEAL_STEPS = 4;
+  const REVEAL_STEPS = 9;
 
   function pickQuestions(candidates, count, random) {
     const source = (Array.isArray(candidates) ? candidates : []).filter(movie =>
@@ -195,7 +195,7 @@
     submit.type = 'submit';
     form.append(input, submit, suggestions);
 
-    const skip = button('posterQuizTextButton skipButton', 'わからない（0点でスキップ）');
+    const skip = button('posterQuizButton skipButton', 'わからない（0点でスキップ）');
     skip.hidden = true;
     const next = button('posterQuizButton nextButton', '次の問題');
     next.hidden = true;
@@ -232,18 +232,12 @@
     function addRevealSpot(movie) {
       const [x, y] = revealSpotOrder[revealSpotIndex] || revealSpots[revealSpotIndex % revealSpots.length];
       revealSpotIndex++;
-      const spot = el('img', 'posterRevealSpot');
-      spot.alt = '';
-      spot.loading = 'eager';
-      spot.decoding = 'async';
-      spot.referrerPolicy = 'no-referrer';
+      const spot = el('span', 'posterRevealSpot');
+      spot.setAttribute('aria-hidden', 'true');
       spot.style.setProperty('--poster-spot-x', x + '%');
       spot.style.setProperty('--poster-spot-y', y + '%');
-      spot.addEventListener('load', () => {
-        spot.dataset.loaded = 'true';
-        figure.dataset.ready = 'true';
-      });
-      spot.src = movie.poster;
+      spot.style.backgroundImage = 'url("' + movie.poster.replace(/["\\]/g, '\\$&') + '")';
+      spot.dataset.loaded = 'true';
       revealLayer.append(spot);
       figure.dataset.spots = String(revealLayer.childElementCount);
     }
@@ -498,6 +492,7 @@
       image.hidden = false;
       unavailable.hidden = true;
       figure.classList.remove('posterLoadFailed');
+      figure.dataset.ready = 'true';
     });
     getMovieSearchApi().catch(() => {});
     renderQuestion();

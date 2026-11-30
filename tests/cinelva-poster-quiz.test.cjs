@@ -37,11 +37,12 @@ test('ポスター公開回数と誤答数に応じて得点を減らし、0点�
   assert.equal(quiz.scoreForAnswer(0, 0), 10);
   assert.equal(quiz.scoreForAnswer(1, 0), 9);
   assert.equal(quiz.scoreForAnswer(4, 0), 6);
+  assert.equal(quiz.scoreForAnswer(9, 0), 1);
   assert.equal(quiz.scoreForAnswer(2, 3), 5);
-  assert.equal(quiz.scoreForAnswer(4, 9), 0);
+  assert.equal(quiz.scoreForAnswer(9, 9), 0);
 });
 
-test('14作品の名画カタログから重複なしのランダムな10問を選ぶ', () => {
+test('300作品の評価の高いカタログから重複なしのランダムな10問を選ぶ', () => {
   const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/poster-quiz-catalog.json'), 'utf8'));
   const first = quiz.pickQuestions(catalog.questions, 10, () => 0.2);
   const second = quiz.pickQuestions(catalog.questions, 10, () => 0.8);
@@ -50,9 +51,19 @@ test('14作品の名画カタログから重複なしのランダムな10問を�
   assert.notDeepEqual(first.map(movie => movie.tmdbId), second.map(movie => movie.tmdbId));
 });
 
-test('名画カタログは重複のないTMDBポスター14件で構成される', () => {
+test('ポスタークイズのカタログはTMDBポスター300件で知名度を混ぜて構成される', () => {
   const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/poster-quiz-catalog.json'), 'utf8'));
-  assert.equal(catalog.questions.length, 14);
-  assert.equal(new Set(catalog.questions.map(movie => movie.tmdbId)).size, 14);
+  assert.equal(catalog.questions.length, 300);
+  assert.equal(new Set(catalog.questions.map(movie => movie.tmdbId)).size, 300);
   assert.ok(catalog.questions.every(movie => movie.title && movie.poster.startsWith('https://image.tmdb.org/t/p/')));
+  const votesById = new Map();
+  const rankings = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/rankings.json'), 'utf8')).rankings;
+  for (const markets of Object.values(rankings)) for (const genres of Object.values(markets)) {
+    for (const rows of Object.values(genres)) for (const movie of rows) if (!votesById.has(movie.id)) votesById.set(movie.id, movie.votes);
+  }
+  const bands = catalog.questions.map(movie => Number(votesById.get(movie.tmdbId) || 0));
+  assert.equal(bands.filter(votes => votes < 500).length, 120);
+  assert.equal(bands.filter(votes => votes >= 500 && votes < 1500).length, 80);
+  assert.equal(bands.filter(votes => votes >= 1500 && votes < 12000).length, 70);
+  assert.equal(bands.filter(votes => votes >= 12000).length, 30);
 });

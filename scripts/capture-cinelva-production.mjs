@@ -93,7 +93,7 @@ try {
   await page.waitForFunction(() => {
     const posters = [...document.querySelectorAll('#result .moviePoster img')];
     return posters.length === 3 && posters.every(image => image.complete && image.naturalWidth > 0);
-  }, { timeout: 45000 });
+  }, undefined, { timeout: 45000 });
   await page.evaluate(() => document.fonts?.ready);
   const resultImages = await page.locator('#result .moviePoster img').evaluateAll(images =>
     images.map(image => ({ alt: image.alt, naturalWidth: image.naturalWidth, naturalHeight: image.naturalHeight })));

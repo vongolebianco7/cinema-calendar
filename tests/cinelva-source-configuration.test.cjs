@@ -10,7 +10,7 @@ test('Cloudflare Pages headers and redirects are read from their deployed files'
  assert.ok(headers['content-security-policy'].includes('https://cinelva-api.vongole-bianco-7.workers.dev'));
  assert.deepEqual(config.headers.slice(1).map(group=>group.source),['/poster-quiz.html','/poster-quiz']);
  assert.ok(config.headers.slice(1).every(group=>group.headers.some(header=>header.key==='Cache-Control'&&header.value==='no-cache, must-revalidate')));
- assert.deepEqual(config.redirects,[{source:'/best10',destination:'/my-best10.html',permanent:false},{source:'/best10/',destination:'/my-best10.html',permanent:false},{source:'/cinelva/:path*',destination:'/:splat',permanent:false}]);
+ assert.deepEqual(config.redirects,[{source:'/best10',destination:'/my-best10',permanent:false},{source:'/best10/',destination:'/my-best10',permanent:false},{source:'/cinelva/:path*',destination:'/:splat',permanent:false}]);
 });
 test('Cloudflare policy is loaded from current source, not a cached value',()=>{
  const root=fs.mkdtempSync(require('node:os').tmpdir()+'/cinelva-headers-');

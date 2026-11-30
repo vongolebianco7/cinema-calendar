@@ -28,7 +28,7 @@ test('sharing carries text, hashtags and the best10 URL, not only the image',asy
 });
 test('the page is reachable at /best10 with a large link preview',()=>{
  const redirects=fs.readFileSync('_redirects','utf8'),html=fs.readFileSync('my-best10.html','utf8');
- assert.match(redirects,/^\/best10 \/my-best10\.html 302$/m);
+ assert.match(redirects,/^\/best10 \/my-best10 302$/m);
  assert.ok(redirects.indexOf('/best10 ')<redirects.indexOf('/cinelva/*'),'rewrite precedes wildcard rules');
  const firstOg=html.match(/property="og:image" content="([^"]+)"/)[1];
  assert.equal(firstOg,'https://cinelva.app/assets/og-best10.png');

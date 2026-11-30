@@ -41,6 +41,12 @@ for(const path of candidates){
   const skip=page.locator('.skipButton');
   const skipStyle=await skip.evaluate(button=>({background:getComputedStyle(button).backgroundColor,border:getComputedStyle(button).borderTopColor}));
   if(!await skip.isVisible()||skipStyle.background==='rgba(0, 0, 0, 0)'||skipStyle.border==='rgba(0, 0, 0, 0)')errors.push('poster-quiz.html: unknown answer action must look like a button');
+  for(let expected=2;expected<=10;expected++){
+   await page.locator('.revealButton').click();
+   if(await page.locator('.posterRevealSpot').count()!==expected)errors.push(`poster-quiz.html: reveal ${expected-1} should add one circle`);
+  }
+  if(!(await page.locator('.posterPotentialScore').innerText()).includes('1 点'))errors.push('poster-quiz.html: nine hints should leave one possible point');
+  if(!await page.locator('.revealButton').isDisabled())errors.push('poster-quiz.html: reveal button should stop after nine hints');
   const input=page.locator('.answerInput');
   await input.fill('存在しない映画');
   await page.locator('.answerButton').click();
@@ -48,12 +54,6 @@ for(const path of candidates){
   if(!feedback.includes('不正解'))errors.push('poster-quiz.html: wrong answer feedback missing');
   if(!(await input.isEnabled())||await input.inputValue()!=='存在しない映画')errors.push('poster-quiz.html: answer should remain editable after a wrong guess');
   if(!(await page.locator('.posterPotentialScore').innerText()).includes('点'))errors.push('poster-quiz.html: current possible score missing after a wrong guess');
-  for(let expected=2;expected<=10;expected++){
-   await page.locator('.revealButton').click();
-   if(await page.locator('.posterRevealSpot').count()!==expected)errors.push(`poster-quiz.html: reveal ${expected-1} should add one circle`);
-  }
-  if(!(await page.locator('.posterPotentialScore').innerText()).includes('1 点'))errors.push('poster-quiz.html: nine hints should leave one possible point');
-  if(!await page.locator('.revealButton').isDisabled())errors.push('poster-quiz.html: reveal button should stop after nine hints');
   await skip.click();
   if(!(await page.locator('.posterFeedback').innerText()).includes('0点'))errors.push('poster-quiz.html: unknown answer should skip for zero points');
  }

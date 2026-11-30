@@ -46,7 +46,7 @@ for(const path of candidates){
   const feedback=await page.locator('.posterFeedback').innerText();
   if(!feedback.includes('不正解'))errors.push('poster-quiz.html: wrong answer feedback missing');
   if(!(await input.isEnabled())||await input.inputValue()!=='存在しない映画')errors.push('poster-quiz.html: answer should remain editable after a wrong guess');
-  if(!feedback.includes('点'))errors.push('poster-quiz.html: current possible score missing after a wrong guess');
+  if(!(await page.locator('.posterPotentialScore').innerText()).includes('点'))errors.push('poster-quiz.html: current possible score missing after a wrong guess');
  }
  await page.waitForTimeout(250);
  console.log(`${browserName}: DOM ready ${path}`);

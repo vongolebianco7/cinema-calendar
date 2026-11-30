@@ -125,7 +125,7 @@
 
     function getMovieSearchApi() {
       if (!movieSearchApiPromise) {
-        movieSearchApiPromise = fetch('/data/backend.json', { cache: 'no-store' })
+        movieSearchApiPromise = fetch('/data/backend.json', { cache: 'force-cache' })
           .then(response => {
             if (!response.ok) throw new Error('Movie API configuration unavailable');
             return response.json();
@@ -152,6 +152,7 @@
     const content = el('div', 'posterQuizContent');
     const figure = el('figure', 'posterFrame');
     figure.dataset.stage = '0';
+    figure.dataset.ready = 'false';
     const image = el('img', 'posterImage');
     image.alt = 'ぼかされた映画ポスター';
     const revealedImage = el('img', 'posterRevealImage');
@@ -171,11 +172,13 @@
     const eyebrow = el('span', 'posterQuizEyebrow', 'MOVIE POSTER QUIZ');
     const prompt = el('h2', 'posterQuizPrompt', 'この映画、わかる？');
     const scoreNote = el('p', 'posterQuizNote', '早く当てるほど高得点。');
-    const feedback = el('p', 'posterFeedback', 'ポスターを見せると、少しずつ鮮明になります。');
+    const potentialScore = el('p', 'posterPotentialScore');
+    potentialScore.setAttribute('aria-live', 'polite');
+    const feedback = el('p', 'posterFeedback', 'ポスターの一部から映画を当ててください。');
     feedback.setAttribute('aria-live', 'polite');
 
-    const reveal = button('posterQuizButton revealButton', 'ポスターを見せる');
-    reveal.setAttribute('aria-label', 'ポスターを少し見せる');
+    const reveal = button('posterQuizButton revealButton', 'もう少し見せる（-1点）');
+    reveal.setAttribute('aria-label', 'もう少し見せる。正解時の得点が1点下がります');
     const form = el('form', 'posterAnswerForm');
     const input = el('input', 'answerInput');
     input.type = 'text';
@@ -200,7 +203,7 @@
     next.hidden = true;
     const actions = el('div', 'posterQuizActions');
     actions.append(reveal, skip, next);
-    controls.append(eyebrow, prompt, scoreNote, feedback, actions, form);
+    controls.append(eyebrow, prompt, scoreNote, potentialScore, feedback, actions, form);
     content.append(figure, controls);
 
     const attribution = el('p', 'posterQuizAttribution');
@@ -215,6 +218,16 @@
       counter.textContent = (questionIndex + 1) + ' / ' + questions.length + ' 問';
       scoreLabel.textContent = totalScore + ' 点';
       progressBar.style.width = (questionIndex / questions.length * 100) + '%';
+    }
+
+    function updatePotentialScore() {
+      potentialScore.textContent = '今正解すると ' + scoreForAnswer(revealCount, wrongCount) + ' 点';
+      reveal.textContent = revealCount >= REVEAL_STEPS
+        ? 'これ以上見せられません'
+        : 'もう少し見せる（-1点）';
+      reveal.setAttribute('aria-label', revealCount >= REVEAL_STEPS
+        ? 'これ以上ポスターを見せられません'
+        : 'もう少し見せる。正解時の得点が1点下がります');
     }
 
     function hideSuggestions() {
@@ -270,12 +283,16 @@
         showSuggestions(suggestionCache.get(key), term, false);
         return;
       }
+      const cachedPrefix = [...suggestionCache.entries()]
+        .filter(([cachedKey]) => cachedKey.length > key.length && cachedKey.startsWith(key))
+        .sort((a, b) => a[0].length - b[0].length)[0];
+      if (cachedPrefix) showSuggestions(cachedPrefix[1], term, false);
       suggestionTimer = setTimeout(async () => {
         const controller = new AbortController();
         suggestionController = controller;
         try {
           const api = await getMovieSearchApi();
-          const url = api + '?q=' + encodeURIComponent(term) + '&limit=20';
+          const url = api + '?q=' + encodeURIComponent(term) + '&limit=8';
           const response = await fetch(url, { signal: controller.signal });
           if (!response.ok) throw new Error('Movie search unavailable');
           const payload = await response.json();
@@ -287,7 +304,7 @@
             if (sequence === suggestionSequence) showSuggestions({ movies: candidates }, term, true);
           }
         }
-      }, 250);
+      }, 100);
     }
 
     function renderQuestion() {
@@ -296,9 +313,8 @@
       wrongCount = 0;
       answered = false;
       figure.dataset.stage = '0';
+      figure.dataset.ready = 'false';
       figure.classList.remove('posterLoadFailed');
-      image.src = movie.poster;
-      revealedImage.src = movie.poster;
       image.hidden = false;
       revealedImage.hidden = false;
       const randomPercent = () => {
@@ -308,8 +324,10 @@
       };
       figure.style.setProperty('--poster-reveal-x', randomPercent());
       figure.style.setProperty('--poster-reveal-y', randomPercent());
+      image.src = movie.poster;
+      revealedImage.src = movie.poster;
       image.alt = 'ぼかされた映画ポスターの全体';
-      feedback.textContent = 'ポスターを見せると、少しずつ鮮明になります。';
+      feedback.textContent = 'ポスターの一部から映画を当ててください。';
       feedback.className = 'posterFeedback';
       input.value = '';
       suggestions.replaceChildren();
@@ -320,10 +338,11 @@
       form.hidden = false;
       reveal.hidden = false;
       reveal.disabled = false;
-      reveal.textContent = 'ポスターを見せる';
+      potentialScore.hidden = false;
       skip.hidden = false;
       next.hidden = true;
       next.textContent = questionIndex === questions.length - 1 ? '結果を見る' : '次の問題';
+      updatePotentialScore();
       updateTop();
     }
 
@@ -346,6 +365,7 @@
         feedback.className = 'posterFeedback';
       }
       form.hidden = true;
+      potentialScore.hidden = true;
       hideSuggestions();
       suggestionController?.abort();
       reveal.hidden = true;
@@ -355,7 +375,7 @@
     }
 
     function showResults() {
-      const shareText = 'Cinelva ポスター当て：' + questions.length + '問中' +
+      const shareText = 'Cinelva ポスタークイズ：' + questions.length + '問中' +
         correctCount + '問正解、' + totalScore + '点！';
       container.replaceChildren();
       const result = el('section', 'posterQuizResult');
@@ -402,9 +422,9 @@
       if (answered || revealCount >= REVEAL_STEPS) return;
       revealCount++;
       figure.dataset.stage = String(revealCount);
-      reveal.textContent = revealCount === REVEAL_STEPS ? 'ポスター全体を表示しました' : 'もう少し見せる';
       if (revealCount === REVEAL_STEPS) reveal.disabled = true;
-      feedback.textContent = '残り' + scoreForAnswer(revealCount, 0) + '点。タイトルを入力してください。';
+      updatePotentialScore();
+      feedback.textContent = 'タイトルを入力してください。';
     });
 
     form.addEventListener('submit', event => {
@@ -416,7 +436,8 @@
         return;
       }
       wrongCount++;
-      feedback.textContent = '不正解。入力を直して再回答できます。正解時は +' + scoreForAnswer(revealCount, wrongCount) + ' 点。';
+      updatePotentialScore();
+      feedback.textContent = '不正解。入力を直して再回答できます。';
       feedback.className = 'posterFeedback isError';
     });
 
@@ -443,7 +464,14 @@
       unavailable.hidden = true;
       figure.classList.remove('posterLoadFailed');
     });
+    revealedImage.addEventListener('load', () => {
+      figure.dataset.ready = 'true';
+    });
+    revealedImage.addEventListener('error', () => {
+      figure.dataset.ready = 'true';
+    });
 
+    getMovieSearchApi().catch(() => {});
     renderQuestion();
     return { questions, get score() { return totalScore; }, get correctCount() { return correctCount; } };
   }

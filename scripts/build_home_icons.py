@@ -25,6 +25,25 @@ num=gb((base*dm).astype(np.float32)); den=gb(np.repeat(dm,1,2))+1e-4
 blur=num/den  # normalized convolution: bright strokes never bleed into the black
 k=np.clip(np.maximum((lum-20)/10,(chroma-4)/4),0,1); k=k*k*(3-2*k)
 img=blur*(1-k)+base*k
+# --- redraw the "C" crisply: extract its shape, smooth the contour at high res,
+# and re-render it with a steep anti-aliased edge instead of the soft source edge
+from scipy import ndimage as nd
+srcrgb=np.asarray(canvas.convert('RGB')).astype(np.float32)
+sl=srcrgb.mean(2)
+inside=np.zeros_like(sl,bool); inside[160:1080,160:1090]=True
+tri=Image.new('L',(W,H),0); ImageDraw.Draw(tri).polygon([(528,636),(1120,350),(1120,960)],fill=255)
+cand=(sl>140)&inside&(np.asarray(tri)==0)
+lab,n=nd.label(cand); sizes=nd.sum(cand,lab,range(1,n+1)); cmask=lab==(int(np.argmax(sizes))+1)
+cream=srcrgb[nd.binary_erosion(cmask,iterations=4)].mean(0)
+region=nd.binary_dilation(cmask,iterations=6)&(np.asarray(tri)==0)
+alpha=np.where(region,np.clip((sl-12)/(cream.mean()-12),0,1),0).astype(np.float32)
+box=(cx-half,cy-half,cx+half,cy+half)
+def up(a): return np.asarray(Image.fromarray(a).crop(box).resize((S,S),Image.BICUBIC),np.float32)
+A=nd.gaussian_filter(up(alpha),2.2)
+A=np.clip((A-0.5)/0.035+0.5,0,1)[...,None]   # ~1.5px edge at 2048 → crisp after downsampling
+reg=up(region.astype(np.float32))[...,None]
+under=blur*reg+img*(1-reg)
+img=under*(1-A)+cream*A
 R=S*0.2237; w=S*0.006
 def rr(inset,r=None):
     m=Image.new('L',(S,S),0); ImageDraw.Draw(m).rounded_rectangle((inset,inset,S-1-inset,S-1-inset),radius=(R-inset) if r is None else r,fill=255); return np.asarray(m,np.float32)[...,None]/255

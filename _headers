@@ -4,3 +4,9 @@
   Referrer-Policy: strict-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://cinelva-api.vongole-bianco-7.workers.dev; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests
+
+/poster-quiz.html
+  Cache-Control: no-cache, must-revalidate
+
+/poster-quiz
+  Cache-Control: no-cache, must-revalidate

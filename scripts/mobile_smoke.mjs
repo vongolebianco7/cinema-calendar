@@ -36,7 +36,7 @@ for(const path of candidates){
   if(await page.locator('.posterQuizCounter').innerText()!=='1 / 10 問')errors.push('poster-quiz.html: should start a 10-question game');
   const fragment=page.locator('.posterRevealSpot').first();
   const fragmentClip=await fragment.evaluate(image=>getComputedStyle(image).clipPath);
-  if(!fragmentClip.includes('circle(5.5%'))errors.push('poster-quiz.html: first view should reveal a small poster fragment');
+  if(!fragmentClip.includes('circle(8%'))errors.push('poster-quiz.html: first view should reveal a small poster fragment');
   if(await page.locator('.posterRevealSpot').count()!==1)errors.push('poster-quiz.html: should start with one reveal circle');
   const skip=page.locator('.skipButton');
   const skipStyle=await skip.evaluate(button=>({background:getComputedStyle(button).backgroundColor,border:getComputedStyle(button).borderTopColor}));

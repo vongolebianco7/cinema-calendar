@@ -120,6 +120,8 @@
     let suggestionController = null;
     let suggestionSequence = 0;
     let composing = false;
+    let revealSpotOrder = [];
+    let revealSpotIndex = 0;
     const suggestionCache = new Map();
     let movieSearchApiPromise = null;
 
@@ -151,22 +153,18 @@
 
     const content = el('div', 'posterQuizContent');
     const figure = el('figure', 'posterFrame');
-    figure.dataset.stage = '0';
+    figure.dataset.complete = 'false';
     figure.dataset.ready = 'false';
     const image = el('img', 'posterImage');
     image.alt = 'ぼかされた映画ポスター';
-    const revealedImage = el('img', 'posterRevealImage');
-    revealedImage.alt = '';
-    revealedImage.setAttribute('aria-hidden', 'true');
-    revealedImage.loading = 'eager';
-    revealedImage.decoding = 'async';
-    revealedImage.referrerPolicy = 'no-referrer';
+    const revealLayer = el('div', 'posterRevealLayer');
+    revealLayer.setAttribute('aria-hidden', 'true');
     image.loading = 'eager';
     image.decoding = 'async';
     image.referrerPolicy = 'no-referrer';
     const unavailable = el('span', 'posterUnavailable', 'ポスターを表示できません');
     unavailable.hidden = true;
-    figure.append(image, revealedImage, unavailable);
+    figure.append(image, revealLayer, unavailable);
 
     const controls = el('div', 'posterQuizControls');
     const eyebrow = el('span', 'posterQuizEyebrow', 'MOVIE POSTER QUIZ');
@@ -228,6 +226,35 @@
       reveal.setAttribute('aria-label', revealCount >= REVEAL_STEPS
         ? 'これ以上ポスターを見せられません'
         : 'もう少し見せる。正解時の得点が1点下がります');
+    }
+
+    const revealSpots = [[18, 20], [50, 18], [82, 25], [27, 44], [69, 49], [17, 72], [48, 78], [84, 80], [50, 48], [78, 66]];
+    function addRevealSpot(movie) {
+      const [x, y] = revealSpotOrder[revealSpotIndex] || revealSpots[revealSpotIndex % revealSpots.length];
+      revealSpotIndex++;
+      const spot = el('img', 'posterRevealSpot');
+      spot.alt = '';
+      spot.loading = 'eager';
+      spot.decoding = 'async';
+      spot.referrerPolicy = 'no-referrer';
+      spot.style.setProperty('--poster-spot-x', x + '%');
+      spot.style.setProperty('--poster-spot-y', y + '%');
+      spot.addEventListener('load', () => {
+        spot.dataset.loaded = 'true';
+        figure.dataset.ready = 'true';
+      });
+      spot.src = movie.poster;
+      revealLayer.append(spot);
+      figure.dataset.spots = String(revealLayer.childElementCount);
+    }
+
+    function shuffleRevealSpots() {
+      revealSpotOrder = revealSpots.map(spot => spot.slice());
+      for (let i = revealSpotOrder.length - 1; i > 0; i--) {
+        const value = Number(random());
+        const index = Math.min(i, Math.max(0, Math.floor((Number.isFinite(value) ? value : 0) * (i + 1))));
+        [revealSpotOrder[i], revealSpotOrder[index]] = [revealSpotOrder[index], revealSpotOrder[i]];
+      }
     }
 
     function hideSuggestions() {
@@ -312,20 +339,17 @@
       revealCount = 0;
       wrongCount = 0;
       answered = false;
-      figure.dataset.stage = '0';
+      figure.dataset.complete = 'false';
       figure.dataset.ready = 'false';
+      revealLayer.replaceChildren();
+      revealLayer.hidden = false;
+      figure.dataset.spots = '0';
       figure.classList.remove('posterLoadFailed');
       image.hidden = false;
-      revealedImage.hidden = false;
-      const randomPercent = () => {
-        const value = Number(random());
-        const bounded = Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0.5;
-        return Math.round(20 + bounded * 60) + '%';
-      };
-      figure.style.setProperty('--poster-reveal-x', randomPercent());
-      figure.style.setProperty('--poster-reveal-y', randomPercent());
       image.src = movie.poster;
-      revealedImage.src = movie.poster;
+      shuffleRevealSpots();
+      revealSpotIndex = 0;
+      addRevealSpot(movie);
       image.alt = 'ぼかされた映画ポスターの全体';
       feedback.textContent = 'ポスターの一部から映画を当ててください。';
       feedback.className = 'posterFeedback';
@@ -354,12 +378,12 @@
         const earned = scoreForAnswer(revealCount, wrongCount);
         correctCount++;
         totalScore += earned;
-        figure.dataset.stage = String(REVEAL_STEPS);
+        figure.dataset.complete = 'true';
         image.alt = '正解した映画のポスター';
         feedback.textContent = '正解！『' + movie.title + '』 +' + earned + '点';
         feedback.className = 'posterFeedback isCorrect';
       } else {
-        figure.dataset.stage = String(REVEAL_STEPS);
+        figure.dataset.complete = 'true';
         image.alt = 'スキップした映画のポスター';
         feedback.textContent = 'スキップしました。『' + movie.title + '』です。0点';
         feedback.className = 'posterFeedback';
@@ -432,7 +456,7 @@
     reveal.addEventListener('click', () => {
       if (answered || revealCount >= REVEAL_STEPS) return;
       revealCount++;
-      figure.dataset.stage = String(revealCount);
+      addRevealSpot(questions[questionIndex]);
       if (revealCount === REVEAL_STEPS) reveal.disabled = true;
       updatePotentialScore();
       feedback.textContent = 'タイトルを入力してください。';
@@ -466,7 +490,7 @@
       figure.classList.add('posterLoadFailed');
       unavailable.hidden = false;
       image.hidden = true;
-      revealedImage.hidden = true;
+      revealLayer.hidden = true;
       reveal.hidden = true;
       skip.hidden = false;
     });
@@ -475,13 +499,6 @@
       unavailable.hidden = true;
       figure.classList.remove('posterLoadFailed');
     });
-    revealedImage.addEventListener('load', () => {
-      figure.dataset.ready = 'true';
-    });
-    revealedImage.addEventListener('error', () => {
-      figure.dataset.ready = 'true';
-    });
-
     getMovieSearchApi().catch(() => {});
     renderQuestion();
     return { questions, get score() { return totalScore; }, get correctCount() { return correctCount; } };

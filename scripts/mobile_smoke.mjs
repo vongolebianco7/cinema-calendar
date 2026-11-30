@@ -34,12 +34,13 @@ for(const path of candidates){
   await page.locator('.posterFrame').waitFor();
   const frame=page.locator('.posterFrame');
   if(await page.locator('.posterQuizCounter').innerText()!=='1 / 10 問')errors.push('poster-quiz.html: should start a 10-question game');
-  const fragmentClip=await page.locator('.posterRevealImage').evaluate(image=>getComputedStyle(image).clipPath);
-  if(!fragmentClip.includes('circle(13%'))errors.push('poster-quiz.html: first view should reveal only a poster fragment');
+  const fragmentClip=await page.locator('.posterRevealSpot').first().evaluate(image=>getComputedStyle(image).clipPath);
+  if(!fragmentClip.includes('circle(7%'))errors.push('poster-quiz.html: first view should reveal a small poster fragment');
+  if(await page.locator('.posterRevealSpot').count()!==1)errors.push('poster-quiz.html: should start with one reveal circle');
   await page.locator('.revealButton').click();
-  if(await frame.getAttribute('data-stage')!=='1')errors.push('poster-quiz.html: first reveal did not advance');
+  if(await page.locator('.posterRevealSpot').count()!==2)errors.push('poster-quiz.html: first reveal should add one circle');
   await page.locator('.revealButton').click();
-  if(await frame.getAttribute('data-stage')!=='2')errors.push('poster-quiz.html: second reveal did not advance');
+  if(await page.locator('.posterRevealSpot').count()!==3)errors.push('poster-quiz.html: second reveal should add another circle');
   const input=page.locator('.answerInput');
   await input.fill('存在しない映画');
   await page.locator('.answerButton').click();

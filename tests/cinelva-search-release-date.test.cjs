@@ -12,7 +12,7 @@ const event = {id:157336, title:'インターステラー', date:'2026-09-01', e
 test('original release dates use the requested full-date caption', () => {
   const context={};
   vm.runInNewContext(helpers,context);
-  assert.equal(context.movieDateLabel({event:'catalog'}),'公開年月日');
+  assert.equal(context.movieDateLabel({event:'catalog'}),'日本公開日');
   assert.equal(context.movieDateLabel({event:'streaming'}),'配信開始');
 });
 

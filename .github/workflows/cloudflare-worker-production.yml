@@ -292,7 +292,8 @@ jobs:
             process.exit(1);
           }
           NODE
-          node --input-type=module <<'NODE'
+          probe_status=0
+          node --input-type=module <<'NODE' || probe_status=$?
           const runId = process.env.GITHUB_RUN_ID;
           const url = new URL("https://cinelva-api.vongole-bianco-7.workers.dev/api/health");
           url.searchParams.set("migration_log_probe", "1");
@@ -301,7 +302,8 @@ jobs:
             const response = await fetch(url, { cache: "no-store" });
             if (!response.ok) {
               const detail = (await response.text().catch(() => "")).replace(/[A-Za-z0-9_-]{24,}/g, "<redacted>").slice(0, 300);
-              throw new Error(`Production log probe returned HTTP ${response.status} on attempt ${attempt + 1}: ${detail}`);
+              console.error(`Production log probe returned HTTP ${response.status} on attempt ${attempt + 1}: ${detail}`);
+              process.exit(1);
             }
             await response.arrayBuffer();
             if (attempt < 4) await new Promise(resolve => setTimeout(resolve, 1000));
@@ -329,6 +331,22 @@ jobs:
                   request.searchParams.get("migration_log_run") === runId) events++;
             } catch {}
           }
+          const redact = (value) => String(value ?? "")
+            .replace(/[a-z]+:\/\/\S+/gi, "<url>")
+            .replace(/[A-Za-z0-9.-]+\.(?:neon\.tech|workers\.dev)/gi, "<host>")
+            .replace(/[A-Za-z0-9_-]{24,}/g, "<redacted>")
+            .slice(0, 240);
+          const diagnostics = [];
+          for (const line of lines) {
+            try {
+              const event = JSON.parse(line);
+              if (!event?.event?.request?.url?.includes("migration_log_probe=1")) continue;
+              const exceptions = (event.exceptions || []).map((e) => ({ name: redact(e?.name), message: redact(e?.message) }));
+              const logs = (event.logs || []).slice(0, 4).map((l) => ({ level: l?.level, message: redact(Array.isArray(l?.message) ? l.message.join(" ") : l?.message) }));
+              diagnostics.push({ outcome: event.outcome, status: event.event?.response?.status, exceptions, logs });
+            } catch {}
+          }
+          if (diagnostics.length) console.error("probe_tail_diagnostics=" + JSON.stringify(diagnostics.slice(0, 6)));
           if (!events) {
             const category = /permission|unauthorized|forbidden|403/i.test(stderr)
               ? "authorization"
@@ -345,3 +363,4 @@ jobs:
           }
           console.log(JSON.stringify({ runtime_events_captured: events }));
           NODE
+          if [ "$probe_status" -ne 0 ]; then echo "Production log probe failed; see probe_tail_diagnostics above"; exit 1; fi

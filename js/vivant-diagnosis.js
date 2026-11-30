@@ -26,24 +26,24 @@
   ].map(question => ({ prompt: question.prompt, choices: question.choices.map(([id, label, traits]) => ({ id, label, traits })) }));
 
   const resultRows = [
-    ['r01','別班','現地対応員','nerve curiosity','状況を見極めたうえで、必要な場面では前に出る選択が重なりました。'],
-    ['r02','公安','情報分析官','curiosity patience','手がかりを集め、急がず筋道を追う傾向が表れています。'],
-    ['r03','テント','交渉担当','trust empathy','相手との距離を測りながら、話を前へ進める力が出ています。'],
-    ['r04','丸菱商事','海外事業開発','trust curiosity','人と土地への関心を、次の機会につなげる選択が目立ちました。'],
-    ['r05','警視庁','捜査支援','patience curiosity','小さな違和感を拾い、順に確かめる姿勢が出ています。'],
-    ['r06','自衛隊','後方支援','patience empathy','周囲を見ながら、場がうまく回る方法を選んでいます。'],
-    ['r07','バルカ共和国','通訳・調整役','trust empathy','異なる立場の間に入り、互いの話をつなぐタイプです。'],
-    ['r08','日本大使館','文化交流担当','curiosity empathy','知らない相手や場所にも関心を向ける傾向があります。'],
-    ['r09','バルカ警察','現場連絡係','nerve trust','迷ったときも人に声をかけ、場を動かす選択ができています。'],
-    ['r10','ノゴーン・ベキ一行','土地交渉の窓口','patience trust','急がず相手の事情を読み、関係を築く傾向が表れました。'],
-    ['r11','丸菱商事','稟議書の守護神','patience mischief','段取りを大切にしつつ、場を少し軽くする工夫も得意です。'],
-    ['r12','公安','会議室・資料管理','patience curiosity','細部に気づき、抜けのない準備を選ぶ傾向が出ています。'],
-    ['r13','別班','出張手配の達人','trust patience','人の動きと予定を気にかけ、先回りして整えるタイプです。'],
-    ['r14','テント','現地食堂の広報','mischief empathy','まず相手を笑顔にして、輪を広げていく力が出ています。'],
-    ['r15','バルカ観光局','迷子案内の名人','empathy curiosity','困っている人に気づき、周囲の情報を使って助ける傾向です。'],
-    ['r16','警視庁','差し入れ担当','empathy patience','張りつめた場の空気を読み、さりげなく支えるタイプです。'],
-    ['r17','丸菱商事','送別会幹事','mischief trust','人を巻き込み、みんなが楽しめる段取りを考えています。'],
-    ['r18','別班','作戦会議のホワイトボード係','mischief curiosity','散らかった話を面白がり、見える形にする力がありそうです。']
+    ['r01','別班','現地対応員','nerve curiosity','現地の変化を確認し、必要な場面では自分で判断して動く仕事です。'],
+    ['r02','公安','情報分析官','curiosity patience','複数の情報を照合し、見落としを減らして判断材料を整える仕事です。'],
+    ['r03','テント','交渉担当','trust empathy','相手の事情を聞き、信頼関係をつくりながら交渉を進める役割です。'],
+    ['r04','丸菱商事','海外事業開発','trust curiosity','現地の人や市場を知り、その理解を事業の機会につなげる役割です。'],
+    ['r05','警視庁','捜査支援','patience curiosity','小さな違和感を拾い、証拠を順に確かめて全体像を探る役割です。'],
+    ['r06','自衛隊','後方支援','patience empathy','仲間や現場の状況を見て、必要な物や支援を整える役割です。'],
+    ['r07','バルカ共和国','通訳・調整役','trust empathy','言葉や文化の違いをほどき、双方に伝わる説明をする役割です。'],
+    ['r08','日本大使館','文化交流担当','curiosity empathy','相手の文化を知り、人と人が話しやすいきっかけをつくる役割です。'],
+    ['r09','バルカ警察','現場連絡係','nerve trust','現場の人に声をかけ、必要な情報を関係者へ届ける仕事です。'],
+    ['r10','ノゴーン・ベキ一行','土地交渉の窓口','patience trust','相手の考えを急がず聞き、合意できる条件を探す仕事です。'],
+    ['r11','丸菱商事','稟議書の守護神','patience mischief','手順や資料を整え、関係者が動きやすい状態をつくる役割です。'],
+    ['r12','公安','会議室・資料管理','patience curiosity','会議の記録や資料を丁寧に扱い、判断に必要な情報を正しく保つ役割です。'],
+    ['r13','別班','出張手配の達人','trust patience','人の予定や移動を見通し、無理のない行動計画を整える仕事です。'],
+    ['r14','テント','現地食堂の広報','mischief empathy','食堂や地域で人の輪を広げ、親しみやすく情報を伝える役割です。'],
+    ['r15','バルカ観光局','迷子案内の名人','empathy curiosity','困っている人の話を聞き、周囲の情報から必要な案内を見つける役割です。'],
+    ['r16','警視庁','差し入れ担当','empathy patience','仲間の様子を見て、場の負担を和らげる支え方をする役割です。'],
+    ['r17','丸菱商事','送別会幹事','mischief trust','参加者の希望を集め、みんなが楽しめる段取りを組む仕事です。'],
+    ['r18','別班','作戦会議のホワイトボード係','mischief curiosity','散らかった意見を整理し、見える形にして次の話し合いへつなぐ役割です。']
   ];
   const results = resultRows.map(([id, organization, role, axisText, reason]) => {
     const axes = axisText.split(' ');
@@ -88,10 +88,24 @@
   function similarity(left, right) {
     return AXES.reduce((total, axis) => total + left[axis] * right[axis], 0);
   }
+  const traitLabels = {
+    trust: '人の話を聞いてから動く',
+    nerve: '必要な場面でまず行動する',
+    empathy: '相手の気持ちを考える',
+    curiosity: '気になることを確かめる',
+    patience: '急がず順番に進める',
+    mischief: '発想を切り替えて場を和ませる'
+  };
   function getResult(answerIds) {
     const scores = scoreAnswers(answerIds);
-    return results.map((result, index) => ({ result, index, score: similarity(scores, result.vector) }))
+    const selected = results.map((result, index) => ({ result, index, score: similarity(scores, result.vector) }))
       .sort((a, b) => b.score - a.score || (hash(`${(answerIds || []).join('|')}:${a.result.id}`) - hash(`${(answerIds || []).join('|')}:${b.result.id}`)))[0].result;
+    const strongest = AXES.map((axis, index) => ({ axis, index, score: scores[axis] }))
+      .sort((a, b) => b.score - a.score || a.index - b.index).slice(0, 2);
+    return {
+      ...selected,
+      reason: `回答では「${traitLabels[strongest[0].axis]}」傾向と「${traitLabels[strongest[1].axis]}」傾向が目立ちました。${selected.organization}の${selected.role}は、${selected.reason}`
+    };
   }
   const favoritePosters = {
     'ショーシャンクの空に': { tmdbId: 278, poster: 'https://image.tmdb.org/t/p/w342/xQY1yhixcSSfKRhdlhzwN8Mra6q.jpg' },
@@ -104,12 +118,31 @@
     'タイタニック': { tmdbId: 597, poster: 'https://image.tmdb.org/t/p/w342/ofhCnW6i7mQIiLSSucBHqZQ7XT7.jpg' },
     'バック・トゥ・ザ・フューチャー': { tmdbId: 105, poster: 'https://image.tmdb.org/t/p/w500/dZFaLrpdH2roAt5ZCjAye6DynT1.jpg' }
   };
+  Object.assign(favoritePosters, {
+    'ターミネーター2': { tmdbId: 280, poster: 'https://image.tmdb.org/t/p/w342/oCwo7ALD3LftLqy0Oj6U669u4fU.jpg' },
+    'マトリックス': { tmdbId: 603, poster: 'https://image.tmdb.org/t/p/w342/tlSn7UnfH2LxrBRwfTLs3JSYOTO.jpg' },
+    'フォレスト・ガンプ／一期一会': { tmdbId: 13, poster: 'https://image.tmdb.org/t/p/w342/98LQsdCFEP9ubfhDI8YOB72AkOm.jpg' },
+    'もののけ姫': { tmdbId: 128, poster: 'https://image.tmdb.org/t/p/w342/mVdz3vlmioKWZaHTGfu99zIuayZ.jpg' },
+    '君の名は。': { tmdbId: 372058, poster: 'https://image.tmdb.org/t/p/w342/yLglTwyFOUZt5fNKm0PWL1PK5gm.jpg' },
+    'パルプ・フィクション': { tmdbId: 680, poster: 'https://image.tmdb.org/t/p/w342/8IT4wjo8EH1DlgSfgXuyqz36z8Z.jpg' },
+    'レオン': { tmdbId: 101, poster: 'https://image.tmdb.org/t/p/w342/jpsi605USbZyqCvgOU3RZ5yzm25.jpg' },
+    'プレステージ': { tmdbId: 1124, poster: 'https://image.tmdb.org/t/p/w342/z3loPJk9ZnIw37PQOnLTsMy8mpY.jpg' },
+    'エターナル・サンシャイン': { tmdbId: 38, poster: 'https://image.tmdb.org/t/p/w342/vC4Dsk9xPcxeBMkvTme709THvMl.jpg' }
+  });
   const favoriteChoices = Object.entries(favoritePosters)
     .map(([title, artwork]) => {
       const movie = movies.find(candidate => candidate.title === title);
       return movie ? { ...movie, ...artwork } : null;
     }).filter(Boolean);
-  function recommendMovies(answerIds, watchedIds = [], favoriteTitle = '') {
+  function createFavoriteRounds(random = Math.random) {
+    const shuffled = [...favoriteChoices];
+    for (let index = shuffled.length - 1; index > 0; index--) {
+      const swapIndex = Math.floor(random() * (index + 1));
+      [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+    }
+    return [shuffled.slice(0, 9), shuffled.slice(9, 18)];
+  }
+  function recommendMovies(answerIds, watchedIds = [], favoriteTitle = '', random = Math.random) {
     const profile = scoreAnswers(answerIds);
     const result = getResult(answerIds);
     const excluded = new Set(watchedIds);
@@ -117,7 +150,6 @@
     const favoriteTitles = (Array.isArray(favoriteTitle) ? favoriteTitle : [favoriteTitle]).filter(Boolean);
     const favorites = favoriteTitles.map(title => movies.find(movie => titleKey(movie.title) === titleKey(title))).filter(Boolean);
     favorites.forEach(favorite => excluded.add(favorite.id));
-    const seed = hash((answerIds || []).join('|'));
     const seenTitles = new Set();
     const ranked = movies.filter(movie => {
       if (excluded.has(movie.id) || seenTitles.has(movie.title)) return false;
@@ -125,21 +157,28 @@
       return true;
     }).map(movie => ({
       movie,
-      score: similarity(profile, movie.traits) + similarity(result.vector, movie.traits) * 0.2 + (favorites.some(favorite => movie.genre === favorite.genre) ? 20 : 0) + (hash(`${seed}:${movie.id}`) % 1000) / 100000
+      score: similarity(profile, movie.traits) + similarity(result.vector, movie.traits) * 0.2 + (favorites.some(favorite => movie.genre === favorite.genre) ? 20 : 0)
     })).sort((a, b) => b.score - a.score || a.movie.id.localeCompare(b.movie.id));
     const selected = [];
     const genres = new Set();
-    for (const item of ranked) {
-      if (genres.has(item.movie.genre)) continue;
-      selected.push(item.movie); genres.add(item.movie.genre);
-      if (selected.length === 3) return selected;
-    }
-    for (const item of ranked) if (!selected.some(movie => movie.id === item.movie.id)) {
+    while (selected.length < 3) {
+      const available = ranked.filter(item => !genres.has(item.movie.genre) && !selected.some(movie => movie.id === item.movie.id));
+      if (!available.length) break;
+      // Stay near the strongest profile matches while varying each diagnosis.
+      const shortlist = available.slice(0, Math.min(10, available.length));
+      const roll = Math.max(0, Math.min(0.999999999, Number(random()) || 0));
+      const item = shortlist[Math.floor(roll * shortlist.length)];
       selected.push(item.movie);
-      if (selected.length === 3) break;
+      genres.add(item.movie.genre);
+    }
+    if (selected.length < 3) {
+      for (const item of ranked) {
+        if (selected.length >= 3) break;
+        if (!selected.some(movie => movie.id === item.movie.id)) selected.push(item.movie);
+      }
     }
     return selected;
   }
 
-  return { AXES, QUESTIONS: questions, RESULTS: results, MOVIES: movies, FAVORITE_CHOICES: favoriteChoices, scoreAnswers, getResult, recommendMovies };
+  return { AXES, QUESTIONS: questions, RESULTS: results, MOVIES: movies, FAVORITE_CHOICES: favoriteChoices, scoreAnswers, getResult, recommendMovies, createFavoriteRounds };
 });

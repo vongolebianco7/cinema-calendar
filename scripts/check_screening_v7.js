@@ -72,6 +72,13 @@ const rows=model.scoreMovie(movie('Anime Race',2026,{id:9002,genres:['アニメ�
 assert.ok(by(rows,'motion').score<=2,'animation must stay <=2 for 4DX/MX4D');
 assert.notEqual(model.pickBest(rows).key,'motion','animation must never get 4DX/MX4D as the headline pick');}
 
+// curated Japanese release data
+{const rows=score(movie('アベンジャーズ／ドゥームズデイ',2026,{id:1003596,genres:['サイエンスフィクション','アクション','アドベンチャー'],runtime:165}));
+assert.equal(by(rows,'imax').unavailable,true,'Doomsday has no Japanese IMAX release');
+assert.equal(model.pickBest(rows).key,'dolby_cinema','Doomsday headline pick is Dolby Cinema');}
+{const rows=score(movie('デューン 砂の惑星PART3',2026,{id:1170608,genres:['サイエンスフィクション','アドベンチャー'],runtime:150}));
+assert.equal(model.pickBest(rows).key,'imax','Dune: Part Three (Filmed For IMAX) headline pick is IMAX');}
+
 r=score(movie('Quiet Romance',2025,{genres:['Romance','Drama'],overview:'Two people talk quietly in small rooms and cafes.'}));
 assert.equal(by(r,'standard').score,4,'standard rises to 4 when no special format has a strong case');
 for(const key of ['imax','motion','screenx']) assert.ok(by(r,key).score>=2,'special formats must not drop below 2 merely from missing evidence');

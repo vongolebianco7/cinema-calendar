@@ -1,6 +1,6 @@
 {
   "version": 5,
-  "updated": "2026-09-26",
+  "updated": "2026-12-01",
   "source_policy": "official-first; unknown when unverified",
   "trait_policy": "cinematic traits are descriptive metadata, not manual format scores",
   "default": {
@@ -174,6 +174,121 @@
           ]
         }
       ]
+    },
+    "1003596": {
+      "title": "Avengers: Doomsday",
+      "official_imax_release": false,
+      "dolby_cinema_release": true,
+      "official_4dx": true,
+      "official_screenx": true,
+      "availability_note": "日本はINFINITY VISION・Dolby Cinema・4DX・SCREENXで公開。同日公開『デューン PART3』がIMAXを確保しIMAX上映の告知なし（2026-11-29時点）。MX4Dは未確認。",
+      "sources": [
+        {
+          "label": "109シネマズ — アベンジャーズ/ドゥームズデイ（4DX・SCREENX・ULTRA 4DX）",
+          "url": "https://109cinemas.net/movies/5841.html",
+          "formats": [
+            "motion",
+            "screenx"
+          ]
+        },
+        {
+          "label": "THE RIVER — ScreenX/INFINITY VISION/Dolby Cinema/4DXでの公開",
+          "url": "https://theriver.jp/avengers-doomsday-screenx/",
+          "formats": [
+            "dolby_cinema",
+            "motion",
+            "screenx"
+          ]
+        }
+      ]
+    },
+    "1170608": {
+      "title": "Dune: Part Three",
+      "filmed_for_imax": true,
+      "official_imax_release": true,
+      "imax_dmr_only": false,
+      "dolby_cinema_release": true,
+      "official_4dx": true,
+      "official_mx4d": true,
+      "cinematic_traits": {
+        "scale": 5,
+        "spatial": 5,
+        "visual": 5,
+        "audio": 5,
+        "setpiece": 5,
+        "ride": 4,
+        "contemplative": 3
+      },
+      "sources": [
+        {
+          "label": "SCREEN ONLINE — Filmed For IMAX作品、IMAX・Dolby Cinema・4DX上映決定",
+          "url": "https://screenonline.jp/_ct/17871528",
+          "formats": [
+            "imax",
+            "dolby_cinema",
+            "motion"
+          ]
+        },
+        {
+          "label": "マイナビニュース — IMAX/Dolby Cinema/4DX/MX4D上映決定",
+          "url": "https://news.mynavi.jp/article/20261022-5171167/",
+          "formats": [
+            "imax",
+            "dolby_cinema",
+            "motion"
+          ]
+        }
+      ],
+      "imax_expanded_ratio": "mixed"
+    },
+    "1153576": {
+      "title": "Street Fighter",
+      "filmed_for_imax": true,
+      "official_imax_release": true,
+      "imax_dmr_only": false,
+      "dolby_cinema_release": true,
+      "official_4dx": true,
+      "official_mx4d": true,
+      "official_screenx": true,
+      "sources": [
+        {
+          "label": "アニメ!アニメ!（PR TIMES）— IMAX・MX4D・4DX・SCREENX・ULTRA 4DX・Dolby Cinema上映決定",
+          "url": "https://animeanime.jp/release/prtimes/20261005/317620.html",
+          "formats": [
+            "imax",
+            "dolby_cinema",
+            "motion",
+            "screenx"
+          ]
+        },
+        {
+          "label": "リアルサウンド — Filmed for IMAX、6形式で上映",
+          "url": "https://realsound.jp/tech/2026/10/post-2541327.html",
+          "formats": [
+            "imax"
+          ]
+        }
+      ],
+      "imax_expanded_ratio": "mixed",
+      "imax_camera": "imax_certified_digital"
+    },
+    "1400940": {
+      "title": "Clayface",
+      "dolby_cinema_release": true,
+      "official_4dx": true,
+      "official_mx4d": true,
+      "official_screenx": true,
+      "sources": [
+        {
+          "label": "MOVIE WALKER PRESS — 4D(4DX・MX4D)・SCREENX・Dolby Cinema上映決定",
+          "url": "https://press.moviewalker.jp/news/article/1449214/",
+          "formats": [
+            "dolby_cinema",
+            "motion",
+            "screenx"
+          ]
+        }
+      ]
     }
   },
   "title_fixtures": {
@@ -236,8 +351,17 @@
           "formats": [
             "imax"
           ]
+        },
+        {
+          "label": "MOVIE WALKER PRESS — IMAX&Dolby Cinema上映決定",
+          "url": "https://press.moviewalker.jp/news/article/1426462/",
+          "formats": [
+            "imax",
+            "dolby_cinema"
+          ]
         }
-      ]
+      ],
+      "dolby_cinema_release": true
     },
     "The Odyssey|2026": {
       "imax_camera": "imax_film",
@@ -272,8 +396,21 @@
           "formats": [
             "imax"
           ]
+        },
+        {
+          "label": "MOVIE WALKER PRESS — IMAX先行・Dolby Cinema・4DX/MX4D上映決定",
+          "url": "https://press.moviewalker.jp/news/article/1430450/",
+          "formats": [
+            "dolby_cinema",
+            "motion"
+          ]
         }
-      ]
+      ],
+      "dolby_cinema_release": true,
+      "official_4dx": true,
+      "official_mx4d": true,
+      "official_screenx": false,
+      "availability_note": "日本は2D・IMAX・Dolby Cinema・4DX・MX4D・35mmの全6種9バージョンで公開（ScreenXなし）。"
     },
     "オデュッセイア|2026": {
       "imax_camera": "imax_film",
@@ -308,8 +445,21 @@
           "formats": [
             "imax"
           ]
+        },
+        {
+          "label": "MOVIE WALKER PRESS — IMAX先行・Dolby Cinema・4DX/MX4D上映決定",
+          "url": "https://press.moviewalker.jp/news/article/1430450/",
+          "formats": [
+            "dolby_cinema",
+            "motion"
+          ]
         }
-      ]
+      ],
+      "dolby_cinema_release": true,
+      "official_4dx": true,
+      "official_mx4d": true,
+      "official_screenx": false,
+      "availability_note": "日本は2D・IMAX・Dolby Cinema・4DX・MX4D・35mmの全6種9バージョンで公開（ScreenXなし）。"
     },
     "ゴジラ-0.0|2026": {
       "title": "ゴジラ-0.0",
@@ -325,8 +475,19 @@
           "formats": [
             "imax"
           ]
+        },
+        {
+          "label": "MOVIE WALKER PRESS — Dolby Cinema・4DX・MX4D上映決定",
+          "url": "https://press.moviewalker.jp/news/article/1446323/",
+          "formats": [
+            "dolby_cinema",
+            "motion"
+          ]
         }
-      ]
+      ],
+      "dolby_cinema_release": true,
+      "official_4dx": true,
+      "official_mx4d": true
     }
   },
   "availability_policy": "official_* / dolby_cinema_release: true = confirmed Japanese release, false = confirmed none, unknown = unverified. 4DX/MX4D and ScreenX are recommended only when confirmed."

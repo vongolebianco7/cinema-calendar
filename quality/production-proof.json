@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head_sha": "9c59284320b7fd1cc9c53f763eb5ed64d89bb0aa",
-  "verified_at": "2026-11-30T16:36:48Z",
-  "note": "Exact-source CI receipt for production marketing screenshot capture PR #953 code head 9c59284320b7fd1cc9c53f763eb5ed64d89bb0aa, based on latest main. Autonomous quality gate run 46462628974, CINELVA smoke tests run 46462628609, Validate frontend run 46462628473, and Reproducible backend build run 46462629268 all succeeded on this exact head. Capture script syntax passed locally. Final receipt-only PR head requires the same four checks before merge."
+  "head_sha": "a9b3b5045efbbe0e4d756d0df328ab84590cec52",
+  "verified_at": "2026-11-30T16:56:00Z",
+  "note": "Exact-source CI receipt for the test-isolation change in PR #954 (head a9b3b50), whose executable tree matches current main 1234e0e. Autonomous quality gate, CINELVA smoke tests, Validate frontend and Reproducible backend build all succeeded on this head as pull_request runs. Final receipt-only PR head requires the same four checks before merge."
 }

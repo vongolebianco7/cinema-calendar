@@ -37,7 +37,7 @@ const engine=process.env.CINELVA_BROWSER||'chromium';
    const wrap=section.locator('.cinelva-discover-review-wrap').first();await wrap.locator('.cinelva-bookmark-button').click();assert.equal(await wrap.locator('.cinelva-bookmark-button').getAttribute('aria-pressed'),'true');
    assert.equal(await page.evaluate(()=>CinelvaLibraryRecords.all().length),0,'bookmark does not create viewing records');
    await wrap.locator('.cinelva-rate-button').click();assert.equal(await page.getByRole('dialog').locator('#cinelvaRateTitle').innerText(),movies[0].title);
-   await page.locator('#cinelvaRateScore').fill('4.2');await page.locator('#cinelvaRateScore').dispatchEvent('input');await page.locator('#cinelvaRateComment').fill('上映中一覧から記録');await page.locator('#cinelvaRateSave').click();
+   await page.getByRole('dialog').locator('#cinelvaRateScore').fill('4.2');await page.getByRole('dialog').locator('#cinelvaRateScore').dispatchEvent('input');await page.getByRole('dialog').locator('#cinelvaRateComment').fill('上映中一覧から記録');await page.getByRole('dialog').locator('#cinelvaRateSave').click();
    await page.waitForFunction(()=>!document.querySelector('.cinelva-rate-dialog')?.open);
    await page.waitForLoadState('networkidle');await page.reload({waitUntil:'domcontentloaded'});await cards.first().waitFor();assert.equal(await wrap.locator('.cinelva-bookmark-button').getAttribute('aria-pressed'),'true');assert.match(await wrap.innerText(),/4\.2/);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);

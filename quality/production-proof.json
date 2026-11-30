@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head_sha": "a9b3b5045efbbe0e4d756d0df328ab84590cec52",
-  "verified_at": "2026-11-30T16:56:00Z",
-  "note": "Exact-source CI receipt for the test-isolation change in PR #954 (head a9b3b50), whose executable tree matches current main 1234e0e. Autonomous quality gate, CINELVA smoke tests, Validate frontend and Reproducible backend build all succeeded on this head as pull_request runs. Final receipt-only PR head requires the same four checks before merge."
+  "head_sha": "cdae8adba21e2ddf20de56d7f4899349ebe68c4b",
+  "verified_at": "2026-11-30T20:25:06Z",
+  "note": "Exact-source CI receipt for the provider-list test fix. Executable tree matches the final main tree after this PR."
 }

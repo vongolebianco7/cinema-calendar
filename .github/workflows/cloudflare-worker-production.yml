@@ -315,7 +315,20 @@ jobs:
           wait "$tail_pid" 2>/dev/null || true
           node --input-type=module <<'NODE'
           import { readFileSync } from "node:fs";
-          const lines = readFileSync(process.env.WORKER_LOG_FILE, "utf8").split(/\r?\n/).filter(Boolean);
+          // wrangler may pretty-print each event over several lines; split the stream into top-level JSON objects.
+          const parseJsonStream = (text) => {
+            const out = [];
+            let depth = 0, start = -1, inString = false, escaped = false;
+            for (let i = 0; i < text.length; i++) {
+              const ch = text[i];
+              if (inString) { if (escaped) escaped = false; else if (ch === "\\") escaped = true; else if (ch === '"') inString = false; continue; }
+              if (ch === '"') { if (depth > 0) inString = true; continue; }
+              if (ch === "{") { if (depth === 0) start = i; depth++; }
+              else if (ch === "}" && depth > 0) { depth--; if (depth === 0 && start >= 0) { try { out.push(JSON.stringify(JSON.parse(text.slice(start, i + 1)))); } catch {} start = -1; } }
+            }
+            return out;
+          };
+          const lines = parseJsonStream(readFileSync(process.env.WORKER_LOG_FILE, "utf8"));
           const stderr = readFileSync(process.env.WORKER_TAIL_ERROR_FILE, "utf8");
           const runId = process.env.GITHUB_RUN_ID;
           let parsedEvents = 0;

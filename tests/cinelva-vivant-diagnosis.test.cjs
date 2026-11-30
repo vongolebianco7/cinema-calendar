@@ -30,12 +30,14 @@ test('18種類すべてに回答の組み合わせから到達できる', () => 
   assert.equal(reachable.size, diagnosis.RESULTS.length);
 });
 
-test('120本前後の有名映画からジャンルが重ならない3本を推薦する', () => {
-  assert.ok(diagnosis.MOVIES.length >= 110 && diagnosis.MOVIES.length <= 130);
+test('追加した受賞・評価作を診断傾向から推薦し、知名度の高い定番作を避ける', () => {
+  assert.ok(diagnosis.MOVIES.length >= 140 && diagnosis.MOVIES.length <= 150);
   assert.equal(new Set(diagnosis.MOVIES.map(movie => movie.id)).size, diagnosis.MOVIES.length);
   const answers = diagnosis.QUESTIONS.map(q => q.choices[1].id);
   const picks = diagnosis.recommendMovies(answers, []);
   assert.equal(picks.length, 3);
+  assert.ok(picks.every(movie => /^(ザ・レイド|燃えよドラゴン|惑星ソラリス|ストーカー|生きる|別離|タンポポ|プレイタイム|パーフェクトブルー|千年女優|恐怖の報酬|アギーレ／神の怒り|預言者|カンバセーション…盗聴…|CURE|バーニング|花様年華|燃ゆる女の肖像|オーディション|哭声／コクソン|ロスト・チルドレン|グリーン・ナイト|ダンサー・イン・ザ・ダーク|ONCE ダブリンの街角で)$/.test(movie.title)));
+  assert.ok(!picks.some(movie => /タイタニック|ライフ・イズ・ビューティフル|ベイビー・ドライバー/.test(movie.title)));
   assert.equal(new Set(picks.map(movie => movie.id)).size, 3);
   assert.equal(new Set(picks.map(movie => movie.title)).size, 3);
   assert.ok(new Set(picks.map(movie => movie.genre)).size >= 2);

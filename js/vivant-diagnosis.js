@@ -71,6 +71,26 @@
     traits: Object.fromEntries(AXES.map(axis => [axis, traitText.split(' ').includes(axis) ? 2 : 0]))
   })));
 
+  const curatedRows = [
+    ['アクション','nerve curiosity','ザ・レイド|燃えよドラゴン'],
+    ['SF','curiosity patience','惑星ソラリス|ストーカー'],
+    ['ドラマ','empathy patience','生きる|別離'],
+    ['コメディ','mischief empathy','タンポポ|プレイタイム'],
+    ['アニメーション','curiosity empathy','パーフェクトブルー|千年女優'],
+    ['アドベンチャー','nerve curiosity','恐怖の報酬|アギーレ／神の怒り'],
+    ['犯罪','patience nerve','預言者|カンバセーション…盗聴…'],
+    ['サスペンス','curiosity patience','CURE|バーニング'],
+    ['ロマンス','empathy trust','花様年華|燃ゆる女の肖像'],
+    ['ホラー','nerve curiosity','オーディション|哭声／コクソン'],
+    ['ファンタジー','curiosity empathy','ロスト・チルドレン|グリーン・ナイト'],
+    ['ミュージカル','mischief empathy','ダンサー・イン・ザ・ダーク|ONCE ダブリンの街角で']
+  ].flatMap(([genre, traitText, titles]) => titles.split('|').map(title => ({
+    id: `film-${String(++movieNo).padStart(3, '0')}`, title, genre,
+    traits: Object.fromEntries(AXES.map(axis => [axis, traitText.split(' ').includes(axis) ? 2 : 0]))
+  })));
+  movies.push(...curatedRows);
+  const curatedTitles = new Set(curatedRows.map(movie => movie.title));
+
   function hash(text) {
     let value = 2166136261;
     for (let i = 0; i < text.length; i++) value = Math.imul(value ^ text.charCodeAt(i), 16777619);
@@ -152,7 +172,7 @@
     favorites.forEach(favorite => excluded.add(favorite.id));
     const seenTitles = new Set();
     const ranked = movies.filter(movie => {
-      if (excluded.has(movie.id) || seenTitles.has(movie.title)) return false;
+      if (!curatedTitles.has(movie.title) || excluded.has(movie.id) || seenTitles.has(movie.title)) return false;
       seenTitles.add(movie.title);
       return true;
     }).map(movie => ({
@@ -176,6 +196,11 @@
         if (selected.length >= 3) break;
         if (!selected.some(movie => movie.id === item.movie.id)) selected.push(item.movie);
       }
+    }
+    const favoriteGenres = new Set(favorites.map(favorite => favorite.genre));
+    if (favoriteGenres.size && !selected.some(movie => favoriteGenres.has(movie.genre))) {
+      const preferred = ranked.find(item => favoriteGenres.has(item.movie.genre) && !selected.some(movie => movie.genre === item.movie.genre));
+      if (preferred && selected.length) selected[selected.length - 1] = preferred.movie;
     }
     return selected;
   }

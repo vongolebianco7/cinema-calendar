@@ -53,7 +53,7 @@
     html[data-theme="light"] .identityVisual{border-color:#b89a5b}html[data-theme="light"] .favoriteQuestionInput{background:#fff;color:#292a27;border-color:#c8c4bb}html[data-theme="light"] .moviePoster{background:linear-gradient(145deg,#eee5d0,#ded8ca);border-color:#c4b78f}html[data-theme="light"] .favoritePoster{background:linear-gradient(145deg,#eee5d0,#ded8ca);color:#65552c}html[data-theme="light"] .favoriteChoices .favoriteChoice[aria-pressed="true"]{background:#eee3ca;color:#3e2d0b}
     @media(max-width:620px){.identityGrid{grid-template-columns:minmax(0,1fr) clamp(112px,34vw,136px);gap:10px}.identityVisual{grid-column:auto;grid-row:auto;width:100%;height:auto;aspect-ratio:1;justify-self:stretch;align-self:center}.favoriteChoices{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.favoriteChoices .choice{min-height:0;padding:6px 4px;text-align:left;font-size:10px;line-height:1.25}.favoriteChoices .favoriteChoice[aria-pressed="true"]{padding:5px 3px}.favoriteTitle{font-size:10px}.movies{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.movie{display:flex;flex-direction:column;gap:4px;padding:7px}.moviePoster{width:100%;grid-column:auto;grid-row:auto}.movieInfo{grid-column:auto;grid-row:auto;min-width:0}.movieInfo h3{font-size:11px;line-height:1.25;margin:3px 0}.movieInfo .genre{font-size:9px}.fieldTraceRow{grid-template-columns:76px 1fr 20px}}
   
-    .shareInstagramButton{background:linear-gradient(110deg,#d94b83,#a93072);color:#fff}.shareXButton{background:#111;color:#fff;border:1px solid #606060}html[data-theme="light"] .shareXButton{background:#141414;color:#fff}
+    
   .shareActions button:disabled{opacity:.62;cursor:wait}
   </style>
 </head>
@@ -175,34 +175,46 @@
     });
     result.append(cards);
     const posterKey = value => String(value || '').normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
-    const fetchPoster = async movie => {
+    const posterImages = new Map();
+    const posterPromises = picks.map(async movie => {
       const box = [...cards.querySelectorAll('.movie')].find(card => card.querySelector('h3')?.textContent === movie.title)?.querySelector('.moviePoster');
-      if (!box) return;
+      if (!box) return null;
+      const known = data.FAVORITE_CHOICES.find(item => item.title === movie.title)?.poster;
       try {
-        const response = await fetch('https://cinelva-api.vongole-bianco-7.workers.dev/api/movies?q=' + encodeURIComponent(movie.title) + '&limit=30', { signal: AbortSignal.timeout(10000) });
-        if (!response.ok) throw new Error('poster lookup');
-        const data = await response.json();
-        const rows = [...(data.movies || []), ...(data.external || [])].filter(row => posterKey(row.title || row.name) === posterKey(movie.title) && (row.poster || row.poster_path));
-        const unique = new Map(rows.map(row => [String(row.id || row.tmdbId || row.poster || row.poster_path), row]));
-        if (unique.size !== 1) throw new Error('no unique poster');
-        const row = [...unique.values()][0];
-        let src = row.poster || '';
-        if (!src && /^\/[A-Za-z0-9_-]+\.(?:jpg|png|webp)$/i.test(row.poster_path || '')) src = 'https://image.tmdb.org/t/p/w342' + row.poster_path;
+        let src = known || '';
+        if (!src) {
+          const response = await fetch('https://cinelva-api.vongole-bianco-7.workers.dev/api/movies?q=' + encodeURIComponent(movie.title) + '&limit=30', { signal: AbortSignal.timeout(10000) });
+          if (!response.ok) throw new Error('poster lookup');
+          const payload = await response.json();
+          const rows = [...(payload.movies || []), ...(payload.external || [])].filter(row => row.poster || row.poster_path);
+          const exact = rows.filter(row => posterKey(row.title || row.name) === posterKey(movie.title));
+          const originalExact = rows.filter(row => posterKey(row.original_title) === posterKey(movie.title));
+          const candidates = exact.length ? exact : originalExact;
+          candidates.sort((a, b) => Number(b.votes || 0) - Number(a.votes || 0) || Number(b.score || 0) - Number(a.score || 0));
+          const row = candidates[0];
+          if (row) src = row.poster || (/^\/[A-Za-z0-9_-]+\.(?:jpg|png|webp)$/i.test(row.poster_path || '') ? 'https://image.tmdb.org/t/p/w342' + row.poster_path : '');
+        }
         if (!/^https:\/\/image\.tmdb\.org\/t\/p\/w\d+\/[A-Za-z0-9_-]+\.(?:jpg|png|webp)$/i.test(src)) throw new Error('invalid poster');
-        const image = document.createElement('img'); image.src = src; image.alt = `${movie.title}のポスター`; image.loading = 'lazy'; image.decoding = 'async';
-        image.addEventListener('error', () => { image.remove(); box.textContent = 'ポスター未確認'; }, { once: true });
+        const image = new Image(); image.crossOrigin = 'anonymous'; image.alt = `${movie.title}のポスター`; image.decoding = 'async';
+        const loaded = new Promise((resolve, reject) => { image.onload = resolve; image.onerror = reject; });
+        image.src = src;
+        await loaded;
+        if (image.decode) await image.decode();
+        posterImages.set(movie.title, image);
         box.replaceChildren(image);
-      } catch { box.textContent = 'ポスター未確認'; box.classList.add('posterUnavailable'); }
-    };
-    picks.forEach(movie => { fetchPoster(movie); });
+        return image;
+      } catch {
+        box.textContent = 'ポスター未確認'; box.classList.add('posterUnavailable');
+        return null;
+      }
+    });
     const sharePrompt = document.createElement('div'); sharePrompt.className = 'sharePrompt';
-    sharePrompt.innerHTML = '<div><strong>あなたはどの組織？</strong><br><span>結果画像と診断リンクをInstagramかXでシェア。</span></div>';
+    sharePrompt.innerHTML = '<div><strong>あなたはどの組織？</strong><br><span>診断結果を画像とリンクでSNSに共有。</span></div>';
     result.append(sharePrompt);
     const actions = document.createElement('div'); actions.className = 'resultActions';
     actions.innerHTML = '<small>回答は保存されません。</small>';
     const status = document.createElement('span'); status.className = 'shareStatus'; status.setAttribute('aria-live', 'polite');
     const shareActions = document.createElement('div'); shareActions.className = 'shareActions';
-    
     const shareLink = 'https://cinelva.app/vivant-diagnosis';
     const shareText = 'VIVANT診断の結果は「' + profile.organization + '／' + profile.role + '」でした。おすすめ映画は「' + picks.map(movie => movie.title).join('」「') + '」。あなたはどの組織？ ' + shareLink + ' #VIVANT診断 #Cinelva';
     const makeShareFile = async () => {
@@ -216,8 +228,8 @@
       if (!sprite.complete) await spriteReady;
       if (!sprite.naturalWidth) throw Error('result-art');
       const cellWidth = sprite.naturalWidth / 6, cellHeight = sprite.naturalHeight / 3;
-      ctx.drawImage(sprite, (resultArtIndex % 6) * cellWidth, Math.floor(resultArtIndex / 6) * cellHeight, cellWidth, cellHeight, 738, 180, 260, 260);
-      ctx.strokeStyle = '#b28b47'; ctx.lineWidth = 3; ctx.strokeRect(738, 180, 260, 260);
+      ctx.drawImage(sprite, (resultArtIndex % 6) * cellWidth, Math.floor(resultArtIndex / 6) * cellHeight, cellWidth, cellHeight, 770, 145, 220, 220);
+      ctx.strokeStyle = '#b28b47'; ctx.lineWidth = 3; ctx.strokeRect(770, 145, 220, 220);
       const drawWrapped = (value, x, y, maxWidth, lineHeight, maxLines) => {
         const lines = []; let line = '';
         for (const character of Array.from(String(value))) {
@@ -229,45 +241,59 @@
         shown.forEach((text, index) => ctx.fillText(text + (index === maxLines - 1 && lines.length > maxLines ? '…' : ''), x, y + index * lineHeight));
         return y + shown.length * lineHeight;
       };
-      ctx.textBaseline = 'top'; ctx.fillStyle = '#dfbd70'; ctx.font = '700 34px system-ui, sans-serif'; ctx.fillText('Cinelva  /  VIVANT', 80, 76);
-      ctx.fillStyle = '#f4f1e8'; ctx.font = '46px system-ui, sans-serif'; ctx.fillText('あなたの所属は', 80, 194);
-      ctx.fillStyle = '#f3ce77'; ctx.font = '700 64px system-ui, sans-serif';
-      const orgBottom = drawWrapped(profile.organization, 80, 276, 610, 76, 2);
-      ctx.fillStyle = '#aaa69a'; ctx.font = '29px system-ui, sans-serif'; ctx.fillText('役割', 80, Math.max(390, orgBottom + 12));
-      ctx.fillStyle = '#fff'; ctx.font = '700 42px system-ui, sans-serif';
-      const roleBottom = drawWrapped(profile.role, 80, Math.max(438, orgBottom + 56), 610, 54, 2);
-      ctx.fillStyle = '#dfbd70'; ctx.font = '700 28px system-ui, sans-serif'; ctx.fillText('この結果になった理由', 80, Math.max(570, roleBottom + 38));
-      ctx.fillStyle = '#f4f1e8'; ctx.font = '28px system-ui, sans-serif';
-      const reasonBottom = drawWrapped(profile.reason, 80, Math.max(620, roleBottom + 82), 900, 42, 3);
-      ctx.fillStyle = '#dfbd70'; ctx.font = '700 30px system-ui, sans-serif'; ctx.fillText('おすすめ映画', 80, Math.max(820, reasonBottom + 34));
-      ctx.fillStyle = '#f4f1e8'; ctx.font = '27px system-ui, sans-serif';
-      picks.forEach((movie, index) => ctx.fillText((index + 1) + '. ' + movie.title + '  ·  ' + movie.genre, 80, Math.max(880, reasonBottom + 90) + index * 54, 920));
-      ctx.fillStyle = '#dfbd70'; ctx.font = '700 36px system-ui, sans-serif'; ctx.fillText('あなたはどの組織？', 80, 1166);
-      ctx.fillStyle = '#c9c2af'; ctx.font = '23px system-ui, sans-serif'; ctx.fillText('診断してみる  ·  cinelva.app/vivant-diagnosis', 80, 1228);
+      ctx.textBaseline = 'top'; ctx.fillStyle = '#dfbd70'; ctx.font = '700 32px system-ui, sans-serif'; ctx.fillText('Cinelva  /  VIVANT', 80, 76);
+      ctx.fillStyle = '#aaa69a'; ctx.font = '27px system-ui, sans-serif'; ctx.fillText('所属組織', 80, 155);
+      ctx.fillStyle = '#f3ce77'; ctx.font = '700 54px system-ui, sans-serif';
+      const orgBottom = drawWrapped(profile.organization, 80, 195, 650, 64, 2);
+      ctx.fillStyle = '#aaa69a'; ctx.font = '27px system-ui, sans-serif'; ctx.fillText('役割', 80, Math.max(285, orgBottom + 14));
+      ctx.fillStyle = '#fff'; ctx.font = '700 40px system-ui, sans-serif';
+      const roleBottom = drawWrapped(profile.role, 80, Math.max(324, orgBottom + 50), 650, 50, 2);
+      ctx.fillStyle = '#dfbd70'; ctx.font = '700 27px system-ui, sans-serif'; ctx.fillText('この結果になった理由', 80, Math.max(425, roleBottom + 28));
+      ctx.fillStyle = '#f4f1e8'; ctx.font = '24px system-ui, sans-serif';
+      const reasonBottom = drawWrapped(profile.reason, 80, Math.max(464, roleBottom + 68), 920, 36, 4);
+      const recY = Math.max(625, reasonBottom + 25);
+      ctx.fillStyle = '#dfbd70'; ctx.font = '700 30px system-ui, sans-serif'; ctx.fillText('おすすめ映画', 80, recY);
+      const posterY = recY + 48, posterW = 264, posterH = 396, cardGap = 24;
+      picks.forEach((movie, index) => {
+        const x = 80 + index * (posterW + cardGap), image = posterImages.get(movie.title);
+        ctx.fillStyle = '#111'; ctx.fillRect(x, posterY, posterW, posterH);
+        if (image) ctx.drawImage(image, x, posterY, posterW, posterH);
+        else {
+          ctx.fillStyle = '#c5a451'; ctx.font = '18px system-ui, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('ポスター未確認', x + posterW / 2, posterY + posterH / 2);
+          ctx.textAlign = 'left';
+        }
+        ctx.strokeStyle = '#61502b'; ctx.lineWidth = 2; ctx.strokeRect(x, posterY, posterW, posterH);
+        ctx.fillStyle = '#dfbd70'; ctx.font = '700 18px system-ui, sans-serif'; ctx.fillText('PICK 0' + (index + 1), x, posterY + posterH + 16);
+        ctx.fillStyle = '#f4f1e8'; ctx.font = '700 19px system-ui, sans-serif';
+        drawWrapped(movie.title, x, posterY + posterH + 42, posterW, 24, 2);
+        ctx.fillStyle = '#aaa69a'; ctx.font = '17px system-ui, sans-serif'; ctx.fillText(movie.genre, x, posterY + posterH + 94);
+      });
+      ctx.fillStyle = '#dfbd70'; ctx.font = '700 26px system-ui, sans-serif'; ctx.fillText('あなたはどの組織？', 80, 1250);
+      ctx.fillStyle = '#c9c2af'; ctx.font = '20px system-ui, sans-serif'; ctx.fillText('診断してみる  ·  cinelva.app/vivant-diagnosis', 80, 1288);
       const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png')); if (!blob) throw Error('png');
       return new File([blob], 'vivant-diagnosis.png', {type:'image/png'});
     };
-    const shareFilePromise = makeShareFile();
+    const shareFilePromise = Promise.all(posterPromises).then(makeShareFile);
     const downloadShareFile = file => { const objectUrl = URL.createObjectURL(file); const link = document.createElement('a'); link.href = objectUrl; link.download = file.name || 'vivant-diagnosis.png'; link.click(); setTimeout(() => URL.revokeObjectURL(objectUrl), 5000); };
-    const shareFor = async platform => {
+    const share = async () => {
       try {
         const file = await shareFilePromise;
         const payload = {files:[file], title:'VIVANT診断', text:shareText, url:shareLink};
         const supportsFileShare = typeof navigator.share === 'function' && (typeof navigator.canShare !== 'function' || navigator.canShare({files:[file]}));
-        if (supportsFileShare) { await navigator.share(payload); status.textContent = '画像と診断リンクを共有しました。'; return; }
+        if (supportsFileShare) { await navigator.share(payload); status.textContent = '共有メニューからSNSを選べます。画像と診断リンクを共有します。'; return; }
         downloadShareFile(file);
         try { await navigator.clipboard.writeText(shareText); } catch {}
-        status.textContent = platform + '用の画像を保存し、URLと投稿文をコピーしました。投稿画面に両方を貼り付けてください。';
+        status.textContent = '結果画像を保存し、投稿文と診断リンクをコピーしました。SNSの投稿画面に貼り付けてください。';
       } catch (error) { if (error.name !== 'AbortError') status.textContent = '共有画像を準備できませんでした。もう一度お試しください。'; }
     };
-    const instagramShare = document.createElement('button'); instagramShare.type = 'button'; instagramShare.className = 'shareButton shareInstagramButton'; instagramShare.textContent = 'Instagramでシェア'; instagramShare.addEventListener('click', () => shareFor('Instagram'));
-    const xShare = document.createElement('button'); xShare.type = 'button'; xShare.className = 'shareButton shareXButton'; xShare.textContent = 'Xでシェア'; xShare.addEventListener('click', () => shareFor('X'));
+    const shareButton = document.createElement('button'); shareButton.type = 'button'; shareButton.className = 'shareButton'; shareButton.textContent = 'SNSでシェア'; shareButton.addEventListener('click', share);
     const saveCard = document.createElement('button'); saveCard.type='button'; saveCard.className='saveCardButton'; saveCard.textContent='画像を保存';
     saveCard.addEventListener('click', async () => { try { downloadShareFile(await shareFilePromise); status.textContent='結果画像を保存しました'; } catch { status.textContent='画像を作成できませんでした。'; } });
-    const shareButtons = [instagramShare, xShare, saveCard]; shareButtons.forEach(button => { button.disabled = true; });
-    status.textContent = '共有画像を準備しています。';
+    const shareButtons = [shareButton, saveCard]; shareButtons.forEach(button => { button.disabled = true; });
+    status.textContent = '結果画像とポスターを準備しています。';
     shareFilePromise.then(() => { shareButtons.forEach(button => { button.disabled = false; }); status.textContent = ''; }).catch(() => { shareButtons.forEach(button => { button.disabled = false; }); status.textContent = '共有画像を準備できませんでした。'; });
-    shareActions.append(instagramShare, xShare, saveCard); actions.append(status,shareActions);
+    shareActions.append(shareButton, saveCard); actions.append(status,shareActions);
     const restart = document.createElement('button'); restart.type = 'button'; restart.className = 'action'; restart.textContent = 'もう一度診断する';
     restart.addEventListener('click', () => { answers.fill(null); watched.clear(); favoriteTitles.fill(null); favoriteRounds = data.createFavoriteRounds(); index = 0; result.classList.add('hidden'); drawQuestion(); document.getElementById('quiz').scrollIntoView({behavior:'smooth',block:'start'}); });
     actions.append(restart); result.append(actions);

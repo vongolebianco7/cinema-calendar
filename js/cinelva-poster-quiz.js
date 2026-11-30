@@ -194,7 +194,7 @@
     submit.type = 'submit';
     form.append(input, submit, suggestions);
 
-    const skip = button('posterQuizTextButton skipButton', 'この問題を飛ばす');
+    const skip = button('posterQuizTextButton skipButton', 'わからない（0点でスキップ）');
     skip.hidden = true;
     const next = button('posterQuizButton nextButton', '次の問題');
     next.hidden = true;
@@ -321,7 +321,7 @@
       reveal.hidden = false;
       reveal.disabled = false;
       reveal.textContent = 'ポスターを見せる';
-      skip.hidden = true;
+      skip.hidden = false;
       next.hidden = true;
       next.textContent = questionIndex === questions.length - 1 ? '結果を見る' : '次の問題';
       updateTop();
@@ -340,8 +340,10 @@
         feedback.textContent = '正解！『' + movie.title + '』 +' + earned + '点';
         feedback.className = 'posterFeedback isCorrect';
       } else {
-        feedback.textContent = 'このポスターは表示できませんでした。';
-        feedback.className = 'posterFeedback isError';
+        figure.dataset.stage = String(REVEAL_STEPS);
+        image.alt = 'スキップした映画のポスター';
+        feedback.textContent = 'スキップしました。『' + movie.title + '』です。0点';
+        feedback.className = 'posterFeedback';
       }
       form.hidden = true;
       hideSuggestions();

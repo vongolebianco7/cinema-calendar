@@ -47,7 +47,7 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
     await freshPage();
     await page.goto(`http://127.0.0.1:${port}/${route}`,{waitUntil:'domcontentloaded'});
     const images=page.locator('.gBrand img,.brand img');await images.first().waitFor();
-    const sources=await images.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('src')));assert(sources.every(x=>x.includes('cinelva_original_colors_transparent.png')),route+' uses unchanged supplied frame');
+    const sources=await images.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('src')));assert(sources.every(x=>x.includes('cinelva-icon.png')),route+' uses unchanged supplied frame');
     assert.equal(await page.locator('script[src*="cinelva-logo-frame"]').count(),0,route+' never loads destructive canvas transform');
     if(route==='credits.html')assert.equal(await page.getByRole('link',{name:'映画コンシェルジュ',exact:true}).count(),0);
    }

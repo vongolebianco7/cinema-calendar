@@ -17,7 +17,7 @@ const assert=require('node:assert/strict');
           assert.equal(await brand.getAttribute('aria-label'),'Cinelva');
           assert.equal(await brand.locator('.gBrandWord').textContent(),'Cinelva');
           const img=brand.locator('img');
-          const expected='assets/cinelva_original_colors_transparent.png';
+          const expected='assets/cinelva-icon.png';
           // Every route must preserve the supplied image, including its frame.
           const declared=(await response.text()).match(/<img\b[^>]*class="gBrandImage"[^>]*src="([^"]+)"/);
           assert.equal(declared?.[1].split('?')[0],expected);

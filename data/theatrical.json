@@ -1,107 +1,17 @@
 {
-  "generated_at": "2026-11-29T15:00:27.751269+00:00",
+  "generated_at": "2026-11-30T02:33:11.697169+00:00",
   "refresh_policy": {
     "near_term": [
-      "2026-10-30",
-      "2027-03-29"
+      "2026-10-31",
+      "2027-03-30"
     ],
     "background_slice": [
-      "2026-03-29",
-      "2026-05-27"
+      "2026-05-29",
+      "2026-07-27"
     ],
     "max_detail_requests": 40
   },
   "movies": [
-    {
-      "id": 1617338,
-      "title": "ミュージカル『エリザベート』",
-      "original_title": "ミュージカル『エリザベート』",
-      "date": "2025-11-29",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/vEetbLmkC5SEGohD7thtYHFwbY6.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1617338",
-      "director": "小池修一郎",
-      "director_id": 1928431,
-      "cast": [
-        "明日海りお",
-        "井上芳雄",
-        "Takanori Sato",
-        "香寿たつき"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 150,
-      "genres": []
-    },
-    {
-      "id": 1599751,
-      "title": "脱出の最中",
-      "original_title": "脱出の最中",
-      "date": "2025-11-29",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/upKiRyDESePcCQV0Ff2qFS3Haze.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1599751",
-      "director": "Yukinori Kurokawa",
-      "director_id": 2260698,
-      "cast": [
-        "Yukino Murakami",
-        "Marino Kawashima"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 0,
-      "genres": [
-        "ドラマ"
-      ]
-    },
-    {
-      "id": 1589491,
-      "title": "STAY AT YOUR MIND",
-      "original_title": "STAY AT YOUR MIND",
-      "date": "2025-11-29",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/tsym6gjGf4xtudPcpZhtN1Gmdom.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1589491",
-      "director": "Yuta Takehiro",
-      "director_id": 3774776,
-      "cast": [],
-      "countries": [],
-      "runtime": 8,
-      "genres": []
-    },
-    {
-      "id": 1589488,
-      "title": "月曜日の記憶",
-      "original_title": "月曜日の記憶",
-      "date": "2025-11-29",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/rbCRW1JO6ljQJHUUPVZa1CdOo1Q.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1589488",
-      "director": "Nene Tefutefu",
-      "director_id": 5845247,
-      "cast": [],
-      "countries": [],
-      "runtime": 3,
-      "genres": []
-    },
     {
       "id": 1606597,
       "title": "法廷の死神 第1章",
@@ -12142,6 +12052,28 @@
       "checked_at": "2026-10-10T18:31:25.870357+00:00"
     },
     {
+      "id": 1831423,
+      "title": "PLAYLIST　アジアの才能",
+      "original_title": "PLAYLIST　アジアの才能",
+      "date": "2026-06-19",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/5z59napkJsQzZBs3oLgr2mn7xKB.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "第20回＆21回大阪アジアン映画祭で上映された短編作品の中から、次世代の才能を感じる作品をセレクトしたオムニバス作品。\r 異なる国・言語・文化を背景にし、舞台も作風も全く異なりながらも、恋や成長、喪失、アイデンティティといった普遍的な感情を通して、\r 「今、この時代をこの地球で生きる若い世代のまなざし」を映し出す。アジア映画の現在地が鮮やかに浮かび上がる、濃密な84分。",
+      "tmdb": "https://www.themoviedb.org/movie/1831423",
+      "director": null,
+      "director_id": null,
+      "cast": [],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 84,
+      "genres": [],
+      "checked_at": "2026-11-30T02:33:11.697169+00:00"
+    },
+    {
       "id": 1723993,
       "title": "ウマ娘 プリティーダービー 7th EVENT WORLD TOUR 「THE STAGE」 in TOKYO",
       "original_title": "ウマ娘 プリティーダービー 7th EVENT WORLD TOUR 「THE STAGE」 in TOKYO",
@@ -12643,6 +12575,30 @@
       "genres": [
         "ロマンス"
       ]
+    },
+    {
+      "id": 1842868,
+      "title": "罪の棘",
+      "original_title": "罪の棘",
+      "date": "2026-06-26",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/pyKDKIUe9gzgDVhi8b8ub9FRGVJ.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "2026年6月26日に公開された日本のヒューマンドラマ映画",
+      "tmdb": "https://www.themoviedb.org/movie/1842868",
+      "director": null,
+      "director_id": null,
+      "cast": [],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 91,
+      "genres": [
+        "ドラマ"
+      ],
+      "checked_at": "2026-11-30T02:33:11.697169+00:00"
     },
     {
       "id": 1671640,
@@ -13345,6 +13301,34 @@
       "runtime": 120,
       "genres": [],
       "checked_at": "2026-11-05T00:01:18.806656+00:00"
+    },
+    {
+      "id": 1831207,
+      "title": "Mrs. GREEN APPLE ゼンジン未到とイ/ミュータブル〜間奏編〜 LIVE VIEWING",
+      "original_title": "Mrs. GREEN APPLE ゼンジン未到とイ/ミュータブル〜間奏編〜 LIVE VIEWING",
+      "date": "2026-07-05",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/4YXPzmX7QktOqtHGZC1yXtDMbdH.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1831207",
+      "director": null,
+      "director_id": null,
+      "cast": [
+        "大森元貴",
+        "若井滉斗",
+        "藤澤涼架"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 150,
+      "genres": [
+        "音楽"
+      ],
+      "checked_at": "2026-11-30T02:33:11.697169+00:00"
     },
     {
       "id": 1749852,
@@ -22192,7 +22176,7 @@
       "genres": [
         "アニメーション"
       ],
-      "checked_at": "2026-11-22T22:59:29.319532+00:00"
+      "checked_at": "2026-11-30T02:33:11.697169+00:00"
     },
     {
       "id": 1837221,
@@ -22997,8 +22981,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/15UtuuALdJ2Oo2Y7Ke2xwu78QJu.jpg",
-      "score": 0.0,
-      "votes": 0,
+      "score": 9.0,
+      "votes": 1,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/940009",
       "director": "ブラッド・バード",
@@ -23007,10 +22991,10 @@
         "サム・ロックウェル",
         "スカーレット・ヨハンソン",
         "トム・ウェイツ",
-        "マット・ベリー"
+        "ボビー・カナヴェイル"
       ],
       "countries": [
-        "United States of America"
+        "United States"
       ],
       "runtime": 120,
       "genres": [
@@ -23019,7 +23003,7 @@
         "犯罪",
         "謎"
       ],
-      "checked_at": "2026-11-23T01:36:16.438452+00:00"
+      "checked_at": "2026-11-30T02:33:11.697169+00:00"
     },
     {
       "id": 1782930,
@@ -24607,7 +24591,7 @@
         "ドラマ",
         "ロマンス"
       ],
-      "checked_at": "2026-11-23T01:36:16.438452+00:00"
+      "checked_at": "2026-11-30T02:33:11.697169+00:00"
     },
     {
       "id": 1560316,
@@ -24634,7 +24618,7 @@
       ],
       "runtime": 0,
       "genres": [],
-      "checked_at": "2026-11-23T01:36:16.438452+00:00"
+      "checked_at": "2026-11-30T02:33:11.697169+00:00"
     },
     {
       "id": 1375441,
@@ -24644,8 +24628,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/wqzFMOXLvt9EF5EkNGeI4QLaALE.jpg",
-      "score": 6.751,
-      "votes": 479,
+      "score": 6.707,
+      "votes": 521,
       "overview": "ネットで未成年者を狙う大人たちをあぶり出す「おとり捜査」の様子を流すリアリティTV。 未成年者になりすました「おとり」で大人たちを誘い出し、隠しカメラでその姿を撮影、クリス・ハンセンが犯罪者になりえる人間を直接追及する。しかし視聴率を上げ、番組をさらに人気番組へと押し上げるため、ハンセンの行動は次第にエスカレート。大スクープを追い求めるその姿勢に、やがて周囲からはジャーナリズムやモラルのあり方を疑問視する声も上がっていく。",
       "tmdb": "https://www.themoviedb.org/movie/1375441",
       "director": "ランス・オッペンハイム",
@@ -24657,7 +24641,7 @@
         "マシュー・マー"
       ],
       "countries": [
-        "United States of America"
+        "United States"
       ],
       "runtime": 110,
       "genres": [
@@ -24665,7 +24649,7 @@
         "ドラマ",
         "犯罪"
       ],
-      "checked_at": "2026-11-23T01:36:16.438452+00:00"
+      "checked_at": "2026-11-30T02:33:11.697169+00:00"
     },
     {
       "id": 1196776,
@@ -24691,7 +24675,7 @@
         "ファンタジー",
         "サイエンスフィクション"
       ],
-      "checked_at": "2026-11-23T01:36:16.438452+00:00"
+      "checked_at": "2026-11-30T02:33:11.697169+00:00"
     },
     {
       "id": 1300926,
@@ -24716,9 +24700,9 @@
       "countries": [
         "Finland",
         "Japan",
-        "United States of America",
+        "United States",
         "India",
-        "Hong Kong",
+        "Hong Kong SAR China",
         "United Kingdom"
       ],
       "runtime": 96,
@@ -24728,7 +24712,7 @@
         "コメディ",
         "ファミリー"
       ],
-      "checked_at": "2026-11-23T01:36:16.438452+00:00"
+      "checked_at": "2026-11-30T02:33:11.697169+00:00"
     },
     {
       "id": 1280738,
@@ -24738,8 +24722,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/aZfUsZjBRa9WSXeIlxaH6jO1Srj.jpg",
-      "score": 8.188,
-      "votes": 754,
+      "score": 8.195,
+      "votes": 914,
       "overview": "ある日、東南アジアのある都市で暮らすワン・ウェイ（ミャオ）の娘が、児童人身売買組織に誘拐されてしまう。ワンは決死の追跡をはじめ、立ちはだかる敵を凄まじい戦闘能力でなぎ倒し、ジャーナリストのナヴィン（タスリム）と出会う。彼もまた、同じ組織を追う中で行方不明となった妻（ヤーニン）を探していた。二人は協力して組織との戦いに向かうが、その先にはトリッキーな蹴り技を得意とする組織のリーダー・パクルン（岩永）、弓を操る冷酷な殺し屋タク（ルヒアン）、そして驚異的な戦闘スキルを誇る大男ホー（リー）が待ち受けていた──。",
       "tmdb": "https://www.themoviedb.org/movie/1280738",
       "director": "谷垣健治",
@@ -24751,16 +24735,17 @@
         "Yayan Ruhian"
       ],
       "countries": [
-        "Hong Kong",
+        "Hong Kong SAR China",
         "China",
-        "United States of America"
+        "United States"
       ],
       "runtime": 113,
       "genres": [
         "アクション",
         "犯罪",
         "スリラー"
-      ]
+      ],
+      "checked_at": "2026-11-30T02:33:11.697169+00:00"
     },
     {
       "id": 891621,
@@ -24769,9 +24754,9 @@
       "date": "2027-01-29",
       "event": "theatrical",
       "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/dNJFRtVg3xLQ7dbNIQ55cmmIniD.jpg",
-      "score": 0.0,
-      "votes": 0,
+      "poster": "https://image.tmdb.org/t/p/w500/ic83Sukgjq7sj0lYDqlQgLQkkiq.jpg",
+      "score": 7.931,
+      "votes": 346,
       "overview": "舞台は1973年のチリ軍事クーデター直前のこと。CIAの局長MJ（スティーヴ・ブシェミ）の命令により、エージェントのクリス（ジョン・マルコヴィッチ）とリー（サム・ロックウェル）はチリの首都サンティアゴからイースター島へと派遣される。 島を象徴する石像に囲まれ、長年パートナーを組んできた二人がそれぞれの暗い過去や現在進行中の陰謀と格闘する中、クリスが反体制派の二人の学生（マリアナ・ディ・ジローラモ、アイリン・サラス）と築いた新たな絆が、この孤高の楽園への旅を思わぬ方向へと導いていく。CIAのエージェントに迫り来る、想像もつかない危機とユーモラスかつ謎に満ちた展開は、どんな運命を引き寄せるのかー",
       "tmdb": "https://www.themoviedb.org/movie/891621",
       "director": "マーティン・マクドナー",
@@ -24780,19 +24765,19 @@
         "ジョン・マルコヴィッチ",
         "サム・ロックウェル",
         "スティーヴ・ブシェミ",
-        "Mariana Di Girolamo"
+        "Mariana di Girolamo"
       ],
       "countries": [
         "United Kingdom",
-        "United States of America",
-        "Chile"
+        "United States"
       ],
-      "runtime": 118,
+      "runtime": 117,
       "genres": [
         "コメディ",
         "犯罪",
         "スリラー"
-      ]
+      ],
+      "checked_at": "2026-11-30T02:33:11.697169+00:00"
     },
     {
       "id": 1739413,
@@ -24820,7 +24805,8 @@
       "runtime": 109,
       "genres": [
         "ドラマ"
-      ]
+      ],
+      "checked_at": "2026-11-30T02:33:11.697169+00:00"
     },
     {
       "id": 1711861,
@@ -24846,7 +24832,8 @@
         "Japan"
       ],
       "runtime": 0,
-      "genres": []
+      "genres": [],
+      "checked_at": "2026-11-30T02:33:11.697169+00:00"
     },
     {
       "id": 1000843,
@@ -24883,7 +24870,7 @@
         "ファンタジー",
         "ドラマ"
       ],
-      "checked_at": "2026-11-20T00:36:26.268128+00:00"
+      "checked_at": "2026-11-30T02:33:11.697169+00:00"
     },
     {
       "id": 1596332,

@@ -11,6 +11,8 @@ UPLOADED_ICON = "assets/cinelva_original_colors_transparent.png"
 def approved_markup(text):
     # Every route must use the exact user-uploaded transparent symbol; only cache keys vary.
     import re
+    # The header may offer a 128px downscaled copy of the same symbol via srcset; src stays the supplied file.
+    text = re.sub(r' srcset="(?:\.\./)?assets/cinelva_original_colors_transparent-128\.png 128w" sizes="36px"', "", text)
     return re.sub(r"assets/cinelva_original_colors_transparent\.png(?:\?[^\"]*)?", ICON_ASSET, text)
 
 ICON_ASSET = UPLOADED_ICON
@@ -125,6 +127,9 @@ class BrandIdentityTests(unittest.TestCase):
     def test_uploaded_brand_assets_exist(self):
         self.assertTrue((ROOT / BRAND_ASSET).exists())
         self.assertTrue((ROOT / ICON_ASSET).exists())
+        small = ROOT / "assets/cinelva_original_colors_transparent-128.png"
+        self.assertTrue(small.exists())
+        self.assertEqual(small.read_bytes()[16:24], (128).to_bytes(4, "big") * 2, "derivative must be a 128x128 PNG")
 
     def test_my_cinemap_export_keeps_existing_canvas_brand(self):
         text = (ROOT / "js/my-cinemap-art.js").read_text(encoding="utf-8")

@@ -4,6 +4,7 @@
 リポジトリ: https://github.com/vongolebianco7/cinema-calendar
 作業コピー: `/workspace/scratch/4fd5095a97f7/cinema-calendar`
 本番URL: https://cinelva.app/
+GitHub保存先ブランチ: `docs/cinelva-handoff-20261201`
 
 > この文書は、この作業コピーのGit状態、コード、運用ドキュメントと、2026-12-01に確認できたGitHub情報を基に作成しています。状態が食い違う場合は、最新のGitHub main / PR / CI / デプロイ実績を優先してください。以下の「推測」はコード構成からの判断で、運用実績の保証ではありません。秘密値は記載していません。
 

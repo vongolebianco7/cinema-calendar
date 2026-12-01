@@ -432,10 +432,10 @@
     {
       "path": "streaming.html",
       "surface": "public",
-      "purpose": "current streaming catalog",
+      "purpose": "legacy redirect to 映画を探す · いま観られる (配信)",
       "data_owner": "TMDB JustWatch availability snapshot plus canonical movie catalog",
-      "count_contract": "filtered current-observation count with seven-day freshness",
-      "primary_cta": "filter and open a movie",
+      "count_contract": "no counts; redirects to discover.html?view=streaming",
+      "primary_cta": "follow redirect",
       "source_refs": [
         "tmdb-watch-providers",
         "justwatch-via-tmdb"

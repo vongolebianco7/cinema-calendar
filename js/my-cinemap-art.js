@@ -261,6 +261,27 @@ function openXPost(){
   const url='https://x.com/intent/post?text='+encodeURIComponent(best10ShortShareText())+'&url='+encodeURIComponent(CINELVA_BEST10_URL);
   window.open(url,'_blank','noopener');
 }
+function best10InstagramCaption(){return best10ShareText()+'\n\n'+CINELVA_BEST10_URL.replace('https://','')+' で作成'}
+/* Post to X / Instagram with the image always attached.
+   Web intents cannot attach images (and Instagram has none), so the PNG goes through the OS share sheet,
+   where the user picks the X or Instagram app. Without a share sheet, the image is saved first. */
+async function shareToSocial(target){
+  const msg=document.getElementById('msg'),file=artworkFile;
+  if(!file||!artworkReady()){msg.textContent='画像を準備中です。少し待ってからもう一度押してください。';return}
+  const isX=target==='x',caption=isX?best10ShortShareText()+'\n'+CINELVA_BEST10_URL:best10InstagramCaption();
+  const copied=navigator.clipboard?.writeText?navigator.clipboard.writeText(caption).then(()=>true,()=>false):Promise.resolve(false);
+  const payload=isX?{files:[file],text:caption}:{files:[file]};
+  if(navigator.canShare?.(payload)&&navigator.share){
+    try{
+      await navigator.share(payload);
+      msg.textContent=isX?'Xを選ぶと、画像付きで投稿できます。':(await copied?'キャプションをコピーしました。Instagramの投稿画面で貼り付けてください。':'Instagramを選んで投稿してください。');
+    }catch(e){if(e?.name!=='AbortError')msg.textContent='共有できませんでした。「写真に保存」から保存して投稿してください。'}
+    return;
+  }
+  downloadArtwork(file);
+  if(isX){openXPost();msg.textContent='画像を保存しました。開いたXの投稿画面で、保存した画像を添付してください。'}
+  else msg.textContent='画像を保存しました'+(await copied?'（キャプションもコピー済み）':'')+'。Instagramはスマホのアプリから投稿してください。';
+}
 function layoutMetrics(shape,columns,theme){
   return {titleY:112,titleSize:theme==='minimal'?minimalPortraitTitleSize:portraitTitleSize,listTop:theme==='minimal'?minimalPortraitListTop:portraitListTop,rowH:theme==='minimal'?minimalPortraitRowHeight:(columns===2?286:148),footerGap:theme==='minimal'?minimalFooterGap:portraitFooterGap,pad:128};
 }

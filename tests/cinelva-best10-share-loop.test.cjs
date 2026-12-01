@@ -26,6 +26,21 @@ test('sharing carries text, hashtags and the best10 URL, not only the image',asy
  r.context.openXPost();
  assert.match(r.calls.opened[0],/^https:\/\/x\.com\/intent\/post\?text=.+&url=https%3A%2F%2Fcinelva\.app%2Fbest10$/);
 });
+test('X and Instagram buttons always attach the image',async()=>{
+ const r=renderer();r.context.drawArtwork([{title:'映画A'}]);
+ const copies=[];r.context.navigator.clipboard={writeText:async t=>{copies.push(t)}};
+ vm.runInContext('artworkFile={name:"my-cinelva.png"};artworkReady=()=>true;',r.context);
+ await r.context.shareToSocial('x');
+ assert.equal(r.calls.shares[0].files[0].name,'my-cinelva.png','X share carries the PNG');assert.match(r.calls.shares[0].text,/cinelva\.app\/best10/);
+ await r.context.shareToSocial('instagram');
+ assert.equal(r.calls.shares[1].files[0].name,'my-cinelva.png','Instagram share carries the PNG');
+ assert.match(copies[1],/#映画ベスト10/,'Instagram caption is copied for pasting');
+ /* No share sheet: the image is saved before opening the X composer. */
+ const saved=[];r.context.navigator.canShare=()=>false;vm.runInContext('downloadArtwork=f=>window.__saved=(window.__saved||[]).concat(f.name)',r.context);
+ await r.context.shareToSocial('x');
+ assert.deepEqual([...r.context.__saved],['my-cinelva.png']);assert.equal(r.calls.opened.length,1,'X composer opens after the image is saved');void saved;
+ const html=fs.readFileSync('my-best10.html','utf8');assert.match(html,/id="postInsta"/);assert.match(html,/shareToSocial\("instagram"\)/);
+});
 test('the page is reachable at /best10 with a large link preview',()=>{
  const redirects=fs.readFileSync('_redirects','utf8'),html=fs.readFileSync('my-best10.html','utf8');
  assert.match(redirects,/^\/best10 \/my-best10 302$/m);

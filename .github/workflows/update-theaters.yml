@@ -6,7 +6,7 @@ on:
       - scripts/update_theaters.py
       - .github/workflows/update-theaters.yml
   schedule:
-    - cron: "25 1,5,9,13,17,21 * * *"
+    - cron: "25 20,8 * * *"
 permissions:
   contents: write
 concurrency:
@@ -14,7 +14,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   update:
-    if: ${{ false }} # Disabled pending explicit permission for automated schedule collection
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,11 +25,31 @@ jobs:
       - name: Install parser
         run: pip install beautifulsoup4
       - name: Fetch verified theater schedules
-        run: python scripts/update_theaters.py
+        run: |
+          python scripts/update_theaters.py
+          python scripts/sync_live_formats.py
+
+      - name: Verify approved source before publishing
+        run: python scripts/check_sources.py
+
+      - name: Commit showtimes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/theater_schedules.json data/screening_format_evidence.json
+          git diff --cached --quiet || git commit -m "Update theater showtimes and live formats"
+          git pull --rebase origin main
+          # Recompute live formats on top of the latest curated evidence after the rebase.
+          python scripts/sync_live_formats.py
+          git add data/screening_format_evidence.json
+          git diff --cached --quiet || git commit -m "Refresh live formats after rebase"
+          git push origin main
 
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+
+      # Preserve published snapshots even when the database is unavailable.
       - name: Sync theater schedules to PostgreSQL
         working-directory: backend
         env:
@@ -38,12 +57,3 @@ jobs:
         run: |
           npm install
           npm run db:sync:theaters
-
-      - name: Commit showtimes
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/theater_schedules.json
-          git diff --cached --quiet || git commit -m "Update theater showtimes"
-          git pull --rebase origin main
-          git push origin main

@@ -44,9 +44,32 @@ A=np.clip((A-0.5)/0.035+0.5,0,1)[...,None]   # ~1.5px edge at 2048 → crisp aft
 reg=up(region.astype(np.float32))[...,None]
 under=blur*reg+img*(1-reg)
 img=under*(1-A)+cream*A
-R=S*0.2237; w=S*0.006
-def rr(inset,r=None):
-    m=Image.new('L',(S,S),0); ImageDraw.Draw(m).rounded_rectangle((inset,inset,S-1-inset,S-1-inset),radius=(R-inset) if r is None else r,fill=255); return np.asarray(m,np.float32)[...,None]/255
+R=S*0.2237
+# iOS clips roughly the outer 1% of the icon, so the gold band runs from the
+# edge to 2.2% inside; about half of it remains visible on the home screen.
+w=S*0.022
+def ios_icon_mask(size, radius_ratio=0.2237, ss=4):
+    """Rasterise Apple's continuous-corner ("squircle") app-icon shape."""
+    N=size*ss; r=N*radius_ratio; L,T,Rt,B=0,0,N,N
+    def bez(p0,p1,p2,p3,n=48):
+        ts=np.linspace(0,1,n)[:,None]
+        return ((1-ts)**3*p0+3*(1-ts)**2*ts*p1+3*(1-ts)*ts**2*p2+ts**3*p3)
+    P=lambda x,y: np.array([x,y],np.float64)
+    # one corner (top-right) in local coordinates, then rotated for the other three
+    corner=[(P(-1.528665,0),P(-1.088493,0),P(-0.868406,0),P(-0.631493,0.074911)),
+            (P(-0.631493,0.074911),P(-0.372824,0.169060),P(-0.169060,0.372824),P(-0.074911,0.631493)),
+            (P(-0.074911,0.631493),P(0,0.868406),P(0,1.088493),P(0,1.528665))]
+    tr=np.concatenate([bez(*[np.array([Rt,T])+s*r for s in seg]) for seg in corner])
+    br=tr[::-1]*[1,-1]+[0,N]          # mirror vertically
+    bl=tr*[-1,-1]+[N,N]               # mirror both
+    tl=tr[::-1]*[-1,1]+[N,0]          # mirror horizontally
+    pts=[tuple(v) for v in np.concatenate([tr,br,bl,tl])]
+    m=Image.new('L',(N,N),0); ImageDraw.Draw(m).polygon(pts,fill=255)
+    return m
+outer=np.asarray(ios_icon_mask(S,ss=1))>0
+dist=nd.distance_transform_edt(np.pad(outer,1))[1:-1,1:-1]   # px from the icon edge, following the true iOS corner
+def band(d):  # anti-aliased "inside by more than d px"
+    return np.clip(dist-d+0.5,0,1).astype(np.float32)[...,None]
 # brushed-metal gold: diagonal light with a soft highlight at upper-left and lower-right sheen
 y,x=np.mgrid[0:S,0:S].astype(np.float32)/S
 t=(x+y)/2
@@ -54,7 +77,7 @@ light=np.array([255,240,200],np.float32); mid=np.array([226,190,120],np.float32)
 g=np.where(t[...,None]<0.5, light+(mid-light)*(t[...,None]/0.5), mid+(dark-mid)*((t[...,None]-0.5)/0.5))
 sheen=np.exp(-((t-0.82)/0.05)**2)[...,None]*0.35
 g=g*(1-sheen)+np.array([250,226,170],np.float32)*sheen
-inner=rr(w); hair=rr(w+S*0.0015)
+inner=band(w); hair=band(w+S*0.0015)
 out=g*(1-inner)+img*inner
 out=out*(1-(inner-hair)*0.55)  # thin dark hairline inside the rim for a crisp edge
 full=Image.fromarray(np.clip(out,0,255).astype(np.uint8))
@@ -62,3 +85,14 @@ for n,s in [('apple-touch-icon.png',180),('icon-192.png',192),('icon-512.png',51
     im=full.resize((s,s),Image.LANCZOS)
     if s<=192: im=im.filter(ImageFilter.UnsharpMask(radius=0.6,percent=60,threshold=2))
     im.save(f'{root}/{n}',optimize=True)
+
+# --- in-page assets: the same icon with a transparent outside, clipped the way
+# iOS clips the home-screen icon (~1.1%), so pages match the home screen exactly
+clip=np.clip(dist-S*0.011,0,1)
+rgba=np.dstack([np.clip(out,0,255),clip*255]).astype(np.uint8)
+page=Image.fromarray(rgba,'RGBA')
+page.resize((512,512),Image.LANCZOS).save(f'{root}/assets/cinelva-icon.png',optimize=True)
+# social preview: icon centred on the site background (no transparency for OG crawlers)
+og=Image.new('RGB',(1200,1200),(10,12,15))
+ic=page.resize((960,960),Image.LANCZOS); og.paste(ic,(120,120),ic)
+og.save(f'{root}/assets/cinelva-og.png',optimize=True)

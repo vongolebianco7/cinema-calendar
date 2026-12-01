@@ -32,7 +32,12 @@ test('cast links and poster fallback are present',()=>{
  assert.match(page,/posterMissing/);
  assert.match(ranking,/img\.onerror=/);
 });
-test('document disabled automatic showtimes rather than falsely claiming coverage',()=>{
- assert.match(read('.github/workflows/update-theaters.yml'),/if:\s*\$\{\{ false \}\}/);
- assert.match(read('docs/cinelva-data-refresh-audit-20261017.md'),/Disabled/);
+test('automatic showtimes run only with owner approval recorded in the source registry',()=>{
+ const wf=read('.github/workflows/update-theaters.yml');
+ const reg=JSON.parse(read('data/source_registry.json')).sources.find(x=>x.id==='109cinemas');
+ if(/if:\s*\$\{\{ false \}\}/.test(wf)){assert.notEqual(reg.mode,'approved');return;}
+ assert.equal(reg.mode,'approved','enabled collector requires an approved registry entry');
+ assert.match(reg.basis,/approved/i);
+ assert.match(read('scripts/update_theaters.py'),/time\.sleep\(/,'collector must pace requests');
+ assert.match(read('docs/cinelva-data-refresh-audit-20261017.md'),/Enabled/);
 });

@@ -6,8 +6,8 @@
 <meta name="description" content="Cinelva｜映画の劇場公開、配信開始、テレビ放映、映画祭をまとめて確認できるカレンダー。">
 <meta property="og:title" content="Cinelva｜映画の公開・配信カレンダー">
 <meta property="og:description" content="映画の劇場公開、配信開始、テレビ放映、映画祭をまとめて確認できるカレンダー。">
-<meta property="og:image" content="https://cinelva.app/assets/cinelva_original_colors_transparent.png?v=20261023-clean">
-<link rel="icon" href="assets/cinelva_original_colors_transparent.png?v=20261023-clean" type="image/png">
+<meta property="og:image" content="https://cinelva.app/assets/cinelva-og.png?v=20261201-icon">
+<link rel="icon" href="assets/cinelva-icon.png?v=20261201-icon" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261201-fullbleed">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a0c0f">
@@ -269,7 +269,7 @@ html[data-theme="light"] .experienceTheaterLink{background:#f0eae0!important;col
 
 
 <header class="gTop"><div class="wrap gNav">
- <a class="gBrand" href="index.html" aria-label="Cinelva"><img class="gBrandImage" srcset="assets/cinelva_original_colors_transparent-128.png 128w" sizes="36px" src="assets/cinelva_original_colors_transparent.png?v=20261023-clean" alt=""><span class="gBrandWord">Cinelva</span></a>
+ <a class="gBrand" href="index.html" aria-label="Cinelva"><img class="gBrandImage" src="assets/cinelva-icon.png?v=20261201-icon" alt=""><span class="gBrandWord">Cinelva</span></a>
  <form class="gSearchForm" action="search.html" method="get">
   <input class="gSearch" name="search" type="search" placeholder="作品・映画館を検索" autocomplete="off" aria-label="作品・映画館を検索">
   <button class="gSearchBtn" type="submit" aria-label="検索">⌕</button>
@@ -278,7 +278,7 @@ html[data-theme="light"] .experienceTheaterLink{background:#f0eae0!important;col
 </div></header>
 <div class="gDrawerMask" id="gDrawerMask"></div>
 <aside class="gDrawer" id="gDrawer">
- <div class="gDrawerHead"><a class="gBrand" href="index.html" aria-label="Cinelva"><img class="gBrandImage" srcset="assets/cinelva_original_colors_transparent-128.png 128w" sizes="36px" src="assets/cinelva_original_colors_transparent.png?v=20261023-clean" alt=""><span class="gBrandWord">Cinelva</span></a><button class="gDrawerClose" id="gDrawerClose" aria-label="閉じる">×</button></div>
+ <div class="gDrawerHead"><a class="gBrand" href="index.html" aria-label="Cinelva"><img class="gBrandImage" src="assets/cinelva-icon.png?v=20261201-icon" alt=""><span class="gBrandWord">Cinelva</span></a><button class="gDrawerClose" id="gDrawerClose" aria-label="閉じる">×</button></div>
  <a href="index.html">カレンダー</a>
  <a href="discover.html">映画を探す</a>
  <a href="streaming.html">配信作品</a>
@@ -866,7 +866,7 @@ function applyIndexScreeningCapsV6(m,rows){const gs=(m.genres||[]).map(g=>typeof
 function experienceFitHtml(m){
  const rows=window.ScreeningModelV7?window.ScreeningModelV7.scoreMovie(m,INDEX_SCREENING_EVIDENCE):[];
  const stars=n=>window.ScreeningModelV7.stars(n);const best=window.ScreeningModelV7.pickBest(rows);
- const cards=rows.map(x=>{const sub=x.subscores?'<div class="small" style="margin-top:5px">映像 '+stars(x.subscores.picture)+'　音響 '+stars(x.subscores.audio)+'</div>':'';const src=(x.sources||[]).length?'<div class="small" style="margin-top:6px">'+x.sources.map(a=>'<a target="_blank" rel="noopener noreferrer" href="'+a.url+'">'+a.label+' ↗</a>').join('　')+'</div>':'';return '<div class="experienceFitCard'+(Number(x.score)>=4?' best':'')+(x===best?' recommended':'')+'"><span><b>'+x.name+'</b>'+(x===best?'<small class="formatCompactRecommended">おすすめ</small>':'')+'<em class="experienceStars" aria-label="'+x.score+' / 5">'+stars(x.score)+'</em></span>'+sub+'<small>'+x.reason+'</small><div class="small" style="margin-top:6px">'+x.availability+'</div>'+src+'</div>'}).join('');
+ const cards=rows.map(x=>{const sub=x.subscores?'<div class="small" style="margin-top:5px">映像 '+stars(x.subscores.picture)+'　音響 '+stars(x.subscores.audio)+'</div>':'';const src=(x.sources||[]).length?'<div class="small" style="margin-top:6px">'+x.sources.map(a=>a.url?'<a target="_blank" rel="noopener noreferrer" href="'+a.url+'">'+a.label+' ↗</a>':'<span>'+a.label+'</span>').join('　')+'</div>':'';return '<div class="experienceFitCard'+(Number(x.score)>=4?' best':'')+(x===best?' recommended':'')+'"><span><b>'+x.name+'</b>'+(x===best?'<small class="formatCompactRecommended">おすすめ</small>':'')+'<em class="experienceStars" aria-label="'+x.score+' / 5">'+stars(x.score)+'</em></span>'+sub+'<small>'+x.reason+'</small><div class="small" style="margin-top:6px">'+x.availability+'</div>'+src+'</div>'}).join('');
  return '<section class="detailSection experienceFit" data-index-screening-v7><h3>劇場で観るなら、どの上映方式？</h3><p class="small" style="margin:0 0 12px">★は作品と上映方式の相性を示す参考値です。公式対応の有無と、作品の映像・音響・身体性・空間性を分けて扱います。</p><div class="experienceFitGrid">'+cards+'</div><p class="small" style="margin-top:9px">実際の上映方式・設備・上映時刻は劇場の公式案内をご確認ください。「公式版未確認」は非対応を意味しません。確認できた作品固有情報がない場合も、情報不足を理由に★1へ下げません。</p><a class="experienceTheaterLink" href="experience.html">上映方式の違いを見る →</a></section>'
 }
 function festivalAwardOrg(title){let t=String(title||"");if(t.includes("アカデミー賞"))return "アカデミー賞";if(t.includes("ゴールデングローブ"))return "ゴールデングローブ賞";if(t.includes("BAFTA"))return "BAFTA";if(t.includes("カンヌ"))return "カンヌ国際映画祭";if(t.includes("ヴェネチア"))return "ヴェネチア国際映画祭";if(t.includes("ベルリン"))return "ベルリン国際映画祭";return ""}

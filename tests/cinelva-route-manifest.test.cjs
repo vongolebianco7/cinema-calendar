@@ -23,7 +23,9 @@ test('browser route audit preserves machine-readable evidence in CI', () => {
   assert.match(browserAudit, /artifacts[\\/'].*route-audit/);
   assert.match(browserAudit, /JSON\.stringify\(report/);
   assert.match(browserAudit, /CINELVA_BROWSER/);
-  assert.match(browserAudit, /report-\$\{browserName\}\.json/);
+  assert.match(browserAudit, /report-\$\{browserName\}\$\{shardSuffix\}\.json/);
+  // Shards must together cover the whole manifest: each CI browser runs every i/n of the same n.
+  assert.match(workflow, /for shard in 1\/3 2\/3 3\/3; do/);
   assert.match(browserAudit, /waitForFunction\([^\n]*querySelector\('main'\)/);
   assert.match(workflow, /name: cinelva-route-audit/);
   assert.match(workflow, /path: artifacts\/route-audit\//);

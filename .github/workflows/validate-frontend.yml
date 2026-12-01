@@ -240,8 +240,12 @@ jobs:
           # running both in every PR duplicates hundreds of page loads and can
           # hit the per-test 240-second limit on WebKit.
           if [ "$GITHUB_REF" = 'refs/heads/main' ]; then
-          NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-route-audit-browser.cjs
-          CINELVA_BROWSER=webkit NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-route-audit-browser.cjs
+          # 37 routes x 4 viewports x 2 themes no longer fits one 240-second run, so each browser
+          # audits the routes in three shards that together cover the full matrix.
+          for shard in 1/3 2/3 3/3; do
+          CINELVA_ROUTE_SHARD="$shard" NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-route-audit-browser.cjs
+          CINELVA_ROUTE_SHARD="$shard" CINELVA_BROWSER=webkit NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-route-audit-browser.cjs
+          done
           fi
           fi
       - name: Preserve browser artifacts

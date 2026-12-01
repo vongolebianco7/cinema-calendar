@@ -85,6 +85,9 @@ const rows=model.scoreMovie(movie('Ride Hard',2026,{genres:['アクション'],o
 assert.equal(by(rows,'motion').verifiedVersion,true,'4DX seen on an official schedule counts as a confirmed version');
 assert.equal(by(rows,'screenx').verifiedVersion,true,'ScreenX seen on an official schedule counts as a confirmed version');
 assert.ok(by(rows,'motion').sources.some(s=>/上映スケジュール/.test(s.label)),'live schedule is cited as a source');
+assert.equal(model.normTitle('『ゴジラ－0.0』'),model.normTitle('ゴジラ-0.0'),'Japanese quote brackets are ignored');
+{const db2={default:evidence.default,live_formats:{titles:{[model.normTitle('ザ・ファーザー・ミスアド')]:{formats:['imax'],theaters:1}}}};
+assert.equal(model.evidenceFor(movie('ザ・ファーザー・ミスアドベンチャー・オブ・クリフ・ブース',2026),db2).official_imax_release,true,'truncated schedule titles match by unique prefix');}
 assert.equal(model.normTitle('アベンジャーズ／ドゥームズデイ[4DX・字幕]'),model.normTitle('アベンジャーズ/ドゥームズデイ'),'schedule tags and full-width punctuation are normalised');}
 
 r=score(movie('Quiet Romance',2025,{genres:['Romance','Drama'],overview:'Two people talk quietly in small rooms and cafes.'}));

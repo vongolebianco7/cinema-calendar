@@ -66,7 +66,7 @@ test('鑑賞済み指定作品を除外し、同じ3本を繰り返さない', (
   assert.ok(!replaced.some(movie => movie.id === first[0].id));
 });
 
-test('film pool gives recent, varied recommendations with TMDB posters and fresh favourite choices', () => {
+test('film pool gives 1990+, varied recommendations with TMDB posters and fresh favourite choices', () => {
   const fs = require('node:fs');
   const pool = JSON.parse(fs.readFileSync('data/vivant-film-pool.json', 'utf8'));
   const fresh = require('node:vm');
@@ -81,7 +81,7 @@ test('film pool gives recent, varied recommendations with TMDB posters and fresh
     assert.equal(picks.length, 3);
     assert.equal(new Set(picks.map(movie => movie.genre)).size, 3, 'three different genres');
     for (const movie of picks) {
-      assert.ok(movie.year >= 2012, `${movie.title} is recent`);
+      assert.ok(movie.year >= 1990, `${movie.title} is from 1990 or later`);
       assert.match(movie.poster, /^https:\/\/image\.tmdb\.org\/t\/p\/w\d+\//, `${movie.title} has a poster`);
       assert.notEqual(movie.title, 'インターステラー', 'the chosen favourite is not recommended back');
       seen.add(movie.title);

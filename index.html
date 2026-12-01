@@ -866,7 +866,7 @@ function exploreHtml(m){
  return '<section class="detailSection info"><h3>ここから辿る</h3><p class="small" style="margin:0 0 12px">同じ監督・出演者・ジャンル・製作国など、現在のデータで確認できる共通点から表示しています。</p>'+(groups.length?groups.map(g=>'<div class="traceGroup"><b class="traceTitle">'+g[0]+'</b><div class="filmography">'+cards(g[1])+'</div></div>').join(""):'<div class="small">関連作品を取得できていません。</div>')+'</section>'
 }
 let INDEX_SCREENING_EVIDENCE={default:{},films:{},title_fixtures:{}};
-fetch("data/screening_format_evidence.json").then(r=>r.ok?r.json():null).then(d=>{if(!d)return;INDEX_SCREENING_EVIDENCE=d;if(detailMovie){const h=document.querySelector("[data-index-screening-v6]");if(h)h.outerHTML=experienceFitHtml(detailMovie)}}).catch(()=>{});
+Promise.all([fetch("data/screening_format_evidence.json").then(r=>r.ok?r.json():null),fetch("data/screening_live_formats.json").then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,l])=>{if(d&&l)d.live_formats=l;return d}).then(d=>{if(!d)return;INDEX_SCREENING_EVIDENCE=d;if(detailMovie){const h=document.querySelector("[data-index-screening-v6]");if(h)h.outerHTML=experienceFitHtml(detailMovie)}}).catch(()=>{});
 function indexClampScore(n){return Math.max(1,Math.min(5,Math.round(n)))}
 function indexTraitText(m){return ((m.title||"")+" "+(m.original_title||"")+" "+(m.genres||[]).join(" ")+" "+(m.overview||"")).toLowerCase()}
 function indexKeywordScore(text,patterns,base=1){let n=base;patterns.forEach(x=>{if(x.test(text))n++});return indexClampScore(n)}

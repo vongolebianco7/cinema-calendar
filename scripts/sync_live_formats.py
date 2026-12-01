@@ -1,14 +1,15 @@
 """Derive per-film format availability from official theater schedules.
 
 Reads data/theater_schedules.json (official 109シネマズ schedules) and writes the
-auto-managed `live_formats` section of data/screening_format_evidence.json.
-Curated fields elsewhere in that file are never modified.
+generated data/screening_live_formats.json. Curated evidence in
+data/screening_format_evidence.json is never touched, so scheduled runs do not change
+executable source covered by the production CI receipt.
 """
 import json, re, datetime, pathlib, unicodedata
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCHEDULES = ROOT / "data" / "theater_schedules.json"
-EVIDENCE = ROOT / "data" / "screening_format_evidence.json"
+LIVE = ROOT / "data" / "screening_live_formats.json"
 TAG_RE = re.compile(r"[\[［(（]([^\]］)）]+)[\]］)）]")
 
 
@@ -55,16 +56,15 @@ def build(schedules):
 
 def main():
     data = json.loads(SCHEDULES.read_text(encoding="utf-8"))
-    evidence = json.loads(EVIDENCE.read_text(encoding="utf-8"))
-    evidence["live_formats"] = {
+    live = {
         "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "source": data.get("source", ""),
         "schedule_generated_at": data.get("generated_at", ""),
         "policy": "Auto-generated from official theater schedules. A format seen here confirms a Japanese release of that version; absence proves nothing.",
         "titles": build(data.get("schedules", [])),
     }
-    EVIDENCE.write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print("live_formats titles:", len(evidence["live_formats"]["titles"]))
+    LIVE.write_text(json.dumps(live, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print("live_formats titles:", len(live["titles"]))
 
 
 if __name__ == "__main__":

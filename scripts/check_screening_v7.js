@@ -137,3 +137,10 @@ assert.ok(by(rows,'imax').score>=4,'an expanded IMAX ratio alone is scored');
 assert.equal(by(rows,'standard').recommendable,true);
 assert.equal(model.stars(0),'点数なし','zero score is rendered as no score, not as empty stars');
 assert.equal(model.stars(4),'★★★★☆');}
+
+// IMAX official "Filmed For IMAX" titles are scored; the evidence is matched by English title for Japanese releases.
+{for(const [title,min] of [['Project Hail Mary',5],['The Bride!',5],['Stormbound',3],['Star Wars: The Mandalorian and Grogu',3]]){
+ const rows=model.scoreMovie(movie(title,2026,{genres:['Science Fiction','Adventure'],overview:'large scale spectacle'}),evidence);
+ assert.ok(by(rows,'imax').score>=min,title+' IMAX must be scored from official Filmed For IMAX evidence');
+ assert.equal(by(rows,'imax').verifiedVersion,true,title+' has verified IMAX evidence');
+ assert.ok(by(rows,'imax').sources.some(s=>/imax\.com/.test(s.url)),title+' cites an official IMAX source');}}

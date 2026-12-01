@@ -512,6 +512,80 @@
       "dolby_cinema_release": true,
       "official_4dx": true,
       "official_mx4d": true
+    },
+    "Project Hail Mary|2026": {
+      "imax_camera": "imax_certified_digital",
+      "imax_expanded_ratio": "mixed",
+      "filmed_for_imax": true,
+      "imax_dmr_only": false,
+      "director_or_dp_intent": "IMAX公式：Filmed For IMAX作品。約2時間分がIMAX拡張画角（1.43:1/1.90:1）。",
+      "sources": [
+        {
+          "label": "IMAX — Project Hail Mary (Filmed For IMAX)",
+          "url": "https://www.imax.com/movie/project-hail-mary",
+          "formats": [
+            "imax"
+          ]
+        }
+      ]
+    },
+    "The Bride!|2026": {
+      "imax_camera": "imax_certified_digital",
+      "imax_expanded_ratio": "mixed",
+      "filmed_for_imax": true,
+      "imax_dmr_only": false,
+      "director_or_dp_intent": "IMAX公式：Filmed For IMAX作品。IMAX認定デジタルカメラで撮影し、72分がIMAX拡張画角。",
+      "sources": [
+        {
+          "label": "IMAX — The Bride! (Filmed For IMAX)",
+          "url": "https://www.imax.com/movie/the-bride",
+          "formats": [
+            "imax"
+          ]
+        }
+      ]
+    },
+    "Stormbound|2026": {
+      "filmed_for_imax": true,
+      "imax_dmr_only": false,
+      "director_or_dp_intent": "IMAX公式の上映作品一覧でFilmed For IMAXと表示。",
+      "sources": [
+        {
+          "label": "IMAX Japan — Stormbound (Filmed For IMAX)",
+          "url": "https://www.imax.com/en/jp/films",
+          "formats": [
+            "imax"
+          ]
+        }
+      ]
+    },
+    "Star Wars: The Mandalorian and Grogu|2026": {
+      "filmed_for_imax": true,
+      "imax_dmr_only": false,
+      "director_or_dp_intent": "IMAX公式発表：Filmed for IMAX作品（IMAXカメラ撮影・IMAX専用拡張画角）。",
+      "sources": [
+        {
+          "label": "IMAX — 2026 Filmed for IMAX slate (Star Wars: The Mandalorian and Grogu)",
+          "url": "https://investors.imax.com/news-releases/news-release-details/imax-closes-out-best-year-its-history-record-128-billion-global",
+          "formats": [
+            "imax"
+          ]
+        }
+      ]
+    },
+    "The Mandalorian & Grogu|2026": {
+      "filmed_for_imax": true,
+      "imax_dmr_only": false,
+      "director_or_dp_intent": "IMAX公式発表：Filmed for IMAX作品（IMAXカメラ撮影・IMAX専用拡張画角）。",
+      "sources": [
+        {
+          "label": "IMAX — 2026 Filmed for IMAX slate (Star Wars: The Mandalorian and Grogu)",
+          "url": "https://investors.imax.com/news-releases/news-release-details/imax-closes-out-best-year-its-history-record-128-billion-global",
+          "formats": [
+            "imax"
+          ]
+        }
+      ]
     }
   },
   "availability_policy": "official_* / dolby_cinema_release: true = confirmed Japanese release, false = confirmed none, unknown = unverified. 4DX/MX4D and ScreenX are recommended only when confirmed."

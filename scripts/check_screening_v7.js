@@ -103,3 +103,11 @@ for(const html of [idx,search]){
   assert.ok(!html.includes('formatHeroTitle'),'top-level final verdict area must be removed');
 }
 console.log('screening v7 benchmark suite passed');
+
+// scheduled showtime runs must only touch generated data, never receipt-covered source
+{const guard=require('./verify-production-release.cjs');
+assert.equal(guard.relevant('data/screening_live_formats.json'),false,'live formats are generated data');
+assert.equal(guard.relevant('data/screening_format_evidence.json'),true,'curated evidence stays receipt-covered');
+const wf=require('fs').readFileSync(require('path').join(__dirname,'..','.github/workflows/update-theaters.yml'),'utf8');
+assert.ok(!/git add[^\n]*screening_format_evidence/.test(wf),'theater workflow must not commit curated evidence');}
+console.log('live-format guard checks passed');

@@ -323,7 +323,7 @@ function formatRecommendationsHtml(m){const scored=scoreScreeningFormats(m,m.scr
 
 // screening recommendation v3
 let SCREENING_V3_EVIDENCE={default:{},films:{},title_fixtures:{}};
-fetch("data/screening_format_evidence.json").then(r=>r.ok?r.json():null).then(d=>{if(!d)return;SCREENING_V3_EVIDENCE=d;if(window.__screeningCurrentMovie){const h=document.querySelector("[data-screening-v3-host]");if(h)h.outerHTML=screeningRecommendationV3Html(window.__screeningCurrentMovie)}}).catch(()=>{});
+Promise.all([fetch("data/screening_format_evidence.json").then(r=>r.ok?r.json():null),fetch("data/screening_live_formats.json").then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,l])=>{if(d&&l)d.live_formats=l;return d}).then(d=>{if(!d)return;SCREENING_V3_EVIDENCE=d;if(window.__screeningCurrentMovie){const h=document.querySelector("[data-screening-v3-host]");if(h)h.outerHTML=screeningRecommendationV3Html(window.__screeningCurrentMovie)}}).catch(()=>{});
 function clampScore(n){return Math.max(1,Math.min(5,Math.round(n)))}
 function traitText(m){return ((m.title||"")+" "+(m.genres||[]).join(" ")+" "+(m.overview||"")+" "+(m.viewing_guide?.best||"")+" "+((m.viewing_guide?.reasons||[]).join(" "))).toLowerCase()}
 function keywordScore(text,patterns,base=1){let n=base;patterns.forEach(p=>{if(p.test(text))n++});return clampScore(n)}

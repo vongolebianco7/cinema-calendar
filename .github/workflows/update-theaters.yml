@@ -37,13 +37,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/theater_schedules.json data/screening_format_evidence.json
+          git add data/theater_schedules.json data/screening_live_formats.json
           git diff --cached --quiet || git commit -m "Update theater showtimes and live formats"
           git pull --rebase origin main
-          # Recompute live formats on top of the latest curated evidence after the rebase.
-          python scripts/sync_live_formats.py
-          git add data/screening_format_evidence.json
-          git diff --cached --quiet || git commit -m "Refresh live formats after rebase"
           git push origin main
 
       - uses: actions/setup-node@v4

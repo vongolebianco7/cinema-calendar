@@ -86,6 +86,7 @@ on:
       - '!data/streaming-official-current.json'
       - '!data/streaming-announcement-candidates.json'
       - '!data/theater_schedules.json'
+      - '!data/screening_live_formats.json'
       - '!data/theaters_master.json'
       - '!data/theaters_osm.json'
       - '!data/theatrical.json'

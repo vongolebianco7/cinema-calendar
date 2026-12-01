@@ -1,4 +1,4 @@
-/* Search page: in-page search box, empty-state home (recent searches + now playing),
+/* Search page: in-page search box, empty-state home (recent searches + link to 映画を探す),
    result filters (すべて / 上映中 / 見放題配信) and a 24-card first page with "もっと見る". */
 (function(root){
  'use strict';
@@ -73,19 +73,9 @@
   const recent=readRecent();
   let html='';
   if(recent.length)html+='<h2>最近の検索</h2><div class="searchRecent">'+recent.map(v=>'<button type="button" data-recent="'+v.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])+'">'+v.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])+'</button>').join('')+'</div>';
-  home.innerHTML=html+'<h2>いま上映中の作品</h2><div class="searchHomeGrid" data-now></div>';
+  home.innerHTML=html+'<a class="searchHomeLink" href="discover.html#watchNow">上映中・配信中から探す →</a>';
   home.hidden=false;
   home.querySelectorAll('[data-recent]').forEach(b=>b.onclick=()=>runSearch(b.dataset.recent));
-  const movies=(await nowReady).slice().sort((a,b)=>(Number(b.popularity)||0)-(Number(a.popularity)||0)).slice(0,9);
-  const grid=home.querySelector('[data-now]');
-  if(!movies.length){grid.outerHTML='<p class="small">上映情報を取得できませんでした。</p>';return;}
-  for(const m of movies){
-   const a=doc.createElement('a');a.href='search.html?'+new URLSearchParams({id:String(m.id),search:m.title});
-   const poster=doc.createElement('span');poster.className='homePoster';
-   const src=root.CinelvaMovieIdentity?.posterFor?.(m)||m.poster;
-   if(src){const img=doc.createElement('img');img.src=src;img.alt='';img.loading='lazy';poster.append(img);}
-   a.append(poster,doc.createTextNode(m.title));grid.append(a);
-  }
  }
  function wireForm(){
   const form=$('pageSearchForm'),input=$('pageQ');if(!form||!input)return;

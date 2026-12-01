@@ -37,6 +37,8 @@ successful_theaters=set()
 def clean(s):
     return re.sub(r"\s+"," ",s or "").strip()
 
+consecutive_failures=0
+MAX_CONSECUTIVE_FAILURES=12  # source unreachable: stop early instead of waiting out every request
 for th in THEATERS:
     theater_row_count=0
     for day in days:
@@ -48,8 +50,12 @@ for th in THEATERS:
             with urllib.request.urlopen(req,timeout=30) as r:
                 raw=r.read()
             soup=BeautifulSoup(raw,"html.parser")
+            consecutive_failures=0
         except Exception as e:
             print("skip",th["name"],ymd,e)
+            consecutive_failures+=1
+            if consecutive_failures>=MAX_CONSECUTIVE_FAILURES:
+                raise RuntimeError(f"Source unreachable after {consecutive_failures} consecutive failures; retaining previously verified schedule")
             continue
 
         headings=soup.find_all(["h2","h3"])

@@ -122,6 +122,7 @@
     if(!items.length){ctx.fillStyle=p.muted;ctx.textAlign='center';ctx.font=`600 ${29*fontScale}px ${artSans}`;ctx.fillText('映画を追加すると、ここに表示されます',w/2,listTop+rowH*3.5);ctx.textAlign='left';ctx.fillStyle=p.fg}
     items.forEach((m,i)=>{
       const col=columns===1?0:Math.floor(i/5),row=columns===1?i:i%5,x=pad+col*(cellW+gap),y=listTop+row*rowH,numberX=x+(columns===2?42:48);
+      if(i===0)window.artworkCells=[];window.artworkCells.push({x,y,w:cellW,h:rowH});
       rule(ctx,x,y,cellW,p.line,p.dark?.68:.54);
       if(i<3)drawCinemaMedal(ctx,numberX,y+rowH*.5,i+1,p,1.18*fontScale);else{ctx.save();ctx.font=`${rankNumberWeight} ${(columns===2?46:46)*fontScale}px ${artNumber}`;ctx.fillStyle=p.muted;ctx.globalAlpha=.96;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),numberX,y+rowH*.5);ctx.restore()}
       drawRankingMovie(ctx,m,x,y,cellW,rowH,columns,shape,font,fontScale,p);
@@ -138,6 +139,7 @@
     artworkRatingLookup=buildArtworkRatingLookup(artworkMovies);
     const theme=artValue('theme')||'minimal';
     if(!theme.startsWith('cinema-'))return originalDrawArtwork(movies);
+    window.artworkCells=[];
     renderCinemaTemplate(movies,theme);
   };
 

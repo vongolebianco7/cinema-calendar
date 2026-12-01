@@ -100,3 +100,12 @@ test('rank editor is a vertical list with drag handles and the retired edit pane
  const picker=fs.readFileSync('js/best10-quick-picker.js','utf8');
  assert.match(picker,/grid\.addEventListener\('scroll'/,'the poster rail loads more sideways instead of lengthening the page');
 });
+test('preview image records slot geometry for long-press drag in both template families',()=>{
+ const art=fs.readFileSync('js/my-cinemap-art.js','utf8'),cinema=fs.readFileSync('js/my-cinemap-cinema-templates.js','utf8'),drag=fs.readFileSync('js/best10-canvas-drag.js','utf8'),html=fs.readFileSync('my-best10.html','utf8');
+ assert.match(art,/window\.artworkCells\.push\(\{x,y,w:cellW,h:rowH\}\)/);
+ assert.match(cinema,/window\.artworkCells\.push\(\{x,y,w:cellW,h:rowH\}\)/);
+ assert.match(drag,/HOLD=300/,'a long press is required so a normal swipe still scrolls');
+ assert.match(drag,/touchmove',e=>\{if\(drag\)e\.preventDefault\(\)\},\{passive:false\}/);
+ assert.match(html,/js\/best10-canvas-drag\.js\?v=/);
+ assert.match(drag,/ここで離すと削除/);assert.match(drag,/remove&&from<picks\.length\)\{\s*const \[gone\]=picks\.splice\(from,1\);persist\(\)/);
+});

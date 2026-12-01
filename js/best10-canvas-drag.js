@@ -47,7 +47,7 @@
   }
   function finish(commit){
     clearTimeout(press?.timer);press=null;
-    if(!drag)return;const {from,to,remove}=drag;drag=null;
+    if(!drag)return;const {from,to,remove}=drag;drag=null;window.cvLastDragEnd=Date.now();
     slot.hidden=trash.hidden=true;canvas.classList.remove('cvDragging');document.documentElement.classList.remove('cvDragActive');
     ghost.classList.remove('lifted');ghost.classList.add(remove&&commit?'dropDelete':'dropping');setTimeout(()=>{ghost.hidden=true;ghost.className='cvGhost'},180);
     const msg=document.getElementById('msg');

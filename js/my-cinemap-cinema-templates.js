@@ -114,6 +114,7 @@
     if(note){noteY=titleBottom+18;const noteFit=fittedLines(ctx,note,inner*.76,2,23*fontScale,18*fontScale,artSans,noteTextWeight);noteHeight=noteFit.lines.length*noteFit.size*1.28;listTop=Math.max(listTop,noteY+noteHeight+36)}
     const items=(movies||[]).slice(0,10),rows=columns===2?5:10,bottomTarget=h-(shape==='portrait'?174:shape==='square'?142:122),gap=columns===2?72:0,cellW=(inner-gap*(columns-1))/columns,rowH=Math.max(40,(bottomTarget-listTop)/rows),listBottom=listTop+rows*rowH;
 
+    window.artworkHeaderBottom=listTop;
     drawContentScrim(ctx,w,h,p,listTop,listBottom,columns);
     ctx.save();ctx.shadowColor='rgba(0,0,0,0)';ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;ctx.textBaseline='top';ctx.fillStyle=p.fg;ctx.textAlign='center';
     writeLines(ctx,title,w/2,metrics.titleY,inner*.76,2,metrics.titleSize*fontScale,40*fontScale,font.title,font.titleWeight,1.04);

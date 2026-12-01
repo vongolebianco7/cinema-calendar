@@ -112,3 +112,10 @@ test('preview image records slot geometry for long-press drag in both template f
  assert.match(html,/js\/best10-canvas-drag\.js\?v=/);
  assert.match(drag,/ここで離すと削除/);assert.match(drag,/remove&&from<picks\.length\)\{\s*const \[gone\]=picks\.splice\(from,1\);persist\(\)/);
 });
+test('tapping the image header edits the title and note, remembered on this device',()=>{
+ const html=fs.readFileSync('my-best10.html','utf8'),js=fs.readFileSync('js/best10-title-edit.js','utf8'),art=fs.readFileSync('js/my-cinemap-art.js','utf8'),cinema=fs.readFileSync('js/my-cinemap-cinema-templates.js','utf8');
+ assert.match(html,/js\/best10-title-edit\.js\?v=/);
+ assert.match(art,/window\.artworkHeaderBottom=listTop/);assert.match(cinema,/window\.artworkHeaderBottom=listTop/);
+ assert.match(js,/cinelva-best10-heading-v1/);assert.match(js,/cvLastDragEnd/,'a drag release does not open the editor');
+ assert.match(html,/window\.CinelvaBest10Heading\?\.save\(\)/,'rating import keeps the generated title');
+});

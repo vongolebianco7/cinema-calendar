@@ -312,6 +312,7 @@ function drawArtwork(movies){
     const noteY=titleBottom+18,noteHeight=writeLines(ctx,note,w/2,noteY,inner*.78,2,21,17,artSans,400);
     ctx.restore();ctx.fillStyle=p.fg;listTop=Math.max(listTop,noteY+noteHeight+36)
   }
+  window.artworkHeaderBottom=listTop;
   ctx.textAlign='left';
   const items=(movies||[]).slice(0,10);
   const rows=columns===2?5:10;

@@ -1,0 +1,26 @@
+/* My Best 10: tap the title area of the preview image to edit the title and the optional note.
+   Writes the existing #title / #sub inputs (read by drawArtwork) and remembers them on this device. */
+(function(){
+  const canvas=document.getElementById('artCanvas'),wrap=document.getElementById('art'),title=document.getElementById('title'),sub=document.getElementById('sub');
+  if(!canvas||!wrap||!title||!sub)return;
+  const KEY='cinelva-best10-heading-v1';
+  try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved.title==='string'){title.value=saved.title.slice(0,45);sub.value=String(saved.sub||'').slice(0,60);window.render?.()}}catch{}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({title:title.value,sub:sub.value}))}catch{}};
+  window.CinelvaBest10Heading={save};
+  const panel=document.createElement('form');panel.className='ttEdit';panel.hidden=true;panel.setAttribute('aria-label','タイトルを編集');
+  panel.innerHTML='<label>タイトル<input name="t" maxlength="45" enterkeyhint="done" autocomplete="off"></label><label>ひとこと（任意）<input name="s" maxlength="60" enterkeyhint="done" autocomplete="off" placeholder="例：今年は豊作でした"></label><div class="ttActions"><button type="button" class="ttCancel">キャンセル</button><button type="submit" class="ttOk">決定</button></div>';
+  wrap.append(panel);
+  const tip=document.createElement('div');tip.className='ttTap';tip.textContent='✎ タップで編集';tip.setAttribute('aria-hidden','true');wrap.append(tip);
+  function headerRect(){const r=canvas.getBoundingClientRect(),k=r.width/canvas.width,bottom=(window.artworkHeaderBottom||300)*k;return {r,bottom}}
+  function placeTip(){const {r}=headerRect(),w=wrap.getBoundingClientRect();tip.style.top=(r.top-w.top+6)+'px'}
+  function open(){
+    panel.t.value=title.value;panel.s.value=sub.value;panel.hidden=false;tip.hidden=true;
+    const {r}=headerRect(),w=wrap.getBoundingClientRect();panel.style.top=(r.top-w.top+8)+'px';
+    setTimeout(()=>{panel.t.focus();panel.t.select()},30);
+  }
+  function close(){panel.hidden=true;tip.hidden=false}
+  panel.addEventListener('submit',e=>{e.preventDefault();title.value=panel.t.value.trim()||title.value;sub.value=panel.s.value.trim();save();close();window.render?.();const msg=document.getElementById('msg');if(msg)msg.textContent='タイトルを更新しました。'});
+  panel.querySelector('.ttCancel').onclick=close;
+  canvas.addEventListener('click',e=>{if(Date.now()-(window.cvLastDragEnd||0)<500)return;const {r,bottom}=headerRect();if(e.clientY-r.top<=bottom&&panel.hidden)open()});
+  new ResizeObserver(placeTip).observe(canvas);window.addEventListener('load',placeTip);setTimeout(placeTip,500);
+})();

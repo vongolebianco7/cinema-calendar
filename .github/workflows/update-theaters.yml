@@ -2,6 +2,7 @@ name: Update theater showtimes
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - scripts/update_theaters.py
       - .github/workflows/update-theaters.yml

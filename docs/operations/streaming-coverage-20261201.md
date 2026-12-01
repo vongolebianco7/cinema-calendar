@@ -23,7 +23,7 @@ Issue #244 の証跡。`python scripts/audit_streaming_coverage.py` の出力(�
 
 ## 読み取りと制約
 - 2026-12 は 112 件(Netflix 29 / Prime Video 42 / Hulu 26 / FOD 12 / WOWOW 2 / Disney+ 1)。#244 で指摘された 4 作品を含むことを確認済み。
-- Apple TV+ は公式フィード登録があるが、12 月の出典付き記録は 0 件。フィード側に該当がないのか未取り込みなのかは未確認で、要追加調査。
+- Apple TV+ の 12 月 0 件は取りこぼしではない。公式 Atom フィードは取得できており、候補 7 件を検出済み(`data/streaming-announcement-candidates.json`, 2026-11-30)。うち 12 月に関係するのは「Fraggle Rock: A Holiday Gift」(12/4 配信のホリデースペシャル)と「TIMBERLAKE」(4 話構成のドキュメンタリー)だが、映画かテレビ作品かの区分と配信日の確認が済んでいないため `needs_release_date_verification` のまま保留している。確認前に映画として登録しない(TV 作品の混入防止)。
 - DMM TV は出典付き記録がなく、U-NEXT / Lemino / ABEMA / TELASA は 12 月分が 0 件。公式の許諾済みフィードがないため、手動確認フロー扱い。
 - 自動発見(公式フィード)は Netflix / Prime Video / Apple TV+ の 3 サービスのみ。他は完全自動と表示しない。
 - 回帰防止: `tests/test_streaming_coverage_audit.py` が月別合計とサービス別件数の一致、および 2026-12 が 0 件でないことを検証する。

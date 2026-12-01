@@ -492,38 +492,84 @@
   },
   "availability_policy": "official_* / dolby_cinema_release: true = confirmed Japanese release, false = confirmed none, unknown = unverified. 4DX/MX4D and ScreenX are recommended only when confirmed.",
   "live_formats": {
-    "generated_at": "2026-11-30T23:33:33.864206+00:00",
+    "generated_at": "2026-12-01T00:00:41.141369+00:00",
     "source": "109シネマズ公式上映スケジュール",
-    "schedule_generated_at": "2026-09-24T12:10:06.014736+00:00",
+    "schedule_generated_at": "2026-12-01T00:00:39.989206+00:00",
     "policy": "Auto-generated from official theater schedules. A format seen here confirms a Japanese release of that version; absence proves nothing.",
     "titles": {
-      "アベンジャーズエンドゲーム": {
-        "formats": [
-          "screenx"
-        ],
-        "theaters": 1,
-        "last_seen": "2026-10-01"
-      },
-      "オデュッセイア": {
+      "duneデューン砂の惑星": {
         "formats": [
           "imax"
         ],
-        "theaters": 3,
-        "last_seen": "2026-10-01"
+        "theaters": 1,
+        "last_seen": "2026-12-02"
       },
-      "ディスクロージャーデイ": {
-        "formats": [
-          "imax"
-        ],
-        "theaters": 3,
-        "last_seen": "2026-10-01"
-      },
-      "超かぐや姫": {
+      "michaelマイケル": {
         "formats": [
           "screenx"
         ],
+        "theaters": 5,
+        "last_seen": "2026-12-03"
+      },
+      "vivant": {
+        "formats": [
+          "imax"
+        ],
+        "theaters": 9,
+        "last_seen": "2026-12-06"
+      },
+      "『ゴジラ00』": {
+        "formats": [
+          "4dx",
+          "imax"
+        ],
+        "theaters": 16,
+        "last_seen": "2026-12-03"
+      },
+      "またまたあぶない刑事": {
+        "formats": [
+          "4dx"
+        ],
+        "theaters": 9,
+        "last_seen": "2026-12-03"
+      },
+      "ザファーザーミスアド": {
+        "formats": [
+          "imax"
+        ],
         "theaters": 1,
-        "last_seen": "2026-10-01"
+        "last_seen": "2026-12-03"
+      },
+      "ザファーザーミスアドベンチャー": {
+        "formats": [
+          "imax"
+        ],
+        "theaters": 8,
+        "last_seen": "2026-12-03"
+      },
+      "デューン砂の惑星part2": {
+        "formats": [
+          "imax"
+        ],
+        "theaters": 1,
+        "last_seen": "2026-12-03"
+      },
+      "三代目jsoulbrothers": {
+        "formats": [
+          "4dx",
+          "screenx"
+        ],
+        "theaters": 15,
+        "last_seen": "2026-12-03"
+      },
+      "魔法使いの夜": {
+        "formats": [
+          "4dx",
+          "imax",
+          "screenx"
+        ],
+        "theaters": 19,
+        "last_seen": "2026-12-03"
       }
     }
   }

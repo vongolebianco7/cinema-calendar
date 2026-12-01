@@ -6,12 +6,17 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = ["index.html", "discover.html", "experience.html", "my-cinemap.html", "search.html", "rankings.html", "critic.html", "revivals.html", "theaters.html"]
 BRAND_ASSET = "assets/08AF5B56-A987-4D6E-A04C-D20E40483567.png"
-UPLOADED_ICON = "assets/cinelva_original_colors_transparent.png"
+UPLOADED_ICON = "assets/cinelva-icon.png"
+OG_ASSET = "assets/cinelva-og.png"
+# The in-page icon and OG image are generated from the supplied symbol by
+# scripts/build_home_icons.py so pages match the home-screen icon.
+SOURCE_SYMBOL = "assets/cinelva_original_colors_transparent.png"
 
 def approved_markup(text):
-    # Every route must use the exact user-uploaded transparent symbol; only cache keys vary.
+    # Every route must use the generated Cinelva icon; only cache keys vary.
     import re
-    return re.sub(r"assets/cinelva_original_colors_transparent\.png(?:\?[^\"]*)?", ICON_ASSET, text)
+    text = re.sub(r"assets/cinelva-icon\.png(?:\?[^\"]*)?", ICON_ASSET, text)
+    return re.sub(r"assets/cinelva-og\.png(?:\?[^\"]*)?", OG_ASSET, text)
 
 ICON_ASSET = UPLOADED_ICON
 # Home-screen icons are opaque, full-bleed renders of the same symbol so iOS
@@ -120,11 +125,13 @@ class BrandIdentityTests(unittest.TestCase):
             self.assertIn(f'<link rel="manifest" href="{prefix}manifest.webmanifest">', text, relative)
             self.assertIn('name="theme-color" content="#0a0c0f"', text, relative)
             og_host = "https://cinelva.app/"
-            self.assertIn('property="og:image" content="' + og_host + ICON_ASSET + '"', text, relative)
+            self.assertIn('property="og:image" content="' + og_host + OG_ASSET + '"', text, relative)
 
     def test_uploaded_brand_assets_exist(self):
         self.assertTrue((ROOT / BRAND_ASSET).exists())
         self.assertTrue((ROOT / ICON_ASSET).exists())
+        self.assertTrue((ROOT / OG_ASSET).exists())
+        self.assertTrue((ROOT / SOURCE_SYMBOL).exists())
 
     def test_my_cinemap_export_keeps_existing_canvas_brand(self):
         text = (ROOT / "js/my-cinemap-art.js").read_text(encoding="utf-8")

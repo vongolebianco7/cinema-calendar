@@ -85,3 +85,14 @@ for n,s in [('apple-touch-icon.png',180),('icon-192.png',192),('icon-512.png',51
     im=full.resize((s,s),Image.LANCZOS)
     if s<=192: im=im.filter(ImageFilter.UnsharpMask(radius=0.6,percent=60,threshold=2))
     im.save(f'{root}/{n}',optimize=True)
+
+# --- in-page assets: the same icon with a transparent outside, clipped the way
+# iOS clips the home-screen icon (~1.1%), so pages match the home screen exactly
+clip=np.clip(dist-S*0.011,0,1)
+rgba=np.dstack([np.clip(out,0,255),clip*255]).astype(np.uint8)
+page=Image.fromarray(rgba,'RGBA')
+page.resize((512,512),Image.LANCZOS).save(f'{root}/assets/cinelva-icon.png',optimize=True)
+# social preview: icon centred on the site background (no transparency for OG crawlers)
+og=Image.new('RGB',(1200,1200),(10,12,15))
+ic=page.resize((960,960),Image.LANCZOS); og.paste(ic,(120,120),ic)
+og.save(f'{root}/assets/cinelva-og.png',optimize=True)

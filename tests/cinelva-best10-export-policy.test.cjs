@@ -99,7 +99,7 @@ for(const theme of ['minimal','noir','burgundy','cinema-projector','cinema-theat
  const movies=[{title:'Film One',year:2024,director:'Director One',poster:'https://image.tmdb.org/t/p/w342/poster.jpg'}];r.context.picks=movies;
  r.context.drawArtwork(movies);r.load();r.calls.text=[];r.calls.draws=[];r.context.drawArtwork(movies);
  assert.ok(r.calls.draws.some(v=>v.includes('/poster.jpg')),'poster must be drawn');
- assert.ok(r.calls.draws.some(v=>v.includes('cinelva_original_colors_transparent.png')),'approved emblem must be drawn');
+ assert.ok(r.calls.draws.some(v=>v.includes('cinelva-icon.png')),'approved emblem must be drawn');
  assert.ok(r.calls.text.includes('Film One'));assert.ok(!r.calls.text.some(v=>/2024|Director One/.test(v)),'metadata must never return');
  assert.ok(!r.calls.text.includes('C'),'no invented emblem');
 });

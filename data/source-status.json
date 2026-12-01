@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-01T11:51:57.070Z",
+  "generated_at": "2026-12-01T11:53:26.385Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -56,13 +56,13 @@
       "status_label": "劇場の公式上映スケジュールから自動取得",
       "source": "official theater schedules",
       "source_url": null,
-      "source_observed_at": "2026-12-01T03:36:48.249Z",
+      "source_observed_at": "2026-12-01T11:33:58.799Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-theaters.yml",
       "trigger": "daily 05:25 JST",
       "coverage": "109シネマズ20館の公式上映スケジュール（8日分）。他チェーンは未収録",
-      "record_count": 4885
+      "record_count": 7624
     },
     {
       "id": "theater-directory",

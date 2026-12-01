@@ -212,7 +212,7 @@
     return rows.reduce((a,b)=>{const x=rank(a),y=rank(b);for(let i=0;i<x.length;i++){if(y[i]!==x[i])return y[i]>x[i]?b:a;}return a;});
   }
   function renderReason(row){
-    const sub=row.subscores?`<div class="screeningSubscores"><span>映像 ${stars(row.subscores.picture)}</span><span>音響 ${stars(row.subscores.audio)}</span></div>`:'';
+    const sub=row.subscores?`<div class="screeningSubscores subscoreGrid" style="display:grid;grid-template-columns:max-content max-content;column-gap:6px;row-gap:2px;align-items:center"><span>映像</span><span>${stars(row.subscores.picture)}</span><span>音響</span><span>${stars(row.subscores.audio)}</span></div>`:'';
     const src=row.sources&&row.sources.length?`<div class="screeningSources">${row.sources.map(s=>s.url?`<a target="_blank" rel="noopener noreferrer" href="${String(s.url)}">${String(s.label||'公式情報')} ↗</a>`:`<span>${String(s.label||'')}</span>`).join('')}</div>`:'';
     return `${sub}<div class="screeningReason">${row.reason}</div><div class="screeningEvidenceState">${row.availability}</div>${src}`;
   }

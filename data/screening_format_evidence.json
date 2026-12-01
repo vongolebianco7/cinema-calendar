@@ -127,6 +127,30 @@
         "sports": 5
       }
     },
+    "157336": {
+      "title": "Interstellar",
+      "imax_camera": "imax_film",
+      "imax_expanded_ratio": "mixed",
+      "filmed_for_imax": true,
+      "imax_dmr_only": false,
+      "director_or_dp_intent": "IMAX公式：本作はIMAXフィルムカメラで撮影された作品で、一部シーン（1時間超）がIMAXカメラによる撮影。",
+      "sources": [
+        {
+          "label": "IMAX — Interstellar",
+          "url": "https://www.imax.com/movie/interstellar",
+          "formats": [
+            "imax"
+          ]
+        },
+        {
+          "label": "IMAX — Interstellar press release (IMAXカメラ撮影シーン)",
+          "url": "https://www.imax.com/md/pr/christopher-nolans-interstellar-receive-widest-ever-global",
+          "formats": [
+            "imax"
+          ]
+        }
+      ]
+    },
     "872585": {
       "title": "Oppenheimer",
       "imax_camera": "imax_film",

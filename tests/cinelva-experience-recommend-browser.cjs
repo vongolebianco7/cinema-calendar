@@ -1,0 +1,42 @@
+const {chromium,webkit}=require('playwright'),{spawn}=require('child_process'),net=require('net'),assert=require('assert/strict'),{waitForLocalServer}=require('./helpers/local-server.cjs');
+const mockBackendApi=require('./helpers/mock-backend-api.cjs');
+// 上映方式ページ: 共通モデル(screening-model-v7)による「いちばんのおすすめ」判定の回帰テスト。
+(async()=>{
+ const listener=net.createServer();await new Promise(r=>listener.listen(0,'127.0.0.1',r));const port=listener.address().port;await new Promise(r=>listener.close(r));
+ const server=spawn('python',['-m','http.server',String(port),'--bind','127.0.0.1'],{stdio:'ignore'});let browser;
+ const films={
+  anime:{id:9001,tmdbId:9001,title:'アニメ冒険譚',year:2026,genres:['Animation','Adventure','Family'],overview:'空を飛ぶ少年の冒険。レース。'},
+  imax:{id:9002,tmdbId:9002,title:'テスト作品',year:2026,genres:['Science Fiction','Action','Adventure'],overview:'宇宙を舞台にした大規模な戦争と追跡。'}
+ };
+ try{await waitForLocalServer(port);browser=await (process.env.CINELVA_BROWSER==='webkit'?webkit:chromium).launch(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN,args:['--no-sandbox']}:{});
+  const context=await browser.newContext({viewport:{width:390,height:844}});await mockBackendApi(context);
+  await context.route('**/data/screening_live_formats.json',r=>r.fulfill({json:{titles:{'テスト作品':{formats:['imax'],theaters:3,last_seen:'2026-12-02'}}}}));
+  let current=films.anime;
+  await context.route('**/api/movies?*',r=>r.fulfill({json:{movies:[current],external:[]}}));
+  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const pick=async film=>{current=film;await page.locator('#formatFilm').fill(film.title);await page.locator('[data-candidate-index="0"]').waitFor();await page.locator('[data-candidate-index="0"]').click();await page.locator('.formatBest').waitFor()};
+  await page.goto(`http://127.0.0.1:${port}/experience.html`,{waitUntil:'domcontentloaded'});
+  // 1) アニメは4DX/MX4Dが一押しにならず、結論カードが1つだけ出る。
+  await pick(films.anime);
+  assert.equal(await page.locator('.formatBest').count(),1);
+  assert.match(await page.locator('.formatBestLabel').innerText(),/いちばんのおすすめ/);
+  assert.doesNotMatch(await page.locator('.formatBestHead b').innerText(),/4DX|MX4D/);
+  const motionRow=page.locator('.formatOthers .formatScore',{hasText:/4DX|MX4D/});
+  assert.equal(await motionRow.count(),1);
+  assert.ok((await motionRow.locator('strong').innerText()).split('★').length-1<=2,'anime motion score must be capped at 2 stars');
+  // 2) 劇場公式スケジュールで確認できた方式は「確認できた根拠」に出る。
+  await pick(films.imax);
+  const evidence=await page.locator('.formatBest .formatEvidence').innerText();assert.match(evidence,/確認できた根拠/);assert.match(evidence,/IMAX/);
+  assert.match(await page.locator('.formatBestHead b').innerText(),/IMAX/);
+  assert.ok(await page.locator('.formatBest a.screenLink[href*="theaters.html?format=IMAX"]').count()>=1);
+  // 3) 詳細タブへ遷移でき、?tab= のディープリンクが効く。
+  await page.locator('.formatBest [data-go-tab]').first().click();assert.equal(await page.locator('#aspect').isVisible(),true);
+  await page.goto(`http://127.0.0.1:${port}/experience.html?tab=special`,{waitUntil:'domcontentloaded'});assert.equal(await page.locator('#special').isVisible(),true);assert.equal(await page.locator('#formatFinder').isVisible(),false);
+  await page.goto(`http://127.0.0.1:${port}/experience.html?tab=unknown`,{waitUntil:'domcontentloaded'});assert.equal(await page.locator('#formatFinder').isVisible(),true);
+  // 4) 390px幅でページ全体が横にはみ出さない。
+  await pick(films.imax);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+  assert.deepEqual(errors,[]);await context.close();
+  console.log('Experience recommendation (shared screening model): passed');
+ }finally{await browser?.close();server.kill()}
+})().catch(e=>{console.error(e);process.exitCode=1});

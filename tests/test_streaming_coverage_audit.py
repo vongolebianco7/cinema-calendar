@@ -38,6 +38,16 @@ class StreamingCoverageAuditTests(unittest.TestCase):
             else:
                 self.assertEqual(row["premiere_discovery"], "no_cited_premiere_records")
 
+    def test_monthly_coverage_matches_cited_records_per_service(self):
+        result = audit()
+        for row in result["services"]:
+            self.assertEqual(sum(row["cited_records_by_month"].values()), row["records_with_https_citations"])
+            for month in row["cited_records_by_month"]:
+                self.assertRegex(month, r"^\d{4}-\d{2}$")
+        self.assertEqual(sum(result["cited_records_by_month"].values()), result["cited_curated_record_count"])
+        december = result["cited_records_by_month"].get("2026-12", 0)
+        self.assertGreater(december, 0, "December 2026 premieres (#244) must be covered")
+
     def test_cli_persists_machine_readable_report_atomically(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "nested" / "coverage.json"

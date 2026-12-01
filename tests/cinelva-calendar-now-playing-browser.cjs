@@ -25,8 +25,13 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
     assert.equal(await page.locator('.calendar [data-now-film-id="42"] .cinelva-now-playing-label').first().innerText(),'上映中');
    }
    if(route==='index.html'&&theme==='dark'){
-    await page.locator('.modeTab[data-mode="streaming"]').click();
+    // Pin the calendar to the verified November 5 week so the check does not depend on today's date.
+    await page.goto(`http://127.0.0.1:${port}/${route}?mode=streaming&date=2026-11-05`,{waitUntil:'domcontentloaded'});
     const sirat=page.locator('.streamMovie').filter({hasText:'シラート'});
+    // Wait for the streaming calendar to render before deciding whether to navigate;
+    // only walk back month by month if the pinned date was not honoured.
+    const pinned=await sirat.waitFor({timeout:10000}).then(()=>true,()=>false);
+    for(let i=0;!pinned&&i<24&&!(await sirat.count());i++){await page.locator('#prev').click();await page.waitForTimeout(150);}
     await sirat.waitFor();
     assert.equal(await sirat.locator('.streamMovieDate').innerText(),'11/05','Sirāt appears on its verified November 5 streaming date');
     assert.equal(await sirat.locator('img').getAttribute('src'),'https://image.tmdb.org/t/p/w500/wcJ4lx6arqF3WsjUmXmeGR65wOB.jpg','Sirāt uses the canonical TMDB poster');

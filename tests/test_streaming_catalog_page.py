@@ -8,18 +8,18 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class CurrentStreamingCatalogContractTests(unittest.TestCase):
     def test_page_uses_observed_availability_separately_from_premiere_dates(self):
-        page = (ROOT / "streaming.html").read_text(encoding="utf-8")
+        page = (ROOT / "discover.html").read_text(encoding="utf-8") + (ROOT / "js/cinelva-watch-now.js").read_text(encoding="utf-8")
         self.assertIn('fetch("data/availability.json"', page)
         self.assertIn("entry.checked_at", page)
         self.assertIn("7*86400000", page)
         self.assertIn('id="theatricalTab"', page)
         self.assertIn('id="streamingTab"', page)
-        self.assertIn('class="tabs streamingFilters"', page)
+        self.assertIn('class="wnControls streamingFilters"', page)
         self.assertIn("配信状況は直近の確認結果です。", page)
         self.assertNotIn("直近7日以内に観測がないサービスは掲載していません", page)
 
     def test_page_exposes_services_and_distinct_access_types(self):
-        page = (ROOT / "streaming.html").read_text(encoding="utf-8")
+        page = (ROOT / "discover.html").read_text(encoding="utf-8") + (ROOT / "js/cinelva-watch-now.js").read_text(encoding="utf-8")
         for service in ("Netflix", "Prime Video", "U-NEXT", "Disney+", "ABEMA", "WOWOW", "Hulu", "FOD", "Apple TV+", "Lemino", "DMM TV", "TELASA"):
             self.assertIn('"' + service + '"', page)
         for kind in ("flatrate", "rent", "buy"):
@@ -29,8 +29,14 @@ class CurrentStreamingCatalogContractTests(unittest.TestCase):
 
     def test_homepage_links_to_catalog(self):
         home = (ROOT / "index.html").read_text(encoding="utf-8")
-        self.assertIn('href="streaming.html"', home)
-        self.assertIn("劇場公開中・配信中", home)
+        self.assertIn('href="discover.html#watchNow"', home)
+        self.assertIn("いま観られる作品", home)
+
+    def test_legacy_streaming_url_redirects_to_discover(self):
+        legacy = (ROOT / "streaming.html").read_text(encoding="utf-8")
+        self.assertIn("discover.html?view=streaming", legacy)
+        redirects = (ROOT / "_redirects").read_text(encoding="utf-8")
+        self.assertIn("/streaming.html /discover.html?view=streaming 301", redirects)
 
     def test_current_snapshot_has_substantial_japan_availability_observations(self):
         data = json.loads((ROOT / "data/availability.json").read_text(encoding="utf-8"))

@@ -9,7 +9,9 @@ const engine=process.env.CINELVA_BROWSER||'chromium';
  const fresh=()=>({schema_version:1,region:'JP',source:{id:'tmdb',endpoint:'/movie/now_playing'},complete:true,generated_at:new Date().toISOString(),movies});
  try{
   await waitForLocalServer(port);browser=await require('playwright')[engine].launch();fs.mkdirSync('artifacts/now-playing',{recursive:true});
-  for(const theme of ['light','dark'])for(const route of ['discover.html','cinelva/discover.html']){
+  for(const theme of ['light','dark'])for(const route of ['cinelva/discover.html']){
+   // discover.html now shows いま観られる (js/cinelva-watch-now.js, covered by cinelva-streaming-catalog-browser.cjs);
+   // the #nowPlaying module remains on the retired /cinelva/ mirror.
    const context=await browser.newContext({viewport:{width:390,height:844}});let payload=fresh(),fail=false;
    await context.addInitScript(t=>localStorage.setItem('cinelva-theme-v1',t),theme);
    await context.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.fulfill({status:503,headers:{'access-control-allow-origin':'*'},contentType:'application/json',body:'{}'}));
@@ -44,7 +46,7 @@ const engine=process.env.CINELVA_BROWSER||'chromium';
    await assertTextContrast(page,['#nowPlaying h2','#nowPlaying .presetCardTitle','#nowPlaying label'],`${engine}/${theme}/${route}`);
    await section.screenshot({path:`artifacts/now-playing/${engine}-${theme}-${route.replaceAll('/','-')}.png`});
    await page.waitForLoadState('networkidle');await cards.first().click();await page.locator('#detail h2').waitFor();assert.equal(await page.locator('#detail h2').innerText(),movies[0].title);assert.equal(new URL(page.url()).searchParams.get('id'),String(movies[0].id));
-   if(theme==='light'&&route==='discover.html'){
+   if(theme==='light'&&route==='cinelva/discover.html'){
     for(const [value,message] of [[{...fresh(),movies:[]},'上映中の作品はありません'],[{...fresh(),generated_at:new Date(Date.now()-37*3600000).toISOString()},'上映情報はありません'],[{...fresh(),generated_at:new Date(Date.now()+3600000).toISOString()},'上映情報を取得できません'],[{...fresh(),region:'US'},'上映情報を取得できません'],[null,'上映情報を取得できません']]){
      payload=value;fail=value===null;await page.waitForLoadState('networkidle');await page.goto(`http://127.0.0.1:${port}/${route}`,{waitUntil:'domcontentloaded'});await page.waitForFunction(text=>document.querySelector('#nowPlaying [data-now-status]')?.textContent.includes(text),message);assert.equal(await cards.count(),0);assert.equal(await section.locator('[data-now-controls]').isVisible(),false);
     }

@@ -393,13 +393,30 @@ function attachInlineScore(button,movie) {
  bookmark.style.setProperty('cursor','pointer','important');
  bookmark.style.setProperty('position','relative','important');
  bookmark.style.setProperty('z-index','10','important');
- // Compact geometry: 2 x 17px rows, 17px buttons, 4px vertical padding.
+ // Compact geometry: two 17px rating rows beside two 26x43px action hit areas.
  const force=(el,values)=>Object.entries(values).forEach(([k,v])=>el.style.setProperty(k,v,'important'));
- force(controls,{'display':'grid','grid-template-columns':'minmax(0,1fr) 17px','grid-template-rows':'35px','align-items':'center','column-gap':'3px','width':'100%','box-sizing':'border-box','height':'43px','min-height':'43px','max-height':'43px','padding':'4px 5px','overflow':'hidden'});
  force(ratings,{'display':'grid','grid-template-columns':'minmax(0,1fr)','grid-template-rows':'17px 17px','grid-column':'1','grid-row':'1','align-items':'center','width':'100%','min-width':'0','height':'35px','min-height':'35px','max-height':'35px','gap':'1px','overflow':'hidden','visibility':'visible','opacity':'1'});
  for(const line of [personal,audience])force(line,{'display':'grid','grid-template-columns':'minmax(0,1fr) auto','align-items':'center','gap':'2px','width':'100%','min-width':'0','height':'17px','min-height':'17px','max-height':'17px','font-size':'10px','line-height':'17px','overflow':'hidden','white-space':'nowrap','visibility':'visible'});
- force(actions,{'display':'grid','grid-template-columns':'17px','grid-template-rows':'17px 17px','grid-column':'2','grid-row':'1','align-items':'center','justify-content':'center','gap':'1px','width':'17px','height':'35px','min-height':'35px','max-height':'35px'});
- for(const action of [button,bookmark]){force(action,{'display':'grid','place-items':'center','width':'17px','min-width':'17px','max-width':'17px','height':'17px','min-height':'17px','max-height':'17px','padding':'0','margin':'0','border':'1px solid #525765','border-radius':'4px','box-sizing':'border-box','background':'transparent','transform':'none'});const svg=action.querySelector('svg');if(svg)force(svg,{'width':'12px','height':'12px','min-width':'12px','min-height':'12px'});}
+ // Tap targets: when the card has room, each action owns a 26x43px hit area (full control height) and the visible box is drawn on the icon.
+ // Very narrow cards keep the original stacked 17px geometry so actions never overflow the card.
+ const applyActionGeometry=wide=>{
+  const common={'display':'grid','width':'100%','box-sizing':'border-box','height':'43px','min-height':'43px','max-height':'43px','overflow':'hidden','align-items':'center'};
+  force(controls,wide?{...common,'grid-template-columns':'minmax(0,1fr) 52px','grid-template-rows':'43px','column-gap':'2px','padding':'0 0 0 5px'}:{...common,'grid-template-columns':'minmax(0,1fr) 17px','grid-template-rows':'35px','column-gap':'3px','padding':'4px 5px'});
+  const size=wide?'52px':'17px';
+  force(actions,{'display':'grid','grid-template-columns':wide?'26px 26px':'17px','grid-template-rows':wide?'43px':'17px 17px','grid-column':'2','grid-row':'1','align-items':wide?'stretch':'center','justify-content':wide?'end':'center','gap':wide?'0':'1px','width':size,'min-width':size,'max-width':size,'height':wide?'43px':'35px','min-height':wide?'43px':'35px','max-height':wide?'43px':'35px'});
+  for(const action of [button,bookmark]){
+   const w=wide?'26px':'17px',h=wide?'43px':'17px';
+   force(action,{'display':'grid','place-items':'center','width':w,'min-width':w,'max-width':w,'height':h,'min-height':h,'max-height':h,'padding':'0','margin':'0','border':wide?'0':'1px solid #525765','border-radius':wide?'0':'4px','box-sizing':'border-box','background':'transparent','transform':'none','touch-action':'manipulation','-webkit-tap-highlight-color':'transparent'});
+   const svg=action.querySelector('svg');
+   if(svg)force(svg,wide?{'width':'19px','height':'19px','min-width':'19px','min-height':'19px','max-width':'19px','max-height':'19px','flex':'0 0 19px','padding':'2px','border':'1px solid #525765','border-radius':'4px','box-sizing':'border-box','overflow':'visible'}:{'width':'12px','height':'12px','min-width':'12px','min-height':'12px','max-width':'12px','max-height':'12px','flex':'0 0 12px','padding':'0','border':'0','border-radius':'0','box-sizing':'content-box','overflow':'visible'});
+  }
+  controls.dataset.actionLayout=wide?'wide':'stacked';
+ };
+ // 52px actions + 5px padding + room for "MY 未鑑賞" / "TMDB 0.0" (~48px).
+ // Geometry changes are deferred to the next frame and applied only when the layout mode flips, so the observer never re-enters within one frame.
+ const fitActions=()=>{const width=controls.getBoundingClientRect().width;if(!width)return;const wide=width>=105;if(controls.dataset.actionLayout!==(wide?'wide':'stacked'))applyActionGeometry(wide)};
+ applyActionGeometry(true);fitActions();
+ if(typeof ResizeObserver==='function'){controls.__cinelvaFitActions=fitActions;(window.__cinelvaActionResize||(window.__cinelvaActionResize=new ResizeObserver(entries=>{const targets=entries.map(entry=>entry.target);requestAnimationFrame(()=>{for(const target of targets)target.__cinelvaFitActions?.()})}))).observe(controls);}
  root.addEventListener('cinelva-record-updated',updatePersonal);
  updatePersonal();
  for(const type of ['pointerdown','pointermove','pointerup','touchstart','touchmove','touchend','mousedown','mouseup','click','dblclick']){

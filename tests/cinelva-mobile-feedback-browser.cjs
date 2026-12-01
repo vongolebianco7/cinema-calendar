@@ -25,16 +25,22 @@ const {assertTextContrast}=require('./helpers/text-contrast.cjs');
      assert.equal(await page.locator('#format').getAttribute('type'),'hidden','Best 10 exports use the agreed fixed portrait format');
      assert.equal(await page.locator('#format').inputValue(),'portrait');
      assert.equal(await page.locator('.exportAspectLabel').textContent(),'画像サイズ 縦長 · 4:5','only the agreed vertical image shape is offered');
-     await page.selectOption('#artworkTitleMode','original');
+     /* Design controls live in the style dock under the preview; the original selects are hidden. */
+     const dockPick=async(tab,label)=>{await page.locator(`.styleDock .sdTab[data-tab="${tab}"]`).click();await page.locator('.styleDock .sdChoice',{hasText:label}).first().click();};
+     await dockPick('display','原題（英語）');
      await page.waitForFunction(()=>document.querySelector('#artCanvas')?.getAttribute('aria-label')?.includes('The Wolf of Wall Street'));
      assert.match(await page.locator('#artCanvas').getAttribute('aria-label'),/The Wolf of Wall Street/,'original title is rendered in the shareable image');
-     await page.selectOption('#artworkTitleMode','japanese');
+     await dockPick('display','日本語タイトル');
      await page.waitForFunction(()=>document.querySelector('#artCanvas')?.getAttribute('aria-label')?.includes('ウルフ・オブ・ウォールストリート'));
-     await page.locator('#saveList').click();
-     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('cinemap-my-saved-list')).artworkTitleMode),'japanese','title mode persists with the existing Best 10 image settings');
+     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('cinemap-my-saved-list')).artworkTitleMode),'japanese','title mode is saved automatically with the existing Best 10 image settings');
      await page.evaluate(()=>localStorage.setItem('cinemap-my-saved-list',JSON.stringify({...JSON.parse(localStorage.getItem('cinemap-my-saved-list')),format:'landscape'})));
-     await page.locator('#loadList').click();
+     await dockPick('display','原題（英語）');
+     await page.evaluate(()=>localStorage.setItem('cinemap-my-saved-list',JSON.stringify({...JSON.parse(localStorage.getItem('cinemap-my-saved-list')),format:'landscape'})));
+     await page.reload({waitUntil:'domcontentloaded'});
+     await page.waitForFunction(()=>document.querySelector('#artCanvas')?.getAttribute('aria-label')?.includes('The Wolf of Wall Street'));
+     assert.equal(await page.locator('#artworkTitleMode').inputValue(),'original','design settings are restored when the page is reopened');
      assert.equal(await page.locator('#format').inputValue(),'portrait','legacy saved shape settings are normalized without changing movie records');
+     await dockPick('display','日本語タイトル');
      await page.waitForFunction(()=>document.querySelector('#list .item'));
      await assertTextContrast(page,['#list .item>b','#list .item a','#list .compactMovieMeta'],`${theme} best10`);
      for(const layout of ['single','double']){
@@ -42,7 +48,7 @@ const {assertTextContrast}=require('./helpers/text-contrast.cjs');
       assert.deepEqual(await page.locator('#artCanvas').evaluate(c=>[c.width,c.height]),[1600,2000],'all layouts keep the same portrait export dimensions');
       assert.ok(await page.locator('#artCanvas').getAttribute('aria-label'));
      }
-     await page.selectOption('#layout','double');await page.evaluate(()=>drawArtwork(picks));
+     await dockPick('layout','左右2列');await page.evaluate(()=>drawArtwork(picks));
      await page.waitForFunction(()=>artworkReady());
      assert.ok(await page.locator('#artCanvas').evaluate(c=>c.toDataURL('image/png').startsWith('data:image/png')),'CORS-safe PNG');
      // Inspect raster pixels as well as DOM text; a nonempty data URL alone can be blank.

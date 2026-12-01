@@ -13,12 +13,28 @@
   hint.after(dock);
   const rail=dock.querySelector('.sdRail');let tab='template',thumbTimer=0,thumbSeq=0;
   const $=id=>document.getElementById(id);
+  const SAVED='cinemap-my-saved-list';
+  /* The save/load buttons left with the middle edit area, so design settings are saved on every change
+     (same snapshot format as before) and restored when the page opens. */
+  function saveSettings(){try{if(typeof snapshot==='function')localStorage.setItem(SAVED,JSON.stringify(snapshot()))}catch{}}
+  function restoreSettings(){
+    let s=null;try{s=JSON.parse(localStorage.getItem(SAVED)||'null')}catch{}
+    if(!s||typeof s!=='object')return;
+    const mode=$('artworkTitleMode'),layout=$('layout'),format=$('format'),theme=$('theme');
+    if(mode&&[...mode.options].some(o=>o.value===s.artworkTitleMode))mode.value=s.artworkTitleMode;
+    if(layout&&[...layout.options].some(o=>o.value===s.layout))layout.value=s.layout;
+    if(format)format.value='portrait';
+    let cinemaSaved=false;try{cinemaSaved=!!localStorage.getItem('cinemap-my-cinema-theme')}catch{}
+    if(theme&&!cinemaSaved&&/^(minimal|noir|burgundy)$/.test(String(s.theme||''))){theme.value=s.theme;if(typeof syncThemeChoices==='function')syncThemeChoices()}
+    window.render?.();
+  }
+  restoreSettings();
   const fire=el=>{el.dispatchEvent(new Event('change',{bubbles:true}));window.render?.()};
   function themeButtons(){return [...document.querySelectorAll('#themeChoices button[data-theme]')].filter(b=>getComputedStyle(b).display!=='none')}
   function choice(label,active,onPick,extra){
     const b=document.createElement('button');b.type='button';b.className='sdChoice'+(active?' on':'');b.setAttribute('aria-pressed',active?'true':'false');
     if(extra)b.append(extra);const t=document.createElement('span');t.className='sdLabel';t.textContent=label;b.append(t);
-    b.onclick=()=>{onPick();paint()};return b;
+    b.onclick=()=>{onPick();saveSettings();paint()};return b;
   }
   const scrollByTab={};
   function paint(){

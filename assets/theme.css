@@ -287,14 +287,16 @@ body .gTop .gBrand .gBrandWord,body .gDrawerHead .gBrand .gBrandWord{
  font:600 21px/1 Georgia,"Times New Roman",serif!important;letter-spacing:-.045em!important;white-space:nowrap
 }
 @media(max-width:370px){body .gTop .gBrand .gBrandWord,body .gDrawerHead .gBrand .gBrandWord{font-size:18px!important}}
-/* Highlight the complete personal-rating row, including its eye button. */
-html[data-theme="light"] .cinelva-rating-controls.is-watched .cinelva-rating-personal,
-html[data-theme="light"] .cinelva-rating-controls.is-watched .cinelva-rating-personal :is(.rating-caption,.rating-value),
-html[data-theme="light"] .cinelva-rating-controls.is-watched .cinelva-rating-actions .cinelva-rate-button.is-watched{
- color:#624600!important;background:#f5d36c!important;
+/* Watched films: no background band (it cut the buttons in half). The MY
+   score is shown in bold dark gold and the eye button is filled as a whole. */
+html[data-theme="light"] .cinelva-rating-controls.is-watched .cinelva-rating-personal :is(.rating-caption,.rating-value){
+ color:#8a6100!important;font-weight:700!important;background:transparent!important;
 }
-html[data-theme="light"] .cinelva-rating-controls.is-watched{
- background:linear-gradient(to bottom,#f5d36c 0 50%,#eeeae2 50% 100%)!important;
+html[data-theme="light"] .cinelva-rating-controls.is-watched .cinelva-rating-actions .cinelva-rate-button.is-watched{
+ color:#624600!important;background:transparent!important;
+}
+html[data-theme="light"] .cinelva-rating-controls.is-watched .cinelva-rating-actions .cinelva-rate-button.is-watched svg{
+ background:#f5d36c!important;
 }
 html[data-theme="dark"] .cinelva-rating-controls.is-watched .cinelva-rating-personal,
 html[data-theme="dark"] .cinelva-rating-controls.is-watched .cinelva-rating-personal :is(.rating-caption,.rating-value),

@@ -60,7 +60,9 @@ const {chromium,webkit}=require('playwright'),{spawn}=require('child_process'),n
   assert.match(tvStatus,/人が公式出典を確認して登録[\s\S]*TMDB作品情報の照合[\s\S]*全国全局の網羅を保証しない/);
   assert.ok(tvStatus.includes(`収録件数：${tvRecordCount}件`),'TV source status count matches its registry record');
   const showtimes=await page.locator('[data-source-category="theater-showtimes"]').innerText();
-  assert.match(showtimes,/許諾確認待ち・自動取得停止中[\s\S]*収録件数：1225件[\s\S]*job disabled/);
+  const showtimesCount=require('../data/source-status.json').sources.find(source=>source.id==='theater-showtimes').record_count;
+  assert.match(showtimes,/許諾確認待ち・自動取得停止中[\s\S]*job disabled/);
+  assert.ok(showtimes.includes(`収録件数：${showtimesCount}件`),'theater showtimes status count matches its registry record');
   const nowPlaying=await page.locator('[data-source-category="now-playing"]').innerText();
   const expectedNowPlayingCount=require('../data/now_playing.json').movies.length;
   assert.ok(nowPlaying.includes(`収録件数：${expectedNowPlayingCount}件`),'source status count matches the collected TMDB snapshot');

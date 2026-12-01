@@ -7,7 +7,7 @@ const out = 'artifacts/marketing-screenshots';
 const surfaces = [
   ['01-calendar', '/index.html'],
   ['02-discover', '/discover.html'],
-  ['03-streaming', '/streaming.html'],
+  ['03-streaming', '/discover.html?view=streaming'],
   ['04-rankings', '/rankings.html'],
   ['05-theaters', '/theaters.html'],
   ['06-screening-formats', '/experience.html'],

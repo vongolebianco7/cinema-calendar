@@ -64,11 +64,17 @@
   }
   // Must stay identical to norm_title() in scripts/sync_live_formats.py.
   const TAG_RE=/[\[［(（][^\]］)）]+[\]］)）]/g;
-  const normTitle=t=>String(t||'').replace(TAG_RE,'').normalize('NFKC').replace(/[\s/:・\-~〜!?.,、。'"“”…]/g,'').toLowerCase();
+  const normTitle=t=>String(t||'').replace(TAG_RE,'').normalize('NFKC').replace(/[\s/:・\-~〜!?.,、。'"“”…『』「」【】〈〉《》]/g,'').toLowerCase();
   // Formats seen on official theater schedules confirm that version is released in Japan.
   function liveEvidence(m,db){
     const titles=(db.live_formats&&db.live_formats.titles)||{};
-    const hit=[m.title,m.original_title].map(normTitle).filter(Boolean).map(k=>titles[k]).find(Boolean);
+    const keys=[m.title,m.original_title].map(normTitle).filter(Boolean);
+    let hit=keys.map(k=>titles[k]).find(Boolean);
+    // Schedules sometimes truncate long titles: accept a unique prefix match of 6+ characters.
+    if(!hit){
+      const cands=Object.keys(titles).filter(t=>keys.some(k=>Math.min(k.length,t.length)>=6&&(k.startsWith(t)||t.startsWith(k))));
+      if(cands.length===1)hit=titles[cands[0]];
+    }
     if(!hit)return {};
     const f=new Set(hit.formats||[]),out={};
     if(f.has('imax'))out.official_imax_release=true;

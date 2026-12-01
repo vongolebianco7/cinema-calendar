@@ -15,7 +15,7 @@ TAG_RE = re.compile(r"[\[［(（]([^\]］)）]+)[\]］)）]")
 def norm_title(title):
     # Must stay identical to normTitle() in js/screening-model-v7.js.
     t = unicodedata.normalize("NFKC", TAG_RE.sub("", str(title or "")))
-    return re.sub(r"[\s/:・\-~〜!?.,、。'\"“”…]", "", t).lower()
+    return re.sub(r"[\s/:・\-~〜!?.,、。'\"“”…『』「」【】〈〉《》]", "", t).lower()
 
 
 def formats_of(title, screen=""):

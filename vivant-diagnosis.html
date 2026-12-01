@@ -64,6 +64,7 @@
 .movies>.movie .movieInfo h3{font-size:12px!important;line-height:1.3!important;margin:2px 0 0!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .movies>.movie .movieNum{font-size:9px!important}
 .movies>.movie .genre{font-size:10px!important}
+.movieReason{margin:5px 0 0;font-size:9px;line-height:1.45;color:#c9b27a;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
 @media(min-width:640px){.movies{max-width:520px}}
 </style></head>
 <body>
@@ -89,7 +90,7 @@
   <section id="result" class="result hidden" aria-live="polite"></section>
   <footer class="siteFooter">回答は保存されません。</footer>
 </main>
-<script src="js/vivant-diagnosis.js?v=20261201-cols-1990"></script><script>(()=>{const b=document.getElementById('gMenuBtn'),d=document.getElementById('gDrawer'),m=document.getElementById('gDrawerMask'),x=document.getElementById('gDrawerClose');if(!b||!d||!m)return;const open=()=>{d.classList.add('show');m.classList.add('show')},close=()=>{d.classList.remove('show');m.classList.remove('show')};b.onclick=open;m.onclick=close;x?.addEventListener('click',close)})();</script>
+<script src="js/vivant-diagnosis.js?v=20261201-logic"></script><script>(()=>{const b=document.getElementById('gMenuBtn'),d=document.getElementById('gDrawer'),m=document.getElementById('gDrawerMask'),x=document.getElementById('gDrawerClose');if(!b||!d||!m)return;const open=()=>{d.classList.add('show');m.classList.add('show')},close=()=>{d.classList.remove('show');m.classList.remove('show')};b.onclick=open;m.onclick=close;x?.addEventListener('click',close)})();</script>
 <script>
 (() => {
   const data = window.VivantDiagnosis;
@@ -185,7 +186,7 @@
     const cards = document.createElement('div'); cards.className = 'movies'; cards.setAttribute('aria-label', 'おすすめ映画');
     picks.forEach((movie, movieIndex) => {
       const article = document.createElement('article'); article.className = 'movie';
-      article.innerHTML = `<div class="moviePoster" aria-label="${escapeHtml(movie.title)}のポスター"><span class="posterLoading">ポスター検索中</span></div><div class="movieInfo"><span class="movieNum">PICK 0${movieIndex + 1}</span><h3>${escapeHtml(movie.title)}</h3><span class="genre">${escapeHtml(movie.genre)}${movie.year ? ' · ' + movie.year : ''}</span></div>`;
+      article.innerHTML = `<div class="moviePoster" aria-label="${escapeHtml(movie.title)}のポスター"><span class="posterLoading">ポスター検索中</span></div><div class="movieInfo"><span class="movieNum">PICK 0${movieIndex + 1}</span><h3>${escapeHtml(movie.title)}</h3><span class="genre">${escapeHtml([movie.genre, movie.year].filter(Boolean).join(' · '))}</span>${movie.reason ? `<p class="movieReason">${escapeHtml(movie.reason)}</p>` : ''}</div>`;
       const posterBox = article.querySelector('.moviePoster');
       cards.append(article);
     });

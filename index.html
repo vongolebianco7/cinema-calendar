@@ -619,12 +619,23 @@ function renderCal(){if(mode==="festival"||mode==="events"){renderOutdoorCalenda
     let d=new Date(m.date+"T00:00:00");
     return m.event==="tv"&&d>=ws&&d<=we
    }).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||"").localeCompare(b.time||"")||a.title.localeCompare(b.title,"ja"));
-   let cards=weekMovies.map(m=>{
+   // One card per work: the same film aired on several channels in a week is shown once, with the other broadcasts listed.
+   let tvGroups=new Map();
+   for(const row of weekMovies){
+    const workKey=String(row.tmdbId||row.tmdb_id||(row.title||"").normalize("NFKC").replace(/[\s\p{P}]/gu,"").toLowerCase());
+    if(!tvGroups.has(workKey))tvGroups.set(workKey,[]);
+    tvGroups.get(workKey).push(row);
+   }
+   const tvWorks=[...tvGroups.values()];
+   let cards=tvWorks.map(rows=>{
+    const m=rows[0];
     let idx=movies.indexOf(m),date=m.date.slice(5).replace("-","/");
     let status=m.terrestrial_first===true?'<span class="tvFirstBadge">初</span><span>地上波初</span>':m.terrestrial_first===false?'<span class="tvStatusMuted">以前にも放映あり</span>':'<span class="tvStatusMuted">初放送未確認</span>';
-    return '<article class="tvMovie" data-mi="'+idx+'"><div class="tvMoviePoster" data-now-film-id="'+(globalThis.CinelvaCalendarNowPlaying?.id(m)||'')+'">'+(m.poster?calendarImg(m.poster):missingPoster())+'</div><div class="tvMovieBody"><div class="tvMovieTop"><span class="tvMovieDate">'+date+'</span><span class="tvMovieTime">'+(m.time||"時間未確認")+'</span></div><div class="tvMovieChannel" style="background:'+tvChannelColor(m.service)+';color:#fff">'+(m.service||"放送局未確認")+'</div><div class="tvMovieProgram">'+(m.program||"番組名未確認")+'</div><div class="tvMovieTitle">'+m.title+'</div><div class="tvMovieStatus">'+status+'</div></div></article>'
+    let others=rows.slice(1).map(r=>r.service+' '+r.date.slice(5).replace("-","/")+' '+(r.time||"時間未確認")).join('<br>');
+    let otherHtml=others?'<div class="tvMovieStatus"><span class="tvStatusMuted">ほかの放送：<br>'+others+'</span></div>':'';
+    return '<article class="tvMovie" data-mi="'+idx+'"><div class="tvMoviePoster" data-now-film-id="'+(globalThis.CinelvaCalendarNowPlaying?.id(m)||'')+'">'+(m.poster?calendarImg(m.poster):missingPoster())+'</div><div class="tvMovieBody"><div class="tvMovieTop"><span class="tvMovieDate">'+date+'</span><span class="tvMovieTime">'+(m.time||"時間未確認")+'</span></div><div class="tvMovieChannel" style="background:'+tvChannelColor(m.service)+';color:#fff">'+(m.service||"放送局未確認")+'</div><div class="tvMovieProgram">'+(m.program||"番組名未確認")+'</div><div class="tvMovieTitle">'+m.title+'</div><div class="tvMovieStatus">'+status+'</div>'+otherHtml+'</div></article>'
    }).join("");
-   out+='<section class="streamingWeekBlock '+(sameDay(ws,currentWeekStart())?'isCurrentWeek':'')+'"><div class="streamingWeekLabel">'+(ws.getMonth()+1)+'/'+ws.getDate()+' 〜 '+(we.getMonth()+1)+'/'+we.getDate()+' · '+weekMovies.length+'作品</div><div class="streamingWeekFrame">'+(cards?'<div class="tvWeekMovies">'+cards+'</div>':'<div class="small">この週の映画放映予定はありません</div>')+'</div></section>'
+   out+='<section class="streamingWeekBlock '+(sameDay(ws,currentWeekStart())?'isCurrentWeek':'')+'"><div class="streamingWeekLabel">'+(ws.getMonth()+1)+'/'+ws.getDate()+' 〜 '+(we.getMonth()+1)+'/'+we.getDate()+' · '+tvWorks.length+'作品</div><div class="streamingWeekFrame">'+(cards?'<div class="tvWeekMovies">'+cards+'</div>':'<div class="small">この週の映画放映予定はありません</div>')+'</div></section>'
   }
   out+='</div>';
   $("#dates").innerHTML=out;

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-01T00:04:11.000Z",
+  "updated_at": "2026-12-01T02:42:13.000Z",
   "status": "blocked",
   "issue": 239,
   "base_branch": "main",
@@ -21,22 +21,10 @@
       "note": "stale base; WebKit test isolation commits ported via #954/#957; remaining content needs a rebase onto current main before any merge"
     },
     {
-      "number": 903,
-      "url": "https://github.com/vongolebianco7/cinema-calendar/pull/903",
-      "title": "chore: prevent backend preview deployment fan-out",
-      "note": "stale base (would revert generated data); substantive change NOT ported; re-evaluate against cloudflare-worker-preview.yml before merging or closing"
-    },
-    {
-      "number": 973,
-      "url": "https://github.com/vongolebianco7/cinema-calendar/pull/973",
-      "title": "mobile improvements",
-      "note": "not reviewed in this run"
-    },
-    {
       "number": 978,
       "url": "https://github.com/vongolebianco7/cinema-calendar/pull/978",
       "title": "My Best 10 year-end share flow",
-      "note": "not reviewed in this run"
+      "note": "open; failing now-playing/reported-UI checks and 7 commits behind main as of 2026-12-01 11:45 JST; owned by a separate chat"
     }
   ],
   "work_items": [
@@ -234,5 +222,5 @@
     "No scraping, paid service, billing action, user secret, alternate account, or Vercel deployment was used.",
     "Cinelva public production was verified through the Cloudflare-facing canonical domain; mobile visual CI passed in Chromium and WebKit."
   ],
-  "next_action": "Review open PRs #973/#978 against current main and the quality gate; rebase or retire #901/#903 (do not merge as-is); verify marketing screenshot artifact; produce #244 per-service/month coverage and discovery counts; decide on Workers Logs only after the free allowance under Cloudflare Observability pricing is confirmed."
+  "next_action": "Renew the production receipt for the current main executable source, deploy the Worker, then merge #978 after it merges main and passes CI. #903 closed (Vercel no longer used)."
 }

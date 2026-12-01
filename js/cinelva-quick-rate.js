@@ -364,6 +364,11 @@ function attachInlineScore(button,movie) {
   personal.classList.toggle('is-unwatched',!watched);
   controls.classList.toggle('is-watched',watched);
   personal.style.setProperty('color',watched?'#e4bd70':'#aab0bb','important');
+  // Pages that opt in (the calendar) show MY only once the film is watched; TMDB then sits alone, vertically centred.
+  if(typeof document!=='undefined'&&document.documentElement?.hasAttribute?.('data-hide-unwatched-rating')){
+   personal.style.setProperty('display',watched?'grid':'none','important');
+   ratings.style.setProperty('grid-template-rows',watched?'17px 17px':'35px','important');
+  }
  };
  const tmdbScore=Number(movie?.vote_average??movie?.voteAverage??movie?.tmdbRating??movie?.score);
  const votes=movie?.vote_count??movie?.voteCount??movie?.votes;

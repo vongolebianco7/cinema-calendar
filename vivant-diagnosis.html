@@ -56,7 +56,16 @@
     
   .shareActions button:disabled{opacity:.62;cursor:wait}
   </style>
-</head>
+<style id="vivant-compact-recommendations">
+.movies{display:flex!important;flex-direction:column;gap:8px!important}
+.movies>.movie{display:grid!important;grid-template-columns:56px minmax(0,1fr)!important;grid-template-rows:auto!important;align-items:center;gap:12px!important;padding:8px 12px 8px 8px!important;min-height:0!important}
+.movies>.movie .moviePoster{grid-column:1!important;grid-row:1!important;width:56px!important;aspect-ratio:2/3;border-radius:5px}
+.movies>.movie .movieInfo{grid-column:2!important;grid-row:1!important;min-width:0}
+.movies>.movie .movieInfo h3{font-size:15px!important;line-height:1.35!important;margin:2px 0!important}
+.movies>.movie .movieNum{font-size:10px!important}
+.movies>.movie .genre{font-size:12px!important}
+.movies>.movie .posterLoading{font-size:8px}
+</style></head>
 <body>
 <header class="gTop"><div class="wrap gNav">
  <a class="gBrand" href="index.html" aria-label="Cinelva"><img class="gBrandImage" srcset="assets/cinelva-icon-128.png?v=20261201-icon 128w" sizes="36px" src="assets/cinelva-icon.png?v=20261201-icon" alt=""><span class="gBrandWord">Cinelva</span></a>
@@ -80,7 +89,7 @@
   <section id="result" class="result hidden" aria-live="polite"></section>
   <footer class="siteFooter">回答は保存されません。</footer>
 </main>
-<script src="js/vivant-diagnosis.js"></script><script>(()=>{const b=document.getElementById('gMenuBtn'),d=document.getElementById('gDrawer'),m=document.getElementById('gDrawerMask'),x=document.getElementById('gDrawerClose');if(!b||!d||!m)return;const open=()=>{d.classList.add('show');m.classList.add('show')},close=()=>{d.classList.remove('show');m.classList.remove('show')};b.onclick=open;m.onclick=close;x?.addEventListener('click',close)})();</script>
+<script src="js/vivant-diagnosis.js?v=20261201-film-pool"></script><script>(()=>{const b=document.getElementById('gMenuBtn'),d=document.getElementById('gDrawer'),m=document.getElementById('gDrawerMask'),x=document.getElementById('gDrawerClose');if(!b||!d||!m)return;const open=()=>{d.classList.add('show');m.classList.add('show')},close=()=>{d.classList.remove('show');m.classList.remove('show')};b.onclick=open;m.onclick=close;x?.addEventListener('click',close)})();</script>
 <script>
 (() => {
   const data = window.VivantDiagnosis;
@@ -90,6 +99,13 @@
   const totalSteps = favoriteStep + 2;
   const favoriteTitles = [null, null];
   let favoriteRounds = data.createFavoriteRounds();
+  /* Recent, recognisable films with TMDB posters; falls back to the built-in list if unavailable. */
+  fetch('data/vivant-film-pool.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(pool => {
+    if (pool && data.setFilmPool?.(pool) && !favoriteTitles.some(Boolean)) {
+      favoriteRounds = data.createFavoriteRounds();
+      if (index >= favoriteStep) drawQuestion();
+    }
+  }).catch(() => {});
   let index = 0;
   const qContent = document.getElementById('questionContent');
   const qCount = document.getElementById('questionCount');
@@ -169,7 +185,7 @@
     const cards = document.createElement('div'); cards.className = 'movies'; cards.setAttribute('aria-label', 'おすすめ映画');
     picks.forEach((movie, movieIndex) => {
       const article = document.createElement('article'); article.className = 'movie';
-      article.innerHTML = `<div class="moviePoster" aria-label="${escapeHtml(movie.title)}のポスター"><span class="posterLoading">ポスター検索中</span></div><div class="movieInfo"><span class="movieNum">PICK 0${movieIndex + 1}</span><h3>${escapeHtml(movie.title)}</h3><span class="genre">${escapeHtml(movie.genre)}</span></div>`;
+      article.innerHTML = `<div class="moviePoster" aria-label="${escapeHtml(movie.title)}のポスター"><span class="posterLoading">ポスター検索中</span></div><div class="movieInfo"><span class="movieNum">PICK 0${movieIndex + 1}</span><h3>${escapeHtml(movie.title)}</h3><span class="genre">${escapeHtml(movie.genre)}${movie.year ? ' · ' + movie.year : ''}</span></div>`;
       const posterBox = article.querySelector('.moviePoster');
       cards.append(article);
     });
@@ -179,7 +195,7 @@
     const posterPromises = picks.map(async movie => {
       const box = [...cards.querySelectorAll('.movie')].find(card => card.querySelector('h3')?.textContent === movie.title)?.querySelector('.moviePoster');
       if (!box) return null;
-      const known = data.FAVORITE_CHOICES.find(item => item.title === movie.title)?.poster;
+      const known = movie.poster || data.FAVORITE_CHOICES.find(item => item.title === movie.title)?.poster;
       try {
         let src = known || '';
         if (!src) {

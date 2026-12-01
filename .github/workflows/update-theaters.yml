@@ -7,7 +7,8 @@ on:
       - scripts/update_theaters.py
       - .github/workflows/update-theaters.yml
   schedule:
-    - cron: "25 20,8 * * *"
+    # Twice a week: Wed and Sat 05:25 JST. Each run covers the next 8 days.
+    - cron: "25 20 * * 2,5"
 permissions:
   contents: write
   pull-requests: write

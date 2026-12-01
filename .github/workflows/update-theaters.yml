@@ -10,6 +10,7 @@ on:
     - cron: "25 20,8 * * *"
 permissions:
   contents: write
+  pull-requests: write
 concurrency:
   group: cinema-database-write
   cancel-in-progress: false
@@ -20,6 +21,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          token: ${{ secrets.CINELVA_BOT_TOKEN || github.token }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
@@ -33,31 +35,24 @@ jobs:
       - name: Verify approved source before publishing
         run: python scripts/check_sources.py
 
-      - name: Commit showtimes
+      # Showtimes are proposed as a pull request so the normal CI and production
+      # proof checks run before anything reaches main. The database sync happens
+      # after merge (sync-theaters-db.yml), so unreviewed data never reaches it.
+      - name: Open pull request with showtimes
+        env:
+          GH_TOKEN: ${{ secrets.CINELVA_BOT_TOKEN || github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/theater_schedules.json data/screening_live_formats.json
-          git diff --cached --quiet || git commit -m "Update theater showtimes and live formats"
-          git pull --rebase origin main
-          git push origin main
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
-      # Same direct-endpoint preparation as update-movies.yml.
-      - name: Prepare direct Neon endpoint for one-off sync
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: node scripts/prepare-neon-direct-url.cjs
-
-      # Preserve published snapshots even when the database is unavailable.
-      # npm ci keeps backend/package-lock.json untouched so the release guard accepts the tree.
-      - name: Sync theater schedules to PostgreSQL
-        working-directory: backend
-        env:
-          ACTIONS_READ_TOKEN: ${{ github.token }}
-        run: |
-          npm ci --no-audit --no-fund
-          npm run db:sync:theaters
+          if git diff --cached --quiet; then
+            echo "No showtime changes."
+            exit 0
+          fi
+          BRANCH="bot/theaters-${GITHUB_RUN_ID}"
+          git checkout -b "$BRANCH"
+          git commit -m "Update theater showtimes and live formats"
+          git push origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" \
+            --title "Update theater showtimes and live formats" \
+            --body "Automated showtime update from run ${GITHUB_RUN_ID}. Review the CI results, then merge. The database sync runs after merge."

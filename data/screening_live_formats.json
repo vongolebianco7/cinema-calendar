@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-01T03:12:37.143239+00:00",
+  "generated_at": "2026-12-01T03:36:48.445920+00:00",
   "source": "109シネマズ公式上映スケジュール",
-  "schedule_generated_at": "2026-12-01T02:56:16.195785+00:00",
+  "schedule_generated_at": "2026-12-01T03:36:48.249214+00:00",
   "policy": "Auto-generated from official theater schedules. A format seen here confirms a Japanese release of that version; absence proves nothing.",
   "titles": {
     "duneデューン砂の惑星": {
@@ -23,7 +23,7 @@
         "imax"
       ],
       "theaters": 9,
-      "last_seen": "2026-12-06"
+      "last_seen": "2026-12-08"
     },
     "またまたあぶない刑事": {
       "formats": [
@@ -38,7 +38,7 @@
         "imax"
       ],
       "theaters": 16,
-      "last_seen": "2026-12-03"
+      "last_seen": "2026-12-08"
     },
     "ザファーザーミスアド": {
       "formats": [
@@ -52,7 +52,7 @@
         "imax"
       ],
       "theaters": 8,
-      "last_seen": "2026-12-03"
+      "last_seen": "2026-12-08"
     },
     "デューン砂の惑星part2": {
       "formats": [
@@ -61,13 +61,27 @@
       "theaters": 1,
       "last_seen": "2026-12-03"
     },
+    "ビリーと魔法のはじまり": {
+      "formats": [
+        "4dx"
+      ],
+      "theaters": 7,
+      "last_seen": "2026-12-08"
+    },
+    "三代目jsoul": {
+      "formats": [
+        "screenx"
+      ],
+      "theaters": 1,
+      "last_seen": "2026-12-06"
+    },
     "三代目jsoulbrothers": {
       "formats": [
         "4dx",
         "screenx"
       ],
       "theaters": 15,
-      "last_seen": "2026-12-03"
+      "last_seen": "2026-12-08"
     },
     "魔法使いの夜": {
       "formats": [
@@ -76,7 +90,7 @@
         "screenx"
       ],
       "theaters": 19,
-      "last_seen": "2026-12-03"
+      "last_seen": "2026-12-08"
     }
   }
 }

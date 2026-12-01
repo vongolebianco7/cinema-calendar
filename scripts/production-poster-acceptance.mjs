@@ -31,7 +31,7 @@ const auditFixture = {
 const routes = [
   { name: 'calendar', path: '/index.html' },
   { name: 'discover', path: '/discover.html' },
-  { name: 'streaming', path: '/streaming.html' },
+  { name: 'streaming', path: '/discover.html?view=streaming' },
   { name: 'movie-detail', path: '/search.html?search=%E3%82%A4%E3%83%B3%E3%82%BF%E3%83%BC%E3%82%B9%E3%83%86%E3%83%A9%E3%83%BC' },
   { name: 'director-collection', path: '/my-cinemap.html' },
   { name: 'my-cinelva-records', path: '/my-cinelva/', tab: 'records', fixture: true },

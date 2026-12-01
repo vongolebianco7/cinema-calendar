@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-01T11:35:24.822Z",
+  "generated_at": "2026-12-01T17:32:45.861Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -8,16 +8,16 @@
       "status": "automated",
       "source": "TMDB watch/providers (JustWatch)",
       "source_url": "https://developer.themoviedb.org/reference/movie-watch-providers",
-      "source_observed_at": "2026-12-01T08:34:34.156Z",
+      "source_observed_at": "2026-12-01T12:17:06.518Z",
       "max_age_hours": 168,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-movies.yml",
       "trigger": "daily 18:17 UTC and manual",
       "coverage": "Japan observations for configured providers; 7-day UI freshness is evaluated per movie checked_at. Successful observations become due after6days; daily capacity adapts from60 to200 with a hard cap and six-minute batch deadline, proportional to the eligible catalogue. API failures and overflow remain explicit; not a complete provider catalogue.",
       "observations": {
-        "total": 5839,
-        "fresh": 4082,
-        "stale": 1757,
+        "total": 5899,
+        "fresh": 4396,
+        "stale": 1503,
         "unknown": 0
       }
     },
@@ -41,7 +41,7 @@
       "status": "automated",
       "source": "Netflix・Amazon Japan・Apple TV Pressの公式RSS/Atom",
       "source_url": null,
-      "source_observed_at": "2026-12-01T11:35:21.632Z",
+      "source_observed_at": "2026-12-01T17:32:45.687Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/refresh-official-streaming.yml",
@@ -56,13 +56,13 @@
       "status_label": "劇場の公式上映スケジュールから自動取得",
       "source": "official theater schedules",
       "source_url": null,
-      "source_observed_at": "2026-12-01T03:36:48.249Z",
+      "source_observed_at": "2026-12-01T11:33:58.799Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-theaters.yml",
       "trigger": "daily 05:25 JST",
       "coverage": "109シネマズ20館の公式上映スケジュール（8日分）。他チェーンは未収録",
-      "record_count": 4885
+      "record_count": 7624
     },
     {
       "id": "theater-directory",
@@ -98,7 +98,7 @@
       "status": "automated",
       "source": "しょぼいカレンダー公開番組表 API（映画カテゴリ）",
       "source_url": "https://docs.cal.syoboi.jp/spec/rss2.php/",
-      "source_observed_at": "2026-12-01T08:41:44.595Z",
+      "source_observed_at": "2026-12-01T13:09:54.846Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-tv-movie-broadcasts.yml",
@@ -126,7 +126,7 @@
       "status": "automated",
       "source": "TMDB API plus source-reviewed release records",
       "source_url": "https://developer.themoviedb.org/",
-      "source_observed_at": "2026-12-01T08:33:00.939Z",
+      "source_observed_at": "2026-12-01T12:15:31.570Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-movies.yml",
@@ -167,7 +167,7 @@
       "status": "automated",
       "source": "TMDB API",
       "source_url": "https://developer.themoviedb.org/",
-      "source_observed_at": "2026-12-01T08:30:29.845Z",
+      "source_observed_at": "2026-12-01T13:08:44.364Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-now-playing.yml",

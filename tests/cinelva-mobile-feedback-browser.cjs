@@ -78,7 +78,12 @@ const {assertTextContrast}=require('./helpers/text-contrast.cjs');
      await assertTextContrast(page,['#csTop .rating-caption','#csTop .rating-value'],`${theme} top10`);
      const fit=await cards.evaluateAll(cards=>cards.every(card=>[...card.querySelectorAll('.rating-caption,.rating-value')].every(el=>{const b=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();return el.scrollWidth<=el.clientWidth+1&&b.left>=p.left-1&&b.right<=p.right+1})));
      assert.ok(fit,'labels and scores fit without clipping');
-     if(theme==='light')assert.equal(await cards.first().locator('.rating-caption').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(245, 211, 108)');
+     // Watched MY rows are marked by bold dark-gold text, not a half-height yellow band across the buttons.
+     if(theme==='light'){
+      const my=await cards.first().locator('.rating-caption').first().evaluate(el=>{const s=getComputedStyle(el);return [s.backgroundColor,s.color,s.fontWeight].join('|')});
+      assert.equal(my,'rgba(0, 0, 0, 0)|rgb(138, 97, 0)|700');
+      assert.ok(!(await cards.first().evaluate(el=>getComputedStyle(el).backgroundImage)).includes('gradient'),'rating bar has no split background');
+     }
     }
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),route+' no overflow');
     await page.screenshot({path:`artifacts/reported-audit/mobile-feedback/${engine}-${theme}-${width}-${route.replace(/\W/g,'_')}.png`,fullPage:route==='my-best10.html'});

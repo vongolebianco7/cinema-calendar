@@ -22,8 +22,16 @@ async function freePort() {
 (async () => {
   const root = path.resolve(__dirname, '..');
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'quality', 'route-manifest.json'), 'utf8'));
-  const routes = manifest.routes.map(route => route.path).sort();
-  assert.equal(routes.length, 37, 'route audit covers all current non-Ocean HTML pages');
+  const allRoutes = manifest.routes.map(route => route.path).sort();
+  assert.equal(allRoutes.length, 37, 'route audit covers all current non-Ocean HTML pages');
+  // CINELVA_ROUTE_SHARD=i/n audits every n-th route starting at i, so the full matrix can be split across
+  // invocations that each stay under CI's 240-second per-test limit. The shards together cover every route.
+  const shardSpec = process.env.CINELVA_ROUTE_SHARD || '1/1';
+  const shardMatch = /^(\d+)\/(\d+)$/.exec(shardSpec);
+  assert.ok(shardMatch && Number(shardMatch[1]) >= 1 && Number(shardMatch[1]) <= Number(shardMatch[2]), `CINELVA_ROUTE_SHARD must be i/n, got ${shardSpec}`);
+  const [shardIndex, shardCount] = [Number(shardMatch[1]), Number(shardMatch[2])];
+  const routes = allRoutes.filter((_, index) => index % shardCount === shardIndex - 1);
+  const shardSuffix = shardCount > 1 ? `-shard${shardIndex}of${shardCount}` : '';
 
   const port = await freePort();
   const base = `http://127.0.0.1:${port}`;
@@ -39,7 +47,8 @@ async function freePort() {
     matrix: {
       viewports: manifest.audit_matrix.viewports,
       themes: manifest.audit_matrix.themes,
-      browser: browserName
+      browser: browserName,
+      shard: shardSpec
     },
     expected_page_loads: routes.length * manifest.audit_matrix.viewports.length * 2,
     status: 'running',
@@ -86,16 +95,18 @@ async function freePort() {
           assert.ok(response && response.ok(), `${route} responds successfully at ${width}px in ${theme} mode`);
           // A legacy route may replace its URL during document load. Wait for the
           // concierge destination rather than sampling the outgoing document.
-          if (route === 'agent.html' || route === 'cinelva/agent.html') {
+          // Legacy routes that location.replace into 映画を探す: [query key, expected value].
+          const legacyRedirect = {'agent.html': ['mode', 'concierge'], 'cinelva/agent.html': ['mode', 'concierge'], 'streaming.html': ['view', 'streaming']}[route];
+          if (legacyRedirect) {
             const destination = route.startsWith('cinelva/') ? '/cinelva/discover.html' : '/discover.html';
             // Observe the destination in the live document. WebKit's navigation
             // event watcher can report an internal error for location.replace,
             // even after the destination has committed. Keep the exact path and
             // query assertion and the readiness checks below.
-            const waitForDestination = () => page.waitForFunction(expected =>
+            const waitForDestination = () => page.waitForFunction(([expected, key, value]) =>
               location.pathname === expected &&
-              new URLSearchParams(location.search).get('mode') === 'concierge',
-              destination, { timeout: browserName === 'webkit' ? 10000 : 30000 }
+              new URLSearchParams(location.search).get(key) === value,
+              [destination, ...legacyRedirect], { timeout: browserName === 'webkit' ? 10000 : 30000 }
             );
             try {
               await waitForDestination();
@@ -225,7 +236,7 @@ async function freePort() {
     assert.deepEqual(pageErrors, [], 'routes load without uncaught browser JavaScript exceptions');
     assert.deepEqual(localAssetFailures, [], 'routes load without missing local documents, scripts, stylesheets, images, or fonts');
     report.status = 'passed';
-    console.log(`Cinelva ${browserName} route audit passed: ${routes.length} routes × ${manifest.audit_matrix.viewports.length} viewports × 2 themes (${checked} page loads), no uncaught page errors or missing local assets.`);
+    console.log(`Cinelva ${browserName} route audit${shardSuffix ? ` shard ${shardSpec}` : ''} passed: ${routes.length} routes × ${manifest.audit_matrix.viewports.length} viewports × 2 themes (${checked} page loads), no uncaught page errors or missing local assets.`);
   } catch (error) {
     report.status = 'failed';
     report.failure = error instanceof Error ? error.message : String(error);
@@ -237,6 +248,6 @@ async function freePort() {
     report.completed_at = new Date().toISOString();
     const evidenceDir = path.join(root, 'artifacts', 'route-audit');
     fs.mkdirSync(evidenceDir, { recursive: true });
-    fs.writeFileSync(path.join(evidenceDir, `report-${browserName}.json`), `${JSON.stringify(report, null, 2)}\n`);
+    fs.writeFileSync(path.join(evidenceDir, `report-${browserName}${shardSuffix}.json`), `${JSON.stringify(report, null, 2)}\n`);
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -9,6 +9,7 @@ on:
       - '!data/awards.json'
       - '!data/best10-candidates.json'
       - '!data/best10-candidates/*.json'
+      - '!data/vivant-film-pool.json'
       - '!data/boxoffice.json'
       - '!data/director_name_readings.json'
       - '!data/directors-mobile.json'

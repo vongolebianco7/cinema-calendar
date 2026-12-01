@@ -65,3 +65,32 @@ test('鑑賞済み指定作品を除外し、同じ3本を繰り返さない', (
   assert.equal(replaced.length, 3);
   assert.ok(!replaced.some(movie => movie.id === first[0].id));
 });
+
+test('film pool gives 1990+, varied recommendations with TMDB posters and fresh favourite choices', () => {
+  const fs = require('node:fs');
+  const pool = JSON.parse(fs.readFileSync('data/vivant-film-pool.json', 'utf8'));
+  const fresh = require('node:vm');
+  const sandbox = { module: { exports: {} } }; sandbox.exports = sandbox.module.exports;
+  fresh.runInNewContext(fs.readFileSync('js/vivant-diagnosis.js', 'utf8'), sandbox);
+  const d = sandbox.module.exports.VivantDiagnosis || sandbox.module.exports;
+  assert.equal(d.setFilmPool(pool), true);
+  const answers = d.QUESTIONS.map(question => question.choices[0].id);
+  const seen = new Set();
+  for (let run = 0; run < 12; run++) {
+    const picks = d.recommendMovies(answers, [], ['インターステラー']);
+    assert.equal(picks.length, 3);
+    assert.equal(new Set(picks.map(movie => movie.genre)).size, 3, 'three different genres');
+    for (const movie of picks) {
+      assert.ok(movie.year >= 1990, `${movie.title} is from 1990 or later`);
+      assert.match(movie.poster, /^https:\/\/image\.tmdb\.org\/t\/p\/w\d+\//, `${movie.title} has a poster`);
+      assert.notEqual(movie.title, 'インターステラー', 'the chosen favourite is not recommended back');
+      seen.add(movie.title);
+    }
+  }
+  assert.ok(seen.size >= 10, `recommendations vary between diagnoses (${seen.size} titles over 12 runs)`);
+  const first = d.createFavoriteRounds().flat().map(movie => movie.title).sort().join('|');
+  let changed = false;
+  for (let run = 0; run < 5 && !changed; run++) changed = d.createFavoriteRounds().flat().map(movie => movie.title).sort().join('|') !== first;
+  assert.ok(changed, 'favourite choices are a different set each time, not the same 18 reshuffled');
+  assert.ok(d.createFavoriteRounds().flat().every(movie => /^https:\/\/image\.tmdb\.org\//.test(movie.poster)));
+});

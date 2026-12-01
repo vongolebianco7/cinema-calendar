@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-11-30T20:38:16.312485+00:00",
+  "generated_at": "2026-12-01T04:31:58.447048+00:00",
   "refresh_policy": {
     "near_term": [
-      "2026-10-31",
-      "2027-03-30"
+      "2026-11-01",
+      "2027-03-31"
     ],
     "background_slice": [
-      "2026-05-29",
-      "2026-07-27"
+      "2026-07-29",
+      "2026-09-26"
     ],
     "max_detail_requests": 40
   },
@@ -16558,6 +16558,36 @@
         "アクション"
       ],
       "checked_at": "2026-09-27T18:28:52.872090+00:00"
+    },
+    {
+      "id": 1537818,
+      "title": "嘘もまことも",
+      "original_title": "嘘もまことも",
+      "date": "2026-08-29",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/qkkYvpDlgkCv6rdlYeeAr5vqNaP.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1537818",
+      "director": "磯部鉄平",
+      "director_id": 2311481,
+      "cast": [
+        "朝見心",
+        "木村知貴",
+        "ミネオショウ",
+        "桜木梨奈"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 104,
+      "genres": [
+        "ドラマ"
+      ],
+      "keywords": [],
+      "checked_at": "2026-12-01T04:31:58.447048+00:00"
     },
     {
       "id": 1782012,

@@ -19,11 +19,11 @@ const artFonts={
   // and the clean geometric sans option.
   classic:{title:'"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Yu Gothic","Hiragino Sans",Meiryo,sans-serif',movie:'"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Yu Gothic","Hiragino Sans",Meiryo,sans-serif',titleWeight:600,movieWeight:650}
 };
-const portraitTitleSize=54;
+const portraitTitleSize=84;
 const portraitListTop=244;
 const portraitFooterGap=54;
 const rowInset=16;
-const minimalPortraitTitleSize=46;
+const minimalPortraitTitleSize=76;
 const minimalPortraitListTop=232;
 const minimalPortraitRowHeight=154;
 const minimalMedalScale=.86;
@@ -238,6 +238,49 @@ function drawBrand(ctx,w,h,theme,y=h-98){
   ctx.font='600 42px Georgia,"Times New Roman",serif';ctx.fillText('Cinelva',x+tile+gap,y+tile/2-5);
   ctx.font='600 9px '+artSans;ctx.fillText('EXPLORE CINEMA',x+tile+gap,y+tile-3);ctx.restore();
 }
+const CINELVA_BEST10_URL='https://cinelva.app/best10';
+/* Every exported image credits the poster source. */
+function drawShareFooter(ctx,w,h,p){
+  ctx.save();ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.textBaseline='middle';
+  ctx.fillStyle=p.fg;
+  ctx.globalAlpha=.55;ctx.textAlign='right';ctx.font='500 20px '+artSans;ctx.fillText('Poster images: TMDB',w-64,h-24);
+  ctx.restore();
+}
+function best10ShareText(){
+  const title=(artValue('title')||'').trim()||'MY BEST 10';
+  const lines=(artworkMovies||[]).map((m,i)=>(i+1)+'. '+artworkMovieTitle(m));
+  return title+'\n'+lines.join('\n')+'\n\n#映画ベスト10 #Cinelva';
+}
+function best10ShortShareText(){
+  const title=(artValue('title')||'').trim()||'MY BEST 10';
+  const first=(artworkMovies||[])[0];
+  return title+(first?'\n1位は「'+artworkMovieTitle(first)+'」':'')+'\n#映画ベスト10 #Cinelva';
+}
+function openXPost(){
+  const url='https://x.com/intent/post?text='+encodeURIComponent(best10ShortShareText())+'&url='+encodeURIComponent(CINELVA_BEST10_URL);
+  window.open(url,'_blank','noopener');
+}
+function best10InstagramCaption(){return best10ShareText()+'\n'+CINELVA_BEST10_URL.replace('https://','')}
+/* Post to X / Instagram with the image always attached.
+   Web intents cannot attach images (and Instagram has none), so the PNG goes through the OS share sheet,
+   where the user picks the X or Instagram app. Without a share sheet, the image is saved first. */
+async function shareToSocial(target){
+  const msg=document.getElementById('msg'),file=artworkFile;
+  if(!file||!artworkReady()){msg.textContent='画像を準備中です。少し待ってからもう一度押してください。';return}
+  const isX=target==='x',caption=isX?best10ShortShareText()+'\n'+CINELVA_BEST10_URL:best10InstagramCaption();
+  const copied=navigator.clipboard?.writeText?navigator.clipboard.writeText(caption).then(()=>true,()=>false):Promise.resolve(false);
+  const payload=isX?{files:[file],text:caption}:{files:[file]};
+  if(navigator.canShare?.(payload)&&navigator.share){
+    try{
+      await navigator.share(payload);
+      msg.textContent=isX?'Xを選ぶと、画像付きで投稿できます。':(await copied?'キャプションをコピーしました。Instagramの投稿画面で貼り付けてください。':'Instagramを選んで投稿してください。');
+    }catch(e){if(e?.name!=='AbortError')msg.textContent='共有できませんでした。「写真に保存」から保存して投稿してください。'}
+    return;
+  }
+  downloadArtwork(file);
+  if(isX){openXPost();msg.textContent='画像を保存しました。開いたXの投稿画面で、保存した画像を添付してください。'}
+  else msg.textContent='画像を保存しました'+(await copied?'（キャプションもコピー済み）':'')+'。Instagramはスマホのアプリから投稿してください。';
+}
 function layoutMetrics(shape,columns,theme){
   return {titleY:112,titleSize:theme==='minimal'?minimalPortraitTitleSize:portraitTitleSize,listTop:theme==='minimal'?minimalPortraitListTop:portraitListTop,rowH:theme==='minimal'?minimalPortraitRowHeight:(columns===2?286:148),footerGap:theme==='minimal'?minimalFooterGap:portraitFooterGap,pad:128};
 }
@@ -266,9 +309,10 @@ function drawArtwork(movies){
   let listTop=Math.max(metrics.listTop,titleBottom+titleToListGap);
   if(note){
     ctx.fillStyle=p.muted;ctx.save();ctx.globalAlpha=theme==='minimal'?.76:1;
-    const noteY=titleBottom+18,noteHeight=writeLines(ctx,note,w/2,noteY,inner*.78,2,21,17,artSans,400);
+    const noteY=titleBottom+24,noteHeight=writeLines(ctx,note,w/2,noteY,inner*.78,2,36,28,artSans,500);
     ctx.restore();ctx.fillStyle=p.fg;listTop=Math.max(listTop,noteY+noteHeight+36)
   }
+  window.artworkHeaderBottom=listTop;
   ctx.textAlign='left';
   const items=(movies||[]).slice(0,10);
   const rows=columns===2?5:10;
@@ -276,9 +320,11 @@ function drawArtwork(movies){
   const gap=columns===2?72:0,cellW=(inner-gap*(columns-1))/columns,rowH=columns===2?Math.max(96,(doubleListBottomTarget-listTop)/rows):metrics.rowH;
   const listBottom=listTop+rows*rowH;
   if(!items.length){ctx.fillStyle=p.muted;ctx.textAlign='center';ctx.font=`400 29px ${artSans}`;ctx.fillText('映画を追加すると、ここに表示されます',w/2,listTop+rowH*3.5);ctx.textAlign='left';ctx.fillStyle=p.fg}
+  window.artworkCells=[];
   items.forEach((m,i)=>{
     const col=columns===1?0:Math.floor(i/5),row=columns===1?i:i%5;
     const x=pad+col*(cellW+gap),y=listTop+row*rowH,numberX=x+(columns===2?42:48);
+    window.artworkCells.push({x,y,w:cellW,h:rowH});
     rule(ctx,x,y,cellW,p.line,theme==='minimal'?.20:(p.dark?.27:.28));
     const medalScale=theme==='minimal'?minimalMedalScale:1;
     if(i<3)drawMedal(ctx,numberX-6,y+rowH*.5,i+1,theme,medalScale);
@@ -288,6 +334,7 @@ function drawArtwork(movies){
   rule(ctx,pad,listBottom,inner,p.line,theme==='minimal'?.22:.30);
   const footerY=Math.min(h-92,listBottom+metrics.footerGap);
   drawBrand(ctx,w,h,theme,footerY);
+  drawShareFooter(ctx,w,h,p);
   c.setAttribute('aria-label',title+'。'+items.map((m,i)=>(i+1)+'位 '+artworkMovieTitle(m)).join('、'));
   artworkFile=null;document.getElementById('share').disabled=true;
   const revision=++artworkRevision;
@@ -296,12 +343,12 @@ function drawArtwork(movies){
 function downloadArtwork(file){if(artworkURL)URL.revokeObjectURL(artworkURL);artworkURL=URL.createObjectURL(file);const a=document.createElement('a');a.href=artworkURL;a.download='my-cinelva.png';document.body.append(a);a.click();a.remove()}
 async function saveArtwork(){if(!artworkReady()){document.getElementById('msg').textContent='画像を準備中です。少し待ってからお試しください。';return}const msg=document.getElementById('msg');try{const file=artworkFile||await new Promise((resolve,reject)=>document.getElementById('artCanvas').toBlob(b=>b?resolve(new File([b],'my-cinelva.png',{type:'image/png'})):reject(new Error('encode')),'image/png'));downloadArtwork(file);msg.textContent='PNGをダウンロードしました。iPhoneでは「写真に保存」から画像を長押ししてください。'}catch{msg.textContent='画像を保存できませんでした。もう一度お試しください。'}}
 async function openImageForSaving(){if(!artworkReady()){document.getElementById('msg').textContent='画像を準備中です。少し待ってからお試しください。';return}const msg=document.getElementById('msg');try{const file=artworkFile||await new Promise((resolve,reject)=>document.getElementById('artCanvas').toBlob(b=>b?resolve(new File([b],'my-cinelva.png',{type:'image/png'})):reject(new Error('encode')),'image/png'));if(navigator.canShare?.({files:[file]})&&navigator.share){await navigator.share({files:[file],title:artValue('title')});msg.textContent='共有メニューから「写真に保存」を選べます。';return}}catch(e){if(e.name==='AbortError')return}const dialog=document.getElementById('saveImageDialog'),image=document.getElementById('saveImagePreview');image.src=document.getElementById('artCanvas').toDataURL('image/png');if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','')}
-async function shareArtwork(){const msg=document.getElementById('msg'),file=artworkFile;if(!file){msg.textContent='画像を準備中です。少し待ってからお試しください。';return}try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:artValue('title')});msg.textContent='共有しました。'}else{downloadArtwork(file);msg.textContent='画像の共有に対応していないため、PNGを保存しました。'}}catch(e){if(e.name!=='AbortError')msg.textContent='共有できませんでした。「PNGを保存」をお試しください。'}}
+async function shareArtwork(){const msg=document.getElementById('msg'),file=artworkFile;if(!file){msg.textContent='画像を準備中です。少し待ってからお試しください。';return}try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:artValue('title'),text:best10ShortShareText()+'\n'+CINELVA_BEST10_URL});msg.textContent='共有しました。'}else{downloadArtwork(file);msg.textContent='画像の共有に対応していないため、PNGを保存しました。'}}catch(e){if(e.name!=='AbortError')msg.textContent='共有できませんでした。「PNGを保存」をお試しください。'}}
 window.addEventListener('DOMContentLoaded',()=>{
   const s=document.createElement('script');
-  s.src='js/my-cinemap-tools.js?v=20261114-rank-stars-logo';
+  s.src='js/my-cinemap-tools.js?v=20261201-note-size';
   s.defer=true;
-  s.onload=()=>{const a=document.createElement('script');a.src='js/my-cinemap-art-direction.js?v=20261114-rank-stars-logo';a.defer=true;document.body.appendChild(a)};
+  s.onload=()=>{const a=document.createElement('script');a.src='js/my-cinemap-art-direction.js?v=20261201-note-size';a.defer=true;document.body.appendChild(a)};
   document.body.appendChild(s)
 });
 window.addEventListener('pagehide',()=>{if(artworkURL)URL.revokeObjectURL(artworkURL)});

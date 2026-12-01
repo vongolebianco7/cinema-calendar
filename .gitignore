@@ -1,2 +1,5 @@
 __pycache__/
 *.py[cod]
+
+# Local browser-test evidence (CI uploads its own copies)
+artifacts/

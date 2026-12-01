@@ -98,6 +98,8 @@ jobs:
           path: ${{ runner.temp }}/availability-freshness.json
           retention-days: 7
           if-no-files-found: warn
+      - name: Build My Best 10 candidate list
+        run: python scripts/build_best10_candidates.py
       - name: Archive sourced publication history
         run: python scripts/update_history.py
 
@@ -147,7 +149,7 @@ jobs:
           # the latest source, including any concurrent director refresh.
           cp data/directors.json "$RUNNER_TEMP/movie-directors.json"
           git restore --staged --worktree data/directors.json data/directors-mobile.json data/director-feature-index.json
-          git add data/*.json data/rankings/*.json
+          git add data/*.json data/rankings/*.json data/best10-candidates/*.json
           git diff --cached --quiet || git commit -m "Update movie data"
           git pull --rebase -X theirs origin main
           python scripts/enrich_directors.py --normalize-only --merge-additions "$RUNNER_TEMP/movie-directors.json"

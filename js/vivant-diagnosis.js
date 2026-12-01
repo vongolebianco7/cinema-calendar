@@ -154,15 +154,65 @@
       const movie = movies.find(candidate => candidate.title === title);
       return movie ? { ...movie, ...artwork } : null;
     }).filter(Boolean);
+  /* Film pool (data/vivant-film-pool.json): recognisable favourites and recent films with TMDB posters.
+     Without it, the built-in lists above are used. */
+  const genreTraits = {
+    'アクション': 'nerve curiosity', 'SF': 'curiosity patience', 'ドラマ': 'empathy patience', 'コメディ': 'mischief empathy',
+    'アニメーション': 'curiosity empathy', 'アドベンチャー': 'nerve curiosity', '犯罪': 'patience nerve', 'サスペンス': 'curiosity patience',
+    'ロマンス': 'empathy trust', 'ホラー': 'nerve curiosity', 'ファンタジー': 'curiosity empathy', 'ミュージカル': 'mischief empathy'
+  };
+  const traitsFor = genres => Object.fromEntries(AXES.map(axis => [axis, genres.some(genre => String(genreTraits[genre] || '').split(' ').includes(axis)) ? 2 : 0]));
+  const posterOk = url => /^https:\/\/image\.tmdb\.org\/t\/p\/w\d+\/[A-Za-z0-9_-]+\.(?:jpg|jpeg|png|webp)$/i.test(String(url || ''));
+  let pool = null;
+  function poolFilm(row) {
+    const genres = (Array.isArray(row.genres) ? row.genres : []).filter(genre => genreTraits[genre]);
+    if (!row.title || !genres.length || !posterOk(row.poster)) return null;
+    return { id: `tmdb-${row.id}`, tmdbId: Number(row.id) || null, title: String(row.title), year: Number(row.year) || null, genre: genres[0], genres, poster: row.poster, votes: Number(row.votes) || 0, traits: traitsFor(genres) };
+  }
+  function setFilmPool(data) {
+    const favorites = (data?.favorites || []).map(poolFilm).filter(Boolean);
+    const films = (data?.films || []).map(poolFilm).filter(Boolean);
+    pool = favorites.length >= 18 && films.length >= 30 ? { favorites, films } : null;
+    return Boolean(pool);
+  }
   function createFavoriteRounds(random = Math.random) {
-    const shuffled = [...favoriteChoices];
+    const shuffled = [...(pool ? pool.favorites : favoriteChoices)];
     for (let index = shuffled.length - 1; index > 0; index--) {
       const swapIndex = Math.floor(random() * (index + 1));
       [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
     }
     return [shuffled.slice(0, 9), shuffled.slice(9, 18)];
   }
+  function recommendFromPool(answerIds, watchedIds, favoriteTitle, random) {
+    const profile = scoreAnswers(answerIds);
+    const result = getResult(answerIds);
+    const titleKey = value => String(value || '').normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
+    const favoriteTitles = (Array.isArray(favoriteTitle) ? favoriteTitle : [favoriteTitle]).filter(Boolean).map(titleKey);
+    const favorites = [...pool.favorites, ...pool.films].filter(movie => favoriteTitles.includes(titleKey(movie.title)));
+    const favoriteGenres = new Set(favorites.flatMap(movie => movie.genres));
+    const excluded = new Set([...(watchedIds || []), ...favorites.map(movie => movie.id)]);
+    const newest = Math.max(...pool.films.map(movie => movie.year || 0));
+    const ranked = pool.films.filter(movie => !excluded.has(movie.id) && !favoriteTitles.includes(titleKey(movie.title))).map(movie => ({
+      movie,
+      score: similarity(profile, movie.traits) + similarity(result.vector, movie.traits) * 0.2
+        + (movie.genres.some(genre => favoriteGenres.has(genre)) ? 6 : 0)
+        + Math.max(0, 8 - (newest - (movie.year || 0))) * 0.8
+    })).sort((a, b) => b.score - a.score || b.movie.votes - a.movie.votes);
+    const selected = [], usedGenres = new Set();
+    while (selected.length < 3) {
+      const available = ranked.filter(item => !usedGenres.has(item.movie.genre) && !selected.includes(item.movie));
+      if (!available.length) break;
+      // Pick from a wide band of strong matches so each diagnosis differs.
+      const shortlist = available.slice(0, Math.min(40, available.length));
+      const roll = Math.max(0, Math.min(0.999999999, Number(random()) || 0));
+      const item = shortlist[Math.floor(roll * shortlist.length)];
+      selected.push(item.movie); usedGenres.add(item.movie.genre);
+    }
+    for (const item of ranked) { if (selected.length >= 3) break; if (!selected.includes(item.movie)) selected.push(item.movie); }
+    return selected;
+  }
   function recommendMovies(answerIds, watchedIds = [], favoriteTitle = '', random = Math.random) {
+    if (pool) return recommendFromPool(answerIds, watchedIds, favoriteTitle, random);
     const profile = scoreAnswers(answerIds);
     const result = getResult(answerIds);
     const excluded = new Set(watchedIds);
@@ -205,5 +255,5 @@
     return selected;
   }
 
-  return { AXES, QUESTIONS: questions, RESULTS: results, MOVIES: movies, FAVORITE_CHOICES: favoriteChoices, scoreAnswers, getResult, recommendMovies, createFavoriteRounds };
+  return { AXES, QUESTIONS: questions, RESULTS: results, MOVIES: movies, FAVORITE_CHOICES: favoriteChoices, scoreAnswers, getResult, recommendMovies, createFavoriteRounds, setFilmPool };
 });

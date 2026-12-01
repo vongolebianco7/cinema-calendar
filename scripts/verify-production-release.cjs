@@ -6,7 +6,7 @@ const REPOSITORY='vongolebianco7/cinema-calendar';
 const RECEIPT='quality/production-proof.json';
 const REQUIRED_WORKFLOWS=['.github/workflows/autonomous-quality-gate.yml','.github/workflows/cinelva-smoke.yml','.github/workflows/validate-frontend.yml','.github/workflows/backend-build.yml'];
 const SHA=/^[a-f0-9]{40}$/;
-const GENERATED_DATA=new Set(['availability','awards','best10-candidates','boxoffice','director-feature-index','streaming-announcement-candidates','streaming-official-current','director_name_readings','directors-mobile','directors','events','movies','now_playing','outdoor-events','rankings','rankings_extra','rankings_year','release_history','screening_live_formats','revival_screenings','source-status','special_screenings','streaming','theater_schedules','theaters_master','theaters_osm','theatrical','tv'].map(name=>`data/${name}.json`));
+const GENERATED_DATA=new Set(['availability','awards','best10-candidates','boxoffice','vivant-film-pool','director-feature-index','streaming-announcement-candidates','streaming-official-current','director_name_readings','directors-mobile','directors','events','movies','now_playing','outdoor-events','rankings','rankings_extra','rankings_year','release_history','screening_live_formats','revival_screenings','source-status','special_screenings','streaming','theater_schedules','theaters_master','theaters_osm','theatrical','tv'].map(name=>`data/${name}.json`));
 function relevant(name){return name!==RECEIPT&&!name.startsWith('docs/')&&!name.endsWith('.md')&&!GENERATED_DATA.has(name)&&!/^data\/rankings\/[^/]+\.json$/.test(name)&&!/^data\/best10-candidates\/\d{4}\.json$/.test(name);}
 function sourceDigest(entries){
  if(!Array.isArray(entries))throw Error('Invalid source tree');

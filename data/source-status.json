@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-30T22:20:12.991Z",
+  "generated_at": "2026-12-01T03:57:20.224Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -55,13 +55,13 @@
       "status": "disabled-pending-permission",
       "source": "official theater schedules",
       "source_url": null,
-      "source_observed_at": "2026-09-24T12:10:06.014Z",
+      "source_observed_at": "2026-12-01T03:36:48.249Z",
       "max_age_hours": 24,
-      "freshness": "stale",
+      "freshness": "within_window",
       "workflow": ".github/workflows/update-theaters.yml",
       "trigger": "job disabled",
       "coverage": "legacy snapshot for three 109 Cinemas locations; stale rows are hidden",
-      "record_count": 1225
+      "record_count": 4885
     },
     {
       "id": "theater-directory",
@@ -97,7 +97,7 @@
       "status": "automated",
       "source": "しょぼいカレンダー公開番組表 API（映画カテゴリ）",
       "source_url": "https://docs.cal.syoboi.jp/spec/rss2.php/",
-      "source_observed_at": "2026-11-30T22:20:12.458Z",
+      "source_observed_at": "2026-12-01T03:56:32.692Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-tv-movie-broadcasts.yml",
@@ -166,7 +166,7 @@
       "status": "automated",
       "source": "TMDB API",
       "source_url": "https://developer.themoviedb.org/",
-      "source_observed_at": "2026-11-30T22:18:34.048Z",
+      "source_observed_at": "2026-12-01T03:57:20.120Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-now-playing.yml",

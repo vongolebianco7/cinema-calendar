@@ -13,7 +13,7 @@
   const singleMetaSize=23;
   const doubleMetaSize=21;
   const metaWeight=600;
-  const noteSize=23;
+  const noteSize=36;
   const noteWeight=600;
   const readableMetaAlpha=.9;
   const cinemaThemes=[
@@ -212,7 +212,7 @@
   }
 
   const renderer=document.createElement('script');
-  renderer.src='js/my-cinemap-cinema-templates.js?v=20261114-rank-stars-logo';
+  renderer.src='js/my-cinemap-cinema-templates.js?v=20261201-note-size';
   renderer.defer=true;renderer.onload=mount;renderer.onerror=mount;document.body.appendChild(renderer);
   window.CinemapArtDirection={hydrateMissingDirectors,scheduleDirectorHydration,mountFontPicker,mountCinemaTemplates,removeDeprecatedTemplates,markEditorRanking,bindExportControlsToEnhancedRender,bindLightweightTextInputs,scheduleArtworkRender,strengthenArtworkTypography,removePosterExplanationCopy};
 })();

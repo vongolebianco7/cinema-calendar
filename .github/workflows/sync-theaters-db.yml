@@ -1,0 +1,37 @@
+name: Sync theater showtimes to database
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - data/theater_schedules.json
+      - data/screening_live_formats.json
+permissions:
+  contents: read
+concurrency:
+  group: cinema-database-write
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      # Same direct-endpoint preparation as update-movies.yml.
+      - name: Prepare direct Neon endpoint for one-off sync
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: node scripts/prepare-neon-direct-url.cjs
+      # Preserve published snapshots even when the database is unavailable.
+      # npm ci keeps backend/package-lock.json untouched so the release guard accepts the tree.
+      - name: Sync theater schedules to PostgreSQL
+        working-directory: backend
+        env:
+          ACTIONS_READ_TOKEN: ${{ github.token }}
+        run: |
+          npm ci --no-audit --no-fund
+          npm run db:sync:theaters

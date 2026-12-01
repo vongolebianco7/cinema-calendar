@@ -1,0 +1,56 @@
+/* My Best 10: pick this year's theatrical releases by tapping posters.
+   Uses the page-level `picks` array and `persist()` from my-best10.html. */
+(function(){
+  const PAGE=24;
+  const root=document.getElementById('quickPicker');
+  if(!root)return;
+  const bar=root.querySelector('.qpBar'),grid=root.querySelector('.qpGrid'),filter=root.querySelector('.qpFilter'),more=root.querySelector('.qpMore'),status=root.querySelector('.qpStatus');
+  let films=[],shown=PAGE;
+  const norm=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[\s・:：\-－!！?？、。,.]/g,'');
+  const keyOf=m=>String(m.tmdbId||m.tmdb_id||m.id||'')||norm(m.title)+'-'+String(m.year||'');
+  const rankOf=m=>{const k=keyOf(m);return picks.findIndex(p=>keyOf(p)===k)};
+  function message(text){const msg=document.getElementById('msg');if(msg)msg.textContent=text}
+  function toggle(film){
+    const list=picks,idx=rankOf(film);
+    if(idx>=0){list.splice(idx,1);persist();message('「'+film.title+'」を外しました。');return}
+    if(list.length>=10){message('ランキングは10作品までです。外したい作品をタップしてください。');return}
+    const {votes,...movie}=film;list.push(movie);persist();message('「'+film.title+'」を'+list.length+'位に追加しました。');
+  }
+  function visible(){const q=norm(filter.value);return q?films.filter(f=>norm(f.title).includes(q)||norm(f.original_title).includes(q)||norm(f.director).includes(q)):films}
+  function paint(){
+    const list=visible();grid.replaceChildren();
+    list.slice(0,shown).forEach(film=>{
+      const b=document.createElement('button');b.type='button';b.className='qpItem';
+      const r=rankOf(film);if(r>=0){b.classList.add('on');b.dataset.rank=String(r+1)}
+      b.setAttribute('aria-pressed',r>=0?'true':'false');b.setAttribute('aria-label',film.title+(r>=0?'（'+(r+1)+'位・タップで外す）':'（タップで追加）'));
+      if(film.poster){const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.alt='';img.src=film.poster.replace('/w342/','/w185/');b.append(img)}
+      else{const ph=document.createElement('span');ph.className='qpNoPoster';ph.textContent=film.title;b.append(ph)}
+      const t=document.createElement('span');t.className='qpTitle';t.textContent=film.title;b.append(t);
+      b.onclick=()=>toggle(film);grid.append(b);
+    });
+    more.hidden=true;
+    if(bar){const n=picks.length,count=bar.querySelector('.qpCount');if(count)count.textContent=n+'/10 選択中';bar.hidden=!n}
+    status.textContent=list.length?'':'該当する作品がありません。上の検索から探せます。';
+  }
+  const jump=root.querySelector('.qpJump');
+  if(jump)jump.addEventListener('click',()=>{const art=document.getElementById('art');if(art)art.scrollIntoView({behavior:'smooth',block:'center'})});
+  filter.addEventListener('input',()=>{shown=PAGE;paint();grid.scrollLeft=0});
+  more.addEventListener('click',()=>{shown+=PAGE;paint()});
+  /* The rail scrolls sideways; load the next batch as the user nears its end, never lengthening the page. */
+  grid.addEventListener('scroll',()=>{if(grid.scrollLeft+grid.clientWidth>=grid.scrollWidth-240&&shown<visible().length){const x=grid.scrollLeft;shown+=PAGE;paint();grid.scrollLeft=x}},{passive:true});
+  const list=document.getElementById('list');
+  if(list&&window.MutationObserver)new MutationObserver(()=>films.length&&paint()).observe(list,{childList:true});
+  const yearSelect=root.querySelector('.qpYear');let loadSeq=0;
+  function loadYear(year){
+    const seq=++loadSeq;status.textContent='読み込み中…';
+    return fetch('data/best10-candidates/'+encodeURIComponent(year)+'.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(d=>{
+      if(seq!==loadSeq)return;
+      films=Array.isArray(d.films)?d.films:[];shown=PAGE;status.textContent='';filter.value='';grid.scrollLeft=0;paint();
+    }).catch(()=>{if(seq===loadSeq)status.textContent='作品一覧を読み込めませんでした。下の検索から追加できます。'});
+  }
+  fetch('data/best10-candidates.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(index=>{
+    const years=(index.years||[]).map(y=>y.year);
+    if(yearSelect){yearSelect.replaceChildren(...years.map(y=>new Option(y+'年',String(y))));yearSelect.value=String(index.default_year||years[0]);yearSelect.onchange=()=>loadYear(yearSelect.value)}
+    return loadYear(index.default_year||years[0]);
+  }).catch(()=>{status.textContent='作品一覧を読み込めませんでした。下の検索から追加できます。'});
+})();

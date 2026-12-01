@@ -6,7 +6,7 @@ approved, posters included). No network access. Output: data/vivant-film-pool.js
 
 - favorites: well-known films (high vote counts, 2000+) so most people recognise them; the page
   draws a fresh random 18 each time.
-- films: recent films (2012+) per diagnosis genre for recommendations, each with a poster.
+- films: well-known films (1990+) per diagnosis genre for recommendations, each with a poster.
 """
 from __future__ import annotations
 
@@ -24,9 +24,9 @@ GENRES = {
     80: "犯罪", 53: "サスペンス", 9648: "サスペンス", 10749: "ロマンス", 27: "ホラー", 14: "ファンタジー", 10402: "ミュージカル",
 }
 FILE_RE = re.compile(r"^(jp|foreign)-(\d+)-(\d{4})\.json$")
-REC_FROM_YEAR = 2012
-REC_PER_GENRE = 60
-REC_MIN_VOTES = 150
+REC_FROM_YEAR = 1990
+REC_PER_GENRE = 80
+REC_MIN_VOTES = 300
 FAV_FROM_YEAR = 2000
 FAV_COUNT = 90
 

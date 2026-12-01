@@ -95,16 +95,18 @@ async function freePort() {
           assert.ok(response && response.ok(), `${route} responds successfully at ${width}px in ${theme} mode`);
           // A legacy route may replace its URL during document load. Wait for the
           // concierge destination rather than sampling the outgoing document.
-          if (route === 'agent.html' || route === 'cinelva/agent.html') {
+          // Legacy routes that location.replace into 映画を探す: [query key, expected value].
+          const legacyRedirect = {'agent.html': ['mode', 'concierge'], 'cinelva/agent.html': ['mode', 'concierge'], 'streaming.html': ['view', 'streaming']}[route];
+          if (legacyRedirect) {
             const destination = route.startsWith('cinelva/') ? '/cinelva/discover.html' : '/discover.html';
             // Observe the destination in the live document. WebKit's navigation
             // event watcher can report an internal error for location.replace,
             // even after the destination has committed. Keep the exact path and
             // query assertion and the readiness checks below.
-            const waitForDestination = () => page.waitForFunction(expected =>
+            const waitForDestination = () => page.waitForFunction(([expected, key, value]) =>
               location.pathname === expected &&
-              new URLSearchParams(location.search).get('mode') === 'concierge',
-              destination, { timeout: browserName === 'webkit' ? 10000 : 30000 }
+              new URLSearchParams(location.search).get(key) === value,
+              [destination, ...legacyRedirect], { timeout: browserName === 'webkit' ? 10000 : 30000 }
             );
             try {
               await waitForDestination();

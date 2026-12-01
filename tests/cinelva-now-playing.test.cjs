@@ -9,7 +9,9 @@ test('both discovery routes load shared identity and record controls before the 
   const html=fs.readFileSync(require('node:path').join(__dirname,'..',route),'utf8');
   const scripts=[...html.matchAll(/<script\b[^>]*src="([^"]+)"/g)].map(x=>x[1].split('?')[0]);
   for(const name of ['cinelva-movie-identity','cinelva-library-records','cinelva-quick-rate']){
-   const index=scripts.indexOf('js/'+name+'.js');assert.ok(index>=0&&index<scripts.indexOf('js/cinelva-now-playing.js'),route+' requires '+name);
+   // discover.html renders the nationwide list in いま観られる (cinelva-watch-now); the /cinelva/ mirror keeps cinelva-now-playing.
+   const list=route==='discover.html'?'js/cinelva-watch-now.js':'js/cinelva-now-playing.js';
+   const index=scripts.indexOf('js/'+name+'.js');assert.ok(index>=0&&index<scripts.indexOf(list),route+' requires '+name);
   }
  }
 });

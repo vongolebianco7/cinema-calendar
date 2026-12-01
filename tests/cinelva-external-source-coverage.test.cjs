@@ -65,8 +65,10 @@ test('unavailable theater schedules and nationwide television are not reported a
   const television = get('television-schedules');
   const animeBroadcasts = get('anime-film-tv-broadcasts');
 
-  assert.equal(theaters.status, 'disabled-pending-permission');
-  assert.match(theaters.coverage, /stale rows are hidden/i);
+  // Approved 2026-12-01: official 109 Cinemas schedules only, never presented as nationwide.
+  assert.equal(theaters.status, 'automated');
+  assert.match(theaters.coverage, /109シネマズ[\s\S]*他チェーンは未収録/);
+  assert.equal(readJson('data/source_registry.json').sources.find((s) => s.id === '109cinemas').mode, 'approved');
   assert.equal(television.status, 'manual');
   assert.match(television.coverage, /全国.*網羅を保証しない/);
   assert.equal(animeBroadcasts.status, 'automated');

@@ -139,6 +139,7 @@ const { waitForLocalServer } = require("./helpers/local-server.cjs");
     const titleBeforeImport = await page.locator("#title").inputValue();
     await page.locator("#applyTopRatings").click();
     await page.locator("#topRatingsConfirm[open]").waitFor();
+    await page.locator("#topRatingsBasis").selectOption("release");
     await page.locator("#topRatingsYear").selectOption("2024");
     assert.equal(await page.locator("#title").inputValue(), "MY BEST 10 — 2024年", "the artwork title follows the selected year");
     assert.match(await page.locator("#topRatingsCandidates").innerText(), /別年の鑑賞記録/);

@@ -1,7 +1,7 @@
 /* My Best 10: pick this year's theatrical releases by tapping posters.
    Uses the page-level `picks` array and `persist()` from my-best10.html. */
 (function(){
-  const PAGE=12;
+  const PAGE=24;
   const root=document.getElementById('quickPicker');
   if(!root)return;
   const bar=root.querySelector('.qpBar'),grid=root.querySelector('.qpGrid'),filter=root.querySelector('.qpFilter'),more=root.querySelector('.qpMore'),status=root.querySelector('.qpStatus');
@@ -28,14 +28,16 @@
       const t=document.createElement('span');t.className='qpTitle';t.textContent=film.title;b.append(t);
       b.onclick=()=>toggle(film);grid.append(b);
     });
-    more.hidden=list.length<=shown;
+    more.hidden=true;
     if(bar){const n=picks.length,count=bar.querySelector('.qpCount');if(count)count.textContent=n+'/10 選択中';bar.hidden=!n}
     status.textContent=list.length?'':'該当する作品がありません。上の検索から探せます。';
   }
   const jump=root.querySelector('.qpJump');
   if(jump)jump.addEventListener('click',()=>{const art=document.getElementById('art');if(art)art.scrollIntoView({behavior:'smooth',block:'center'})});
-  filter.addEventListener('input',()=>{shown=PAGE;paint()});
-  more.addEventListener('click',()=>{shown+=PAGE*2;paint()});
+  filter.addEventListener('input',()=>{shown=PAGE;paint();grid.scrollLeft=0});
+  more.addEventListener('click',()=>{shown+=PAGE;paint()});
+  /* The rail scrolls sideways; load the next batch as the user nears its end, never lengthening the page. */
+  grid.addEventListener('scroll',()=>{if(grid.scrollLeft+grid.clientWidth>=grid.scrollWidth-240&&shown<visible().length){const x=grid.scrollLeft;shown+=PAGE;paint();grid.scrollLeft=x}},{passive:true});
   const list=document.getElementById('list');
   if(list&&window.MutationObserver)new MutationObserver(()=>films.length&&paint()).observe(list,{childList:true});
   fetch('data/best10-candidates.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(d=>{

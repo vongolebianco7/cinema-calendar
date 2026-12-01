@@ -68,3 +68,20 @@ test('quick picker toggles picks through the shared page state and caps at ten',
  assert.equal(vm.runInContext('picks.length',context),9,'tapping a picked film removes it');
  void persisted;
 });
+test('rating import can use the watched year and release_date-only records',()=>{
+ const scope={window:{}};vm.runInNewContext(fs.readFileSync('js/my-best10-rating-import.js','utf8'),scope);
+ const api=scope.window.CinelvaBest10RatingImport;
+ const records=[{id:'1',title:'旧作',year:'1999',rating:5,watched:true,watchedAt:'2026-02-01'},{id:'2',title:'公開日のみ',release_date:'2026-03-01',rating:4.8,watched:true,watchedAt:'2025-12-30'},{id:'3',title:'鑑賞日なし',year:'2026',rating:4,watched:true}];
+ assert.equal(api.filterCandidates(records,'2026','watched').map(x=>x.id).join(','),'1');
+ assert.equal(api.filterCandidates(records,'2026','release').map(x=>x.id).join(','),'2,3');
+ assert.equal(api.filterCandidates(records,'2026').map(x=>x.id).join(','),'2,3','release basis stays the default for existing callers');
+});
+test('rank editor is a vertical list with drag handles and the retired edit panel hidden',()=>{
+ const html=fs.readFileSync('my-best10.html','utf8');
+ assert.match(html,/class=\\"rkHandle\\"|class="rkHandle"/);assert.match(html,/js\/best10-rank-editor\.js\?v=/);
+ assert.match(html,/#list\.list\{display:flex!important;flex-direction:column/);
+ assert.match(html,/\[data-edit\],#list\.list>\.item \.movieEditPanel\{display:none!important\}/);
+ assert.match(html,/id="topRatingsBasis"/);
+ const picker=fs.readFileSync('js/best10-quick-picker.js','utf8');
+ assert.match(picker,/grid\.addEventListener\('scroll'/,'the poster rail loads more sideways instead of lengthening the page');
+});

@@ -44,17 +44,34 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.CINELVA_BOT_TOKEN || github.token }}
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/theater_schedules.json data/screening_live_formats.json data/source-status.json
+          git add data/theater_schedules.json data/screening_live_formats.json
           if git diff --cached --quiet; then
             echo "No showtime changes."
             exit 0
           fi
+          # Other workflows change main while this job runs, so rebuild the branch
+          # from the newest main and carry over only the two generated snapshots.
+          # source-status.json is left to its own workflows and is not committed here.
+          mkdir -p "$RUNNER_TEMP/theaters"
+          cp data/theater_schedules.json data/screening_live_formats.json "$RUNNER_TEMP/theaters/"
+          git reset -q --hard
+          git fetch -q origin main
           BRANCH="bot/theaters-${GITHUB_RUN_ID}"
-          git checkout -b "$BRANCH"
-          git commit -m "Update theater showtimes and live formats"
-          git push origin "$BRANCH"
-          gh pr create --base main --head "$BRANCH" \
-            --title "Update theater showtimes and live formats" \
-            --body "Automated showtime update from run ${GITHUB_RUN_ID}. Review the CI results, then merge. The database sync runs after merge."
+          git checkout -q -b "$BRANCH" origin/main
+          cp "$RUNNER_TEMP/theaters/theater_schedules.json" "$RUNNER_TEMP/theaters/screening_live_formats.json" data/
+          git add data/theater_schedules.json data/screening_live_formats.json
+          if git diff --cached --quiet; then
+            echo "Already up to date with main."
+            exit 0
+          fi
+          git commit -q -m "Update theater showtimes and live formats"
+          git push -q origin "$BRANCH"
+          gh api "repos/${GITHUB_REPOSITORY}/pulls" \
+            -f title="Update theater showtimes and live formats" \
+            -f head="$BRANCH" \
+            -f base=main \
+            -f body="Automated showtime update from run ${GITHUB_RUN_ID}. Review the CI results, then merge. The database sync runs after merge." \
+            --jq '.html_url'

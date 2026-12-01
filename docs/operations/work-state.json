@@ -1,28 +1,42 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-30T16:50:22.181Z",
+  "updated_at": "2026-12-01T00:04:11.000Z",
   "status": "blocked",
   "issue": 239,
   "base_branch": "main",
-  "base_sha": "49fd5237776f92440e38fef28d9be464dabe5514",
+  "base_sha": "41bbfbb419c065df95c127515d1e8e75f0cc2166",
   "branch": "main",
-  "head_sha": "49fd5237776f92440e38fef28d9be464dabe5514",
+  "head_sha": "41bbfbb419c065df95c127515d1e8e75f0cc2166",
   "pull_request": {
-    "number": 953,
-    "url": "https://github.com/vongolebianco7/cinema-calendar/pull/953",
+    "number": 977,
+    "url": "https://github.com/vongolebianco7/cinema-calendar/pull/977",
     "state": "merged",
-    "merge_sha": "1a05f9c5772f5e1a9abaf7006d757b09b7e83006"
+    "merge_sha": "see main history (#977, #972, #968, #964, #961, #959, #957, #954)"
   },
   "open_pull_requests": [
     {
       "number": 901,
       "url": "https://github.com/vongolebianco7/cinema-calendar/pull/901",
-      "title": "test: verify persisted feedback status"
+      "title": "test: verify persisted feedback status",
+      "note": "stale base; WebKit test isolation commits ported via #954/#957; remaining content needs a rebase onto current main before any merge"
     },
     {
       "number": 903,
       "url": "https://github.com/vongolebianco7/cinema-calendar/pull/903",
-      "title": "chore: prevent backend preview deployment fan-out"
+      "title": "chore: prevent backend preview deployment fan-out",
+      "note": "stale base (would revert generated data); substantive change NOT ported; re-evaluate against cloudflare-worker-preview.yml before merging or closing"
+    },
+    {
+      "number": 973,
+      "url": "https://github.com/vongolebianco7/cinema-calendar/pull/973",
+      "title": "mobile improvements",
+      "note": "not reviewed in this run"
+    },
+    {
+      "number": 978,
+      "url": "https://github.com/vongolebianco7/cinema-calendar/pull/978",
+      "title": "My Best 10 year-end share flow",
+      "note": "not reviewed in this run"
     }
   ],
   "work_items": [
@@ -189,27 +203,36 @@
     {
       "check": "PR #952 and #953 CI plus post-merge capture — 2026-12-01 JST",
       "result": "PR #952 head 67325803ca4dfb32e227da76590303cdb8ef4b04: Autonomous quality gate 46461514640, CINELVA smoke 46461514696, frontend 46461514769, backup safety 46461514710, isolated Pages stage 46461514904, Full Python contract 46461514899, brand identity 46461514627, backend build 46461514750 all succeeded; merged as 1946472551bf82618d92b083f6f8d9fa5b486926. PR #953 head 4842a0046a3c1df5a176556001de528e244fdb1a: smoke 46463930609, scorecard 46463930815, quality gate 46463930711, frontend 46463930629, backend build 46463930699 all succeeded; merged as 1a05f9c5772f5e1a9abaf7006d757b09b7e83006. Post-merge capture run 46465080926 failed at VIVANT poster readiness (45-second timeout); partial artifact 15400293382 was uploaded."
+    },
+    {
+      "check": "Cloudflare Worker production deploy and health probe — 2026-12-01 JST",
+      "result": "Root cause of reproducible /api/health HTTP 500 on the 2nd request: \"Cannot perform I/O on behalf of a different request\" (module-level Prisma/Neon WebSocket reused across requests), observed via wrangler tail. Fixed in #977 (neonConfig.poolQueryViaFetch=true). Deploy workflow run 46540940079 succeeded; probe returned 200 x5 with no exceptions. Also fixed: wrangler tail --sampling-rate 1 rejected by wrangler 4.169.0 (#961), pretty-printed tail JSON parsing (#972), redacted stderr/exception diagnostics (#959, #968), WebKit browser-test isolation (#954, #957). Production Pages publication succeeded after receipt renewals. Workers Logs persistence was NOT enabled (cost under the new Observability pricing from 2026-12-01 is unverified; free-only constraint)."
+    },
+    {
+      "check": "#244 December streaming coverage — 2026-12-01 JST",
+      "result": "data/streaming.json generated_at 2026-11-30T14:53:56Z has 112 entries dated 2026-12 (Netflix 29, Prime Video 42, Hulu 26, FOD 12, WOWOW 2, Disney+ 1), up from 6 on 2026-11-23. The four Netflix titles named in #244 (デイズド・アンド・クリスマス 12/2, ペルマフロスト 12/10, バッド・デイ 12/11, ギミ・サム・シュガ 12/16) are present with Netflix official sources and TMDB IDs. #244 stays open: reproducible discovery->verification->publication evidence and per-service coverage reporting are still required."
     }
   ],
   "blockers": [
     "No licensed premiere-date or change/cancellation feeds were identified for most streaming providers; do not infer availability or cancellation.",
-    "PR #953 screenshot set is incomplete: production VIVANT diagnosis recommendation posters did not all load within the capture timeout; cause not determined. See workflow run 46465080926."
+    "Marketing screenshot artifact completeness (PR #953 follow-up) not yet verified after #955 retry fix; production screenshot workflow succeeded on 7964d30 but visual acceptance is unchecked."
   ],
   "deployment": {
     "status": "production_verified",
     "canonical_url": "https://cinelva.app/",
     "production_verified": true,
     "change_live": true,
-    "latest_main_sha": "49fd5237776f92440e38fef28d9be464dabe5514",
+    "latest_main_sha": "41bbfbb419c065df95c127515d1e8e75f0cc2166",
     "latest_ready_sha": "a134fce8738fd2f1629b61d3b84e2b704b49150c",
     "latest_ready_url": "https://cinelva.app/",
     "visual_acceptance_verified": false,
-    "asset_acceptance_verified": true
+    "asset_acceptance_verified": true,
+    "cloudflare_worker_production": "deploy workflow run 46540940079 succeeded on 2026-12-01 JST; /api/health probe 5/5 HTTP 200"
   },
   "safety": [
     "No viewing history, rating, review, bookmark, backup, or database rows changed.",
     "No scraping, paid service, billing action, user secret, alternate account, or Vercel deployment was used.",
     "Cinelva public production was verified through the Cloudflare-facing canonical domain; mobile visual CI passed in Chromium and WebKit."
   ],
-  "next_action": "Investigate the three VIVANT recommendation poster requests on the production diagnosis result, determine whether source data or load behavior is responsible, then rerun the screenshot workflow and verify the complete artifact. Recheck PRs #901/#903 against current main before selecting further work."
+  "next_action": "Review open PRs #973/#978 against current main and the quality gate; rebase or retire #901/#903 (do not merge as-is); verify marketing screenshot artifact; produce #244 per-service/month coverage and discovery counts; decide on Workers Logs only after the free allowance under Cloudflare Observability pricing is confirmed."
 }

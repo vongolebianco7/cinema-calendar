@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-01T08:41:46.242Z",
+  "generated_at": "2026-12-01T11:51:57.070Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -41,13 +41,13 @@
       "status": "automated",
       "source": "Netflix・Amazon Japan・Apple TV Pressの公式RSS/Atom",
       "source_url": null,
-      "source_observed_at": "2026-11-30T10:00:10.874Z",
+      "source_observed_at": "2026-12-01T11:35:21.632Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/refresh-official-streaming.yml",
       "trigger": "毎日01:23 UTCと関連設定変更時。取得失敗時は直近の成功候補を保持。",
       "coverage": "3つの公式ニュースフィードから発表候補を検出。映画か、日付が日本向けか、TMDB作品IDが一意かは別途審査し、合格した記録だけを配信開始予定へ公開する。全サービス・全作品の網羅ではない。",
-      "record_count": 24
+      "record_count": 23
     },
     {
       "id": "theater-showtimes",
@@ -98,7 +98,7 @@
       "status": "automated",
       "source": "しょぼいカレンダー公開番組表 API（映画カテゴリ）",
       "source_url": "https://docs.cal.syoboi.jp/spec/rss2.php/",
-      "source_observed_at": "2026-12-01T08:41:44.595Z",
+      "source_observed_at": "2026-12-01T11:51:55.564Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-tv-movie-broadcasts.yml",

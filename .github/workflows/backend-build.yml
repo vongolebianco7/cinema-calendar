@@ -8,6 +8,7 @@ on:
       - '!data/availability.json'
       - '!data/awards.json'
       - '!data/best10-candidates.json'
+      - '!data/best10-candidates/*.json'
       - '!data/boxoffice.json'
       - '!data/director_name_readings.json'
       - '!data/directors-mobile.json'

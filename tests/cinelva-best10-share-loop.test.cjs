@@ -11,9 +11,9 @@ function renderer(){
  vm.createContext(context);vm.runInContext(fs.readFileSync('js/my-cinemap-art.js','utf8'),context);
  return {calls,elements,context};
 }
-test('every export image names cinelva.app/best10 and credits TMDB posters',()=>{
+test('export image credits TMDB posters without a "made with" URL line',()=>{
  const r=renderer();r.context.drawArtwork([{title:'映画A'}]);
- assert.ok(r.calls.text.some(t=>t.includes('cinelva.app/best10')),'source URL is drawn');
+ assert.ok(!r.calls.text.some(t=>/cinelva\.app|で作成/.test(t)),'no URL or "made with" line on the image');
  assert.ok(r.calls.text.includes('Poster images: TMDB'),'poster credit is drawn');
 });
 test('sharing carries text, hashtags and the best10 URL, not only the image',async()=>{
@@ -52,29 +52,32 @@ test('the page is reachable at /best10 with a large link preview',()=>{
  assert.match(html,/id="postX"/);assert.match(html,/https:\/\/cinelva\.app\/best10";await navigator\.clipboard/);
  assert.match(html,/js\/best10-quick-picker\.js\?v=/);assert.match(html,/id="quickPicker"/);
 });
-test('quick-pick candidates are already-released theatrical films with TMDB posters only',()=>{
- const d=JSON.parse(fs.readFileSync('data/best10-candidates.json','utf8'));
- assert.ok(d.films.length>=50,'enough films to pick from');
- for(const f of d.films){
-  assert.equal(f.year,String(d.year));assert.ok(f.date<=d.generated_at,f.title);
-  assert.ok(!f.poster||/^https:\/\/image\.tmdb\.org\/t\/p\/w342\//.test(f.poster),f.poster);
+test('quick-pick candidates are per-year TMDB lists with an index for the year switcher',()=>{
+ const index=JSON.parse(fs.readFileSync('data/best10-candidates.json','utf8'));
+ assert.ok(index.years.length>=20,'many years are switchable');assert.equal(index.years[0].year,index.default_year);
+ for(const {year,count} of index.years){
+  const d=JSON.parse(fs.readFileSync(`data/best10-candidates/${year}.json`,'utf8'));
+  assert.equal(d.films.length,count);assert.ok(count>=20);
+  for(const f of d.films){assert.equal(f.year,String(year),f.title);assert.ok(!f.poster||/^https:\/\/image\.tmdb\.org\/t\/p\/w342\//.test(f.poster),f.poster);}
+  assert.equal(new Set(d.films.map(f=>f.id||f.title)).size,d.films.length,'no duplicates in '+year);
  }
- assert.equal(new Set(d.films.map(f=>f.id)).size,d.films.length,'no duplicates');
+ const current=JSON.parse(fs.readFileSync(`data/best10-candidates/${index.default_year}.json`,'utf8'));
+ assert.ok(current.films.every(f=>!f.date||f.date<=index.generated_at),'only films already released');
 });
 test('quick picker toggles picks through the shared page state and caps at ten',async()=>{
  const html='<div id="quickPicker"></div>';void html;
  const els={},make=(cls)=>{const el={className:cls,children:[],hidden:false,textContent:'',dataset:{},classList:{add(c){el.className+=' '+c}},append(...c){el.children.push(...c)},replaceChildren(){el.children=[]},setAttribute(k,v){el[k]=v},addEventListener(t,f){el['on'+t]=f},querySelector:()=>null};return el};
- const grid=make('qpGrid'),filter=make('qpFilter'),more=make('qpMore'),status=make('qpStatus'),head=make('qpHead');filter.value='';
- const root={querySelector:s=>({'.qpGrid':grid,'.qpFilter':filter,'.qpMore':more,'.qpStatus':status,'.qpHead':head})[s]};
+ const grid=make('qpGrid'),filter=make('qpFilter'),more=make('qpMore'),status=make('qpStatus'),year=make('qpYear');filter.value='';year.replaceChildren=(...o)=>{year.options=o};
+ const root={querySelector:s=>({'.qpGrid':grid,'.qpFilter':filter,'.qpMore':more,'.qpStatus':status,'.qpYear':year})[s]};
  const films=Array.from({length:12},(_,i)=>({id:String(i),tmdbId:String(i),title:'作品'+i,year:'2026',poster:'',votes:12-i}));
  let persisted=0;
  const context={document:{getElementById:id=>id==='quickPicker'?root:id==='msg'?els.msg||(els.msg={textContent:''}):null,createElement:()=>make('')},
-  fetch:async()=>({ok:true,json:async()=>({year:2026,films})}),picks:[],persist(){persisted++}};
+  Option:function(t,v){this.text=t;this.value=v},fetch:async url=>({ok:true,json:async()=>String(url).includes('/2026.json')?{year:2026,films}:{default_year:2026,years:[{year:2026,count:12}]}}),picks:[],persist(){persisted++}};
  context.window=context;vm.createContext(context);
  vm.runInContext('var picks=[];function persist(){window.persistCount=(window.persistCount||0)+1}',context);
  vm.runInContext(fs.readFileSync('js/best10-quick-picker.js','utf8'),context);
- await new Promise(r=>setImmediate(r));await new Promise(r=>setImmediate(r));
- assert.equal(head.textContent,'2026年公開作から選ぶ');
+ for(let k=0;k<6;k++)await new Promise(r=>setImmediate(r));
+ assert.equal(year.value,'2026','the default year is selected');assert.equal(year.options.length,1);
  for(let i=0;i<11;i++){grid.children[i].onclick()}
  const picks=vm.runInContext('picks',context);
  assert.equal(picks.length,10,'capped at ten');

@@ -40,9 +40,17 @@
   grid.addEventListener('scroll',()=>{if(grid.scrollLeft+grid.clientWidth>=grid.scrollWidth-240&&shown<visible().length){const x=grid.scrollLeft;shown+=PAGE;paint();grid.scrollLeft=x}},{passive:true});
   const list=document.getElementById('list');
   if(list&&window.MutationObserver)new MutationObserver(()=>films.length&&paint()).observe(list,{childList:true});
-  fetch('data/best10-candidates.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(d=>{
-    films=Array.isArray(d.films)?d.films:[];
-    const head=root.querySelector('.qpHead');if(head&&d.year)head.textContent=d.year+'年公開作から選ぶ';
-    paint();
-  }).catch(()=>{status.textContent='作品一覧を読み込めませんでした。上の検索から追加できます。'});
+  const yearSelect=root.querySelector('.qpYear');let loadSeq=0;
+  function loadYear(year){
+    const seq=++loadSeq;status.textContent='読み込み中…';
+    return fetch('data/best10-candidates/'+encodeURIComponent(year)+'.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(d=>{
+      if(seq!==loadSeq)return;
+      films=Array.isArray(d.films)?d.films:[];shown=PAGE;status.textContent='';filter.value='';grid.scrollLeft=0;paint();
+    }).catch(()=>{if(seq===loadSeq)status.textContent='作品一覧を読み込めませんでした。下の検索から追加できます。'});
+  }
+  fetch('data/best10-candidates.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(index=>{
+    const years=(index.years||[]).map(y=>y.year);
+    if(yearSelect){yearSelect.replaceChildren(...years.map(y=>new Option(y+'年',String(y))));yearSelect.value=String(index.default_year||years[0]);yearSelect.onchange=()=>loadYear(yearSelect.value)}
+    return loadYear(index.default_year||years[0]);
+  }).catch(()=>{status.textContent='作品一覧を読み込めませんでした。下の検索から追加できます。'});
 })();

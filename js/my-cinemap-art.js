@@ -239,11 +239,10 @@ function drawBrand(ctx,w,h,theme,y=h-98){
   ctx.font='600 9px '+artSans;ctx.fillText('EXPLORE CINEMA',x+tile+gap,y+tile-3);ctx.restore();
 }
 const CINELVA_BEST10_URL='https://cinelva.app/best10';
-/* Viral loop: every exported image names where it was made, and credits the poster source. */
+/* Every exported image credits the poster source. */
 function drawShareFooter(ctx,w,h,p){
   ctx.save();ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.textBaseline='middle';
-  ctx.fillStyle=p.fg;ctx.globalAlpha=.8;ctx.textAlign='left';
-  ctx.font='700 30px '+artSans;ctx.fillText('cinelva.app/best10 で作成',64,h-24);
+  ctx.fillStyle=p.fg;
   ctx.globalAlpha=.55;ctx.textAlign='right';ctx.font='500 20px '+artSans;ctx.fillText('Poster images: TMDB',w-64,h-24);
   ctx.restore();
 }
@@ -261,7 +260,7 @@ function openXPost(){
   const url='https://x.com/intent/post?text='+encodeURIComponent(best10ShortShareText())+'&url='+encodeURIComponent(CINELVA_BEST10_URL);
   window.open(url,'_blank','noopener');
 }
-function best10InstagramCaption(){return best10ShareText()+'\n\n'+CINELVA_BEST10_URL.replace('https://','')+' で作成'}
+function best10InstagramCaption(){return best10ShareText()+'\n'+CINELVA_BEST10_URL.replace('https://','')}
 /* Post to X / Instagram with the image always attached.
    Web intents cannot attach images (and Instagram has none), so the PNG goes through the OS share sheet,
    where the user picks the X or Instagram app. Without a share sheet, the image is saved first. */

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" data-hide-unwatched-rating>
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cinelva</title>
@@ -158,7 +158,20 @@ button.active *,.chip.active *,.dateBtn.active *{color:#111!important}.modeTab.a
 /* timeline integrated + format stars */
 .timelineNow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 15px}.timelineNow>div{border:1px solid #2d3036;border-radius:7px;padding:9px 10px;background:#111}.timelineNow strong{display:block;font-size:10px;color:#ddd;margin-bottom:5px}.timelineNow span{display:block;font-size:10px;line-height:1.55;color:#aaa}.experienceFitCard.best{border-color:#75652f;background:linear-gradient(135deg,#191710,#0b0d11)}.experienceStars{font-style:normal!important;color:#f0c86a!important;border:0!important;padding:0!important;font-size:12px!important;letter-spacing:.03em!important}.experienceFitCard.best b:after{content:"  おすすめ";font-size:8px;color:#f0c86a;font-weight:700}
 @media(max-width:600px){.timelineNow{grid-template-columns:1fr}}
-</style><style id="cinelva-mobile-grid-patch">
+</style><style id="cinelva-top-restructure">
+/* Top page restructure: on phones the hero nav duplicates the menu, so the calendar starts higher. */
+@media(max-width:640px){.hero .heroActions{display:none!important}.hero{padding-bottom:4px!important}.section>.sectionHead>h2{display:none}.section>.sectionHead{justify-content:flex-end!important;margin-bottom:4px!important}}
+.chip .chipDot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;flex:0 0 8px}
+.legend:empty{display:none}
+.streamMovieDate.isSameAsGroup{display:none}
+.nowShowingBlock .streamingWeekLabel{font-weight:800}
+.pastWeeks{margin:0 0 14px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--panel)}
+.pastWeeks>summary{cursor:pointer;padding:12px 0;font-weight:700;font-size:13px;list-style:none;min-height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between}
+.pastWeeks>summary::-webkit-details-marker{display:none}
+.pastWeeks>summary::after{content:"表示 ›";font-weight:600;opacity:.7}
+.pastWeeks[open]>summary::after{content:"閉じる"}
+</style>
+<style id="cinelva-mobile-grid-patch">
 @media(max-width:760px){
  .grid,.movieGrid,.filmGrid,.posterGrid,.cardsGrid,.theatricalGrid,.streamingGrid,.streamingWeekMovies{grid-template-columns:repeat(3,minmax(0,1fr))!important}
  .calendar.theatricalCompact .days,.calendar.theatricalCompact .dates{grid-template-columns:repeat(3,minmax(0,1fr))!important}
@@ -329,7 +342,8 @@ function renderChips(){
  let tvExtras=tvFound.filter(x=>!tvPreferred.includes(x));
  let ss=mode==="events"?["すべて","東京","神奈川","千葉","その他"]:mode==="streaming"?["すべて",...streamingReleaseServices()]:mode==="theatrical"?["すべて","通常","リバイバル","午前十時"]:mode==="tv"?["すべて",...tvPreferred,...tvExtras]:mode==="festival"?["すべて","国内映画祭","海外映画祭","映画賞","国内イベント","屋外上映"]:["すべて"];
  if(!ss.includes(active))active="すべて";
- $("#chips").innerHTML=ss.map(s=>'<button class="chip '+(s===active?'active':'')+'" data-s="'+esc(s)+'">'+esc(s)+'</button>').join("");
+ const chipColor=s=>s==="すべて"?"":mode==="theatrical"?({"通常":"#6b3a3a","リバイバル":"#7d5aa8","午前十時":"#c69232"})[s]||"":mode==="streaming"?(typeof streamServiceColor==="function"?streamServiceColor(s):""):mode==="tv"?(typeof tvChannelColor==="function"?tvChannelColor(s):""):mode==="festival"?({"国内映画祭":"#7b61d1","海外映画祭":"#c65a8a","国内イベント":"#b07a2d"})[s]||"":"";
+ $("#chips").innerHTML=ss.map(s=>{const c=chipColor(s);return '<button class="chip '+(s===active?'active':'')+'" data-s="'+esc(s)+'">'+(c?'<i class="chipDot" aria-hidden="true" style="background:'+c+'"></i>':'')+esc(s)+'</button>'}).join("");
  document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{active=b.dataset.s;localStorage.setItem("cinemaNow.active",active);render()})
 }
 function cinelvaCastLinks(names){return (names||[]).filter(Boolean).map(person=>{const name=typeof person==='string'?person:String(person.name||'');const safe=name.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));return '<a href="https://www.themoviedb.org/search/person?query='+encodeURIComponent(name)+'" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="color:#cdbef5;text-decoration:underline">'+safe+'</a>';}).join('、')}
@@ -470,6 +484,13 @@ function dedupeMorningTenWeek(rows){
   return true
  })
 }
+function calendarWeekSections(blocks){
+ // blocks: [{html,past,count}] in week order. Past weeks of the current month fold into one row so this week leads.
+ const viewingCurrentMonth=view.getFullYear()===new Date().getFullYear()&&view.getMonth()===new Date().getMonth();
+ const past=viewingCurrentMonth?blocks.filter(b=>b.past):[],rest=viewingCurrentMonth?blocks.filter(b=>!b.past):blocks;
+ const fold=past.length?'<details class="pastWeeks"><summary>先週までの公開（'+past.length+'週・'+past.reduce((n,b)=>n+b.count,0)+'作品）</summary>'+past.map(b=>b.html).join('')+'</details>':'';
+ return fold+rest.map(b=>b.html).join('');
+}
 function groupedMovieCards(weekMovies,modeName){
  const groups=new Map();
  for(const m of weekMovies){const key=String(m.date||'');if(!groups.has(key))groups.set(key,[]);groups.get(key).push(m);}
@@ -492,10 +513,10 @@ function groupedMovieCards(weekMovies,modeName){
     let avId=globalThis.CinelvaMovieIdentity?.id(m)||m.tmdbId||m.tmdb_id||m.id,av=(availabilitySnapshot.movies||{})[String(avId)],flat=CinelvaDataQuality.availabilityIsFresh(av)?(av.flatrate||av.services||[]):[],rent=CinelvaDataQuality.availabilityIsFresh(av)?(av.rent||[]):[],badges=[...flat.map(s=>"見放題 "+s),...rent.map(s=>"レンタル "+s)].slice(0,3).map(s=>'<span>'+s+'</span>').join("");
     if(!badges){const announced=globalThis.CinelvaOfficialOffers?.verifiedEvent(m);badges=announced?'<span title="公式発表による配信開始日">'+announced.service+' · 配信開始</span>':'<span class="availabilityUnknown">配信先未確認</span>';}
     const serviceTags=cardGroup.services.map(name=>colorTag(name,streamServiceColor(name))).join('');
-    return '<article class="streamMovie" data-mi="'+idx+'"><div class="streamMoviePoster" data-now-film-id="'+(globalThis.CinelvaCalendarNowPlaying?.id(m)||'')+'">'+(m.poster?'<img src="'+m.poster+'" alt="'+esc(m.title)+'のポスター" loading="lazy">':missingPoster())+'<span class="streamMovieDate '+(hasPeriod?'isPeriod':'')+'">'+date+'</span></div><div class="streamMovieServices" aria-label="配信サービス">'+serviceTags+'</div>'+(badges?'<div class="streamMovieAvail">'+badges+'</div>':'')+'<div class="streamMovieTitle">'+m.title+'</div><div class="streamMovieRuntime">'+runtimeLabel+'</div></article>'
+    return '<article class="streamMovie" data-mi="'+idx+'"><div class="streamMoviePoster" data-now-film-id="'+(globalThis.CinelvaCalendarNowPlaying?.id(m)||'')+'">'+(m.poster?'<img src="'+m.poster+'" alt="'+esc(m.title)+'のポスター" loading="lazy">':missingPoster())+'<span class="streamMovieDate '+(hasPeriod?'isPeriod':'isSameAsGroup')+'">'+date+'</span></div><div class="streamMovieServices" aria-label="配信サービス">'+serviceTags+'</div>'+(badges?'<div class="streamMovieAvail">'+badges+'</div>':'')+'<div class="streamMovieTitle">'+m.title+'</div><div class="streamMovieRuntime">'+runtimeLabel+'</div></article>'
    }
    let groupName=service(m),kind=groupName==="午前十時の映画祭"?"asa10":groupName==="リバイバル上映"?"revival":"theatrical";
-   return '<article class="streamMovie" data-mi="'+idx+'"><div class="streamMoviePoster" data-now-film-id="'+(globalThis.CinelvaCalendarNowPlaying?.id(m)||'')+'">'+(m.poster?'<img src="'+m.poster+'" alt="'+esc(m.title)+'のポスター" loading="lazy">':'<div class="theatricalPosterFallback">'+m.title+'</div>')+'<span class="streamMovieDate '+(hasPeriod?'isPeriod':'')+'">'+date+'</span></div>'+colorTag(groupName,kind==='asa10'?'#c69232':kind==='revival'?'#7d5aa8':'#6b3a3a')+'<div class="streamMovieTitle">'+m.title+'</div><div class="streamMovieRuntime">'+runtimeLabel+'</div></article>'
+   return '<article class="streamMovie" data-mi="'+idx+'"><div class="streamMoviePoster" data-now-film-id="'+(globalThis.CinelvaCalendarNowPlaying?.id(m)||'')+'">'+(m.poster?'<img src="'+m.poster+'" alt="'+esc(m.title)+'のポスター" loading="lazy">':'<div class="theatricalPosterFallback">'+m.title+'</div>')+'<span class="streamMovieDate '+(hasPeriod?'isPeriod':'isSameAsGroup')+'">'+date+'</span></div>'+(kind==='theatrical'?'':colorTag(groupName,kind==='asa10'?'#c69232':'#7d5aa8'))+'<div class="streamMovieTitle">'+m.title+'</div><div class="streamMovieRuntime">'+runtimeLabel+'</div></article>'
   }).join("");
   return '<div class="weekGroup'+(cardGroups.length===1?' singleMovieDate':'')+'"><div class="weekGroupHead"><div class="weekGroupTitle">'+group.slice(5).replace('-','/')+'</div><div class="weekGroupCount">'+cardGroups.length+'作品</div></div><div class="streamingWeekMovies">'+cards+'</div></div>'
  }).join("")
@@ -590,7 +611,7 @@ function renderCal(){if(mode==="festival"||mode==="events"){renderOutdoorCalenda
   $("#weekdays").innerHTML="";
   if(!streamRangeStart)streamRangeStart=monthPageStart(view);let firstWeek=new Date(streamRangeStart),lastDay=monthPageEnd(view),weekCount=monthPageWeekCount(view);
   $("#month").textContent=view.getFullYear()+"年 "+(view.getMonth()+1)+"月 · "+(firstWeek.getMonth()+1)+"/"+firstWeek.getDate()+" 〜 "+(lastDay.getMonth()+1)+"/"+lastDay.getDate();
-  let out='<div class="streamingWeeks">';
+  let out='<div class="streamingWeeks">',blocks=[];
   for(let w=0;w<weekCount;w++){
    let ws=new Date(firstWeek);ws.setDate(firstWeek.getDate()+w*7);
    let we=new Date(ws);we.setDate(ws.getDate()+6);
@@ -599,9 +620,9 @@ function renderCal(){if(mode==="festival"||mode==="events"){renderOutdoorCalenda
     return m.event==="streaming"&&d>=ws&&d<=we
    }).sort((a,b)=>a.date.localeCompare(b.date)||popularitySort(a,b));
    let groups=groupedMovieCards(weekMovies,"streaming"),isCurrent=sameDay(ws,currentWeekStart()),workCount=CinemapCalendarDedupe.groupStreamingWorks(weekMovies).length;
-   out+='<section class="streamingWeekBlock '+(isCurrent?'isCurrentWeek':'')+'"><div class="streamingWeekLabel">'+(ws.getMonth()+1)+'/'+ws.getDate()+' 〜 '+(we.getMonth()+1)+'/'+we.getDate()+' · '+workCount+'作品</div><div class="streamingWeekFrame">'+(groups?'<div class="weekGroups">'+groups+'</div>':'<div class="small">この週の配信開始作品はありません</div>')+'</div></section>'
+   blocks.push({past:we<currentWeekStart(),count:workCount,html:'<section class="streamingWeekBlock '+(isCurrent?'isCurrentWeek':'')+'"><div class="streamingWeekLabel">'+(ws.getMonth()+1)+'/'+ws.getDate()+' 〜 '+(we.getMonth()+1)+'/'+we.getDate()+' · '+workCount+'作品</div><div class="streamingWeekFrame">'+(groups?'<div class="weekGroups">'+groups+'</div>':'<div class="small">この週の配信開始作品はありません</div>')+'</div></section>'})
   }
-  out+='</div>';
+  out+=calendarWeekSections(blocks)+'</div>';
   $("#dates").innerHTML=out;
   document.querySelectorAll(".streamMovie").forEach(x=>x.onclick=()=>openMovie(movies[+x.dataset.mi]))
   return;
@@ -685,7 +706,7 @@ function renderCal(){if(mode==="festival"||mode==="events"){renderOutdoorCalenda
   if(!theatricalRangeStart)theatricalRangeStart=monthPageStart(view)
   let firstWeek=new Date(theatricalRangeStart),lastDay=monthPageEnd(view),weekCount=monthPageWeekCount(view),monthBounds=monthVisibleBounds(view);
   $("#month").textContent=view.getFullYear()+"年 "+(view.getMonth()+1)+"月 · "+(monthBounds.start.getMonth()+1)+"/"+monthBounds.start.getDate()+" 〜 "+(monthBounds.end.getMonth()+1)+"/"+monthBounds.end.getDate();
-  let out='<div class="streamingWeeks">';
+  let out='<div class="streamingWeeks">',blocks=[],nowShowing='';
   for(let w=0;w<weekCount;w++){
    let ws=new Date(firstWeek);ws.setDate(firstWeek.getDate()+w*7);
    let we=new Date(ws);we.setDate(ws.getDate()+6);
@@ -694,10 +715,13 @@ function renderCal(){if(mode==="festival"||mode==="events"){renderOutdoorCalenda
     return CinemapCalendarDedupe.inFirstVisibleWeek(m,isoOf(ws),isoOf(we),isoOf(monthBounds.start))
    });
    weekMovies=dedupeMorningTenWeek(weekMovies).sort((a,b)=>a.date.localeCompare(b.date)||popularitySort(a,b));
+   // Screenings that opened before this month are shown once, in their own "上映中" row, instead of under the first week.
+   const monthStartIso=isoOf(monthBounds.start),carried=weekMovies.filter(m=>m.date<monthStartIso);
+   if(carried.length){weekMovies=weekMovies.filter(m=>m.date>=monthStartIso);nowShowing+='<section class="streamingWeekBlock nowShowingBlock"><div class="streamingWeekLabel">上映中 · 先月までに公開 · '+carried.length+'作品</div><div class="streamingWeekFrame"><div class="weekGroups">'+groupedMovieCards(carried,"theatrical")+'</div></div></section>';}
    let groups=groupedMovieCards(weekMovies,"theatrical"),isCurrent=sameDay(ws,currentWeekStart());
-   out+='<section class="streamingWeekBlock '+(isCurrent?'isCurrentWeek':'')+'"><div class="streamingWeekLabel">'+(visibleStart.getMonth()+1)+'/'+visibleStart.getDate()+' 〜 '+(visibleEnd.getMonth()+1)+'/'+visibleEnd.getDate()+' · '+weekMovies.length+'作品</div><div class="streamingWeekFrame">'+(groups?'<div class="weekGroups">'+groups+'</div>':'<div class="small">この週の劇場公開作品はありません</div>')+'</div></section>'
+   blocks.push({past:we<currentWeekStart(),count:weekMovies.length,html:'<section class="streamingWeekBlock '+(isCurrent?'isCurrentWeek':'')+'"><div class="streamingWeekLabel">'+(visibleStart.getMonth()+1)+'/'+visibleStart.getDate()+' 〜 '+(visibleEnd.getMonth()+1)+'/'+visibleEnd.getDate()+' · '+weekMovies.length+'作品</div><div class="streamingWeekFrame">'+(groups?'<div class="weekGroups">'+groups+'</div>':'<div class="small">この週の劇場公開作品はありません</div>')+'</div></section>'})
   }
-  out+='</div>';
+  out+=nowShowing+calendarWeekSections(blocks)+'</div>';
   $("#dates").innerHTML=out;
   document.querySelectorAll(".streamMovie").forEach(x=>x.onclick=()=>openMovie(movies[+x.dataset.mi]))
   return;
@@ -946,20 +970,20 @@ function tvChannelColor(name){
  const colors={"日本テレビ":"#d8b62f","テレビ朝日":"#d85a4d","TBS":"#4b78d1","テレビ東京":"#53a06b","フジテレビ":"#7d68c4","NHK総合":"#8a8f98"};
  return colors[name]||"#7d8796"
 }
-function renderLegend(){if(mode==="festival"){$("#legend").innerHTML="国内映画祭・海外映画祭・映画賞・国内イベント・屋外上映";return;}
+function renderLegend(){if(mode!=="tv"){$("#legend").innerHTML="";return;}if(mode==="festival"){$("#legend").innerHTML="国内映画祭・海外映画祭・映画賞・国内イベント・屋外上映";return;}
  if(mode==="streaming"){
   $("#legend").innerHTML=streamingReleaseServices().map(s=>'<span><i style="background:'+streamServiceColor(s)+'"></i>'+s+'</span>').join("")
  }else if(mode==="theatrical"){
   $("#legend").innerHTML='<span class="l-theatrical"><i></i>通常公開</span><span class="l-revival"><i></i>リバイバル上映</span><span class="l-asa10"><i></i>午前十時の映画祭</span>'
  }else if(mode==="tv"){
   let stations=["日本テレビ","テレビ朝日","TBS","テレビ東京","フジテレビ","NHK総合"];
-  $("#legend").innerHTML=stations.map(s=>'<span><i style="background:'+tvChannelColor(s)+'"></i>'+s+'</span>').join("")+'<span class="legendStatus"><b class="tvFirstBadge">初</b>地上波初</span>'
+  $("#legend").innerHTML='<span class="legendStatus"><b class="tvFirstBadge">初</b>地上波初</span>'
  }else{
   $("#legend").innerHTML='<span><i style="background:#7b61d1"></i>国内映画祭</span><span><i style="background:#c65a8a"></i>海外映画祭</span><span><i style="background:#b07a2d"></i>国内イベント</span>'
  }
 }
 function setMode(next){if(next==="events")next="festival";if(next==="festival"&&!outdoorEvents.length)loadOutdoorEvents();streamRangeStart=null;theatricalRangeStart=null;mode=next;active="すべて";localStorage.setItem("cinemaNow.mode",mode);localStorage.setItem("cinemaNow.active",active);render()}
-function render(){globalThis.CinelvaOfficialOffers?.setFilter({mode,service:active});renderLegend();document.querySelectorAll(".modeTab").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));renderChips();renderCal();document.querySelectorAll('.streamMovie[data-mi] .streamMoviePoster img').forEach(image=>{const movie=movies[Number(image.closest('.streamMovie')?.dataset.mi)];if(movie)globalThis.CinelvaMovieIdentity?.hydratePoster(image,movie)});hydrateMissingCalendarPosters().catch(console.warn)}
+function render(){globalThis.CinelvaOfficialOffers?.setFilter({mode,service:active});renderLegend();document.querySelectorAll(".revivalEditorialLink").forEach(a=>{a.hidden=mode!=="theatrical"});document.querySelectorAll(".modeTab").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));renderChips();renderCal();document.querySelectorAll('.streamMovie[data-mi] .streamMoviePoster img').forEach(image=>{const movie=movies[Number(image.closest('.streamMovie')?.dataset.mi)];if(movie)globalThis.CinelvaMovieIdentity?.hydratePoster(image,movie)});hydrateMissingCalendarPosters().catch(console.warn)}
 async function hydrateMissingCalendarPosters(){if(location.hostname!=='cinelva.app')return;const identity=globalThis.CinelvaMovieIdentity;if(!identity?.fetchOne)return;const cards=[...document.querySelectorAll('.streamMovie[data-mi],.tvMovie[data-mi]')].filter(card=>{const movie=movies[Number(card.dataset.mi)],poster=card.querySelector('.streamMoviePoster,.tvMoviePoster');return movie&&poster&&(!poster.querySelector('img')||!(Number(movie.runtime??movie.runtime_minutes??movie.duration)>0))&&!movie.__calendarMetadataAttempted}).slice(0,8);for(const card of cards){const movie=movies[Number(card.dataset.mi)],poster=card.querySelector('.streamMoviePoster,.tvMoviePoster');if(!movie||!poster)continue;movie.__calendarMetadataAttempted=true;try{let hit=null;const movieId=identity.id(movie);if(movieId){const cfg=await getBackendConfig();if(cfg?.enabled&&cfg.base_url){const response=await fetch(String(cfg.base_url).replace(/\/$/,'')+'/api/movie-detail?'+new URLSearchParams({id:String(movieId),view:'poster'}),{cache:'no-store'});if(response.ok){const payload=await response.json();hit=payload.movie||null}}}if(!hit&&!movie.poster)hit=await identity.fetchOne({title:movie.title,original_title:movie.original_title,year:movie.release_year||movie.original_release_year||movie.year});if(!card.isConnected)continue;const url=hit?.poster||hit?.poster_path;if(url&&!poster.querySelector('img')){movie.poster=url;poster.innerHTML='<img src="'+esc(url)+'" alt="'+esc(movie.title)+'のポスター" loading="lazy">';const image=poster.querySelector('img');if(image&&card.matches('.streamMovie'))identity.hydratePoster(image,movie)}const runtime=Number(hit?.runtime??movie.runtime??movie.runtime_minutes??movie.duration);if(Number.isFinite(runtime)&&runtime>0){movie.runtime=runtime;let runtimeEl=card.querySelector('.streamMovieRuntime,.tvMovieRuntime');if(!runtimeEl&&card.matches('.tvMovie')){runtimeEl=document.createElement('div');runtimeEl.className='tvMovieRuntime';card.querySelector('.tvMovieBody')?.append(runtimeEl)}if(runtimeEl)runtimeEl.textContent=runtime+'分'}}catch(error){console.warn('Calendar metadata enrichment failed',movie.title,error)}}}
 let backendConfigPromise=null;
 async function getBackendConfig(){

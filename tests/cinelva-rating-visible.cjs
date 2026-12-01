@@ -14,10 +14,11 @@ const { chromium } = require('playwright');
     const pair=host.querySelector('.cinelva-rating-pair');
     const lines=[...host.querySelectorAll('.cinelva-rating-line')];
     const box=pair?.getBoundingClientRect();
-    return {ok,text:lines.map(x=>x.textContent),display:pair&&getComputedStyle(pair).display,box:{width:box?.width,height:box?.height},visible:lines.map(x=>{const r=x.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(x).visibility==='visible';}),actions:host.querySelectorAll('.cinelva-rating-actions button').length};
+    return {ok,text:lines.map(x=>x.textContent),display:pair&&getComputedStyle(pair).display,box:{width:box?.width,height:box?.height},visible:lines.map(x=>{const r=x.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(x).visibility==='visible';}),actions:host.querySelectorAll('.cinelva-rating-actions button').length,hideUnwatched:document.documentElement.hasAttribute('data-hide-unwatched-rating')};
    });
    console.log(width,JSON.stringify(result));
-   if(!result.ok||result.visible.length!==2||result.visible.some(x=>!x)||!result.text[0].includes('MY')||!result.text[1].includes('TMDB')||result.actions!==2)throw Error('rating visibility failed '+width);
+   // The calendar opts in to hiding MY until a film is watched; TMDB and both actions must stay visible.
+   if(!result.ok||result.visible.length!==2||result.visible[0]!==!result.hideUnwatched||!result.visible[1]||!result.text[0].includes('MY')||!result.text[1].includes('TMDB')||result.actions!==2)throw Error('rating visibility failed '+width);
    // Real search results use the same production card renderer, not just a synthetic mount.
    await page.route('**/api/movies?*',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({movies:[],external:[]})}));
    await page.route('**/data/movies.json*',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({movies:[{id:111,title:'スター・ウォーズ',year:1977,vote_average:7.2,vote_count:100}]})}));
@@ -43,7 +44,7 @@ const { chromium } = require('playwright');
      return {height:outer.height,maxHeight:getComputedStyle(el).maxHeight,text:pair?.innerText,pairHeight:a?.height,actionsHeight:b?.height,clipped:!a||!b||a.top<outer.top-1||b.bottom>outer.bottom+1};
    });
    console.log('calendar card',width,JSON.stringify(calendar));
-   if(calendar.clipped||!calendar.text?.includes('MY')||!calendar.text?.includes('TMDB'))throw Error('calendar rating clipped '+width);
+   if(calendar.clipped||calendar.text?.includes('MY')!==!result.hideUnwatched||!calendar.text?.includes('TMDB'))throw Error('calendar rating clipped '+width);
    await page.close();
   }
  } finally {await browser.close();}

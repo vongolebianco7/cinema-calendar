@@ -40,6 +40,10 @@ def audit():
             if (isinstance(record.get("title"), str) and record["title"].strip() and
                     valid_day and url.scheme == "https" and url.hostname):
                 cited.append(record)
+        monthly = {}
+        for record in cited:
+            month = record["date"][:7]
+            monthly[month] = monthly.get(month, 0) + 1
         automated = bool(service.get("auto_premiere_discovery")) and bool(approved)
         status = ("automated_verified" if automated else
                   "manual_curated_with_citations" if cited else "no_cited_premiere_records")
@@ -54,15 +58,21 @@ def audit():
             "auto_premiere_discovery_flag": bool(service.get("auto_premiere_discovery")),
             "catalog_records": len(records),
             "records_with_https_citations": len(cited),
+            "cited_records_by_month": dict(sorted(monthly.items())),
             "catalog_generated_at": snapshot.get("generated_at"),
             "availability_source": service.get("availability_source"),
             "limitation": limitation
         })
+    totals = {}
+    for row in rows:
+        for month, count in row["cited_records_by_month"].items():
+            totals[month] = totals.get(month, 0) + count
     return {"schema_version": 1, "snapshot_generated_at": snapshot.get("generated_at"),
             "services_count": len(rows),
             "automated_premiere_services": sum(r["premiere_discovery"] == "automated_verified" for r in rows),
             "services_with_cited_curated_records": sum(r["records_with_https_citations"] > 0 for r in rows),
             "cited_curated_record_count": sum(r["records_with_https_citations"] for r in rows),
+            "cited_records_by_month": dict(sorted(totals.items())),
             "services": rows}
 
 if __name__ == "__main__":

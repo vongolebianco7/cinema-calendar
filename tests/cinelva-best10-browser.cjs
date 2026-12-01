@@ -73,6 +73,7 @@ const { waitForLocalServer } = require("./helpers/local-server.cjs");
     assert.equal(await page.locator('#candidateShelf').isVisible(), false, 'the empty candidate box does not leave a blank panel');
     assert.equal(await page.getByText('迷っている作品をここへ置けます。', { exact: true }).count(), 0);
     assert.match(await page.locator("#list img").getAttribute("src"), /seven-fixture\.png$/, "the verified Seven poster is recovered from the local catalog");
+    await page.evaluate(()=>{const d=document.querySelector(".best10Find");if(d)d.open=true;});
     await page.locator("#q").fill("テスト作品");
     await page.locator("#go").click();
     await page.waitForFunction(() => document.querySelectorAll("#results .result").length === 3, null, { timeout: 5000 }).catch(() => {});

@@ -15,6 +15,8 @@ SOURCE_SYMBOL = "assets/cinelva_original_colors_transparent.png"
 def approved_markup(text):
     # Every route must use the generated Cinelva icon; only cache keys vary.
     import re
+    # Pages may offer the 128px copy built by scripts/build_home_icons.py via srcset; src stays the full icon.
+    text = re.sub(r' srcset="(?:\.\./)?assets/cinelva-icon-128\.png(?:\?[^\" ]*)? 128w" sizes="36px"', "", text)
     text = re.sub(r"assets/cinelva-icon\.png(?:\?[^\"]*)?", ICON_ASSET, text)
     return re.sub(r"assets/cinelva-og\.png(?:\?[^\"]*)?", OG_ASSET, text)
 

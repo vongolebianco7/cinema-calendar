@@ -13,7 +13,7 @@
   const singleMetaSize=23;
   const doubleMetaSize=21;
   const metaWeight=600;
-  const noteSize=23;
+  const noteSize=36;
   const noteWeight=600;
   const readableMetaAlpha=.9;
   const cinemaThemes=[

@@ -1,0 +1,87 @@
+/* My Best 10: style dock directly under the preview image.
+   Tabs (テンプレート / フォント / レイアウト / 表示) with horizontal choices, so the look can be changed
+   while watching the image. It drives the existing controls (#theme buttons, #fontStyle, #layout,
+   #artworkTitleMode, #showMyRating), which stay in the DOM but are hidden.
+   Template thumbnails are the user's own ranking rendered in each template. */
+(function(){
+  const art=document.getElementById('art');
+  if(!art)return;
+  const dock=document.createElement('section');dock.className='styleDock';dock.setAttribute('aria-label','デザインを変える');
+  const TABS=[['template','テンプレート'],['font','フォント'],['layout','レイアウト'],['display','表示']];
+  dock.innerHTML='<div class="sdTabs" role="tablist">'+TABS.map(([k,l],i)=>'<button type="button" role="tab" class="sdTab'+(i?'':' on')+'" data-tab="'+k+'" aria-selected="'+(i?'false':'true')+'">'+l+'</button>').join('')+'</div><div class="sdRail" role="tabpanel"></div>';
+  const hint=art.nextElementSibling&&art.nextElementSibling.classList.contains('cvHint')?art.nextElementSibling:art;
+  hint.after(dock);
+  const rail=dock.querySelector('.sdRail');let tab='template',thumbTimer=0,thumbSeq=0;
+  const $=id=>document.getElementById(id);
+  const fire=el=>{el.dispatchEvent(new Event('change',{bubbles:true}));window.render?.()};
+  function themeButtons(){return [...document.querySelectorAll('#themeChoices button[data-theme]')].filter(b=>getComputedStyle(b).display!=='none')}
+  function choice(label,active,onPick,extra){
+    const b=document.createElement('button');b.type='button';b.className='sdChoice'+(active?' on':'');b.setAttribute('aria-pressed',active?'true':'false');
+    if(extra)b.append(extra);const t=document.createElement('span');t.className='sdLabel';t.textContent=label;b.append(t);
+    b.onclick=()=>{onPick();paint()};return b;
+  }
+  const scrollByTab={};
+  function paint(){
+    const prev=rail.dataset.tab;if(prev)scrollByTab[prev]=rail.scrollLeft;
+    rail.replaceChildren();rail.dataset.tab=tab;
+    dock.querySelectorAll('.sdTab').forEach(t=>{const on=t.dataset.tab===tab;t.classList.toggle('on',on);t.setAttribute('aria-selected',on?'true':'false')});
+    if(tab==='template'){
+      const current=$('theme')?.value;
+      themeButtons().forEach(btn=>{
+        const thumb=document.createElement('canvas');thumb.className='sdThumb';thumb.width=160;thumb.height=200;thumb.dataset.theme=btn.dataset.theme;
+        const name=[...btn.querySelectorAll('b')].map(b=>b.textContent.trim()).find(t=>t.length>2)||btn.dataset.theme;
+        rail.append(choice(name,btn.dataset.theme===current,()=>btn.click(),thumb));
+      });
+      scheduleThumbs();
+    }else if(tab==='font'){
+      const select=$('fontStyle');if(!select)return;
+      const fonts=typeof artFonts!=='undefined'?artFonts:{};
+      [...select.options].forEach(o=>{
+        const sample=document.createElement('span');sample.className='sdFontSample';sample.textContent='Aa 映画';
+        const f=fonts[o.value];if(f){sample.style.fontFamily=f.title;sample.style.fontWeight=String(f.titleWeight||500)}
+        rail.append(choice(o.textContent,select.value===o.value,()=>{select.value=o.value;fire(select)},sample));
+      });
+    }else if(tab==='layout'){
+      const select=$('layout');if(!select)return;
+      [...select.options].forEach(o=>{
+        const icon=document.createElement('span');icon.className='sdLayoutIcon '+(o.value==='double'?'two':'one');icon.innerHTML='<i></i><i></i><i></i><i></i>';
+        rail.append(choice(o.textContent,select.value===o.value,()=>{select.value=o.value;fire(select)},icon));
+      });
+    }else{
+      const mode=$('artworkTitleMode'),rating=$('showMyRating');
+      if(mode)[...mode.options].forEach(o=>rail.append(choice(o.textContent,mode.value===o.value,()=>{mode.value=o.value;fire(mode)})));
+      if(rating)rail.append(choice(rating.checked?'MY Rating 表示中':'MY Rating を表示',rating.checked,()=>{rating.checked=!rating.checked;fire(rating)}));
+    }
+    if(tab in scrollByTab)rail.scrollLeft=scrollByTab[tab];
+    else{const on=rail.querySelector('.sdChoice.on');if(on)rail.scrollLeft=Math.max(0,on.offsetLeft-rail.clientWidth/2+on.offsetWidth/2)}
+  }
+  /* Render each template off-screen with the current ranking. drawArtwork draws into #artCanvas, so the
+     real canvas is swapped out for an off-screen one for each thumbnail, then the real image is redrawn. */
+  function scheduleThumbs(){clearTimeout(thumbTimer);thumbTimer=setTimeout(renderThumbs,250)}
+  function renderThumbs(){
+    if(tab!=='template'||typeof window.drawArtwork!=='function'||typeof picks==='undefined')return;
+    const seq=++thumbSeq,thumbs=[...rail.querySelectorAll('canvas.sdThumb')],real=$('artCanvas'),themeInput=$('theme');
+    if(!real||!themeInput||!thumbs.length)return;
+    const original=themeInput.value,keep={cells:window.artworkCells,header:window.artworkHeaderBottom};
+    const work=document.createElement('canvas');work.width=1600;work.height=2000;work.style.display='none';
+    let i=0;
+    const step=()=>{
+      if(seq!==thumbSeq||tab!=='template'){restore();return}
+      if(i>=thumbs.length){restore();return}
+      const thumb=thumbs[i++];
+      real.id='artCanvasReal';work.id='artCanvas';document.body.append(work);
+      try{themeInput.value=thumb.dataset.theme;window.drawArtwork(picks);thumb.getContext('2d').drawImage(work,0,0,thumb.width,thumb.height)}catch{}
+      finally{work.remove();work.id='';real.id='artCanvas';themeInput.value=original}
+      requestAnimationFrame(step);
+    };
+    let restored=false;
+    function restore(){if(restored)return;restored=true;window.artworkCells=keep.cells;window.artworkHeaderBottom=keep.header;try{window.drawArtwork(picks)}catch{}}
+    requestAnimationFrame(step);
+  }
+  dock.querySelector('.sdTabs').addEventListener('click',e=>{const t=e.target.closest('.sdTab');if(!t)return;tab=t.dataset.tab;paint()});
+  /* Refresh thumbnails when the ranking changes (the hidden list re-renders on every change). */
+  const list=$('list');if(list&&window.MutationObserver)new MutationObserver(()=>{if(tab==='template')scheduleThumbs()}).observe(list,{childList:true});
+  /* Theme buttons for cinema templates are added by another script; paint once they exist. */
+  setTimeout(paint,0);setTimeout(paint,800);
+  window.addEventListener('load',()=>setTimeout(paint,100));
+})();

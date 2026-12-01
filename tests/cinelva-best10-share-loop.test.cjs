@@ -119,3 +119,12 @@ test('tapping the image header edits the title and note, remembered on this devi
  assert.match(js,/cinelva-best10-heading-v1/);assert.match(js,/cvLastDragEnd/,'a drag release does not open the editor');
  assert.match(html,/window\.CinelvaBest10Heading\?\.save\(\)/,'rating import keeps the generated title');
 });
+test('style dock under the preview replaces the scattered design controls',()=>{
+ const html=fs.readFileSync('my-best10.html','utf8'),js=fs.readFileSync('js/best10-style-dock.js','utf8');
+ assert.match(html,/js\/best10-style-dock\.js\?v=/);
+ assert.match(html,/\.previewPanel \.exportOptions,\.previewPanel \.best10RatingToggle,\.previewPanel \.designPicker,\.previewPanel \.exportLegal\{display:none!important\}/);
+ for(const tab of ['テンプレート','フォント','レイアウト','表示'])assert.ok(js.includes(tab),tab);
+ assert.match(js,/real\.id='artCanvasReal';work\.id='artCanvas'/,'thumbnails render the user ranking off-screen');
+ assert.match(js,/finally\{work\.remove\(\);work\.id='';real\.id='artCanvas'/,'the real canvas is always restored');
+ assert.match(js,/'Aa 映画'/,'fonts are chosen by a sample in the actual typeface');
+});

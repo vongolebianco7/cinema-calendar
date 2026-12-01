@@ -19,11 +19,11 @@ const artFonts={
   // and the clean geometric sans option.
   classic:{title:'"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Yu Gothic","Hiragino Sans",Meiryo,sans-serif',movie:'"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Yu Gothic","Hiragino Sans",Meiryo,sans-serif',titleWeight:600,movieWeight:650}
 };
-const portraitTitleSize=54;
+const portraitTitleSize=84;
 const portraitListTop=244;
 const portraitFooterGap=54;
 const rowInset=16;
-const minimalPortraitTitleSize=46;
+const minimalPortraitTitleSize=76;
 const minimalPortraitListTop=232;
 const minimalPortraitRowHeight=154;
 const minimalMedalScale=.86;

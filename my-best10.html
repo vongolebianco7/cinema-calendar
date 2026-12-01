@@ -213,6 +213,20 @@ document.querySelectorAll("button[data-theme]").forEach(b=>b.onclick=()=>{docume
  cancelButton.addEventListener('click',()=>{title.value=originalTitle;committed=false;dialog.close();});dialog.addEventListener('close',()=>{pending=null;if(!committed)title.value=originalTitle;committed=false;});
  confirmButton.addEventListener('click',()=>{if(!pending?.length)return;const selected=pending;pending=null;picks=selected;persist();window.hydrateBest10Posters?.();committed=true;window.CinelvaBest10Heading?.save();dialog.close();document.getElementById('msg').textContent=periodLabel(yearSelect.value)+'のMY評価上位'+selected.length+'作品を反映しました。';});
 })();</script><style id="cinelva-best10-rank-editor">
+.previewPanel .exportOptions,.previewPanel .best10RatingToggle,.previewPanel .designPicker,.previewPanel .exportLegal{display:none!important}
+.styleDock{margin:10px 0 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+.sdTabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.sdTab{min-height:44px;border:0!important;border-radius:0!important;background:transparent!important;color:var(--muted)!important;font-weight:800;font-size:13px;box-shadow:none!important;position:relative}
+.sdTab.on{color:inherit!important}.sdTab.on::after{content:"";position:absolute;left:18%;right:18%;bottom:0;height:3px;border-radius:3px;background:#b18e60}
+.sdRail{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;padding:12px;scroll-snap-type:x proximity;scrollbar-width:none}.sdRail::-webkit-scrollbar{display:none}
+.sdChoice{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:84px;padding:8px!important;border:2px solid transparent!important;border-radius:12px!important;background:#8881!important;color:inherit!important;scroll-snap-align:start;box-shadow:none!important;min-height:44px}
+.sdChoice.on{border-color:#b18e60!important;background:#d6c49d33!important}
+.sdLabel{font-size:12px;font-weight:800;white-space:nowrap}
+.sdThumb{width:80px;height:100px;border-radius:6px;background:#8882;box-shadow:0 2px 8px #0003}
+.sdFontSample{font-size:26px;line-height:1.1;padding:6px 4px 0}
+.sdLayoutIcon{display:grid;gap:3px;width:44px;height:52px;padding:5px;border-radius:6px;background:#8882}.sdLayoutIcon.one{grid-template-columns:1fr}.sdLayoutIcon.two{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}.sdLayoutIcon.one i:nth-child(n+4){display:none}.sdLayoutIcon i{display:block;border-radius:2px;background:#b18e60aa}
+.sdRail[data-tab="display"] .sdChoice{min-width:auto;padding:12px 16px!important}
+
 .ttEdit{position:absolute;left:4%;right:4%;z-index:4;display:grid;gap:10px;padding:14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:0 16px 40px #0006;animation:ttIn .16s ease-out}.ttEdit[hidden]{display:none}.ttEdit label{display:grid;gap:4px;font-size:12px;font-weight:800;color:var(--muted)}.ttEdit input{font-size:16px!important;min-height:44px}.ttActions{display:flex;gap:8px;justify-content:flex-end}.ttActions button{min-height:42px;padding:0 18px;border-radius:10px;font-weight:850;border:1px solid var(--line)}.ttOk{background:#1f1d19!important;color:#f5f0e8!important}@keyframes ttIn{from{opacity:0;transform:translateY(-6px)}}.ttTap{position:absolute;right:6%;z-index:2;padding:3px 10px;border-radius:999px;background:#1f1d19cc;color:#f5f0e8;font-size:11px;font-weight:800;pointer-events:none}.ttTap[hidden]{display:none}#artCanvas{cursor:pointer}
 .qpHeadRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}.qpHeadRow .label{margin:0}.qpYear{width:auto!important;min-width:104px;min-height:40px;padding:0 10px!important;border-radius:10px;font-weight:800}
 .best10LegacyEditor{display:none!important}.best10More{margin:4px 0 0}.best10MoreRow{display:flex;justify-content:flex-start;margin:4px 0 12px}.best10MoreRow .best10FillBtn{min-height:44px;padding:0 16px;border-radius:10px;font-weight:800}#results [data-candidate-add],#candidateShelf{display:none!important}
@@ -248,4 +262,4 @@ html.cvDragActive,html.cvDragActive body{overscroll-behavior:none}
 #list.list>.item.dragging{z-index:3;box-shadow:0 10px 28px #0006;transition:none;opacity:.96}
 #list.list:empty::before{content:"上の一覧から作品をタップすると、ここに順位が並びます。";display:block;padding:14px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:13px;line-height:1.6}
 .rkHelp{font-size:11px;color:var(--muted);margin:-4px 0 6px}
-</style><script src="js/best10-rank-editor.js?v=20261201-rank-editor"></script><script src="js/best10-canvas-drag.js?v=20261201-lift-fx"></script><script src="js/best10-title-edit.js?v=20261201-title-edit"></script></body></html>
+</style><script src="js/best10-rank-editor.js?v=20261201-rank-editor"></script><script src="js/best10-canvas-drag.js?v=20261201-lift-fx"></script><script src="js/best10-title-edit.js?v=20261201-title-edit"></script><script src="js/best10-style-dock.js?v=20261201-style-dock"></script></body></html>

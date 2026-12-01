@@ -83,14 +83,14 @@ def test_phone_photo_flow_shows_a_long_pressable_image():
 
 
 def test_editorial_export_uses_one_continuous_vertical_rhythm():
-    for token in ["const portraitTitleSize=54", "const portraitListTop=244", "const portraitFooterGap=54", "const rowInset=16"]:
+    for token in ["const portraitTitleSize=84", "const portraitListTop=244", "const portraitFooterGap=54", "const rowInset=16"]:
         assert token in ART
     assert "cellH=available/rows" not in ART
 
 
 def test_minimal_theme_has_quieter_warmer_neutral_polish():
     for token in [
-        "const minimalPortraitTitleSize=46",
+        "const minimalPortraitTitleSize=76",
         "const minimalPortraitListTop=232",
         "const minimalMedalScale=.86",
         "const minimalMetaAlpha=.74",

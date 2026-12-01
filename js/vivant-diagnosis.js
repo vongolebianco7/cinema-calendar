@@ -191,12 +191,10 @@
     const favorites = [...pool.favorites, ...pool.films].filter(movie => favoriteTitles.includes(titleKey(movie.title)));
     const favoriteGenres = new Set(favorites.flatMap(movie => movie.genres));
     const excluded = new Set([...(watchedIds || []), ...favorites.map(movie => movie.id)]);
-    const newest = Math.max(...pool.films.map(movie => movie.year || 0));
     const ranked = pool.films.filter(movie => !excluded.has(movie.id) && !favoriteTitles.includes(titleKey(movie.title))).map(movie => ({
       movie,
       score: similarity(profile, movie.traits) + similarity(result.vector, movie.traits) * 0.2
         + (movie.genres.some(genre => favoriteGenres.has(genre)) ? 6 : 0)
-        + Math.max(0, 8 - (newest - (movie.year || 0))) * 0.8
     })).sort((a, b) => b.score - a.score || b.movie.votes - a.movie.votes);
     const selected = [], usedGenres = new Set();
     while (selected.length < 3) {

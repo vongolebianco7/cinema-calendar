@@ -1,0 +1,105 @@
+/* いま観られる（劇場／配信）: moved from the former streaming.html into 映画を探す. */
+(()=>{
+"use strict";
+if(!document.getElementById("watchNow"))return;
+const TARGETS=["Netflix","Prime Video","U-NEXT","Disney+","ABEMA","WOWOW","Hulu","FOD","Apple TV+","Lemino","DMM TV","TELASA"];
+const aliases={
+ "Netflix":n=>/^Netflix/i.test(n),
+ "Prime Video":n=>/^(Prime Video|Amazon Prime Video with Ads|Amazon Video)$/i.test(n),
+ "U-NEXT":n=>/U-Next/i.test(n),
+ "Disney+":n=>/Disney\+/i.test(n),
+ "ABEMA":n=>/^ABEMA$/i.test(n),
+ "WOWOW":n=>/WOWOW/i.test(n),
+ "Hulu":n=>/^Hulu$/i.test(n),
+ "FOD":n=>/^FOD$/i.test(n),
+ "Apple TV+":n=>/^Apple TV\+$/i.test(n),
+ "Lemino":n=>/^Lemino$/i.test(n),
+ "DMM TV":n=>/^DMM TV$/i.test(n),
+ "TELASA":n=>/^TELASA$/i.test(n)
+};
+const $=id=>document.getElementById(id);
+let all=[],theatrical=[],kind="flatrate",shown={theatrical:0,streaming:0};const PAGE=12;
+const clean=s=>String(s||"").normalize("NFKC").toLocaleLowerCase("ja").trim();
+const providerNames=m=>kind==="free_ads"?[...(m?.free||[]),...(m?.ads||[])]:Array.isArray(m?.[kind])?m[kind]:kind==="flatrate"?(m?.services||[]):[];
+const matchesTarget=(name,target)=>aliases[target](name);
+const findTarget=name=>TARGETS.find(target=>matchesTarget(name,target));
+function posterFor(m,entry){
+ const helper=window.CinelvaMovieIdentity;
+ let url=helper?.posterFor?.(m)||m.poster||m.poster_url||entry?.poster||null;
+ if(!url&&m.poster_path)url="https://image.tmdb.org/t/p/w342"+m.poster_path;
+ if(!url&&entry?.poster_path)url="https://image.tmdb.org/t/p/w342"+entry.poster_path;
+ return typeof url==="string"&&url.trim()?url:null;
+}
+function metaDate(movie, theatricalEntry){
+ const raw=movie.jp_release_date||movie.release_date||theatricalEntry?.date||"";
+ if(/^\d{4}-\d{2}-\d{2}$/.test(raw)){const d=new Date(raw+"T00:00:00Z");return "日本公開日 "+d.getUTCFullYear()+"年"+(d.getUTCMonth()+1)+"月"+d.getUTCDate()+"日"}
+ return "日本公開日未確認";
+}
+function verifiedAvailabilitySource(row,section){
+ if(section!=="streaming"||!row?.entry?.source_url)return "";
+ try{
+  const url=new URL(row.entry.source_url),match=url.pathname.match(new RegExp("^/movie/(\\d+)(?:-[^/]*)?/watch/?$","i"));
+  if(url.protocol!=="https:"||url.hostname!=="www.themoviedb.org"||!match||match[1]!==String(row.id))return "";
+  const title=row.entry.title||row.movie?.title||"作品";
+  return '<a class="sourceLink" href="'+escapeHtml(url.href)+'" target="_blank" rel="noopener noreferrer" aria-label="'+escapeHtml(title+'の配信情報の確認元（TMDB）')+'">確認元: TMDB</a>';
+ }catch{return ""}
+}
+function cardHtml(row,section){
+ const m=row.movie||{},title=row.entry?.title||m.title||m.name||"タイトル未確認",id=row.id;
+ const providers=section==="streaming"?[...new Set(providerNames(row.entry).map(findTarget).filter(Boolean))]:[];
+ const img=posterFor(m,row.entry);
+ const runtime=Number(m.runtime)>0?Number(m.runtime)+"分":"上映時間未確認";
+ const date=metaDate(m,section==="theatrical"?row.entry:null);
+ const extra=section==="streaming"?'<div class="wnServices">'+escapeHtml(providers.join("・")||providerNames(row.entry).join("・"))+'</div><div class="wnChecked">'+(row.entry.checked_at?new Date(row.entry.checked_at).toLocaleDateString("ja-JP",{month:"numeric",day:"numeric"})+"確認":"確認日不明")+'</div>':'';
+ const movie={...m,id:Number(id),tmdbId:String(id),title};
+ return '<article class="wnCard" data-movie-id="'+escapeHtml(id)+'"><a class="cardMain" href="search.html?'+new URLSearchParams({id,search:title}).toString()+'" aria-label="'+escapeHtml(title)+'の作品詳細"><div class="poster" data-popular-id="'+escapeHtml(id)+'" data-fallback="ポスター未確認">'+(img?'<img loading="lazy" decoding="async" src="'+img.replaceAll('"',"&quot;")+'" alt="'+escapeHtml(title)+'のポスター">':'ポスター未確認')+'</div><div class="wnBody"><div class="wnTitle">'+escapeHtml(title)+'</div><div class="wnMeta"><span>'+escapeHtml(runtime)+'</span><span>'+escapeHtml(date)+'</span></div>'+extra+'</div></a>'+verifiedAvailabilitySource(row,section)+'<div class="cinelva-review-slot" data-review-id="'+escapeHtml(id)+'"></div></article>';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function filtered(section){
+ const q="",service=$("service").value;
+ if(section==="theatrical")return theatrical.filter(row=>!q||clean(row.movie.title).includes(q)).sort((a,b)=>(Number(b.movie.popularity||0)-Number(a.movie.popularity||0))||a.movie.title.localeCompare(b.movie.title,"ja"));
+ return all.filter(row=>{const names=providerNames(row.entry),targets=names.map(findTarget).filter(Boolean);return names.length>0&&(!q||clean(row.entry.title||row.movie?.title).includes(q))&&(!service||targets.includes(service));}).sort((a,b)=>(Number(b.movie?.popularity||0)-Number(a.movie?.popularity||0))||(a.entry.title||"").localeCompare(b.entry.title||"","ja"));
+}
+function mountCards(grid,rows,section){for(const slot of grid.querySelectorAll("[data-review-id]")){const row=rows.find(item=>String(item.id)===slot.dataset.reviewId);if(row)window.CinelvaQuickRate?.mountInline(slot,{...row.movie,id:Number(row.id),tmdbId:String(row.id),title:row.movie.title||row.entry?.title});}for(const card of grid.querySelectorAll(".wnCard[data-movie-id]")){const row=rows.find(item=>String(item.id)===card.dataset.movieId);const image=card.querySelector(".poster img");if(row&&image)window.CinelvaMovieIdentity?.hydratePoster(image,{...row.movie,id:Number(row.id),tmdbId:String(row.id),title:row.movie.title||row.entry?.title,poster:image.getAttribute("src")});}}
+function render(section,reset=true){
+ const isTheatrical=section==="theatrical",list=filtered(section),grid=$(isTheatrical?"theatricalGrid":"streamingGrid"),count=$(isTheatrical?"theatricalCount":"streamingCount"),status=$(isTheatrical?"theatricalStatus":"streamingStatus"),more=$(isTheatrical?"theatricalMore":"streamingMore");
+ if(reset)shown[section]=0;const visible=list.slice(0,shown[section]+PAGE);shown[section]=visible.length;
+ grid.innerHTML=visible.map(row=>cardHtml(row,section)).join("")||'<div class="wnEmpty">'+(isTheatrical?"現在表示できる劇場公開作品はありません。":"条件に合う作品はありません。")+'</div>';
+ mountCards(grid,visible,section);count.textContent=list.length.toLocaleString("ja-JP")+"作品";
+ if(isTheatrical)status.textContent=theatricalGenerated?"更新 "+new Date(theatricalGenerated).toLocaleDateString("ja-JP"):"";
+ else{const coverage=TARGETS.map(target=>{const n=list.filter(row=>providerNames(row.entry).some(name=>findTarget(name)===target)).length;return n?target+" "+n:null;}).filter(Boolean).join("・");status.textContent=list.length.toLocaleString("ja-JP")+"作品 · "+({flatrate:"見放題",free_ads:"無料・広告つき",rent:"レンタル",buy:"購入"}[kind])+" · "+(coverage||"該当なし");}
+ more.hidden=shown[section]>=list.length;more.textContent="さらに表示 ("+shown[section].toLocaleString("ja-JP")+" / "+list.length.toLocaleString("ja-JP")+")";
+}
+let theatricalGenerated="";
+async function load(){
+ const note=$("dataNote");
+ try{
+  const [avRes,movieRes,playingRes,theatricalRes]=await Promise.all([fetch("data/availability.json"),fetch("data/movies.json"),fetch("data/now_playing.json"),fetch("data/theatrical.json")]);
+  if(!avRes.ok||!movieRes.ok||!playingRes.ok||!theatricalRes.ok)throw Error("data");
+  const [av,moviesJson,playing,theatricalJson]=await Promise.all([avRes.json(),movieRes.json(),playingRes.json(),theatricalRes.json()]);
+  const movies=Array.isArray(moviesJson)?moviesJson:(moviesJson.movies||[]),byId=new Map(movies.map(m=>[String(m.tmdbId||m.tmdb_id||m.id||""),m]));
+  const jpRelease=new Map((theatricalJson.movies||[]).filter(item=>item.event==="theatrical"&&/^\d{4}-\d{2}-\d{2}$/.test(item.date||"")).map(item=>[String(item.tmdbId||item.tmdb_id||item.id||""),item.date]));
+  theatricalGenerated=playing.generated_at||"";const playingAge=Date.now()-Date.parse(theatricalGenerated);
+  theatrical=playing.complete===true&&playing.region==="JP"&&Number.isFinite(playingAge)&&playingAge>=0&&playingAge<=3*86400000?(playing.movies||[]).map(item=>{const id=String(item.tmdbId||item.id||"");const source=byId.get(id)||{};return{id,movie:{...source,...item,id:Number(id),tmdbId:id,title:item.title||source.title||"タイトル未確認",jp_release_date:jpRelease.get(id)||""}}}).filter(row=>/^\d+$/.test(row.id)):[];
+  for(const [id,movie] of byId){if(jpRelease.has(id))movie.jp_release_date=jpRelease.get(id);}
+  all=Object.entries(av.movies||{}).map(([id,entry])=>({id,entry,movie:byId.get(id)||{id:Number(id),tmdbId:id,title:entry.title}})).filter(row=>{const checked=Date.parse(row.entry.checked_at||"");const age=Date.now()-checked;const providers=[...(row.entry.flatrate||row.entry.services||[]),...(row.entry.free||[]),...(row.entry.ads||[]),...(row.entry.rent||[]),...(row.entry.buy||[])];return Number.isFinite(checked)&&age>=0&&age<=7*86400000&&providers.length>0;});
+  const services=new Set(all.flatMap(row=>[...(row.entry.flatrate||row.entry.services||[]),...(row.entry.free||[]),...(row.entry.ads||[]),...(row.entry.rent||[]),...(row.entry.buy||[])].map(findTarget).filter(Boolean)));
+  $("service").innerHTML='<option value="">すべてのサービス</option>'+TARGETS.map(s=>'<option value="'+s+'">'+s+(services.has(s)?"":"（直近データなし）")+'</option>').join("");
+  note.textContent="劇場 "+theatrical.length+"作品 · 配信 "+all.length+"作品 · 更新 "+new Date(av.generated_at).toLocaleDateString("ja-JP");
+  render("theatrical");render("streaming");
+ }catch{
+  note.textContent="作品情報を読み込めませんでした。時間をおいて再度お試しください。";
+  $("theatricalStatus").textContent="データ取得に失敗しました。";$("streamingStatus").textContent="データ取得に失敗しました。";$("theatricalGrid").innerHTML="";$("streamingGrid").innerHTML="";
+ }
+}
+$("service").addEventListener("change",()=>render("streaming"));
+function setView(view){const theater=view==="theatrical";$("theatricalPanel").hidden=!theater;$("streamingPanel").hidden=theater;document.querySelectorAll(".streamingFilters").forEach(el=>el.hidden=theater);[["theatricalTab",theater],["streamingTab",!theater]].forEach(([id,active])=>{const b=$(id);b.setAttribute("aria-selected",String(active));b.setAttribute("aria-pressed",String(active));});}
+$("theatricalTab").addEventListener("click",()=>setView("theatrical"));$("streamingTab").addEventListener("click",()=>setView("streaming"));
+document.querySelectorAll("[data-kind]").forEach(button=>button.addEventListener("click",()=>{
+ kind=button.dataset.kind;document.querySelectorAll("[data-kind]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));render("streaming");
+}));
+{const params=new URLSearchParams(location.search);setView(params.get("view")==="streaming"||location.hash==="#streaming"?"streaming":"theatrical");}
+$("theatricalMore").addEventListener("click",()=>render("theatrical",false));
+$("streamingMore").addEventListener("click",()=>render("streaming",false));
+load();
+})();

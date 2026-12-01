@@ -106,7 +106,7 @@ async function getPort(){
   await page.locator('#dates .cinelva-rate-button').first().click();
   assert.match(await page.locator('#cinelvaRateTitle').innerText(),/Film One/);
   assert.equal(await page.locator('#cinelvaRateComment').inputValue(),'ランキングから記録');
-  await page.locator('#cinelvaRateClose').click();
+  await page.locator('#cinelvaRateX').click();
   await page.waitForFunction(()=>!document.querySelector('.cinelva-rate-dialog')?.open);
   await page.locator('#dates .cinelva-rate-button').nth(1).click();
   assert.match(await page.locator('#cinelvaRateTitle').innerText(),/Film Two/);

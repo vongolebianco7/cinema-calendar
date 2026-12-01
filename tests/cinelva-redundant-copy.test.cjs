@@ -14,11 +14,13 @@ test('circled explanatory copy is removed while page titles and actions remain',
  }
  for(const file of ['discover.html','cinelva/discover.html']){
   const html=read(file);
-  assert.match(html,/<h1>見る映画を探す<\/h1>/);
+  // The live page is titled 映画を探す (matching the menu); the retired /cinelva/ mirror keeps its old heading.
+  assert.match(html,file==='discover.html'?/<h1>映画を探す<\/h1>/:/<h1>見る映画を探す<\/h1>/);
   assert.doesNotMatch(html,/タイトルが決まっていなくても、気分・年代・評価・上映時間・テーマから映画を掘る。/);
   assert.doesNotMatch(html,/TMDBが日本向けに掲載している上映中作品/);
   assert.doesNotMatch(html,/情報提供：TMDB|data-now-observed/);
-  assert.match(html,/data-now-status role="status" aria-live="polite"/);
+  // Live status for the now-showing list: the old #nowPlaying status, or いま観られる's polite status regions.
+  assert.match(html,file==='discover.html'?/id="theatricalStatus" class="wnStatus" role="status" aria-live="polite"/:/data-now-status role="status" aria-live="polite"/);
  }
  const theaters=read('theaters.html');
  assert.match(theaters,/<h1>映画館を探す<\/h1>/);

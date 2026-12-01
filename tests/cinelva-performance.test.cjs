@@ -27,7 +27,7 @@ test('requested targets never pass absent or invalid measurements',async()=>{
 });
 test('large static JSON uses conditional browser revalidation instead of bypassing its cache',()=>{
  const fs=require('node:fs'),path=require('node:path');
- const routes=['index.html','discover.html','streaming.html','rankings.html','theaters.html'];
+ const routes=['index.html','discover.html','js/cinelva-watch-now.js','rankings.html','theaters.html'];
  const source=routes.map(file=>fs.readFileSync(path.join(__dirname,'..',file),'utf8')).join('\n');
  for(const asset of ['availability.json','movies.json','tv.json','theater_schedules.json']){
   assert.doesNotMatch(source,new RegExp(`fetch\\([\\"']data/${asset}\\?[^)]*Date\\.now`),`${asset} must not use a unique cache-busting URL`);

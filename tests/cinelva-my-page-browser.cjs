@@ -126,7 +126,7 @@ const { chromium, webkit } = require("playwright"),
         }
         await page.evaluate(value=>document.documentElement.dataset.theme=value,previousTheme);
       }
-      await page.locator('#cinelvaRateClose').first().click();
+      await page.locator('#cinelvaRateX').first().click();
       await page.locator('#summaryBreakdownFilms').getByRole('button', {name: '一覧を閉じる'}).click();
       assert.equal(await legend.evaluate(el => document.activeElement === el), true);
     }
@@ -233,7 +233,7 @@ const { chromium, webkit } = require("playwright"),
       await page.locator("#cinelvaRateDate").inputValue(),
       "2026-04-12",
     );
-    await page.locator("#cinelvaRateClose").click();
+    await page.locator("#cinelvaRateX").click();
     await page.locator(".recordUtilities summary").click();
     const download = page.waitForEvent("download");
     await page.locator("#exportRecords").click();

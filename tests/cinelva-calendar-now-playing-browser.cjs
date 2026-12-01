@@ -25,7 +25,8 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
     assert.equal(await page.locator('.calendar [data-now-film-id="42"] .cinelva-now-playing-label').first().innerText(),'上映中');
    }
    if(route==='index.html'&&theme==='dark'){
-    await page.locator('.modeTab[data-mode="streaming"]').click();
+    // Pin the calendar to the verified November 5 week so the check does not depend on today's date.
+    await page.goto(`http://127.0.0.1:${port}/${route}?mode=streaming&date=2026-11-05`,{waitUntil:'domcontentloaded'});
     const sirat=page.locator('.streamMovie').filter({hasText:'シラート'});
     await sirat.waitFor();
     assert.equal(await sirat.locator('.streamMovieDate').innerText(),'11/05','Sirāt appears on its verified November 5 streaming date');

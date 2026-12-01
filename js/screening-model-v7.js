@@ -6,7 +6,7 @@
   const ORDER=['standard','imax','dolby_cinema','motion','screenx'];
   const LABELS={standard:'通常上映',imax:'IMAX',dolby_cinema:'Dolby Cinema',motion:'4DX / MX4D',screenx:'ScreenX'};
   const clamp=(n,min=1,max=5)=>Math.max(min,Math.min(max,Math.round(n)));
-  const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+  const stars=n=>n>0?'★'.repeat(n)+'☆'.repeat(5-n):'点数なし';
   const names=x=>(Array.isArray(x)?x:[]).map(v=>typeof v==='string'?v:(v&&v.name)||'').join(' ');
   const textOf=m=>[m.title,m.original_title,m.overview,names(m.genres),names(m.keywords),m.tagline].filter(Boolean).join(' ').toLowerCase();
     const level=(base,signals)=>clamp(base+signals.reduce((n,v)=>n+v,0));
@@ -103,13 +103,22 @@
     return merged;
   }
   const known=v=>v!==undefined&&v!==null&&v!=='unknown';
+  // IMAX gets a score only when the film itself has IMAX capture or an IMAX expanded aspect ratio.
+  // A theatrical IMAX release alone (screen-size upscaling / DMR) is not evidence of anything film-specific.
+  function imaxFilmValue(e){
+    if(e.imax_dmr_only===true)return {captured:false,expanded:false,has:false};
+    const expanded=known(e.imax_expanded_ratio)&&e.imax_expanded_ratio!=='none';
+    const captured=['imax_film','imax_certified_digital'].includes(e.imax_camera)||e.filmed_for_imax===true;
+    return {captured,expanded,has:captured||expanded};
+  }
   // verified: an official version/release is confirmed. unavailable: official info explicitly says there is none.
   function officialStatus(key,e){
     if(key==='standard')return {verified:true,unavailable:false,label:'基本上映'};
     if(key==='imax'){
-      const v=known(e.imax_camera)||known(e.imax_expanded_ratio)||e.filmed_for_imax===true||e.imax_dmr_only===true||e.official_imax_release===true;
+      const val=imaxFilmValue(e),v=val.has;
       const none=!v&&e.official_imax_release===false;
-      return {verified:v,unavailable:none,label:none?'日本でのIMAX上映なし':v?'IMAX作品情報あり':'IMAX作品情報は未確認'};
+      const label=none?'日本でのIMAX上映なし':v?'IMAX撮影・拡張画角の作品情報あり':e.imax_dmr_only===true?'IMAX撮影・拡張画角なし（通常画面の拡大上映）':e.official_imax_release===true?'IMAX上映あり（撮影・拡張画角の根拠は未確認）':'IMAX撮影・拡張画角は未確認';
+      return {verified:v,unavailable:none,label};
     }
     if(key==='dolby_cinema'){
       const v=e.dolby_vision_master===true||e.dolby_atmos_mix===true||e.dolby_cinema_release===true;
@@ -126,8 +135,12 @@
   }
   function sourceList(key,e){return (e.sources||[]).filter(s=>(s.formats||[]).includes(key));}
   function imaxRow(tr,e){
-    const expanded=known(e.imax_expanded_ratio)&&e.imax_expanded_ratio!=='none';
-    const captured=['imax_film','imax_certified_digital'].includes(e.imax_camera)||e.filmed_for_imax===true;
+    const {expanded,captured,has}=imaxFilmValue(e);
+    const stat0=officialStatus('imax',e);
+    if(!has){
+      const reason=e.imax_dmr_only===true?'IMAXカメラで撮影されておらず、IMAX拡張画角もない作品です。通常の画面を大型スクリーン向けに変換した上映のため、点数をつけません。':'IMAXカメラ撮影・IMAX拡張画角を確認できていないため、点数をつけません（画面の拡大上映の可能性があります）。';
+      return {key:'imax',name:LABELS.imax,score:0,scored:false,reason,availability:stat0.label,verifiedVersion:false,sources:sourceList('imax',e),details:{expandedRatio:e.imax_expanded_ratio||'unknown',capture:e.imax_camera||'unknown'}};
+    }
     const officialIntent=e.filmed_for_imax===true||e.official_imax_release===true;
     const strongFit=Math.max(tr.scale,tr.audio,tr.motion,tr.setpiece)>=4;
     const clearlyLowFit=Math.max(tr.scale,tr.audio,tr.motion,tr.setpiece)<=2&&tr.contemplative>=4;
@@ -196,6 +209,7 @@
   // IMAX/Dolby Cinema without confirmation qualify only for large-scale/sound-driven films, which are the ones routinely given those releases.
   function recommendable(row,tr){
     if(row.key==='standard')return true;
+    if(row.scored===false)return false;
     const stat=officialStatus(row.key,row._e);
     if(stat.unavailable)return false;
     if(stat.verified)return true;

@@ -6,11 +6,13 @@ const mockBackendApi=require('./helpers/mock-backend-api.cjs');
  const server=spawn('python',['-m','http.server',String(port),'--bind','127.0.0.1'],{stdio:'ignore'});let browser;
  const films={
   anime:{id:9001,tmdbId:9001,title:'アニメ冒険譚',year:2026,genres:['Animation','Adventure','Family'],overview:'空を飛ぶ少年の冒険。レース。'},
-  imax:{id:9002,tmdbId:9002,title:'テスト作品',year:2026,genres:['Science Fiction','Action','Adventure'],overview:'宇宙を舞台にした大規模な戦争と追跡。'}
+  imax:{id:9002,tmdbId:9002,title:'テスト作品',year:2026,genres:['Science Fiction','Action','Adventure'],overview:'宇宙を舞台にした大規模な戦争と追跡。'},
+  dmr:{id:9003,tmdbId:9003,title:'拡大上映作品',year:2026,genres:['Science Fiction','Action','Adventure'],overview:'都市を破壊する大規模な戦争と追跡、爆発、重低音。'}
  };
- try{await waitForLocalServer(port);browser=await (process.env.CINELVA_BROWSER==='webkit'?webkit:chromium).launch(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN,args:['--no-sandbox']}:{});
+ try{await waitForLocalServer(port);const isWebkit=process.env.CINELVA_BROWSER==='webkit';browser=await (isWebkit?webkit:chromium).launch(!isWebkit&&process.env.CINELVA_LOCAL_CHROME?{executablePath:process.env.CINELVA_LOCAL_CHROME,args:['--no-sandbox']}:{});
   const context=await browser.newContext({viewport:{width:390,height:844}});await mockBackendApi(context);
-  await context.route('**/data/screening_live_formats.json',r=>r.fulfill({json:{titles:{'テスト作品':{formats:['imax'],theaters:3,last_seen:'2026-12-02'}}}}));
+  await context.route('**/data/screening_live_formats.json',r=>r.fulfill({json:{titles:{'テスト作品':{formats:['imax'],theaters:3,last_seen:'2026-12-02'},'拡大上映作品':{formats:['imax'],theaters:3,last_seen:'2026-12-02'}}}}));
+  await context.route('**/data/screening_format_evidence.json',r=>r.fulfill({json:{version:5,default:{},title_fixtures:{},films:{'9002':{imax_camera:'imax_film',imax_expanded_ratio:'mixed',filmed_for_imax:true,imax_dmr_only:false,sources:[{label:'IMAX — テスト作品',url:'https://www.imax.com/movie/test',formats:['imax']}]}}}}));
   let current=films.anime;
   await context.route('**/api/movies?*',r=>r.fulfill({json:{movies:[current],external:[]}}));
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -29,6 +31,14 @@ const mockBackendApi=require('./helpers/mock-backend-api.cjs');
   const evidence=await page.locator('.formatBest .formatEvidence').innerText();assert.match(evidence,/確認できた根拠/);assert.match(evidence,/IMAX/);
   assert.match(await page.locator('.formatBestHead b').innerText(),/IMAX/);
   assert.ok(await page.locator('.formatBest a.screenLink[href*="theaters.html?format=IMAX"]').count()>=1);
+  // 2b) IMAXで上映されていても、撮影・拡張画角の根拠がなければ点数なし・一押しにならない。
+  await pick(films.dmr);
+  assert.doesNotMatch(await page.locator('.formatBestHead b').innerText(),/IMAX/);
+  const dmrRow=page.locator('.formatOthers .formatScore',{hasText:'IMAX'});
+  await page.locator('.formatOthers summary').click();
+  assert.match(await dmrRow.locator('strong').innerText(),/点数なし/);
+  assert.match(await dmrRow.innerText(),/点数をつけません/);
+  await pick(films.imax);
   // 3) 詳細タブへ遷移でき、?tab= のディープリンクが効く。
   await page.locator('.formatBest [data-go-tab]').first().click();assert.equal(await page.locator('#aspect').isVisible(),true);
   await page.goto(`http://127.0.0.1:${port}/experience.html?tab=special`,{waitUntil:'domcontentloaded'});assert.equal(await page.locator('#special').isVisible(),true);assert.equal(await page.locator('#formatFinder').isVisible(),false);

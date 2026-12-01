@@ -94,7 +94,7 @@
       "basis": "Project owner approved automated collection on 2026-12-01. Public official schedule pages only; no written permission or licensed API from 109 Cinemas is held.",
       "requirements": [
         "Official schedule pages only (cinema.109cinemas.net det.cgi)",
-        "At most 2 runs/day, sequential requests paced >=1.5s",
+        "At most once a day, sequential requests paced >=1.5s",
         "Store only title, date, theater, screen, start/end, formats and the source URL; link back to the official page",
         "Stop immediately if 109 Cinemas objects or robots/terms prohibit it"
       ]

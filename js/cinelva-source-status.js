@@ -8,7 +8,7 @@
    const article=document.createElement('article');article.className='source-status-item';article.dataset.sourceCategory=row.id;
    const title=document.createElement('h3');title.textContent=row.name||'情報源';article.append(title);
    const text=value=>{const p=document.createElement('p');p.textContent=value;article.append(p);};
-   text(modes[row.status]||'取得状態は未確認です');
+   text(row.status_label||modes[row.status]||'取得状態は未確認です');
    const source=document.createElement('p');source.textContent='情報源：'+(row.source||'未確認');
    if(/^https:\/\//.test(row.source_url||'')){const link=document.createElement('a');link.href=row.source_url;link.textContent=' 出典を確認';link.target='_blank';link.rel='noopener noreferrer';source.append(link);}article.append(source);
    text('収録日時：'+(row.source_observed_at?row.source_observed_at.replace('T',' ').replace(/\.\d{3}Z$/,' UTC'):'未確認'));

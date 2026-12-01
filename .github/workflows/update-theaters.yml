@@ -32,6 +32,7 @@ jobs:
         run: |
           python scripts/update_theaters.py
           python scripts/sync_live_formats.py
+          node scripts/source-status.cjs --output data/source-status.json
 
       - name: Verify approved source before publishing
         run: python scripts/check_sources.py
@@ -45,7 +46,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/theater_schedules.json data/screening_live_formats.json
+          git add data/theater_schedules.json data/screening_live_formats.json data/source-status.json
           if git diff --cached --quiet; then
             echo "No showtime changes."
             exit 0

@@ -27,6 +27,8 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
    if(route==='index.html'&&theme==='dark'){
     await page.locator('.modeTab[data-mode="streaming"]').click();
     const sirat=page.locator('.streamMovie').filter({hasText:'シラート'});
+    // The calendar opens on the current month; walk back to Sirāt's verified November 2026 date.
+    for(let i=0;i<24&&!(await sirat.count());i++){await page.locator('#prev').click();await page.waitForTimeout(50);}
     await sirat.waitFor();
     assert.equal(await sirat.locator('.streamMovieDate').innerText(),'11/05','Sirāt appears on its verified November 5 streaming date');
     assert.equal(await sirat.locator('img').getAttribute('src'),'https://image.tmdb.org/t/p/w500/wcJ4lx6arqF3WsjUmXmeGR65wOB.jpg','Sirāt uses the canonical TMDB poster');

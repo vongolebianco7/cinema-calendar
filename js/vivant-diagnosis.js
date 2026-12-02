@@ -22,7 +22,19 @@
     { prompt: '旅行の荷物に、ひとつだけ足すなら？', choices: [
       ['a', '旅先で気づいたことを書けるノート', { patience: 2, curiosity: 1 }], ['b', '一緒に行く人に渡すお菓子', { empathy: 2, trust: 1 }], ['c', '予定を決めずに動ける時間', { nerve: 1, curiosity: 2 }], ['d', '会話のきっかけになりそうな小物', { mischief: 2, empathy: 1 }]] },
     { prompt: '帰り道、道に迷っている子どもを見かけたら？', choices: [
-      ['a', '目線を合わせて、困っていないか聞く', { empathy: 2, trust: 1 }], ['b', '近くの大人や店の人にも助けを求める', { trust: 2, patience: 1 }], ['c', '周りを見て、案内できる場所を探す', { curiosity: 2, patience: 1 }], ['d', 'まず安心してもらえるよう、明るく話しかける', { mischief: 1, empathy: 2 }]] }
+      ['a', '目線を合わせて、困っていないか聞く', { empathy: 2, trust: 1 }], ['b', '近くの大人や店の人にも助けを求める', { trust: 2, patience: 1 }], ['c', '周りを見て、案内できる場所を探す', { curiosity: 2, patience: 1 }], ['d', 'まず安心してもらえるよう、明るく話しかける', { mischief: 1, empathy: 2 }]] },
+    { prompt: '初めて入ったお店で、メニューが決まらないときは？', choices: [
+      ['a', '店員さんに「おすすめは？」と聞いてみる', { trust: 2, curiosity: 1 }], ['b', '目をつぶって指さし、出会いに任せる', { nerve: 2, mischief: 1 }], ['c', 'メニューを端から読み比べて、じっくり選ぶ', { patience: 2, curiosity: 1 }], ['d', '一緒にいる人と違うものを頼み、分け合う', { empathy: 2, mischief: 1 }]
+    ] },
+    { prompt: '旅行の集合時間になっても、ひとりだけ来ていません。', choices: [
+      ['a', '出発の準備を進めながら、連絡を待つ', { patience: 2, trust: 1 }], ['b', 'すぐに電話をかけて、状況を確かめる', { nerve: 2, trust: 1 }], ['c', '「寝坊かな？」と言って、場の空気を和ませる', { mischief: 2, empathy: 1 }], ['d', '心配になって、様子を見に行く', { empathy: 2, nerve: 1 }]
+    ] },
+    { prompt: '新しい趣味を始めるなら、どうしますか？', choices: [
+      ['a', 'まず詳しい人に、始め方を聞いてみる', { trust: 2, curiosity: 1 }], ['b', '道具をそろえて、さっそく試してみる', { nerve: 2, curiosity: 1 }], ['c', '基本から順番に、少しずつ続ける', { patience: 2, trust: 1 }], ['d', '自分なりの変わったやり方を試してみる', { mischief: 2, nerve: 1 }]
+    ] },
+    { prompt: '友人が少し落ち込んでいる様子です。', choices: [
+      ['a', '何も聞かず、しばらくそばにいる', { empathy: 2, patience: 1 }], ['b', '何があったのか、まず話を聞く', { trust: 2, empathy: 1 }], ['c', '思い切って、外に連れ出してみる', { nerve: 2, empathy: 1 }], ['d', 'くだらない話をして、少し笑ってもらう', { mischief: 2, empathy: 1 }]
+    ] }
   ].map(question => ({ prompt: question.prompt, choices: question.choices.map(([id, label, traits]) => ({ id, label, traits })) }));
 
   const resultRows = [
@@ -193,7 +205,7 @@
     return [shuffled.slice(0, 9), shuffled.slice(9, 18)];
   }
   /* Three picks, each with a reason:
-     1. a film related to one of the two chosen favourites (same director / theme, hand-picked),
+     1. a film related to each chosen favourite (same director / theme, hand-picked; one per favourite),
      2. a film hand-picked for the diagnosed role,
      3. the best trait/genre match for the answers (fallback also fills any slot that has no candidate). */
   function recommendFromPool(answerIds, watchedIds, favoriteTitle, random) {
@@ -214,8 +226,8 @@
     const selected = [];
     // 1. Related to a favourite: alternate between the two chosen favourites.
     const related = favoriteKeys.map(key => pool.related[key]).filter(Boolean);
+    // One related film per chosen favourite (two favourites -> two related picks), then the role pick.
     for (const entry of related.slice(0, 2)) {
-      if (selected.length >= 1) break;
       const pickRelated = take(entry.films, movie => `『${entry.title}』が好きなあなたへ：${movie.reason}`);
       if (pickRelated) selected.push(pickRelated);
     }

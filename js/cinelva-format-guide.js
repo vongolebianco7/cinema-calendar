@@ -348,8 +348,18 @@
     const r = RENDERERS[key]; if (!r || done.has(key)) return; const host = document.getElementById(r[0]); if (!host) return;
     done.add(key); Promise.resolve(r[1](host)).catch(() => { host.innerHTML = '<p class="fgEmpty">読み込めませんでした。時間をおいてお試しください。</p>'; });
   }
+  // 海中シーンの静止画に、光のゆらぎ・泡・漂う粒子を重ねて動かす（CSSは assets/format-guide.css）。
+  function addSeaMotion() {
+    document.querySelectorAll('.ratioViewport, .qScreen').forEach(el => {
+      if (el.querySelector('.seaFx')) return;
+      const fx = document.createElement('span'); fx.className = 'seaFx'; fx.setAttribute('aria-hidden', 'true');
+      fx.innerHTML = '<i class="seaGlow"></i><i class="seaRays"></i><i class="seaSnow"></i><i class="seaFish f1"></i><i class="seaFish f2"></i><i class="seaFish f3"></i><i class="seaBubbles"></i>';
+      el.append(fx);
+    });
+  }
   function mount() {
     if (typeof document === 'undefined' || !document.querySelector('.expTabs')) return;
+    addSeaMotion();
     const prev = globalThis.switchExperienceTab;
     if (typeof prev === 'function' && !prev.__fg) {
       const wrapped = (key, scroll) => { prev(key, scroll); ensure(key); }; wrapped.__fg = true; globalThis.switchExperienceTab = wrapped;

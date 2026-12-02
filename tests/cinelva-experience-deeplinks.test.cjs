@@ -1,0 +1,23 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const test = require('node:test');
+
+const experience = fs.readFileSync('experience.html', 'utf8');
+const tabs = new Set([...experience.matchAll(/data-exp-tab="([a-z]+)"/g)].map(match => match[1]));
+
+for (const dir of ['', 'cinelva/']) {
+  for (const page of ['index.html', 'search.html']) {
+    test(`${dir}${page}: 詳細画面の上映方式から比較ページの該当タブへ飛べる`, () => {
+      const html = fs.readFileSync(dir + page, 'utf8');
+      const map = html.match(/const EXP_TAB=\{([^}]+)\}/);
+      assert.ok(map, 'EXP_TAB mapping exists');
+      const pairs = [...map[1].matchAll(/(\w+):'([a-z]+)'/g)];
+      assert.deepEqual(pairs.map(pair => pair[1]).sort(), ['dolby_cinema', 'imax', 'motion', 'screenx']);
+      for (const [, , tab] of pairs) assert.ok(tabs.has(tab), `experience.html has tab ${tab}`);
+      assert.match(html, /experience\.html\?tab='\+EXP_TAB\[k\]/);
+      assert.match(html, /の違いを見る →/);
+      assert.doesNotMatch(map[1], /standard/, 'standard has no dedicated guide tab');
+    });
+  }
+}

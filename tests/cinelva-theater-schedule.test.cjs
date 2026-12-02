@@ -23,3 +23,15 @@ test('stale or invalid snapshots never expose their showtimes', () => {
 test('a future-dated snapshot beyond the clock tolerance is rejected', () => {
   assert.equal(snapshot(schedule('2026-10-17T05:00:00.000Z', ['2026-10-18']), now).fresh, false);
 });
+
+test('carried-over rows are hidden once their own verification is older than 24 hours', () => {
+  const data = {
+    generated_at: '2026-10-17T02:30:00.000Z',
+    schedules: [
+      { theater: '109シネマズ港北', date: '2026-10-18', start: '10:00' },
+      { theater: '109シネマズ川崎', date: '2026-10-18', start: '11:00', carried_over: true, verified_at: '2026-10-16T20:00:00.000Z' },
+      { theater: '109シネマズ湘南', date: '2026-10-18', start: '12:00', carried_over: true, verified_at: '2026-10-15T20:00:00.000Z' },
+    ],
+  };
+  assert.deepEqual(snapshot(data, now).rows.map((row) => row.theater), ['109シネマズ港北', '109シネマズ川崎']);
+});

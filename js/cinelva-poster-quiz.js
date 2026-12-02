@@ -37,8 +37,52 @@
     [496243, ['Parasite']],
     [771, ['Home Alone']],
     [597, ['Titanic']],
-    [105, ['Back to the Future']]
+    [105, ['Back to the Future']],
+    [601, ['E.T.', 'ET', 'イーティー', 'E.T. The Extra-Terrestrial']]
   ]);
+
+  // Looser key used only for suggestions: katakana→hiragana, long-vowel mark dropped.
+  function looseKey(value) {
+    return normalizeTitle(value)
+      .replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60))
+      .replace(/ー/g, '');
+  }
+
+  function editDistance(a, b, limit) {
+    if (Math.abs(a.length - b.length) > limit) return limit + 1;
+    let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const row = [i];
+      let min = i;
+      for (let j = 1; j <= b.length; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + cost);
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], prev[j - 2] + 1);
+        min = Math.min(min, row[j]);
+      }
+      if (min > limit) return limit + 1;
+      prev = row;
+    }
+    return prev[b.length];
+  }
+
+  // 0 = no match; higher is better. Tolerates typos once the query is long enough.
+  function matchRank(query, title) {
+    const t = looseKey(title);
+    if (!t || !query) return 0;
+    if (t === query) return 100;
+    if (t.startsWith(query)) return 80;
+    if (t.includes(query)) return 60;
+    if (query.length >= 3) {
+      const limit = query.length >= 7 ? 2 : 1;
+      for (let len = query.length - 1; len <= query.length + 1; len++) {
+        for (let i = 0; i + len <= t.length; i++) {
+          if (editDistance(query, t.slice(i, i + len), limit) <= limit) return 40;
+        }
+      }
+    }
+    return 0;
+  }
 
   function matchesAnswer(answer, movie) {
     const normalized = normalizeTitle(answer);
@@ -48,7 +92,7 @@
   }
 
   function movieSuggestions(payload, query) {
-    const normalizedQuery = normalizeTitle(query);
+    const normalizedQuery = looseKey(query);
     if (!normalizedQuery) return [];
     const rows = [
       ...(Array.isArray(payload?.movies) ? payload.movies : []),
@@ -61,7 +105,8 @@
       const id = Number(movie.tmdbId || movie.id);
       const aliases = Number.isSafeInteger(id) ? TITLE_ALIASES.get(id) || [] : [];
       const originalTitle = String(movie.original_title || movie.originalTitle || '').trim();
-      if (![movie.title, originalTitle, ...aliases].some(title => normalizeTitle(title).includes(normalizedQuery))) continue;
+      const rank = Math.max(...[movie.title, originalTitle, ...aliases].map(title => matchRank(normalizedQuery, title)));
+      if (!rank) continue;
       const year = String(movie.year || movie.release_date || movie.date || '').slice(0, 4);
       const titleKey = normalizeTitle(movie.title.trim());
       const fallbackIdentity = Number.isSafeInteger(id) && id > 0 ? 'id:' + id : normalizeTitle(originalTitle);
@@ -74,10 +119,12 @@
         id: Number.isSafeInteger(id) && id > 0 ? id : null,
         title: movie.title.trim(),
         originalTitle,
-        year
+        year,
+        rank,
+        votes: Number(movie.votes) || 0
       });
     }
-    return matches;
+    return matches.sort((a, b) => b.rank - a.rank || b.votes - a.votes || a.title.length - b.title.length);
   }
 
   function scoreForAnswer(revealCount, wrongCount) {
@@ -143,6 +190,7 @@
       return movieSearchApiPromise;
     }
 
+    getMovieSearchApi().catch(() => {});
     const top = el('div', 'posterQuizTop');
     const counter = el('span', 'posterQuizCounter');
     const scoreLabel = el('span', 'posterQuizScore');
@@ -187,7 +235,7 @@
     const input = el('input', 'answerInput');
     input.type = 'text';
     input.autocomplete = 'off';
-    input.placeholder = '映画タイトル';
+    input.placeholder = '映画タイトルを入力すると候補が出ます';
     input.setAttribute('aria-label', '映画タイトル');
     input.setAttribute('role', 'combobox');
     input.setAttribute('aria-autocomplete', 'list');
@@ -199,9 +247,10 @@
     suggestions.hidden = true;
     const submit = el('button', 'posterQuizButton answerButton', '答える');
     submit.type = 'submit';
-    form.append(input, submit, suggestions);
+    const hint = el('p', 'posterAnswerHint', '🔍 タイトルの一部を入力すると、下に候補が表示されます。');
+    form.append(input, submit, suggestions, hint);
 
-    const skip = button('posterQuizButton skipButton', 'わからない（0点でスキップ）');
+    const skip = button('posterQuizButton skipButton', 'わからない（0点）');
     skip.hidden = true;
     const next = button('posterQuizButton nextButton', '次の問題');
     next.hidden = true;
@@ -262,13 +311,9 @@
       input.setAttribute('aria-expanded', 'false');
     }
 
-    function showSuggestions(payload, term, fallback) {
+    function showSuggestions(payload, term, state) {
       if (answered || input.value.trim() !== term) return;
       suggestions.replaceChildren();
-      if (fallback) {
-        const note = el('p', 'posterAnswerSuggestionNote', '全映画候補を取得できません。登録済み作品を表示します。');
-        suggestions.append(note);
-      }
       const movies = movieSuggestions(payload, term).slice(0, 8);
       for (const movie of movies) {
         const option = button('posterAnswerSuggestion', '');
@@ -288,13 +333,22 @@
         });
         suggestions.append(option);
       }
-      if (!movies.length) {
-        suggestions.append(el('p', 'posterAnswerSuggestionNote', fallback
+      if (state === 'pending') {
+        suggestions.append(el('p', 'posterAnswerSuggestionNote', movies.length ? 'ほかの候補を検索中…' : '候補を検索中…'));
+      } else if (!movies.length) {
+        suggestions.append(el('p', 'posterAnswerSuggestionNote', state === 'fallback'
           ? '候補が見つかりません。タイトルをそのまま入力できます。'
           : '候補がありません。タイトルをそのまま入力できます。'));
       }
       suggestions.hidden = false;
       input.setAttribute('aria-expanded', 'true');
+    }
+
+    function searchVariants(term) {
+      const variants = [term];
+      const letters = term.normalize('NFKC').replace(/[\s.．・]/g, '');
+      if (/^[a-z]{2,4}$/i.test(letters)) variants.push(letters.split('').join('.') + '.');
+      return variants;
     }
 
     function updateSuggestions() {
@@ -305,33 +359,35 @@
       const sequence = ++suggestionSequence;
       suggestions.replaceChildren();
       hideSuggestions();
-      if (answered || key.length < 2) return;
+      if (answered || !key) return;
+      const local = { movies: candidates };
       if (suggestionCache.has(key)) {
-        showSuggestions(suggestionCache.get(key), term, false);
+        showSuggestions({ movies: [...suggestionCache.get(key).movies, ...candidates] }, term, 'done');
         return;
       }
       const cachedPrefix = [...suggestionCache.entries()]
-        .filter(([cachedKey]) => cachedKey.length > key.length && cachedKey.startsWith(key))
-        .sort((a, b) => a[0].length - b[0].length)[0];
-      if (cachedPrefix) showSuggestions(cachedPrefix[1], term, false);
+        .filter(([cachedKey]) => cachedKey.length < key.length && key.startsWith(cachedKey))
+        .sort((a, b) => b[0].length - a[0].length)[0];
+      // Show something immediately: quiz pool + any earlier server result, then merge the server answer.
+      showSuggestions({ movies: [...(cachedPrefix ? cachedPrefix[1].movies : []), ...local.movies] }, term, 'pending');
       suggestionTimer = setTimeout(async () => {
         const controller = new AbortController();
         suggestionController = controller;
         try {
           const api = await getMovieSearchApi();
-          const url = api + '?q=' + encodeURIComponent(term) + '&limit=8';
-          const response = await fetch(url, { signal: controller.signal });
-          if (!response.ok) throw new Error('Movie search unavailable');
-          const payload = await response.json();
+          const responses = await Promise.all(searchVariants(term).map(variant =>
+            fetch(api + '?q=' + encodeURIComponent(variant) + '&limit=30', { signal: controller.signal })
+              .then(response => { if (!response.ok) throw new Error('Movie search unavailable'); return response.json(); })));
+          const payload = { movies: responses.flatMap(item => [...(item.movies || []), ...(item.external || [])]) };
           if (suggestionCache.size >= 30) suggestionCache.delete(suggestionCache.keys().next().value);
           suggestionCache.set(key, payload);
-          if (sequence === suggestionSequence) showSuggestions(payload, term, false);
+          if (sequence === suggestionSequence) showSuggestions({ movies: [...payload.movies, ...candidates] }, term, 'done');
         } catch (error) {
           if (!error || error.name !== 'AbortError') {
-            if (sequence === suggestionSequence) showSuggestions({ movies: candidates }, term, true);
+            if (sequence === suggestionSequence) showSuggestions(local, term, 'fallback');
           }
         }
-      }, 100);
+      }, 60);
     }
 
     function renderQuestion() {

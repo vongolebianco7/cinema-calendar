@@ -35,32 +35,43 @@
     { prompt: '友人が少し落ち込んでいる様子です。', choices: [
       ['a', '何も聞かず、しばらくそばにいる', { empathy: 2, patience: 1 }], ['b', '何があったのか、まず話を聞く', { trust: 2, empathy: 1 }], ['c', '思い切って、外に連れ出してみる', { nerve: 2, empathy: 1 }], ['d', 'くだらない話をして、少し笑ってもらう', { mischief: 2, empathy: 1 }]
     ] }
-  ].map(question => ({ prompt: question.prompt, choices: question.choices.map(([id, label, traits]) => ({ id, label, traits })) }));
+  ].map((question, qIndex) => {
+    // Rotate the display order per question so "always the top button" does not map to one personality axis.
+    const shift = (qIndex * 3 + 1) % question.choices.length;
+    const rotated = question.choices.slice(shift).concat(question.choices.slice(0, shift));
+    return { prompt: question.prompt, choices: rotated.map(([id, label, traits]) => ({ id, label, traits })) };
+  });
 
   const resultRows = [
-    ['r01','別班','現地対応員','nerve curiosity','現地の変化を確認し、必要な場面では自分で判断して動く仕事です。'],
-    ['r02','公安','情報分析官','curiosity patience','複数の情報を照合し、見落としを減らして判断材料を整える仕事です。'],
-    ['r03','テント','交渉担当','trust empathy','相手の事情を聞き、信頼関係をつくりながら交渉を進める役割です。'],
-    ['r04','丸菱商事','海外事業開発','trust curiosity','現地の人や市場を知り、その理解を事業の機会につなげる役割です。'],
-    ['r05','警視庁','捜査支援','patience curiosity','小さな違和感を拾い、証拠を順に確かめて全体像を探る役割です。'],
-    ['r06','自衛隊','後方支援','patience empathy','仲間や現場の状況を見て、必要な物や支援を整える役割です。'],
-    ['r07','バルカ共和国','通訳・調整役','trust empathy','言葉や文化の違いをほどき、双方に伝わる説明をする役割です。'],
-    ['r08','日本大使館','文化交流担当','curiosity empathy','相手の文化を知り、人と人が話しやすいきっかけをつくる役割です。'],
-    ['r09','バルカ警察','現場連絡係','nerve trust','現場の人に声をかけ、必要な情報を関係者へ届ける仕事です。'],
-    ['r10','ノゴーン・ベキ一行','土地交渉の窓口','patience trust','相手の考えを急がず聞き、合意できる条件を探す仕事です。'],
-    ['r11','丸菱商事','稟議書の守護神','patience mischief','手順や資料を整え、関係者が動きやすい状態をつくる役割です。'],
-    ['r12','公安','会議室・資料管理','patience curiosity','会議の記録や資料を丁寧に扱い、判断に必要な情報を正しく保つ役割です。'],
-    ['r13','別班','出張手配の達人','trust patience','人の予定や移動を見通し、無理のない行動計画を整える仕事です。'],
-    ['r14','テント','現地食堂の広報','mischief empathy','食堂や地域で人の輪を広げ、親しみやすく情報を伝える役割です。'],
-    ['r15','バルカ観光局','迷子案内の名人','empathy curiosity','困っている人の話を聞き、周囲の情報から必要な案内を見つける役割です。'],
-    ['r16','警視庁','差し入れ担当','empathy patience','仲間の様子を見て、場の負担を和らげる支え方をする役割です。'],
-    ['r17','丸菱商事','送別会幹事','mischief trust','参加者の希望を集め、みんなが楽しめる段取りを組む仕事です。'],
-    ['r18','別班','作戦会議のホワイトボード係','mischief curiosity','散らかった意見を整理し、見える形にして次の話し合いへつなぐ役割です。']
+    ['r01','別班','現地対応員','nerve curiosity mischief','現地の変化を確認し、必要な場面では自分で判断して動く仕事です。'],
+    ['r02','公安','情報分析官','curiosity patience trust','複数の情報を照合し、見落としを減らして判断材料を整える仕事です。'],
+    ['r03','テント','交渉担当','trust empathy patience','相手の事情を聞き、信頼関係をつくりながら交渉を進める役割です。'],
+    ['r04','丸菱商事','海外事業開発','trust curiosity nerve','現地の人や市場を知り、その理解を事業の機会につなげる役割です。'],
+    ['r05','警視庁','捜査支援','patience curiosity nerve','小さな違和感を拾い、証拠を順に確かめて全体像を探る役割です。'],
+    ['r06','自衛隊','後方支援','patience empathy trust','仲間や現場の状況を見て、必要な物や支援を整える役割です。'],
+    ['r07','バルカ共和国','通訳・調整役','empathy trust curiosity','言葉や文化の違いをほどき、双方に伝わる説明をする役割です。'],
+    ['r08','日本大使館','文化交流担当','curiosity empathy mischief','相手の文化を知り、人と人が話しやすいきっかけをつくる役割です。'],
+    ['r09','バルカ警察','現場連絡係','nerve trust empathy','現場の人に声をかけ、必要な情報を関係者へ届ける仕事です。'],
+    ['r10','ノゴーン・ベキ一行','土地交渉の窓口','patience trust empathy','相手の考えを急がず聞き、合意できる条件を探す仕事です。'],
+    ['r11','丸菱商事','稟議書の守護神','patience mischief trust','手順や資料を整え、関係者が動きやすい状態をつくる役割です。'],
+    ['r12','公安','会議室・資料管理','patience curiosity empathy','会議の記録や資料を丁寧に扱い、判断に必要な情報を正しく保つ役割です。'],
+    ['r13','別班','出張手配の達人','trust patience nerve','人の予定や移動を見通し、無理のない行動計画を整える仕事です。'],
+    ['r14','テント','現地食堂の広報','mischief empathy nerve','食堂や地域で人の輪を広げ、親しみやすく情報を伝える役割です。'],
+    ['r15','バルカ観光局','迷子案内の名人','empathy curiosity patience','困っている人の話を聞き、周囲の情報から必要な案内を見つける役割です。'],
+    ['r16','警視庁','差し入れ担当','empathy patience mischief','仲間の様子を見て、場の負担を和らげる支え方をする役割です。'],
+    ['r17','丸菱商事','送別会幹事','mischief trust empathy','参加者の希望を集め、みんなが楽しめる段取りを組む仕事です。'],
+    ['r18','別班','作戦会議のホワイトボード係','mischief curiosity nerve','散らかった意見を整理し、見える形にして次の話し合いへつなぐ役割です。']
   ];
   const results = resultRows.map(([id, organization, role, axisText, reason]) => {
     const axes = axisText.split(' ');
-    const vector = Object.fromEntries(AXES.map(axis => [axis, axes.includes(axis) ? 2 : 0]));
-    return { id, organization, role, vector, reason };
+    const vector = Object.fromEntries(AXES.map(axis => [axis, axes.slice(0, 2).includes(axis) ? 2 : 0]));
+    // Ordered 3-axis signature (weights 3/2/1), centered and unit-length so no result is favored by its axis mix.
+    const raw = AXES.map(axis => [3, 2, 1][axes.indexOf(axis)] || 0);
+    const mean = raw.reduce((a, b) => a + b, 0) / raw.length;
+    const centered = raw.map(value => value - mean);
+    const norm = Math.hypot(...centered) || 1;
+    const match = centered.map(value => value / norm);
+    return { id, organization, role, vector, match, reason };
   });
 
   const genreRows = [
@@ -128,9 +139,29 @@
     patience: '急がず順番に進める',
     mischief: '発想を切り替えて場を和ませる'
   };
+  // Per-axis mean/spread of raw scores under uniformly random answers, so a person who
+  // leans on one axis (e.g. always the kind option) is compared by *relative* strength.
+  const axisStats = (() => {
+    const mean = {}; const variance = {};
+    for (const axis of AXES) {
+      let m = 0; let v = 0;
+      for (const question of questions) {
+        const values = question.choices.map(choice => choice.traits[axis] || 0);
+        const qm = values.reduce((a, b) => a + b, 0) / values.length;
+        m += qm; v += values.reduce((a, b) => a + (b - qm) ** 2, 0) / values.length;
+      }
+      mean[axis] = m; variance[axis] = Math.sqrt(v) || 1;
+    }
+    return { mean, spread: variance };
+  })();
+  function matchScore(scores, result) {
+    const z = AXES.map(axis => (scores[axis] - axisStats.mean[axis]) / axisStats.spread[axis]);
+    const zMean = z.reduce((a, b) => a + b, 0) / z.length;
+    return z.reduce((total, value, i) => total + (value - zMean) * result.match[i], 0);
+  }
   function getResult(answerIds) {
     const scores = scoreAnswers(answerIds);
-    const selected = results.map((result, index) => ({ result, index, score: similarity(scores, result.vector) }))
+    const selected = results.map((result, index) => ({ result, index, score: matchScore(scores, result) }))
       .sort((a, b) => b.score - a.score || (hash(`${(answerIds || []).join('|')}:${a.result.id}`) - hash(`${(answerIds || []).join('|')}:${b.result.id}`)))[0].result;
     const strongest = AXES.map((axis, index) => ({ axis, index, score: scores[axis] }))
       .sort((a, b) => b.score - a.score || a.index - b.index).slice(0, 2);

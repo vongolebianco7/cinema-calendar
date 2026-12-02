@@ -62,7 +62,7 @@
  #discounts .discountTable tbody td:last-child{border-right:1px solid rgba(128,128,128,.22);border-radius:0 12px 12px 0}
  #discounts .discountTable tbody th h3{font-size:15px;line-height:1.35;margin:0 0 6px}
  #discounts .discountTable .discountPrice{font-weight:800;font-size:19px;line-height:1.3;font-variant-numeric:tabular-nums}
- #discounts .discountTable .discountPrice small{display:block;font-size:11px;font-weight:500;line-height:1.45;margin-top:6px;overflow-wrap:anywhere}
+ #discounts .discountTable .discountPrice small{display:block;font-size:12px;font-weight:500;line-height:1.45;margin-top:6px;overflow-wrap:anywhere}
  #discounts .discountTheaterList{font-size:12px;font-weight:400}
  #discounts .discountTable .discountDetailButton{width:100%;min-width:0;min-height:44px;font-size:13px}
  @media(max-width:650px){
@@ -77,10 +77,10 @@
   #discounts .discountTable tbody td:nth-of-type(1){grid-column:1;border:0}
   #discounts .discountTable tbody td:nth-of-type(1)::before{content:'登録不要'}
   #discounts .discountTable tbody td:nth-of-type(2){grid-column:2}#discounts .discountTable tbody td:nth-of-type(2)::before{content:'会員・カード等'}
-  #discounts .discountTable tbody td:nth-of-type(1)::before,#discounts .discountTable tbody td:nth-of-type(2)::before{display:block;font-size:11px;font-weight:600;opacity:.75;margin-bottom:6px}
+  #discounts .discountTable tbody td:nth-of-type(1)::before,#discounts .discountTable tbody td:nth-of-type(2)::before{display:block;font-size:12px;font-weight:600;opacity:.75;margin-bottom:6px}
   #discounts .discountTable tbody td:last-child{grid-column:1/-1;grid-row:3;border:0;border-top:1px solid rgba(128,128,128,.2);border-radius:0;padding:9px 12px}
   #discounts .discountTable .discountDetailButton{width:100%;min-height:44px;font-size:13px}
-  #discounts .discountTable tbody th h3{font-size:14px;line-height:1.4}#discounts .discountTable .discountPrice{font-size:16px;line-height:1.4;white-space:normal}#discounts .discountPriceValue{display:block;white-space:nowrap}#discounts .discountTable .discountPrice small{font-size:11px;line-height:1.45}#discounts .discountTheaterOpen{min-height:44px;font-size:12px}
+  #discounts .discountTable tbody th h3{font-size:14px;line-height:1.4}#discounts .discountTable .discountPrice{font-size:16px;line-height:1.4;white-space:normal}#discounts .discountPriceValue{display:block;white-space:nowrap}#discounts .discountTable .discountPrice small{font-size:12px;line-height:1.45}#discounts .discountTheaterOpen{min-height:44px;font-size:12px}
  }
 
  @media(max-width:600px){#discounts .discountDetailDialog{width:94vw;max-height:86dvh;padding:14px}#discounts .discountDialogHead{top:-14px}#discounts .discountDetailDialog p,#discounts .discountDetailDialog li{font-size:14px;line-height:1.65}}

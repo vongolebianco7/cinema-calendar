@@ -882,7 +882,7 @@
       .director-pick{position:relative}
       .director-card-photo{position:relative;display:block}
       .director-medal-wrap{position:absolute;z-index:2;right:4px;bottom:4px;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;filter:drop-shadow(0 1px 3px #0008)}
-      .director-medal-label{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:9px;font-weight:500;line-height:1.15;letter-spacing:.02em;color:#c48b60;text-shadow:0 1px 3px #000,0 0 4px #000;text-align:center;white-space:nowrap}
+      .director-medal-label{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:12px;font-weight:500;line-height:1.15;letter-spacing:.02em;color:#c48b60;text-shadow:0 1px 3px #000,0 0 4px #000;text-align:center;white-space:nowrap}
       .director-medal-label[data-tier="2"]{color:#b9c3d2}
       .director-medal-label[data-tier="3"]{color:#e6bc5b}
       .director-medal-label[data-tier="4"]{color:#73b7f6}

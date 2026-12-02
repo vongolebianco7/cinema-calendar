@@ -276,7 +276,7 @@ body .streamingWeekMovies>.streamMovie,body .tvWeekMovies>.tvMovie{display:flex!
 body .streamMovieTitle{line-height:1.4;min-height:2.8em;max-height:2.8em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 body .streamMovieAvail{min-height:2.6em;max-height:none;line-height:1.3;overflow:visible;flex:0 0 auto}
 body .streamingWeekMovies>.streamMovie>.cinelva-rating-controls,body .tvWeekMovies>.tvMovie>.cinelva-rating-controls{margin-top:auto!important;flex-shrink:0}
-body .streamMovieDate.isPeriod{top:auto;bottom:4px;max-width:calc(100% - 8px);white-space:normal;font-size:9px}
+body .streamMovieDate.isPeriod{top:auto;bottom:4px;max-width:calc(100% - 8px);white-space:normal;font-size:12px}
 body .availabilityUnknown{color:var(--muted)}
 body .cinelva-rate-wrap,body .cinelva-discover-review-wrap{display:flex;flex-direction:column;min-width:0;height:100%;box-sizing:border-box}
 body .cinelva-rate-wrap>.cinelva-rating-controls,body .cinelva-discover-review-wrap>.cinelva-rating-controls{margin-top:auto!important;flex-shrink:0}
@@ -332,10 +332,22 @@ html[data-theme="light"] #detail .formatCompactRecommended {
 }
 
 /* One explicit best-fit marker, including on cards below the four-star threshold. */
-.formatCompactRecommended{display:inline-flex;align-items:center;justify-content:center;margin:3px 0 0;padding:2px 6px;border:1px solid #9b7930;border-radius:999px;background:#f0e4be;color:#3d321a;font-size:9px;font-style:normal;font-weight:800;line-height:1.35}
+.formatCompactRecommended{display:inline-flex;align-items:center;justify-content:center;margin:3px 0 0;padding:2px 6px;border:1px solid #9b7930;border-radius:999px;background:#f0e4be;color:#3d321a;font-size:12px;font-style:normal;font-weight:800;line-height:1.35}
 .formatCompact.recommended,.experienceFitCard.recommended{border:2px solid #d6ae56!important;box-shadow:0 0 0 2px #d6ae5633}
 html[data-theme="light"] .experienceFitCard.recommended{border:2px solid #8a6b21!important;box-shadow:0 0 0 2px #e9d9a8!important}
 
 /* One verified movie/date card can retain every announced streaming service. */
 .streamMovieServices{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
 .streamMovieServices .streamMovieService{margin-top:0}
+
+/* ── Shared typography scale (2026-12-02) ─────────────────────────────
+   Every screen uses the same heading sizes and font. The :not(#cinelva-type)
+   adds ID-level specificity so page-local "!important" rules cannot drift.
+   Share-image art (.art) keeps its own scaled typography. */
+html body :is(h1,h2,h3):not(#cinelva-type):not(.art *){
+  font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Yu Gothic",Meiryo,sans-serif!important;
+  letter-spacing:0!important;
+}
+html body h1:not(#cinelva-type):not(.art *){font-size:26px!important;font-weight:800!important;line-height:1.3!important}
+html body h2:not(#cinelva-type):not(.art *){font-size:20px!important;font-weight:800!important;line-height:1.4!important}
+html body h3:not(#cinelva-type):not(.art *){font-size:16px!important;font-weight:800!important;line-height:1.45!important}

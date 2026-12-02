@@ -308,9 +308,9 @@ function renderDirectory(){
  const directory=CinelvaTheaterQuality.mergeOfficialDirectory(officialCinemaTheaters,[...theaters,...osmTheaters]);
  const q=$("#q").value.trim().toLowerCase();
  directoryCache=directory;
- if(!q){$("#meta").textContent=directory.length+"館収録 · 検索すると候補を表示します";$("#grid").innerHTML='<div class="empty">映画館名・住所・地域を入力してください。</div>';return}
+ if(!q){$("#meta").textContent="";$("#grid").innerHTML='<div class="empty">映画館名・住所・地域を入力してください。</div>';return}
  const list=directory.filter(t=>[t.name,t.prefecture,t.municipality,t.address].filter(Boolean).join(" ").toLowerCase().includes(q)).slice(0,80);
- $("#meta").textContent=list.length+"件表示 / "+directory.length+"館収録";
+ $("#meta").textContent=list.length+"件";
  $("#grid").innerHTML=list.length?list.map(t=>{const place=[t.prefecture,t.municipality,t.address].filter(Boolean).join(" ");return '<article class="card"><h3>'+esc(t.name||"名称未登録")+'</h3><div class="place">'+esc(place||"所在地未登録")+'</div><div class="btns">'+(t.website?'<a class="btn" target="_blank" rel="noopener noreferrer" href="'+esc(t.website)+'">公式</a>':'')+'<a class="btn" target="_blank" rel="noopener noreferrer" href="'+scheduleUrl(t)+'">上映スケジュール</a><a class="btn" target="_blank" rel="noopener noreferrer" href="'+mapsUrl(t)+'">地図</a></div></article>'}).join(""):'<div class="empty">該当する映画館がありません。</div>'
 }
 async function loadDirectory(base){
@@ -429,7 +429,7 @@ boot();
    directoryCache=directory;
    const q=$("#q").value.trim().toLowerCase();
    if(q)directory=directory.filter(t=>matchesTheaterSearch(t,q));
-   if(!q&&!equipmentFilter&&!prefectureFilter){$("#meta").textContent=directory.length+'館収録 · 名前・地域、または上映方式で探せます';$("#grid").innerHTML='<div class="empty">映画館名・住所・地域を入力するか、上映方式を選んでください。</div>';return}
+   if(!q&&!equipmentFilter&&!prefectureFilter){$("#meta").textContent='';$("#grid").innerHTML='<div class="empty">映画館名・住所・地域を入力するか、上映方式を選んでください。</div>';return}
    $("#meta").textContent=directory.length+'件表示'+(equipmentFilter?' · '+equipmentFilter+'（設備登録・休止中を含む）':'')+(prefectureFilter?' · '+prefectureFilter:'');
    if(!directory.length){$("#grid").innerHTML='<div class="empty">条件に合う映画館がありません。</div>';return}
    $("#grid").innerHTML='<div class="tableHint">表は左右にスワイプできます</div><div class="theaterTableWrap"><table class="theaterTable"><thead><tr><th>映画館</th><th>エリア</th><th>IMAX</th><th>Dolby</th><th>4DX / MX4D</th><th>ScreenX</th><th>スクリーン設備</th><th>リンク</th></tr></thead><tbody>'+directory.slice(0,150).map(rowHtml).join('')+'</tbody></table></div>';

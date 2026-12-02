@@ -179,9 +179,9 @@
 #watchNow .wnCard{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:inherit;text-decoration:none}
 #watchNow .poster{aspect-ratio:2/3;background:linear-gradient(145deg,#30343d,#17191f);display:grid;place-items:center;overflow:hidden;color:#777;text-align:center;padding:8px}
 #watchNow .poster img{width:100%;height:100%;object-fit:cover;display:block}
-#watchNow .wnBody{padding:8px;flex:1}
-#watchNow .wnTitle{font-weight:750;line-height:1.35;font-size:12px;min-height:2.7em;overflow-wrap:anywhere}
-#watchNow .wnMeta{display:flex;gap:4px 7px;flex-wrap:wrap;margin-top:7px;color:var(--muted);font-size:10px;line-height:1.35}
+#watchNow .wnStatus:empty,.wnNotice:empty{display:none}.wnBody{padding:8px;flex:1}
+#watchNow .wnTitle{font-weight:750;line-height:1.35;font-size:13px;min-height:2.7em;overflow-wrap:anywhere}
+#watchNow .wnMeta{display:flex;gap:4px 7px;flex-wrap:wrap;margin-top:7px;color:var(--muted);font-size:12px;line-height:1.4}
 #watchNow .wnServices{color:var(--muted);font-size:10px;line-height:1.35;margin-top:6px}
 #watchNow .wnChecked{color:var(--muted);font-size:10px;margin-top:5px}
 #watchNow .cardMain{display:block;min-width:0;color:inherit;text-decoration:none}
@@ -189,7 +189,7 @@
 #watchNow .cinelva-review-slot{margin-top:auto;min-width:0}
 #watchNow .wnEmpty{grid-column:1/-1;background:var(--panel);padding:28px;text-align:center;border-radius:12px;color:var(--muted)}
 #watchNow .wnFoot{color:var(--muted);font-size:11px;line-height:1.6;margin:6px 0 0}
-@media(max-width:760px){#watchNow .wnControls{grid-template-columns:1fr}#watchNow .wnKind{flex:1}#watchNow .wnGrid{gap:7px}#watchNow .wnBody{padding:6px}#watchNow .wnTitle{font-size:11px}}
+@media(max-width:760px){#watchNow .wnControls{grid-template-columns:1fr}#watchNow .wnKind{flex:1}#watchNow .wnGrid{gap:7px}#watchNow .wnBody{padding:6px}#watchNow .wnTitle{font-size:12.5px}}
 @media(max-width:370px){#watchNow .wnGrid{gap:6px}#watchNow .wnServices,#watchNow .wnChecked{font-size:9px}}
 </style>
 </head><body><header class="gTop"><div class="wrap gNav"><a class="gBrand" href="index.html" aria-label="Cinelva"><img class="gBrandImage" srcset="assets/cinelva-icon-128.png?v=20261201-icon 128w" sizes="36px" src="assets/cinelva-icon.png?v=20261201-icon" alt=""><span class="gBrandWord">Cinelva</span></a><form class="gSearchForm" action="search.html"><input class="gSearch" name="search" type="search" placeholder="作品を検索" aria-label="作品を検索"><button class="gSearchBtn" aria-label="検索">⌕</button></form><button class="gMenuBtn" id="gMenuBtn" aria-label="メニュー"><span class="gMenuLines"></span></button></div></header><div class="gDrawerMask" id="gDrawerMask"></div><aside class="gDrawer" id="gDrawer">
@@ -409,4 +409,4 @@ setExploreMode(new URLSearchParams(location.search).get("mode")==="concierge"?"c
 document.addEventListener("click",event=>{if(event.target.closest('a[href*="search.html"],#grid .card,.presetCard[data-popular-id],[data-person-movie]'))saveDiscoveryState();},true);
 discoveryShelvesReady.then(restoreDiscoveryScroll,restoreDiscoveryScroll);
 for(const type of ['pointerdown','touchstart','wheel','keydown'])window.addEventListener(type,()=>{discoveryRestoreScroll=null},{passive:true});
-</script><script>(()=>{const b=document.getElementById("gMenuBtn"),d=document.getElementById("gDrawer"),m=document.getElementById("gDrawerMask"),x=document.getElementById("gDrawerClose");if(!b||!d||!m)return;const o=()=>{d.classList.add("show");m.classList.add("show")},c=()=>{d.classList.remove("show");m.classList.remove("show")};b.onclick=o;m.onclick=c;if(x)x.onclick=c})();</script><script src="js/movie-grid-sort.js?v=20261024-concrete-sort" defer></script><script src="js/cinelva-official-offers.js?v=20261018-123"></script><script src="js/cinelva-library-records.js"></script><script src="js/cinelva-quick-rate.js?v=20261202-tv-id"></script><script src="js/cinelva-watch-now.js?v=20261201-watch-now" defer></script><script src="js/cinelva-watch-providers.js?v=20261026-japan-providers"></script><script>CinelvaWatchProviders.mount({container:document.getElementById("providerChecks"),api:API});</script></body></html>
+</script><script>(()=>{const b=document.getElementById("gMenuBtn"),d=document.getElementById("gDrawer"),m=document.getElementById("gDrawerMask"),x=document.getElementById("gDrawerClose");if(!b||!d||!m)return;const o=()=>{d.classList.add("show");m.classList.add("show")},c=()=>{d.classList.remove("show");m.classList.remove("show")};b.onclick=o;m.onclick=c;if(x)x.onclick=c})();</script><script src="js/movie-grid-sort.js?v=20261024-concrete-sort" defer></script><script src="js/cinelva-official-offers.js?v=20261018-123"></script><script src="js/cinelva-library-records.js"></script><script src="js/cinelva-quick-rate.js?v=20261202-tv-id"></script><script src="js/cinelva-watch-now.js?v=20261202-watch-now" defer></script><script src="js/cinelva-watch-providers.js?v=20261026-japan-providers"></script><script>CinelvaWatchProviders.mount({container:document.getElementById("providerChecks"),api:API});</script></body></html>

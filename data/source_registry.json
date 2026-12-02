@@ -21,7 +21,9 @@
         "Use approved TMDB logo",
         "Display required TMDB attribution notice in Credits/About",
         "Non-commercial developer API only unless commercial license is obtained"
-      ]
+      ],
+      "commercial_use": "license_required",
+      "commercial_use_note": "TMDB: commercial projects need a separate written agreement."
     },
     {
       "id": "justwatch_via_tmdb",
@@ -34,7 +36,9 @@
       "terms_url": "https://developer.themoviedb.org/reference/movie-watch-providers",
       "requirements": [
         "Attribute JustWatch as source of watch-provider data"
-      ]
+      ],
+      "commercial_use": "license_required",
+      "commercial_use_note": "Provided through TMDB; follows the TMDB commercial agreement and JustWatch attribution."
     },
     {
       "id": "wikidata",
@@ -50,7 +54,9 @@
       "requirements": [
         "Retain source/provenance where practical",
         "Award imports require explicit award-statement or ceremony dates; never infer award year from film release year."
-      ]
+      ],
+      "commercial_use": "allowed",
+      "commercial_use_note": "CC0."
     },
     {
       "id": "syoboi_calendar",
@@ -68,7 +74,9 @@
         "Match TMDB metadata only by exact title and original release year; unresolved records remain without a TMDB ID",
         "Label coverage as anime-related movie broadcasts only, not nationwide all-channel coverage",
         "Preserve the last good snapshot after empty or invalid responses"
-      ]
+      ],
+      "commercial_use": "review_required",
+      "commercial_use_note": "Automated copying is permitted; commercial use not confirmed."
     },
     {
       "id": "filmarks",
@@ -82,7 +90,9 @@
         "No scraping",
         "No ratings/reviews/rankings storage",
         "Normal outbound links only"
-      ]
+      ],
+      "commercial_use": "not_applicable",
+      "commercial_use_note": "Link only."
     },
     {
       "id": "109cinemas",
@@ -97,7 +107,9 @@
         "At most once a day, sequential requests paced >=1.5s",
         "Store only title, date, theater, screen, start/end, formats and the source URL; link back to the official page",
         "Stop immediately if 109 Cinemas objects or robots/terms prohibit it"
-      ]
+      ],
+      "commercial_use": "permission_required",
+      "commercial_use_note": "Owner-approved collection without written permission from the operator; site policy not yet reviewed."
     },
     {
       "id": "netflix_official_rss",
@@ -113,7 +125,9 @@
         "Treat film and series announcements as unverified candidates until content type and Japanese premiere date are checked",
         "Require an unambiguous TMDB movie identity before catalog publication",
         "Preserve the last-known-good catalog when the feed is unavailable or invalid"
-      ]
+      ],
+      "commercial_use": "review_required",
+      "commercial_use_note": "Feed terms for commercial reuse not confirmed."
     },
     {
       "id": "amazon_japan_official_rss",
@@ -129,7 +143,9 @@
         "Review category, Prime Video service, movie content type and Japanese premiere date before publication",
         "Require an unambiguous TMDB movie identity before catalog publication",
         "Preserve the last-known-good catalog when the feed is unavailable or invalid"
-      ]
+      ],
+      "commercial_use": "review_required",
+      "commercial_use_note": "Feed terms for commercial reuse not confirmed."
     },
     {
       "id": "apple_tv_press_atom",
@@ -145,7 +161,9 @@
         "Verify that the announcement is a film and that its date applies to Japan before publication",
         "Require an unambiguous TMDB movie identity before catalog publication",
         "Preserve the last-known-good catalog when the feed is unavailable or invalid"
-      ]
+      ],
+      "commercial_use": "review_required",
+      "commercial_use_note": "Feed terms for commercial reuse not confirmed."
     },
     {
       "id": "netflix_web",
@@ -157,7 +175,9 @@
       "basis": "No explicit permission currently held for automated HTML collection/republication.",
       "requirements": [
         "Do not scrape"
-      ]
+      ],
+      "commercial_use": "permission_required",
+      "commercial_use_note": "Disabled; no permission held."
     },
     {
       "id": "ntv_kinro_web",
@@ -169,7 +189,9 @@
       "basis": "No explicit permission currently held for automated HTML collection/republication.",
       "requirements": [
         "Do not scrape"
-      ]
+      ],
+      "commercial_use": "permission_required",
+      "commercial_use_note": "Disabled; no permission held."
     },
     {
       "id": "kogyotsushin",
@@ -181,7 +203,9 @@
       "basis": "No permission held for automated collection/republication.",
       "requirements": [
         "Do not scrape or republish rankings without permission/license"
-      ]
+      ],
+      "commercial_use": "permission_required",
+      "commercial_use_note": "Disabled; no permission held."
     },
     {
       "id": "openai_api",
@@ -193,7 +217,9 @@
       "basis": "Paid/metered API is outside CINEMAP zero-cost policy.",
       "requirements": [
         "Do not call from production CINEMAP"
-      ]
+      ],
+      "commercial_use": "not_applicable",
+      "commercial_use_note": "Disabled."
     },
     {
       "id": "vercel_hobby",
@@ -208,7 +234,9 @@
         "Personal/non-commercial use only",
         "Do not upgrade to paid plan for CINEMAP",
         "Treat free-tier exhaustion as downtime, not a billing trigger"
-      ]
+      ],
+      "commercial_use": "not_allowed",
+      "commercial_use_note": "Hobby plan is for personal, non-commercial projects; a paid plan is needed for commercial use."
     },
     {
       "id": "github_pages",
@@ -222,7 +250,9 @@
       "requirements": [
         "Do not operate CINEMAP as commercial SaaS/e-commerce on Pages",
         "Stay within Pages usage limits"
-      ]
+      ],
+      "commercial_use": "review_required",
+      "commercial_use_note": "Pages terms restrict some commercial uses; review before monetizing."
     },
     {
       "id": "youtube_api",
@@ -243,7 +273,9 @@
         "Do not create derived metrics from YouTube API Data",
         "Clearly label CINEMAP-owned classifications as not from YouTube",
         "Keep disabled until these requirements are implemented and reviewed"
-      ]
+      ],
+      "commercial_use": "review_required",
+      "commercial_use_note": "Disabled; developer policies apply."
     },
     {
       "id": "asa10_official",
@@ -259,7 +291,9 @@
         "Store factual titles/dates/group labels with source URL",
         "Do not copy editorial text, images, or automate HTML collection",
         "Refresh by human review when the official schedule changes"
-      ]
+      ],
+      "commercial_use": "review_required",
+      "commercial_use_note": "Manual factual snapshot with links back."
     },
     {
       "id": "premium_format_official_pages",
@@ -274,7 +308,9 @@
         "Store factual theater/format/screen labels and source URLs",
         "No automated scraping",
         "Prefer direct official theater/brand pages and periodically recheck current status"
-      ]
+      ],
+      "commercial_use": "permission_required",
+      "commercial_use_note": "Includes TOHO Cinemas and Aeon Cinema pages whose site terms limit use beyond personal use; Aeon also forbids linking without permission."
     },
     {
       "id": "manual_curated_film_event_schedule",
@@ -289,7 +325,9 @@
         "Retain organizer URL, review date and local timezone",
         "Do not infer films, dates or artwork",
         "No new scraping permission; review additions manually"
-      ]
+      ],
+      "commercial_use": "review_required",
+      "commercial_use_note": "Manual factual dates with links back."
     },
     {
       "id": "manual_toho_boxoffice_snapshot",
@@ -304,7 +342,9 @@
         "Keep primary source link, publication date and as-of date",
         "Describe TOHO-distributed subset; never imply complete nationwide annual ranking",
         "No automated crawling, paid service or copied report imagery"
-      ]
+      ],
+      "commercial_use": "review_required",
+      "commercial_use_note": "Manual figures from TOHO IR material."
     },
     {
       "id": "manual_cinema_discount_facts",
@@ -319,7 +359,9 @@
         "Retain programme or venue primary source, actual review date, theater exclusions and limited adult2D coverage",
         "Suppress numerical comparisons after60 days or beyond next review horizon",
         "Never infer visitor eligibility/showtime availability or stack discounts; show required steps, enrolment/recurring/card fees and initial-offer conditions"
-      ]
+      ],
+      "commercial_use": "permission_required",
+      "commercial_use_note": "Links to exhibitor pages, including Aeon Cinema, which forbids linking without permission."
     },
     {
       "id": "manual_curated_tv_schedule",
@@ -334,7 +376,48 @@
         "Record the official source URL and checked date for every schedule",
         "Do not scrape pages or copy broadcaster artwork or descriptive text",
         "Keep past broadcasts out of current/upcoming views and preserve last verified dates"
-      ]
+      ],
+      "commercial_use": "review_required",
+      "commercial_use_note": "Manual entries from broadcaster schedule pages."
+    },
+    {
+      "id": "openstreetmap",
+      "name": "OpenStreetMap (Overpass API)",
+      "mode": "approved",
+      "purpose": [
+        "theater_directory"
+      ],
+      "basis": "Open Database License; attribution to OpenStreetMap contributors shown on Credits and theater pages.",
+      "terms_url": "https://www.openstreetmap.org/copyright",
+      "requirements": [
+        "Show © OpenStreetMap contributors (ODbL)",
+        "Share-alike applies to derived databases"
+      ],
+      "commercial_use": "allowed",
+      "commercial_use_note": "ODbL permits commercial use with attribution and share-alike for derived databases."
+    },
+    {
+      "id": "nendai_ryuukou",
+      "name": "年代流行 (nendai-ryuukou.com)",
+      "mode": "disabled",
+      "purpose": [
+        "historical_boxoffice_backfill"
+      ],
+      "basis": "Used once by the 2026-09 box-office backfill scripts; personal website with no stated reuse permission.",
+      "terms_url": "https://nendai-ryuukou.com/",
+      "requirements": [
+        "Do not re-run collection without permission"
+      ],
+      "commercial_use": "permission_required",
+      "commercial_use_note": "Ask the site owner before keeping or reusing the backfilled figures."
     }
-  ]
+  ],
+  "commercial_use_values": {
+    "allowed": "Commercial use permitted under the published terms (attribution may apply).",
+    "license_required": "A separate commercial license or agreement is required.",
+    "permission_required": "Written permission from the operator is required.",
+    "not_allowed": "Not available for commercial use; replace before monetizing.",
+    "review_required": "Terms not yet confirmed for commercial use.",
+    "not_applicable": "Not used as data (link only or disabled service)."
+  }
 }

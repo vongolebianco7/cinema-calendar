@@ -95,6 +95,24 @@ const { waitForLocalServer } = require("./helpers/local-server.cjs");
     assert.equal(await addButton.count(), 1, "ranking add action exposes its visible accessible name");
     await addButton.click({ timeout: 5000 });
     await page.waitForFunction(() => document.querySelector("#count")?.textContent === "2/10");
+    // The three cinema templates come first, and the template rail opens at its left edge so they are visible.
+    await page.waitForFunction(() => document.querySelectorAll('.styleDock .sdRail .sdChoice').length >= 4);
+    assert.deepEqual(
+      await page.locator('.styleDock .sdRail .sdChoice .sdLabel').allInnerTexts().then((names) => names.slice(0, 4)),
+      ['Cinema Projector', 'Theater Curtain', 'Film Archive', 'Minimal'],
+      'cinema templates are listed first',
+    );
+    assert.equal(
+      await page.locator('.styleDock .sdRail').evaluate((rail) => {
+        const first = rail.querySelector('.sdChoice').getBoundingClientRect(), box = rail.getBoundingClientRect();
+        return first.left >= box.left && first.right <= box.right;
+      }),
+      true,
+      'the template rail opens with the first cinema template fully visible',
+    );
+    await page.locator('.styleDock .sdRail .sdChoice', { hasText: 'Cinema Projector' }).click();
+    assert.equal(await page.locator('#theme').inputValue(), 'cinema-projector', 'picking a cinema template drives the theme control');
+    await page.locator('.styleDock .sdRail .sdChoice', { hasText: 'Minimal' }).click();
     await page.locator('.styleDock .sdTab[data-tab="layout"]').click();
     await page.locator(".styleDock .sdChoice", { hasText: "左右2列" }).click();
     assert.equal(await page.locator("#layout").inputValue(), "double", "the style dock drives the layout control");

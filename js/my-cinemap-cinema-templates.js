@@ -3,9 +3,9 @@
   const originalDrawArtwork=drawArtwork;
   const originalDrawBrand=drawBrand;
   const cinemaTemplates={
-    'cinema-projector':'assets/105DE5C4-9F65-41AF-A72F-0731A88CA8E6.png',
-    'cinema-theater':'assets/309A0142-0B8A-4070-A341-63A2446D0CBE.png',
-    'cinema-archive':'assets/99AFA977-5A97-4544-A7AD-60E16A93F874.png'
+    'cinema-projector':'assets/best10-templates/cinema-projector.webp',
+    'cinema-theater':'assets/best10-templates/cinema-theater.webp',
+    'cinema-archive':'assets/best10-templates/cinema-archive.webp'
   };
   const templateMode={
     'cinema-projector':'light',

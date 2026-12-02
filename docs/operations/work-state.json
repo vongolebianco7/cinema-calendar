@@ -112,14 +112,14 @@
     {
       "id": "P0-MAIN-CI-CLS-1027",
       "title": "My Cinelva ダッシュボードのCLS回帰",
-      "status": "pr_open",
+      "status": "pr_created",
       "pr": 1040,
       "acceptance": "tests/product/performance-score.mjs の 390/1280px × 0/1000件 がすべて pass。main の Scored mobile basics が緑。"
     },
     {
       "id": "P2-ROUTE-AUDIT-WEBKIT-TIMEOUT",
       "title": "route audit shard3 WebKit の240sタイムアウト(critic.html 1280 dark)",
-      "status": "observed_flaky",
+      "status": "planned",
       "acceptance": "main で連続3回 shard3 が成功、または原因特定"
     }
   ],

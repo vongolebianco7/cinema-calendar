@@ -17,7 +17,7 @@ const artFonts={
   clean:{title:artSans,movie:artSans,titleWeight:650,movieWeight:650},
   // Give the third option a rounded-gothic feel, clearly separate from both serif styles
   // and the clean geometric sans option.
-  classic:{title:'"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Yu Gothic","Hiragino Sans",Meiryo,sans-serif',movie:'"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Yu Gothic","Hiragino Sans",Meiryo,sans-serif',titleWeight:600,movieWeight:650}
+  classic:{title:'"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Yu Gothic","Hiragino Sans",Meiryo,sans-serif',movie:'"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Yu Gothic","Hiragino Sans",Meiryo,sans-serif',titleWeight:400,movieWeight:400}
 };
 const portraitTitleSize=84;
 const portraitListTop=244;
@@ -300,7 +300,7 @@ function drawArtwork(movies){
   drawCinemaBackground(ctx,w,h,cinemaBackground);
   if(cinemaBackground==='none')drawThemeIllustration(ctx,w,h,theme,p);
   ctx.textBaseline='top';ctx.fillStyle=p.fg;
-  const title=artValue('title').trim()||'MY BEST 10 — 2026';
+  const title=artValue('title').trim()||'私の2026年ベスト10';
   ctx.textAlign='center';
   const titleHeight=writeLines(ctx,title,w/2,metrics.titleY,inner*.78,2,metrics.titleSize,40,font.title,font.titleWeight,1.04);
   const titleBottom=metrics.titleY+titleHeight;
@@ -309,7 +309,7 @@ function drawArtwork(movies){
   let listTop=Math.max(metrics.listTop,titleBottom+titleToListGap);
   if(note){
     ctx.fillStyle=p.muted;ctx.save();ctx.globalAlpha=theme==='minimal'?.76:1;
-    const noteY=titleBottom+24,noteHeight=writeLines(ctx,note,w/2,noteY,inner*.78,2,36,28,artSans,500);
+    const noteY=titleBottom+24,noteHeight=writeLines(ctx,note,w/2,noteY,inner*.78,2,52,40,artSans,600);
     ctx.restore();ctx.fillStyle=p.fg;listTop=Math.max(listTop,noteY+noteHeight+36)
   }
   window.artworkHeaderBottom=listTop;
@@ -346,9 +346,9 @@ async function openImageForSaving(){if(!artworkReady()){document.getElementById(
 async function shareArtwork(){const msg=document.getElementById('msg'),file=artworkFile;if(!file){msg.textContent='画像を準備中です。少し待ってからお試しください。';return}try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:artValue('title'),text:best10ShortShareText()+'\n'+CINELVA_BEST10_URL});msg.textContent='共有しました。'}else{downloadArtwork(file);msg.textContent='画像の共有に対応していないため、PNGを保存しました。'}}catch(e){if(e.name!=='AbortError')msg.textContent='共有できませんでした。「PNGを保存」をお試しください。'}}
 window.addEventListener('DOMContentLoaded',()=>{
   const s=document.createElement('script');
-  s.src='js/my-cinemap-tools.js?v=20261201-note-size';
+  s.src='js/my-cinemap-tools.js?v=20261202-note-title';
   s.defer=true;
-  s.onload=()=>{const a=document.createElement('script');a.src='js/my-cinemap-art-direction.js?v=20261201-note-size';a.defer=true;document.body.appendChild(a)};
+  s.onload=()=>{const a=document.createElement('script');a.src='js/my-cinemap-art-direction.js?v=20261202-note-title';a.defer=true;document.body.appendChild(a)};
   document.body.appendChild(s)
 });
 window.addEventListener('pagehide',()=>{if(artworkURL)URL.revokeObjectURL(artworkURL)});

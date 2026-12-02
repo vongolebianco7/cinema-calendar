@@ -154,3 +154,10 @@ assert.equal(model.stars(4),'★★★★☆');}
  const dd=model.scoreMovie(movie('Disclosure Day',2026,{genres:['Science Fiction','Thriller'],overview:'first contact'}),evidence);
  assert.equal(by(dd,'imax').score,0,'Disclosure Day was shot on 35mm, so its IMAX release gets no score');
  assert.equal(by(dd,'imax').scored,false);}
+
+// The Batman (2022) has no IMAX-camera scenes (Alexa LF, DMR only); Dune (2021) is Filmed for IMAX via an IMAX-certified camera.
+{const bat=model.scoreMovie({...movie('The Batman',2022,{genres:['Crime','Action'],overview:'dark detective'}),tmdbId:414906,id:414906},evidence);
+ assert.equal(by(bat,'imax').score,0,'The Batman IMAX release is an upscaled (DMR) showing, so no score');
+ const dune=model.scoreMovie({...movie('Dune',2021,{genres:['Science Fiction','Adventure'],overview:'large scale desert epic'}),tmdbId:438631,id:438631},evidence);
+ assert.ok(by(dune,'imax').score>=3,'Dune (2021) is Filmed for IMAX');
+ assert.equal(by(dune,'imax').verifiedVersion,true);}

@@ -21,3 +21,19 @@ for (const dir of ['', 'cinelva/']) {
     });
   }
 }
+
+test('全ページのナビで上映方式ページは「上映方式ガイド」と表記する', () => {
+  const dirs = ['', 'cinelva/', 'my-cinelva/'];
+  let checked = 0;
+  for (const dir of dirs) {
+    for (const name of fs.readdirSync(dir || '.').filter(file => file.endsWith('.html'))) {
+      const html = fs.readFileSync(dir + name, 'utf8');
+      for (const link of html.matchAll(/<a [^>]*href="(?:\.\.\/|cinelva\/)?experience\.html"[^>]*>([^<]*)<\/a>/g)) {
+        if (link[1] !== '上映方式' && link[1] !== '上映方式ガイド') continue;
+        assert.equal(link[1], '上映方式ガイド', `${dir}${name}: nav label`);
+        checked++;
+      }
+    }
+  }
+  assert.ok(checked >= 18, `checked ${checked} nav links`);
+});

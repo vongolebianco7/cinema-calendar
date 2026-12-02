@@ -70,8 +70,18 @@
           "formats": [
             "dolby_cinema"
           ]
+        },
+        {
+          "label": "We Got This Covered — The Batman はIMAXカメラ撮影のシーンなし",
+          "url": "https://wegotthiscovered.com/?p=1136168",
+          "formats": [
+            "imax"
+          ]
         }
-      ]
+      ],
+      "imax_camera": "none",
+      "imax_dmr_only": true,
+      "filmed_for_imax": false
     },
     "581734": {
       "title": "Nomadland",
@@ -349,6 +359,30 @@
         {
           "label": "IMAX — Tenet to open in IMAX 70mm",
           "url": "https://www.imax.com/news/experience-tenet-IMAX-70mm",
+          "formats": [
+            "imax"
+          ]
+        }
+      ]
+    },
+    "438631": {
+      "title": "Dune",
+      "imax_camera": "imax_certified_digital",
+      "imax_expanded_ratio": "mixed",
+      "filmed_for_imax": true,
+      "imax_dmr_only": false,
+      "director_or_dp_intent": "Filmed for IMAX作品。撮影のグレイグ・フレイザーはIMAX認定のARRI Alexa LFを使い、IMAX向けにセンサー全体を使って撮影したと述べている。",
+      "sources": [
+        {
+          "label": "IMAX — Dune (2021) reissue",
+          "url": "https://www.imax.com/news/dune-2021-imax-reissue-now-playing-in-theatres",
+          "formats": [
+            "imax"
+          ]
+        },
+        {
+          "label": "Filmmaker Magazine — Greig Fraser interview",
+          "url": "https://filmmakermagazine.com/?p=112635",
           "formats": [
             "imax"
           ]

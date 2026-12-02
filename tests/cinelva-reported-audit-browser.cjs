@@ -71,6 +71,8 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
    await context.route('**/data/awards.json*',r=>r.fulfill({json:{awards:[{organization:'アカデミー賞',category:'作品賞',year:1944,title:'カサブランカ',tmdb_id:289,release_year:1942,source:'https://www.oscars.org/oscars/ceremonies/1944'}],catalog:[{id:289,title:'カサブランカ',year:1942,poster:'https://image.tmdb.org/t/p/w342/verified.jpg'}]}}));
    await context.route('**/data/movies.json*',r=>r.fulfill({json:{movies:[{id:289,title:'カサブランカ',year:1942,poster:null}]}}));
    await freshPage();
+   // Earlier routes in this run (discover, search, rankings) register real posters in the shared poster registry; this check needs a clean one.
+   await page.addInitScript(()=>{try{localStorage.removeItem('cinelva-poster-registry-v1')}catch{}});
    await page.goto(`http://127.0.0.1:${port}/my-cinelva/`,{waitUntil:'domcontentloaded'});
    await page.locator('[data-tab="awards"]').click();
    await page.waitForFunction(()=>document.querySelector('#awardMatrix th'));

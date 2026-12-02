@@ -1368,7 +1368,8 @@
       const essential=/\/data\/directors(?:-mobile)?\.json(?:[?#]|$)/.test(url);
       for(let attempt=0;attempt<(essential?3:1);attempt++){
         try{
-          const response=await fetch(url,{cache:essential?'no-store':'default'});
+          /* The URL is version-stamped, so the first attempt may use the HTTP cache; only retries bypass it. */
+          const response=await fetch(url,{cache:essential&&attempt>0?'no-store':'default'});
           if(!response.ok)throw new Error('HTTP '+response.status);
           const result=await response.json();
           if(essential&&(!result.directors||!Object.keys(result.directors).length))throw new Error('Empty director catalog');

@@ -15,9 +15,8 @@ const errors=[];
 page.on('pageerror',error=>errors.push(error.stack||error.message));
 fs.mkdirSync('artifacts/mobile-smoke',{recursive:true});
 try {
- for (const prefix of ['', 'cinelva/']) for (const file of pages) {
+ for (const prefix of ['']) for (const file of pages) {
   if(!fs.existsSync(prefix+file))continue;
-  if(prefix==='cinelva/'&&file==='agent.html')continue; // Redirect-only alias; its discover target is checked directly.
   console.log(`${name}: theme checking ${prefix}${file}`);
   await page.goto(`${base}/${prefix}${file}`,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>Boolean(document.querySelector('.cinelvaTheme select')));

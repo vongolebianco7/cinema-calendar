@@ -20,7 +20,7 @@ test('movie details always show runtime and provide a Filmarks search link', () 
   assert.equal(context.movieRuntimeLabel({}), '未確認');
   assert.match(search, /filmarks\.com\/search\/movies\?q=/);
   assert.match(calendar, /filmarks\.com\/search\/movies\?q=/);
-  for (const file of ['index.html', 'search.html', 'cinelva/index.html', 'cinelva/search.html']) {
+  for (const file of ['index.html', 'search.html']) {
     const html = fs.readFileSync(file, 'utf8');
     assert.match(html, /filmarks\.com\/search\/movies\?q=/, `${file} must use Filmarks' supported q parameter`);
     assert.doesNotMatch(html, /filmarks\.com\/search\/movies\?term=/, `${file} must not use the ignored term parameter`);
@@ -53,7 +53,7 @@ test('Godzilla Minus Zero recommends IMAX from its official format evidence', ()
 });
 
 test('mobile movie detail poster and text columns stay aligned', () => {
-  for (const file of ['search.html', 'cinelva/search.html']) {
+  for (const file of ['search.html']) {
     const html = fs.readFileSync(file, 'utf8');
     assert.match(html, /detail-poster-mobile-alignment/);
     assert.match(html, /@media\(max-width:600px\)\{\.detailTop\{grid-template-columns:100px minmax\(0,1fr\)\}/);

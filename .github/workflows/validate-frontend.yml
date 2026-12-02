@@ -31,7 +31,6 @@ on:
       - "tests/cinelva-route-audit-browser.cjs"
       - "tests/cinelva-vivant-diagnosis*"
       - "tests/cinelva-theater-quality-browser.cjs"
-      - "tests/cinelva-now-playing-browser.cjs"
       - "tests/cinelva-source-status-browser.cjs"
       - "tests/cinelva-calendar-ranking-rating-browser.cjs"
       - "tests/cinelva-boxoffice-poster-browser.cjs"
@@ -423,8 +422,6 @@ jobs:
       - name: Verify current, stale and unavailable list with real shared actions
         if: env.VIVANT_ONLY != 'true'
         run: |
-          NODE_PATH="$RUNNER_TEMP/cinelva-now-playing/node_modules" node tests/cinelva-now-playing-browser.cjs
-          CINELVA_BROWSER=webkit NODE_PATH="$RUNNER_TEMP/cinelva-now-playing/node_modules" node tests/cinelva-now-playing-browser.cjs
           NODE_PATH="$RUNNER_TEMP/cinelva-now-playing/node_modules" node tests/cinelva-calendar-now-playing-browser.cjs
           CINELVA_BROWSER=webkit NODE_PATH="$RUNNER_TEMP/cinelva-now-playing/node_modules" node tests/cinelva-calendar-now-playing-browser.cjs
       - name: Preserve rendered list evidence

@@ -5,14 +5,14 @@ const path=require('node:path');
 const read=file=>fs.readFileSync(path.join(__dirname,'..',file),'utf8');
 
 test('circled explanatory copy is removed while page titles and actions remain',()=>{
- const calendars=['index.html','cinelva/index.html'];
+ const calendars=['index.html'];
  for(const file of calendars){
   const html=read(file);
   assert.match(html,/<h1>映画カレンダー<\/h1>/);
   assert.doesNotMatch(html,/劇場公開、配信開始、TV放映、映画祭(?:・イベント)?をひとつに。気になる作品から上映館や作品情報まで辿れます。/);
   assert.match(html,/data-mode="theatrical"/);
  }
- for(const file of ['discover.html','cinelva/discover.html']){
+ for(const file of ['discover.html']){
   const html=read(file);
   // The live page is titled 映画を探す (matching the menu); the retired /cinelva/ mirror keeps its old heading.
   assert.match(html,file==='discover.html'?/<h1>映画を探す<\/h1>/:/<h1>見る映画を探す<\/h1>/);

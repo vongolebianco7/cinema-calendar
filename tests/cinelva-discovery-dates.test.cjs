@@ -14,7 +14,7 @@ test('year-only and invalid-date records never acquire an invented day',()=>{
  assert.equal(shelves.displayDate?.({release_date:'2024-02-29'}),'2024-02-29');
 });
 test('all discover card renderers use the shared date and runtime projection',()=>{
- for(const path of ['discover.html','cinelva/discover.html']) {
+ for(const path of ['discover.html']) {
   const html=fs.readFileSync(path,'utf8');
   assert.ok(html.indexOf('src="js/cinelva-discovery-shelves.js"')<html.indexOf('function popularCardHtml(')&&html.includes('src="js/cinelva-discovery-shelves.js"'),path+' loads formatter before render');
   assert.match(html,/function discoverDate\(m\)[^\n]*CinelvaDiscoveryShelves\.displayDate\(m\)/,path+' centralizes the date projection');

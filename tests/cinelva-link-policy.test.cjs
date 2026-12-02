@@ -12,14 +12,13 @@ test('links to sites that forbid unauthorized linking are recognized', () => {
 });
 
 test('every page that shows exhibitor links loads the link policy', () => {
-  for (const file of ['index.html', 'theaters.html', 'cinelva/index.html', 'cinelva/theaters.html']) {
+  for (const file of ['index.html', 'theaters.html']) {
     assert.match(fs.readFileSync(file, 'utf8'), /js\/cinelva-link-policy\.js/, file);
   }
-  assert.equal(fs.readFileSync('cinelva/js/cinelva-link-policy.js', 'utf8'), fs.readFileSync('js/cinelva-link-policy.js', 'utf8'));
 });
 
 test('theater pages credit OpenStreetMap', () => {
-  for (const file of ['theaters.html', 'cinelva/theaters.html']) {
+  for (const file of ['theaters.html']) {
     assert.match(fs.readFileSync(file, 'utf8'), /OpenStreetMap contributors/, file);
   }
 });

@@ -5,11 +5,11 @@ const path = require('node:path');
 const test = require('node:test');
 const root = path.resolve(__dirname, '..');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'quality', 'route-manifest.json'), 'utf8'));
-const inventory = [...fs.readdirSync(root).filter(file => file.endsWith('.html')),...fs.readdirSync(path.join(root, 'cinelva')).filter(file => file.endsWith('.html')).map(file => `cinelva/${file}`),'my-cinelva/index.html'].sort();
+const inventory = [...fs.readdirSync(root).filter(file => file.endsWith('.html')),'my-cinelva/index.html'].sort();
 
 test('route manifest covers every active non-Ocean HTML route exactly once', () => {
   const routes = manifest.routes.map(route => route.path).sort();
-  assert.deepEqual(routes, inventory);assert.equal(new Set(routes).size, routes.length);assert.equal(routes.length, 37);assert.equal(routes.some(route => /ocean/i.test(route)), false);
+  assert.deepEqual(routes, inventory);assert.equal(new Set(routes).size, routes.length);assert.equal(routes.length, 23);assert.equal(routes.some(route => /ocean/i.test(route)), false);
 });
 
 test('every route declares ownership, counts, CTA, sources and audit defaults', () => {

@@ -32,7 +32,7 @@
     if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)) throw new Error(label+'の保存形式が不正です');
     return parsed;
   }
-  function load() { return parseMap(storage().getItem(KEY),'My Cinelva'); }
+  function load() { return parseMap(storage().getItem(KEY),'鑑賞記録'); }
   function legacy() { return parseMap(storage().getItem(LEGACY),'旧鑑賞記録'); }
   function deleted() {
     const raw=storage().getItem(DELETED);

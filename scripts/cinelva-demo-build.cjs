@@ -21,10 +21,10 @@ function storageScript(records){
  `})();</script>`;
 }
 function createDemoPage(source,records){
- if(typeof source!=='string'||!source.includes('<head>')||!source.includes('<title>My Cinelva')||!source.includes('<body'))throw new Error('Current My Cinelva source cannot be transformed safely');
+ if(typeof source!=='string'||!source.includes('<head>')||!source.includes('<title>鑑賞記録')||!source.includes('<body'))throw new Error('Current My Cinelva source cannot be transformed safely');
  let html=source.replace(/<html lang="ja" data-theme="light"([^>]*)>/,'<html lang="ja" data-theme="dark" data-cinelva-demo-build="preview"$1>');
  html=html.replace('<head>',`<head>\n  ${storageScript(records)}`);
- html=html.replace('<title>My Cinelva — 鑑賞記録と映画の世界</title>','<title>My Cinelva DEMO — サンプルデータ</title>');
+ html=html.replace('<title>鑑賞記録 — 観た映画と年間の実績 | Cinelva</title>','<title>鑑賞記録 DEMO — サンプルデータ | Cinelva</title>');
  if(!html.includes('noindex,nofollow')||!html.includes('DEMO / サンプルデータ'))throw new Error('Demo safety marker was not installed');
  return html;
 }

@@ -68,7 +68,7 @@
  function mergePlan(storage,text){
   if(!storage)throw Error('保存領域を利用できません。');
   const data=inspect(text);
-  if(!Object.prototype.hasOwnProperty.call(data.entries,RECORD_KEY))throw Error('ファイルにMy Cinelvaの鑑賞記録がありません。');
+  if(!Object.prototype.hasOwnProperty.call(data.entries,RECORD_KEY))throw Error('ファイルに鑑賞記録がありません。');
   const incoming=recordMap(data.entries[RECORD_KEY],'取り込み元の鑑賞記録');
   const existing=recordMap(storage.getItem(RECORD_KEY),'現在の鑑賞記録');
   const legacyRaw=storage.getItem(LEGACY_KEY);

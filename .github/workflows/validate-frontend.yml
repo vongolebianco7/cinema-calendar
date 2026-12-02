@@ -102,6 +102,9 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash
 jobs:
   browser-scope:
     runs-on: ubuntu-24.04
@@ -143,16 +146,20 @@ jobs:
     name: VIVANT diagnosis (Chromium + WebKit)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.59.0-noble
+      options: --ipc=host
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Install isolated VIVANT browser tools
         run: |
           npm install --prefix "$RUNNER_TEMP/cinelva-vivant" --no-audit --no-fund playwright@1.59.0
-          bash scripts/prepare-browser-ci.sh
-          "$RUNNER_TEMP/cinelva-vivant/node_modules/.bin/playwright" install --with-deps chromium webkit
       - name: Run VIVANT result and sharing journey
         run: |
           if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then GITHUB_EVENT_NAME=pull_request node scripts/build-static.cjs; fi
@@ -164,6 +171,9 @@ jobs:
     name: Frontend browser journey shard ${{ matrix.shard }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    container:
+      image: mcr.microsoft.com/playwright:v1.59.0-noble
+      options: --ipc=host
     strategy:
       fail-fast: false
       matrix:
@@ -173,6 +183,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Prepare director projection
         run: |
           python scripts/enrich_directors.py --normalize-only
@@ -187,8 +200,6 @@ jobs:
           }
           npm install --prefix "$RUNNER_TEMP/cinelva-e2e" --no-audit --no-fund playwright@1.59.0 @electric-sql/pglite@0.3.15
           NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-feedback-postgres.cjs
-          bash scripts/prepare-browser-ci.sh
-          "$RUNNER_TEMP/cinelva-e2e/node_modules/.bin/playwright" install --with-deps chromium webkit
           if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then GITHUB_EVENT_NAME=pull_request node scripts/build-static.cjs; fi
           if [ "${{ matrix.shard }}" = '1' ]; then
           NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-feedback-browser.cjs
@@ -408,17 +419,21 @@ jobs:
     name: Nationwide now-playing shared controls (Chromium + WebKit)
     runs-on: ubuntu-24.04
     timeout-minutes: 8
+    container:
+      image: mcr.microsoft.com/playwright:v1.59.0-noble
+      options: --ipc=host
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Install isolated browser test tools
         if: env.VIVANT_ONLY != 'true'
         run: |
           npm install --prefix "$RUNNER_TEMP/cinelva-now-playing" --no-audit --no-fund playwright@1.59.0
-          bash scripts/prepare-browser-ci.sh
-          "$RUNNER_TEMP/cinelva-now-playing/node_modules/.bin/playwright" install --with-deps chromium webkit
       - name: Verify current, stale and unavailable list with real shared actions
         if: env.VIVANT_ONLY != 'true'
         run: |

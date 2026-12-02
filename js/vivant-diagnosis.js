@@ -164,6 +164,12 @@
   const traitsFor = genres => Object.fromEntries(AXES.map(axis => [axis, genres.some(genre => String(genreTraits[genre] || '').split(' ').includes(axis)) ? 2 : 0]));
   const posterOk = url => /^https:\/\/image\.tmdb\.org\/t\/p\/w\d+\/[A-Za-z0-9_-]+\.(?:jpg|jpeg|png|webp)$/i.test(String(url || ''));
   let pool = null;
+  const keyOf = value => String(value || '').normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
+  // Hand-picked film (poster required) with the one-line reason it is recommended.
+  function curatedFilm(row) {
+    if (!row.title || !posterOk(row.poster) || !row.reason) return null;
+    return { id: `tmdb-${row.id}`, tmdbId: Number(row.id) || null, title: String(row.title), year: Number(row.year) || null, genre: '', genres: [], poster: row.poster, votes: 0, traits: traitsFor([]), reason: String(row.reason) };
+  }
   function poolFilm(row) {
     const genres = (Array.isArray(row.genres) ? row.genres : []).filter(genre => genreTraits[genre]);
     if (!row.title || !genres.length || !posterOk(row.poster)) return null;
@@ -172,7 +178,10 @@
   function setFilmPool(data) {
     const favorites = (data?.favorites || []).map(poolFilm).filter(Boolean);
     const films = (data?.films || []).map(poolFilm).filter(Boolean);
-    pool = favorites.length >= 18 && films.length >= 30 ? { favorites, films } : null;
+    const related = {}, roles = {};
+    for (const [title, rows] of Object.entries(data?.curated?.related || {})) related[keyOf(title)] = { title, films: (rows || []).map(curatedFilm).filter(Boolean) };
+    for (const [id, rows] of Object.entries(data?.curated?.roles || {})) roles[id] = (rows || []).map(curatedFilm).filter(Boolean);
+    pool = favorites.length >= 18 && films.length >= 30 ? { favorites, films, related, roles } : null;
     return Boolean(pool);
   }
   function createFavoriteRounds(random = Math.random) {
@@ -183,30 +192,57 @@
     }
     return [shuffled.slice(0, 9), shuffled.slice(9, 18)];
   }
+  /* Three picks, each with a reason:
+     1. a film related to one of the two chosen favourites (same director / theme, hand-picked),
+     2. a film hand-picked for the diagnosed role,
+     3. the best trait/genre match for the answers (fallback also fills any slot that has no candidate). */
   function recommendFromPool(answerIds, watchedIds, favoriteTitle, random) {
     const profile = scoreAnswers(answerIds);
     const result = getResult(answerIds);
-    const titleKey = value => String(value || '').normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
-    const favoriteTitles = (Array.isArray(favoriteTitle) ? favoriteTitle : [favoriteTitle]).filter(Boolean).map(titleKey);
-    const favorites = [...pool.favorites, ...pool.films].filter(movie => favoriteTitles.includes(titleKey(movie.title)));
-    const favoriteGenres = new Set(favorites.flatMap(movie => movie.genres));
+    const favoriteKeys = (Array.isArray(favoriteTitle) ? favoriteTitle : [favoriteTitle]).filter(Boolean).map(keyOf);
+    const favorites = [...pool.favorites, ...pool.films].filter(movie => favoriteKeys.includes(keyOf(movie.title)));
     const excluded = new Set([...(watchedIds || []), ...favorites.map(movie => movie.id)]);
-    const ranked = pool.films.filter(movie => !excluded.has(movie.id) && !favoriteTitles.includes(titleKey(movie.title))).map(movie => ({
-      movie,
-      score: similarity(profile, movie.traits) + similarity(result.vector, movie.traits) * 0.2
-        + (movie.genres.some(genre => favoriteGenres.has(genre)) ? 6 : 0)
-    })).sort((a, b) => b.score - a.score || b.movie.votes - a.movie.votes);
-    const selected = [], usedGenres = new Set();
-    while (selected.length < 3) {
-      const available = ranked.filter(item => !usedGenres.has(item.movie.genre) && !selected.includes(item.movie));
-      if (!available.length) break;
-      // Pick from a wide band of strong matches so each diagnosis differs.
-      const shortlist = available.slice(0, Math.min(40, available.length));
-      const roll = Math.max(0, Math.min(0.999999999, Number(random()) || 0));
-      const item = shortlist[Math.floor(roll * shortlist.length)];
-      selected.push(item.movie); usedGenres.add(item.movie.genre);
+    const taken = new Set(favoriteKeys);
+    const roll = () => Math.max(0, Math.min(0.999999999, Number(random()) || 0));
+    const take = (candidates, makeReason) => {
+      const open = candidates.filter(movie => !excluded.has(movie.id) && !taken.has(keyOf(movie.title)));
+      if (!open.length) return null;
+      const movie = open[Math.floor(roll() * open.length)];
+      taken.add(keyOf(movie.title));
+      return { ...movie, reason: makeReason(movie) };
+    };
+    const selected = [];
+    // 1. Related to a favourite: alternate between the two chosen favourites.
+    const related = favoriteKeys.map(key => pool.related[key]).filter(Boolean);
+    for (const entry of related.slice(0, 2)) {
+      if (selected.length >= 1) break;
+      const pickRelated = take(entry.films, movie => `『${entry.title}』が好きなあなたへ：${movie.reason}`);
+      if (pickRelated) selected.push(pickRelated);
     }
-    for (const item of ranked) { if (selected.length >= 3) break; if (!selected.includes(item.movie)) selected.push(item.movie); }
+    // 2. Hand-picked for the diagnosed role.
+    const rolePick = take(pool.roles[result.id] || [], movie => `${result.role}タイプに：${movie.reason}`);
+    if (rolePick) selected.push(rolePick);
+    // A second related film when there is no role list, or to complete the three.
+    for (const entry of related) {
+      if (selected.length >= 3) break;
+      const more = take(entry.films, movie => `『${entry.title}』が好きなあなたへ：${movie.reason}`);
+      if (more) selected.push(more);
+    }
+    // 3. Trait/genre match, favouring genres of the chosen favourites.
+    const favoriteGenres = new Set(favorites.flatMap(movie => movie.genres));
+    const ranked = pool.films.filter(movie => !excluded.has(movie.id) && !taken.has(keyOf(movie.title))).map(movie => ({
+      movie,
+      score: similarity(profile, movie.traits) + similarity(result.vector, movie.traits) * 0.2 + (movie.genres.some(genre => favoriteGenres.has(genre)) ? 6 : 0)
+    })).sort((a, b) => b.score - a.score || b.movie.votes - a.movie.votes);
+    const usedGenres = new Set(selected.map(movie => movie.genre));
+    while (selected.length < 3) {
+      const available = ranked.filter(item => !taken.has(keyOf(item.movie.title)) && (!usedGenres.has(item.movie.genre) || ranked.length < 3));
+      if (!available.length) break;
+      const item = available[Math.floor(roll() * Math.min(20, available.length))];
+      taken.add(keyOf(item.movie.title)); usedGenres.add(item.movie.genre);
+      const shared = item.movie.genres.find(genre => favoriteGenres.has(genre));
+      selected.push({ ...item.movie, reason: shared ? `好きな作品と同じ${shared}で、あなたの回答の傾向にも合う` : `あなたの回答の傾向（${result.axisText || result.role}）に合う${item.movie.genre}` });
+    }
     return selected;
   }
   function recommendMovies(answerIds, watchedIds = [], favoriteTitle = '', random = Math.random) {

@@ -1,44 +1,9 @@
 'use strict';
-// 上映方式ガイドの追加タブ（上映中・診断・料金・用語）の判定ロジック。
+// 上映方式ガイドの追加タブ（上映中・料金・用語・座席）のロジック。
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const V7 = require('../js/screening-model-v7.js');
 const G = require('../js/cinelva-format-guide.js');
-
-test('診断: アニメには4DX/MX4Dを出さない', () => {
-  const r = G.diagnose({ genre: 'anime', want: 'body', imax: 'no', sick: 'no' });
-  assert.ok(!r.ranked.some(x => x.key === 'motion'));
-  assert.match(r.excluded.motion, /アニメ/);
-});
-
-test('診断: IMAX向けの撮影でなければIMAXをすすめない', () => {
-  const r = G.diagnose({ genre: 'action', want: 'screen', imax: 'no', sick: 'no' });
-  assert.ok(!r.ranked.some(x => x.key === 'imax'));
-  assert.match(r.excluded.imax, /拡大上映/);
-});
-
-test('診断: IMAX撮影の大作で大画面重視ならIMAX', () => {
-  assert.equal(G.diagnose({ genre: 'action', want: 'screen', imax: 'yes', sick: 'no' }).best.key, 'imax');
-});
-
-test('診断: 酔いやすい人には4DX/MX4Dを出さない・料金重視は通常上映', () => {
-  assert.ok(!G.diagnose({ genre: 'action', want: 'body', imax: 'yes', sick: 'yes' }).ranked.some(x => x.key === 'motion'));
-  assert.equal(G.diagnose({ genre: 'drama', want: 'budget', imax: 'no', sick: 'no' }).best.key, 'standard');
-  assert.equal(G.diagnose({ genre: 'horror', want: 'picture', imax: 'no', sick: 'no' }).best.key, 'dolby_cinema');
-});
-
-test('診断: どの回答の組み合わせでも結果が1つ出る', () => {
-  const opts = G.QUIZ.map(q => q.options.map(o => o[0]));
-  let n = 0;
-  for (const genre of opts[0]) for (const want of opts[1]) for (const imax of opts[2]) for (const sick of opts[3]) {
-    const r = G.diagnose({ genre, want, imax, sick });
-    assert.ok(r.best && G.QUIZ && r.best.name, `${genre}/${want}/${imax}/${sick}`);
-    if (genre === 'anime') assert.notEqual(r.best.key, 'motion');
-    if (imax === 'no') assert.notEqual(r.best.key, 'imax');
-    n++;
-  }
-  assert.equal(n, 100);
-});
 
 test('上映中: IMAX撮影・拡大上映・未確認を分けて、根拠をチップで出す', () => {
   const db = {

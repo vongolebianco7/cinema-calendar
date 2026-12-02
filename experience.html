@@ -507,7 +507,6 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
 <nav class="expTabs" aria-label="上映方式の比較カテゴリ">
  <button type="button" class="expTab active" data-exp-tab="recommend" aria-selected="true">おすすめ</button>
  <button type="button" class="expTab" data-exp-tab="now" aria-selected="false">上映中</button>
- <button type="button" class="expTab" data-exp-tab="quiz" aria-selected="false">診断</button>
  <button type="button" class="expTab" data-exp-tab="theater" aria-selected="false">劇場・座席</button>
  <button type="button" class="expTab" data-exp-tab="price" aria-selected="false">料金</button>
  <button type="button" class="expTab" data-exp-tab="aspect" aria-selected="false">画角</button>
@@ -532,12 +531,8 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
  </div>
  <div id="fgNow"></div>
 </section>
-<section class="section expTabPanel fgPanel" id="format-quiz" data-exp-panel="quiz" hidden>
- <div class="sectionHead"><h2>上映方式えらび診断</h2><p>作品のタイプと好みを選ぶと、合う上映方式が分かります。</p></div>
- <div id="fgQuiz"></div>
-</section>
 <section class="section expTabPanel fgPanel" id="theater-seat-guide" data-exp-panel="theater" hidden>
- <div class="sectionHead"><h2>劇場の違いと座席えらび</h2><p>同じ上映方式でも、劇場の設備と座る位置で体験が変わります。</p></div>
+ <div class="sectionHead"><h2>座席えらびと映画館</h2><p>上映方式ごとのおすすめの席と、対応している映画館です。</p></div>
  <div id="fgTheater"></div>
 </section>
 <section class="section expTabPanel fgPanel" id="format-prices" data-exp-panel="price" hidden>
@@ -622,8 +617,8 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
 </section>
 
 <section class="section expTabPanel" id="imax-gt-theaters" data-exp-panel="aspect" hidden><div class="sectionHead"><div><div class="eyebrow">VERIFIED SCREENS</div><h2>IMAX GTを観られる映画館・スクリーン</h2></div><p>公式劇場ページでスクリーンまで確認できた国内のIMAX GT。通常のIMAXレーザーとは分けて表示します。</p></div><div class="gtTheaters"><article class="gtTheater"><b>グランドシネマサンシャイン 池袋</b><strong>シアター12</strong><span class="note">東京都 · IMAX GT</span><a href="https://www.cinemasunshine.co.jp/pages/gdcs/" target="_blank" rel="noopener noreferrer">劇場公式で確認 →</a></article><article class="gtTheater"><b>109シネマズ大阪エキスポシティ</b><strong>シアター11</strong><span class="note">大阪府 · IMAX GT</span><a href="https://109cinemas.net/osaka-expocity/establishment.html" target="_blank" rel="noopener noreferrer">劇場公式で確認 →</a></article></div></section></main>
-<link rel="stylesheet" href="assets/format-guide.css?v=20261202-sea">
-<script src="js/cinelva-format-guide.js?v=20261202-sea"></script>
+<link rel="stylesheet" href="assets/format-guide.css?v=20261202-trim">
+<script src="js/cinelva-format-guide.js?v=20261202-trim"></script>
 <script>
 (()=>{const b=document.getElementById("gMenuBtn"),d=document.getElementById("gDrawer"),m=document.getElementById("gDrawerMask"),x=document.getElementById("gDrawerClose");if(!b||!d||!m)return;const open=()=>{d.classList.add("show");m.classList.add("show")},close=()=>{d.classList.remove("show");m.classList.remove("show")};b.addEventListener("click",open);m.addEventListener("click",close);x&&x.addEventListener("click",close)})();
 </script>

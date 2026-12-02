@@ -3,7 +3,9 @@
 .wrap{--fg-card:#0f1114;--fg-ink:#e3e7ec;--fg-sub:#b4bac2;--fg-faint:#8b9099;--fg-link:#9dc8ff;--fg-gold:#e5b64d;--fg-seat:#272b31;--fg-chip-bg:#0c1620;--fg-chip-line:#2f4a63;--fg-warn-bg:#2a1d10;--fg-warn-line:#5a3d1c;--fg-warn-ink:#f0c98a;--fg-btn:#f2eee6;--fg-btn-ink:#111}
 html[data-theme="light"] .wrap{--fg-card:#fffefa;--fg-ink:#242521;--fg-sub:#4f524b;--fg-faint:#6b6c64;--fg-link:#1f5f9e;--fg-gold:#a66f00;--fg-seat:#e2ded4;--fg-chip-bg:#eef4fa;--fg-chip-line:#b9cde2;--fg-warn-bg:#fbf1e2;--fg-warn-line:#e0c08f;--fg-warn-ink:#7a4a08;--fg-btn:#242521;--fg-btn-ink:#fffefa}
 .fgPanel h2,.fgPanel h3,.fgPanel b,.fgPanel dt,.fgPanel legend,.fgPanel strong{color:var(--text)}
-.expTabs{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:4px}
+.expTabs{grid-template-columns:repeat(20,minmax(0,1fr));row-gap:4px}
+.expTab{grid-column:span 4}
+.expTab:nth-child(-n+4){grid-column:span 5}
 .expTab{font-size:12px}
 .fgLead{margin:8px 0 0;color:var(--fg-sub);font-size:14px;line-height:1.7}
 .fgEmpty{margin:10px 0 0;color:var(--fg-sub);font-size:14px}
@@ -11,7 +13,6 @@ html[data-theme="light"] .wrap{--fg-card:#fffefa;--fg-ink:#242521;--fg-sub:#4f52
 .fgH3{margin:26px 0 0;font-size:18px;font-weight:800}
 .fgH3:first-child{margin-top:0}
 .fgInline{appearance:none;border:0;background:none;padding:0 0 0 4px;color:var(--fg-link);font:inherit;font-weight:700;cursor:pointer}
-.fgWarn{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--fg-warn-bg);border:1px solid var(--fg-warn-line);color:var(--fg-warn-ink);font-size:14px;line-height:1.6}
 
 /* ① 上映中 */
 .fgHowTo{border:1px solid var(--line);border-radius:14px;background:var(--fg-card);padding:14px 16px;margin-bottom:22px}
@@ -35,26 +36,7 @@ html[data-theme="light"] .wrap{--fg-card:#fffefa;--fg-ink:#242521;--fg-sub:#4f52
 .fgChip{font-size:12px;padding:3px 8px;border-radius:999px;border:1px solid var(--fg-chip-line);color:var(--fg-link);background:var(--fg-chip-bg)}
 .fgChipWarn{border-color:var(--fg-warn-line);color:var(--fg-warn-ink);background:var(--fg-warn-bg)}
 
-/* ③ 診断 */
-.fgQ{border:0;margin:0 0 16px;padding:0;min-width:0}
-.fgQ legend{font-size:16px;font-weight:800;margin-bottom:8px;padding:0}
-.fgOpts{display:flex;flex-wrap:wrap;gap:8px}
-.fgOpt{appearance:none;font:inherit;font-size:14px;font-weight:700;padding:9px 13px;border-radius:999px;border:1px solid var(--line);background:var(--fg-card);color:var(--fg-ink);cursor:pointer}
-.fgOpt[aria-pressed="true"]{background:var(--fg-btn);color:var(--fg-btn-ink);border-color:var(--fg-btn)}
-.fgQuizResult{margin-top:8px}
-.fgBest{border:1px solid var(--line);border-radius:14px;background:var(--fg-card);padding:16px}
-.fgBestLabel{display:block;font-size:13px;color:var(--fg-faint);font-weight:800}
-.fgBest b{display:block;font-size:26px;margin-top:4px}
-.fgBest p{margin:8px 0 0;color:var(--fg-ink);font-size:14px;line-height:1.7}
-.fgGo{appearance:none;margin-top:12px;font:inherit;font-size:14px;font-weight:800;padding:10px 14px;border-radius:10px;border:0;background:var(--fg-btn);color:var(--fg-btn-ink);cursor:pointer}
-
 /* ② 劇場・座席 */
-.fgTypes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
-.fgType{border:1px solid var(--line);border-radius:12px;background:var(--fg-card);padding:14px}
-.fgTypeHead{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
-.fgTypeHead b{font-size:15px}
-.fgTypeHead span{font-size:13px;color:var(--fg-link);font-weight:800}
-.fgType p{margin:8px 0 10px;color:var(--fg-sub);font-size:14px;line-height:1.6}
 .fgFmtLinks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .fgFmtLinks a{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--fg-card);color:inherit;text-decoration:none}
 .fgFmtLinks b{font-size:14px}
@@ -101,8 +83,7 @@ html[data-theme="light"] .wrap{--fg-card:#fffefa;--fg-ink:#242521;--fg-sub:#4f52
 .fgShare:disabled{opacity:.6}
 
 @media(max-width:760px){
- .fgTypes{grid-template-columns:1fr}
- .fgFmtLinks{grid-template-columns:1fr 1fr}
+  .fgFmtLinks{grid-template-columns:1fr 1fr}
  .fgFilms{grid-template-columns:1fr}
  .expTab{padding:9px 2px}
 }

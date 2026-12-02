@@ -1,5 +1,5 @@
-/* Cinelva 上映方式ガイド: 上映中・診断・劇場/座席・料金・用語・共有画像。
- * 純粋ロジック(診断・分類・料金計算)はNodeからテストできるようにUMDで公開する。 */
+/* Cinelva 上映方式ガイド: 上映中・劇場/座席・料金・用語・共有画像・海中シーンの動き。
+ * 純粋ロジック(分類・料金計算)はNodeからテストできるようにUMDで公開する。 */
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -10,49 +10,6 @@
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-
-  const FORMAT_NAMES = { standard: '通常上映', imax: 'IMAX', dolby_cinema: 'Dolby Cinema', motion: '4DX / MX4D', screenx: 'ScreenX' };
-
-  /* ---------- ③ 方式えらび診断 ---------- */
-  const QUIZ = [
-    { id: 'genre', q: 'どんな作品？', options: [
-      ['action', 'アクション・SF大作'], ['anime', 'アニメ'], ['horror', 'ホラー・スリラー'], ['music', '音楽・ライブ'], ['drama', 'ドラマ・静かな作品']] },
-    { id: 'want', q: 'いちばん欲しいのは？', options: [
-      ['screen', '大きな画面'], ['picture', '映像の美しさ（黒・色）'], ['sound', '音の迫力'], ['body', '体ごと体験'], ['budget', '追加料金を抑えたい']] },
-    { id: 'imax', q: 'IMAX向けに撮影された作品？', options: [
-      ['yes', 'はい（Filmed for IMAX など）'], ['no', 'いいえ・わからない']] },
-    { id: 'sick', q: '乗り物酔いしやすい？', options: [['no', 'しない'], ['yes', 'しやすい']] }
-  ];
-
-  function diagnose(a) {
-    a = a || {};
-    const s = { standard: 2, imax: 0, dolby_cinema: 2, motion: 1, screenx: 1 };
-    const why = { standard: [], imax: [], dolby_cinema: [], motion: [], screenx: [] };
-    const excluded = {};
-    const add = (k, n, reason) => { s[k] += n; if (reason) why[k].push(reason); };
-    const g = a.genre, w = a.want;
-    if (g === 'action') { add('imax', 2, 'スケールの大きい場面が映える'); add('motion', 2, '乗り物や戦闘に座席の動きが合う'); add('dolby_cinema', 1); add('screenx', 1); }
-    if (g === 'anime') { add('dolby_cinema', 2, '色の鮮やかさと黒の締まりが活きる'); add('standard', 1); }
-    if (g === 'horror') { add('dolby_cinema', 3, '暗い場面の黒と、背後から迫る音が怖さを増す'); add('motion', 1); }
-    if (g === 'music') { add('dolby_cinema', 2, '立体音響で会場にいるような音'); add('screenx', 2, '左右に広がる映像でライブ会場の一体感'); add('imax', 1); }
-    if (g === 'drama') { add('standard', 3, '演出を足さずに物語へ集中できる'); add('dolby_cinema', 1, '暗部の階調が丁寧に出る'); }
-    if (w === 'screen') { add('imax', 3, '視界いっぱいの画面'); add('screenx', 1); }
-    if (w === 'picture') add('dolby_cinema', 3, '深い黒と高いコントラスト');
-    if (w === 'sound') { add('dolby_cinema', 2, 'Dolby Atmosの立体音響'); add('imax', 1, '12chの力強い音'); }
-    if (w === 'body') { add('motion', 3, '座席の動きと風・水などの効果'); add('screenx', 1); }
-    if (w === 'budget') { add('standard', 4, '追加料金なし'); s.motion -= 2; s.imax -= 1; s.dolby_cinema -= 1; s.screenx -= 1; }
-    if (a.imax === 'yes') add('imax', 3, 'IMAXで撮影された分、上下に広い画面で観られる');
-    else { excluded.imax = 'IMAX向けの撮影でない作品は、IMAXでも画面の範囲は通常上映と同じ（拡大上映）なのでおすすめしません。'; }
-    if (g === 'anime') excluded.motion = 'アニメに4DX・MX4Dはおすすめしません。描かれた動きと座席の揺れが噛み合いにくいためです。';
-    if (a.sick === 'yes') {
-      excluded.motion = excluded.motion || '乗り物酔いしやすい人には4DX・MX4Dは向きません。';
-      s.screenx -= 2; why.screenx.push('左右の映像の動きで酔いやすいので注意');
-    }
-    const ranked = Object.keys(s).filter(k => !excluded[k])
-      .map(k => ({ key: k, name: FORMAT_NAMES[k], points: s[k], reasons: why[k] }))
-      .sort((x, y) => y.points - x.points || ['dolby_cinema', 'imax', 'screenx', 'motion', 'standard'].indexOf(x.key) - ['dolby_cinema', 'imax', 'screenx', 'motion', 'standard'].indexOf(y.key));
-    return { best: ranked[0], ranked, excluded };
-  }
 
   /* ---------- ① 上映中の作品を方式別に分ける ---------- */
   function classifyNowPlaying(movies, db, V7) {
@@ -117,11 +74,6 @@
   ];
 
   /* ---------- ② 劇場・座席 ---------- */
-  const IMAX_TYPES = [
-    { format: 'IMAX GT', name: 'IMAX GT（レーザーGT）', ratio: '最大1.43:1', text: 'IMAXカメラ撮影の作品なら、上下がいちばん広い画面で観られます。スクリーンも国内最大級。' },
-    { format: 'IMAXレーザー', name: 'IMAXレーザー', ratio: '最大1.90:1', text: '明るく高精細なレーザー映写。拡張画角の作品は上下が広がります。' },
-    { format: 'IMAX', name: 'IMAX（映写方式の記載なし）', ratio: '最大1.90:1', text: '公式情報で映写方式まで確認できていない劇場です。レーザーの場合もあります。' }
-  ];
   const SEATS = [
     { key: 'imax', name: 'IMAX', rows: [0.45, 0.8], cols: [0.2, 0.8], text: '中央よりやや後ろ。画面が上下いっぱいに視界を覆う位置です。GTは前方だと見上げ続けて首が疲れます。' },
     { key: 'dolby_cinema', name: 'Dolby Cinema', rows: [0.4, 0.75], cols: [0.25, 0.75], text: '客席の真ん中あたり。音の聞こえ方がいちばん整う位置です。' },
@@ -198,30 +150,6 @@
       (when ? '<p class="fgUpdated">上映中リスト：' + esc(when) + '更新</p>' : '');
   }
 
-  function renderQuiz(host) {
-    const ans = {};
-    host.innerHTML = QUIZ.map(q => '<fieldset class="fgQ" data-q="' + q.id + '"><legend>' + esc(q.q) + '</legend><div class="fgOpts">' +
-      q.options.map(([v, l]) => '<button type="button" class="fgOpt" data-v="' + v + '" aria-pressed="false">' + esc(l) + '</button>').join('') + '</div></fieldset>').join('') +
-      '<div class="fgQuizResult" id="fgQuizResult" aria-live="polite"><p class="fgLead">4つ選ぶと、おすすめの上映方式が出ます。</p></div>';
-    const out = host.querySelector('#fgQuizResult');
-    host.querySelectorAll('.fgQ').forEach(fs => fs.addEventListener('click', ev => {
-      const btn = ev.target.closest('.fgOpt'); if (!btn) return;
-      ans[fs.dataset.q] = btn.dataset.v;
-      fs.querySelectorAll('.fgOpt').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
-      if (QUIZ.every(q => ans[q.id])) {
-        const r = diagnose(ans), b = r.best, rest = r.ranked.slice(1, 3);
-        const tab = { imax: 'aspect', dolby_cinema: 'visual', motion: 'special', screenx: 'special' }[b.key];
-        out.innerHTML = '<div class="fgBest"><span class="fgBestLabel">あなたへのおすすめ</span><b>' + esc(b.name) + '</b>' +
-          '<p>' + esc(b.reasons.length ? b.reasons.join('。') + '。' : '好みにいちばん合う方式です。') + '</p>' +
-          (tab ? '<button type="button" class="fgGo" data-go="' + tab + '">' + esc(b.name) + 'の違いを見る →</button>' : '') + '</div>' +
-          (rest.length ? '<p class="fgLead">次点：' + rest.map(x => esc(x.name)).join('、') + '</p>' : '') +
-          Object.values(r.excluded).map(t => '<p class="fgWarn">' + esc(t) + '</p>').join('') +
-          '<p class="fgLead">観たい作品が決まっているなら、<button type="button" class="fgInline" data-go="recommend">「おすすめ」タブ</button>で作品ごとに判定できます。</p>';
-        out.querySelectorAll('[data-go]').forEach(el => el.addEventListener('click', () => globalThis.switchExperienceTab && globalThis.switchExperienceTab(el.dataset.go, true)));
-      }
-    }));
-  }
-
   function seatMap(seat) {
     const R = 8, C = 12; let cells = '';
     for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
@@ -239,15 +167,12 @@
     const fmtLinks = [['IMAX', 'IMAX'], ['Dolby Cinema', 'Dolby Cinema'], ['Dolby Atmos', 'Dolby Atmos'], ['4DX', '4DX'], ['MX4D', 'MX4D'], ['ScreenX', 'SCREENX']];
     const imaxCount = count('IMAX') + count('IMAXレーザー') + count('IMAX GT');
     host.innerHTML =
-      '<h3 class="fgH3">IMAXにも種類がある</h3><p class="fgLead">同じIMAXでも、劇場の設備によって観られる画面の広さが違います。IMAX撮影の作品ほど差が出ます。</p>' +
-      '<div class="fgTypes">' + IMAX_TYPES.map(t => '<article class="fgType"><div class="fgTypeHead"><b>' + esc(t.name) + '</b><span>' + esc(t.ratio) + '</span></div><p>' + esc(t.text) + '</p>' +
-        '<a class="fgMore" href="theaters.html?format=' + encodeURIComponent(t.format) + '">' + count(t.format) + '館を見る →</a></article>').join('') + '</div>' +
+      '<h3 class="fgH3">どの席がいい？</h3><p class="fgLead">明るい部分がおすすめの範囲の目安です。劇場の形で多少変わります。</p>' +
+      '<div class="fgSeatGrid">' + SEATS.map(s => '<article class="fgSeat"><b>' + esc(s.name) + '</b>' + seatMap(s) + '<p>' + esc(s.text) + '</p></article>').join('') + '</div>' +
       '<h3 class="fgH3">方式ごとの映画館</h3><div class="fgFmtLinks">' + fmtLinks.map(([label, f]) => {
         const n = f === 'IMAX' ? imaxCount : count(f);
         return '<a href="theaters.html?format=' + encodeURIComponent(f) + '"><b>' + esc(label) + '</b><span>' + n + '館</span></a>';
-      }).join('') + '</div>' +
-      '<h3 class="fgH3">どの席がいい？</h3><p class="fgLead">明るい部分がおすすめの範囲の目安です。劇場の形で多少変わります。</p>' +
-      '<div class="fgSeatGrid">' + SEATS.map(s => '<article class="fgSeat"><b>' + esc(s.name) + '</b>' + seatMap(s) + '<p>' + esc(s.text) + '</p></article>').join('') + '</div>';
+      }).join('') + '</div>';
   }
 
   function renderPrice(host) {
@@ -342,7 +267,7 @@
   }
 
   /* ---------- mount ---------- */
-  const RENDERERS = { now: ['fgNow', renderNow], quiz: ['fgQuiz', renderQuiz], theater: ['fgTheater', renderTheater], price: ['fgPrice', renderPrice], glossary: ['fgGlossary', renderGlossary] };
+  const RENDERERS = { now: ['fgNow', renderNow], theater: ['fgTheater', renderTheater], price: ['fgPrice', renderPrice], glossary: ['fgGlossary', renderGlossary] };
   const done = new Set();
   function ensure(key) {
     const r = RENDERERS[key]; if (!r || done.has(key)) return; const host = document.getElementById(r[0]); if (!host) return;
@@ -371,5 +296,5 @@
     if (out && typeof MutationObserver === 'function') new MutationObserver(() => enhanceResult(out)).observe(out, { childList: true });
   }
 
-  return { QUIZ, diagnose, classifyNowPlaying, SURCHARGES, BASE_PRICES, priceRange, IMAX_TYPES, SEATS, GLOSSARY, mount };
+  return { classifyNowPlaying, SURCHARGES, BASE_PRICES, priceRange, SEATS, GLOSSARY, mount };
 });

@@ -1,6 +1,6 @@
 const {chromium,webkit}=require('playwright'),{spawn}=require('child_process'),net=require('net'),assert=require('assert/strict'),{waitForLocalServer}=require('./helpers/local-server.cjs');
 const mockBackendApi=require('./helpers/mock-backend-api.cjs');
-// 上映方式ガイド: 上映中・診断・劇場/座席・料金・用語タブと、判定結果の共有ボタン。
+// 上映方式ガイド: 上映中・劇場/座席・料金・用語タブ、判定結果の共有ボタン、海中シーンの動き。
 (async()=>{
  const listener=net.createServer();await new Promise(r=>listener.listen(0,'127.0.0.1',r));const port=listener.address().port;await new Promise(r=>listener.close(r));
  const server=spawn('python',['-m','http.server',String(port),'--bind','127.0.0.1'],{stdio:'ignore'});let browser;
@@ -19,7 +19,8 @@ const mockBackendApi=require('./helpers/mock-backend-api.cjs');
   const base=`http://127.0.0.1:${port}/experience.html`;
   const noOverflow=async label=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,label+': no horizontal overflow');
   await page.goto(base,{waitUntil:'domcontentloaded'});
-  assert.equal(await page.locator('[data-exp-tab]').count(),10);
+  assert.equal(await page.locator('[data-exp-tab]').count(),9);
+  assert.equal(await page.locator('[data-exp-tab="quiz"]').count(),0,'診断タブは置かない');
   // 上映中: IMAX撮影と拡大上映・未確認を分けて表示する。
   await page.locator('[data-exp-tab="now"]').click();
   await page.locator('#fgNow .fgGroup').first().waitFor();
@@ -29,18 +30,14 @@ const mockBackendApi=require('./helpers/mock-backend-api.cjs');
   assert.match(now,/IMAX撮影は未確認[\s\S]*未確認作品/);
   assert.match(await page.locator('#now-playing-formats .fgHowTo').innerText(),/拡大上映/);
   await noOverflow('now');
-  // 診断: 4つ答えると結論が1つ出る。アニメに4DXは出ない。
-  await page.locator('[data-exp-tab="quiz"]').click();
-  for(const [q,v] of [['genre','anime'],['want','body'],['imax','no'],['sick','no']])await page.locator(`.fgQ[data-q="${q}"] .fgOpt[data-v="${v}"]`).click();
-  assert.equal(await page.locator('.fgBest').count(),1);
-  assert.doesNotMatch(await page.locator('.fgBest b').innerText(),/4DX|MX4D/);
-  assert.match(await page.locator('#fgQuizResult').innerText(),/アニメに4DX/);
-  await noOverflow('quiz');
   // 劇場・座席
   await page.locator('[data-exp-tab="theater"]').click();
   await page.locator('.fgSeat').first().waitFor();
   assert.equal(await page.locator('.fgSeat').count(),5);
-  assert.ok(await page.locator('#fgTheater a[href*="theaters.html?format=IMAX%20GT"]').count()>=1);
+  assert.ok(await page.locator('#fgTheater a[href*="theaters.html?format=IMAX"]').count()>=1);
+  // 座席の図が先、方式ごとの映画館は一番下。IMAXの種類の話は画角タブにあるので置かない。
+  const order=await page.locator('#fgTheater .fgH3').allInnerTexts();
+  assert.deepEqual(order,['どの席がいい？','方式ごとの映画館']);
   await noOverflow('theater');
   // 料金: 割引＋追加料金の合計
   await page.locator('[data-exp-tab="price"]').click();

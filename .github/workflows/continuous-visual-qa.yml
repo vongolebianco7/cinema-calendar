@@ -49,7 +49,7 @@ jobs:
       - if: steps.scope.outputs.run_visual == 'true'
         run: |
           bash scripts/prepare-browser-ci.sh
-          npx playwright install --with-deps ${{ matrix.browser }}
+          PLAYWRIGHT_CMD="npx playwright" bash scripts/playwright-install.sh ${{ matrix.browser }}
       - if: steps.scope.outputs.run_visual == 'true'
         run: node --check scripts/continuous-visual-qa.mjs
       - if: steps.scope.outputs.run_visual == 'true'

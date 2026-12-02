@@ -59,7 +59,7 @@ jobs:
       - name: Install isolated browser tools
         run: |
           npm install --no-save --no-package-lock playwright@1.59.0
-          npx playwright install --with-deps ${{ matrix.browser }}
+          PLAYWRIGHT_CMD="npx playwright" bash scripts/playwright-install.sh ${{ matrix.browser }}
       - name: Audit canonical production poster rendering
         env:
           CINELVA_BROWSER: ${{ matrix.browser }}

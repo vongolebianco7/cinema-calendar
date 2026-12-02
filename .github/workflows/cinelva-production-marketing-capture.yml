@@ -20,7 +20,7 @@ jobs:
       - name: Install Playwright WebKit
         run: |
           npm install --no-save --no-package-lock playwright@1.59.0
-          npx playwright install --with-deps webkit
+          PLAYWRIGHT_CMD="npx playwright" bash scripts/playwright-install.sh webkit
       - name: Capture production pages at iPhone resolution
         env:
           CINELVA_BASE_URL: https://cinelva.app

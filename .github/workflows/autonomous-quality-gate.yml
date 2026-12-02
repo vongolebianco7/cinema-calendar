@@ -68,7 +68,7 @@ jobs:
       - name: Install Chromium and WebKit
         run: |
           bash scripts/prepare-browser-ci.sh
-          npx playwright install --with-deps chromium webkit
+          PLAYWRIGHT_CMD="npx playwright" bash scripts/playwright-install.sh chromium webkit
       - name: Start static server
         run: python3 -m http.server 4173 >/tmp/cinemap-http.log 2>&1 &
       - name: Run mobile checks in Chromium

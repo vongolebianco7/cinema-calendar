@@ -42,7 +42,7 @@ function resolveCommunityRating(movie,done){
 function pumpTmdb(){while(tmdbActive<2&&tmdbQueue.length){tmdbActive++;tmdbQueue.shift()().finally(()=>{tmdbActive--;pumpTmdb()});}}
 const reviewIcon='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>';
 const style=document.createElement('style');
-style.textContent=`\n.cinelva-rating-pair{display:flex;flex:1 1 auto;flex-wrap:wrap;gap:3px 9px;min-width:0;font-size:12px;line-height:1.4;color:#c9cbd0}.cinelva-rating-pair span{white-space:nowrap}.cinelva-rating-controls-no-gauge{justify-content:flex-end!important;gap:8px!important}.cinelva-rating-controls-no-gauge>.cinelva-rate-button{margin:0!important}\n
+style.textContent=`\n.cinelva-rating-pair{display:flex;flex:1 1 auto;flex-wrap:wrap;gap:3px 9px;min-width:0;font-size:10px;line-height:1.4;color:#c9cbd0}.cinelva-rating-pair span{white-space:nowrap}.cinelva-rating-controls-no-gauge{justify-content:flex-end!important;gap:8px!important}.cinelva-rating-controls-no-gauge>.cinelva-rate-button{margin:0!important}\n
 .cinelva-rate-dialog{width:min(94vw,390px);max-height:85dvh;overflow:auto}.cinelva-rate-inner{padding:14px;gap:9px}.cinelva-review-header{display:flex;align-items:center;justify-content:space-between;gap:10px}.cinelva-review-header strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cinelva-review-header button{background:transparent;border:0;color:inherit;font-size:27px;width:36px;height:36px;cursor:pointer}.cinelva-review-score{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}.cinelva-review-score output{font-size:30px;font-weight:750}.cinelva-review-score input{flex-basis:100%}.cinelva-review-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cinelva-rate-inner label[hidden]{display:none}.cinelva-rate-inner textarea{min-height:52px}
 
 .cinelva-rate-button{min-height:38px;border:1px solid #a78a50;border-radius:6px;background:#25211a;color:#f9e8c8;padding:7px 12px;margin:8px 0;font:600 13px system-ui;cursor:pointer}
@@ -55,7 +55,7 @@ style.textContent+=`\n.cinelva-inline-score.is-editing{border-color:#e7b944!impo
 style.textContent+="\n/* Shared review dialog: larger slider hit target without enlarging the visible rail. */\n.cinelva-rate-dialog .cinelva-review-score{align-items:center}\n.cinelva-rate-dialog #cinelvaRateScore{height:48px;min-height:48px;box-sizing:border-box;padding:0;margin:0;cursor:pointer;touch-action:pan-x;accent-color:#e4bd70;background:transparent;border:0;appearance:none;-webkit-appearance:none}\n.cinelva-rate-dialog #cinelvaRateScore::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:#85878e}\n.cinelva-rate-dialog #cinelvaRateScore::-moz-range-track{height:6px;border-radius:999px;background:#85878e}\n.cinelva-rate-dialog #cinelvaRateScore::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;margin-top:-8px;background:#fff;border:2px solid #e4bd70;border-radius:6px}\n.cinelva-rate-dialog #cinelvaRateScore::-moz-range-thumb{width:22px;height:22px;background:#fff;border:2px solid #e4bd70;border-radius:6px}\n.cinelva-rate-dialog #cinelvaRateX{display:grid!important;place-items:center!important;flex:0 0 44px;width:44px!important;height:44px!important;line-height:1!important;padding:0!important;margin:0!important;border-radius:50%!important;box-sizing:border-box;text-align:center}\n.cinelva-rate-dialog .cinelva-spoiler-toggle{display:flex;align-items:center;gap:10px;width:max-content;cursor:pointer}\n.cinelva-rate-dialog .cinelva-spoiler-toggle input{width:20px;height:20px;min-width:20px;margin:0;accent-color:#e4bd70}\n.cinelva-rate-dialog .cinelva-spoiler-toggle span{font-size:13px}\n";
 style.textContent+="\n/* One-line spoiler warning; red is reserved for a meaningful spoiler state. */\n.cinelva-rate-dialog .cinelva-spoiler-toggle{display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;white-space:nowrap!important;max-width:100%;width:max-content!important;padding:7px 10px;border:1px solid #a44747;border-radius:9px;background:#431b1b4d;color:#ffb8b8;cursor:pointer}\n.cinelva-rate-dialog .cinelva-spoiler-toggle input{flex:0 0 18px!important;width:18px!important;height:18px!important;min-width:18px!important;padding:0!important;margin:0!important;accent-color:#d94b4b!important}\n.cinelva-rate-dialog .cinelva-spoiler-toggle .cinelva-spoiler-alert{display:inline-grid;place-items:center;flex:0 0 18px;width:18px;height:18px;border:1.5px solid #f06b6b;border-radius:50%;font-size:12px;line-height:1;font-weight:800;color:#ff8181}\n.cinelva-rate-dialog .cinelva-spoiler-toggle>span:last-child{white-space:nowrap!important;font-size:13px!important}\n.cinelva-rate-dialog .cinelva-spoiler-toggle:has(input:checked){background:#8e25254d;border-color:#f06b6b;color:#fff}\n";
 style.textContent+="\n/* Shared review modal: readable mobile typography with safe, bounded sizing. */\n.cinelva-rate-dialog{box-sizing:border-box;max-width:calc(100vw - 20px)!important;overflow-x:hidden!important}\n.cinelva-rate-dialog .cinelva-rate-inner{box-sizing:border-box;min-width:0;width:100%;gap:clamp(10px,2.5vw,14px);padding:clamp(14px,4vw,20px)}\n.cinelva-rate-dialog .cinelva-rate-inner>*{min-width:0;max-width:100%;box-sizing:border-box}\n.cinelva-rate-dialog .cinelva-review-header strong{min-width:0;max-width:calc(100% - 56px);font-size:clamp(17px,4.4vw,20px);line-height:1.4}\n.cinelva-rate-dialog .cinelva-review-score output{font-size:clamp(34px,9vw,42px);line-height:1.2;font-variant-numeric:tabular-nums}\n.cinelva-rate-dialog .cinelva-review-score>span{font-size:clamp(16px,4vw,19px);line-height:1.3}\n.cinelva-rate-dialog .cinelva-rate-inner label{font-size:clamp(14px,3.8vw,16px);line-height:1.5}\n.cinelva-rate-dialog .cinelva-rate-inner input:not([type=range]):not([type=checkbox]):not([type=hidden]),\n.cinelva-rate-dialog .cinelva-rate-inner select,\n.cinelva-rate-dialog .cinelva-rate-inner textarea{font-size:16px!important;line-height:1.45;max-width:100%;min-width:0}\n.cinelva-rate-dialog .cinelva-rate-inner textarea{min-height:76px}\n.cinelva-rate-dialog #cinelvaDateTrigger{font-size:clamp(15px,4vw,17px)}\n.cinelva-rate-dialog .cinelva-rate-actions{min-width:0;max-width:100%;gap:8px}\n.cinelva-rate-dialog .cinelva-rate-actions button{min-width:0;font-size:clamp(14px,3.8vw,16px);line-height:1.35;overflow-wrap:anywhere}\n.cinelva-rate-dialog .cinelva-spoiler-toggle{max-width:100%!important;min-width:0!important}\n.cinelva-rate-dialog .cinelva-spoiler-toggle>span:last-child{font-size:clamp(14px,3.7vw,16px)!important}\n.cinelva-rate-dialog #cinelvaRateMessage{font-size:14px!important;overflow-wrap:anywhere}\n@media(max-width:350px){.cinelva-rate-dialog .cinelva-rate-inner{padding:12px}.cinelva-rate-dialog .cinelva-rate-actions{gap:6px}}\n";
-style.textContent+="\n/* Shared compact review controls: legible at three columns without overflow. */\n.cinelva-rating-controls.cinelva-rating-controls-no-gauge{\n grid-template-columns:minmax(0,1fr) 22px!important;\n grid-template-rows:42px!important;height:50px!important;min-height:50px!important;max-height:50px!important;\n padding:4px 5px!important;column-gap:3px!important;box-sizing:border-box!important;overflow:hidden!important\n}\n.cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-pair{\n min-width:0!important;grid-template-rows:20px 20px!important;height:42px!important;min-height:42px!important;max-height:42px!important;gap:2px!important\n}\n.cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-pair>.cinelva-rating-line{\n grid-template-columns:minmax(0,1fr) auto!important;height:20px!important;min-height:20px!important;max-height:20px!important;line-height:20px!important;min-width:0!important;gap:2px!important;font-size:12px!important\n}\n.cinelva-rating-controls-no-gauge .rating-caption{\n font-size:clamp(9px,2.6vw,11px)!important;letter-spacing:-.35px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;min-width:0!important\n}\n.cinelva-rating-controls-no-gauge .rating-value{\n font-size:clamp(10px,2.9vw,12px)!important;line-height:20px!important;min-width:0!important;font-variant-numeric:tabular-nums!important\n}\n.cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-actions{\n grid-template-columns:21px!important;grid-template-rows:21px 21px!important;\n width:21px!important;min-width:21px!important;max-width:21px!important;\n height:44px!important;min-height:44px!important;max-height:44px!important;gap:2px!important\n}\n.cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-actions>button{\n width:21px!important;min-width:21px!important;max-width:21px!important;\n height:21px!important;min-height:21px!important;max-height:21px!important;flex:0 0 21px!important\n}\n.cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-actions>button svg{\n width:16px!important;min-width:16px!important;max-width:16px!important;\n height:16px!important;min-height:16px!important;max-height:16px!important;flex:0 0 16px!important\n}\n";
+style.textContent+="\n/* Shared compact review controls: legible at three columns without overflow. */\n.cinelva-rating-controls.cinelva-rating-controls-no-gauge{\n grid-template-columns:minmax(0,1fr) 22px!important;\n grid-template-rows:42px!important;height:50px!important;min-height:50px!important;max-height:50px!important;\n padding:4px 5px!important;column-gap:3px!important;box-sizing:border-box!important;overflow:hidden!important\n}\n.cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-pair{\n min-width:0!important;grid-template-rows:20px 20px!important;height:42px!important;min-height:42px!important;max-height:42px!important;gap:2px!important\n}\n.cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-pair>.cinelva-rating-line{\n grid-template-columns:minmax(0,1fr) auto!important;height:20px!important;min-height:20px!important;max-height:20px!important;line-height:20px!important;min-width:0!important;gap:2px!important;font-size:11px!important\n}\n.cinelva-rating-controls-no-gauge .rating-caption{\n font-size:clamp(9px,2.6vw,11px)!important;letter-spacing:-.35px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;min-width:0!important\n}\n.cinelva-rating-controls-no-gauge .rating-value{\n font-size:clamp(10px,2.9vw,12px)!important;line-height:20px!important;min-width:0!important;font-variant-numeric:tabular-nums!important\n}\n.cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-actions{\n grid-template-columns:21px!important;grid-template-rows:21px 21px!important;\n width:21px!important;min-width:21px!important;max-width:21px!important;\n height:44px!important;min-height:44px!important;max-height:44px!important;gap:2px!important\n}\n.cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-actions>button{\n width:21px!important;min-width:21px!important;max-width:21px!important;\n height:21px!important;min-height:21px!important;max-height:21px!important;flex:0 0 21px!important\n}\n.cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-actions>button svg{\n width:16px!important;min-width:16px!important;max-width:16px!important;\n height:16px!important;min-height:16px!important;max-height:16px!important;flex:0 0 16px!important\n}\n";
 style.textContent+="\n/* Larger review controls, without allowing horizontal overflow. */\n.cinelva-rate-dialog .cinelva-review-header strong{font-size:clamp(18px,4.7vw,22px)!important}\n.cinelva-rate-dialog .cinelva-review-score output{font-size:clamp(38px,10vw,46px)!important}\n.cinelva-rate-dialog .cinelva-review-score>span{font-size:clamp(17px,4.5vw,20px)!important}\n.cinelva-rate-dialog .cinelva-rate-inner label{font-size:clamp(15px,4vw,17px)!important}\n.cinelva-rate-dialog .cinelva-rate-actions button{font-size:clamp(15px,4vw,17px)!important}\n.cinelva-rate-dialog #cinelvaRateX{font-size:30px!important;line-height:1!important}\n.cinelva-rate-dialog .cinelva-spoiler-toggle>span:last-child{font-size:clamp(15px,4vw,17px)!important}\n.cinelva-rate-dialog .cinelva-spoiler-alert{font-size:14px!important;flex-basis:20px!important;width:20px!important;height:20px!important}\n.cinelva-rate-dialog .cinelva-rate-inner{overflow-wrap:anywhere}\n";
 style.textContent+="\n/* Review-specific spoiler toggle belongs beside its comment label, not below the field. */\n.cinelva-rate-dialog .cinelva-comment-field{display:grid;gap:7px;min-width:0;max-width:100%;width:100%;box-sizing:border-box}\n.cinelva-rate-dialog .cinelva-comment-heading{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;min-width:0;width:100%}\n.cinelva-rate-dialog .cinelva-comment-heading>label{display:block!important;flex:1 1 auto;min-width:0;width:auto!important;margin:0;font-size:clamp(14px,3.8vw,16px)!important;white-space:nowrap}\n.cinelva-rate-dialog .cinelva-spoiler-button{display:inline-flex!important;align-items:center;justify-content:center;flex:0 1 auto;gap:5px;min-width:0;max-width:54%;padding:6px 9px!important;border:1px solid #777f8c!important;border-radius:8px!important;background:rgba(115,125,140,.09)!important;color:#929ba8!important;white-space:nowrap!important;line-height:1.2!important;font-size:clamp(11px,3.2vw,13px)!important;cursor:pointer;box-sizing:border-box}\n.cinelva-rate-dialog .cinelva-spoiler-button .cinelva-spoiler-alert{display:grid;place-items:center;flex:0 0 15px;width:15px;height:15px;border:1.5px solid currentColor;border-radius:50%;font-size:12px;font-weight:800;line-height:1}\n.cinelva-rate-dialog .cinelva-spoiler-button[aria-pressed=\"true\"]{background:#9c2828!important;border-color:#ff7474!important;color:#fff!important}\n.cinelva-rate-dialog .cinelva-comment-field textarea{display:block;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}\n@media(max-width:350px){.cinelva-rate-dialog .cinelva-spoiler-button{padding:5px 6px!important;gap:3px!important;font-size:12px!important}}\n";
 document.head.append(style);
@@ -601,7 +601,7 @@ style.textContent+=`
 .cinelva-rating-controls .cinelva-inline-value{
  display:block!important;flex:0 0 3.7em!important;min-width:3.7em!important;
  width:auto!important;white-space:nowrap!important;text-align:right!important;
- font-size:12px!important;
+ font-size:10px!important;
 }
 .cinelva-rating-controls .cinelva-score-track input[type="range"]::-webkit-slider-runnable-track{
  height:6px!important;border:0!important;border-radius:2px!important;
@@ -624,7 +624,7 @@ style.textContent+=`
 .cinelva-rating-controls .cinelva-score-track{width:100%!important;min-width:0!important;height:28px!important;display:flex!important;align-items:center!important}
 .cinelva-rating-controls .cinelva-score-track::before{display:none!important}
 .cinelva-rating-controls .cinelva-score-track input[type=range]{display:block!important;flex:1 1 auto!important;width:100%!important;min-width:0!important;height:28px!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important}
-.cinelva-rating-controls .cinelva-inline-value{min-width:0!important;width:auto!important;flex:none!important;font-size:12px!important;letter-spacing:-.3px!important;text-align:right!important}
+.cinelva-rating-controls .cinelva-inline-value{min-width:0!important;width:auto!important;flex:none!important;font-size:10px!important;letter-spacing:-.3px!important;text-align:right!important}
 /* Dialog: isolate from global page form styles and fit a narrow phone viewport. */
 dialog.cinelva-rate-dialog{box-sizing:border-box!important;position:fixed!important;left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(92vw,390px)!important;max-width:92vw!important;max-height:85dvh!important;margin:0!important;padding:0!important;overflow-x:hidden!important;overflow-y:auto!important;border-radius:12px!important}
 .cinelva-rate-dialog .cinelva-rate-inner{box-sizing:border-box!important;width:100%!important;min-width:0!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;padding:14px!important}
@@ -643,7 +643,7 @@ style.textContent+=`
 .cinelva-rating-controls{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:22px 34px!important;gap:0!important;padding:5px 8px 4px!important;overflow:visible!important;touch-action:pan-y}
 .cinelva-rating-controls>.cinelva-rate-button{grid-column:1!important;grid-row:1!important;justify-self:start!important;width:23px!important;height:22px!important;min-height:22px!important;min-width:23px!important;margin:0!important;z-index:1!important}
 .cinelva-rating-controls>.cinelva-inline-score{grid-column:1!important;grid-row:1/3!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:22px 34px!important;width:100%!important;min-width:0!important;gap:0!important;padding:0!important;margin:0!important;pointer-events:none!important}
-.cinelva-rating-controls .cinelva-inline-value{grid-column:1!important;grid-row:1!important;justify-self:end!important;align-self:center!important;width:auto!important;max-width:calc(100% - 27px)!important;min-width:0!important;font-size:12px!important;line-height:20px!important;pointer-events:none!important}
+.cinelva-rating-controls .cinelva-inline-value{grid-column:1!important;grid-row:1!important;justify-self:end!important;align-self:center!important;width:auto!important;max-width:calc(100% - 27px)!important;min-width:0!important;font-size:11px!important;line-height:20px!important;pointer-events:none!important}
 .cinelva-rating-controls .cinelva-score-track{grid-column:1!important;grid-row:2!important;display:block!important;width:100%!important;height:34px!important;min-height:34px!important;min-width:0!important;pointer-events:auto!important;touch-action:pan-y!important}
 .cinelva-rating-controls .cinelva-score-track input[type=range]{display:block!important;position:relative!important;width:100%!important;min-width:0!important;height:34px!important;min-height:34px!important;max-width:none!important;box-sizing:border-box!important;pointer-events:auto!important;touch-action:pan-y!important;cursor:pointer!important;z-index:10!important;opacity:1!important;-webkit-appearance:none!important;appearance:none!important;background:transparent!important}
 .cinelva-rating-controls .cinelva-score-track input[type=range]::-webkit-slider-runnable-track{height:6px!important;border-radius:2px!important}
@@ -679,7 +679,7 @@ style.textContent+=`
 .cinelva-rating-controls .cinelva-score-track{height:44px!important;min-height:44px!important}
 .cinelva-rating-controls .cinelva-score-track input[type=range]{pointer-events:auto!important;touch-action:pan-y!important;height:44px!important;min-height:44px!important;z-index:30!important}
 .cinelva-rating-controls .cinelva-score-track input[type=range]::-webkit-slider-thumb{-webkit-appearance:none!important;width:24px!important;height:26px!important;margin-top:-10px!important;border-radius:6px!important}
-.cinelva-rating-controls>.cinelva-rating-clear{position:absolute!important;right:7px!important;top:5px!important;z-index:5!important;background:transparent!important;border:0!important;padding:0 2px!important;margin:0!important;min-height:24px!important;font:500 12px system-ui!important;color:#9da3ac!important;cursor:pointer!important}
+.cinelva-rating-controls>.cinelva-rating-clear{position:absolute!important;right:7px!important;top:5px!important;z-index:5!important;background:transparent!important;border:0!important;padding:0 2px!important;margin:0!important;min-height:24px!important;font:500 10px system-ui!important;color:#9da3ac!important;cursor:pointer!important}
 .cinelva-rating-controls .cinelva-inline-value{margin-right:34px!important}
 .cinelva-rating-controls .cinelva-rating-clear:focus-visible{outline:2px solid #e7c477!important}
 `;
@@ -817,7 +817,7 @@ style.textContent+=`
  content:"スコア"!important;
  position:absolute!important;
  left:3px!important;top:-14px!important;
- font:500 12px/12px system-ui!important;
+ font:500 10px/12px system-ui!important;
  letter-spacing:.02em!important;
  color:#c3c8d0!important;
  pointer-events:none!important;
@@ -880,7 +880,7 @@ style.textContent+=`
  width:auto!important;max-width:100%!important;min-width:0!important;
  height:16px!important;min-height:0!important;
  padding:0!important;margin:0!important;
- font:600 12px/16px system-ui!important;
+ font:600 10px/16px system-ui!important;
  text-align:center!important;white-space:nowrap!important;
  letter-spacing:0!important;overflow:hidden!important;
 }
@@ -890,7 +890,7 @@ style.textContent+=`
  grid-column:1!important;grid-row:2!important;
  justify-self:start!important;align-self:center!important;
  position:relative!important;z-index:1!important;
- font:400 12px/16px system-ui!important;color:#c3c8d0!important;
+ font:400 10px/16px system-ui!important;color:#c3c8d0!important;
  pointer-events:none!important;
 }
 .cinelva-rating-controls .cinelva-score-track{
@@ -981,7 +981,7 @@ style.textContent+=`
  grid-row:1!important;grid-column:1!important;
  justify-self:center!important;align-self:center!important;
  max-width:calc(100% - 88px)!important;
- font:600 12px/20px system-ui!important;height:20px!important;
+ font:600 11px/20px system-ui!important;height:20px!important;
 }
 .cinelva-rating-controls .cinelva-inline-value::before{display:none!important;content:none!important}
 .cinelva-rating-controls>.cinelva-rate-button{
@@ -1003,7 +1003,7 @@ style.textContent+=`
 .cinelva-rating-controls>.cinelva-inline-score{display:grid!important;grid-template-columns:29px minmax(0,1fr) 49px!important;grid-template-rows:24px 26px!important;grid-column:1/-1!important;grid-row:1/3!important;width:100%!important;min-width:0!important;height:50px!important;max-height:50px!important}
 .cinelva-rating-controls>.cinelva-rate-button{grid-column:1!important;grid-row:1!important;justify-self:start!important;align-self:center!important;width:27px!important;min-width:27px!important;z-index:5!important}
 .cinelva-rating-controls>.cinelva-rating-clear{position:relative!important;top:auto!important;right:auto!important;grid-column:3!important;grid-row:1!important;justify-self:end!important;align-self:center!important;width:49px!important;min-width:0!important;max-width:49px!important;height:22px!important;min-height:22px!important;padding:1px 2px!important;margin:0!important;z-index:5!important}
-.cinelva-rating-controls .cinelva-inline-value{grid-column:2!important;grid-row:1!important;justify-self:center!important;align-self:center!important;position:static!important;width:100%!important;max-width:100%!important;min-width:0!important;text-align:center!important;font:600 12px/20px system-ui!important;overflow:hidden!important;white-space:nowrap!important}
+.cinelva-rating-controls .cinelva-inline-value{grid-column:2!important;grid-row:1!important;justify-self:center!important;align-self:center!important;position:static!important;width:100%!important;max-width:100%!important;min-width:0!important;text-align:center!important;font:600 10px/20px system-ui!important;overflow:hidden!important;white-space:nowrap!important}
 .cinelva-rating-controls .cinelva-score-track{grid-column:1/-1!important;grid-row:2!important;width:100%!important;min-width:0!important}
 `;
 style.textContent+=`
@@ -1017,7 +1017,7 @@ style.textContent+=`
 .cinelva-rating-controls>.cinelva-rating-clear{
  width:42px!important;max-width:42px!important;
  height:20px!important;min-height:20px!important;max-height:20px!important;
- font-size:12px!important;line-height:16px!important;
+ font-size:10px!important;line-height:16px!important;
  padding:1px 2px!important;border-radius:4px!important;
 }
 .cinelva-rating-controls{grid-template-columns:29px minmax(0,1fr) 42px!important}
@@ -1124,7 +1124,7 @@ style.textContent+=`
 `;
 style.textContent+=`
 .cinelva-rating-controls:has(.cinelva-rating-date-prompt:not([hidden])){height:auto!important;max-height:none!important;grid-template-rows:20px 22px auto!important}
-.cinelva-rating-date-prompt{grid-column:1/-1!important;grid-row:3!important;width:100%!important;padding:3px 0!important;margin:0!important;border:0!important;background:transparent!important;color:#e7b944!important;font-size:12px!important;text-align:center!important}
+.cinelva-rating-date-prompt{grid-column:1/-1!important;grid-row:3!important;width:100%!important;padding:3px 0!important;margin:0!important;border:0!important;background:transparent!important;color:#e7b944!important;font-size:10px!important;text-align:center!important}
 .cinelva-rating-date-prompt[hidden]{display:none!important}
 @media(max-width:760px){.tvMovie>.cinelva-rating-controls:has(.cinelva-rating-date-prompt:not([hidden])){flex:0 0 auto!important}}
 `;
@@ -1147,28 +1147,28 @@ style.textContent+=`
 .cinelva-rating-controls-no-gauge>.cinelva-rate-button svg{width:16px!important;height:16px!important}
 .cinelva-rating-controls-no-gauge>.cinelva-bookmark-button{flex:0 0 19px!important;width:19px!important;min-width:19px!important;height:25px!important;padding:0!important}
 .cinelva-rating-controls-no-gauge>.cinelva-bookmark-button svg{width:16px!important;height:16px!important}
-.cinelva-rating-controls-no-gauge>.cinelva-rating-pair{display:flex!important;flex:1 1 0!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important;min-width:0!important;max-width:none!important;overflow:hidden!important;font:500 12px/1.25 system-ui,sans-serif!important;letter-spacing:0!important}
-.cinelva-rating-controls-no-gauge>.cinelva-rating-pair span{display:block!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;font-size:12px!important;line-height:1.25!important;font-weight:500!important}
+.cinelva-rating-controls-no-gauge>.cinelva-rating-pair{display:flex!important;flex:1 1 0!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important;min-width:0!important;max-width:none!important;overflow:hidden!important;font:500 9px/1.25 system-ui,sans-serif!important;letter-spacing:0!important}
+.cinelva-rating-controls-no-gauge>.cinelva-rating-pair span{display:block!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;font-size:9px!important;line-height:1.25!important;font-weight:500!important}
 `;
 style.textContent+=`
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair{gap:2px!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair>span{display:flex!important;width:100%!important;align-items:center!important;justify-content:space-between!important;gap:3px!important;font-size:12px!important;line-height:1.25!important}
-.cinelva-rating-controls-no-gauge>.cinelva-rating-pair .rating-label{flex:0 1 auto!important;min-width:0!important;font-size:12px!important;white-space:nowrap!important;letter-spacing:-.03em!important}
-.cinelva-rating-controls-no-gauge>.cinelva-rating-pair .rating-number{flex:0 0 auto!important;font-size:12px!important;font-variant-numeric:tabular-nums!important;text-align:right!important}
+.cinelva-rating-controls-no-gauge>.cinelva-rating-pair .rating-label{flex:0 1 auto!important;min-width:0!important;font-size:8px!important;white-space:nowrap!important;letter-spacing:-.03em!important}
+.cinelva-rating-controls-no-gauge>.cinelva-rating-pair .rating-number{flex:0 0 auto!important;font-size:9px!important;font-variant-numeric:tabular-nums!important;text-align:right!important}
 `;
 style.textContent+=`
 /* Equal-width label column prevents MY/TMDB label length from shifting scores. */
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:1px!important;min-width:0!important;flex:1 1 0!important;width:0!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair>span{display:grid!important;grid-template-columns:minmax(0,1fr) 25px!important;align-items:baseline!important;column-gap:2px!important;min-width:0!important;max-width:100%!important;width:100%!important;overflow:hidden!important;white-space:nowrap!important;font-size:12px!important;line-height:1.25!important}
-.cinelva-rating-controls-no-gauge .rating-label{display:block!important;overflow:hidden!important;text-overflow:clip!important;white-space:nowrap!important;min-width:0!important;font-size:12px!important;font-weight:500!important;letter-spacing:-.15px!important}
-.cinelva-rating-controls-no-gauge .rating-number{display:block!important;width:25px!important;text-align:right!important;white-space:nowrap!important;font-size:12px!important;font-variant-numeric:tabular-nums!important;font-weight:650!important}
+.cinelva-rating-controls-no-gauge .rating-label{display:block!important;overflow:hidden!important;text-overflow:clip!important;white-space:nowrap!important;min-width:0!important;font-size:8px!important;font-weight:500!important;letter-spacing:-.15px!important}
+.cinelva-rating-controls-no-gauge .rating-number{display:block!important;width:25px!important;text-align:right!important;white-space:nowrap!important;font-size:9px!important;font-variant-numeric:tabular-nums!important;font-weight:650!important}
 `;
 style.textContent+=`
 /* Mobile: show RATING once, with two fully readable aligned rows. */
-.cinelva-rating-controls-no-gauge>.cinelva-rating-pair::before{content:"RATING";display:block!important;grid-column:1!important;color:#aeb5c5;font:600 12px/1.1 system-ui,sans-serif!important;letter-spacing:.6px!important;margin-bottom:1px!important}
+.cinelva-rating-controls-no-gauge>.cinelva-rating-pair::before{content:"RATING";display:block!important;grid-column:1!important;color:#aeb5c5;font:600 8px/1.1 system-ui,sans-serif!important;letter-spacing:.6px!important;margin-bottom:1px!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair{gap:0!important;align-content:center!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair>span{grid-template-columns:minmax(0,1fr) 23px!important;column-gap:2px!important}
-.cinelva-rating-controls-no-gauge .rating-label{font-size:12px!important;letter-spacing:0!important}
+.cinelva-rating-controls-no-gauge .rating-label{font-size:8px!important;letter-spacing:0!important}
 .cinelva-rating-controls-no-gauge .rating-number{width:23px!important}
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge{min-height:39px!important}
 `;
@@ -1178,14 +1178,14 @@ style.textContent+=`
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair{display:grid!important;grid-template-columns:minmax(0,1fr)!important;flex:none!important;width:100%!important;min-width:0!important;gap:2px!important;overflow:visible!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair::before{content:none!important;display:none!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair>span{display:grid!important;grid-template-columns:minmax(0,1fr) 25px!important;gap:2px!important;align-items:center!important;width:100%!important;min-width:0!important;max-width:none!important;overflow:visible!important}
-.cinelva-rating-controls-no-gauge .rating-label{font-size:12px!important;line-height:1.3!important;letter-spacing:-.25px!important;white-space:nowrap!important;overflow:visible!important}
-.cinelva-rating-controls-no-gauge .rating-number{width:25px!important;text-align:right!important;font-size:12px!important;font-variant-numeric:tabular-nums!important}
+.cinelva-rating-controls-no-gauge .rating-label{font-size:8px!important;line-height:1.3!important;letter-spacing:-.25px!important;white-space:nowrap!important;overflow:visible!important}
+.cinelva-rating-controls-no-gauge .rating-number{width:25px!important;text-align:right!important;font-size:9px!important;font-variant-numeric:tabular-nums!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-actions{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;width:100%!important;min-width:0!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-actions>button{position:relative!important;margin:0!important;flex:0 0 24px!important;width:24px!important;min-width:24px!important;height:24px!important;padding:2px!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-actions>button svg{width:17px!important;height:17px!important}
 `;
 style.textContent+=`
-.cinelva-rating-controls-no-gauge>.cinelva-rating-pair .rating-label{font-size:12px!important;letter-spacing:-.3px!important}
+.cinelva-rating-controls-no-gauge>.cinelva-rating-pair .rating-label{font-size:9px!important;letter-spacing:-.3px!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair>span:first-child .rating-label,.cinelva-rating-controls-no-gauge>.cinelva-rating-pair>span:first-child .rating-number{color:#e4bd70!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair>span:nth-child(2) .rating-label,.cinelva-rating-controls-no-gauge>.cinelva-rating-pair>span:nth-child(2) .rating-number{color:#b8c6d9!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair>span{grid-template-columns:minmax(0,1fr) 24px!important}
@@ -1194,7 +1194,7 @@ style.textContent+=`
 /* Explicit visible text lines: prevent old nested-span rules from hiding the ratings. */
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:4px!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair{display:flex!important;flex-direction:column!important;visibility:visible!important;opacity:1!important;width:100%!important;min-width:0!important;flex:0 0 auto!important;height:auto!important;overflow:visible!important;gap:2px!important}
-.cinelva-rating-controls-no-gauge>.cinelva-rating-pair>.cinelva-rating-line{display:block!important;visibility:visible!important;opacity:1!important;position:static!important;width:100%!important;height:auto!important;white-space:nowrap!important;overflow:visible!important;font:600 12px/1.4 system-ui,sans-serif!important}
+.cinelva-rating-controls-no-gauge>.cinelva-rating-pair>.cinelva-rating-line{display:block!important;visibility:visible!important;opacity:1!important;position:static!important;width:100%!important;height:auto!important;white-space:nowrap!important;overflow:visible!important;font:600 9px/1.4 system-ui,sans-serif!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair>.cinelva-rating-personal{color:#e4bd70!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair>.cinelva-rating-audience{color:#b8c6d9!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-actions{display:flex!important;justify-content:space-between!important;width:100%!important}
@@ -1219,13 +1219,13 @@ style.textContent+=`
 style.textContent+=`
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair>.cinelva-rating-personal.is-unwatched{color:#aab0bb!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair>.cinelva-rating-audience.is-unrated{color:#9da8b8!important}
-.cinelva-rating-controls-no-gauge>.cinelva-rating-pair>.cinelva-rating-line{font-size:12px!important;line-height:1.5!important}
+.cinelva-rating-controls-no-gauge>.cinelva-rating-pair>.cinelva-rating-line{font-size:10px!important;line-height:1.5!important}
 `;
 style.textContent+=`
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto!important;align-items:center!important;gap:4px!important;padding:5px 6px!important}
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-pair{grid-column:1!important;grid-row:1!important;min-height:0!important;gap:1px!important}
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-actions{grid-column:2!important;grid-row:1!important;width:auto!important;height:auto!important;min-height:0!important;display:flex!important;gap:3px!important;align-items:center!important}
-.cinelva-rating-controls.cinelva-rating-controls-no-gauge .cinelva-rating-line{font-size:12px!important;line-height:13px!important;height:13px!important;min-height:13px!important}
+.cinelva-rating-controls.cinelva-rating-controls-no-gauge .cinelva-rating-line{font-size:9px!important;line-height:13px!important;height:13px!important;min-height:13px!important}
 `;
 style.textContent+=`
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-actions{flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:2px!important}
@@ -1246,7 +1246,7 @@ style.textContent+=`
 }
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-pair>.cinelva-rating-line{
  display:block!important;width:100%!important;min-width:0!important;height:16px!important;min-height:16px!important;
- line-height:16px!important;font-size:12px!important;font-weight:600!important;white-space:nowrap!important;
+ line-height:16px!important;font-size:10px!important;font-weight:600!important;white-space:nowrap!important;
  overflow:hidden!important;text-overflow:clip!important;
 }
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-actions{
@@ -1294,11 +1294,11 @@ style.textContent+=`
  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(13px,auto)!important;
  width:100%!important;min-width:0!important;height:18px!important;min-height:18px!important;
  gap:2px!important;align-items:center!important;overflow:visible!important;
- font-size:12px!important;line-height:18px!important;
+ font-size:9px!important;line-height:18px!important;
 }
 .cinelva-rating-controls-no-gauge .rating-caption{font-size:9px!important;white-space:nowrap!important;letter-spacing:-.25px!important}
 .cinelva-rating-controls-no-gauge .rating-value{
- font-size:12px!important;display:block!important;min-width:13px!important;text-align:right!important;
+ font-size:9px!important;display:block!important;min-width:13px!important;text-align:right!important;
  white-space:nowrap!important;overflow:visible!important;font-variant-numeric:tabular-nums!important;
 }
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-actions{

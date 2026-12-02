@@ -17,14 +17,17 @@ class ExperienceMovieCandidateSelectionTests(unittest.TestCase):
         self.assertIn('candidateBox.hidden=false', text)
         self.assertNotIn('id="formatJudge"', text)
 
-    def test_standard_screening_is_always_first(self):
+    def test_single_best_pick_is_shown_before_alternatives(self):
         text = (ROOT / 'experience.html').read_text(encoding='utf-8')
-        self.assertIn("rows=[['通常上映',scores['通常上映']],...Object.entries(scores).filter(([k])=>k!=='通常上映').sort((a,b)=>b[1]-a[1])]", text)
+        self.assertIn('いちばんのおすすめ', text)
+        self.assertIn('class="formatBest"', text)
+        self.assertIn('class="formatOthers"', text)
+        self.assertLess(text.index('class="formatBest"'), text.index('class="formatOthers"'))
 
     def test_unverified_reason_copy_is_not_shown_as_evidence(self):
         text = (ROOT / 'experience.html').read_text(encoding='utf-8')
         self.assertNotIn('作品ジャンルとの相性を基準にした目安で', text)
-        self.assertIn('確認できる作品固有の根拠がある場合のみ表示', text)
+        self.assertIn('公式に確認できた上映・仕様は「確認できた根拠」に分けて表示します', text)
 
 if __name__ == '__main__':
     unittest.main()

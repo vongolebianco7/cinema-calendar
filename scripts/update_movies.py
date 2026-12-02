@@ -314,6 +314,18 @@ for m in tv_data.get("movies",[]):
  except Exception as e:print("TV metadata skipped",m.get("title"),e)
 unresolved=[(m.get("title"),m.get("date")) for m in tv_data.get("movies",[]) if not (m.get("id") and m.get("poster"))]
 if unresolved:print("TV rows still without TMDB id/poster (need manual id):",unresolved)
+def debug_tv_match(m):
+ # Diagnostic only: shows what TMDB returns so a failed title/year match can be explained.
+ try:y=int(m.get("release_year") or m.get("year"))
+ except (TypeError,ValueError):return
+ for name in title_variants(m.get("title"),m.get("original_title"))[:2]:
+  for yy in (y,y-1,y+1):
+   try:rows=get("/search/movie",{"query":name,"region":"JP","include_adult":"false","year":yy}).get("results",[])[:3]
+   except Exception as e:print("TV debug error",name,yy,e);continue
+   print("TV debug",m.get("title"),"|",name,yy,"->",[(r.get("id"),r.get("title"),r.get("original_title"),r.get("release_date")) for r in rows])
+for m in tv_data.get("movies",[])[:]:
+ if not (m.get("id") and m.get("poster")) and m.get("title") not in globals().setdefault("_tv_dbg",set()):
+  _tv_dbg.add(m.get("title"));debug_tv_match(m)
 if tv_updated:
  tv_data["automated_movies"]=[m for m in tv_data.get("movies",[]) if m.get("source_id")=="syoboi_calendar"]
  with open("data/tv.json","w",encoding="utf-8") as fh:

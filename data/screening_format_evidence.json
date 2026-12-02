@@ -313,6 +313,47 @@
           ]
         }
       ]
+    },
+    "374720": {
+      "title": "Dunkirk",
+      "imax_camera": "imax_film",
+      "imax_expanded_ratio": "mixed",
+      "filmed_for_imax": true,
+      "imax_dmr_only": false,
+      "director_or_dp_intent": "IMAX公式：本作の大部分がIMAXフィルムカメラで撮影され、IMAXシアターでは画面いっぱいに縦へ拡張される。",
+      "sources": [
+        {
+          "label": "IMAX — Dunkirk",
+          "url": "https://www.imax.com/movies/dunkirk",
+          "formats": [
+            "imax"
+          ]
+        },
+        {
+          "label": "IMAX — The Making of Dunkirk",
+          "url": "https://www.imax.com/news/imax-presents-making-dunkirk",
+          "formats": [
+            "imax"
+          ]
+        }
+      ]
+    },
+    "577922": {
+      "title": "Tenet",
+      "imax_camera": "imax_film",
+      "imax_expanded_ratio": "mixed",
+      "filmed_for_imax": true,
+      "imax_dmr_only": false,
+      "director_or_dp_intent": "IMAX公式：本作の一部シーンは15パーフ70mmのIMAXカメラで撮影された。",
+      "sources": [
+        {
+          "label": "IMAX — Tenet to open in IMAX 70mm",
+          "url": "https://www.imax.com/news/experience-tenet-IMAX-70mm",
+          "formats": [
+            "imax"
+          ]
+        }
+      ]
     }
   },
   "title_fixtures": {
@@ -383,9 +424,17 @@
             "imax",
             "dolby_cinema"
           ]
+        },
+        {
+          "label": "Kodak — Disclosure Day（35mmフィルム撮影）",
+          "url": "https://www.kodak.com/en/motion/blog-post/disclosure-day/",
+          "formats": [
+            "imax"
+          ]
         }
       ],
-      "dolby_cinema_release": true
+      "dolby_cinema_release": true,
+      "imax_dmr_only": true
     },
     "The Odyssey|2026": {
       "imax_camera": "imax_film",

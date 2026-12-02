@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-01T23:35:34.122Z",
+  "generated_at": "2026-12-02T00:49:51.322Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -27,7 +27,7 @@
       "status": "manual",
       "source": "source-reviewed official service announcements",
       "source_url": null,
-      "source_observed_at": "2026-11-30T14:53:56.487Z",
+      "source_observed_at": "2026-12-02T00:49:35.436Z",
       "max_age_hours": 168,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-movies.yml",
@@ -41,7 +41,7 @@
       "status": "automated",
       "source": "Netflix・Amazon Japan・Apple TV Pressの公式RSS/Atom",
       "source_url": null,
-      "source_observed_at": "2026-12-01T17:32:45.687Z",
+      "source_observed_at": "2026-12-02T00:49:51.134Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/refresh-official-streaming.yml",

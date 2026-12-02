@@ -205,6 +205,7 @@ html,body{overflow-x:hidden}
 
 
 
+<div class="note" id="osmAttribution">映画館の所在地データの一部は <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>（ODbL）を利用しています。</div>
 <div class="note">上映時刻は映画館公式サイト由来の取得データを表示しています。上映内容は変更される場合があるため、鑑賞前に公式スケジュールを確認してください。<br><a href="cinelva/credits.html">Credits / Data Sources</a></div>
 </main>
 <script src="js/cinelva-cinema-discounts.js?v=20261027-prefecture"></script>
@@ -225,7 +226,7 @@ function renderTheaterChips(){
  document.querySelectorAll("[data-theater]").forEach(b=>b.onclick=()=>{selectedTheater=b.dataset.theater;selectedDate="";renderTheaterChips();renderTheaterDetail();updateUrl()})
 }
 function renderTheaterDetail(){
- const defs=scheduleData.theaters||[],def=defs.find(t=>t.name===selectedTheater),rows=(scheduleData.schedules||[]).filter(x=>x.theater===selectedTheater).sort((a,b)=>a.date.localeCompare(b.date)||a.start.localeCompare(b.start));
+ const defs=scheduleData.theaters||[],def=defs.find(t=>t.name===selectedTheater),rows=(scheduleData.schedules||[]).filter(x=>x.theater===selectedTheater&&(!x.verified_at||Date.now()-Date.parse(x.verified_at)<=864e5)).sort((a,b)=>a.date.localeCompare(b.date)||a.start.localeCompare(b.start));
  if(!def){const t=directoryCache.find(x=>x.name===selectedTheater);$("#theaterDetail").innerHTML=t?'<div class="theaterHero"><h2>'+esc(t.name)+'</h2><div class="area">'+esc([t.prefecture,t.municipality,t.address].filter(Boolean).join(" "))+'</div></div><div class="verifiedNote">Cinelva内に取得済み上映時刻はありません。公式スケジュールで確認できます。</div><a class="official" target="_blank" rel="noopener noreferrer" href="'+scheduleUrl(t)+'">公式の上映スケジュールを確認</a>':'<div class="empty">映画館を選択してください。</div>';return}
  const dates=[...new Set(rows.map(x=>x.date))].sort(),today=new Date().toLocaleDateString("sv-SE");
  if(!selectedDate||!dates.includes(selectedDate)){
@@ -406,4 +407,5 @@ boot();
 </script>
 
 <script src="js/cinelva-cinema-discounts-ui.js?v=20261027-prefecture"></script>
+<script src="js/cinelva-link-policy.js?v=20261202" defer></script>
 </body></html>

@@ -9,7 +9,9 @@ ROOT = Path(__file__).resolve().parents[1]
 class CurrentStreamingCatalogContractTests(unittest.TestCase):
     def test_page_uses_observed_availability_separately_from_premiere_dates(self):
         page = (ROOT / "discover.html").read_text(encoding="utf-8") + (ROOT / "js/cinelva-watch-now.js").read_text(encoding="utf-8")
-        self.assertIn('fetch("data/availability.json"', page)
+        # Loaded once through the shared JSON loader (js/cinelva-shared-json.js).
+        self.assertIn('"data/availability.json"', page)
+        self.assertIn("cinelvaSharedJson", page)
         self.assertIn("entry.checked_at", page)
         self.assertIn("7*86400000", page)
         self.assertIn('id="theatricalTab"', page)

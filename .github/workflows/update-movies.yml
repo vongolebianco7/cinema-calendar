@@ -54,6 +54,10 @@ jobs:
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: python scripts/update_movies.py
+      - name: Build the discover page high-rated catalog snapshot
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: python scripts/build_discover_catalog.py
       - name: Resolve only unique reviewed streaming film identities with TMDB
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}

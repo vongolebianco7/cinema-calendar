@@ -15,8 +15,15 @@ on:
   schedule:
     - cron: '23 1 * * *'
   workflow_dispatch:
+    inputs:
+      force_network:
+        description: Fetch publisher feeds even though the scheduled run already did today (manual override)
+        required: false
+        default: false
+        type: boolean
 permissions:
   contents: write
+  issues: write
 concurrency:
   # Share the repository-wide writer lock with the movie, now-playing and TV
   # updaters. They all publish generated snapshots directly to main, including
@@ -48,10 +55,31 @@ jobs:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           CINELVA_ENRICH_RUNTIME: "1"
         run: python scripts/enrich_streaming_posters.py --input data/streaming.json
+      # Publisher sites are contacted at most once per day: only the daily
+      # scheduled run (or an explicit manual override) fetches the feeds.
+      # Push-triggered runs only re-merge local data.
       - name: Discover official announcement candidates
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.force_network)
         run: python scripts/discover_streaming_announcements.py
       - name: Record official feed discovery freshness
         run: node scripts/source-status.cjs --output data/source-status.json
+      - name: Detect services with no dated premieres this month
+        run: python scripts/check_streaming_gaps.py --output "$RUNNER_TEMP/streaming-gaps.md"
+      - name: Open or update a gap Issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="配信データ欠落の検知"
+          existing="$(gh api "repos/${GITHUB_REPOSITORY}/issues?state=open&labels=streaming-gap&per_page=1" --jq '.[0].number // empty')"
+          if [ -f "$RUNNER_TEMP/streaming-gaps.md" ]; then
+            if [ -n "$existing" ]; then
+              gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/${existing}" -F body=@"$RUNNER_TEMP/streaming-gaps.md" >/dev/null
+            else
+              gh api "repos/${GITHUB_REPOSITORY}/issues" -f title="$title" -F body=@"$RUNNER_TEMP/streaming-gaps.md" -f 'labels[]=streaming-gap' >/dev/null
+            fi
+          elif [ -n "$existing" ]; then
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/${existing}" -f state=closed >/dev/null
+          fi
       - name: Commit only verified generated data
         run: |
           if git diff --quiet -- data/streaming-official-current.json data/streaming-announcement-candidates.json data/streaming.json data/source-status.json && test -f data/streaming-official-current.json; then exit 0; fi

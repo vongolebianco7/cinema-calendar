@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-01T12:14:17.231848+00:00",
+  "generated_at": "2026-12-02T01:49:24.866141+00:00",
   "refresh_policy": {
     "near_term": [
-      "2026-11-01",
-      "2027-03-31"
+      "2026-11-02",
+      "2027-04-01"
     ],
     "background_slice": [
-      "2026-07-29",
-      "2026-09-26"
+      "2026-09-28",
+      "2026-11-26"
     ],
     "max_detail_requests": 40
   },
@@ -20261,6 +20261,33 @@
       "checked_at": "2026-11-21T23:14:35.761772+00:00"
     },
     {
+      "id": 1849720,
+      "title": "養父〜ただ、そばにいる〜",
+      "original_title": "養父〜ただ、そばにいる〜",
+      "date": "2026-10-23",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/hoqsWJy4lp3ytzCLMvB2xLlaLKv.jpg",
+      "score": 3.0,
+      "votes": 1,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1849720",
+      "director": "寺西一浩",
+      "director_id": 1354835,
+      "cast": [
+        "寺西優真",
+        "Riko Hisada",
+        "泉ピン子"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 83,
+      "genres": [],
+      "keywords": [],
+      "checked_at": "2026-12-02T01:49:24.866141+00:00"
+    },
+    {
       "id": 1755291,
       "title": "NAZA ナザ",
       "original_title": "NAZA",
@@ -20316,6 +20343,36 @@
         "音楽"
       ],
       "checked_at": "2026-11-22T13:57:50.001020+00:00"
+    },
+    {
+      "id": 1850021,
+      "title": "ポーの一族",
+      "original_title": "ポーの一族",
+      "date": "2026-10-25",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/q0uOh5E0Cv0HAshcjyEgV2nhmVp.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1850021",
+      "director": "小池修一郎",
+      "director_id": 1928431,
+      "cast": [
+        "朝美絢",
+        "Neiro Yui",
+        "瀬央ゆりあ",
+        "小桜ほのか"
+      ],
+      "countries": [],
+      "runtime": 160,
+      "genres": [],
+      "keywords": [
+        "takarazuka",
+        "takarazuka revue",
+        "snow troupe"
+      ],
+      "checked_at": "2026-12-02T01:49:24.866141+00:00"
     },
     {
       "id": 1688795,

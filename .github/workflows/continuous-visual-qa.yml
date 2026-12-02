@@ -21,11 +21,13 @@ jobs:
         browser: [chromium, webkit]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Trust the checked-out repository (container user differs)
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-        with:
-          fetch-depth: 0
       - name: Classify PR changes for visual audit
         id: scope
         shell: bash

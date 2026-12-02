@@ -59,6 +59,8 @@ jobs:
             width: 390
     steps:
       - uses: actions/checkout@v4
+      - name: Trust the checked-out repository (container user differs)
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

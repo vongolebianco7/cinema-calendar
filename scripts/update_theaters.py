@@ -63,6 +63,14 @@ def fetch(url):
             time.sleep(RETRY_WAIT)
     raise last
 
+# Stop before any schedule request if robots.txt prohibits it (COMPLIANCE.md).
+# Raising here leaves data/theater_schedules.json untouched.
+from robots_guard import ensure_allowed
+ensure_allowed(
+    f"https://cinema.109cinemas.net/cgi-bin/pc/site/det.cgi?tsc={THEATERS[0]['code']}&ymd={today:%Y-%m-%d}",
+    fetch,
+)
+
 def clean(s):
     return re.sub(r"\s+"," ",s or "").strip()
 

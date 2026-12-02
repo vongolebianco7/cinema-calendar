@@ -120,6 +120,15 @@
 
 
 /* exact aspect-ratio comparison */
+.ratioSlider{margin-top:20px;padding:14px;border:1px solid rgba(255,255,255,.14);border-radius:18px;background:#080a0d}
+.ratioSlider h3{margin:0 0 4px;font-size:16px}.ratioSlider p{margin:0 0 12px;color:#9da6af;font-size:13px;line-height:1.5}
+.ratioStage{position:relative;width:100%;aspect-ratio:1.43/1;border-radius:10px;overflow:hidden;background-color:#061019;background-image:var(--aspect-base,none);background-size:cover;background-position:50% 50%}
+.ratioStage i{position:absolute;left:0;right:0;background:#000;transition:height .12s}.ratioStage .barTop{top:0}.ratioStage .barBottom{bottom:0}
+.ratioStageValue{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 4px}.ratioStageValue strong{font-size:26px;font-weight:800}.ratioStageValue span{font-size:13px;color:#9da6af}
+.ratioSlider input[type=range]{width:100%;height:44px;accent-color:#5bc8ff;touch-action:manipulation}
+.ratioPresets{display:flex;gap:8px}.ratioPresets button{flex:1;min-height:44px;border:1px solid #444;border-radius:8px;background:#1c1c1c;color:#f4f4f4;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.ratioPresets button[aria-pressed=true]{border-color:#5bc8ff;color:#5bc8ff}
+html[data-theme=light] .ratioSlider{background:#fffefa;border-color:#c8c1b4}html[data-theme=light] .ratioPresets button{background:#f2efe8;color:#242521;border-color:#c8c1b4}
+
 .ratioCompareExact{display:grid;gap:18px;margin-top:20px}
 .ratioExactCard{background:#080a0d;border:1px solid rgba(255,255,255,.14);border-radius:18px;overflow:hidden;padding:14px}
 .ratioExactHead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:12px}
@@ -543,6 +552,15 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
 <section class="section expSection expTabPanel" id="aspect" data-exp-panel="aspect" hidden>
  <div class="sectionHead"><h2>見える範囲</h2><p>この比較では通常上映をシネマスコープ（2.39:1）として表示。同じ1枚の1.43:1画像を、横幅を変えずに上下だけ中央クロップして比較します。</p></div>
 
+
+ <div class="ratioSlider" id="ratioSlider">
+  <h3>スライダーで見える範囲を比べる</h3>
+  <p>同じ1枚の画像を、画面の比率だけ変えて表示します。右へ動かすほど横長になり、上下が隠れます。</p>
+  <div class="ratioStage" role="img" aria-label="比率に応じて上下が隠れる海中シーン"><i class="barTop"></i><i class="barBottom"></i></div>
+  <div class="ratioStageValue"><strong id="ratioSliderValue">1.43:1</strong><span id="ratioSliderName">IMAX GT（元画像のまま）</span></div>
+  <input type="range" id="ratioSliderInput" min="143" max="239" step="1" value="143" aria-label="画面の縦横比">
+  <div class="ratioPresets"><button type="button" data-r="143" aria-pressed="true">IMAX GT 1.43</button><button type="button" data-r="190" aria-pressed="false">IMAX 1.90</button><button type="button" data-r="239" aria-pressed="false">シネスコ 2.39</button></div>
+ </div>
  <div class="ratioCompareExact" aria-label="同一の海中画像を正確な画面比率で比較">
   <article class="ratioExactCard scopeExact">
    <div class="ratioExactHead"><div><b>シネマスコープ</b><strong>2.39:1</strong></div><span>上下を大きくクロップ</span></div>
@@ -706,4 +724,9 @@ input.addEventListener('input',()=>{selectedMovie=null;out.innerHTML='<div class
 })();
 </script>
 <footer class="cinelvaLegalFooter" style="max-width:860px;margin:0 auto;padding:24px 18px 50px;color:#8b9099;font-size:12px;line-height:1.7;overflow-wrap:anywhere">This product uses the TMDB API but is not endorsed or certified by TMDB.<br>IMAX、Dolby Cinema、Dolby Atmos、4DX、ScreenXなどの名称は各社の商標または登録商標です。Cinelvaは各社と提携・承認関係にありません。<br><a href="credits.html" style="color:#9dc8ff">Credits / Data Sources</a></footer>
+<script>
+(()=>{const root=document.getElementById('ratioSlider');if(!root)return;const input=root.querySelector('#ratioSliderInput'),val=root.querySelector('#ratioSliderValue'),name=root.querySelector('#ratioSliderName'),bars=root.querySelectorAll('.ratioStage i'),chips=[...root.querySelectorAll('.ratioPresets button')];
+function update(){const r=Number(input.value)/100,bar=(1-1.43/r)/2*100;bars.forEach(b=>b.style.height=Math.max(0,bar)+'%');val.textContent=r.toFixed(2)+':1';name.textContent=r<1.6?'IMAX GT（元画像のまま）':r<2.1?'IMAX（上下が少し隠れる）':'シネマスコープ（上下が大きく隠れる）';chips.forEach(c=>c.setAttribute('aria-pressed',String(Math.abs(Number(c.dataset.r)-Number(input.value))<8)))}
+input.addEventListener('input',update);chips.forEach(c=>c.addEventListener('click',()=>{input.value=c.dataset.r;update()}));update()})();
+</script>
 </body></html>

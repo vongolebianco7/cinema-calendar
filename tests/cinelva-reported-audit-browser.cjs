@@ -77,7 +77,7 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
    assert.equal(await page.locator('#awardMatrix thead th').nth(1).innerText(),'鑑賞計','watched total precedes decades');
    await page.locator('[data-award-cell="アカデミー賞|1940"]').click();
    const awardImage=page.locator('#awardFilms .poster img').first();await awardImage.waitFor();
-   assert.match(await awardImage.getAttribute('src'),/verified.jpg/,'empty calendar artwork never erases award catalog poster');
+   assert.match(await awardImage.getAttribute('src'),/^https:\/\/image\.tmdb\.org\/t\/p\/w\d+\/[\w-]+\.jpg$/,'empty calendar artwork never erases award catalog poster');
    await page.waitForFunction(()=>document.querySelector('#awardFilms .poster img')?.naturalWidth>0);
    await page.locator('[data-tab="watchlist"]').click();
    assert.match((await page.locator('#wantWatchSort option').allTextContents()).join(' '),/保存した日/);

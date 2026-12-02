@@ -77,13 +77,15 @@ test('film pool gives 1990+, varied recommendations with TMDB posters and fresh 
   const answers = d.QUESTIONS.map(question => question.choices[0].id);
   const seen = new Set();
   for (let run = 0; run < 12; run++) {
-    const picks = d.recommendMovies(answers, [], ['インターステラー']);
+    const picks = d.recommendMovies(d.QUESTIONS.map(question => question.choices[run % question.choices.length].id), [], [run % 2 ? 'インターステラー' : 'ラ・ラ・ランド']);
+    const chosen = run % 2 ? 'インターステラー' : 'ラ・ラ・ランド';
     assert.equal(picks.length, 3);
-    assert.equal(new Set(picks.map(movie => movie.genre)).size, 3, 'three different genres');
+    assert.equal(new Set(picks.map(movie => movie.title)).size, 3, 'three different films');
+    assert.ok(picks.every(movie => typeof movie.reason === 'string' && movie.reason.length > 8), 'every pick explains why');
     for (const movie of picks) {
       assert.ok(movie.year >= 1990, `${movie.title} is from 1990 or later`);
       assert.match(movie.poster, /^https:\/\/image\.tmdb\.org\/t\/p\/w\d+\//, `${movie.title} has a poster`);
-      assert.notEqual(movie.title, 'インターステラー', 'the chosen favourite is not recommended back');
+      assert.notEqual(movie.title, chosen, 'the chosen favourite is not recommended back');
       seen.add(movie.title);
     }
   }
@@ -93,4 +95,27 @@ test('film pool gives 1990+, varied recommendations with TMDB posters and fresh 
   for (let run = 0; run < 5 && !changed; run++) changed = d.createFavoriteRounds().flat().map(movie => movie.title).sort().join('|') !== first;
   assert.ok(changed, 'favourite choices are a different set each time, not the same 18 reshuffled');
   assert.ok(d.createFavoriteRounds().flat().every(movie => /^https:\/\/image\.tmdb\.org\//.test(movie.poster)));
+});
+
+test('recommendations follow logic: related to the chosen favourite, curated for the role, each with a reason', () => {
+  const fs = require('node:fs');
+  const vm = require('node:vm');
+  const pool = JSON.parse(fs.readFileSync('data/vivant-film-pool.json', 'utf8'));
+  const sandbox = { module: { exports: {} } }; sandbox.exports = sandbox.module.exports;
+  vm.runInNewContext(fs.readFileSync('js/vivant-diagnosis.js', 'utf8'), sandbox);
+  const d = sandbox.module.exports.VivantDiagnosis || sandbox.module.exports;
+  assert.equal(d.setFilmPool(pool), true);
+  const answers = d.QUESTIONS.map(question => question.choices[0].id);
+  const relatedTitles = new Set(pool.curated.related['インターステラー'].map(film => film.title));
+  for (let run = 0; run < 10; run++) {
+    const picks = d.recommendMovies(answers, [], ['インターステラー']);
+    const related = picks.filter(movie => movie.reason.startsWith('『インターステラー』が好きなあなたへ'));
+    assert.ok(related.length >= 1 && related.every(movie => relatedTitles.has(movie.title)), 'a pick is related to the favourite');
+    assert.ok(picks.some(movie => /タイプに：/.test(movie.reason)), 'a pick is curated for the diagnosed role');
+  }
+  for (const [role, films] of Object.entries(pool.curated.roles)) assert.ok(films.length >= 3, `${role} has curated films`);
+  for (const [title, films] of Object.entries(pool.curated.related)) assert.ok(films.length >= 2 && films.every(film => film.year >= 1990 && film.poster), `${title} related films`);
+  // Watched films are not suggested.
+  const watchedId = `tmdb-${pool.curated.related['インターステラー'][0].id}`;
+  assert.ok(!d.recommendMovies(answers, [watchedId], ['インターステラー']).some(movie => movie.id === watchedId));
 });

@@ -144,3 +144,13 @@ assert.equal(model.stars(4),'★★★★☆');}
  assert.ok(by(rows,'imax').score>=min,title+' IMAX must be scored from official Filmed For IMAX evidence');
  assert.equal(by(rows,'imax').verifiedVersion,true,title+' has verified IMAX evidence');
  assert.ok(by(rows,'imax').sources.some(s=>/imax\.com/.test(s.url)),title+' cites an official IMAX source');}}
+
+// Nolan's earlier IMAX-camera films are scored from IMAX official pages; 35mm-shot films with only an IMAX release are not.
+{for(const [title,year,id] of [['Dunkirk',2017,374720],['Tenet',2020,577922]]){
+ const rows=model.scoreMovie({...movie(title,year,{genres:['Action','Thriller'],overview:'large scale spectacle'}),tmdbId:id,id},evidence);
+ assert.ok(by(rows,'imax').score>=3,title+' IMAX is scored from IMAX-camera evidence');
+ assert.equal(by(rows,'imax').verifiedVersion,true,title+' has verified IMAX evidence');
+ assert.ok(by(rows,'imax').sources.some(s=>/imax\.com/.test(s.url)),title+' cites an official IMAX source');}
+ const dd=model.scoreMovie(movie('Disclosure Day',2026,{genres:['Science Fiction','Thriller'],overview:'first contact'}),evidence);
+ assert.equal(by(dd,'imax').score,0,'Disclosure Day was shot on 35mm, so its IMAX release gets no score');
+ assert.equal(by(dd,'imax').scored,false);}

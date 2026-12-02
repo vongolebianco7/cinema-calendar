@@ -18,6 +18,12 @@ const mockBackendApi=require('./helpers/mock-backend-api.cjs');
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   const pick=async film=>{current=film;await page.locator('#formatFilm').fill(film.title);await page.locator('[data-candidate-index="0"]').waitFor();await page.locator('[data-candidate-index="0"]').click();await page.locator('.formatBest').waitFor()};
   await page.goto(`http://127.0.0.1:${port}/experience.html`,{waitUntil:'domcontentloaded'});
+  // 0) 初期表示から作品例を押して試せる。
+  assert.equal(await page.locator('.formatTryChip').count(),4);
+  await page.locator('.formatTryChip').first().click();
+  assert.equal(await page.locator('#formatFilm').inputValue(),'インターステラー');
+  await page.locator('[data-candidate-index="0"]').waitFor();
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true,'no horizontal overflow with the try chips');
   // 1) アニメは4DX/MX4Dが一押しにならず、結論カードが1つだけ出る。
   await pick(films.anime);
   assert.equal(await page.locator('.formatBest').count(),1);

@@ -74,3 +74,22 @@ test('ポスタークイズは1980年以降の知名度が高い作品を300件�
   assert.deepEqual(catalog.selection.decade_counts, { '1980s': 25, '1990s': 50, '2000s': 70, '2010s': 110, '2020s': 45 });
   assert.match(catalog.source, /3,000 votes/);
 });
+
+test('E.T.のように一致させにくい題名も、表記ゆれ・かな違い・軽い打ち間違いで候補に出て、完全一致が先頭に並ぶ', () => {
+  const quiz = require('../js/cinelva-poster-quiz.js');
+  const payload = { movies: [
+    { tmdbId: 1, title: 'セット', year: '2000' },
+    { tmdbId: 601, title: 'E.T.', original_title: 'E.T. the Extra-Terrestrial', year: '1982', votes: 100 },
+    { tmdbId: 2, title: 'スター・ウォーズ', year: '1977' },
+    { tmdbId: 3, title: 'インターステラー', year: '2014' }
+  ] };
+  for (const query of ['ET', 'e.t', 'E.T.', 'イーティー']) {
+    const hit = quiz.movieSuggestions(payload, query).find(movie => movie.title === 'E.T.');
+    assert.ok(hit, `"${query}" finds E.T.`);
+  }
+  assert.equal(quiz.movieSuggestions(payload, 'et')[0].title, 'E.T.');
+  assert.ok(quiz.movieSuggestions(payload, 'すたーうおーず').some(movie => movie.title === 'スター・ウォーズ'));
+  assert.ok(quiz.movieSuggestions(payload, 'インターステラ').some(movie => movie.title === 'インターステラー'));
+  assert.ok(quiz.movieSuggestions(payload, 'インタステラー').some(movie => movie.title === 'インターステラー'), 'one missing character is tolerated');
+  assert.equal(quiz.movieSuggestions(payload, 'ゴジラ').length, 0);
+});

@@ -108,3 +108,10 @@ html[data-theme="light"] .wrap{--fg-card:#fffefa;--fg-ink:#242521;--fg-sub:#4f52
 }
 .fgMore{display:inline-flex;margin-top:4px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:700;color:var(--fg-link);text-decoration:none}
 @media(max-width:760px){.fgSeatGrid{grid-template-columns:1fr 1fr;gap:8px}.fgSeat{padding:12px}.fgSeat p{font-size:13px}.fgSeats{gap:2px}}
+
+/* ライト表示でも既存タブの見出しを読めるようにする（暗いカード上の見出し・明るい背景上の小見出し） */
+html[data-theme="light"] .ratioExactHead b,
+html[data-theme="light"] .gtTheater b,
+html[data-theme="light"] .normalQ h3,
+html[data-theme="light"] .audioCard h3.standardAudioTitle{color:#f4efe5!important}
+html[data-theme="light"] .sectionSubHead h3{color:var(--text)!important}

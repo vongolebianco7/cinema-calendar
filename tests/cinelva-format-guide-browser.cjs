@@ -57,6 +57,11 @@ const mockBackendApi=require('./helpers/mock-backend-api.cjs');
   await page.goto(base+'?tab=price',{waitUntil:'domcontentloaded'});
   await page.locator('#fgTotal strong').waitFor();
   assert.equal(await page.locator('#formatFinder').isVisible(),false);
+  // ライト表示でも、暗いカード上の見出し（画角タブ）が読める明るい色になる。
+  await page.goto(base+'?tab=aspect',{waitUntil:'domcontentloaded'});
+  await page.evaluate(()=>{document.documentElement.dataset.theme='light'});
+  const headLum=await page.locator('.ratioExactHead b').first().evaluate(el=>{const [r,g,b]=getComputedStyle(el).color.match(/[\d.]+/g).map(Number);return (0.2126*r+0.7152*g+0.0722*b)/255});
+  assert.ok(headLum>0.7,'light theme: card heading on dark card must be light ('+headLum+')');
   // おすすめの判定結果: 注釈は「判定のしくみ」にまとめ、共有ボタンを出す。
   await page.goto(base,{waitUntil:'domcontentloaded'});
   await page.locator('#formatFilm').fill('テスト作品');await page.locator('[data-candidate-index="0"]').click();

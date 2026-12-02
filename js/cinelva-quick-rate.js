@@ -430,7 +430,7 @@ function attachInlineScore(button,movie) {
  // Compact geometry: two 17px rating rows beside two 26x43px action hit areas.
  const force=(el,values)=>Object.entries(values).forEach(([k,v])=>el.style.setProperty(k,v,'important'));
  force(ratings,{'display':'grid','grid-template-columns':'minmax(0,1fr)','grid-template-rows':'17px 17px','grid-column':'1','grid-row':'1','align-items':'center','width':'100%','min-width':'0','height':'35px','min-height':'35px','max-height':'35px','gap':'1px','overflow':'hidden','visibility':'visible','opacity':'1'});
- for(const line of [personal,audience])force(line,{'display':'grid','grid-template-columns':'minmax(0,1fr) auto','align-items':'center','gap':'2px','width':'100%','min-width':'0','height':'17px','min-height':'17px','max-height':'17px','font-size':'10px','line-height':'17px','overflow':'hidden','white-space':'nowrap','visibility':'visible'});
+ for(const line of [personal,audience])force(line,{'display':'grid','grid-template-columns':'minmax(0,1fr) auto','align-items':'center','gap':'2px','width':'100%','min-width':'0','height':'17px','min-height':'17px','max-height':'17px','font-size':'11px','line-height':'17px','overflow':'hidden','white-space':'nowrap','visibility':'visible'});
  // Tap targets: when the card has room, each action owns a 26x43px hit area (full control height) and the visible box is drawn on the icon.
  // Very narrow cards keep the original stacked 17px geometry so actions never overflow the card.
  const applyActionGeometry=wide=>{

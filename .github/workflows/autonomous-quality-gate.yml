@@ -57,17 +57,17 @@ jobs:
     name: iPhone-size smoke test (Chromium + WebKit, no AI)
     runs-on: ubuntu-24.04
     timeout-minutes: 12
+    # Browsers and their OS dependencies are preinstalled in this image, which
+    # avoids the slow apt download of WebKit prerequisites on every run.
+    container:
+      image: mcr.microsoft.com/playwright:v1.55.0-noble
+      options: --ipc=host
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
       - name: Install temporary Playwright dependency
         run: npm install --no-save --no-package-lock playwright@1.55.0
-      - name: Install Chromium and WebKit
-        run: |
-          bash scripts/prepare-browser-ci.sh
-          npx playwright install --with-deps chromium webkit
+      - name: Ensure Python for the static server
+        run: command -v python3 >/dev/null || (apt-get update && apt-get install -y --no-install-recommends python3)
       - name: Start static server
         run: python3 -m http.server 4173 >/tmp/cinemap-http.log 2>&1 &
       - name: Run mobile checks in Chromium

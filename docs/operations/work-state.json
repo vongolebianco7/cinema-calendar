@@ -1,42 +1,37 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-01T00:04:11.000Z",
-  "status": "blocked",
+  "updated_at": "2026-12-02T10:40:00.000Z",
+  "status": "in_progress",
   "issue": 239,
   "base_branch": "main",
-  "base_sha": "41bbfbb419c065df95c127515d1e8e75f0cc2166",
-  "branch": "main",
-  "head_sha": "41bbfbb419c065df95c127515d1e8e75f0cc2166",
+  "base_sha": "2b0710323164101920418e41fded125aeef2c00b",
+  "branch": "claude/fix-dashboard-cls",
+  "head_sha": "2b0710323164101920418e41fded125aeef2c00b",
   "pull_request": {
-    "number": 977,
-    "url": "https://github.com/vongolebianco7/cinema-calendar/pull/977",
-    "state": "merged",
-    "merge_sha": "see main history (#977, #972, #968, #964, #961, #959, #957, #954)"
+    "number": 1040,
+    "url": "https://github.com/vongolebianco7/cinema-calendar/pull/1040",
+    "state": "open"
   },
   "open_pull_requests": [
     {
-      "number": 901,
-      "url": "https://github.com/vongolebianco7/cinema-calendar/pull/901",
-      "title": "test: verify persisted feedback status",
-      "note": "stale base; WebKit test isolation commits ported via #954/#957; remaining content needs a rebase onto current main before any merge"
+      "number": 1040,
+      "title": "My Cinelva: ダッシュボードCLS修正",
+      "note": "main の Scored mobile basics 失敗(#1027起因、390px CLS 0.195)の修正。ローカルで4ケースCLS 0"
     },
     {
-      "number": 903,
-      "url": "https://github.com/vongolebianco7/cinema-calendar/pull/903",
-      "title": "chore: prevent backend preview deployment fan-out",
-      "note": "stale base (would revert generated data); substantive change NOT ported; re-evaluate against cloudflare-worker-preview.yml before merging or closing"
+      "number": 1039,
+      "title": "上映方式: IMAX根拠の追加と初期表示の改善",
+      "note": "別チャットで作業中。他のチャットは触らない"
     },
     {
-      "number": 973,
-      "url": "https://github.com/vongolebianco7/cinema-calendar/pull/973",
-      "title": "mobile improvements",
-      "note": "not reviewed in this run"
+      "number": 1038,
+      "title": "映画を探す・映画館: 小さな注記を減らす",
+      "note": "取り消されたCIを再実行中。緑ならマージ可"
     },
     {
-      "number": 978,
-      "url": "https://github.com/vongolebianco7/cinema-calendar/pull/978",
-      "title": "My Best 10 year-end share flow",
-      "note": "not reviewed in this run"
+      "number": 1028,
+      "title": "権利対応: TMDB帰属・商標・109 robots.txtガード",
+      "note": "CI再実行中。109シネマズのサイトポリシー本文はオーナーの目視確認待ち(HUMAN_REQUIRED)"
     }
   ],
   "work_items": [
@@ -113,6 +108,19 @@
       "issue": 239,
       "pr": 953,
       "acceptance": "PR #953 merged as 1a05f9c5772f5e1a9abaf7006d757b09b7e83006 after exact-head checks passed. Post-merge run 46465080926 timed out waiting 45 seconds for all three VIVANT recommendation posters. Partial artifact ID 15400293382 contains 11 screen captures and a report; full VIVANT result capture remains incomplete."
+    },
+    {
+      "id": "P0-MAIN-CI-CLS-1027",
+      "title": "My Cinelva ダッシュボードのCLS回帰",
+      "status": "pr_open",
+      "pr": 1040,
+      "acceptance": "tests/product/performance-score.mjs の 390/1280px × 0/1000件 がすべて pass。main の Scored mobile basics が緑。"
+    },
+    {
+      "id": "P2-ROUTE-AUDIT-WEBKIT-TIMEOUT",
+      "title": "route audit shard3 WebKit の240sタイムアウト(critic.html 1280 dark)",
+      "status": "observed_flaky",
+      "acceptance": "main で連続3回 shard3 が成功、または原因特定"
     }
   ],
   "verification": [
@@ -234,5 +242,5 @@
     "No scraping, paid service, billing action, user secret, alternate account, or Vercel deployment was used.",
     "Cinelva public production was verified through the Cloudflare-facing canonical domain; mobile visual CI passed in Chromium and WebKit."
   ],
-  "next_action": "Review open PRs #973/#978 against current main and the quality gate; rebase or retire #901/#903 (do not merge as-is); verify marketing screenshot artifact; produce #244 per-service/month coverage and discovery counts; decide on Workers Logs only after the free allowance under Cloudflare Observability pricing is confirmed."
+  "next_action": "複数チャットの並行作業を止め、このチャット(またはタスク1つずつ)に集約する。#1040/#1038 をCI緑でマージ→本番レシート再発行。#1028 は109規約の目視確認後にマージ。route audit WebKit のタイムアウトを監視。#1039 は作成元チャットに任せる。"
 }

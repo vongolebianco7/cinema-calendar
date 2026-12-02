@@ -1,14 +1,14 @@
 """Refresh must preserve canonical IDs and never infer a film from an event year."""
-import ast,re,unittest
+import ast,re,unicodedata,unittest
 from pathlib import Path
 source=ast.parse(Path('scripts/update_movies.py').read_text())
-helpers=ast.Module(body=[n for n in source.body if isinstance(n,ast.FunctionDef) and n.name in ['search_movie_match','verified_movie_metadata']],type_ignores=[])
+helpers=ast.Module(body=[n for n in source.body if isinstance(n,ast.FunctionDef) and n.name in ['search_movie_match','verified_movie_metadata','title_variants']],type_ignores=[])
 class RefreshIdentity(unittest.TestCase):
  def setUp(self):
   self.calls=[]
   self.rows=[]
   def get(path,args):self.calls.append((path,args));return {'results':self.rows}
-  self.ns={'re':re,'TITLE_ALIASES':{},'norm_movie_title':lambda s:re.sub(r'\W','',str(s or '')).lower(),'get':get,'details':lambda mid:{'id':mid,'title':'Verified film'}}
+  self.ns={'re':re,'unicodedata':unicodedata,'TITLE_ALIASES':{},'norm_movie_title':lambda s:re.sub(r'\W','',str(s or '')).lower(),'get':get,'details':lambda mid:{'id':mid,'title':'Verified film'}}
   exec(compile(helpers,'helpers','exec'),self.ns)
  def test_event_date_and_local_id_do_not_trigger_title_search(self):
   self.assertIsNone(self.ns['verified_movie_metadata']({'id':550,'title':'Movie','date':'2026-10-20'}));self.assertEqual(self.calls,[])

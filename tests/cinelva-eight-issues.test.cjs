@@ -21,9 +21,12 @@ test('ranking deduplicates normalized identity after gross sorting',()=>{
  assert.ok(new Set(normalized).size<rows.length,'fixture contains normalized duplicates to guard');
 });
 test('Interstellar receives explicit IMAX recommendation evidence',()=>{
- assert.match(experience,/interstellar/);
- assert.match(experience,/s\.IMAX=5/);
- assert.match(experience,/www\.imax\.com\/movie\/interstellar/);
+ // The experience page uses the shared screening model; curated evidence lives in data/screening_format_evidence.json.
+ const model=require('../js/screening-model-v7.js'),db=JSON.parse(fs.readFileSync('data/screening_format_evidence.json','utf8'));
+ const rows=model.scoreMovie({id:157336,tmdbId:157336,title:'インターステラー',original_title:'Interstellar',year:2014,genres:['Science Fiction','Adventure','Drama'],overview:''},db),imax=rows.find(x=>x.key==='imax');
+ assert.ok(imax.verifiedVersion);assert.ok(imax.score>=4);
+ assert.ok(imax.sources.some(x=>/www\.imax\.com\/movie\/interstellar/.test(x.url)));
+ assert.match(experience,/js\/screening-model-v7\.js/);
 });
 test('cast links and poster fallback are present',()=>{
  assert.match(search,/URLSearchParams\(\/\^\\d\+\$\/\.test\(String\(id\)\)\?/);

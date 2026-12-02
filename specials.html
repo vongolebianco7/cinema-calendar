@@ -10,7 +10,7 @@
 <link rel="icon" href="assets/cinelva-icon.png?v=20261201-icon" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261201-fullbleed">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/theme.css?v=20261202-type">
 <script src="js/theme.js?v=20261023-frame-2"></script>
 <style>
 :root{color-scheme:dark;--bg:#090909;--text:#f4f4f4;--muted:#999;--line:#292929;--gold:#e5b64d}
@@ -40,13 +40,13 @@
  .gMenuBtn{width:36px}
 }
 @media(max-width:370px){.gBrandImage{width:29px;height:29px}.gBrandWord{font-size:18px}}
-main{max-width:900px;margin:auto;padding:30px 18px max(48px,env(safe-area-inset-bottom))}.eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.15em}.hero{margin-bottom:24px}.hero h1{font-size:clamp(30px,7vw,44px);line-height:1.1;margin:9px 0 8px;letter-spacing:-.03em}.hero p{color:var(--muted);font-size:14px;margin:0}
+main{max-width:900px;margin:auto;padding:30px 18px max(48px,env(safe-area-inset-bottom))}.eyebrow{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.15em}.hero{margin-bottom:24px}.hero h1{font-size:clamp(30px,7vw,44px);line-height:1.1;margin:9px 0 8px;letter-spacing:-.03em}.hero p{color:var(--muted);font-size:14px;margin:0}
 .specialGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .specialCard{display:flex;flex-direction:column;border:1px solid #2f2f2f;border-radius:16px;overflow:hidden;background:#111;transition:border-color .15s,transform .15s}.specialCard:active{transform:scale(.99)}@media(hover:hover){.specialCard:hover{border-color:#6b5628}}
 .specialArt{position:relative;height:200px;padding:18px 0 0;overflow:hidden;background:#0c0c0c;display:flex;align-items:center;justify-content:center}
 .artFan{align-items:flex-end;padding-bottom:0}.artFan img{position:relative;width:27%;aspect-ratio:2/3;object-fit:cover;border-radius:6px;box-shadow:0 8px 22px #000a;margin:0 -3%;transform:translateY(12px) rotate(-6deg)}.artFan img:nth-child(2){z-index:2;width:30%;transform:translateY(8px)}.artFan img:nth-child(3){transform:translateY(12px) rotate(6deg)}
 .artHint{align-items:flex-end}.hintPoster{position:relative;display:block;height:100%;aspect-ratio:2/3;margin-bottom:-8px}.hintPoster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:6px;filter:blur(8px) brightness(.65)}.hintPoster img.sharp{filter:none;border-radius:0;clip-path:circle(19% at 50% 36%)}.hintPoster:after{content:"";position:absolute;inset:0;border-radius:6px;box-shadow:inset 0 0 0 1px #ffffff14;pointer-events:none}
-.specialBody{display:flex;flex-direction:column;gap:8px;padding:20px 20px 20px;flex:1}.specialCard .tag{align-self:flex-start;background:none;padding:0;color:var(--gold);font-size:11px;font-weight:700;letter-spacing:.1em}.specialCard h2{font-size:22px;line-height:1.25;margin:0}.specialCard p{color:#b6b6b6;font-size:13.5px;line-height:1.7;margin:0 0 10px}.specialAction{display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-top:auto;padding:10px 16px;border-radius:9px;color:#17130b;background:var(--gold);font-weight:800}.note{color:#999;font-size:11px;margin-top:10px}.footer{border-top:1px solid var(--line);margin-top:26px;padding-top:16px;color:#888;font-size:11px}
+.specialBody{display:flex;flex-direction:column;gap:8px;padding:20px 20px 20px;flex:1}.specialCard .tag{align-self:flex-start;background:none;padding:0;color:var(--gold);font-size:12px;font-weight:700;letter-spacing:.1em}.specialCard h2{font-size:22px;line-height:1.25;margin:0}.specialCard p{color:#b6b6b6;font-size:13.5px;line-height:1.7;margin:0 0 10px}.specialAction{display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-top:auto;padding:10px 16px;border-radius:9px;color:#17130b;background:var(--gold);font-weight:800}.note{color:#999;font-size:12px;margin-top:10px}.footer{border-top:1px solid var(--line);margin-top:26px;padding-top:16px;color:#888;font-size:12px}
 html[data-theme="light"]{color-scheme:light;--bg:#f6f4ef;--text:#242521;--muted:#5b5c57;--line:#d5d1c8;--gold:#9a7022}
 html[data-theme="light"] .specialCard{background:#fffefa;color:#242521;border-color:#d2cec4}html[data-theme="light"] .specialArt{background:#ece8de}html[data-theme="light"] .specialCard p,html[data-theme="light"] .note,html[data-theme="light"] .footer{color:#565750}html[data-theme="light"] .specialAction{color:#fff;background:#89631c;border-color:#89631c}
 @media(max-width:620px){main{padding:24px 14px max(42px,env(safe-area-inset-bottom))}.specialGrid{grid-template-columns:1fr;gap:12px}.specialArt{height:168px}}
@@ -89,6 +89,6 @@ html[data-theme="light"] .specialCard{background:#fffefa;color:#242521;border-co
 <script>
 (()=>{const b=document.getElementById("gMenuBtn"),d=document.getElementById("gDrawer"),m=document.getElementById("gDrawerMask"),x=document.getElementById("gDrawerClose");if(!b||!d||!m)return;const open=()=>{d.classList.add("show");m.classList.add("show")},close=()=>{d.classList.remove("show");m.classList.remove("show")};b.addEventListener("click",open);m.addEventListener("click",close);x&&x.addEventListener("click",close);document.addEventListener("keydown",e=>{if(e.key==="Escape")close()})})();
 </script>
-<footer class="cinelvaLegalFooter" style="max-width:860px;margin:0 auto;padding:24px 18px 50px;color:#8b9099;font-size:11px;line-height:1.7;overflow-wrap:anywhere">This product uses the TMDB API but is not endorsed or certified by TMDB.<br>IMAX、Dolby Cinema、Dolby Atmos、4DX、ScreenXなどの名称は各社の商標または登録商標です。Cinelvaは各社と提携・承認関係にありません。<br><a href="credits.html" style="color:#9dc8ff">Credits / Data Sources</a></footer>
+<footer class="cinelvaLegalFooter" style="max-width:860px;margin:0 auto;padding:24px 18px 50px;color:#8b9099;font-size:12px;line-height:1.7;overflow-wrap:anywhere">This product uses the TMDB API but is not endorsed or certified by TMDB.<br>IMAX、Dolby Cinema、Dolby Atmos、4DX、ScreenXなどの名称は各社の商標または登録商標です。Cinelvaは各社と提携・承認関係にありません。<br><a href="credits.html" style="color:#9dc8ff">Credits / Data Sources</a></footer>
 </body>
 </html>

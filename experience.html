@@ -497,13 +497,48 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
 </section>
 <nav class="expTabs" aria-label="上映方式の比較カテゴリ">
  <button type="button" class="expTab active" data-exp-tab="recommend" aria-selected="true">おすすめ</button>
+ <button type="button" class="expTab" data-exp-tab="now" aria-selected="false">上映中</button>
+ <button type="button" class="expTab" data-exp-tab="quiz" aria-selected="false">診断</button>
+ <button type="button" class="expTab" data-exp-tab="theater" aria-selected="false">劇場・座席</button>
+ <button type="button" class="expTab" data-exp-tab="price" aria-selected="false">料金</button>
  <button type="button" class="expTab" data-exp-tab="aspect" aria-selected="false">画角</button>
  <button type="button" class="expTab" data-exp-tab="visual" aria-selected="false">映像</button>
  <button type="button" class="expTab" data-exp-tab="audio" aria-selected="false">音響</button>
  <button type="button" class="expTab" data-exp-tab="special" aria-selected="false">体感</button>
+ <button type="button" class="expTab" data-exp-tab="glossary" aria-selected="false">用語</button>
 </nav>
 <section class="decisionBox expTabPanel" id="formatFinder" data-exp-panel="recommend"><h2>作品から上映方式を選ぶ</h2><p>作品名を入力すると候補が表示されます。正しい作品を選んでからおすすめを表示します。</p><div class="filmPicker livePicker"><input id="formatFilm" type="search" placeholder="作品名を入力（例：スター・ウォーズ）" aria-label="上映方式を選ぶ作品名" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="formatCandidates" aria-expanded="false"></div><div class="filmCandidates" id="formatCandidates" role="listbox" hidden></div><div class="selectedMovieCard" id="formatSelectedMovie" hidden></div><div class="formatResult" id="formatResult"><div class="decisionNote">2文字以上入力すると候補が表示されます。</div><div class="formatTry"><span>まず試す</span><button type="button" class="formatTryChip" data-try="インターステラー">インターステラー</button><button type="button" class="formatTryChip" data-try="ダンケルク">ダンケルク</button><button type="button" class="formatTryChip" data-try="オッペンハイマー">オッペンハイマー</button><button type="button" class="formatTryChip" data-try="DUNE">DUNE</button></div><p class="formatTryNote">IMAXは撮影方法まで確認できた作品だけ採点します。上の作品名を押すと、実際の判定例を見られます。</p></div></section>
 
+
+<section class="section expTabPanel fgPanel" id="now-playing-formats" data-exp-panel="now" hidden>
+ <div class="sectionHead"><h2>上映中の作品を方式別に</h2><p>劇場公式の上映スケジュールと、IMAX・Dolbyなどの公式情報から分けています。作品を押すと詳細を開きます。</p></div>
+ <div class="fgHowTo">
+  <h3>「拡大上映」のIMAXを見分ける</h3>
+  <ol>
+   <li><b>「Filmed for IMAX」と書かれているか</b>　作品の公式サイトやIMAX公式で確認できます。</li>
+   <li><b>IMAXカメラで撮影されたか</b>　IMAXフィルムカメラかIMAX認証のデジタルカメラです。</li>
+   <li><b>上下に広がる場面があるか</b>　画面比率1.90:1や1.43:1の「拡張画角」です。</li>
+  </ol>
+  <p>どれにも当てはまらなければ、通常の画面を大きく映すだけの拡大上映です。音と明るさは良くなりますが、見える範囲は通常上映と同じなので、Cinelvaは点数をつけません。<button type="button" class="fgInline" data-fg-go="aspect">見える範囲の違いを見る</button></p>
+ </div>
+ <div id="fgNow"></div>
+</section>
+<section class="section expTabPanel fgPanel" id="format-quiz" data-exp-panel="quiz" hidden>
+ <div class="sectionHead"><h2>上映方式えらび診断</h2><p>作品のタイプと好みを選ぶと、合う上映方式が分かります。</p></div>
+ <div id="fgQuiz"></div>
+</section>
+<section class="section expTabPanel fgPanel" id="theater-seat-guide" data-exp-panel="theater" hidden>
+ <div class="sectionHead"><h2>劇場の違いと座席えらび</h2><p>同じ上映方式でも、劇場の設備と座る位置で体験が変わります。</p></div>
+ <div id="fgTheater"></div>
+</section>
+<section class="section expTabPanel fgPanel" id="format-prices" data-exp-panel="price" hidden>
+ <div class="sectionHead"><h2>料金と割引</h2><p>上映方式ごとの追加料金と、割引と組み合わせたときの合計です。</p></div>
+ <div id="fgPrice"></div>
+</section>
+<section class="section expTabPanel fgPanel" id="format-glossary" data-exp-panel="glossary" hidden>
+ <div class="sectionHead"><h2>上映方式の用語</h2><p>劇場や公式サイトで見かける言葉を短く説明します。</p></div>
+ <div id="fgGlossary"></div>
+</section>
 
 <section class="section expSection expTabPanel" id="aspect" data-exp-panel="aspect" hidden>
  <div class="sectionHead"><h2>見える範囲</h2><p>この比較では通常上映をシネマスコープ（2.39:1）として表示。同じ1枚の1.43:1画像を、横幅を変えずに上下だけ中央クロップして比較します。</p></div>
@@ -527,7 +562,7 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
   </article>
  </div>
 
- <div class="formula">元画像：1500 × 1049 px（1.42993:1）。中央クロップ後：シネマスコープ 1500 × 628 px（2.38854:1）／ IMAX 1500 × 789 px（1.90114:1）／ IMAX GT 1500 × 1049 px（1.42993:1）。<br>※画像を横方向へ引き伸ばしていません。3つとも同じ元画像です。</div>
+ <p class="fgLead">3つとも同じ1枚の画像です。横幅はそのままで、上下だけを切り取って比べています。</p>
 </section>
 
 <section class="section expSection expTabPanel" id="visual" data-exp-panel="visual" hidden>
@@ -537,7 +572,7 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
 <article class="qualityCard imaxQ"><h3>IMAXレーザー</h3><div class="qualityDemo"><div class="qScreen qImax"></div></div><p><b>高輝度・高精細</b> — 明部の抜けと細部の見通しを意識した表現。</p><a class="screenLink" href="theaters.html?format=IMAX">IMAX対応スクリーンを見る →</a></article>
 <article class="qualityCard dolbyQ"><h3>Dolby Cinema</h3><div class="qualityDemo"><div class="qScreen qDolby"></div></div><p><b>深い黒・高コントラスト</b> — 暗部と光の差を強調した表現。</p><a class="screenLink" href="theaters.html?format=Dolby%20Cinema">Dolby Cinema対応スクリーンを見る →</a></article>
 </div>
- <div class="formula">※特徴を理解しやすくするためのイメージ比較です。実際の見え方は作品マスター・劇場設備・座席位置などで変わります。</div>
+ <p class="fgLead">違いが分かりやすいように表現したイメージです。実際の見え方は作品や劇場、座る位置で変わります。</p>
 </section>
 
 <section class="section expSection expTabPanel" id="audio" data-exp-panel="audio" hidden>
@@ -569,6 +604,8 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
 </section>
 
 <section class="section expTabPanel" id="imax-gt-theaters" data-exp-panel="aspect" hidden><div class="sectionHead"><div><div class="eyebrow">VERIFIED SCREENS</div><h2>IMAX GTを観られる映画館・スクリーン</h2></div><p>公式劇場ページでスクリーンまで確認できた国内のIMAX GT。通常のIMAXレーザーとは分けて表示します。</p></div><div class="gtTheaters"><article class="gtTheater"><b>グランドシネマサンシャイン 池袋</b><strong>シアター12</strong><span class="note">東京都 · IMAX GT</span><a href="https://www.cinemasunshine.co.jp/pages/gdcs/" target="_blank" rel="noopener noreferrer">劇場公式で確認 →</a></article><article class="gtTheater"><b>109シネマズ大阪エキスポシティ</b><strong>シアター11</strong><span class="note">大阪府 · IMAX GT</span><a href="https://109cinemas.net/osaka-expocity/establishment.html" target="_blank" rel="noopener noreferrer">劇場公式で確認 →</a></article></div></section></main>
+<link rel="stylesheet" href="assets/format-guide.css?v=20261202-guide">
+<script src="js/cinelva-format-guide.js?v=20261202-guide"></script>
 <script>
 (()=>{const b=document.getElementById("gMenuBtn"),d=document.getElementById("gDrawer"),m=document.getElementById("gDrawerMask"),x=document.getElementById("gDrawerClose");if(!b||!d||!m)return;const open=()=>{d.classList.add("show");m.classList.add("show")},close=()=>{d.classList.remove("show");m.classList.remove("show")};b.addEventListener("click",open);m.addEventListener("click",close);x&&x.addEventListener("click",close)})();
 </script>

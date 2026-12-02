@@ -9,6 +9,8 @@ on:
       - "tests/cinelva-ocean-route-retirement.cjs"
       - "tests/cinelva-ocean-workflow-retirement.test.cjs"
       - "js/cinelva-*.js"
+      - "assets/format-guide.css"
+      - "tests/cinelva-format-guide-browser.cjs"
       - "js/data-backup.js"
       - "my-cinelva/**"
       - "scripts/continuous-visual-qa.mjs"
@@ -212,6 +214,8 @@ jobs:
           CINELVA_BROWSER=webkit NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-secondary-cards-browser.cjs
           NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-experience-recommend-browser.cjs
           CINELVA_BROWSER=webkit NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-experience-recommend-browser.cjs
+          NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-format-guide-browser.cjs
+          CINELVA_BROWSER=webkit NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-format-guide-browser.cjs
           NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-ocean-route-retirement.cjs
           CINELVA_BROWSER=webkit NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-ocean-route-retirement.cjs
           node --test tests/cinelva-ocean-workflow-retirement.test.cjs

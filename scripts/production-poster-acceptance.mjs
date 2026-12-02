@@ -76,14 +76,17 @@ async function settleImages(page, { forceEager = false } = {}) {
   // image; anything still pending after this bounded window remains a failure
   // in the final DOM snapshot.
   await page.waitForFunction(() => [...document.images]
-    .filter(image => /^https?:/.test(image.getAttribute('src') || ''))
+    .filter(image => /^https?:/.test(image.getAttribute('src') || '') && (image.offsetWidth > 0 || image.offsetHeight > 0))
     .every(image => image.complete), null, { timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(100);
 }
 
 async function imageResult(page, name, imageResponses) {
   const result = await page.evaluate(() => {
-    const candidates = [...document.images].filter(image => /^https?:/.test(image.getAttribute('src') || ''));
+    // Lazy images inside hidden panels (0x0, never scrolled into view) are not user-visible and the
+    // browser never fetches them; only rendered images count toward the acceptance audit.
+    const candidates = [...document.images].filter(image => /^https?:/.test(image.getAttribute('src') || '')
+      && (image.offsetWidth > 0 || image.offsetHeight > 0));
     const describe = image => ({
       alt: image.alt || '',
       src: image.currentSrc || image.getAttribute('src') || '',

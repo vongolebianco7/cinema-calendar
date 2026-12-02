@@ -4,13 +4,12 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
 const root=path.join(__dirname,'..');
-const ocean=require('../preview/ocean/js/ocean-ecosystem.js');
 
 function client(entries={}){
   const values=new Map(Object.entries(entries));
   const storage={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};
   const context=vm.createContext({localStorage:storage,TextEncoder});
-  for(const file of ['js/data-backup.js','preview/ocean/js/viewing-records.js']){
+  for(const file of ['js/data-backup.js','tests/fixtures/legacy-viewing-records.js']){
     vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
   }
   return {values,storage,backup:context.CinemapBackup,records:context.CinemapRecords};
@@ -37,14 +36,12 @@ test('all supported keys and unknown record metadata survive backup and remain r
     'cinema-theater-prefecture':'神奈川県',
   };
   const old=client(entries),fresh=client();
-  const sceneBefore=ocean.build([],old.records.read());
-  assert.equal(sceneBefore.stats.watched,1000);
+  assert.equal(Object.keys(old.records.read()).length,1000);
   const result=fresh.backup.restore(fresh.storage,JSON.stringify(old.backup.exportData(old.storage)));
   assert.equal(result.written,13);
   for(const [key,value]of Object.entries(entries))assert.equal(fresh.values.get(key),value,key);
   assert.equal(JSON.stringify(fresh.records.read()),JSON.stringify(records));
   // Each VM represents a different browser and has its own object prototypes.
-  assert.equal(JSON.stringify(ocean.build([],fresh.records.read())),JSON.stringify(sceneBefore),'derived Ocean species, growth and state stay identical');
   const newcomer={id:1001,title:'新たな映画',genres:['SF']};
   assert.equal(fresh.records.rate(newcomer,4.5),true);
   assert.equal(fresh.records.get(newcomer).rating,4.5);

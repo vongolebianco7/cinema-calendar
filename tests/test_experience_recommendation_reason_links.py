@@ -10,8 +10,8 @@ class ExperienceRecommendationReasonLinksTests(unittest.TestCase):
         self.assertIn('formatReasonBody', text)
         self.assertIn('class="formatScoreCta"', text)
         self.assertIn('data-go-tab=', text)
-        self.assertIn("function tabFor(k){return k==='IMAX'?'aspect'", text)
-        self.assertNotIn("k==='通常上映'?'aspect'", text)
+        self.assertIn("function tabFor(k){return k==='imax'?'aspect'", text)
+        self.assertNotIn("k==='standard'?'aspect'", text)
 
 if __name__ == '__main__':
     unittest.main()

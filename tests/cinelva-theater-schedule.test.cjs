@@ -35,3 +35,9 @@ test('carried-over rows are hidden once their own verification is older than 24 
   };
   assert.deepEqual(snapshot(data, now).rows.map((row) => row.theater), ['109シネマズ港北', '109シネマズ川崎']);
 });
+
+test('the theaters page tells visitors up front when the showtime snapshot is stale', () => {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'theaters.html'), 'utf8');
+  assert.match(html, /id="scheduleStale"[^>]*hidden/);
+  assert.match(html, /staleNote\.hidden=CinelvaTheaterSchedule\.snapshot\(scheduleData\)\.fresh/);
+});

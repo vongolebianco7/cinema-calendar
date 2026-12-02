@@ -231,7 +231,7 @@ html,body{overflow-x:hidden}
 
  <div class="meta" id="meta"></div>
  <div class="grid" id="grid"></div>
- <details class="schedulePanel" style="margin-top:28px"><summary style="cursor:pointer;font-size:16px;font-weight:800;padding:14px 0">上映時間を確認する</summary><div class="pickerLabel">映画館名を指定</div><div class="search"><input id="scheduleQ" placeholder="映画館名・地域を入力"></div><div class="chips" id="theaterChips"></div><div id="theaterDetail"></div></details>
+ <details class="schedulePanel" style="margin-top:28px"><summary style="cursor:pointer;font-size:16px;font-weight:800;padding:14px 0">上映時間を確認する</summary><div class="pickerLabel">映画館名を指定</div><div id="scheduleStale" class="verifiedNote" hidden>上映時刻の自動更新が24時間以内に確認できていません。取得済みの上映時刻は表示せず、各映画館の公式サイトへご案内します。</div><div class="search"><input id="scheduleQ" placeholder="映画館名・地域を入力"></div><div class="chips" id="theaterChips"></div><div id="theaterDetail"></div></details>
 </section>
 
 
@@ -256,6 +256,7 @@ async function backend(){try{const r=await fetch("data/backend.json?"+Date.now()
 function param(name){return new URLSearchParams(location.search).get(name)||""}
 function updateUrl(){const p=new URLSearchParams(location.search);if(selectedTheater)p.set("theater",selectedTheater);else p.delete("theater");if(selectedDate)p.set("date",selectedDate);else p.delete("date");history.replaceState(null,"",location.pathname+(p.toString()?"?"+p.toString():"")+location.hash)}
 function renderTheaterChips(){
+ const staleNote=$("#scheduleStale");if(staleNote)staleNote.hidden=CinelvaTheaterSchedule.snapshot(scheduleData).fresh;
  const q=($("#scheduleQ")?.value||"").trim().toLowerCase();
  if(!q){$("#theaterChips").innerHTML='<span class="empty">映画館名や地域を入力すると候補が表示されます。</span>';return}
  const available=CinelvaTheaterSchedule.snapshot(scheduleData).rows;

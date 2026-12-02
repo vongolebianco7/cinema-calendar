@@ -252,9 +252,9 @@ function best10ShareText(){
   return title+'\n'+lines.join('\n')+'\n\n#映画ベスト10 #Cinelva';
 }
 function best10ShortShareText(){
-  const title=(artValue('title')||'').trim()||'MY BEST 10';
-  const first=(artworkMovies||[])[0];
-  return title+(first?'\n1位は「'+artworkMovieTitle(first)+'」':'')+'\n#映画ベスト10 #Cinelva';
+  // The post announces the list; the image carries the ranking. Year follows the editor's data-year.
+  const year=String(document.getElementById('title')?.dataset?.year||'2026');
+  return year+'年のマイベスト10を発表します\n#映画ベスト10 #Cinelva';
 }
 function openXPost(){
   const url='https://x.com/intent/post?text='+encodeURIComponent(best10ShortShareText())+'&url='+encodeURIComponent(CINELVA_BEST10_URL);

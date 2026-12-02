@@ -25,7 +25,7 @@
     if(layout&&[...layout.options].some(o=>o.value===s.layout))layout.value=s.layout;
     if(format)format.value='portrait';
     let cinemaSaved=false;try{cinemaSaved=!!localStorage.getItem('cinemap-my-cinema-theme')}catch{}
-    if(theme&&!cinemaSaved&&/^(minimal|noir|burgundy)$/.test(String(s.theme||''))){theme.value=s.theme;if(typeof syncThemeChoices==='function')syncThemeChoices()}
+    if(theme&&!cinemaSaved&&/^(minimal|noir|burgundy|cinema-projector|cinema-theater|cinema-archive)$/.test(String(s.theme||''))){theme.value=s.theme;if(typeof syncThemeChoices==='function')syncThemeChoices()}
     window.render?.();
   }
   restoreSettings();
@@ -69,7 +69,7 @@
       if(rating)rail.append(choice(rating.checked?'MY Rating 表示中':'MY Rating を表示',rating.checked,()=>{rating.checked=!rating.checked;fire(rating)}));
     }
     if(tab in scrollByTab)rail.scrollLeft=scrollByTab[tab];
-    else{const on=rail.querySelector('.sdChoice.on');if(on)rail.scrollLeft=Math.max(0,on.offsetLeft-rail.clientWidth/2+on.offsetWidth/2)}
+    else if(tab!=='template'){const on=rail.querySelector('.sdChoice.on');if(on)rail.scrollLeft=Math.max(0,on.offsetLeft-rail.clientWidth/2+on.offsetWidth/2)}/* templates start at the left edge so the cinema templates come first */
   }
   /* Render each template off-screen with the current ranking. drawArtwork draws into #artCanvas, so the
      real canvas is swapped out for an off-screen one for each thumbnail, then the real image is redrawn. */

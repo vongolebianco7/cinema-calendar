@@ -261,6 +261,32 @@ if(!location.pathname.includes('rankings'))enhanceGrid(document.querySelector('#
 // another listing page or alter the original calendar click-to-detail action.
 function enhanceCalendar(grid){
  if(!grid)return;
+ // Broadcast/stream rows from the schedule feeds often arrive without a TMDB id. Look the film
+ // up by title + year (strict match inside the identity helper), then mount the rating area and
+ // fill a missing poster. Two lookups at a time keeps the shared API inside its rate limit.
+ const idQueue=[];let idActive=0;
+ const fillPoster=(card,movie,hit)=>{
+  const url=hit?.poster||hit?.poster_path,holder=card.querySelector('.streamMoviePoster,.tvMoviePoster');
+  if(!url||!holder||holder.querySelector('img'))return;
+  movie.poster=url;
+  const img=document.createElement('img');img.src=url;img.alt=String(movie.title||'')+'のポスター';img.loading='lazy';
+  holder.replaceChildren(img);
+ };
+ const pumpIds=()=>{
+  while(idActive<2&&idQueue.length){
+   const {card,movie}=idQueue.shift();idActive++;
+   Promise.resolve().then(async()=>{
+    const identity=root.CinelvaMovieIdentity;
+    const hit=await identity.fetchOne({title:movie.title,original_title:movie.original_title,year:movie.release_year||movie.original_release_year||movie.year});
+    const found=hit&&(identity.id(hit)||hit.tmdbId);
+    if(!validId(found)||!card.isConnected)return;
+    movie.tmdbId=String(found);movie.tmdb_id=String(found);
+    movie.tmdb=movie.tmdb||'https://www.themoviedb.org/movie/'+found;
+    fillPoster(card,movie,hit);
+    decorate([card]);
+   }).catch(()=>{}).finally(()=>{idActive--;pumpIds();});
+  }
+ };
  const decorate=(cards=grid.querySelectorAll('.streamMovie[data-mi],.tvMovie[data-mi]'))=>{
   for(const card of cards){
    if(card.querySelector('.cinelva-rate-button')||card.querySelector('.cinelva-rating-controls'))continue;
@@ -274,7 +300,10 @@ function enhanceCalendar(grid){
    };
    const movie=root.CinelvaRatingResolve?.(card.dataset.mi,'calendar');
    const movieId=canonicalId(movie);
-   if(!validId(movieId))continue;
+   if(!validId(movieId)){
+    if(movie&&movie.title&&!movie.__idLookup&&root.CinelvaMovieIdentity?.fetchOne){movie.__idLookup=true;idQueue.push({card,movie});pumpIds();}
+    continue;
+   }
    card.append(rate);
    attachInlineScore(rate,movie);
   }

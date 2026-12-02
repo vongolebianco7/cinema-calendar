@@ -102,6 +102,9 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash
 jobs:
   browser-scope:
     runs-on: ubuntu-24.04
@@ -151,6 +154,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Install isolated VIVANT browser tools
         run: |
           npm install --prefix "$RUNNER_TEMP/cinelva-vivant" --no-audit --no-fund playwright@1.59.0
@@ -421,6 +427,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Install isolated browser test tools
         if: env.VIVANT_ONLY != 'true'
         run: |
@@ -451,6 +460,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Install isolated browser tools
         if: env.VIVANT_ONLY != 'true'
         run: |

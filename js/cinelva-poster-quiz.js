@@ -210,6 +210,10 @@
     image.loading = 'eager';
     image.decoding = 'async';
     image.referrerPolicy = 'no-referrer';
+    image.draggable = false;
+    // Long-press / right-click on the blurred poster must not expose the original image before the answer.
+    figure.addEventListener('contextmenu', event => { if (figure.dataset.complete !== 'true') event.preventDefault(); });
+    figure.addEventListener('dragstart', event => { if (figure.dataset.complete !== 'true') event.preventDefault(); });
     const unavailable = el('span', 'posterUnavailable', 'ポスターを表示できません');
     unavailable.hidden = true;
     figure.append(image, revealLayer, unavailable);

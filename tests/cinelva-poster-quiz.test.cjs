@@ -9,8 +9,8 @@ const diagnosis = require('../js/vivant-diagnosis.js');
 test('ポスタークイズは古い画面部品を再利用しないようHTMLを再検証し、実行部品とカタログを版指定する', () => {
   const html = fs.readFileSync(path.join(__dirname, '../poster-quiz.html'), 'utf8');
   const headers = fs.readFileSync(path.join(__dirname, '../_headers'), 'utf8');
-  assert.match(html, /cinelva-poster-quiz\.js\?v=20261201-popular-1/);
-  assert.match(html, /poster-quiz-catalog\.json\?v=20261201-popular-1/);
+  assert.match(html, /cinelva-poster-quiz\.js\?v=20261202-nopeek-1/);
+  assert.match(html, /poster-quiz-catalog\.json\?v=20261202-nopeek-1/);
   assert.match(html, /clip-path:circle\(12%/);
   assert.match(html, /cache:"no-cache"/);
   assert.match(headers, /\/poster-quiz\.html\n\s+Cache-Control: no-cache, must-revalidate/);
@@ -92,4 +92,16 @@ test('E.T.のように一致させにくい題名も、表記ゆれ・かな違�
   assert.ok(quiz.movieSuggestions(payload, 'インターステラ').some(movie => movie.title === 'インターステラー'));
   assert.ok(quiz.movieSuggestions(payload, 'インタステラー').some(movie => movie.title === 'インターステラー'), 'one missing character is tolerated');
   assert.equal(quiz.movieSuggestions(payload, 'ゴジラ').length, 0);
+});
+
+test('回答前のぼかしポスターは長押し・ドラッグで元画像が見えない', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../poster-quiz.html'), 'utf8');
+  const script = fs.readFileSync(path.join(__dirname, '../js/cinelva-poster-quiz.js'), 'utf8');
+  // The blurred <img> is not hit-testable until the question is complete, so iOS long-press cannot preview it.
+  assert.match(html, /\.posterFrame:not\(\[data-complete="true"\]\) \.posterImage\{pointer-events:none\}/);
+  assert.match(html, /\.posterFrame\{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none\}/);
+  assert.match(html, /\.posterImage\{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none\}/);
+  assert.match(script, /image\.draggable = false/);
+  assert.match(script, /addEventListener\('contextmenu'[^\n]*dataset\.complete !== 'true'/);
+  assert.match(script, /addEventListener\('dragstart'[^\n]*dataset\.complete !== 'true'/);
 });

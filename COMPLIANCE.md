@@ -138,3 +138,9 @@ Owner decision (2026-12-01): My Best 10 social export images include TMDB poster
 - 総評は異なる出典3件以上、評価点は2件以上、対立点は両側の出典が必要。割合は個別判定した出典10件以上に限り、母数を明記する。出典不足時は情報不足を表示する。
 - YouTube検索エンドポイントは廃止し、410のみ返す。YouTube APIや有料APIへの利用者起点のアクセスはない。新しい外部サービス・課金可能なサービスは導入しない。
 - 批評の静的データはGitHub Pagesで配布し、同一データを毎回外部サイトから取得しない。
+
+## 109 Cinemas showtimes and trademarks
+
+- `scripts/update_theaters.py` checks robots.txt through `scripts/robots_guard.py` before any schedule request. A disallowing, forbidden or unreadable policy stops the run and keeps the previous verified snapshot.
+- The 109 Cinemas site policy/terms page has not yet been reviewed by the owner; until it is, collection remains owner-approved without operator permission (see `data/source_registry.json`). If the terms prohibit automated collection, switch the source to `disabled`.
+- Format and brand names (IMAX, Dolby Cinema, Dolby Atmos, 4DX, ScreenX, theater names) are used only descriptively. Do not use their logos or imply endorsement. Public pages carry the TMDB notice, a trademark notice and a link to `credits.html#trademarks`.

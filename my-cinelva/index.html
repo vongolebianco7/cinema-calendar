@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-theme="light">
+<html lang="ja" data-theme="light" data-hide-unwatched-rating>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -902,7 +902,6 @@ html[data-theme="light"] .director-profile-stat{border-color:#d4d0c7}
 
   <main>
     <section class="hero"><div><div class="eyebrow">YOUR MOVIE HISTORY</div><h1>My Cinelva</h1><p>観た映画を記録して、年間の歩みや好きな作品を振り返る。</p></div><div class="actions"><details class="recordUtilities"><summary>その他の操作 <span aria-hidden="true">⌄</span></summary><div class="utilityItems"><button class="button" id="exportRecords">記録をバックアップ</button><button class="button" id="importRecords">バックアップを復元</button><a class="button" href="../my-cinemap.html">実績画像を作る</a></div></details><input id="importFile" type="file" accept="application/json,.json" hidden></div></section>
-    <p id="originNote" class="hint">記録はこのブラウザとドメインに保存されます。端末間で自動同期はされません。</p>
     <section class="stats" aria-label="鑑賞実績" hidden><div class="stat"><span>鑑賞記録</span><b id="statTotal">0</b><small>本</small></div><div class="stat"><span>今年</span><b id="statYear">0</b><small>本</small></div><div class="stat"><span>生涯平均評価</span><b id="statAverage">—</b></div><div class="stat"><span>邦画／洋画</span><b id="statOrigin">0 / 0</b><small>邦画・洋画の内訳</small></div></section>
     
     <nav class="tabs" role="tablist" aria-label="鑑賞記録の表示"><button class="tab" role="tab" aria-selected="true" data-tab="summary">ダッシュボード</button><button class="tab" role="tab" aria-selected="false" data-tab="records">鑑賞した映画</button><button class="tab" role="tab" aria-selected="false" data-tab="watchlist">見たい映画</button><button class="tab" role="tab" aria-selected="false" data-tab="awards">映画賞</button><button class="tab" role="tab" aria-selected="false" data-tab="directors">監督別</button></nav>
@@ -913,7 +912,7 @@ html[data-theme="light"] .director-profile-stat{border-color:#d4d0c7}
     <section id="directorsView" class="view" role="tabpanel" hidden><div class="section-head"><div><h2>監督コレクション</h2><p>映画を観るほど広がる、監督たちの作品世界。気になる監督を選んで、観てきた作品とこれから出会う一本を探しましょう。</p></div></div><div id="directorTimeline"></div><div id="directorWorks" class="record-grid"></div></section>
     
     <p id="status" class="status" role="status" aria-live="polite"></p>
-    <p class="footer">記録はこのブラウザの保存領域に保持されます。ブラウザの設定や保存データの削除により失われる場合があります。<a href="../data-backup.html">すべてのCinelvaデータをバックアップ</a> · <a href="../privacy.html">プライバシー</a></p>
+    <p class="footer">記録はこのブラウザにだけ保存され、端末間では同期されません。ブラウザの設定や保存データの削除により失われる場合があります。<a href="../data-backup.html">すべてのCinelvaデータをバックアップ</a> · <a href="../privacy.html">プライバシー</a></p>
   </main>
   <dialog id="reviewDetailDialog" class="review-detail-dialog" aria-label="レビュー詳細を見る">
     <div class="review-detail-header"><strong>レビュー詳細を見る</strong><button type="button" class="button" id="reviewDetailClose" aria-label="閉じる">閉じる ×</button></div>
@@ -942,6 +941,8 @@ html[data-theme="light"] .director-profile-stat{border-color:#d4d0c7}
 <style id="cinelva-watchlist-grid">
 #wantWatchList.want-watch-list{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;align-items:stretch!important}
 #wantWatchList .want-watch-item{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:initial!important;min-width:0!important;padding:0!important;border:1px solid var(--line)!important;border-radius:8px!important;overflow:hidden!important;gap:0!important}
+#wantWatchList~*[hidden],.toolbar[hidden]{display:none!important}
+#wantWatchList .want-watch-empty{grid-column:1/-1;margin:0;padding:28px 12px 4px;text-align:center;font-size:15px;line-height:1.7;color:var(--ink)}#wantWatchList .want-watch-cta{grid-column:1/-1;justify-self:center;display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin:6px 0 18px;padding:0 26px;border-radius:12px;background:#1f1d19;color:#f5f0e8;font-weight:800;text-decoration:none}
 #wantWatchList .want-watch-film{display:flex;flex-direction:column;flex:1;min-width:0;color:var(--ink);text-decoration:none}
 #wantWatchList .want-watch-poster{width:100%;aspect-ratio:2/3;background:var(--soft);display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;color:var(--muted)}
 #wantWatchList .want-watch-poster img{display:block;width:100%;height:100%;object-fit:cover}
@@ -949,7 +950,7 @@ html[data-theme="light"] .director-profile-stat{border-color:#d4d0c7}
 #wantWatchList .want-watch-review{margin-top:auto;min-width:0}
 #wantWatchList .want-watch-remove{align-self:stretch!important;margin:4px!important;font-size:10px!important;padding:6px 2px!important;white-space:normal!important}
 @media(max-width:600px){#watchlistView .panel{padding:10px!important}}
-</style><script src="../js/cinelva-release-notices.js?v=20261029-release-notices"></script><script src="../js/cinelva-watch-notices.js?v=20261029-release-notices"></script><script id="cinelva-watchlist-tab">
+</style><script src="../js/cinelva-release-notices.js?v=20261029-release-notices"></script><script src="../js/cinelva-watch-notices.js?v=20261202-release-notices"></script><script id="cinelva-watchlist-tab">
 (()=>{'use strict';
 const key='cinelva-want-to-watch-v1',list=document.getElementById('wantWatchList');
 const read=()=>{try{const v=JSON.parse(localStorage.getItem(key)||'{}');return v&&typeof v==='object'?v:{}}catch{return {}}};
@@ -980,7 +981,8 @@ select.addEventListener('change',()=>{try{sessionStorage.setItem(sortKey,select.
 function render(){
  const entries=sortedBookmarks(Object.values(read()).filter(x=>x&&Number(x.id)>0).map(item=>({...globalThis.CinelvaMovieIdentity?.resolve?.({tmdbId:Number(item.tmdbId??item.tmdb_id??item.id)}),...item})),select.value);
  list.replaceChildren();
- if(!entries.length){const p=document.createElement('p');p.className='hint';p.textContent='見たい映画はまだありません。映画一覧のブックマークから追加できます。';list.append(p);return}
+ toolbar.hidden=!entries.length;
+ if(!entries.length){const p=document.createElement('p');p.className='want-watch-empty';p.textContent='見たい映画はまだありません。映画一覧のブックマークから追加できます。';const a=document.createElement('a');a.className='want-watch-cta';a.href='../discover.html';a.textContent='映画を探す';list.append(p);list.append(a);return}
  for(const item of entries){
   const card=document.createElement('article');card.className='want-watch-item';list.append(card);
   const link=document.createElement('a');link.className='want-watch-film';link.href='../search.html?id='+encodeURIComponent(item.id)+'&search='+encodeURIComponent(item.title||'');

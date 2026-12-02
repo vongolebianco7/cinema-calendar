@@ -43,7 +43,7 @@ async function freePort() {
       assert.equal(displayedTitle, title.replace(/\s+/g, ' ').trim());
       assert.equal(page.url(), detailUrl, 'review opens directly without navigating away from detail');
       assert.equal(await page.locator('.cinelva-rate-dialog').getByRole('button', { name: '次へ', exact: true }).count(), 0, 'review has no next action');
-      await page.locator('#cinelvaRateClose').click();
+      await page.locator('#cinelvaRateX').click();
       await page.waitForFunction(() => !document.querySelector('.cinelva-rate-dialog')?.open);
     }
     await expectDirectReview(movie.title);
@@ -79,7 +79,7 @@ async function freePort() {
       assert.equal(await card.locator('input[type=range]').count(),0,'secondary cards use the shared badge, without list sliders');
       await card.locator('.cinelva-rate-button').click();
       assert.equal(await page.locator('#cinelvaRateTitle').innerText(),title);
-      await page.locator('#cinelvaRateClose').click();
+      await page.locator('#cinelvaRateX').click();
       const bookmark=card.locator('.cinelva-bookmark-button');
       await bookmark.click();
       assert.equal(await bookmark.getAttribute('aria-pressed'),'true');

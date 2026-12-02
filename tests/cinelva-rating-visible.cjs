@@ -24,9 +24,11 @@ const { chromium } = require('playwright');
    await page.route('**/data/movies.json*',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({movies:[{id:111,title:'スター・ウォーズ',year:1977,vote_average:7.2,vote_count:100}]})}));
    await page.goto('http://127.0.0.1:8765/search.html?search='+encodeURIComponent('スターウォーズ'),{waitUntil:'domcontentloaded'});
    await page.locator('#grid .cinelva-rating-pair').first().waitFor({state:'visible',timeout:15000});
-   const live=await page.locator('#grid .cinelva-rating-pair').first().evaluate(el=>({text:el.innerText,lines:[...el.querySelectorAll('.cinelva-rating-line')].map(x=>{const b=x.getBoundingClientRect();return {text:x.textContent,width:b.width,height:b.height,display:getComputedStyle(x).display};})}));
+   const live=await page.locator('#grid .cinelva-rating-pair').first().evaluate(el=>({hideUnwatched:document.documentElement.hasAttribute('data-hide-unwatched-rating'),text:el.innerText,lines:[...el.querySelectorAll('.cinelva-rating-line')].map(x=>{const b=x.getBoundingClientRect();return {text:x.textContent,width:b.width,height:b.height,display:getComputedStyle(x).display};})}));
    console.log('search card',width,JSON.stringify(live));
-   if(!live.text.includes('MY')||!live.text.includes('TMDB')||live.lines.length!==2||live.lines.some(x=>x.width<=0||x.height<=0||x.display==='none'))throw Error('real search card ratings hidden '+width);
+   // Search opts in to showing MY only for watched films, like the calendar; TMDB must always be visible.
+   const shownLines=live.hideUnwatched?live.lines.slice(1):live.lines;
+   if(live.text.includes('MY')===live.hideUnwatched||!live.text.includes('TMDB')||live.lines.length!==2||shownLines.some(x=>x.width<=0||x.height<=0||x.display==='none'))throw Error('real search card ratings hidden '+width);
    // The production calendar has its own fixed-height legacy CSS; verify no clipping.
    await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
    await page.waitForFunction(()=>Boolean(window.CinelvaStreamingPosterAudit));

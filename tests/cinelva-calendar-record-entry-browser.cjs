@@ -67,7 +67,7 @@ async function freePort() {
     await calendarReview.click();
     await page.locator('.cinelva-rate-dialog').waitFor({ state: 'visible', timeout: 10000 });
     assert.equal(await page.locator('#cinelvaRateTitle').innerText(), movie.title);
-    await page.locator('#cinelvaRateClose').click();
+    await page.locator('#cinelvaRateX').click();
     await page.waitForFunction(() => !document.querySelector('.cinelva-rate-dialog')?.open);
     await page.route('**/api/movies*', route => route.fulfill({
       status: 200,
@@ -83,7 +83,7 @@ async function freePort() {
     await searchDetailReview.click();
     await page.locator('.cinelva-rate-dialog').waitFor({ state: 'visible', timeout: 10000 });
     assert.equal(await page.locator('#cinelvaRateTitle').innerText(), movie.title);
-    await page.locator('#cinelvaRateClose').click();
+    await page.locator('#cinelvaRateX').click();
     await page.waitForFunction(() => !document.querySelector('.cinelva-rate-dialog')?.open);
     await page.addInitScript(row => localStorage.setItem('cinelva-library-records-v2', JSON.stringify({
       [row.id]: {

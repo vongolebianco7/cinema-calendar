@@ -13,6 +13,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import re
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,6 +30,60 @@ REC_PER_GENRE = 80
 REC_MIN_VOTES = 300
 FAV_FROM_YEAR = 2000
 FAV_COUNT = 90
+
+
+def norm(title: str) -> str:
+    return re.sub(r"[\s\W_]+", "", unicodedata.normalize("NFKC", str(title)).lower())
+
+
+def build_title_index(ranked: dict[str, dict]) -> dict[str, dict]:
+    """Normalised title -> best known film (poster, year, votes, genres) across rankings, best10 candidates and movies.json."""
+    idx: dict[str, dict] = {}
+
+    def add(title, year, poster, votes, id_, genres) -> None:
+        poster, year = str(poster or ""), str(year or "")[:4]
+        if not title or not POSTER_RE.match(poster) or not year.isdigit():
+            return
+        key = norm(title)
+        if key and (key not in idx or votes > idx[key]["votes"]):
+            idx[key] = {"id": str(id_), "title": str(title), "year": int(year), "poster": poster, "votes": votes, "genres": genres}
+
+    for f in ranked.values():
+        add(f["title"], f["year"], f["poster"], f["votes"], f["id"], f["genres"])
+    for path in sorted((ROOT / "data/best10-candidates").glob("*.json")):
+        for f in json.loads(path.read_text(encoding="utf-8")).get("films", []):
+            add(f.get("title"), f.get("year"), f.get("poster"), 0, f.get("id"), [])
+    movies_path = ROOT / "data/movies.json"
+    if movies_path.exists():
+        for f in json.loads(movies_path.read_text(encoding="utf-8")).get("movies", []):
+            add(f.get("title"), str(f.get("date", ""))[:4], f.get("poster"), int(float(f.get("votes") or 0)), f.get("id"), [])
+    return idx
+
+
+def resolve_curation(idx: dict[str, dict]) -> tuple[dict, dict, list[dict]]:
+    """Resolve hand-curated picks (data/vivant-curation.json) to films with posters. Unresolved or pre-1990 titles are dropped."""
+    cur = json.loads((ROOT / "data/vivant-curation.json").read_text(encoding="utf-8"))
+
+    def pick(entry) -> dict | None:
+        film = idx.get(norm(entry[0]))
+        if not film or film["year"] < REC_FROM_YEAR:
+            return None
+        return {"id": film["id"], "title": film["title"], "year": film["year"], "poster": film["poster"], "reason": str(entry[1]).strip()}
+
+    related, favorite_films = {}, []
+    for row in cur.get("favorites", []):
+        base = idx.get(norm(row["title"]))
+        items = [x for x in (pick(e) for e in row.get("related", [])) if x]
+        if base and items:
+            related[row["title"]] = items
+            favorite_films.append({"id": base["id"], "title": base["title"], "year": base["year"], "poster": base["poster"],
+                                   "genres": base["genres"] or ["ドラマ"], "votes": base["votes"]})
+    roles = {}
+    for role_id, entries in cur.get("roles", {}).items():
+        items = [x for x in (pick(e) for e in entries) if x]
+        if items:
+            roles[role_id] = items
+    return related, roles, favorite_films
 
 
 def main() -> None:
@@ -63,6 +118,10 @@ def main() -> None:
     def top(region: str, n: int) -> list[dict]:
         return sorted((f for f in all_films if f["year"] >= FAV_FROM_YEAR and f["region"] == region), key=lambda f: -f["votes"])[:n]
     favorites = top("foreign", FAV_COUNT * 2 // 3) + top("jp", FAV_COUNT // 3)
+    related, roles, curated_favorites = resolve_curation(build_title_index(films))
+    # Every favourite that has hand-picked related films must be offered as a choice.
+    seen_titles = {norm(f["title"]) for f in curated_favorites}
+    favorites = [f for f in favorites if norm(f["title"]) not in seen_titles] + curated_favorites
 
     def slim(f: dict) -> dict:
         return {"id": f["id"], "title": f["title"], "year": f["year"], "poster": f["poster"], "genres": f["genres"], "votes": f["votes"]}
@@ -71,10 +130,11 @@ def main() -> None:
         "generated_at": dt.date.today().isoformat(),
         "source": "data/rankings (TMDB)",
         "favorites": [slim(f) for f in favorites],
+        "curated": {"related": related, "roles": roles},
         "films": sorted((slim(f) for f in rec.values()), key=lambda f: -f["votes"]),
     }
     (ROOT / "data/vivant-film-pool.json").write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    print(f"favorites={len(payload['favorites'])} films={len(payload['films'])}")
+    print(f"favorites={len(payload['favorites'])} films={len(payload['films'])} related={len(related)} roles={len(roles)}")
 
 
 if __name__ == "__main__":

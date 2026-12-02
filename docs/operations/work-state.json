@@ -1,37 +1,27 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-02T10:40:00.000Z",
+  "updated_at": "2026-12-02T15:00:00.000Z",
   "status": "in_progress",
   "issue": 239,
   "base_branch": "main",
-  "base_sha": "2b0710323164101920418e41fded125aeef2c00b",
-  "branch": "claude/fix-dashboard-cls",
-  "head_sha": "2b0710323164101920418e41fded125aeef2c00b",
+  "base_sha": "4a46852660e2bf0fc9d10d478e51f377e6883055",
+  "branch": "claude/receipt-20261202",
+  "head_sha": "4a46852660e2bf0fc9d10d478e51f377e6883055",
   "pull_request": {
-    "number": 1040,
-    "url": "https://github.com/vongolebianco7/cinema-calendar/pull/1040",
-    "state": "open"
+    "number": 0,
+    "url": "",
+    "state": "planned"
   },
   "open_pull_requests": [
     {
-      "number": 1040,
-      "title": "My Cinelva: ダッシュボードCLS修正",
-      "note": "main の Scored mobile basics 失敗(#1027起因、390px CLS 0.195)の修正。ローカルで4ケースCLS 0"
-    },
-    {
-      "number": 1039,
-      "title": "上映方式: IMAX根拠の追加と初期表示の改善",
-      "note": "別チャットで作業中。他のチャットは触らない"
-    },
-    {
-      "number": 1038,
-      "title": "映画を探す・映画館: 小さな注記を減らす",
-      "note": "取り消されたCIを再実行中。緑ならマージ可"
-    },
-    {
       "number": 1028,
       "title": "権利対応: TMDB帰属・商標・109 robots.txtガード",
-      "note": "CI再実行中。109シネマズのサイトポリシー本文はオーナーの目視確認待ち(HUMAN_REQUIRED)"
+      "note": "109シネマズのサイトポリシー本文はオーナーの目視確認待ち(HUMAN_REQUIRED)。規約未確認のままマージ可と回答済み"
+    },
+    {
+      "number": 0,
+      "title": "本番受領証の更新",
+      "note": "#1043/#1046/#1047/#1048/#1049 マージ後のmainに対する受領証。4必須ワークフロー成功後にreceipt-onlyコミットを行う"
     }
   ],
   "work_items": [

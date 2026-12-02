@@ -11,7 +11,7 @@
   dock.innerHTML='<div class="sdTabs" role="tablist">'+TABS.map(([k,l],i)=>'<button type="button" role="tab" class="sdTab'+(i?'':' on')+'" data-tab="'+k+'" aria-selected="'+(i?'false':'true')+'">'+l+'</button>').join('')+'</div><div class="sdRail" role="tabpanel"></div>';
   const hint=art.nextElementSibling&&art.nextElementSibling.classList.contains('cvHint')?art.nextElementSibling:art;
   hint.after(dock);
-  const rail=dock.querySelector('.sdRail');let tab='template',thumbTimer=0,thumbSeq=0;
+  const rail=dock.querySelector('.sdRail');let tab='template',thumbTimer=0,thumbSeq=0,thumbSig='';const thumbCache=new Map();/* theme -> canvas, reused so a repaint never blanks the thumbnails */
   const $=id=>document.getElementById(id);
   const SAVED='cinemap-my-saved-list';
   /* The save/load buttons left with the middle edit area, so design settings are saved on every change
@@ -44,7 +44,7 @@
     if(tab==='template'){
       const current=$('theme')?.value;
       themeButtons().forEach(btn=>{
-        const thumb=document.createElement('canvas');thumb.className='sdThumb';thumb.width=160;thumb.height=200;thumb.dataset.theme=btn.dataset.theme;
+        let thumb=thumbCache.get(btn.dataset.theme);if(!thumb){thumb=document.createElement('canvas');thumb.className='sdThumb';thumb.width=160;thumb.height=200;thumb.dataset.theme=btn.dataset.theme;thumbCache.set(btn.dataset.theme,thumb)}
         const name=[...btn.querySelectorAll('b')].map(b=>b.textContent.trim()).find(t=>t.length>2)||btn.dataset.theme;
         rail.append(choice(name,btn.dataset.theme===current,()=>btn.click(),thumb));
       });
@@ -73,8 +73,20 @@
   }
   /* Render each template off-screen with the current ranking. drawArtwork draws into #artCanvas, so the
      real canvas is swapped out for an off-screen one for each thumbnail, then the real image is redrawn. */
-  function scheduleThumbs(){clearTimeout(thumbTimer);thumbTimer=setTimeout(renderThumbs,250)}
-  function renderThumbs(){
+  /* Thumbnails depend on the ranking and the non-template settings, not on which template is selected. */
+  function thumbSignature(){
+    try{return JSON.stringify([typeof picks!=='undefined'?picks:null,['layout','fontStyle','artworkTitleMode','title'].map(id=>$(id)?.value),!!$('showMyRating')?.checked])}catch{return String(Math.random())}
+  }
+  function scheduleThumbs(){
+    clearTimeout(thumbTimer);
+    thumbTimer=setTimeout(()=>{
+      const sig=thumbSignature();
+      const missing=[...rail.querySelectorAll('canvas.sdThumb')].some(c=>!c.dataset.drawn);
+      if(sig===thumbSig&&!missing)return;
+      renderThumbs(sig);
+    },250);
+  }
+  function renderThumbs(sig){
     if(tab!=='template'||typeof window.drawArtwork!=='function'||typeof picks==='undefined')return;
     const seq=++thumbSeq,thumbs=[...rail.querySelectorAll('canvas.sdThumb')],real=$('artCanvas'),themeInput=$('theme');
     if(!real||!themeInput||!thumbs.length)return;
@@ -83,10 +95,10 @@
     let i=0;
     const step=()=>{
       if(seq!==thumbSeq||tab!=='template'){restore();return}
-      if(i>=thumbs.length){restore();return}
+      if(i>=thumbs.length){thumbSig=sig;restore();return}
       const thumb=thumbs[i++];
       real.id='artCanvasReal';work.id='artCanvas';document.body.append(work);
-      try{themeInput.value=thumb.dataset.theme;window.drawArtwork(picks);thumb.getContext('2d').drawImage(work,0,0,thumb.width,thumb.height)}catch{}
+      try{themeInput.value=thumb.dataset.theme;window.drawArtwork(picks);thumb.getContext('2d').drawImage(work,0,0,thumb.width,thumb.height);thumb.dataset.drawn='1'}catch{}
       finally{work.remove();work.id='';real.id='artCanvas';themeInput.value=original}
       requestAnimationFrame(step);
     };

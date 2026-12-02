@@ -5,31 +5,12 @@
   "source": {
     "id": "tmdb",
     "endpoint": "/movie/now_playing",
-    "url": "https://developer.themoviedb.org/reference/movie-now-playing-list",
-    "retrieval_endpoint": "/discover/movie",
-    "upstream_window": {
-      "minimum": "2026-10-21",
-      "maximum": "2026-12-02"
-    }
+    "url": "https://developer.themoviedb.org/reference/movie-now-playing-list"
   },
   "complete": true,
-  "generated_at": "2026-12-02T03:43:29.024807+00:00",
-  "upstream_total_results": 97,
+  "generated_at": "2026-12-02T09:23:03.785089+00:00",
+  "upstream_total_results": 95,
   "movies": [
-    {
-      "id": 1400837,
-      "tmdbId": 1400837,
-      "title": "アザー・マミー",
-      "original_title": "Other Mommy",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/qs0kHXbRadmtDIH5EmIoiqV0rX1.jpg",
-      "score": 6.587,
-      "votes": 699,
-      "popularity": 94.8859,
-      "overview": "同じ顔。同じ声。でも、ママじゃない。 “それ”は、最も大切な人の姿で現れる―― 　 あなたはもう、自分の家族を信じられない アカデミー賞®受賞俳優 ジェシカ・チャステイン主演　鬼才ジェームズ・ワンが仕掛ける日常侵蝕ホラー 　夫婦関係に問題を抱える家庭で過ごす7歳の少女、ベラ。 ある日、彼女は自分の部屋のクローゼットから出てきた母親と全く同じ見た目の“何か”と出会う。ベラが「アザ―・マミー」と呼ぶその存在は、ある質問を繰り返し問いかけ、次第に彼女や家族を脅かす存在となってゆく―――。",
-      "source_url": "https://www.themoviedb.org/movie/1400837",
-      "runtime": 93
-    },
     {
       "id": 1400940,
       "tmdbId": 1400940,
@@ -37,12 +18,26 @@
       "original_title": "Clayface",
       "year": 2026,
       "poster": "https://image.tmdb.org/t/p/w342/6ttcIVdQbS6esi5wPEUuVKQN8SX.jpg",
-      "score": 7.384,
-      "votes": 520,
+      "score": 7.4,
+      "votes": 523,
       "popularity": 109.4001,
       "overview": "ゴッサムの路地裏で育った少年から、ハリウッドの主演俳優へ。瞬く間にスターの座へ駆け上がったマット・ヘイゲンだったが、地元の犯罪組織のボスによって顔を無残に損なわれ、その輝かしいキャリアは突然、悲劇的な終わりを迎える。周囲のスタッフにも見捨てられ、すべてを失ったマットは、最先端の治療に最後の望みを託す。奇跡的に元の姿を取り戻した彼だったが、その治療は思いもよらぬ形で彼の現実感覚を蝕んでいく。やがてマットは、すべてを呑み込むほどの復讐心に駆られ、破滅への道を転がり落ちていく——。",
       "source_url": "https://www.themoviedb.org/movie/1400940",
       "runtime": 109
+    },
+    {
+      "id": 1400837,
+      "tmdbId": 1400837,
+      "title": "アザー・マミー",
+      "original_title": "Other Mommy",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w342/qs0kHXbRadmtDIH5EmIoiqV0rX1.jpg",
+      "score": 6.58,
+      "votes": 703,
+      "popularity": 94.8859,
+      "overview": "同じ顔。同じ声。でも、ママじゃない。 “それ”は、最も大切な人の姿で現れる―― 　 あなたはもう、自分の家族を信じられない アカデミー賞®受賞俳優 ジェシカ・チャステイン主演　鬼才ジェームズ・ワンが仕掛ける日常侵蝕ホラー 　夫婦関係に問題を抱える家庭で過ごす7歳の少女、ベラ。 ある日、彼女は自分の部屋のクローゼットから出てきた母親と全く同じ見た目の“何か”と出会う。ベラが「アザ―・マミー」と呼ぶその存在は、ある質問を繰り返し問いかけ、次第に彼女や家族を脅かす存在となってゆく―――。",
+      "source_url": "https://www.themoviedb.org/movie/1400837",
+      "runtime": 93
     },
     {
       "id": 1381071,
@@ -66,7 +61,7 @@
       "year": 2026,
       "poster": "https://image.tmdb.org/t/p/w342/zy5CBj2ZHOqPWCW124oE4a74dZE.jpg",
       "score": 7.514,
-      "votes": 242,
+      "votes": 244,
       "popularity": 47.8954,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1567605",
@@ -79,8 +74,8 @@
       "original_title": "Verity",
       "year": 2026,
       "poster": "https://image.tmdb.org/t/p/w342/tDTM8p0ho8mOAd642J0XEnuJVbG.jpg",
-      "score": 7.0,
-      "votes": 815,
+      "score": 6.959,
+      "votes": 817,
       "popularity": 32.2516,
       "overview": "仕事にも人生にも行き詰まっている売れない作家ローウェン・アシュリー（ダコタ・ジョンソン）のもとへ、突然、驚くようなオファーが届く。それは交通事故で生死を彷徨う人気作家ヴェリティ・クロフォード（アン・ハサウェイ）のためのゴーストライター業だった。なぜ自分が選ばれたのか疑問を持ちながらも、またとないチャンスを引き受けるべく、ローウェンは人里離れたクロフォード家の邸宅へと移り住む。次第にヴェリティの夫ジェレミー（ジョシュ・ハートネット）と親密な関係になっていくローウェンだったが、ある日ヴェリティが書いたと思われる不気味な原稿を発見してしまう。そこには、夫との性愛や子供たちへの激しい感情、そして自らにまつわる衝撃の告白が記されていた── クロフォード家に一体何があったのか？ 善悪の境界線が揺らぐ中、やがてローウェンは闇深い真実に辿り着く…。",
       "source_url": "https://www.themoviedb.org/movie/1283515",
@@ -93,8 +88,8 @@
       "original_title": "THE FURTHER MIS-ADVENTURES OF CLIFF BOOTH",
       "year": 2026,
       "poster": "https://image.tmdb.org/t/p/w342/gEqfmochcRmyDQFThatTKQfH9GT.jpg",
-      "score": 7.929,
-      "votes": 35,
+      "score": 7.75,
+      "votes": 38,
       "popularity": 33.4116,
       "overview": "舞台は1977年のロサンゼルス。『ワンス・アポン・ア・タイム・イン・ハリウッド』から約8年後、クリフ・ブースはスタントマンを引退し、映画館のスタッフやバーテンダーとして働きながら、ハリウッドの裏問題を処理する“スタジオ・フィクサー”として暗躍している。ある日、タレントエージェントのカレン・クロスビーから依頼を受け、人気TVスターのチャーリー・ピーターズをめぐるトラブルに巻き込まれていく。さらに、チャーリーの妻トニー、元プロフットボール選手で今は映画スターの“ホット・ロッド”ことロデリック・ハリソン、そしてロサンゼルスで暗躍する謎のギャング“ヴェルドゥスコ兄弟”らが入り乱れ、クリフは再び暴力・陰謀・欲望が渦巻くハリウッドの闇へ踏み込んでいく。",
       "source_url": "https://www.themoviedb.org/movie/1457866",
@@ -129,27 +124,13 @@
       "runtime": 130
     },
     {
-      "id": 1483525,
-      "tmdbId": 1483525,
-      "title": "もしもの愛",
-      "original_title": "가능한 사랑",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/hGUnENS15d3Ve5W9TQY5ZdP2O18.jpg",
-      "score": 7.195,
-      "votes": 110,
-      "popularity": 14.1038,
-      "overview": "まったく異なる人生を歩む2 組の夫婦の交錯する日常を捉え、平穏に見えた日々に少しずつ亀裂が生まれていく様子を描き出す。",
-      "source_url": "https://www.themoviedb.org/movie/1483525",
-      "runtime": 165
-    },
-    {
       "id": 467905,
       "tmdbId": 467905,
       "title": "大富豪になるための正しい殺し方",
       "original_title": "How to Make a Killing",
       "year": 2026,
       "poster": "https://image.tmdb.org/t/p/w342/adIG9Tsf9FkUkJ1euYjtktSMOyT.jpg",
-      "score": 6.832,
+      "score": 6.8,
       "votes": 902,
       "popularity": 8.8052,
       "overview": "生まれながらに大富豪一族から追放され、貧しい生活を余儀なくされたベケット・レッドフェロー。280億ドルの遺産と「ふさわしい人生」を取り戻すため、相続に立ちはだかる親族たちを巧妙な「事故」に見せかけ抹殺していく。母親仕込みの知性を武器に暗躍するベケットだったが、ジュリアの登場で完璧な計画は狂い始め……。",
@@ -169,20 +150,6 @@
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1381027",
       "runtime": 110
-    },
-    {
-      "id": 1755291,
-      "tmdbId": 1755291,
-      "title": "NAZA ナザ",
-      "original_title": "NAZA",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/12lO7y7j57j6mpQCUccOdEpSZzA.jpg",
-      "score": 7.987,
-      "votes": 159,
-      "popularity": 5.9003,
-      "overview": "夜のテルアビブ、とある建物の屋上でイスラエル人ジャーナリストのユヴァル・アブラハームとラヘル・ショールは、イスラエル軍の兵士と諜報員24名に極秘インタビューを行った。ガザでの民間人殺害について、どのような指令を受けたのか。何をしたのか。ある者はデジタル化された遠隔攻撃を「事務作業のようなものだ」と語り、ある者は「食糧配給所に人が集まったところを撃った」と証言する。ひとりひとりの言葉から浮かび上がるのは、イスラエル国家が組織的に作り上げた、人間を人間としてみなさない＜虐殺を可能にするシステム＞だった。",
-      "source_url": "https://www.themoviedb.org/movie/1755291",
-      "runtime": 77
     },
     {
       "id": 11299,
@@ -297,34 +264,6 @@
       "runtime": 114
     },
     {
-      "id": 1184941,
-      "tmdbId": 1184941,
-      "title": "Blue Heron/ブルーヘロン",
-      "original_title": "Blue Heron",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/paHhnxAaquGELtqtzdYQfR281Kb.jpg",
-      "score": 6.552,
-      "votes": 58,
-      "popularity": 3.5973,
-      "overview": "1990年代後半の夏、8歳の少女サーシャはハンガリー系移民の家族とともにカナダ・バンクーバー島に移り住む。豊かな自然に囲まれた土地で、サーシャは兄たちや新しい友人たちと過ごしながら、少しずつ居場所を見つけていく。ところが、一番上の兄ジェレミーは「問題行動」を繰り返し、家族は限界を迎えつつある。両親はジェレミーの問題を専門家たちに相談する中、困難な選択を迫られていた。20年後、映画監督となったサーシャは、カメラを手に家族の過去をたどり始める──。",
-      "source_url": "https://www.themoviedb.org/movie/1184941",
-      "runtime": 91
-    },
-    {
-      "id": 1526917,
-      "tmdbId": 1526917,
-      "title": "メイドインアビス 目覚める神秘",
-      "original_title": "メイドインアビス 目覚める神秘",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/7HfBlYDlMVaHnvd7NEpZLd8r7FO.jpg",
-      "score": 5.5,
-      "votes": 2,
-      "popularity": 2.5838,
-      "overview": "",
-      "source_url": "https://www.themoviedb.org/movie/1526917",
-      "runtime": 71
-    },
-    {
       "id": 106378,
       "tmdbId": 106378,
       "title": "南極料理人",
@@ -353,20 +292,6 @@
       "runtime": 105
     },
     {
-      "id": 1283320,
-      "tmdbId": 1283320,
-      "title": "URCHIN／アーチン",
-      "original_title": "Urchin",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/zehE12ErqzG4Y9znKtYDAvBOvmZ.jpg",
-      "score": 6.768,
-      "votes": 71,
-      "popularity": 2.3717,
-      "overview": "",
-      "source_url": "https://www.themoviedb.org/movie/1283320",
-      "runtime": 99
-    },
-    {
       "id": 1313587,
       "tmdbId": 1313587,
       "title": "GROTESQQQUE -グロテスク-",
@@ -381,20 +306,6 @@
       "runtime": 104
     },
     {
-      "id": 1053231,
-      "tmdbId": 1053231,
-      "title": "BOSS／ボス",
-      "original_title": "보스",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/fkKBSgw4yv1C7d3n2UP5UvGRS2q.jpg",
-      "score": 6.1,
-      "votes": 12,
-      "popularity": 1.9809,
-      "overview": "あるギャング組織で、カリスマと呼ばれたボスが不慮の死を遂げる。長年ボスを支え、組織のために抗争を生き抜いてきた側近の三人が、そのまま後継者候補として名前を挙げられる。だが本命と目されるスンテにも、対抗馬のガンピョにも、跡目を継ぐ気はない。ただ一人その座を望むパノは、組織内の人望を得られずにいる。誰も引き受けたがらない次期ボスの座をめぐって押し付け合いが続くなか、組織に潜入したものの正体をほとんど隠せていない警官までが巻き込まれ、事態はいっそう収拾がつかなくなっていく。",
-      "source_url": "https://www.themoviedb.org/movie/1053231",
-      "runtime": 99
-    },
-    {
       "id": 1694711,
       "tmdbId": 1694711,
       "title": "装甲騎兵ボトムズ 灰色の魔女 第1作",
@@ -407,20 +318,6 @@
       "overview": "アストラギウス銀河を二分するギルガメスとバララント。 この二つの勢力は、原因すら定かではない戦争を100年近く続けていた。  “百年戦争”末期――アスガルズ星系第二惑星ヴァルキュリアⅡの前線基地に、一人の女性士官マキ・シュタウフェンベルクが赴任する。 彼女は、寄せ集めの兵士で構成された懲罰部隊にあって、どんな過酷な作戦でもただ一人生還することから“魔女”と呼ばれる兵士、アッシュ・ヴァンプスを調査する任務を密かに受けていた。  戦場の真実は、戦場でしか知ることはできない。  アッシュの部隊に命じられた敵陣への強行降下作戦に、AT（アーマードトルーパー）のパイロットとしてマキは参加を決意する。  生還不可能にも見える作戦の中、戦況は刻一刻と絶望へ向かう。 戦火の中でアッシュを追うマキは、やがて彼女に秘められた真実へと近づいていく――。",
       "source_url": "https://www.themoviedb.org/movie/1694711",
       "runtime": 100
-    },
-    {
-      "id": 1473439,
-      "tmdbId": 1473439,
-      "title": "バッド・ルーテナント：トウキョウ",
-      "original_title": "バッド・ルーテナント：トウキョウ",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/rWiwfGrHgTd2bqOtJ1UxhtpOZQM.jpg",
-      "score": 5.5,
-      "votes": 2,
-      "popularity": 2.0633,
-      "overview": "まるでこの世の業を全て請け負うかのように、自暴自棄な生活を送る警部補・矢吹恭二。闇に落ちた彼の悪行は、警察署内でも噂として囁かれはじめていた。時を同じくしてアメリカのＦＢＩ捜査官・グエンが来日。とある目的をもって来日したグエンと矢吹の思惑はこの東京の街で複雑に絡み合っていく。果たして彼らを待つものは絶望か、それとも―。",
-      "source_url": "https://www.themoviedb.org/movie/1473439",
-      "runtime": 109
     },
     {
       "id": 1575667,
@@ -533,20 +430,6 @@
       "overview": "2014年に公開されたオリジナル劇場アニメ「楽園追放 ‐Expelled from Paradise‐」の続編となる完全新作劇場アニメ。『楽園追放 心のレゾナンス』2026年公開予定。",
       "source_url": "https://www.themoviedb.org/movie/1236857",
       "runtime": 128
-    },
-    {
-      "id": 1410955,
-      "tmdbId": 1410955,
-      "title": "うるわしの宵の月",
-      "original_title": "うるわしの宵の月",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/2ap3yvDVquHTGZp1rSDShK4piNI.jpg",
-      "score": 0,
-      "votes": 0,
-      "popularity": 1.1572,
-      "overview": "滝口宵は、容姿端麗・スマートな「王子」と呼ばれる女子。でも内心では、その完璧な王子像に複雑な思いを抱いていた。そんなとき突然出会ったのは、同じく「王子」と呼ばれる一つ上の先輩、市村琥珀。「あんた、めちゃくちゃ美しいな」彼に言われた一言が、宵の世界を揺らし始める。",
-      "source_url": "https://www.themoviedb.org/movie/1410955",
-      "runtime": 119
     },
     {
       "id": 1660754,
@@ -967,33 +850,6 @@
       "runtime": 105
     },
     {
-      "id": 1801113,
-      "tmdbId": 1801113,
-      "title": "昨夜は殺れたかも",
-      "original_title": "昨夜は殺れたかも",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/suzbIuFNc3qFWMaHoD6Zvt8wCsn.jpg",
-      "score": 0,
-      "votes": 0,
-      "popularity": 0.3852,
-      "overview": "",
-      "source_url": "https://www.themoviedb.org/movie/1801113",
-      "runtime": 95
-    },
-    {
-      "id": 1689343,
-      "tmdbId": 1689343,
-      "title": "ミュージカル「ヘタリア〜World⭐︎Starts〜」",
-      "original_title": "ミュージカル「ヘタリア〜World⭐︎Starts〜」",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/bwfdiCXUzWbjD2TGxWOlt4rZq8C.jpg",
-      "score": 0,
-      "votes": 0,
-      "popularity": 0.4018,
-      "overview": "",
-      "source_url": "https://www.themoviedb.org/movie/1689343"
-    },
-    {
       "id": 1069537,
       "tmdbId": 1069537,
       "title": "힘을 낼 시간",
@@ -1160,20 +1016,6 @@
       "runtime": 75
     },
     {
-      "id": 1703008,
-      "tmdbId": 1703008,
-      "title": "月の糸杉",
-      "original_title": "月の糸杉",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/mntDfwy3aPhEMSyNFT92ILg4bOY.jpg",
-      "score": 0,
-      "votes": 0,
-      "popularity": 0.161,
-      "overview": "世界のことが嫌いで\r 自分のことはもっと嫌いで",
-      "source_url": "https://www.themoviedb.org/movie/1703008",
-      "runtime": 91
-    },
-    {
       "id": 1806317,
       "tmdbId": 1806317,
       "title": "......overcome with あふれた..",
@@ -1214,20 +1056,6 @@
       "overview": "現存する日本最古の映画館、高田世界館。1911年、かつて軍の駐屯地であった北陸の町・高田に誕生し、一世紀を超える歴史を歩んできた。1970年代、テレビの普及によって全国の映画館が経営危機に陥る中、高田世界館も倒産の危機に立たされる。生き残りをかけて、成人映画館へと路線を変更した。その後、人口減少と郊外のニュータウン開発が進み、木造の町屋が並ぶ旧市街から若者たちの姿は消えていく。まちは次第に活気を失い、ゴーストタウンのようになっていった。2004年、新潟県中越地震がこの地を襲い、映画館は再び存続の危機に立たされる。それを救ったのが、僧侶であり映画愛好家でもある増村さんだった。彼は50年近くにわたり、この映画館を拠点とする上映会を見守り続けてきた。上映会のメンバーは70代、中には90代の方も。それでも彼らの映画への情熱は少しも衰えることなく、冬の終わりを祝う新たな上映会の準備を進めている。そして今、まちを離れていた若い世代も、少しずつ戻り始めている。",
       "source_url": "https://www.themoviedb.org/movie/1828903",
       "runtime": 52
-    },
-    {
-      "id": 1837209,
-      "tmdbId": 1837209,
-      "title": "超ときめき♡宣伝部のきみのハートにロックオンTOUR 2026 ～夢見てるからずっとかわいいでしょ！～アリーナファイナル at 有明アリーナ",
-      "original_title": "超ときめき♡宣伝部のきみのハートにロックオンTOUR 2026 ～夢見てるからずっとかわいいでしょ！～アリーナファイナル at 有明アリーナ",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/kKbqcSkP4gr360arDjoWrqzO0rh.jpg",
-      "score": 0,
-      "votes": 0,
-      "popularity": 0.1615,
-      "overview": "超ときめき♡宣伝部のきみのハートにロックオンTOUR 2026 ～夢見てるからずっとかわいいでしょ！～アリーナファイナル at 有明アリーナ",
-      "source_url": "https://www.themoviedb.org/movie/1837209",
-      "runtime": 197
     },
     {
       "id": 1369767,
@@ -1286,20 +1114,6 @@
       "runtime": 100
     },
     {
-      "id": 1850021,
-      "tmdbId": 1850021,
-      "title": "ポーの一族",
-      "original_title": "ポーの一族",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/q0uOh5E0Cv0HAshcjyEgV2nhmVp.jpg",
-      "score": 0,
-      "votes": 0,
-      "popularity": 0.108,
-      "overview": "",
-      "source_url": "https://www.themoviedb.org/movie/1850021",
-      "runtime": 160
-    },
-    {
       "id": 1820214,
       "tmdbId": 1820214,
       "title": "妖怪VS仮面ライダーマイス",
@@ -1311,20 +1125,6 @@
       "popularity": 0.0794,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1820214"
-    },
-    {
-      "id": 1849720,
-      "tmdbId": 1849720,
-      "title": "養父〜ただ、そばにいる〜",
-      "original_title": "養父〜ただ、そばにいる〜",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/hoqsWJy4lp3ytzCLMvB2xLlaLKv.jpg",
-      "score": 3.0,
-      "votes": 1,
-      "popularity": 0.2763,
-      "overview": "",
-      "source_url": "https://www.themoviedb.org/movie/1849720",
-      "runtime": 83
     },
     {
       "id": 1807483,

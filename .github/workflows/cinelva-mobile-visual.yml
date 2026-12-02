@@ -10,19 +10,26 @@ on:
       - 'js/cinelva-quick-rate.js'
       - 'index.html'
   workflow_dispatch:
+defaults:
+  run:
+    shell: bash
 jobs:
   mobile-layout:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.59.0-noble
+      options: --ipc=host
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - run: npm install --no-save --no-package-lock playwright@1.59.0
       - run: |
-          bash scripts/prepare-browser-ci.sh
-          npx playwright install --with-deps chromium
       - name: Check JavaScript syntax
         run: |
           node --check js/cinelva-records-page.js
@@ -32,6 +39,7 @@ jobs:
       - name: Serve checked-out source
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/cinelva-http.log 2>&1 &
+          for _ in $(seq 1 50); do (echo > /dev/tcp/127.0.0.1/8765) 2>/dev/null && break; sleep 0.2; done
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/my-cinelva/ > /dev/null && exit 0; sleep 1; done
           cat /tmp/cinelva-http.log
           exit 1

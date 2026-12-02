@@ -22,6 +22,9 @@ jobs:
   backup:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.59.0-noble
+      options: --ipc=host
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,6 +32,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - run: |
           node --test tests/cinelva-backup.test.cjs tests/cinelva-storage.test.cjs
           python3 -m unittest discover -s tests -p test_cinelva_release.py -v
@@ -36,7 +42,6 @@ jobs:
         run: |
           mkdir -p /tmp/cinelva-browser-deps
           npm install --prefix /tmp/cinelva-browser-deps --no-audit --no-fund playwright@1.59.0
-          /tmp/cinelva-browser-deps/node_modules/.bin/playwright install --with-deps chromium webkit
       - name: Verify mobile and desktop backup journeys
         env:
           NODE_PATH: /tmp/cinelva-browser-deps/node_modules

@@ -1,4 +1,5 @@
-import json, datetime, re, time, urllib.request, sys, pathlib
+import json, datetime, re, time, urllib.request, urllib.error, sys, pathlib
+from zoneinfo import ZoneInfo
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from sync_live_formats import formats_of
 from bs4 import BeautifulSoup
@@ -28,28 +29,64 @@ THEATERS = [
     {"name":"109シネマズ佐賀","code":"K1","area":"佐賀・佐賀"},
 ]
 
-today=datetime.date.today()
+# Showtimes are dated in Japan time. The runner clock is UTC, so date.today()
+# would start from the previous Japanese day for the early-morning run.
+today=datetime.datetime.now(ZoneInfo("Asia/Tokyo")).date()
 days=[today+datetime.timedelta(days=i) for i in range(0,8)]
-ua={"User-Agent":"Mozilla/5.0 (compatible; CINEMAP/1.0)"}
+ua={"User-Agent":"Mozilla/5.0 (compatible; Cinelva/1.0; +https://cinelva.app)"}
 rows=[]
 successful_theaters=set()
+OUT_PATH=pathlib.Path("data/theater_schedules.json")
+
+REQUEST_TIMEOUT=15      # seconds per attempt
+RETRY_WAIT=5            # one retry after a short pause for transient errors
+MAX_DAY_FAILURES=3          # skip the rest of a theater after this many failed days in a row
+MAX_FAILED_THEATERS=2       # stop the run when this many theaters in a row could not be read at all
+failed_theaters_in_row=0
+aborted_early=False
+
+def fetch(url):
+    """Fetch one page with a single retry. Raises the last error."""
+    last=None
+    for attempt in range(2):
+        try:
+            req=urllib.request.Request(url,headers=ua)
+            with urllib.request.urlopen(req,timeout=REQUEST_TIMEOUT) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            last=e
+            if e.code not in (429,500,502,503,504):
+                break
+        except Exception as e:
+            last=e
+        if attempt==0:
+            time.sleep(RETRY_WAIT)
+    raise last
 
 def clean(s):
     return re.sub(r"\s+"," ",s or "").strip()
 
 for th in THEATERS:
+    if aborted_early:
+        break
     theater_row_count=0
+    theater_pages_ok=0
+    day_failures=0
     for day in days:
         ymd=day.strftime("%Y-%m-%d")
         url=f"https://cinema.109cinemas.net/cgi-bin/pc/site/det.cgi?tsc={th['code']}&ymd={ymd}"
         time.sleep(1.5)  # polite pacing: one request at a time, ~1.5s apart
         try:
-            req=urllib.request.Request(url,headers=ua)
-            with urllib.request.urlopen(req,timeout=30) as r:
-                raw=r.read()
+            raw=fetch(url)
             soup=BeautifulSoup(raw,"html.parser")
+            theater_pages_ok+=1
+            day_failures=0
         except Exception as e:
             print("skip",th["name"],ymd,e)
+            day_failures+=1
+            if day_failures>=MAX_DAY_FAILURES:
+                print(f"skipping remaining days for {th['name']}: {day_failures} failed in a row")
+                break
             continue
 
         headings=soup.find_all(["h2","h3"])
@@ -98,10 +135,39 @@ for th in THEATERS:
                         "source_url":url
                     })
                     theater_row_count+=1
+    if theater_pages_ok:
+        failed_theaters_in_row=0
+    else:
+        failed_theaters_in_row+=1
+        if failed_theaters_in_row>=MAX_FAILED_THEATERS:
+            print(f"stopping early: {failed_theaters_in_row} theaters in a row could not be read")
+            aborted_early=True
     if theater_row_count:
         successful_theaters.add(th["name"])
     else:
         print("warning: no parsed showtimes for",th["name"])
+
+if not rows:
+    raise RuntimeError("Theater parsing returned 0 showtimes; retaining previously verified schedule")
+
+# Keep the last verified future showtimes for theaters that could not be read this
+# time, so one failed page does not remove a theater from the app.
+carried_over=[]
+try:
+    previous=json.loads(OUT_PATH.read_text(encoding="utf-8"))
+except (FileNotFoundError, ValueError):
+    previous={}
+today_text=today.strftime("%Y-%m-%d")
+for th in THEATERS:
+    if th["name"] in successful_theaters:
+        continue
+    kept=[dict(r,carried_over=True,verified_at=r.get("verified_at") or previous.get("generated_at"))
+          for r in previous.get("schedules",[])
+          if r.get("theater")==th["name"] and str(r.get("date",""))>=today_text]
+    if kept:
+        rows.extend(kept)
+        carried_over.append(th["name"])
+        print("carried over previous showtimes for",th["name"],len(kept))
 
 out={
     "generated_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),
@@ -110,13 +176,13 @@ out={
     "coverage":{
         "requested_theaters":len(THEATERS),
         "parsed_theaters":len(successful_theaters),
+        "carried_over_theaters":carried_over,
+        "stopped_early":aborted_early,
         "days":len(days)
     },
     "theaters":[{"name":x["name"],"area":x["area"],"code":x["code"]} for x in THEATERS],
     "schedules":rows
 }
-if not rows:
-    raise RuntimeError("Theater parsing returned 0 showtimes; retaining previously verified schedule")
-with open("data/theater_schedules.json","w",encoding="utf-8") as f:
+with open(OUT_PATH,"w",encoding="utf-8") as f:
     json.dump(out,f,ensure_ascii=False,indent=2)
 print("theater schedule rows:",len(rows),"theaters:",len(successful_theaters),"/",len(THEATERS))

@@ -1,11 +1,11 @@
-/* 上映方式ガイド: 上映中・診断・劇場/座席・料金・用語（js/cinelva-format-guide.js） */
+/* 上映方式ガイド: 劇場/座席・料金・拡大上映の見分け方（js/cinelva-format-guide.js） */
 /* 色はテーマ(ライト/ダーク)に追従する */
 .wrap{--fg-card:#0f1114;--fg-ink:#e3e7ec;--fg-sub:#b4bac2;--fg-faint:#8b9099;--fg-link:#9dc8ff;--fg-gold:#e5b64d;--fg-seat:#272b31;--fg-chip-bg:#0c1620;--fg-chip-line:#2f4a63;--fg-warn-bg:#2a1d10;--fg-warn-line:#5a3d1c;--fg-warn-ink:#f0c98a;--fg-btn:#f2eee6;--fg-btn-ink:#111}
 html[data-theme="light"] .wrap{--fg-card:#fffefa;--fg-ink:#242521;--fg-sub:#4f524b;--fg-faint:#6b6c64;--fg-link:#1f5f9e;--fg-gold:#a66f00;--fg-seat:#e2ded4;--fg-chip-bg:#eef4fa;--fg-chip-line:#b9cde2;--fg-warn-bg:#fbf1e2;--fg-warn-line:#e0c08f;--fg-warn-ink:#7a4a08;--fg-btn:#242521;--fg-btn-ink:#fffefa}
 .fgPanel h2,.fgPanel h3,.fgPanel b,.fgPanel dt,.fgPanel legend,.fgPanel strong{color:var(--text)}
-.expTabs{grid-template-columns:repeat(20,minmax(0,1fr));row-gap:4px}
-.expTab{grid-column:span 4}
-.expTab:nth-child(-n+4){grid-column:span 5}
+.expTabs{grid-template-columns:repeat(12,minmax(0,1fr));row-gap:4px}
+.expTab{grid-column:span 3}
+.expTab:nth-child(-n+3){grid-column:span 4}
 .expTab{font-size:12px}
 .fgLead{margin:8px 0 0;color:var(--fg-sub);font-size:14px;line-height:1.7}
 .fgEmpty{margin:10px 0 0;color:var(--fg-sub);font-size:14px}
@@ -14,27 +14,11 @@ html[data-theme="light"] .wrap{--fg-card:#fffefa;--fg-ink:#242521;--fg-sub:#4f52
 .fgH3:first-child{margin-top:0}
 .fgInline{appearance:none;border:0;background:none;padding:0 0 0 4px;color:var(--fg-link);font:inherit;font-weight:700;cursor:pointer}
 
-/* ① 上映中 */
-.fgHowTo{border:1px solid var(--line);border-radius:14px;background:var(--fg-card);padding:14px 16px;margin-bottom:22px}
+.fgHowTo{border:1px solid var(--line);border-radius:14px;background:var(--fg-card);padding:14px 16px;margin:0 0 22px}
 .fgHowTo h3{margin:0;font-size:17px}
 .fgHowTo ol{margin:10px 0 0;padding-left:20px;color:var(--fg-ink);font-size:14px;line-height:1.7}
 .fgHowTo li+li{margin-top:4px}
 .fgHowTo p{margin:10px 0 0;color:var(--fg-sub);font-size:14px;line-height:1.7}
-.fgGroup{margin-top:24px}
-.fgGroup h3{margin:0;font-size:18px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.fgCount{font-size:13px;color:var(--fg-faint);font-weight:700}
-.fgFilms{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:12px}
-.fgFilm{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--fg-card);color:inherit;text-decoration:none}
-.fgFilmPoster{width:64px;aspect-ratio:2/3;object-fit:cover;border-radius:6px;background:var(--line);display:flex;align-items:center;justify-content:center}
-.fgNoPoster{font-size:12px;color:var(--fg-faint);text-align:center}
-.fgFilmBody{display:flex;flex-direction:column;gap:5px;min-width:0}
-.fgFilmBody>b{color:var(--text);font-size:15px;line-height:1.4;overflow-wrap:anywhere}
-.fgFilmBest{font-size:13px;color:var(--fg-sub)}
-.fgFilmBest strong{color:var(--text)}
-.fgStars{color:var(--fg-gold);letter-spacing:.02em}
-.fgChips{display:flex;flex-wrap:wrap;gap:5px}
-.fgChip{font-size:12px;padding:3px 8px;border-radius:999px;border:1px solid var(--fg-chip-line);color:var(--fg-link);background:var(--fg-chip-bg)}
-.fgChipWarn{border-color:var(--fg-warn-line);color:var(--fg-warn-ink);background:var(--fg-warn-bg)}
 
 /* ② 劇場・座席 */
 .fgFmtLinks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
@@ -66,14 +50,6 @@ html[data-theme="light"] .wrap{--fg-card:#fffefa;--fg-ink:#242521;--fg-sub:#4f52
 .fgTotal strong{font-size:26px}
 .fgLinks{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .fgSrc{font-size:13px;color:var(--fg-link)}
-
-/* ⑤ 用語 */
-.fgFilter{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--fg-card);color:var(--text)}
-.fgTerms{margin:12px 0 0;display:grid;gap:8px}
-.fgTerm{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--fg-card)}
-.fgTerm[hidden]{display:none}
-.fgTerm dt{font-size:15px;font-weight:800}
-.fgTerm dd{margin:6px 0 0;color:var(--fg-sub);font-size:14px;line-height:1.65}
 
 /* ⑥ 判定結果 */
 .fgHow{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}

@@ -1,4 +1,4 @@
-/* Cinelva 上映方式ガイド: 上映中・劇場/座席・料金・用語・共有画像・海中シーンの動き。
+/* Cinelva 上映方式ガイド: 劇場/座席・料金・共有画像・海中シーンの動き。
  * 純粋ロジック(分類・料金計算)はNodeからテストできるようにUMDで公開する。 */
 (function (root, factory) {
   const api = factory();
@@ -10,41 +10,6 @@
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-
-  /* ---------- ① 上映中の作品を方式別に分ける ---------- */
-  function classifyNowPlaying(movies, db, V7) {
-    const groups = { imaxWorth: [], imaxUpscaled: [], imaxUnknown: [], dolby: [], body: [] };
-    for (const m of movies || []) {
-      if (!m || !m.title) continue;
-      const e = V7.evidenceFor(m, db);
-      const rows = V7.scoreMovie(m, db);
-      const best = V7.pickBest(rows) || rows[0];
-      const imaxShot = ['imax_film', 'imax_certified_digital'].includes(e.imax_camera) || e.filmed_for_imax === true;
-      const expanded = e.imax_expanded_ratio !== undefined && e.imax_expanded_ratio !== 'unknown' && e.imax_expanded_ratio !== 'none' && e.imax_expanded_ratio !== null;
-      const chips = [];
-      if (e.imax_camera === 'imax_film') chips.push('IMAXフィルムカメラ撮影');
-      else if (e.imax_camera === 'imax_certified_digital') chips.push('IMAX認証カメラ撮影');
-      else if (e.filmed_for_imax === true) chips.push('Filmed for IMAX');
-      if (expanded) chips.push(e.imax_expanded_ratio === 'full' ? '全編が拡張画角' : '拡張画角のシーンあり');
-      if (e.imax_dmr_only === true) chips.push('通常画面の拡大上映');
-      if (e.dolby_vision_master === true) chips.push('Dolby Vision');
-      if (e.dolby_atmos_mix === true) chips.push('Dolby Atmos');
-      if (e.dolby_cinema_release === true) chips.push('Dolby Cinema上映あり');
-      if (e.official_4dx === true) chips.push('4DX版');
-      if (e.official_mx4d === true) chips.push('MX4D版');
-      if (e.official_screenx === true) chips.push('ScreenX版');
-      if (e.official_imax_release === true && !chips.some(c => /IMAX|拡張|拡大/.test(c))) chips.push('IMAX上映あり');
-      const item = { movie: m, best, chips, evidence: e };
-      if (imaxShot || expanded) groups.imaxWorth.push(item);
-      else if (e.official_imax_release === true && e.imax_dmr_only === true) groups.imaxUpscaled.push(item);
-      else if (e.official_imax_release === true) groups.imaxUnknown.push(item);
-      if (e.dolby_vision_master === true || e.dolby_atmos_mix === true || e.dolby_cinema_release === true) groups.dolby.push(item);
-      if (e.official_4dx === true || e.official_mx4d === true || e.official_screenx === true) groups.body.push(item);
-    }
-    const byPop = (x, y) => (Number(y.movie.popularity) || 0) - (Number(x.movie.popularity) || 0);
-    Object.values(groups).forEach(list => list.sort(byPop));
-    return groups;
-  }
 
   /* ---------- ④ 料金 ---------- */
   // 主要チェーンの公式料金案内（2026年12月確認）をもとにした追加料金の幅。劇場・作品で変わる。
@@ -82,74 +47,10 @@
     { key: 'standard', name: '通常上映', rows: [0.5, 0.85], cols: [0.25, 0.75], text: '中央からやや後ろ。画面全体が首を動かさずに収まる位置です。' }
   ];
 
-  /* ---------- ⑤ 用語 ---------- */
-  const GLOSSARY = [
-    ['拡大上映（IMAX DMR）', '通常の画面サイズで作られた作品を、IMAX用に明るさや音を調整して上映すること。見える範囲は通常上映と同じです。Cinelvaではこの場合のIMAXに点数をつけません。'],
-    ['Filmed for IMAX', 'IMAXカメラやIMAX認証カメラで撮影し、IMAXの画面に合わせて作られた作品につく表記。上下に広い画面で観られます。'],
-    ['拡張画角', 'IMAXでだけ上下が広がる画面比率のこと。1.90:1（IMAXレーザーなど）と、1.43:1（IMAX GT）があります。'],
-    ['IMAX GT', 'IMAXの中でいちばん大きいスクリーンと最大1.43:1の画面比率を持つ劇場。国内ではグランドシネマサンシャイン池袋と109シネマズ大阪エキスポシティ。'],
-    ['IMAXレーザー', 'レーザー光源で映写するIMAX。明るく、黒も締まります。画面比率は最大1.90:1。'],
-    ['Dolby Vision', 'Dolbyの映像技術。深い黒と高いコントラスト、広い色域で表現します。'],
-    ['Dolby Atmos', '頭上を含む空間の中で、音を「位置」として動かす立体音響。Atmosだけ導入したスクリーンもあります。'],
-    ['Dolby Cinema', 'Dolby VisionとDolby Atmosに、専用の内装・座席設計を組み合わせた劇場。'],
-    ['4DX', '座席の動きに、風・水・香り・フラッシュなどの効果を重ねる体感型上映。'],
-    ['ULTRA 4DX', '4DXとScreenXを組み合わせた上映。座席が動き、左右の壁にも映像が広がります。'],
-    ['MX4D', 'TOHOシネマズなどにある体感型上映。座席の細かい動きと、座席まわりの風・水などの効果が中心です。'],
-    ['D-BOX', 'イオンシネマなどにある、座席の動きだけの体感シート。同じスクリーンの一部の席に設置されています。'],
-    ['ScreenX', '正面に加えて左右の壁にも映像を映す、最大270°のパノラマ上映。'],
-    ['TCX', 'TOHOシネマズ独自の大型スクリーン。壁から壁まで広がる画面です。'],
-    ['ULTIRA', 'イオンシネマ独自の大型スクリーン方式。天井まで広がる画面と立体音響が特徴。'],
-    ['BESTIA', 'シネマサンシャイン独自のプレミアムシアター。レーザー映写と立体音響を組み合わせています。'],
-    ['轟音シアター', 'TOHOシネマズの一部劇場にある、低音を強化した音響のスクリーン。'],
-    ['シネマスコープ（2.39:1）', '横長の画面比率。大作映画の多くがこの比率で、IMAXの拡張画角と比べる基準になります。'],
-    ['ビスタ（1.85:1）', 'シネマスコープより縦が広い画面比率。邦画やアニメに多い比率です。'],
-    ['3D', '専用メガネで立体的に見せる上映。追加料金とメガネ代がかかる劇場があります。'],
-    ['HFR（ハイフレームレート）', '1秒あたりのコマ数を通常の24より増やした上映（48や60など）。動きが滑らかに見えます。']
-  ];
-
   /* ---------- browser ---------- */
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const yen = n => n.toLocaleString('ja-JP') + '円';
   const fetchJson = url => fetch(url).then(r => (r.ok ? r.json() : null)).catch(() => null);
-  let dbPromise = null;
-  function loadDb() {
-    if (!dbPromise) dbPromise = Promise.all([fetchJson('data/screening_format_evidence.json'), fetchJson('data/screening_live_formats.json')])
-      .then(([d, l]) => { const db = d || { default: {}, films: {}, title_fixtures: {} }; if (l) db.live_formats = l; return db; });
-    return dbPromise;
-  }
-  const detailHref = m => 'search.html?' + new URLSearchParams({ ...(m.tmdbId || m.id ? { id: String(m.tmdbId || m.id) } : {}), search: m.title || '' });
-
-  function filmCard(item) {
-    const m = item.movie, b = item.best, stars = globalThis.ScreeningModelV7 ? globalThis.ScreeningModelV7.stars(b.score) : '';
-    return '<a class="fgFilm" href="' + esc(detailHref(m)) + '">' +
-      (m.poster ? '<img class="fgFilmPoster" src="' + esc(m.poster) + '" alt="" loading="lazy" decoding="async">' : '<span class="fgFilmPoster fgNoPoster">NO IMAGE</span>') +
-      '<span class="fgFilmBody"><b>' + esc(m.title) + '</b>' +
-      '<span class="fgFilmBest">おすすめ：<strong>' + esc(b.name) + '</strong> <span class="fgStars">' + esc(stars) + '</span></span>' +
-      (item.chips.length ? '<span class="fgChips">' + item.chips.map(c => '<span class="fgChip' + (/拡大上映/.test(c) ? ' fgChipWarn' : '') + '">' + esc(c) + '</span>').join('') + '</span>' : '') +
-      '</span></a>';
-  }
-  function groupHtml(title, lead, list, empty, keepEmpty) {
-    if (!list.length && !keepEmpty) return '';
-    return '<div class="fgGroup"><h3>' + esc(title) + ' <span class="fgCount">' + list.length + '作品</span></h3><p class="fgLead">' + esc(lead) + '</p>' +
-      (list.length ? '<div class="fgFilms">' + list.map(filmCard).join('') + '</div>' : '<p class="fgEmpty">' + esc(empty) + '</p>') + '</div>';
-  }
-
-  async function renderNow(host) {
-    host.innerHTML = '<p class="fgLead">読み込み中…</p>';
-    const [np, db] = await Promise.all([fetchJson('data/now_playing.json'), loadDb()]);
-    const V7 = globalThis.ScreeningModelV7;
-    if (!np || !V7) { host.innerHTML = '<p class="fgEmpty">上映中の作品を読み込めませんでした。時間をおいてお試しください。</p>'; return; }
-    const g = classifyNowPlaying(np.movies || [], db, V7);
-    const when = String(np.generated_at || '').slice(0, 10).replaceAll('-', '/');
-    host.innerHTML =
-      groupHtml('IMAXで観る価値あり', 'IMAX向けの撮影や、上下に広がる画面を公式情報で確認できた作品です。', g.imaxWorth, '今は確認できた作品がありません。', true) +
-      groupHtml('IMAX上映中だけど、画面は通常と同じ', '通常の画面を大きく映す拡大上映だと確認できた作品です。音と明るさは良くなりますが、見える範囲は通常上映と変わりません。', g.imaxUpscaled, '今は確認できた作品がありません。') +
-      groupHtml('IMAX上映中・IMAX撮影は未確認', 'IMAX向けの撮影も、上下に広がる画面も確認できていない作品です。多くは拡大上映なので、IMAXを選ぶ前に公式情報を確かめるのがおすすめです。', g.imaxUnknown, '今は該当する作品がありません。') +
-      groupHtml('Dolbyで観たい作品', 'Dolby VisionやDolby Atmosで作られたことを確認できた作品です。', g.dolby, '今は確認できた作品がありません。') +
-      groupHtml('体感版がある作品', '4DX・MX4D・ScreenXの上映を劇場公式スケジュールで確認できた作品です。', g.body, '今は確認できた作品がありません。') +
-      (when ? '<p class="fgUpdated">上映中リスト：' + esc(when) + '更新</p>' : '');
-  }
-
   function seatMap(seat) {
     const R = 8, C = 12; let cells = '';
     for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
@@ -190,15 +91,6 @@
     const update = () => { const r = priceRange(base.value, fmt.value), b = BASE_PRICES.find(x => x.id === base.value);
       total.innerHTML = '<span>' + esc(b.label) + '（' + yen(b.min) + (b.max !== b.min ? '〜' + yen(b.max) : '') + '）＋追加料金</span><strong>' + yen(r.min) + (r.max !== r.min ? '〜' + yen(r.max) : '') + '</strong>'; };
     base.addEventListener('change', update); fmt.addEventListener('change', update); update();
-  }
-
-  function renderGlossary(host) {
-    host.innerHTML = '<input class="fgFilter" id="fgFilter" type="search" placeholder="用語をさがす（例：GT、Atmos）" aria-label="用語をさがす">' +
-      '<dl class="fgTerms">' + GLOSSARY.map(([t, d]) => '<div class="fgTerm" data-text="' + esc((t + ' ' + d).toLowerCase()) + '"><dt>' + esc(t) + '</dt><dd>' + esc(d) + '</dd></div>').join('') + '</dl>' +
-      '<p class="fgEmpty" id="fgNoTerm" hidden>該当する用語がありません。</p>';
-    const input = host.querySelector('#fgFilter'), items = [...host.querySelectorAll('.fgTerm')], none = host.querySelector('#fgNoTerm');
-    input.addEventListener('input', () => { const q = input.value.trim().toLowerCase(); let n = 0;
-      items.forEach(el => { const on = !q || el.dataset.text.includes(q); el.hidden = !on; if (on) n++; }); none.hidden = n > 0; });
   }
 
   /* ---------- ⑥ 判定結果の整理と共有画像 ---------- */
@@ -267,7 +159,7 @@
   }
 
   /* ---------- mount ---------- */
-  const RENDERERS = { now: ['fgNow', renderNow], theater: ['fgTheater', renderTheater], price: ['fgPrice', renderPrice], glossary: ['fgGlossary', renderGlossary] };
+  const RENDERERS = { theater: ['fgTheater', renderTheater], price: ['fgPrice', renderPrice] };
   const done = new Set();
   function ensure(key) {
     const r = RENDERERS[key]; if (!r || done.has(key)) return; const host = document.getElementById(r[0]); if (!host) return;
@@ -296,5 +188,5 @@
     if (out && typeof MutationObserver === 'function') new MutationObserver(() => enhanceResult(out)).observe(out, { childList: true });
   }
 
-  return { classifyNowPlaying, SURCHARGES, BASE_PRICES, priceRange, SEATS, GLOSSARY, mount };
+  return { SURCHARGES, BASE_PRICES, priceRange, SEATS, mount };
 });

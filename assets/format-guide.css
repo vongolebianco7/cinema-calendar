@@ -115,3 +115,27 @@ html[data-theme="light"] .gtTheater b,
 html[data-theme="light"] .normalQ h3,
 html[data-theme="light"] .audioCard h3.standardAudioTitle{color:#f4efe5!important}
 html[data-theme="light"] .sectionSubHead h3{color:var(--text)!important}
+/* 海中シーンを動かす：同じ1枚の画像の上に、画像と同じ位置・大きさの効果レイヤーを重ねる。
+   画角タブの3つの比率で同じ場所に同じ動きが出るので、見える範囲の比較は変わらない。 */
+.ratioViewport,.qScreen{position:relative}
+.seaFx{position:absolute;left:0;width:100%;aspect-ratio:1500/1049;top:50%;transform:translateY(-50%);pointer-events:none;overflow:hidden}
+.qScreen .seaFx{top:48%;transform:translateY(-48%)}
+.seaFx i{position:absolute;display:block}
+.seaRays{left:-15%;top:-5%;width:130%;height:85%;background:repeating-linear-gradient(103deg,transparent 0 5%,rgba(190,235,255,.13) 6.5% 8%,transparent 9.5% 14%,rgba(190,235,255,.08) 15% 16%,transparent 17.5% 22%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.55) 35%,transparent 80%);mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.55) 35%,transparent 80%);mix-blend-mode:screen;animation:seaRays 11s ease-in-out infinite alternate}
+.seaGlow{left:30%;top:-20%;width:50%;height:45%;background:radial-gradient(ellipse at 50% 30%,rgba(220,245,255,.28),transparent 65%);mix-blend-mode:screen;animation:seaGlow 7s ease-in-out infinite alternate}
+.seaBubbles{left:42.5%;top:5%;width:9%;height:42%;background-image:radial-gradient(circle,rgba(235,250,255,.85) 0 1.6px,rgba(235,250,255,.25) 2.2px,transparent 2.8px),radial-gradient(circle,rgba(235,250,255,.7) 0 1px,transparent 1.8px),radial-gradient(circle,rgba(235,250,255,.6) 0 2.4px,rgba(235,250,255,.15) 3px,transparent 3.6px);background-size:16px 46px,11px 31px,22px 83px;background-position:6px 0,1px 12px,10px 30px;-webkit-mask-image:linear-gradient(to top,#000 55%,transparent);mask-image:linear-gradient(to top,#000 55%,transparent);animation:seaBubbles 4.6s linear infinite,seaWobble 2.3s ease-in-out infinite alternate}
+.seaSnow{inset:0;background-image:radial-gradient(circle,rgba(220,240,255,.55) 0 .8px,transparent 1.4px),radial-gradient(circle,rgba(220,240,255,.35) 0 1.2px,transparent 1.9px);background-size:73px 61px,131px 107px;opacity:.7;animation:seaSnow 26s linear infinite}
+@keyframes seaRays{0%{transform:translateX(-3%) skewX(-2deg);opacity:.55}50%{opacity:1}100%{transform:translateX(3%) skewX(2deg);opacity:.7}}
+@keyframes seaGlow{from{opacity:.55}to{opacity:1}}
+@keyframes seaBubbles{to{background-position:6px -46px,1px -19px,10px -53px}}
+@keyframes seaWobble{from{transform:translateX(-1.5px)}to{transform:translateX(1.5px)}}
+@keyframes seaSnow{to{background-position:73px 61px,-131px 107px}}
+.seaFish{width:16%;height:7%;background-image:radial-gradient(ellipse 34% 26% at 30% 50%,rgba(8,24,40,.85) 60%,transparent 64%),radial-gradient(ellipse 30% 22% at 72% 30%,rgba(8,24,40,.75) 60%,transparent 64%),radial-gradient(ellipse 26% 20% at 62% 78%,rgba(8,24,40,.7) 60%,transparent 64%);background-size:22% 100%;opacity:.8}
+.seaFish.f1{top:18%;left:-20%;animation:seaSwim1 24s linear infinite,seaBob 3s ease-in-out infinite alternate}
+.seaFish.f2{top:36%;left:100%;width:12%;height:5%;opacity:.6;animation:seaSwim2 31s linear infinite,seaBob 2.6s ease-in-out infinite alternate;animation-delay:-9s,0s}
+.seaFish.f3{top:58%;left:-20%;width:10%;height:4%;opacity:.55;animation:seaSwim3 37s linear infinite,seaBob 3.4s ease-in-out infinite alternate;animation-delay:-20s,0s}
+@keyframes seaSwim1{to{translate:900% 0}}
+@keyframes seaSwim2{to{translate:-1000% 0}}
+@keyframes seaSwim3{to{translate:1400% 0}}
+@keyframes seaBob{from{transform:translateY(-12%)}to{transform:translateY(12%)}}
+@media (prefers-reduced-motion:reduce){.seaFx{display:none}}

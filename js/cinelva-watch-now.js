@@ -74,10 +74,12 @@ let theatricalGenerated="";
 async function load(){
  const note=$("dataNote");
  try{
-  const [avRes,movieRes,playingRes,theatricalRes]=await Promise.all([fetch("data/availability.json"),fetch("data/movies.json"),fetch("data/now_playing.json"),fetch("data/theatrical.json")]);
-  if(!avRes.ok||!movieRes.ok||!playingRes.ok||!theatricalRes.ok)throw Error("data");
-  const [av,moviesJson,playing,theatricalJson]=await Promise.all([avRes.json(),movieRes.json(),playingRes.json(),theatricalRes.json()]);
-  const movies=Array.isArray(moviesJson)?moviesJson:(moviesJson.movies||[]),byId=new Map(movies.map(m=>[String(m.tmdbId||m.tmdb_id||m.id||""),m]));
+  // Shared loader: discover.html reads the same files; download/parse each once.
+  const loadJson=window.cinelvaSharedJson||(url=>fetch(url).then(r=>r.ok?r.json():null));
+  const [av,moviesJson,playing,theatricalJson]=await Promise.all(["data/availability.json","data/movies.json","data/now_playing.json","data/theatrical.json"].map(loadJson));
+  if(!av||!moviesJson||!playing||!theatricalJson)throw Error("data");
+  // Copy records: the parsed JSON is shared with other scripts and must stay read-only.
+  const movies=Array.isArray(moviesJson)?moviesJson:(moviesJson.movies||[]),byId=new Map(movies.map(m=>[String(m.tmdbId||m.tmdb_id||m.id||""),{...m}]));
   const jpRelease=new Map((theatricalJson.movies||[]).filter(item=>item.event==="theatrical"&&/^\d{4}-\d{2}-\d{2}$/.test(item.date||"")).map(item=>[String(item.tmdbId||item.tmdb_id||item.id||""),item.date]));
   theatricalGenerated=playing.generated_at||"";const playingAge=Date.now()-Date.parse(theatricalGenerated);
   theatrical=playing.complete===true&&playing.region==="JP"&&Number.isFinite(playingAge)&&playingAge>=0&&playingAge<=3*86400000?(playing.movies||[]).map(item=>{const id=String(item.tmdbId||item.id||"");const source=byId.get(id)||{};return{id,movie:{...source,...item,id:Number(id),tmdbId:id,title:item.title||source.title||"タイトル未確認",jp_release_date:jpRelease.get(id)||""}}}).filter(row=>/^\d+$/.test(row.id)):[];

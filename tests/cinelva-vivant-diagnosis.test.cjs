@@ -38,6 +38,31 @@ test('18種類すべてに到達でき、結果が一部に偏らない', () => 
   }
 });
 
+test('ボタンの位置に偏った回答(いつも上から1番目など)でも、結果が1つに集中しない', () => {
+  let seed = 11;
+  const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+  for (let favorite = 0; favorite < 4; favorite++) {
+    const counts = {};
+    const total = 6000;
+    for (let run = 0; run < total; run++) {
+      const answers = diagnosis.QUESTIONS.map(question => {
+        const index = random() < 0.55 ? favorite : Math.floor(random() * 4);
+        return question.choices[index].id;
+      });
+      const id = diagnosis.getResult(answers).id;
+      counts[id] = (counts[id] || 0) + 1;
+    }
+    const top = Math.max(...Object.values(counts)) / total;
+    assert.ok(Object.keys(counts).length >= 12, `position ${favorite} reaches ${Object.keys(counts).length} results`);
+    assert.ok(top <= 0.35, `position ${favorite} top share ${(top * 100).toFixed(0)}% stays at or below 35%`);
+  }
+});
+
+test('結果ごとに軸の組み合わせが重複しない', () => {
+  const keys = diagnosis.RESULTS.map(result => result.match.map(value => value.toFixed(3)).join(','));
+  assert.equal(new Set(keys).size, diagnosis.RESULTS.length);
+});
+
 test('追加した受賞・評価作を診断傾向から推薦し、知名度の高い定番作を避ける', () => {
   assert.ok(diagnosis.MOVIES.length >= 140 && diagnosis.MOVIES.length <= 150);
   assert.equal(new Set(diagnosis.MOVIES.map(movie => movie.id)).size, diagnosis.MOVIES.length);

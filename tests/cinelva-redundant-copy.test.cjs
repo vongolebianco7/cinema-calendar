@@ -38,7 +38,7 @@ test('circled explanatory copy is removed while page titles and actions remain',
  assert.doesNotMatch(specials,/映画を、いつもと違う角度から。|非公式ファン企画です。TBSテレビとは関係ありません。/);
  assert.match(specials,/vivant-diagnosis\.html/);
  const best10=read('my-best10.html');
- assert.match(best10,/<h1>My Cinelva Best 10<\/h1>/);
+ assert.match(best10,/<h1>My Best 10<\/h1>/);
  assert.doesNotMatch(best10,/好きな映画を、美しく残す。あなただけのランキングを一枚に。|途中へ挿入すると、それ以降の順位が1つずつ下がります。/);
  assert.match(best10,/id="insertAt"/);
  assert.match(best10,/id="applyTopRatings"/);

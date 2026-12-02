@@ -73,7 +73,7 @@ const {chromium,webkit}=require('playwright'),{spawn}=require('child_process'),n
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   assert.equal(await page.evaluate(()=>localStorage.getItem('cinelva-library-records-v2')),null);
   await page.locator('#gMenuBtn').click();
-  await page.locator('#gDrawer').getByRole('link',{name:'My Cinelva',exact:true}).click();
+  await page.locator('#gDrawer').getByRole('link',{name:'鑑賞記録',exact:true}).click();
   await page.waitForURL('**/my-cinelva/');
   await navigate(`http://127.0.0.1:${port}/index.html`);
   await page.locator('[data-mode="tv"]').click();

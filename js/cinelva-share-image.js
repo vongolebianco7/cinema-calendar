@@ -76,7 +76,7 @@
   }
   function setDownload(blob) { if (imageUrl) URL.revokeObjectURL(imageUrl); imageUrl=URL.createObjectURL(blob); $('download').href=imageUrl; $('download').download=`cinelva-${escapeName($('summary').textContent)}.png`; $('savePreview').src=imageUrl; }
   async function save() { const blob=await makeImage(); if(!blob)return;setDownload(blob);if(/iPhone|iPad|iPod/i.test(navigator.userAgent))$('saveDialog').showModal();else { const link=document.createElement('a');link.href=imageUrl;link.download=$('download').download;link.click();note('PNGをダウンロードしました。'); } }
-  async function share() { const blob=await makeImage();if(!blob)return;setDownload(blob);const file=new File([blob],$('download').download,{type:'image/png'});if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'My Cinelva',text:'鑑賞実績を共有'});return;}catch(error){if(error.name==='AbortError')return;}}$('saveDialog').showModal(); }
+  async function share() { const blob=await makeImage();if(!blob)return;setDownload(blob);const file=new File([blob],$('download').download,{type:'image/png'});if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Cinelva 鑑賞記録',text:'鑑賞実績を共有'});return;}catch(error){if(error.name==='AbortError')return;}}$('saveDialog').showModal(); }
   $('imageSort').onchange=()=>render();$('period').onchange=()=>render();$('format').onchange=()=>render();$('save').onclick=save;$('share').onclick=share;$('closeDialog').onclick=()=>$('saveDialog').close();
   try{render();}catch(error){note(`鑑賞記録を利用できません：${error.message}`);}
 })();

@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const html=fs.readFileSync('my-best10.html','utf8');
 const art=fs.readFileSync('js/my-cinemap-art.js','utf8');
-assert.doesNotMatch(html,/My Cinelvaに戻る/);assert.match(html,/href="my-cinelva\/">My Cinelva/);
+assert.doesNotMatch(html,/My Cinelvaに戻る/);assert.match(html,/href="my-cinelva\/">鑑賞記録/);
 assert.match(html,/fetch\("data\/movies.json"/);
 assert.match(html,/api\/movies\?q=/);
 assert.match(html,/best10Normalize/);

@@ -7,7 +7,7 @@ test('calendar exposes one festival and event tab',()=>{
  assert.doesNotMatch(html,/data-mode="events"/);
 });
 test('credits menu opens the current personal library',()=>{
- assert.match(fs.readFileSync('credits.html','utf8'),/<a href="my-cinelva\/">My Cinelva<\/a>/);
+ assert.match(fs.readFileSync('credits.html','utf8'),/<a href="my-cinelva\/">鑑賞記録<\/a>/);
 });
 test('unified calendar preserves festivals, awards, domestic events and outdoor film links',()=>{
  const nodes={};const el=s=>nodes[s]||(nodes[s]={innerHTML:'',classList:{remove(){},add(){}}});

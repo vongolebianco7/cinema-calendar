@@ -5,7 +5,7 @@ const now=Date.parse('2026-10-24T00:00:00Z');
 const snapshot=(extra={})=>({schema_version:1,region:'JP',source:{id:'tmdb',endpoint:'/movie/now_playing'},complete:true,generated_at:'2026-10-24T00:00:00Z',movies:[{id:1,title:'上映中'}],...extra});
 function api(){assert.ok(fs.existsSync(file),'now-playing module must exist');return require(file);}
 test('both discovery routes load shared identity and record controls before the nationwide list',()=>{
- for(const route of ['discover.html','cinelva/discover.html']){
+ for(const route of ['discover.html']){
   const html=fs.readFileSync(require('node:path').join(__dirname,'..',route),'utf8');
   const scripts=[...html.matchAll(/<script\b[^>]*src="([^"]+)"/g)].map(x=>x[1].split('?')[0]);
   for(const name of ['cinelva-movie-identity','cinelva-library-records','cinelva-quick-rate']){

@@ -15,7 +15,7 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
   await visibilityPage.evaluate(()=>{CinelvaWatchProviders.mount({container:document.getElementById('providerChecks'),api:'https://fixture.test'});});
   await visibilityPage.waitForTimeout(150);assert.equal(metadataRequests,0,'offscreen provider controls must not add startup network traffic');
   await visibilityPage.locator('#providerChecks').scrollIntoViewIfNeeded();await visibilityPage.locator('#providerChecks input[value="99"]').waitFor();assert.equal(metadataRequests,1);await visibilityContext.close();
-  for(const path of ['discover.html','cinelva/discover.html'])for(const theme of ['light','dark']){
+  for(const path of ['discover.html'])for(const theme of ['light','dark']){
    const context=await browser.newContext({viewport:{width:390,height:844}});await context.addInitScript(t=>localStorage.setItem('cinelva-theme-v1',t),theme);
    await context.route('https://**/*',r=>r.fulfill({status:503,headers:{'access-control-allow-origin':'*'},json:{}}));
    let release;const gate=new Promise(r=>release=r);

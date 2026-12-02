@@ -45,7 +45,7 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);assert.deepEqual(errors,[]);
    await page.locator('.modeTab[data-mode="tv"]').click();await page.locator('.tvMovie>.cinelva-rating-controls').first().waitFor();
    const tvBoxes=await page.locator('.tvMovie>.cinelva-rating-controls').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {bottom:r.bottom,height:r.height};}));assert.equal(tvBoxes.length,2);assert(Math.abs(tvBoxes[0].bottom-tvBoxes[1].bottom)<1,'TV reviews align despite unequal program text');assert.equal(tvBoxes[0].height,tvBoxes[1].height);
-   for(const route of ['cinelva/index.html','cinelva/credits.html','discover.html','search.html','rankings.html','my-cinelva/index.html','credits.html','theaters.html']){
+   for(const route of ['discover.html','search.html','rankings.html','my-cinelva/index.html','credits.html','theaters.html']){
     await freshPage();
     await page.goto(`http://127.0.0.1:${port}/${route}`,{waitUntil:'domcontentloaded'});
     const images=page.locator('.gBrand img,.brand img');await images.first().waitFor();
@@ -84,7 +84,7 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
    assert.doesNotMatch(await page.locator('body').innerText(),/ソートキー|実装済み|作品ID未照合|照合保留/);
    await context.route('**/data/now_playing.json*',r=>r.fulfill({json:{schema_version:1,region:'JP',source:{id:'tmdb',endpoint:'/movie/now_playing'},complete:true,generated_at:'2026-10-24T00:00:00Z',movies:[{id:43,title:'上映中の作品'}]}}));
    await context.route('**/api/movie-detail?*',r=>r.fulfill({headers:{'access-control-allow-origin':'*'},json:{movie:{id:Number(new URL(r.request().url()).searchParams.get('id')),tmdbId:Number(new URL(r.request().url()).searchParams.get('id')),title:'短い作品',event:'catalog',availability:{logos:{Netflix:'/netflix.png','Amazon Prime Video':'/prime.png','Amazon Video':'/prime.png','Apple TV Store':'/apple.png'},flatrate:['Netflix','Amazon Prime Video'],rent:['Amazon Video'],buy:['Apple TV Store'],source_url:'https://www.themoviedb.org/movie/42/watch?locale=JP'}}}}));
-   for(const prefix of ['', 'cinelva/']){
+   for(const prefix of ['']){
     await freshPage();
     await page.goto(`http://127.0.0.1:${port}/${prefix}search.html?id=42`,{waitUntil:'domcontentloaded'});
     assert.equal(await page.evaluate(()=>new Date().toISOString().slice(0,10)),'2026-10-24','context clock is retained by fresh documents');

@@ -4,10 +4,10 @@
 
 ## Production
 
-**Brand URL:** https://cinelva.vercel.app/
-**Legacy frontend origin (browser-local records are separate):** https://vongolebianco7.github.io/cinema-calendar/
+**Production:** https://cinelva.app/ (Cloudflare Pages project `cinema-calendar`, connected to this repository; API on Cloudflare Workers)
+**Legacy frontend origin (frozen at its last deployment; browser-local records are separate):** https://vongolebianco7.github.io/cinema-calendar/
 
-`cinelva.vercel.app` はユーザー向けブランドURLです。GitHub Pagesは保存済みの端末内データとの互換性を保つため維持しており、両オリジンのブラウザ保存データは自動同期されません。既存URLと保存キーは維持しています。公開状況は[リリース記録](docs/rebranding/cinelva/release-log.md)を参照してください。
+`cinelva.app` が正規の公開URLです（配信元はCloudflare Pages。2026-12-03にCloudflare側の設定で確認）。GitHub Pagesの旧オリジンは、保存済みの端末内データを取り出せるよう最後のデプロイのまま残しており、更新は止めています（`publish-pages.yml` と旧 `cinelva/` ミラーは廃止）。両オリジンのブラウザ保存データは自動同期されません。公開状況は[リリース記録](docs/rebranding/cinelva/release-log.md)を参照してください。
 
 mainのフロントエンド変更を検証するときは、実際に配信更新されたオリジンで対象ファイルを確認してください。Vercelフロントエンドの最新デプロイはfree build-rate limitで停止することがあります。その場合も課金やlimit回避はせず、GitHub Pagesの公開結果を確認します。Vercelは既存API用途に継続利用します。
 

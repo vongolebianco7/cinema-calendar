@@ -39,7 +39,7 @@ class RebrandReleaseTests(unittest.TestCase):
         self.assertIn('js/my-cinemap-art.js?v=20261203-x-post-text', source)
 
     def test_changed_artwork_scripts_have_a_new_cache_version(self):
-        for path in ['my-best10.html', 'cinelva/my-cinemap.html', 'js/my-cinemap-art.js', 'cinelva/js/my-cinemap-art.js', 'js/my-cinemap-art-direction.js', 'cinelva/js/my-cinemap-art-direction.js']:
+        for path in ['my-best10.html', 'js/my-cinemap-art.js', 'js/my-cinemap-art-direction.js']:
             with self.subTest(path=path):
                 source = (ROOT / path).read_text()
                 urls = re.findall(r'''js/my-cinemap-(?:art|tools|art-direction|cinema-templates)\.js\?([^'"\s]+)''', source)

@@ -6,7 +6,7 @@ const test = require('node:test');
 const experience = fs.readFileSync('experience.html', 'utf8');
 const tabs = new Set([...experience.matchAll(/data-exp-tab="([a-z]+)"/g)].map(match => match[1]));
 
-for (const dir of ['', 'cinelva/']) {
+for (const dir of ['']) {
   for (const page of ['index.html', 'search.html']) {
     test(`${dir}${page}: 詳細画面の上映方式から比較ページの該当タブへ飛べる`, () => {
       const html = fs.readFileSync(dir + page, 'utf8');
@@ -23,7 +23,7 @@ for (const dir of ['', 'cinelva/']) {
 }
 
 test('全ページのナビで上映方式ページは「上映方式ガイド」と表記する', () => {
-  const dirs = ['', 'cinelva/', 'my-cinelva/'];
+  const dirs = ['', 'my-cinelva/'];
   let checked = 0;
   for (const dir of dirs) {
     for (const name of fs.readdirSync(dir || '.').filter(file => file.endsWith('.html'))) {

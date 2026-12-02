@@ -12,7 +12,7 @@ const diagnosisHtml = fs.readFileSync('vivant-diagnosis.html', 'utf8');
 assert.doesNotMatch(homeHtml, /href="vivant-diagnosis\.html" class="heroAction/);
 assert.match(homeHtml, /href="specials\.html">特集・診断<\/a>/);
 assert.match(specialHtml, /href="vivant-diagnosis\.html" class="specialAction"/);
-assert.match(specialHtml, /specialLogoVivant/);
+assert.match(specialHtml, /artFan/);
 assert.match(diagnosisHtml, /好きな映画を選んでください/);
 assert.doesNotMatch(diagnosisHtml, /鑑賞済みなら入れ替え/);
 assert.match(diagnosisHtml, /href="specials\.html"[^>]*>特集・診断<\/a>/);

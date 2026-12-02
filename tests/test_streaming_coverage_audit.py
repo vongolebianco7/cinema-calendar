@@ -11,7 +11,7 @@ from audit_streaming_coverage import audit
 
 
 class StreamingCoverageAuditTests(unittest.TestCase):
-    """Offline checks for the per-service and per-month streaming coverage report (#244); receipt re-issued 2026-12-01."""
+    """Offline checks for the per-service and per-month streaming coverage report (#244); receipt re-issued 2026-12-02."""
 
     def test_all_twelve_services_reported_without_false_claims(self):
         result = audit()

@@ -16,6 +16,10 @@ let selected=null,activeCard=null;
 // Fill missing community scores only when a card becomes visible. Strict title matching
 // avoids attributing an unrelated film's TMDB rating to a release.
 const tmdbCache=new Map();let tmdbActive=0;const tmdbQueue=[];
+const scoreStoreKey='cinelva-tmdb-score-v1';
+function readScoreStore(){try{const v=JSON.parse(root.localStorage?.getItem(scoreStoreKey)||'{}');return v&&typeof v==='object'?v:{};}catch{return {};}}
+function savedScore(key){const e=readScoreStore()[key];if(!Array.isArray(e))return undefined;const [score,at]=e,age=Date.now()-Number(at||0),ttl=score>0?7*864e5:864e5;return age>=0&&age<ttl?(score>0?score:null):undefined;}
+function saveScore(key,score){try{const all=readScoreStore();all[key]=[score>0?score:0,Date.now()];const keys=Object.keys(all);if(keys.length>400)keys.sort((x,y)=>(all[x][1]||0)-(all[y][1]||0)).slice(0,keys.length-400).forEach(k=>delete all[k]);root.localStorage?.setItem(scoreStoreKey,JSON.stringify(all));}catch{}}
 const normalizedTitle=x=>String(x||'').normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}]+/gu,'');
 let backendBasePromise=null;
 function ratingBackend(){
@@ -26,6 +30,7 @@ function resolveCommunityRating(movie,done){
  if(!title||movie._localRecord)return;
  const titleKey=normalizedTitle(title),wanted=Number(root.CinelvaMovieIdentity?.id(movie)||movie.tmdbId||movie.tmdb_id||movie.id||0),releaseYear=Number(movie.year||String(movie.release_date||'').slice(0,4));const key=String(wanted)+'|'+titleKey+'|'+releaseYear;if(!titleKey||(!wanted&&!releaseYear))return;
  if(tmdbCache.has(key)){tmdbCache.get(key).then(done);return;}
+ const known=savedScore(key);if(known!==undefined){const hit=Promise.resolve(known);tmdbCache.set(key,hit);hit.then(done);return;}
  const task=new Promise(resolve=>{tmdbQueue.push(async()=>{
   try{
    const base=await ratingBackend();if(!base)return resolve(null);
@@ -34,7 +39,7 @@ function resolveCommunityRating(movie,done){
    const data=await response.json(),candidates=[...(data.movies||[]),...(data.external||[])];
    const matches=candidates.filter(x=>wanted?Number(x.tmdbId||x.tmdb_id||x.id)===wanted:Number(x.year||String(x.release_date||'').slice(0,4))===releaseYear&&[x.title,x.original_title].some(t=>normalizedTitle(t)===titleKey));const unique=new Set(matches.map(x=>String(x.tmdbId||x.tmdb_id||x.id)));const match=unique.size===1?matches[0]:null;
    const score=Number(match?.vote_average??match?.score);
-   resolve(Number.isFinite(score)&&score>0?score:null);
+   const final=Number.isFinite(score)&&score>0?score:null;saveScore(key,final);resolve(final);
   }catch{resolve(null);}
  });pumpTmdb();});
  tmdbCache.set(key,task);task.then(done);

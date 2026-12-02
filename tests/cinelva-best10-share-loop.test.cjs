@@ -3,7 +3,7 @@ function renderer(){
  const calls={text:[],shares:[],opened:[]};
  const ctx=new Proxy({save(){},restore(){},createLinearGradient(){return {addColorStop(){}}},measureText(s){return {width:String(s).length*22}},fillText(s){calls.text.push(String(s))},drawImage(){}},{get(o,k){return k in o?o[k]:(()=>{})},set(o,k,v){o[k]=v;return true}});
  const canvas={getContext:()=>ctx,setAttribute(){},toBlob(cb){cb({})}};
- const elements={artCanvas:canvas,share:{},msg:{},format:{value:'portrait'},layout:{value:'double'},theme:{value:'minimal'},fontSize:{value:'medium'},fontStyle:{value:'modern'},title:{value:'MY BEST 10 — 2026'},sub:{value:''},cinemaBackground:{value:'none'},artworkTitleMode:{value:'japanese'},showMyRating:{checked:false}};
+ const elements={artCanvas:canvas,share:{},msg:{},format:{value:'portrait'},layout:{value:'double'},theme:{value:'minimal'},fontSize:{value:'medium'},fontStyle:{value:'modern'},title:{value:'私の2026年ベスト10'},sub:{value:''},cinemaBackground:{value:'none'},artworkTitleMode:{value:'japanese'},showMyRating:{checked:false}};
  class Image{set src(v){this._src=v}get src(){return this._src}}
  const context={document:{getElementById:id=>elements[id]||null},Image,File:function(parts,name){this.name=name},URL:{},fetch:async()=>({ok:false}),setTimeout(){return 1},clearTimeout(){},requestAnimationFrame(){return 1},
   navigator:{canShare:()=>true,share:async data=>{calls.shares.push(data)}},picks:[]};

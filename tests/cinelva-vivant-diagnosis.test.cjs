@@ -3,8 +3,12 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const diagnosis = require('../js/vivant-diagnosis.js');
 
-test('診断は自然な8問と約18種類の結果を持つ', () => {
-  assert.equal(diagnosis.QUESTIONS.length, 8);
+test('診断は12問と約18種類の結果を持ち、6つの軸すべてを2問以上で測る', () => {
+  assert.equal(diagnosis.QUESTIONS.length, 12);
+  for (const axis of diagnosis.AXES) {
+    const asked = diagnosis.QUESTIONS.filter(q => q.choices.some(choice => choice.traits[axis] === 2)).length;
+    assert.ok(asked >= 2, `${axis} is a main trait in ${asked} questions`);
+  }
   assert.ok(diagnosis.RESULTS.length >= 16 && diagnosis.RESULTS.length <= 20);
   assert.ok(diagnosis.QUESTIONS.every(q => q.choices.length >= 3));
 });
@@ -16,18 +20,22 @@ test('回答から結果と短い理由を安定して返す', () => {
   assert.ok(first.organization && first.role && first.reason);
 });
 
-test('18種類すべてに回答の組み合わせから到達できる', () => {
-  const reachable = new Set();
-  for (let mask = 0; mask < 4 ** diagnosis.QUESTIONS.length; mask++) {
-    let value = mask;
-    const answers = diagnosis.QUESTIONS.map(question => {
-      const choice = question.choices[value % question.choices.length];
-      value = Math.floor(value / question.choices.length);
-      return choice.id;
-    });
-    reachable.add(diagnosis.getResult(answers).id);
+test('18種類すべてに到達でき、結果が一部に偏らない', () => {
+  // Seeded uniform random answers; guards against a few results absorbing most people.
+  let seed = 20261202;
+  const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+  const counts = {};
+  const total = 30000;
+  for (let run = 0; run < total; run++) {
+    const answers = diagnosis.QUESTIONS.map(question => question.choices[Math.floor(random() * question.choices.length)].id);
+    const id = diagnosis.getResult(answers).id;
+    counts[id] = (counts[id] || 0) + 1;
   }
-  assert.equal(reachable.size, diagnosis.RESULTS.length);
+  assert.equal(Object.keys(counts).length, diagnosis.RESULTS.length, 'every result is reachable');
+  for (const [id, count] of Object.entries(counts)) {
+    const share = count / total;
+    assert.ok(share >= 0.01 && share <= 0.15, `${id} share ${(share * 100).toFixed(1)}% stays within 1-15%`);
+  }
 });
 
 test('追加した受賞・評価作を診断傾向から推薦し、知名度の高い定番作を避ける', () => {
@@ -118,4 +126,35 @@ test('recommendations follow logic: related to the chosen favourite, curated for
   // Watched films are not suggested.
   const watchedId = `tmdb-${pool.curated.related['インターステラー'][0].id}`;
   assert.ok(!d.recommendMovies(answers, [watchedId], ['インターステラー']).some(movie => movie.id === watchedId));
+});
+
+test('two favourites each get a related film, plus a role pick', () => {
+  const fs = require('node:fs');
+  const vm = require('node:vm');
+  const pool = JSON.parse(fs.readFileSync('data/vivant-film-pool.json', 'utf8'));
+  const sandbox = { module: { exports: {} } }; sandbox.exports = sandbox.module.exports;
+  vm.runInNewContext(fs.readFileSync('js/vivant-diagnosis.js', 'utf8'), sandbox);
+  const d = sandbox.module.exports.VivantDiagnosis || sandbox.module.exports;
+  assert.equal(d.setFilmPool(pool), true);
+  const pairs = [['借りぐらしのアリエッティ', '君の膵臓をたべたい'], ['インターステラー', 'ラ・ラ・ランド'], ['ゴジラ-1.0', '花束みたいな恋をした']];
+  for (const pair of pairs) {
+    for (let run = 0; run < 8; run++) {
+      const answers = d.QUESTIONS.map(question => question.choices[(run + question.prompt.length) % question.choices.length].id);
+      const picks = d.recommendMovies(answers, [], pair);
+      assert.equal(picks.length, 3);
+      for (const title of pair) {
+        const allowed = new Set((pool.curated.related[title] || []).map(film => film.title));
+        assert.ok(allowed.size >= 2, `${title} has curated related films`);
+        assert.ok(picks.some(movie => movie.reason.startsWith(`『${title}』が好きなあなたへ`) && allowed.has(movie.title)), `a pick relates to ${title}`);
+      }
+    }
+  }
+});
+
+test('curated related films cover 80+ favourites', () => {
+  const fs = require('node:fs');
+  const pool = JSON.parse(fs.readFileSync('data/vivant-film-pool.json', 'utf8'));
+  assert.ok(Object.keys(pool.curated.related).length >= 80);
+  const favoriteTitles = new Set(pool.favorites.map(film => film.title));
+  for (const title of Object.keys(pool.curated.related)) assert.ok(favoriteTitles.has(title), `${title} is offered as a favourite choice`);
 });

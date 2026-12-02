@@ -45,7 +45,7 @@ assert.match(diagnosisHtml, /class="gSearchForm"/);
       const title = new URL(route.request().url()).searchParams.get('q') || '';
       await route.fulfill({ json: { movies: [], external: [{ id: 987654, title, poster: 'https://image.tmdb.org/t/p/w342/cinelva-test.jpg' }] } });
     });
-    await page.route('https://image.tmdb.org/t/p/w342/*', route => route.fulfill({ status: 200, contentType: 'image/png', headers: { 'access-control-allow-origin': '*' }, body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aQXcAAAAASUVORK5CYII=', 'base64') }));
+    await page.route('https://image.tmdb.org/t/p/*/*', route => route.fulfill({ status: 200, contentType: 'image/png', headers: { 'access-control-allow-origin': '*' }, body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aQXcAAAAASUVORK5CYII=', 'base64') }));
     await page.goto(`http://127.0.0.1:${port}/specials.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('heading', { name: '特集・診断' }).waitFor();
     await page.getByRole('link', { name: '診断する' }).click();
@@ -53,7 +53,7 @@ assert.match(diagnosisHtml, /class="gSearchForm"/);
     await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
     assert.equal(await page.evaluate(() => { const d = window.VivantDiagnosis; return d.recommendMovies(d.QUESTIONS.map(q => q.choices[0].id), [], d.FAVORITE_CHOICES.slice(0, 2).map(m => m.title)).length; }), 3, 'two favorite movies still produce three recommendations');
     assert.match(await page.locator('.fanNote').innerText(), /非公式ファン企画/);
-    for (let question = 0; question < 8; question++) {
+    for (let question = 0; question < 12; question++) {
       assert.equal(await page.locator('.choice').count(), 4);
       await page.locator('.choice').nth(question % 4).click();
       assert.equal(await page.locator('.choice[aria-pressed="true"] .choiceCheck').innerText(), '✓', 'selected quiz answer displays a concrete check mark');
@@ -128,7 +128,7 @@ assert.match(diagnosisHtml, /class="gSearchForm"/);
     }
     await home.close();
     assert.deepEqual(errors, [], 'no uncaught browser errors');
-    console.log(`VIVANT diagnosis ${process.env.CINELVA_BROWSER || 'chromium'} 320px/390px journey passed; shared header matched, eight answer checks and two disjoint nine-film poster rounds were visible; three recommendation columns and saved data were preserved.`);
+    console.log(`VIVANT diagnosis ${process.env.CINELVA_BROWSER || 'chromium'} 320px/390px journey passed; shared header matched, twelve answer checks and two disjoint nine-film poster rounds were visible; three recommendation columns and saved data were preserved.`);
     await context.close();
   } finally {
     if (browser) await browser.close();

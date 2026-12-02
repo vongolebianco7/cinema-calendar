@@ -39,4 +39,4 @@ class FetchBudgetWorkflowTest(unittest.TestCase):
         step = text.split("- name: Discover official announcement candidates")[1].split("- name:")[0]
         self.assertIn("github.event_name == 'schedule'", step)
         self.assertIn("inputs.force_network", step)
-        self.assertEqual(text.count("scripts/discover_streaming_announcements.py"), 1)
+        self.assertEqual(text.count("python scripts/discover_streaming_announcements.py"), 1)

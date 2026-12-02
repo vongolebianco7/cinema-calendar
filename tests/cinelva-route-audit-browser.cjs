@@ -23,7 +23,7 @@ async function freePort() {
   const root = path.resolve(__dirname, '..');
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'quality', 'route-manifest.json'), 'utf8'));
   const allRoutes = manifest.routes.map(route => route.path).sort();
-  assert.equal(allRoutes.length, 37, 'route audit covers all current non-Ocean HTML pages');
+  assert.equal(allRoutes.length, 23, 'route audit covers all current non-Ocean HTML pages');
   // CINELVA_ROUTE_SHARD=i/n audits every n-th route starting at i, so the full matrix can be split across
   // invocations that each stay under CI's 240-second per-test limit. The shards together cover every route.
   const shardSpec = process.env.CINELVA_ROUTE_SHARD || '1/1';
@@ -96,9 +96,9 @@ async function freePort() {
           // A legacy route may replace its URL during document load. Wait for the
           // concierge destination rather than sampling the outgoing document.
           // Legacy routes that location.replace into 映画を探す: [query key, expected value].
-          const legacyRedirect = {'agent.html': ['mode', 'concierge'], 'cinelva/agent.html': ['mode', 'concierge'], 'streaming.html': ['view', 'streaming']}[route];
+          const legacyRedirect = {'agent.html': ['mode', 'concierge'], 'streaming.html': ['view', 'streaming']}[route];
           if (legacyRedirect) {
-            const destination = route.startsWith('cinelva/') ? '/cinelva/discover.html' : '/discover.html';
+            const destination = '/discover.html';
             // Observe the destination in the live document. WebKit's navigation
             // event watcher can report an internal error for location.replace,
             // even after the destination has committed. Keep the exact path and

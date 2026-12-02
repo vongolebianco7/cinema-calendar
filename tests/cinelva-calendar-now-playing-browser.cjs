@@ -7,7 +7,7 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
  const date=new Date().toISOString().slice(0,10),film=(id,event)=>({id,tmdbId:id,title:id===42?'上映中確認作品':'同名判定禁止',year:2026,date,event,service:event==='streaming'?'Netflix':event==='tv'?'日本テレビ':'劇場公開',poster:'https://image.tmdb.org/t/p/w342/fixture.jpg',score:7,source_url:'https://kinro.ntv.co.jp/',time:'21:00'});
  try{
   await waitForLocalServer(port);browser=await require('playwright')[process.env.CINELVA_BROWSER||'chromium'].launch();fs.mkdirSync('artifacts/now-playing',{recursive:true});
-  for(const theme of ['light','dark'])for(const route of ['index.html','cinelva/index.html']){
+  for(const theme of ['light','dark'])for(const route of ['index.html']){
    const context=await browser.newContext({viewport:{width:390,height:844}});await context.addInitScript(t=>localStorage.setItem('cinelva-theme-v1',t),theme);
    await context.route('https://**/*',r=>r.fulfill({status:503,headers:{'access-control-allow-origin':'*'},json:{}}));
    await context.route('https://image.tmdb.org/**',r=>r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="200" height="300"><rect width="200" height="300" fill="#555"/></svg>'}));
@@ -49,7 +49,7 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
    assert.deepEqual(errors,[]);await context.close();
   }
   // Every real entry point must bootstrap labels through the shared identity module.
-  for(const route of ['search.html','discover.html','rankings.html','revivals.html','my-cinelva/index.html','events.html','experience.html','critic.html','cinelva/discover.html']){
+  for(const route of ['search.html','discover.html','rankings.html','revivals.html','my-cinelva/index.html','events.html','experience.html','critic.html']){
    const context=await browser.newContext({viewport:{width:390,height:844}}),page=await context.newPage();
    const today=new Date(Date.now()+9*3600000).toISOString().slice(0,10),yesterday=new Date(Date.now()+9*3600000-86400000).toISOString().slice(0,10);
    await context.route('https://**/*',r=>r.fulfill({status:503,headers:{'access-control-allow-origin':'*'},json:{}}));

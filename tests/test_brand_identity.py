@@ -78,15 +78,15 @@ class BrandIdentityTests(unittest.TestCase):
 
 
     def test_backup_routes_use_original_symbol_and_live_cinelva_wordmark(self):
-        for page in ["data-backup.html", "cinelva/data-backup.html"]:
+        for page in ["data-backup.html"]:
             text = approved_markup((ROOT / page).read_text(encoding="utf-8"))
             self.assertIn(f'<img src="{ICON_ASSET}" alt="">', text, page)
             self.assertIn('<span>Cinelva</span>', text, page)
             self.assertNotIn(f'src="{BRAND_ASSET}"', text, page)
 
     def test_all_non_ocean_html_routes_include_approved_symbol(self):
-        pages = list(ROOT.glob("*.html")) + list((ROOT / "cinelva").glob("*.html")) + list((ROOT / "my-cinelva").glob("*.html"))
-        self.assertGreaterEqual(len(pages), 29)
+        pages = list(ROOT.glob("*.html")) + list((ROOT / "my-cinelva").glob("*.html"))
+        self.assertGreaterEqual(len(pages), 24)
         for page in pages:
             self.assertIn(ICON_ASSET, approved_markup(page.read_text(encoding="utf-8")), str(page))
 
@@ -97,7 +97,7 @@ class BrandIdentityTests(unittest.TestCase):
         self.assertNotIn(f'src="{BRAND_ASSET}"', text)
 
     def test_visible_brand_copy_has_no_retired_cinemap_wordmark(self):
-        pages = list(ROOT.glob("*.html")) + list((ROOT / "cinelva").glob("*.html")) + list((ROOT / "my-cinelva").glob("*.html"))
+        pages = list(ROOT.glob("*.html")) + list((ROOT / "my-cinelva").glob("*.html"))
         self.assertGreaterEqual(len(pages), 20)
         for page in pages:
             parser = VisibleCopyParser()
@@ -108,7 +108,7 @@ class BrandIdentityTests(unittest.TestCase):
             self.assertNotIn("CINELVA", visible, str(page))
 
     def test_retired_ocean_is_not_user_facing_in_backup_or_my_page(self):
-        for page in ["data-backup.html", "cinelva/data-backup.html", "cinelva/my-cinemap.html"]:
+        for page in ["data-backup.html"]:
             parser = VisibleCopyParser()
             parser.feed(approved_markup((ROOT / page).read_text(encoding="utf-8")))
             visible = " ".join(parser.copy).lower()
@@ -116,11 +116,11 @@ class BrandIdentityTests(unittest.TestCase):
             self.assertNotIn("aquarium", visible, page)
 
     def test_all_non_ocean_routes_share_pwa_and_open_graph_icon_metadata(self):
-        pages = list(ROOT.glob("*.html")) + list((ROOT / "cinelva").glob("*.html")) + list((ROOT / "my-cinelva").glob("*.html"))
-        self.assertGreaterEqual(len(pages), 29)
+        pages = list(ROOT.glob("*.html")) + list((ROOT / "my-cinelva").glob("*.html"))
+        self.assertGreaterEqual(len(pages), 24)
         for page in pages:
             relative = page.relative_to(ROOT).as_posix()
-            prefix = "../" if relative.startswith(("cinelva/", "my-cinelva/")) else ""
+            prefix = "../" if relative.startswith(("my-cinelva/")) else ""
             text = approved_markup(page.read_text(encoding="utf-8"))
             self.assertIn(f'<link rel="icon" href="{prefix}{ICON_ASSET}" type="image/png">', text, relative)
             self.assertIn(f'<link rel="apple-touch-icon" href="{prefix}{HOME_ICON}{HOME_ICON_VERSION}">', text, relative)

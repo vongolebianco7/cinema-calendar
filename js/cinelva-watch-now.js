@@ -32,8 +32,8 @@ function posterFor(m,entry){
 }
 function metaDate(movie, theatricalEntry){
  const raw=movie.jp_release_date||movie.release_date||theatricalEntry?.date||"";
- if(/^\d{4}-\d{2}-\d{2}$/.test(raw)){const d=new Date(raw+"T00:00:00Z");return "日本公開日 "+d.getUTCFullYear()+"年"+(d.getUTCMonth()+1)+"月"+d.getUTCDate()+"日"}
- return "日本公開日未確認";
+ if(/^\d{4}-\d{2}-\d{2}$/.test(raw)){const d=new Date(raw+"T00:00:00Z");return d.getUTCFullYear()+"/"+(d.getUTCMonth()+1)+"/"+d.getUTCDate()+" 公開"}
+ return "公開日未確認";
 }
 function verifiedAvailabilitySource(row,section){
  if(section!=="streaming"||!row?.entry?.source_url)return "";
@@ -66,7 +66,7 @@ function render(section,reset=true){
  if(reset)shown[section]=0;const visible=list.slice(0,shown[section]+PAGE);shown[section]=visible.length;
  grid.innerHTML=visible.map(row=>cardHtml(row,section)).join("")||'<div class="wnEmpty">'+(isTheatrical?"現在表示できる劇場公開作品はありません。":"条件に合う作品はありません。")+'</div>';
  mountCards(grid,visible,section);count.textContent=list.length.toLocaleString("ja-JP")+"作品";
- if(isTheatrical)status.textContent=theatricalGenerated?"更新 "+new Date(theatricalGenerated).toLocaleDateString("ja-JP"):"";
+ if(isTheatrical)status.textContent="";
  else{const coverage=TARGETS.map(target=>{const n=list.filter(row=>providerNames(row.entry).some(name=>findTarget(name)===target)).length;return n?target+" "+n:null;}).filter(Boolean).join("・");status.textContent=list.length.toLocaleString("ja-JP")+"作品 · "+({flatrate:"見放題",free_ads:"無料・広告つき",rent:"レンタル",buy:"購入"}[kind])+" · "+(coverage||"該当なし");}
  more.hidden=shown[section]>=list.length;more.textContent="さらに表示 ("+shown[section].toLocaleString("ja-JP")+" / "+list.length.toLocaleString("ja-JP")+")";
 }
@@ -85,7 +85,7 @@ async function load(){
   all=Object.entries(av.movies||{}).map(([id,entry])=>({id,entry,movie:byId.get(id)||{id:Number(id),tmdbId:id,title:entry.title}})).filter(row=>{const checked=Date.parse(row.entry.checked_at||"");const age=Date.now()-checked;const providers=[...(row.entry.flatrate||row.entry.services||[]),...(row.entry.free||[]),...(row.entry.ads||[]),...(row.entry.rent||[]),...(row.entry.buy||[])];return Number.isFinite(checked)&&age>=0&&age<=7*86400000&&providers.length>0;});
   const services=new Set(all.flatMap(row=>[...(row.entry.flatrate||row.entry.services||[]),...(row.entry.free||[]),...(row.entry.ads||[]),...(row.entry.rent||[]),...(row.entry.buy||[])].map(findTarget).filter(Boolean)));
   $("service").innerHTML='<option value="">すべてのサービス</option>'+TARGETS.map(s=>'<option value="'+s+'">'+s+(services.has(s)?"":"（直近データなし）")+'</option>').join("");
-  note.textContent="劇場 "+theatrical.length+"作品 · 配信 "+all.length+"作品 · 更新 "+new Date(av.generated_at).toLocaleDateString("ja-JP");
+  note.textContent="";
   render("theatrical");render("streaming");
  }catch{
   note.textContent="作品情報を読み込めませんでした。時間をおいて再度お試しください。";

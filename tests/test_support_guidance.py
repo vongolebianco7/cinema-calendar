@@ -7,7 +7,7 @@ PRIVATE_FEEDBACK = 'feedback.html'
 
 class SupportGuidanceTests(unittest.TestCase):
     def test_private_support_warns_against_personal_data(self):
-        for prefix in (''):
+        for prefix in ('',):
             privacy = (ROOT / prefix / 'privacy.html').read_text(encoding='utf-8')
             credits = (ROOT / prefix / 'credits.html').read_text(encoding='utf-8')
             for content in (privacy, credits):
@@ -20,7 +20,7 @@ class SupportGuidanceTests(unittest.TestCase):
             self.assertIn('別ドメインには自動同期されません', privacy)
 
     def test_faq_discloses_freshness_and_local_backup(self):
-        for prefix in (''):
+        for prefix in ('',):
             credits = (ROOT / prefix / 'credits.html').read_text(encoding='utf-8')
             self.assertIn('リアルタイムですか', credits)
             self.assertIn('網羅性は保証できません', credits)

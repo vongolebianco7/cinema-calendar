@@ -89,6 +89,11 @@ async function imageResult(page, name, imageResponses) {
       src: image.currentSrc || image.getAttribute('src') || '',
       complete: image.complete,
       width: image.naturalWidth,
+      loading: image.loading,
+      display: getComputedStyle(image).display,
+      visible: !!(image.offsetWidth || image.offsetHeight),
+      rect: (r => [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)])(image.getBoundingClientRect()),
+      hidden_ancestor: !!image.closest('[hidden],[aria-hidden="true"],.hidden'),
     });
     return {
       title: document.title,

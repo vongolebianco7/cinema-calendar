@@ -1,3 +1,4 @@
+import unicodedata
 import os,json,urllib.request,urllib.parse,datetime,re,html,difflib,time
 from atomic_json import write_json_atomic
 KEY=os.environ["TMDB_API_KEY"]; BASE="https://api.themoviedb.org/3"
@@ -184,7 +185,8 @@ for m in []:  # Disabled: no automated Netflix page collection without explicit 
 # Normalize edition labels and punctuation to improve searches, but do not attach
 # a poster without a close title match (a different film is worse than no image).
 def norm_movie_title(value):
- value=(value or "").lower()
+ # NFKC folds full-width forms (Ｌ.Ａ., ｖｓ．) so broadcast-guide titles match TMDB.
+ value=unicodedata.normalize("NFKC",value or "").lower()
  value=re.sub(r"[【［\[][^】］\]]*(?:4k|デジタル|ノーカット|字幕|吹替)[^】］\]]*[】］\]]","",value,flags=re.I)
  return re.sub(r"[\s　・･:：!！?？「」『』【】\[\]()（）/／\-―ー\.\u30fb\u00b7]+","",value)
 TITLE_ALIASES={
@@ -196,23 +198,34 @@ TITLE_ALIASES={
  "ウェズリー・スナイプス ザ・シューター":"The Contractor",
  "ウェズリー・スナイプス　ザ・シューター":"The Contractor",
 }
+def title_variants(title,original_title=None):
+ # Broadcast guides add subtitles ("／…"), prefixes ("映画 ") and full-width spaces.
+ base=unicodedata.normalize("NFKC",title or "").strip()
+ out=[title,TITLE_ALIASES.get(title),original_title,base]
+ out.append(re.sub(r"^映画\s*","",base))
+ for sep in ("／","/"):
+  if sep in base:out.append(base.split(sep)[0].strip())
+ return [v for v in dict.fromkeys(out) if v]
 def search_movie_match(title, original_title=None, release_year=None):
  # Event/premiere dates are not evidence of the original film's release year.
  try: release_year=int(release_year)
  except (TypeError,ValueError): return None
  if not 1888 <= release_year <= 2100:return None
- variants=[title,TITLE_ALIASES.get(title),original_title]
- matches={}
- for name in dict.fromkeys(variants):
-  if not name:continue
-  try:results=get("/search/movie",{"query":name,"region":"JP","include_adult":"false","year":release_year}).get("results",[])
-  except Exception:continue
-  needle=norm_movie_title(name)
-  for row in results:
-   if str(row.get("release_date", ""))[:4]!=str(release_year):continue
-   if needle and needle in [norm_movie_title(t) for t in [row.get("title"),row.get("original_title")] if t]:
-    matches[row.get("id")]=row
- return next(iter(matches.values())) if len(matches)==1 else None
+ # Exact year first; +-1 only when nothing matched (TMDB and Japanese release years differ).
+ for years in ((release_year,),(release_year-1,release_year+1)):
+  matches={}
+  for name in title_variants(title,original_title):
+   for y in years:
+    try:results=get("/search/movie",{"query":name,"region":"JP","include_adult":"false","year":y}).get("results",[])
+    except Exception:continue
+    needle=norm_movie_title(name)
+    for row in results:
+     if str(row.get("release_date", ""))[:4]!=str(y):continue
+     if needle and needle in [norm_movie_title(t) for t in [row.get("title"),row.get("original_title")] if t]:
+      matches[row.get("id")]=row
+  if len(matches)==1:return next(iter(matches.values()))
+  if len(matches)>1:return None
+ return None
 
 def verified_movie_metadata(movie):
  # Only explicit TMDB provenance may bypass title/year matching.
@@ -299,6 +312,8 @@ for m in tv_data.get("movies",[]):
   m["overview"]=x.get("overview","")
   tv_updated=True
  except Exception as e:print("TV metadata skipped",m.get("title"),e)
+unresolved=[(m.get("title"),m.get("date")) for m in tv_data.get("movies",[]) if not (m.get("id") and m.get("poster"))]
+if unresolved:print("TV rows still without TMDB id/poster (need manual id):",unresolved)
 if tv_updated:
  tv_data["automated_movies"]=[m for m in tv_data.get("movies",[]) if m.get("source_id")=="syoboi_calendar"]
  with open("data/tv.json","w",encoding="utf-8") as fh:

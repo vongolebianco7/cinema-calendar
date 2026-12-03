@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head_sha": "5d408cf3da38e9dc9c154d870df96dd27dc49035",
-  "verified_at": "2026-12-03T21:28:00Z",
-  "note": "PR #1119 and #1121 (poster retry, clear-all) final head"
+  "head_sha": "be26bd99115f7fb50ebf66148883007f117a9cbd",
+  "verified_at": "2026-12-03T21:40:12Z",
+  "note": "Exact-source CI receipt for PR #1120 (reserve rating slot on TV/streaming cards; hide MY for unwatched on rankings/revivals/critic/experience/events). Executable tree matches the final head after this receipt-only commit; main only added generated data since the verified head."
 }

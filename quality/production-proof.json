@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head_sha": "32c737c3169a4ed21baf1b7604aedbaeaf77f5b7",
-  "verified_at": "2026-12-03T00:16:56Z",
-  "note": "Exact-source CI receipt for PR #1085 (head 32c737c passed all required pull_request workflows; executable tree identical to main after squash merge)."
+  "head_sha": "164e3a2ff4dc8611602d7df94e0125864ac8ed59",
+  "verified_at": "2026-12-03T00:36:09Z",
+  "note": "Exact-source CI receipt for PR #1087 (head passed all required pull_request workflows after rerunning two infrastructure flakes; executable tree identical to main after squash merge)."
 }

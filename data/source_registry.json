@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checked_at": "2026-09-26",
+  "checked_at": "2026-12-03",
   "policy": "Only reviewed, zero-cost sources marked approved may be used as automated production data sources. CINEMAP remains personal and non-commercial.",
   "sources": [
     {
@@ -410,6 +410,26 @@
       ],
       "commercial_use": "permission_required",
       "commercial_use_note": "Ask the site owner before keeping or reusing the backfilled figures."
+    },
+    {
+      "id": "official_event_page_change_watch",
+      "name": "公式イベント・劇場ページの更新検知（ハッシュのみ）",
+      "mode": "approved",
+      "purpose": [
+        "event_source_change_detection"
+      ],
+      "basis": "Project owner approved weekly change detection on 2026-12-03. Only public pages already cited as sources in curated event data are requested, on hosts whose robots.txt and terms were reviewed (www.ttcg.jp, www.hibiya.tokyo-midtown.com): neither prohibits automated access. Page text is never stored; only a SHA-256 of the visible text, the HTTP status and timestamps are kept. Other hosts stay disabled in quality/source-watch-allowlist.json until their terms are reviewed.",
+      "terms_url": "https://www.ttcg.jp/terms/",
+      "requirements": [
+        "Request only URLs already cited as sources in data/events.json, outdoor-events.json, revival_screenings.json or special_screenings.json, on hosts enabled in quality/source-watch-allowlist.json",
+        "At most once a week, sequential requests paced >=3s, identifying User-Agent, no cookies, no query strings or account/checkout style paths",
+        "Check robots.txt through scripts/robots_guard.py before every request; skip the URL when it disallows",
+        "Never store page text, personal data or credentials; keep only a SHA-256, status and timestamps",
+        "A detected change opens an Issue for manual review; data is never updated automatically from the page",
+        "Stop immediately if a site objects or its robots/terms prohibit it; enabling another host requires a terms review"
+      ],
+      "commercial_use": "review_required",
+      "commercial_use_note": "Terms not confirmed for commercial use; change detection is personal, non-commercial and stores no page content."
     }
   ],
   "commercial_use_values": {

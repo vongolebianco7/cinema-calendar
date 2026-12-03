@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "registry_source_id": "official_event_page_change_watch",
+  "description": "Public event/venue pages that may be checked once a week for change detection only. Only a SHA-256 of the normalised visible text is stored; page text, personal data and credentials are never retained.",
+  "user_agent": "CinelvaSourceWatch/1.0 (+https://cinelva.app; weekly change detection of public event pages)",
+  "max_urls": 40,
+  "delay_seconds": 3,
+  "timeout_seconds": 15,
+  "max_bytes": 2000000,
+  "hosts": {
+    "www.ttcg.jp": {"enabled": true, "reviewed": "2026-12-03", "robots": "no crawl restrictions", "terms": "https://www.ttcg.jp/terms/ - no ban on automated access; unauthorised copying of content is prohibited, so only a hash is kept"},
+    "www.hibiya.tokyo-midtown.com": {"enabled": true, "reviewed": "2026-12-03", "robots": "disallows /workers/ only", "terms": "https://www.tokyo-midtown.com/jp/siteinfo/ - no ban on automated access; copying content is discouraged, so only a hash is kept"},
+    "sumida-artfest.jp": {"enabled": false, "reviewed": "2026-12-03", "robots": "disallows /wp-admin/ only", "terms": "no terms page found (privacy policy only); enable only after an owner decision"},
+    "shinagawa-cinema.com": {"enabled": false, "reviewed": "2026-12-03", "robots": "Allow: /", "terms": "no terms page found; enable only after an owner decision"},
+    "forest-movie-festival.jp": {"enabled": false, "reviewed": "2026-12-03", "robots": "Allow: /", "terms": "terms page could not be confirmed"},
+    "www.main.siff.jp": {"enabled": false, "reviewed": "2026-12-03", "robots": "disallows ?lightbox= only", "terms": "not reviewed"},
+    "2026.tiff-jp.net": {"enabled": false, "reviewed": "2026-12-03", "robots": "disallows /download/ and PC/SP template paths", "terms": "not reviewed"}
+  }
+}

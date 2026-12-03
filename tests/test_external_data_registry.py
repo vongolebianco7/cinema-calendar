@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.audit_data_freshness import audit
+from scripts.audit_data_freshness import audit, summarize_warnings
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "quality" / "external-data-registry.json"
@@ -52,6 +52,9 @@ class ExternalDataRegistryTests(unittest.TestCase):
             self.assertEqual(report["datasets"]["stale-manual"]["freshness"], "stale")
             self.assertEqual(report["datasets"]["missing-source"]["freshness"], "not_applicable")
             self.assertEqual(report["enforced_failures"], [])
+            self.assertEqual(report["stale_warnings"], ["stale-manual"])
+            self.assertIn("stale-manual", summarize_warnings(report)[0])
+            self.assertEqual(len(summarize_warnings(report)), 1)
 
 
     def availability_audit(self, snapshot):

@@ -8,6 +8,7 @@ APPROVED_AUTOMATED_SOURCES = {
     "justwatch_via_tmdb",
     "wikidata",
     "syoboi_calendar",
+    "official_event_page_change_watch",
 }
 
 with REGISTRY.open(encoding="utf-8") as f:

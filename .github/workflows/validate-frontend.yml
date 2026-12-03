@@ -87,6 +87,7 @@ on:
       - '!data/release_history.json'
       - '!data/revival_screenings.json'
       - '!data/source-status.json'
+      - '!data/source-watch.json'
       - '!data/special_screenings.json'
       - '!data/streaming.json'
       - '!data/streaming-official-current.json'

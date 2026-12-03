@@ -144,3 +144,9 @@ Owner decision (2026-12-01): My Best 10 social export images include TMDB poster
 - `scripts/update_theaters.py` checks robots.txt through `scripts/robots_guard.py` before any schedule request. A disallowing, forbidden or unreadable policy stops the run and keeps the previous verified snapshot.
 - The 109 Cinemas site policy/terms page has not yet been reviewed by the owner; until it is, collection remains owner-approved without operator permission (see `data/source_registry.json`). If the terms prohibit automated collection, switch the source to `disabled`.
 - Format and brand names (IMAX, Dolby Cinema, Dolby Atmos, 4DX, ScreenX, theater names) are used only descriptively. Do not use their logos or imply endorsement. Public pages carry the TMDB notice, a trademark notice and a link to `credits.html#trademarks`.
+
+### Weekly public source page change detection
+
+`official_event_page_change_watch` (owner-approved 2026-12-03) lets `.github/workflows/watch-sources.yml` check, once a week, only the public pages already cited as sources in the curated event data (`events`, `outdoor-events`, `revival_screenings`, `special_screenings`). It requests pages on hosts enabled in `quality/source-watch-allowlist.json` after checking robots.txt through `scripts/robots_guard.py`, stores only a SHA-256 of the visible text with status and timestamps (never page text, personal data or credentials), and opens an Issue for manual review when a page changes. Event data is never updated automatically from a page.
+
+Currently enabled: `www.ttcg.jp` and `www.hibiya.tokyo-midtown.com` (robots.txt and terms reviewed 2026-12-03; neither prohibits automated access). Other hosts are listed as `enabled: false`. Enabling a host requires reviewing its terms first and recording the result in the allowlist; if a site objects or prohibits automated access, disable it immediately.

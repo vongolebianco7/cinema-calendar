@@ -105,7 +105,7 @@
   <section id="result" class="result hidden" aria-live="polite"></section>
   <footer class="siteFooter">回答は保存されません。</footer>
 </main>
-<script src="js/vivant-diagnosis.js?v=20261201-logic"></script><script>(()=>{const b=document.getElementById('gMenuBtn'),d=document.getElementById('gDrawer'),m=document.getElementById('gDrawerMask'),x=document.getElementById('gDrawerClose');if(!b||!d||!m)return;const open=()=>{d.classList.add('show');m.classList.add('show')},close=()=>{d.classList.remove('show');m.classList.remove('show')};b.onclick=open;m.onclick=close;x?.addEventListener('click',close)})();</script>
+<script src="js/vivant-diagnosis.js?v=20261204-spread"></script><script>(()=>{const b=document.getElementById('gMenuBtn'),d=document.getElementById('gDrawer'),m=document.getElementById('gDrawerMask'),x=document.getElementById('gDrawerClose');if(!b||!d||!m)return;const open=()=>{d.classList.add('show');m.classList.add('show')},close=()=>{d.classList.remove('show');m.classList.remove('show')};b.onclick=open;m.onclick=close;x?.addEventListener('click',close)})();</script>
 <script>
 (() => {
   const data = window.VivantDiagnosis;
@@ -152,8 +152,12 @@
         button.disabled = favoriteIndex === 1 && favoriteTitles[0] === movie.title;
         button.addEventListener('click', () => { favoriteTitles[favoriteIndex] = movie.title; drawQuestion(); });
         const poster = document.createElement('span'); poster.className = 'favoritePoster';
-        const image = document.createElement('img'); image.src = movie.poster; image.alt = `${movie.title}のポスター`; image.loading = 'lazy'; image.decoding = 'async';
-        image.addEventListener('error', () => { poster.replaceChildren(document.createTextNode('ポスター未確認')); }, { once: true });
+        const image = document.createElement('img'); image.src = movie.poster; image.alt = `${movie.title}のポスター`; image.decoding = 'async'; image.referrerPolicy = 'no-referrer';
+        let retried = false;
+        image.addEventListener('error', () => {
+          if (!retried) { retried = true; setTimeout(() => { image.src = movie.poster.replace('/w342/', '/w185/'); }, 600); return; }
+          poster.replaceChildren(document.createTextNode('ポスター未確認'));
+        });
         poster.append(image);
         const label = document.createElement('span'); label.className = 'favoriteTitle'; label.textContent = movie.title;
         const check = document.createElement('span'); check.className = 'choiceCheck favoriteChoiceCheck'; check.setAttribute('aria-hidden', 'true'); check.textContent = '✓ 選択中';
@@ -338,13 +342,14 @@
     shareFilePromise.then(() => { shareButtons.forEach(button => { button.disabled = false; }); status.textContent = ''; }).catch(() => { shareButtons.forEach(button => { button.disabled = false; }); status.textContent = '共有画像を準備できませんでした。'; });
     shareActions.append(shareButton, savePhoto, saveCard); actions.append(status,shareActions);
     const restart = document.createElement('button'); restart.type = 'button'; restart.className = 'action'; restart.textContent = 'もう一度診断する';
-    restart.addEventListener('click', () => { answers.fill(null); watched.clear(); favoriteTitles.fill(null); favoriteRounds = data.createFavoriteRounds(); index = 0; result.classList.add('hidden'); drawQuestion(); document.getElementById('quiz').scrollIntoView({behavior:'smooth',block:'start'}); });
+    restart.addEventListener('click', () => { answers.fill(null); watched.clear(); favoriteTitles.fill(null); favoriteRounds = data.createFavoriteRounds(); favoriteRounds.flat().forEach(movie => { const warm = new Image(); warm.referrerPolicy = 'no-referrer'; warm.src = movie.poster; }); index = 0; result.classList.add('hidden'); drawQuestion(); document.getElementById('quiz').scrollIntoView({behavior:'smooth',block:'start'}); });
     actions.append(restart); result.append(actions);
     progress.setAttribute('aria-valuenow', String(totalSteps)); progressBar.style.width = '100%';
     result.scrollIntoView({behavior:'smooth',block:'start'});
   }
   back.addEventListener('click', () => { if (index > 0) { index -= 1; drawQuestion(); } });
   next.addEventListener('click', () => { if (index < favoriteStep && !answers[index]) return; if (index === totalSteps - 1) drawResult(); else { index += 1; drawQuestion(); } });
+  favoriteRounds.flat().forEach(movie => { const warm = new Image(); warm.referrerPolicy = 'no-referrer'; warm.src = movie.poster; });
   drawQuestion();
 })();
 </script>

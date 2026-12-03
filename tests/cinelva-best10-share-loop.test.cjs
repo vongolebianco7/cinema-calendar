@@ -22,9 +22,15 @@ test('sharing carries text, hashtags and the best10 URL, not only the image',asy
  await r.context.shareArtwork();
  const data=r.calls.shares[0];
  assert.ok(data&&data.files,'image is shared');
- assert.match(data.text,/2026年のマイベスト10を発表します/);assert.doesNotMatch(data.text,/1位は/);assert.match(data.text,/#映画ベスト10/);assert.match(data.text,/https:\/\/cinelva\.app\/best10/);
+ assert.match(data.text,/^2026年の映画 My Best 10\n/);assert.doesNotMatch(data.text,/1位は/);assert.match(data.text,/#映画ベスト10/);assert.match(data.text,/https:\/\/cinelva\.app\/best10/);
  r.context.openXPost();
  assert.match(r.calls.opened[0],/^https:\/\/x\.com\/intent\/post\?text=.+&url=https%3A%2F%2Fcinelva\.app%2Fbest10$/);
+});
+test('the post headline follows the title field',()=>{
+ const r=renderer();
+ r.elements.title.value='私の2024年ベスト10';assert.match(r.context.best10ShortShareText(),/^2024年の映画 My Best 10\n/);
+ r.elements.title.value='ALL-TIME BEST 10';assert.match(r.context.best10ShortShareText(),/^映画 All-Time Best 10\n/);
+ r.elements.title.value='夏に観た10本';assert.match(r.context.best10ShortShareText(),/^夏に観た10本\n/);
 });
 test('X and Instagram buttons always attach the image',async()=>{
  const r=renderer();r.context.drawArtwork([{title:'映画A'}]);

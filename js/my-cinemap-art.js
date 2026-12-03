@@ -206,7 +206,7 @@ function drawRankingMovie(ctx,m,x,y,width,height,columns,shape,font,fontScale,p)
   const image=artworkImage(posterArtworkUrl(m),m);
   if(image?.complete&&image.naturalWidth)ctx.drawImage(image,posterX,posterY,posterWidth,posterHeight);
   const offset=rankWidth+posterWidth+18,tx=x+offset,tw=width-offset-8;
-  const size=(columns===2?(shape==='portrait'?54:36):(shape==='portrait'?50:28))*fontScale;
+  const size=(columns===2?(shape==='portrait'?54:36):(shape==='portrait'?50:28))*fontScale*.92;
   const rating=artworkRating(m),showRating=!!document.getElementById('showMyRating')?.checked&&rating!==null;
   const ratingHeight=showRating?48:0,titleRegionHeight=height-12-ratingHeight;
   const maxLines=Math.max(1,Math.min(4,Math.floor((titleRegionHeight-18)/(size*1.12))));
@@ -239,8 +239,7 @@ function drawBrand(ctx,w,h,theme,y=h-98){
   ctx.save();ctx.globalAlpha=1;ctx.shadowBlur=0;
   if(image?.complete&&image.naturalWidth)ctx.drawImage(image,x,y,tile,tile);
   ctx.fillStyle=p.dark?'#f2dfbb':'#b18e60';ctx.textAlign='left';ctx.textBaseline='middle';
-  ctx.font='600 42px Georgia,"Times New Roman",serif';ctx.fillText('Cinelva',x+tile+gap,y+tile/2-5);
-  ctx.font='600 9px '+artSans;ctx.fillText('EXPLORE CINEMA',x+tile+gap,y+tile-3);ctx.restore();
+  ctx.font='600 42px Georgia,"Times New Roman",serif';ctx.fillText('Cinelva',x+tile+gap,y+tile/2);ctx.restore();
 }
 const CINELVA_BEST10_URL='https://cinelva.app/best10';
 /* Every exported image credits the poster source. */
@@ -256,9 +255,11 @@ function best10ShareText(){
   return title+'\n'+lines.join('\n')+'\n\n#映画ベスト10 #Cinelva';
 }
 function best10ShortShareText(){
-  // The post announces the list; the image carries the ranking. Year follows the editor's data-year.
-  const year=String(document.getElementById('title')?.dataset?.year||'2026');
-  return year+'年のマイベスト10を発表します\n#映画ベスト10 #Cinelva';
+  // The post announces the list; the image carries the ranking. The headline follows the title field.
+  const title=(artValue('title')||'').trim(),year=(title.match(/(\d{4})\s*年/)||title.match(/\b((?:19|20)\d{2})\b/)||[])[1];
+  const allTime=/オールタイム|all[\s-]?time/i.test(title);
+  const headline=year?year+'年の映画 My Best 10':allTime?'映画 All-Time Best 10':(title||'映画 My Best 10');
+  return headline+'\n#映画ベスト10 #Cinelva';
 }
 function openXPost(){
   const url='https://x.com/intent/post?text='+encodeURIComponent(best10ShortShareText())+'&url='+encodeURIComponent(CINELVA_BEST10_URL);

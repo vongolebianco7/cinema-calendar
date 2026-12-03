@@ -32,7 +32,7 @@
     .exportOptions{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;margin-bottom:6px!important}
     .previewControls{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;margin:6px 0 8px!important}
     .exportOptions label,.previewControls label{font-size:12px!important}.exportOptions select,.previewControls select{margin-top:4px!important;padding:9px!important}
-    .fontStyleField{min-width:0}.templateHint{margin:3px 0 7px!important;font-size:11px!important;color:#8f8f8f!important}
+    .fontStyleField{min-width:0}.templateHint{margin:3px 0 7px!important;font-size:12px!important;color:#8f8f8f!important}
     .designPicker .label{margin-top:7px!important}.designPicker .themeChoices{gap:5px!important}.themeChoice.premiumTheme{padding:4px!important}
     .themeChoice.premiumTheme .templatePreview{height:58px!important;margin-bottom:4px!important}.themeChoice.premiumTheme b{font-size:10px!important}
     .templatePreview .previewDecor{position:absolute;inset:0;pointer-events:none;opacity:.24}

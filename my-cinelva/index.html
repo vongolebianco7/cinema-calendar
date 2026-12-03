@@ -951,6 +951,9 @@ html[data-theme="light"] .director-profile-stat{border-color:#d4d0c7}
 #wantWatchList .want-watch-review{margin-top:auto;min-width:0}
 #wantWatchList .want-watch-remove{align-self:stretch!important;margin:4px!important;font-size:12px!important;padding:6px 2px!important;white-space:normal!important}
 @media(max-width:600px){#watchlistView .panel{padding:10px!important}}
+
+.cs-empty{margin:14px 0 4px;padding:18px;border:1px dashed var(--line);border-radius:12px;background:var(--panel)}.cs-empty strong{display:block;font-size:17px;margin-bottom:4px}.cs-empty p{margin:0 0 12px;color:var(--muted,#64645d);font-size:14px}.cs-empty .cs-empty-actions{display:flex;flex-wrap:wrap;gap:8px}.cs-empty a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);font-weight:700;text-decoration:none;color:inherit}.cs-empty a.primary{background:var(--ink);color:var(--page);border-color:var(--ink)}
+#summaryView.is-empty .cs-top .cs-number{font-size:clamp(24px,5vw,36px);opacity:.55}
 </style><script src="../js/cinelva-release-notices.js?v=20261029-release-notices"></script><script src="../js/cinelva-watch-notices.js?v=20261202-release-notices"></script><script id="cinelva-watchlist-tab">
 (()=>{'use strict';
 const key='cinelva-want-to-watch-v1',list=document.getElementById('wantWatchList');
@@ -1009,4 +1012,5 @@ window.addEventListener('storage',e=>{if(e.key===key)render()});
 window.addEventListener('cinelva-bookmarks-updated',render);
 render();
 })();
-</script><script src="../js/cinelva-scroll-hint.js?v=20261203-hint"></script></body></html>
+</script><script src="../js/cinelva-scroll-hint.js?v=20261203-hint"></script><script>(()=>{const life=document.getElementById("csLifetime"),view=document.getElementById("summaryView");if(!life||!view)return;let card=null;function sync(){const empty=(life.textContent||"").trim()==="0";view.classList.toggle("is-empty",empty);if(empty&&!card){card=document.createElement("div");card.className="cs-empty";card.innerHTML='<strong>まだ鑑賞記録がありません</strong><p>観た映画を1本記録すると、年ごとの歩みや好きな作品がここに並びます。</p><div class="cs-empty-actions"><a class="primary" href="../discover.html">映画を探して記録する</a><a href="../index.html">上映中の作品から選ぶ</a></div>';const top=view.querySelector(".cs-top");top.parentNode.insertBefore(card,top)}else if(!empty&&card){card.remove();card=null}}new MutationObserver(sync).observe(life,{childList:true,characterData:true,subtree:true});sync()})();</script>
+</body></html>

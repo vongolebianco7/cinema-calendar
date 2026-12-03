@@ -353,7 +353,7 @@ html body h2:not(#cinelva-type):not(.art *){font-size:20px!important;font-weight
 html body h3:not(#cinelva-type):not(.art *){font-size:16px!important;font-weight:800!important;line-height:1.45!important}
 
 /* Legibility and tap targets (2026-12-03): card rating text 11-12px (was 9-10px), controls closer to 40px touch size. */
-html body .cinelva-rating-controls.cinelva-rating-controls-no-gauge .rating-caption,html body .cinelva-rating-controls.cinelva-rating-controls-no-gauge .rating-label{font-size:11px!important;letter-spacing:-.2px!important}
+html body .cinelva-rating-controls.cinelva-rating-controls-no-gauge .rating-caption,html body .cinelva-rating-controls.cinelva-rating-controls-no-gauge .rating-label{font-size:12px!important;letter-spacing:-.2px!important}
 html body .cinelva-rating-controls.cinelva-rating-controls-no-gauge .rating-value,html body .cinelva-rating-controls.cinelva-rating-controls-no-gauge .rating-number{font-size:12px!important}
 html body .chip{min-height:40px;display:inline-flex;align-items:center;font-size:13px}
 html body .gSearchForm{height:40px!important}

@@ -73,6 +73,7 @@
   const recent=readRecent();
   let html='';
   if(recent.length)html+='<h2>最近の検索</h2><div class="searchRecent">'+recent.map(v=>'<button type="button" data-recent="'+v.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])+'">'+v.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])+'</button>').join('')+'</div>';
+  if(!recent.length)html+='<h2>こんな検索ができます</h2><div class="searchRecent">'+['ゴジラ','是枝裕和','オードリー・ヘプバーン'].map(v=>'<button type="button" data-recent="'+v+'">'+v+'</button>').join('')+'</div>';
   home.innerHTML=html+'<a class="searchHomeLink" href="discover.html#watchNow">上映中・配信中から探す →</a>';
   home.hidden=false;
   home.querySelectorAll('[data-recent]').forEach(b=>b.onclick=()=>runSearch(b.dataset.recent));

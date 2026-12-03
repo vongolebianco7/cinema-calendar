@@ -227,13 +227,39 @@
     pool = favorites.length >= 18 && films.length >= 30 ? { favorites, films, related, roles } : null;
     return Boolean(pool);
   }
+  /* Franchise / era / genre spread for the two favourite-film rounds: no run of one franchise (e.g. the MCU),
+     and each round mixes older, mid and recent films and limits animation. */
+  const franchiseRules = [
+    ['mcu', /アベンジャーズ|アイアンマン|スパイダーマン|キャプテン・アメリカ|マイティ・ソー|ガーディアンズ|ブラックパンサー|ドクター・ストレンジ|アントマン|シビル・ウォー/],
+    ['hp', /ハリー・ポッター/], ['lotr', /ロード・オブ・ザ・リング/], ['batman', /ダークナイト|バットマン/], ['ghibli', /千と千尋|もののけ|ハウル|ポニョ|風立ちぬ|かぐや姫|マーニー|コクリコ|アリエッティ|猫の恩返し|君たちはどう/],
+    ['shinkai', /君の名は|天気の子|すずめ|秒速|言の葉/], ['kimetsu', /鬼滅/], ['dragonball', /ドラゴンボール/], ['godzilla', /ゴジラ/], ['jurassic', /ジュラシック/], ['starwars', /スター・ウォーズ/]
+  ];
+  const franchiseOf = title => { const hit = franchiseRules.find(([, pattern]) => pattern.test(title)); return hit ? hit[0] : null; };
+  /* The pool's release year can be a re-release year; correct the few well-known ones used for the era mix. */
+  const knownYears = { 'インターステラー': 2014, 'インセプション': 2010, 'ダークナイト': 2008, 'ジョーカー': 2019, 'マッドマックス 怒りのデス・ロード': 2015, 'ロード・オブ・ザ・リング': 2001, 'ダンケルク': 2017, 'オッペンハイマー': 2023 };
+  const eraOf = film => { const year = knownYears[film.title] || film.year || 2010; return year < 2008 ? 0 : year < 2017 ? 1 : 2; };
   function createFavoriteRounds(random = Math.random) {
     const shuffled = [...(pool ? pool.favorites : favoriteChoices)];
     for (let index = shuffled.length - 1; index > 0; index--) {
       const swapIndex = Math.floor(random() * (index + 1));
       [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
     }
-    return [shuffled.slice(0, 9), shuffled.slice(9, 18)];
+    const used = new Set(), rounds = [];
+    for (let round = 0; round < 2; round++) {
+      const picked = [], franchises = new Set(); let animation = 0;
+      const allowed = film => !used.has(film.title) && !franchises.has(franchiseOf(film.title)) && !((film.genres || [film.genre])[0] === 'アニメーション' && animation >= 2);
+      const take = film => { picked.push(film); used.add(film.title); const key = franchiseOf(film.title); if (key) franchises.add(key); if ((film.genres || [film.genre])[0] === 'アニメーション') animation++; };
+      for (let slot = 0; slot < 9; slot++) {
+        const era = slot % 3, film = shuffled.find(candidate => allowed(candidate) && eraOf(candidate) === era) || shuffled.find(allowed) || shuffled.find(candidate => !used.has(candidate.title));
+        if (film) take(film);
+      }
+      for (let index = picked.length - 1; index > 0; index--) {
+        const swapIndex = Math.floor(random() * (index + 1));
+        [picked[index], picked[swapIndex]] = [picked[swapIndex], picked[index]];
+      }
+      rounds.push(picked);
+    }
+    return rounds;
   }
   /* Three picks, each with a reason:
      1. a film related to each chosen favourite (same director / theme, hand-picked; one per favourite),

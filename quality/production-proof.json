@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head_sha": "6dad56887f648f01b94dab35a254d986140e55f7",
-  "verified_at": "2026-12-03T04:55:24Z",
-  "note": "Exact-source CI receipt for PR #1098 (UI improvements: shared header, touch targets, scroll hints, empty states). Executable tree matches the final head after this receipt-only commit."
+  "head_sha": "f0fd23319ce03964048092aa4bccc22fae5ffc89",
+  "verified_at": "2026-12-03T11:20:25Z",
+  "note": "Exact-source CI receipt for PR #1099 (fix CLS regression on my-cinelva and ResizeObserver flake in discounts calendar). Executable tree matches the final head after this receipt-only commit."
 }

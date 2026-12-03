@@ -12,15 +12,6 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const normalize=x=>String(x||'').normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}]+/gu,'');
 const validId=x=>/^[1-9]\d*$/.test(String(x??''));
 const canonicalId=movie=>root.CinelvaMovieIdentity?.id(movie)||movie?.tmdbId||movie?.tmdb_id||movie?.id;
-// Works whose TMDB identity could not be verified (broadcast/stream rows with only a title) must still be
-// ratable. They get a deterministic local id far above TMDB's range, derived from title + year, and are saved
-// as local records (no tmdbId), the same shape the records page already supports.
-const LOCAL_ID_MIN=1e12;
-const hash53=str=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0,c;i<str.length;i++){c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)};
-const localYear=movie=>String(movie?.year||movie?.release_year||movie?.original_release_year||'').slice(0,4);
-const localIdFor=movie=>LOCAL_ID_MIN+hash53(normalize(movie?.title||movie?.name||'')+'|'+localYear(movie))%8e15;
-const isLocalId=x=>Number(x)>=LOCAL_ID_MIN;
-const asLocalMovie=movie=>({...movie,id:String(localIdFor(movie)),year:movie.year||localYear(movie)||undefined,tmdbId:undefined,tmdb_id:undefined,tmdb:undefined,_localRecord:true});
 let selected=null,activeCard=null;
 // Fill missing community scores only when a card becomes visible. Strict title matching
 // avoids attributing an unrelated film's TMDB rating to a release.
@@ -169,6 +160,15 @@ function syncViewingVenue(saved=''){
 }
 $('cinelvaRatePlace').addEventListener('change',()=>syncViewingVenue());
 let localRecordIndexSource=null,localRecordIndex=null;
+// Works whose TMDB identity could not be verified (broadcast/stream rows with only a title) must still be
+// ratable. They get a deterministic local id far above TMDB's range, derived from title + year, and are saved
+// as local records (no tmdbId), the same shape the records page already supports.
+const LOCAL_ID_MIN=1e12;
+const hash53=str=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0,c;i<str.length;i++){c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)};
+const localYear=movie=>String(movie?.year||movie?.release_year||movie?.original_release_year||'').slice(0,4);
+const localIdFor=movie=>LOCAL_ID_MIN+hash53(String(movie?.title||movie?.name||'').normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}]+/gu,'')+'|'+localYear(movie))%8e15;
+const isLocalId=x=>Number(x)>=LOCAL_ID_MIN;
+const asLocalMovie=movie=>({...movie,id:String(localIdFor(movie)),year:movie.year||localYear(movie)||undefined,tmdbId:undefined,tmdb_id:undefined,tmdb:undefined,_localRecord:true});
 function primeRecordSnapshot(records){
  if(!Array.isArray(records))return false;
  recordCache=records;

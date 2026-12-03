@@ -155,9 +155,11 @@
    const calendar=host.querySelector('#discountCalendar');
    let lastCalendarWidth=calendar?.getBoundingClientRect().width||0;
    if(calendar&&window.ResizeObserver){
+    let observerFrame=0;
     host._discountResizeObserver=new ResizeObserver(entries=>{
      const width=entries[0]?.contentRect?.width??calendar.getBoundingClientRect().width;
-     if(Math.abs(width-lastCalendarWidth)>0.5){lastCalendarWidth=width;scheduleEqualize();}
+     if(observerFrame||Math.abs(width-lastCalendarWidth)<=0.5)return;
+     observerFrame=window.requestAnimationFrame(()=>{observerFrame=0;lastCalendarWidth=calendar.getBoundingClientRect().width;host._equalizeDiscountDays?.();});
     });
     host._discountResizeObserver.observe(calendar);
    }

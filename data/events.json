@@ -384,6 +384,21 @@
       "collection_method": "manual_official_announcement"
     },
     {
+      "title": "東京ドキュメンタリー映画祭2026",
+      "date": "2026-12-05",
+      "end_date": "2026-12-18",
+      "event": "festival",
+      "service": "国内映画祭",
+      "scope": "domestic",
+      "venue": "新宿ケイズシネマ（東京）",
+      "source": "東京ドキュメンタリー映画祭 公式",
+      "source_url": "https://tdff-neoneo.com/",
+      "overview": "ドキュメンタリー映画の映画祭。上映作品・時刻は公式案内を確認してください。",
+      "timezone": "Asia/Tokyo",
+      "checked_at": "2026-12-04",
+      "collection_method": "manual_official_announcement"
+    },
+    {
       "title": "東京コミコン2026",
       "date": "2026-12-11",
       "end_date": "2026-12-13",
@@ -392,8 +407,11 @@
       "scope": "domestic",
       "venue": "幕張メッセ",
       "source": "東京コミコン 公式",
-      "source_url": "https://tokyocomiccon.jp/topics",
-      "overview": "映画・コミックなどの最新情報、展示、ステージを行うポップカルチャーイベント。"
+      "source_url": "https://tokyocomiccon.jp/",
+      "overview": "映画・コミックなどの最新情報、展示、ステージを行うポップカルチャーイベント。",
+      "checked_at": "2026-12-04",
+      "timezone": "Asia/Tokyo",
+      "collection_method": "manual_official_announcement"
     },
     {
       "title": "ブラジル映画祭 in 東京 2026",

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head_sha": "2ed43acc41880b1c6a561f623a7f032140dff4f7",
-  "verified_at": "2026-12-03T00:23:49Z",
-  "note": "Exact-source CI receipt for PR #1080 (remaining Playwright jobs run in the container image). Executable tree matches the final head after this receipt-only commit."
+  "head_sha": "32c737c3169a4ed21baf1b7604aedbaeaf77f5b7",
+  "verified_at": "2026-12-03T00:16:56Z",
+  "note": "Exact-source CI receipt for PR #1085 (head 32c737c passed all required pull_request workflows; executable tree identical to main after squash merge)."
 }

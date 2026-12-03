@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head_sha": "e91260e56dda3648d64cc545b87d68c615507a92",
-  "verified_at": "2026-12-03T14:42:32Z",
-  "note": "PR #1107 (source-equal to main after #1104)"
+  "head_sha": "f3ece86ac17895502e5a51beb5d7ef67d8bb740c",
+  "verified_at": "2026-12-03T14:59:02Z",
+  "note": "Exact-source CI receipt for PR #1106 (source-watch first-run commit fix; benign ResizeObserver notice filtered in discounts browser test). Executable tree matches the final head after this receipt-only commit."
 }

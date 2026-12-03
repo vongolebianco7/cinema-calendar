@@ -2,26 +2,9 @@
   "generated_at": "2026-11-07",
   "note": "Partial television schedule coverage: curated records plus anime-related movie broadcasts from a public feed. This is not a nationwide all-channel listing; schedules may change and source links are retained per item.",
   "automation_source": "syoboi_calendar",
-  "automation_generated_at": "2026-12-03T14:18:33.268329Z",
-  "automation_checked_at": "2026-12-03T14:18:33.293279Z",
+  "automation_generated_at": "2026-12-03T14:36:24.460927Z",
+  "automation_checked_at": "2026-12-03T14:36:24.475355Z",
   "automated_movies": [
-    {
-      "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
-      "date": "2026-12-03",
-      "time": "23:30",
-      "event": "tv",
-      "service": "TOKYO MX",
-      "program": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
-      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
-      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
-      "source_id": "syoboi_calendar",
-      "collection_method": "automated_public_api",
-      "source_program_id": "721783",
-      "source_title_id": "7738",
-      "original_title": "Girls und Panzer: Motto Love Love Sakusen Desu!",
-      "release_year": 2025,
-      "year": 2025
-    },
     {
       "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
       "date": "2026-12-06",
@@ -37,7 +20,9 @@
       "source_title_id": "7738",
       "original_title": "Girls und Panzer: Motto Love Love Sakusen Desu!",
       "release_year": 2025,
-      "year": 2025
+      "year": 2025,
+      "poster": "https://image.tmdb.org/t/p/w500/dugOSr2KtXpPzjt8XEK1kGErFPU.jpg",
+      "poster_match_status": "fuzzy_tmdb_search_fallback"
     },
     {
       "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
@@ -54,7 +39,9 @@
       "source_title_id": "7738",
       "original_title": "Girls und Panzer: Motto Love Love Sakusen Desu!",
       "release_year": 2025,
-      "year": 2025
+      "year": 2025,
+      "poster": "https://image.tmdb.org/t/p/w500/dugOSr2KtXpPzjt8XEK1kGErFPU.jpg",
+      "poster_match_status": "fuzzy_tmdb_search_fallback"
     },
     {
       "title": "映画 おしりたんてい テントウムシいせきの なぞ",
@@ -70,7 +57,29 @@
       "source_program_id": "726595",
       "source_title_id": "6012",
       "release_year": 2020,
-      "year": 2020
+      "year": 2020,
+      "runtime": 40,
+      "poster": "https://image.tmdb.org/t/p/w500/cAcjnLxwReS3gG9UXjwaDGhwYzM.jpg",
+      "poster_match_status": "matched"
+    },
+    {
+      "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
+      "date": "2026-12-10",
+      "time": "23:30",
+      "event": "tv",
+      "service": "TOKYO MX",
+      "program": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
+      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
+      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
+      "source_id": "syoboi_calendar",
+      "collection_method": "automated_public_api",
+      "source_program_id": "721784",
+      "source_title_id": "7738",
+      "original_title": "Girls und Panzer: Motto Love Love Sakusen Desu!",
+      "release_year": 2025,
+      "year": 2025,
+      "poster": "https://image.tmdb.org/t/p/w500/dugOSr2KtXpPzjt8XEK1kGErFPU.jpg",
+      "poster_match_status": "fuzzy_tmdb_search_fallback"
     }
   ],
   "movies": [
@@ -910,23 +919,6 @@
     },
     {
       "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
-      "date": "2026-12-03",
-      "time": "23:30",
-      "event": "tv",
-      "service": "TOKYO MX",
-      "program": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
-      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
-      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
-      "source_id": "syoboi_calendar",
-      "collection_method": "automated_public_api",
-      "source_program_id": "721783",
-      "source_title_id": "7738",
-      "original_title": "Girls und Panzer: Motto Love Love Sakusen Desu!",
-      "release_year": 2025,
-      "year": 2025
-    },
-    {
-      "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
       "date": "2026-12-06",
       "time": "00:00",
       "event": "tv",
@@ -940,7 +932,9 @@
       "source_title_id": "7738",
       "original_title": "Girls und Panzer: Motto Love Love Sakusen Desu!",
       "release_year": 2025,
-      "year": 2025
+      "year": 2025,
+      "poster": "https://image.tmdb.org/t/p/w500/dugOSr2KtXpPzjt8XEK1kGErFPU.jpg",
+      "poster_match_status": "fuzzy_tmdb_search_fallback"
     },
     {
       "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
@@ -957,7 +951,9 @@
       "source_title_id": "7738",
       "original_title": "Girls und Panzer: Motto Love Love Sakusen Desu!",
       "release_year": 2025,
-      "year": 2025
+      "year": 2025,
+      "poster": "https://image.tmdb.org/t/p/w500/dugOSr2KtXpPzjt8XEK1kGErFPU.jpg",
+      "poster_match_status": "fuzzy_tmdb_search_fallback"
     },
     {
       "title": "映画 おしりたんてい テントウムシいせきの なぞ",
@@ -973,7 +969,29 @@
       "source_program_id": "726595",
       "source_title_id": "6012",
       "release_year": 2020,
-      "year": 2020
+      "year": 2020,
+      "runtime": 40,
+      "poster": "https://image.tmdb.org/t/p/w500/cAcjnLxwReS3gG9UXjwaDGhwYzM.jpg",
+      "poster_match_status": "matched"
+    },
+    {
+      "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
+      "date": "2026-12-10",
+      "time": "23:30",
+      "event": "tv",
+      "service": "TOKYO MX",
+      "program": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
+      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
+      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
+      "source_id": "syoboi_calendar",
+      "collection_method": "automated_public_api",
+      "source_program_id": "721784",
+      "source_title_id": "7738",
+      "original_title": "Girls und Panzer: Motto Love Love Sakusen Desu!",
+      "release_year": 2025,
+      "year": 2025,
+      "poster": "https://image.tmdb.org/t/p/w500/dugOSr2KtXpPzjt8XEK1kGErFPU.jpg",
+      "poster_match_status": "fuzzy_tmdb_search_fallback"
     }
   ],
   "source_cache_control": "max-age=180, s-maxage=180"

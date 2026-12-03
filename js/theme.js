@@ -40,7 +40,7 @@
   if (host.matches?.('.gDrawer') && ![...host.querySelectorAll('a[href]')].some(link => link.href === specialsHref)) {
     const specialsLink = document.createElement('a');
     specialsLink.href = specialsHref;
-    specialsLink.textContent = '特集・診断';
+    specialsLink.textContent = 'クイズ・診断';
     const experienceLink = [...host.querySelectorAll('a[href]')].find(link => /experience\.html$/.test(new URL(link.href).pathname));
     if (experienceLink) experienceLink.after(specialsLink);
     else host.append(specialsLink);

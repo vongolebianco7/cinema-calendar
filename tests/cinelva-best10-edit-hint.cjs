@@ -1,4 +1,4 @@
-// プレビュー上の作品エリアに「編集」ヒント(点線の点滅枠)が出て、ドラッグ操作後に消えることを確認する。
+// プレビュー上の作品エリアに「編集」ヒント(点線の点滅枠)が出て、ドラッグ後も残ることを確認する。
 const assert=require('node:assert/strict'),{spawn}=require('node:child_process');
 const {chromium}=require('playwright');
 const {waitForLocalServer}=require('./helpers/local-server.cjs');
@@ -16,9 +16,10 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
   assert.equal(await page.locator('.cvEditHint').evaluate(e=>getComputedStyle(e).pointerEvents),'none');
   await page.evaluate(()=>document.getElementById('artCanvas').classList.add('cvDragging'));
   await page.waitForTimeout(700);
-  assert.equal(await page.locator('.cvEditHint i').count(),4,'an accidental long press keeps the hint');
+  assert.equal(await page.locator('.cvEditHint').evaluate(e=>e.style.visibility),'hidden','frames hidden while dragging');
   await page.evaluate(()=>document.getElementById('artCanvas').classList.remove('cvDragging'));
-  await page.waitForFunction(()=>!document.querySelector('.cvEditHint'));
+  assert.equal(await page.locator('.cvEditHint').evaluate(e=>e.style.visibility),'','frames come back after a finished drag');
+  assert.equal(await page.locator('.cvEditHint i').count(),4,'a finished drag keeps the hint');
   await page.reload();await page.evaluate(()=>{picks=[1,2].map(i=>({id:i,tmdbId:i,title:'作品'+i,year:'2025'}));persist();render()});
   await page.waitForFunction(()=>document.querySelectorAll('.cvEditHint i').length===2,null,{timeout:5000});
   // Another script wiping #art's children must not lose the hint.
@@ -29,9 +30,9 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
   await page.waitForTimeout(900);
   assert.equal(await page.locator('.cvEditHint i').count(),2,'frames survive a transient empty state');
   // A heading saved with the retired all-time default migrates to the new title.
-  await page.evaluate(()=>localStorage.setItem('cinelva-best10-heading-v1',JSON.stringify({title:'私のオールタイムベスト10',sub:''})));
+  await page.evaluate(()=>localStorage.setItem('cinelva-best10-heading-v1',JSON.stringify({title:'私のオールタイムベストベスト10',sub:''})));
   await page.reload();
-  assert.equal(await page.locator('#title').inputValue(),'ALL-TIME BEST 10');
+  assert.equal(await page.locator('#title').inputValue(),'My All-Time Best 10');
   console.log('編集ヒント: 表示・復元・消去OK');
   await browser.close();
  }finally{server.kill()}

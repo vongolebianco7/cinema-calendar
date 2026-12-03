@@ -34,7 +34,7 @@ test('every cinema template renders the ranking without errors',()=>{
   const texts=[];
   const ctx=new Proxy({save(){},restore(){},createLinearGradient(){return {addColorStop(){}}},measureText(s){return {width:String(s).length*22}},fillText(s){texts.push(String(s))},drawImage(){}},{get(o,k){return k in o?o[k]:(()=>{})},set(o,k,v){o[k]=v;return true}});
   const canvas={getContext:()=>ctx,setAttribute(){},toBlob(cb){cb({})}};
-  const elements={artCanvas:canvas,share:{},msg:{},format:{value:'portrait'},layout:{value:'single'},theme:{value:theme},fontSize:{value:'medium'},fontStyle:{value:'modern'},title:{value:'私の2026年ベスト10'},sub:{value:''},cinemaBackground:{value:'none'},artworkTitleMode:{value:'japanese'},showMyRating:{checked:false}};
+  const elements={artCanvas:canvas,share:{},msg:{},format:{value:'portrait'},layout:{value:'single'},theme:{value:theme},fontSize:{value:'medium'},fontStyle:{value:'modern'},title:{value:'My Best 10 of 2026'},sub:{value:''},cinemaBackground:{value:'none'},artworkTitleMode:{value:'japanese'},showMyRating:{checked:false}};
   class Image{set src(v){this._src=v}get src(){return this._src}}
   const context={document:{getElementById:id=>elements[id]||null},Image,File:function(){},URL:{},fetch:async()=>({ok:false}),setTimeout(){return 1},clearTimeout(){},requestAnimationFrame(){return 1},navigator:{},picks:[]};
   context.window=context;context.addEventListener=()=>{};
@@ -42,7 +42,7 @@ test('every cinema template renders the ranking without errors',()=>{
   vm.runInContext(fs.readFileSync('js/my-cinemap-art.js','utf8'),context);
   vm.runInContext(fs.readFileSync('js/my-cinemap-cinema-templates.js','utf8'),context);
   context.drawArtwork([{title:'映画A'},{title:'映画B'},{title:'映画C'}]);
-  assert.ok(texts.includes('私の2026年ベスト10'),theme+': title is drawn');
+  assert.ok(texts.includes('My Best 10 of 2026'),theme+': title is drawn');
   assert.ok(texts.some(t=>t.includes('映画A')),theme+': first film is drawn');
  }
 });

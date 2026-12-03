@@ -1,6 +1,6 @@
 /* My Best 10: make the long-press reorder discoverable.
    Draws a pulsing dashed frame over each film slot of the preview plus a small "編集" label.
-   Display-only DOM overlay (never part of the exported image); it stops (for this visit) once a drag has been completed. */
+   Display-only DOM overlay (never part of the exported image); it stays visible; it is only hidden while a drag is in progress. */
 (function(){
   const canvas=document.getElementById('artCanvas'),wrap=document.getElementById('art');
   if(!canvas||!wrap)return;
@@ -14,7 +14,6 @@
   const layer=document.createElement('div');layer.className='cvEditHint';layer.setAttribute('aria-hidden','true');
   wrap.style.position='relative';wrap.append(layer);
   let last='',timer=0;
-  function stop(){clearInterval(timer);layer.remove();observer.disconnect()}
   function paint(){
     /* Another script may rebuild #art; put the overlay back instead of silently losing it. */
     if(!layer.isConnected){wrap.append(layer);last=''}
@@ -28,9 +27,8 @@
     const first=cells[0],tag=document.createElement('b');tag.textContent='✎ 長押しで編集・並べ替え';
     Object.assign(tag.style,{left:ox+(first.x+first.w/2)*k+'px',top:oy+first.y*k+2+'px'});layer.append(tag);
   }
-  /* Only a finished drag proves the visitor found the gesture; an accidental long press must not hide the hint. */
-  let dragging=false;
-  const observer=new MutationObserver(()=>{const now=canvas.classList.contains('cvDragging');if(dragging&&!now)stop();dragging=now});
+  /* Hide the frames only while a drag is in progress; they come back as soon as it ends. */
+  const observer=new MutationObserver(()=>{layer.style.visibility=canvas.classList.contains('cvDragging')?'hidden':''});
   observer.observe(canvas,{attributes:true,attributeFilter:['class']});
   timer=setInterval(paint,400);paint();
 })();

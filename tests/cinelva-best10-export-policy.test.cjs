@@ -60,7 +60,7 @@ test('rating import filters exact calendar years, keeps all-time mode, and remov
 });
 test('My Best 10 exposes exact-year selection and an image-rating toggle',()=>{
  const html=fs.readFileSync('my-best10.html','utf8');
- assert.match(html,/id="topRatingsYear"/);assert.match(html,/new Option\('すべての年','all'\)/);assert.doesNotMatch(html,/id="topRatingsPeriod"/);assert.match(html,/私の/);assert.doesNotMatch(html,/MY BEST 10 — /);
+ assert.match(html,/id="topRatingsYear"/);assert.match(html,/new Option\('すべての年','all'\)/);assert.doesNotMatch(html,/id="topRatingsPeriod"/);assert.match(html,/My Best 10 of /);assert.doesNotMatch(html,/MY BEST 10 — /);
  assert.match(html,/id="showMyRating"/);assert.ok(html.includes('my-best10-rating-import.js?v=20261107-title-rating'));
 });
 

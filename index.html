@@ -164,7 +164,7 @@ button.active *,.chip.active *,.dateBtn.active *{color:#111!important}.modeTab.a
 @media(max-width:640px){.hero .heroActions{display:none!important}.hero{padding-bottom:4px!important}.section>.sectionHead>h2{display:none}.section>.sectionHead{justify-content:flex-end!important;margin-bottom:4px!important}}
 .chip .chipDot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;flex:0 0 8px}
 .legend:empty{display:none}
-.streamMovieDate.isSameAsGroup{display:none}
+.streamMovieDate.isSameAsGroup{display:none}.streamingEmptyMonth{margin:10px 0;padding:14px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:13px;line-height:1.5;text-align:center}
 .nowShowingBlock .streamingWeekLabel{font-weight:800}
 .pastWeeks{margin:0 0 14px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--panel)}
 .pastWeeks>summary{cursor:pointer;padding:12px 0;font-weight:700;font-size:13px;list-style:none;min-height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between}
@@ -622,6 +622,7 @@ function renderCal(){if(mode==="festival"||mode==="events"){renderOutdoorCalenda
    let groups=groupedMovieCards(weekMovies,"streaming"),isCurrent=sameDay(ws,currentWeekStart()),workCount=CinemapCalendarDedupe.groupStreamingWorks(weekMovies).length;
    blocks.push({past:we<currentWeekStart(),count:workCount,html:'<section class="streamingWeekBlock '+(isCurrent?'isCurrentWeek':'')+'"><div class="streamingWeekLabel">'+(ws.getMonth()+1)+'/'+ws.getDate()+' 〜 '+(we.getMonth()+1)+'/'+we.getDate()+' · '+workCount+'作品</div><div class="streamingWeekFrame">'+(groups?'<div class="weekGroups">'+groups+'</div>':'<div class="small">この週の配信開始作品はありません</div>')+'</div></section>'})
   }
+  if(!blocks.some(b=>b.count>0))out+='<div class="streamingEmptyMonth" role="status">この月の配信開始作品の登録はまだありません。公開情報の追加を待っています。</div>';
   out+=calendarWeekSections(blocks)+'</div>';
   $("#dates").innerHTML=out;
   document.querySelectorAll(".streamMovie").forEach(x=>x.onclick=()=>openMovie(movies[+x.dataset.mi]))
@@ -1132,5 +1133,5 @@ window.addEventListener("load",applyHeaderSearchParam);
 @media(min-width:761px){.streamingWeekFrame:has(.streamingWeekMovies>:last-child:nth-child(-n+4)){width:fit-content;max-width:100%;min-width:min(100%,380px)}.streamingWeekFrame:has(.streamingWeekMovies>:last-child:nth-child(-n+4)) .streamingWeekMovies{grid-template-columns:repeat(auto-fit,minmax(132px,140px))}}
 </style>
 <!-- frontend-deploy-trigger: discover-recommendations-v1 -->
-<script src="js/movie-grid-sort.js?v=20261024-concrete-sort" defer></script><script src="js/cinelva-library-records.js?v=20261018-safe-film-edits"></script><script>window.CinelvaRatingResolve=(i)=>movies[Number(i)];</script><script src="js/cinelva-quick-rate.js?v=20261204-local-id"></script><script src="js/cinelva-link-policy.js?v=20261202" defer></script>
+<script src="js/movie-grid-sort.js?v=20261024-concrete-sort" defer></script><script src="js/cinelva-library-records.js?v=20261018-safe-film-edits"></script><script>window.CinelvaRatingResolve=(i)=>movies[Number(i)];</script><script src="js/cinelva-quick-rate.js?v=20261204-id-requeue"></script><script src="js/cinelva-link-policy.js?v=20261202" defer></script>
 </body></html>

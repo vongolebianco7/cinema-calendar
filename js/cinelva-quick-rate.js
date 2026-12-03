@@ -298,13 +298,14 @@ function enhanceCalendar(grid){
     const identity=root.CinelvaMovieIdentity;
     const hit=await identity.fetchOne({title:movie.title,original_title:movie.original_title,year:movie.release_year||movie.original_release_year||movie.year});
     const found=hit&&(identity.id(hit)||hit.tmdbId);
-    if(!card.isConnected)return;
-    if(!validId(found)){movie.__idDone=true;decorate([card]);return;}
+    // The card may have been re-rendered while the lookup ran; settle the movie first so a fresh card is decorated.
+    const targets=()=>card.isConnected?[card]:undefined;
+    if(!validId(found)){movie.__idDone=true;decorate(targets());return;}
     movie.tmdbId=String(found);movie.tmdb_id=String(found);
     movie.tmdb=movie.tmdb||'https://www.themoviedb.org/movie/'+found;
-    fillPoster(card,movie,hit);
-    decorate([card]);
-   }).catch(()=>{movie.__idDone=true;if(card.isConnected)decorate([card]);}).finally(()=>{idActive--;pumpIds();});
+    if(card.isConnected)fillPoster(card,movie,hit);
+    decorate(targets());
+   }).catch(()=>{movie.__idDone=true;decorate(card.isConnected?[card]:undefined);}).finally(()=>{idActive--;pumpIds();});
   }
  };
  const decorate=(cards=grid.querySelectorAll('.streamMovie[data-mi],.tvMovie[data-mi]'))=>{

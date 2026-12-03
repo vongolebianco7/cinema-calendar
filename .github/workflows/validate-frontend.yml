@@ -152,6 +152,8 @@ jobs:
       options: --ipc=host
     steps:
       - uses: actions/checkout@v4
+      - name: Trust the checked-out repository (container user differs)
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -181,6 +183,8 @@ jobs:
         shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
+      - name: Trust the checked-out repository (container user differs)
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -425,6 +429,8 @@ jobs:
       options: --ipc=host
     steps:
       - uses: actions/checkout@v4
+      - name: Trust the checked-out repository (container user differs)
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -453,17 +459,23 @@ jobs:
     name: Reported UI and data regressions (Chromium + WebKit)
     runs-on: ubuntu-24.04
     timeout-minutes: 8
+    container:
+      image: mcr.microsoft.com/playwright:v1.59.0-noble
+      options: --ipc=host
     steps:
       - uses: actions/checkout@v4
+      - name: Trust the checked-out repository (container user differs)
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Install isolated browser tools
         if: env.VIVANT_ONLY != 'true'
         run: |
           npm install --prefix "$RUNNER_TEMP/cinelva-reported-audit" --no-audit --no-fund playwright@1.59.0
-          bash scripts/prepare-browser-ci.sh
-          "$RUNNER_TEMP/cinelva-reported-audit/node_modules/.bin/playwright" install --with-deps chromium webkit
       - name: Verify reported calendar, brand, review, sort and theater issues
         if: env.VIVANT_ONLY != 'true'
         run: |

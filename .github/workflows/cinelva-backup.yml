@@ -18,17 +18,28 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+defaults:
+  run:
+    shell: bash
 jobs:
   backup:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.59.0-noble
+      options: --ipc=host
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Trust the checked-out repository (container user differs)
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - run: |
           node --test tests/cinelva-backup.test.cjs tests/cinelva-storage.test.cjs
           python3 -m unittest discover -s tests -p test_cinelva_release.py -v
@@ -36,12 +47,12 @@ jobs:
         run: |
           mkdir -p /tmp/cinelva-browser-deps
           npm install --prefix /tmp/cinelva-browser-deps --no-audit --no-fund playwright@1.59.0
-          /tmp/cinelva-browser-deps/node_modules/.bin/playwright install --with-deps chromium webkit
       - name: Verify mobile and desktop backup journeys
         env:
           NODE_PATH: /tmp/cinelva-browser-deps/node_modules
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/cinelva-http.log 2>&1 &
+          for _ in $(seq 1 50); do (echo > /dev/tcp/127.0.0.1/8765) 2>/dev/null && break; sleep 0.2; done
           node tests/cinelva-backup-browser.cjs
           node tests/cinelva-brand-browser.cjs
       - name: Compare core journeys with the exact pre-rebrand baseline
@@ -50,6 +61,7 @@ jobs:
           mkdir -p /tmp/cinelva-baseline-check
           git archive 65dc9f109d93dadba74da9e4a96695b2d91575a9 | tar -x -C /tmp/cinelva-baseline-check
           python3 -m http.server 8766 --bind 127.0.0.1 --directory /tmp/cinelva-baseline-check > /tmp/cinelva-baseline-http.log 2>&1 &
+          for _ in $(seq 1 50); do (echo > /dev/tcp/127.0.0.1/8766) 2>/dev/null && break; sleep 0.2; done
           for browser in chromium webkit; do
             CINEMAP_BROWSER="$browser" CINEMAP_BASE_URL=http://127.0.0.1:8766 node tests/journeys/core-journeys.mjs
             cp "artifacts/completeness/metrics/journeys-$browser.json" "/tmp/cinelva-baseline-$browser.json"

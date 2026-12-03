@@ -64,6 +64,8 @@ jobs:
       options: --ipc=host
     steps:
       - uses: actions/checkout@v4
+      - name: Trust the checked-out repository (container user differs)
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Install temporary Playwright dependency
         run: npm install --no-save --no-package-lock playwright@1.55.0
       - name: Ensure Python for the static server

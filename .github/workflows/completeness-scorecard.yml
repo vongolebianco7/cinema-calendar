@@ -27,24 +27,33 @@ concurrency:
   group: completeness-scorecard-${{ github.ref }}
   cancel-in-progress: true
 
+defaults:
+  run:
+    shell: bash
 jobs:
   mobile-e2e:
     name: Scored mobile basics
     runs-on: ubuntu-24.04
     timeout-minutes: 12
+    container:
+      image: mcr.microsoft.com/playwright:v1.55.0-noble
+      options: --ipc=host
     steps:
       - uses: actions/checkout@v4
+      - name: Trust the checked-out repository (container user differs)
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Install temporary Playwright dependency
         run: npm install --no-save --no-package-lock playwright@1.55.0
-      - name: Install Chromium and WebKit
-        run: |
-          bash scripts/prepare-browser-ci.sh
-          npx playwright install --with-deps chromium webkit
       - name: Start static server
-        run: python3 -m http.server 4173 >/tmp/cinemap-scorecard-http.log 2>&1 &
+        run: |
+          python3 -m http.server 4173 >/tmp/cinemap-scorecard-http.log 2>&1 &
+          for _ in $(seq 1 50); do (echo > /dev/tcp/127.0.0.1/4173) 2>/dev/null && break; sleep 0.2; done
       - name: Score Chromium mobile basics
         run: CINEMAP_BROWSER=chromium node tests/product/mobile-score.mjs
       - name: Score WebKit mobile basics
@@ -64,19 +73,25 @@ jobs:
     name: Scored core journeys
     runs-on: ubuntu-24.04
     timeout-minutes: 12
+    container:
+      image: mcr.microsoft.com/playwright:v1.55.0-noble
+      options: --ipc=host
     steps:
       - uses: actions/checkout@v4
+      - name: Trust the checked-out repository (container user differs)
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Install temporary Playwright dependency
         run: npm install --no-save --no-package-lock playwright@1.55.0
-      - name: Install Chromium and WebKit
-        run: |
-          bash scripts/prepare-browser-ci.sh
-          npx playwright install --with-deps chromium webkit
       - name: Start static server
-        run: python3 -m http.server 4173 >/tmp/cinemap-journey-http.log 2>&1 &
+        run: |
+          python3 -m http.server 4173 >/tmp/cinemap-journey-http.log 2>&1 &
+          for _ in $(seq 1 50); do (echo > /dev/tcp/127.0.0.1/4173) 2>/dev/null && break; sleep 0.2; done
       - name: Score Chromium core journeys
         run: CINEMAP_BROWSER=chromium node tests/journeys/core-journeys.mjs
       - name: Score WebKit core journeys

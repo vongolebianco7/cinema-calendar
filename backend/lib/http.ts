@@ -24,11 +24,21 @@ export function securityHeaders(request?: Request) {
   };
 }
 
+// Catalog reads may be reused by the visitor's browser for a few minutes, which
+// cuts repeat Worker invocations (every Worker request counts toward the daily
+// quota even when the CDN could answer).  Errors and live-status routes never do.
+const BROWSER_CACHE = "public, max-age=300, s-maxage=300, stale-while-revalidate=600";
+const NO_STORE_PATHS = /^\/api\/(health|status|feedback|metrics|admin)(\/|$)/;
+
 export function json(data: unknown, init: ResponseInit = {}, request?: Request) {
-  return Response.json(data, {
-    ...init,
-    headers: { ...securityHeaders(request), ...(init.headers || {}) },
-  });
+  const headers: Record<string, string> = { ...securityHeaders(request), ...((init.headers as Record<string, string>) || {}) };
+  const explicit = Object.keys(init.headers || {}).some((k) => k.toLowerCase() === "cache-control");
+  if (!explicit) {
+    const path = request ? new URL(request.url).pathname : "";
+    const status = init.status ?? 200;
+    headers["Cache-Control"] = status >= 200 && status < 300 && !NO_STORE_PATHS.test(path) ? BROWSER_CACHE : "no-store";
+  }
+  return Response.json(data, { ...init, headers });
 }
 
 const buckets = new Map<string, { count: number; reset: number }>();

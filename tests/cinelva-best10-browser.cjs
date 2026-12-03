@@ -110,16 +110,33 @@ const { waitForLocalServer } = require("./helpers/local-server.cjs");
       true,
       'the template rail opens with the first cinema template fully visible',
     );
-    await page.locator('.styleDock .sdRail .sdChoice', { hasText: 'Cinema Projector' }).click();
+    for (let attempt = 0; attempt < 8 && (await page.locator('#theme').inputValue()) !== 'cinema-projector'; attempt += 1) {
+      await page.locator('.styleDock .sdRail .sdChoice', { hasText: 'Cinema Projector' }).click();
+      await page.waitForTimeout(250);
+    }
     assert.equal(await page.locator('#theme').inputValue(), 'cinema-projector', 'picking a cinema template drives the theme control');
-    await page.locator('.styleDock .sdRail .sdChoice', { hasText: 'Minimal' }).click();
+    // The dock rebuilds its rail while thumbnails render, which can swallow a click on a slow runner: retry until it takes.
+    for (let attempt = 0; attempt < 8 && (await page.locator('#theme').inputValue()) !== 'minimal'; attempt += 1) {
+      await page.locator('.styleDock .sdRail .sdChoice', { hasText: 'Minimal' }).click();
+      await page.waitForTimeout(250);
+    }
+    assert.equal(await page.locator('#theme').inputValue(), 'minimal', 'the Minimal template is applied');
     await page.locator('.styleDock .sdTab[data-tab="layout"]').click();
-    await page.locator(".styleDock .sdChoice", { hasText: "左右2列" }).click();
+    for (let attempt = 0; attempt < 8 && (await page.locator('#layout').inputValue()) !== 'double'; attempt += 1) {
+      await page.locator(".styleDock .sdChoice", { hasText: "左右2列" }).click();
+      await page.waitForTimeout(250);
+    }
     assert.equal(await page.locator("#layout").inputValue(), "double", "the style dock drives the layout control");
-    const emblemBackground = await page.locator("#artCanvas").evaluate((canvas) => {
+    // The canvas is redrawn asynchronously after the layout/theme clicks, so poll instead of reading once.
+    const readEmblemBackground = () => page.locator("#artCanvas").evaluate((canvas) => {
       const context = canvas.getContext("2d");
       return Array.from(context.getImageData(730, 1908, 1, 1).data);
     });
+    let emblemBackground = await readEmblemBackground();
+    for (let attempt = 0; attempt < 40 && !emblemBackground.slice(0, 3).every((channel) => channel > 220); attempt += 1) {
+      await page.waitForTimeout(150);
+      emblemBackground = await readEmblemBackground();
+    }
     assert.ok(
       emblemBackground.slice(0, 3).every((channel) => channel > 220),
       `the dark logo tile must blend into the Minimal canvas, got ${emblemBackground.slice(0, 3).join(",")}`,

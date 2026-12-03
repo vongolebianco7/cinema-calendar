@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head_sha": "14e07d507d23f418ec7a6aac7a03899bf4ac0f05",
-  "verified_at": "2026-12-03T22:01:39Z",
-  "note": "Exact-source CI receipt for PR #1118 (head passed all required pull_request workflows)."
+  "head_sha": "308800dd35872a23b2e1b08e44b8206059299176",
+  "verified_at": "2026-12-03T22:17:36Z",
+  "note": "Exact-source CI receipt for PR #1123 (rate works without a verified TMDB id via local ids). Executable tree matches the final head after this receipt-only commit; main only added generated data since the verified head."
 }

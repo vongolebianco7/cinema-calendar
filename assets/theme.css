@@ -416,3 +416,5 @@ html body .gTop .gSearch{height:38px!important}
 @media(max-width:370px){html body .gTop .gBrandImage{width:29px!important;height:29px!important}html body .gTop .gBrandWord{font-size:18px}}
 html body .gTop .gMenuBtn{flex:0 0 44px!important}
 html body .gTop .gSearchBtn{width:40px!important;padding:0!important;flex:0 0 40px}
+html body .gTop .gBrand .gBrandWord,html body .gDrawerHead .gBrand .gBrandWord{color:#f2dfbb;font:600 21px/1 Georgia,"Times New Roman",serif;letter-spacing:-.045em;white-space:nowrap}
+@media(max-width:370px){html body .gTop .gBrand .gBrandWord,html body .gDrawerHead .gBrand .gBrandWord{font-size:18px}}

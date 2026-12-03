@@ -373,7 +373,7 @@ html body .gMenuLines:before{position:absolute;top:-6px}
 html body .gMenuLines:after{position:absolute;top:6px}
 html body .gDrawerClose{width:44px;height:44px;border:0;border-radius:50%}
 @media(max-width:600px){
- html body .gTop .gNav{height:58px;gap:6px;padding:0 10px 0 12px}
+ html body .gTop .gNav{height:58px;gap:8px;padding:0 10px 0 12px}
  html body .gTop .gSearchForm{flex:1;width:auto;min-width:0;height:38px}
  html body .gTop .gSearch{font-size:12px;padding-left:10px}
 }
@@ -405,3 +405,14 @@ html body .gDrawer>a{display:block;text-decoration:none;font-size:17px;font-weig
 .gDrawer{background:#111318;color:#f2f2f2}
 .gDrawer>a{color:#f2f2f2}
 .gDrawerClose{background:#1b1d22;color:#f2f2f2}
+
+/* Header geometry shared by every page (mirrors the home page, which is the reference). */
+html body .gTop .gNav{height:58px!important;gap:8px!important}
+html body .gTop .gBrand{gap:5px!important;display:inline-flex!important;align-items:center!important;line-height:1!important}
+html body .gTop .gBrandImage{width:33px!important;height:33px!important;object-fit:contain!important;flex:none}
+html body .gTop .gMenuBtn{width:44px!important;height:44px!important}
+html body .gTop .gSearch{height:38px!important}
+@media(max-width:430px){html body .gTop .gNav{height:56px!important}}
+@media(max-width:370px){html body .gTop .gBrandImage{width:29px!important;height:29px!important}html body .gTop .gBrandWord{font-size:18px}}
+html body .gTop .gMenuBtn{flex:0 0 44px!important}
+html body .gTop .gSearchBtn{width:40px!important;padding:0!important;flex:0 0 40px}

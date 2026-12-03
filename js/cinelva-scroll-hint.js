@@ -9,11 +9,12 @@
  }
  function bind(el){
   if(el.__scrollHint)return;el.__scrollHint=true;
-  var run=function(){update(el)};
+  var pending=0;
+  var run=function(){if(pending)return;pending=requestAnimationFrame(function(){pending=0;update(el)})};
   el.addEventListener('scroll',run,{passive:true});
   if(window.ResizeObserver)new ResizeObserver(run).observe(el);
   if(window.MutationObserver)new MutationObserver(run).observe(el,{childList:true,subtree:true});
-  run();
+  update(el);
  }
  function init(){Array.prototype.forEach.call(document.querySelectorAll(SELECTOR),bind)}
  window.addEventListener('resize',init);

@@ -19,11 +19,20 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
   assert.equal(await page.locator('.cvEditHint i').count(),4,'an accidental long press keeps the hint');
   await page.evaluate(()=>document.getElementById('artCanvas').classList.remove('cvDragging'));
   await page.waitForFunction(()=>!document.querySelector('.cvEditHint'));
-  assert.equal(await page.evaluate(()=>localStorage.getItem('cinelva-best10-edit-hint-v2')),'1');
   await page.reload();await page.evaluate(()=>{picks=[1,2].map(i=>({id:i,tmdbId:i,title:'作品'+i,year:'2025'}));persist();render()});
+  await page.waitForFunction(()=>document.querySelectorAll('.cvEditHint i').length===2,null,{timeout:5000});
+  // Another script wiping #art's children must not lose the hint.
+  await page.evaluate(()=>{document.querySelector('.cvEditHint').remove()});
+  await page.waitForFunction(()=>document.querySelectorAll('.cvEditHint i').length===2,null,{timeout:5000});
+  // A transient empty state keeps the frames.
+  await page.evaluate(()=>{window.__cells=window.artworkCells;window.artworkCells=[]});
   await page.waitForTimeout(900);
-  assert.equal(await page.locator('.cvEditHint').count(),0,'stays dismissed on later visits');
-  console.log('編集ヒント: 表示・消去・再訪OK');
+  assert.equal(await page.locator('.cvEditHint i').count(),2,'frames survive a transient empty state');
+  // A heading saved with the retired all-time default migrates to the new title.
+  await page.evaluate(()=>localStorage.setItem('cinelva-best10-heading-v1',JSON.stringify({title:'私のオールタイムベスト10',sub:''})));
+  await page.reload();
+  assert.equal(await page.locator('#title').inputValue(),'ALL-TIME BEST 10');
+  console.log('編集ヒント: 表示・復元・消去OK');
   await browser.close();
  }finally{server.kill()}
 })().catch(e=>{console.error(e);process.exit(1)});

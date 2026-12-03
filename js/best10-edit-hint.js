@@ -1,11 +1,9 @@
 /* My Best 10: make the long-press reorder discoverable.
    Draws a pulsing dashed frame over each film slot of the preview plus a small "編集" label.
-   Display-only DOM overlay (never part of the exported image); it stops for good once a drag has been completed. */
+   Display-only DOM overlay (never part of the exported image); it stops (for this visit) once a drag has been completed. */
 (function(){
   const canvas=document.getElementById('artCanvas'),wrap=document.getElementById('art');
   if(!canvas||!wrap)return;
-  const KEY='cinelva-best10-edit-hint-v2';
-  try{if(localStorage.getItem(KEY)==='1')return}catch{}
   const style=document.createElement('style');
   style.textContent='.cvEditHint{position:absolute;inset:0;pointer-events:none;z-index:3}'
    +'.cvEditHint i{position:absolute;box-sizing:border-box;border:2px dashed #b18e60;border-radius:8px;background:rgba(177,142,96,.06);animation:cvEditBlink 1.5s ease-in-out infinite}'
@@ -16,12 +14,15 @@
   const layer=document.createElement('div');layer.className='cvEditHint';layer.setAttribute('aria-hidden','true');
   wrap.style.position='relative';wrap.append(layer);
   let last='',timer=0;
-  function stop(){clearInterval(timer);layer.remove();try{localStorage.setItem(KEY,'1')}catch{}observer.disconnect()}
+  function stop(){clearInterval(timer);layer.remove();observer.disconnect()}
   function paint(){
-    const cells=(window.artworkCells||[]).slice(0,typeof picks!=='undefined'&&Array.isArray(picks)?picks.length:0),r=canvas.getBoundingClientRect(),w=wrap.getBoundingClientRect();
+    /* Another script may rebuild #art; put the overlay back instead of silently losing it. */
+    if(!layer.isConnected){wrap.append(layer);last=''}
+    const cells=(window.artworkCells||[]).slice(0,typeof picks!=='undefined'&&Array.isArray(picks)?picks.length:10),r=canvas.getBoundingClientRect(),w=wrap.getBoundingClientRect();
+    /* A transient empty state (canvas swapped for a thumbnail, hidden while empty) keeps the last frames. */
+    if(!cells.length||!r.width)return;
     const sig=JSON.stringify([cells,Math.round(r.width),Math.round(r.left-w.left),Math.round(r.top-w.top)]);
     if(sig===last)return;last=sig;layer.replaceChildren();
-    if(!cells.length||!r.width)return;
     const k=r.width/canvas.width,ox=r.left-w.left,oy=r.top-w.top;
     cells.forEach(c=>{const f=document.createElement('i');Object.assign(f.style,{left:ox+c.x*k+2+'px',top:oy+c.y*k+2+'px',width:c.w*k-4+'px',height:c.h*k-4+'px'});layer.append(f)});
     const first=cells[0],tag=document.createElement('b');tag.textContent='✎ 長押しで編集・並べ替え';

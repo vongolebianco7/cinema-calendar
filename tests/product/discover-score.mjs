@@ -13,6 +13,7 @@ const movies=[
 const browser=await browserType.launch();
 const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3});
 await context.route('**/api/calendar*',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({movies:[]})}));
+await context.route('**/data/movies.json*',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({movies:[]})}));
 await context.route('**/api/movies?*',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({movies,external:[]})}));
 await context.route('**/api/discover?*',route=>{
   const url=new URL(route.request().url()),from=Number(url.searchParams.get('from')||0),to=Number(url.searchParams.get('to')||9999),rating=Number(url.searchParams.get('rating')||0),country=url.searchParams.get('country')||'';

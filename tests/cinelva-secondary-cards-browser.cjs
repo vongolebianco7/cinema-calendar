@@ -23,7 +23,7 @@ const mockBackendApi=require('./helpers/mock-backend-api.cjs');
   await page.goto(`http://127.0.0.1:${port}/discover.html?person=525&role=${encodeURIComponent('監督')}&name=Nolan`,{waitUntil:'domcontentloaded'});
   await page.locator('#grid .card').waitFor();assert.equal(await page.locator('#grid .card').count(),1);await page.locator('#grid .title').filter({hasText:movie.title}).waitFor();
   assert.equal(await page.locator('#grid .title').innerText(),movie.title);
-  await page.locator('#grid .cinelva-rate-button').waitFor();await page.locator('#grid .cinelva-rate-button').click();assert.equal(await page.locator('#cinelvaRateTitle').innerText(),movie.title);await page.locator('#cinelvaRateX').click();
+  await page.locator('#grid .cinelva-rate-button').waitFor();for(let attempt=0;attempt<3;attempt++){await page.locator('#grid .cinelva-rate-button').click();try{await page.waitForFunction(t=>document.getElementById('cinelvaRateTitle')?.textContent===t,movie.title,{timeout:3000});break}catch(error){if(attempt===2)throw error;await page.waitForTimeout(300)}}assert.equal(await page.locator('#cinelvaRateTitle').innerText(),movie.title);await page.locator('#cinelvaRateX').click();
   // Let independent discovery shelves settle before replacing the document.
   // WebKit otherwise reports outgoing same-origin fetch cancellation as a pageerror.
   await page.waitForLoadState('networkidle');

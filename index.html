@@ -305,7 +305,7 @@ html[data-theme="light"] .experienceTheaterLink{background:#f0eae0!important;col
 </aside>
 <main class="wrap">
 <section class="hero"><h1>映画カレンダー</h1><div class="heroActions"><a href="discover.html" class="heroAction ghost">映画を探す</a><a href="discover.html#watchNow" class="heroAction ghost">いま観られる作品</a><a href="theaters.html#discounts" class="heroAction ghost">映画館の割引比較</a><a href="experience.html" class="heroAction ghost">上映方式ガイド</a><a href="rankings.html" class="heroAction ghost">ランキング</a><a href="my-cinelva/" class="heroAction ghost">鑑賞記録</a></div></section>
-<div class="modeTabs"><button type="button" class="modeTab" data-mode="theatrical" onclick="setMode('theatrical')"> 劇場公開</button><button type="button" class="modeTab active" data-mode="streaming" onclick="setMode('streaming')"> 配信公開</button><button type="button" class="modeTab" data-mode="tv" onclick="setMode('tv')">テレビ放映</button><button type="button" class="modeTab" data-mode="festival" onclick="setMode('festival')">映画祭・イベント</button></div><div class="chips" id="chips"></div>
+<div class="modeTabs"><button type="button" class="modeTab active" data-mode="theatrical" onclick="setMode('theatrical')"> 劇場公開</button><button type="button" class="modeTab" data-mode="streaming" onclick="setMode('streaming')"> 配信公開</button><button type="button" class="modeTab" data-mode="tv" onclick="setMode('tv')">テレビ放映</button><button type="button" class="modeTab" data-mode="festival" onclick="setMode('festival')">映画祭・イベント</button></div><div class="chips" id="chips"></div>
 <section class="section"><div class="sectionHead"><h2>カレンダー</h2><a class="revivalEditorialLink" href="revivals.html">劇場公開の特集：再上映情報 →</a></div><div class="legend" id="legend"></div><div class="calendar"><div class="calHead"><button id="prev">‹</button><strong id="month"></strong><button id="next">›</button></div><div class="days" id="weekdays"><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div>土</div><div>日</div></div><div class="dates" id="dates"></div></div></section>
 <footer class="wrap small" style="padding:24px 18px 50px;line-height:1.7">This product uses the TMDB API but is not endorsed or certified by TMDB.<br>Streaming availability data is provided via TMDB watch providers and JustWatch.<br>IMAX、Dolby Cinema、Dolby Atmos、4DX、ScreenXなどの名称は各社の商標または登録商標です。Cinelvaは各社と提携・承認関係にありません。<br><a href="credits.html">Credits / Data Sources</a><br><span id="publicVersion" style="display:inline-block;margin-top:8px;color:#888;font-size:12px">Cinelva</span></footer></main>
 <div class="modal" id="modal"><div class="sheet"><button class="close" id="close">×</button><div id="detail"></div></div></div>
@@ -1001,7 +1001,7 @@ async function fetchBackendOrFallback(apiPath,fallbackPath){
     const cfg=await getBackendConfig();
     if(cfg&&cfg.enabled&&cfg.base_url){
       const base=String(cfg.base_url).replace(/\/$/,"");
-      const apiRes=await fetch(base+apiPath,{cache:"no-store"});
+      const apiRes=await fetch(base+apiPath,{cache:"no-store",signal:globalThis.AbortSignal?.timeout?.(4000)});
       if(apiRes.ok)return apiRes;
     }
   }catch(e){console.warn("API backend unavailable; using static JSON fallback",apiPath,e)}
@@ -1049,19 +1049,22 @@ async function hydrateMorningTenPosters(){for(const m of movies.filter(m=>(m.spe
 
 async function hydrateStreamingPosters(){const rows=movies.filter(m=>m.event==="streaming"&&!m.poster),unresolved=[];let recovered=0;for(const m of rows){const shared=window.CinelvaMovieIdentity,hit=await shared?.fetchOne(m);if(hit?.poster){m.poster=shared.posterFor(hit);m.tmdbId=hit.tmdbId;recovered++}else unresolved.push({title:m.title,tmdbId:shared?.id(m)||null,reason:shared?.id(m)||shared?.year(m)?'verified source unavailable':'missing TMDB ID and release year'})}window.CinelvaStreamingPosterAudit={total:movies.filter(m=>m.event==="streaming").length,initiallyMissing:rows.length,recovered,unresolved,remaining:unresolved.length};if(recovered)render()}
 
+let calendarFullDataStarted=false;
 async function fastInitialCalendarPaint(){
  try{
-  const r=await fetch("data/movies.json",{cache:"force-cache"});
+  const r=await fetch("data/movies.json",{cache:"no-cache"});
   if(!r.ok)return;
   const d=await r.json();
   const firstMovies=d.movies||[];
-  if(!firstMovies.length)return;
+  if(!firstMovies.length||calendarFullDataStarted)return;
   movies=CinemapCalendarDedupe.dedupe(firstMovies);window.CinelvaMovieIdentity?.ingestMany(movies);
   applyRevivalClassification();
   render();
  }catch(e){console.warn("fast calendar paint unavailable",e)}
 }
-async function boot(){await fastInitialCalendarPaint();try{let [mr,tr,dr,fr,er,sr,hr,ar,lr,tdr,spr,rr]=await Promise.all([fetchBackendOrFallback("/api/calendar","data/movies.json"),fetchBackendOrFallback("/api/tv","data/tv.json").catch(()=>null),Promise.resolve(null),fetch("data/rankings_extra.json").catch(()=>null),fetch("data/events.json").catch(()=>null),fetchBackendOrFallback("/api/theaters","data/theater_schedules.json").catch(()=>null),fetch("data/release_history.json").catch(()=>null),fetch("data/availability.json").catch(()=>null),fetch("data/locations.json").catch(()=>null),fetchBackendOrFallback("/api/theater-directory","data/theaters_master.json").catch(()=>null),fetch("data/special_screenings.json").catch(()=>null),fetch("data/revival_screenings.json").catch(()=>null)]);let md=await mr.json();if(!(md.movies||[]).length){let fallback=await fetch("data/movies.json");if(fallback.ok)md=await fallback.json()}movies=md.movies||[];
+async function boot(){
+// Paint once with complete data. A partial paint is only a stopgap on slow connections.
+const slowPaint=setTimeout(fastInitialCalendarPaint,2500);try{let [mr,tr,dr,fr,er,sr,hr,ar,lr,tdr,spr,rr]=await Promise.all([fetch("data/movies.json",{cache:"no-cache"}),fetchBackendOrFallback("/api/tv","data/tv.json").catch(()=>null),Promise.resolve(null),fetch("data/rankings_extra.json").catch(()=>null),fetch("data/events.json").catch(()=>null),fetchBackendOrFallback("/api/theaters","data/theater_schedules.json").catch(()=>null),fetch("data/release_history.json").catch(()=>null),fetch("data/availability.json").catch(()=>null),fetch("data/locations.json").catch(()=>null),fetchBackendOrFallback("/api/theater-directory","data/theaters_master.json").catch(()=>null),fetch("data/special_screenings.json").catch(()=>null),fetch("data/revival_screenings.json").catch(()=>null)]);calendarFullDataStarted=true;clearTimeout(slowPaint);let md=await mr.json();if(!(md.movies||[]).length){let fallback=await fetch("data/movies.json");if(fallback.ok)md=await fallback.json()}movies=md.movies||[];
 // Load the independently validated daily streaming supplement; never replace existing catalog.
 try{
  const dailyResponse=await fetch("data/streaming-official-current.json");
@@ -1090,7 +1093,7 @@ if(mode==="streaming"&&active!=="すべて"){
   const inWindow=m=>{if(m.event!=="streaming"||!m.date)return false;const d=new Date(m.date+"T00:00:00");return d>=ws&&d<=we};
   if(movies.some(inWindow)&&!movies.some(m=>inWindow(m)&&m.service===active)){active="すべて";localStorage.setItem("cinemaNow.active",active)}
 }
-if(tr&&tr.ok){let td=await tr.json();for(let t of(td.movies||[])){if(onlineOnlyTvChannel(t.service))continue;let base=movies.find(x=>x.title===t.title);movies.push({...base,...t})}}if(er&&er.ok){let ed=await er.json();festivalEvents=ed.events||[];festivalEvents.filter(ev=>ev.service!=="国内イベント").forEach(ev=>movies.push({...ev,start_date:ev.date,event:"festival"}))}if(sr&&sr.ok){theaterSchedules=await sr.json()}if(hr&&hr.ok){releaseHistory=await hr.json()}if(ar&&ar.ok){availabilitySnapshot=await ar.json()}if(lr&&lr.ok){filmingLocations=await lr.json()}if(tdr&&tdr.ok){let td=await tdr.json();theaterDirectory=td.theaters||[]}movies=CinemapCalendarDedupe.dedupe(movies);window.CinelvaMovieIdentity?.ingestMany(movies);applyRevivalClassification();await hydrateMorningTenPosters();render();hydrateStreamingPosters().catch(()=>{});const initialSearch=new URLSearchParams(location.search).get("search");if(initialSearch){$("#q").value=initialSearch;document.querySelectorAll(".gSearch").forEach(x=>x.value=initialSearch);renderSearchResults();await fetchRemoteMovieResults(initialSearch)}}catch(e){console.warn("Calendar refresh failed; retaining last good movie snapshot",e);if(!movies.length)$("#dates").innerHTML='<div class="empty">データを読み込めませんでした</div>'} }
+if(tr&&tr.ok){let td=await tr.json();for(let t of(td.movies||[])){if(onlineOnlyTvChannel(t.service))continue;let base=movies.find(x=>x.title===t.title);movies.push({...base,...t})}}if(er&&er.ok){let ed=await er.json();festivalEvents=ed.events||[];festivalEvents.filter(ev=>ev.service!=="国内イベント").forEach(ev=>movies.push({...ev,start_date:ev.date,event:"festival"}))}if(sr&&sr.ok){theaterSchedules=await sr.json()}if(hr&&hr.ok){releaseHistory=await hr.json()}if(ar&&ar.ok){availabilitySnapshot=await ar.json()}if(lr&&lr.ok){filmingLocations=await lr.json()}if(tdr&&tdr.ok){let td=await tdr.json();theaterDirectory=td.theaters||[]}movies=CinemapCalendarDedupe.dedupe(movies);window.CinelvaMovieIdentity?.ingestMany(movies);applyRevivalClassification();await Promise.race([hydrateMorningTenPosters(),new Promise(done=>setTimeout(done,800))]);render();hydrateStreamingPosters().catch(()=>{});const initialSearch=new URLSearchParams(location.search).get("search");if(initialSearch){$("#q").value=initialSearch;document.querySelectorAll(".gSearch").forEach(x=>x.value=initialSearch);renderSearchResults();await fetchRemoteMovieResults(initialSearch)}}catch(e){console.warn("Calendar refresh failed; retaining last good movie snapshot",e);if(!movies.length)$("#dates").innerHTML='<div class="empty">データを読み込めませんでした</div>'} }
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#modal").classList.contains("show"))hideModal();if(e.key==="Escape")closeDrawer()});function openDrawer(){$("#gDrawer").classList.add("show");$("#gDrawerMask").classList.add("show")}function closeDrawer(){$("#gDrawer").classList.remove("show");$("#gDrawerMask").classList.remove("show")}$("#gMenuBtn").onclick=openDrawer;$("#gDrawerClose").onclick=closeDrawer;$("#gDrawerMask").onclick=closeDrawer;
 if(mode==="festival")loadOutdoorEvents();boot();
 </script><script>

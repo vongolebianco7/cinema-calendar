@@ -8,6 +8,7 @@ if(!browserType)throw new Error(`Unsupported browser ${browserName}`);
 const fixture={id:'cal-fixture',tmdbId:'cal-fixture',title:'Calendar Fixture Film',date:'2026-10-01',year:2026,event:'theatrical',service:'劇場公開',score:8.1,poster:null,genres:['ドラマ']};
 const browser=await browserType.launch();const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3});
 await context.route('**/api/calendar*',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({movies:[fixture]})}));
+await context.route('**/data/movies.json*',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({movies:[fixture]})}));
 await context.route('**/api/movie-detail?*',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({movie:{...fixture,runtime:100,countries:['日本'],cast:[],director:'Director',overview:'fixture',availability:{},dna:{directors:[],writers:[],cinematography:[],music:[],editing:[],production:[]},related:[],director_works:[]}})}));
 const rows=[];const emit=(id,points,pass,details='')=>recordMetric(rows,{id,status:pass?'pass':'fail',earned:pass?points:0,browser:browserName,details});
 const page=await context.newPage();await page.goto(`${base}/index.html`,{waitUntil:'domcontentloaded'});await page.waitForTimeout(500);

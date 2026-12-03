@@ -145,9 +145,9 @@
   const API_BASE = 'https://cinelva-api.vongole-bianco-7.workers.dev';
   const TMDB_POSTER_RE = /^https:\/\/image\.tmdb\.org\/t\/p\/w\d+\/[A-Za-z0-9_-]+\.(?:jpg|png|webp)$/i;
   /* Poster URLs to try in order: the stored one, other TMDB sizes, then the current poster looked up by TMDB id. */
-  const posterSources = async function* (movie, stored) {
+  const posterSources = async function* (movie, stored, size) {
     const seen = new Set();
-    const variants = url => [url, url.replace(/\/w\d+\//, '/w185/'), url.replace(/\/w\d+\//, '/w500/')];
+    const variants = url => (size ? [url.replace(/\/w\d+\//, '/w' + size + '/'), url] : [url, url.replace(/\/w\d+\//, '/w185/'), url.replace(/\/w\d+\//, '/w500/')]);
     if (TMDB_POSTER_RE.test(stored || '')) for (const url of variants(stored)) if (!seen.has(url)) { seen.add(url); yield url; }
     const id = movie.tmdbId || String(movie.id || '').replace(/^tmdb-/, '');
     if (!/^\d+$/.test(String(id || ''))) return;
@@ -161,8 +161,8 @@
     } catch {}
   };
   /* Load the first poster that works into `image`; resolves true/false. */
-  const loadPosterInto = (image, movie, stored) => new Promise(async resolve => {
-    for await (const url of posterSources(movie, stored)) {
+  const loadPosterInto = (image, movie, stored, size) => new Promise(async resolve => {
+    for await (const url of posterSources(movie, stored, size)) {
       const ok = await new Promise(done => { image.onload = () => done(true); image.onerror = () => done(false); image.src = url; });
       if (ok) { resolve(true); return; }
     }
@@ -189,8 +189,8 @@
         button.disabled = favoriteIndex === 1 && favoriteTitles[0] === movie.title;
         button.addEventListener('click', () => { favoriteTitles[favoriteIndex] = movie.title; drawQuestion(); });
         const poster = document.createElement('span'); poster.className = 'favoritePoster';
-        const image = document.createElement('img'); image.decoding = 'async'; image.crossOrigin = 'anonymous'; image.alt = `${movie.title}のポスター`;
-        loadPosterInto(image, movie, movie.poster).then(ok => { if (!ok) poster.replaceChildren(document.createTextNode('ポスター未確認')); });
+        const image = document.createElement('img'); image.decoding = 'async'; image.alt = `${movie.title}のポスター`;
+        loadPosterInto(image, movie, movie.poster, 185).then(ok => { if (!ok) poster.replaceChildren(document.createTextNode('ポスター未確認')); });
         poster.append(image);
         const label = document.createElement('span'); label.className = 'favoriteTitle'; label.textContent = movie.title;
         const check = document.createElement('span'); check.className = 'choiceCheck favoriteChoiceCheck'; check.setAttribute('aria-hidden', 'true'); check.textContent = '✓ 選択中';
@@ -198,6 +198,7 @@
         choices.append(button);
       });
       qContent.append(choices);
+      (favoriteRounds[favoriteIndex + 1] || []).forEach(movie => { const warm = new Image(); warm.src = String(movie.poster).replace(/\/w\d+\//, '/w185/'); });
     } else {
       const question = data.QUESTIONS[index];
       const choices = document.createElement('div'); choices.className = 'choices';

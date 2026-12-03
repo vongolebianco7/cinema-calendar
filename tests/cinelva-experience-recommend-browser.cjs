@@ -1,5 +1,7 @@
 const {chromium,webkit}=require('playwright'),{spawn}=require('child_process'),net=require('net'),assert=require('assert/strict'),{waitForLocalServer}=require('./helpers/local-server.cjs');
 const mockBackendApi=require('./helpers/mock-backend-api.cjs');
+// WebKit reports local data fetches cancelled by a deliberate page.goto() as pageerrors; they are not defects.
+const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to access control checks\.?$/;
 // 上映方式ページ: 共通モデル(screening-model-v7)による「いちばんのおすすめ」判定の回帰テスト。
 (async()=>{
  const listener=net.createServer();await new Promise(r=>listener.listen(0,'127.0.0.1',r));const port=listener.address().port;await new Promise(r=>listener.close(r));
@@ -15,7 +17,7 @@ const mockBackendApi=require('./helpers/mock-backend-api.cjs');
   await context.route('**/data/screening_format_evidence.json',r=>r.fulfill({json:{version:5,default:{},title_fixtures:{},films:{'9002':{imax_camera:'imax_film',imax_expanded_ratio:'mixed',filmed_for_imax:true,imax_dmr_only:false,sources:[{label:'IMAX — テスト作品',url:'https://www.imax.com/movie/test',formats:['imax']}]}}}}));
   let current=films.anime;
   await context.route('**/api/movies?*',r=>r.fulfill({json:{movies:[current],external:[]}}));
-  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const page=await context.newPage(),errors=[];page.on('pageerror',e=>{if(!NAV_ABORTED_FETCH.test(e.message))errors.push(e.message)});
   const pick=async film=>{current=film;await page.locator('#formatFilm').fill(film.title);await page.locator('[data-candidate-index="0"]').waitFor();await page.locator('[data-candidate-index="0"]').click();await page.locator('.formatBest').waitFor()};
   await page.goto(`http://127.0.0.1:${port}/experience.html`,{waitUntil:'domcontentloaded'});
   // 0) 初期表示から作品例を押して試せる。

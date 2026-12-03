@@ -75,6 +75,7 @@ assert.match(diagnosisHtml, /class="gSearchForm"/);
     await page.getByRole('heading', { name: '診断結果' }).waitFor();
     assert.equal(await page.locator('.favoriteResult').count(), 0, 'selected favorite titles are not printed on the result screen');
     assert.deepEqual(errors, [], 'result rendering has no uncaught browser errors');
+    if (process.env.VIVANT_PAGE_SHOT) { await page.setViewportSize({ width: 390, height: 844 }); await page.locator('.resultActions').scrollIntoViewIfNeeded(); await page.screenshot({ path: process.env.VIVANT_PAGE_SHOT }); }
     assert.equal(await page.locator('.movie').count(), 3);
     assert.equal(await page.locator('.shareActions .shareButton').count(), 1, 'one general SNS share button opens the native share sheet');
     assert.equal(await page.locator('.identityBlock').count(), 2);
@@ -95,7 +96,7 @@ assert.match(diagnosisHtml, /class="gSearchForm"/);
       return { title: payload.title, text: payload.text, url: payload.url, files: payload.files.map(file => ({name:file.name, type:file.type, size:file.size})) };
     });
     assert.match(shared.text, /VIVANT診断/);
-    assert.match(shared.text, /おすすめ映画/);
+    assert.doesNotMatch(shared.text, /おすすめ映画/, 'the X post does not list the recommended films');
     assert.match(shared.text, /https:\/\/cinelva\.app\/vivant-diagnosis/);
     assert.equal(shared.url, 'https://cinelva.app/vivant-diagnosis');
     assert.equal(shared.files.length, 1);

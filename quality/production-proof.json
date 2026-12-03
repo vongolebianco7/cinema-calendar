@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head_sha": "c3ac8574b9d4fa50ff7d055c38c41b80a2440ce9",
-  "verified_at": "2026-12-03T03:49:56Z",
-  "note": "Exact-source CI receipt for PR #1096 (head passed all required pull_request workflows after rerunning WebKit console-noise flakes; executable tree identical to main after squash merge)."
+  "head_sha": "ca1b8c860b8bc2f39ad9046df11b27e1e5e4bf44",
+  "verified_at": "2026-12-03T04:34:42Z",
+  "note": "Exact-source CI receipt for PR #1098 (UI improvements: shared header, touch targets, scroll hints, empty states). Executable tree matches the final head after this receipt-only commit."
 }

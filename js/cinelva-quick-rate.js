@@ -12,6 +12,15 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const normalize=x=>String(x||'').normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}]+/gu,'');
 const validId=x=>/^[1-9]\d*$/.test(String(x??''));
 const canonicalId=movie=>root.CinelvaMovieIdentity?.id(movie)||movie?.tmdbId||movie?.tmdb_id||movie?.id;
+// Works whose TMDB identity could not be verified (broadcast/stream rows with only a title) must still be
+// ratable. They get a deterministic local id far above TMDB's range, derived from title + year, and are saved
+// as local records (no tmdbId), the same shape the records page already supports.
+const LOCAL_ID_MIN=1e12;
+const hash53=str=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0,c;i<str.length;i++){c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)};
+const localYear=movie=>String(movie?.year||movie?.release_year||movie?.original_release_year||'').slice(0,4);
+const localIdFor=movie=>LOCAL_ID_MIN+hash53(normalize(movie?.title||movie?.name||'')+'|'+localYear(movie))%8e15;
+const isLocalId=x=>Number(x)>=LOCAL_ID_MIN;
+const asLocalMovie=movie=>({...movie,id:String(localIdFor(movie)),year:movie.year||localYear(movie)||undefined,tmdbId:undefined,tmdb_id:undefined,tmdb:undefined,_localRecord:true});
 let selected=null,activeCard=null;
 // Fill missing community scores only when a card becomes visible. Strict title matching
 // avoids attributing an unrelated film's TMDB rating to a release.
@@ -185,13 +194,13 @@ function viewingRecord(movie){
   const resolved=identity?.id(identity?.resolve(record));
   if(resolved)return String(resolved)===String(target);
   return String(record.id)===String(target)&&String(record.title)===String(movie.title)&&Number(record.year)>0&&Number(record.year)===Number(movie.year);
- });
+ })||(movie.title&&!isLocalId(target)?records.find(record=>String(record.id)===String(localIdFor(movie))):undefined);
 }
 function open(movie,options={}) {
  const id=canonicalId(movie);
  if(!validId(id)){return false;}
  const existing=viewingRecord(movie);
- selected={...movie,...existing,_editingExisting:Boolean(existing),id:String(existing?.id??id),...(movie._localRecord?{}:{tmdbId:id}),title:existing?.title||movie.title||movie.name||'作品'};
+ selected={...movie,...existing,_editingExisting:Boolean(existing),id:String(existing?.id??id),...(movie._localRecord||isLocalId(existing?.id)?{}:{tmdbId:id}),title:existing?.title||movie.title||movie.name||'作品'};
  $('cinelvaRateTitle').textContent=selected.title;
  $('cinelvaRateDelete').hidden=!existing;
  $('cinelvaRateScore').value=existing?.rating??0;
@@ -289,12 +298,13 @@ function enhanceCalendar(grid){
     const identity=root.CinelvaMovieIdentity;
     const hit=await identity.fetchOne({title:movie.title,original_title:movie.original_title,year:movie.release_year||movie.original_release_year||movie.year});
     const found=hit&&(identity.id(hit)||hit.tmdbId);
-    if(!validId(found)||!card.isConnected)return;
+    if(!card.isConnected)return;
+    if(!validId(found)){movie.__idDone=true;decorate([card]);return;}
     movie.tmdbId=String(found);movie.tmdb_id=String(found);
     movie.tmdb=movie.tmdb||'https://www.themoviedb.org/movie/'+found;
     fillPoster(card,movie,hit);
     decorate([card]);
-   }).catch(()=>{}).finally(()=>{idActive--;pumpIds();});
+   }).catch(()=>{movie.__idDone=true;if(card.isConnected)decorate([card]);}).finally(()=>{idActive--;pumpIds();});
   }
  };
  const decorate=(cards=grid.querySelectorAll('.streamMovie[data-mi],.tvMovie[data-mi]'))=>{
@@ -311,7 +321,11 @@ function enhanceCalendar(grid){
    const movie=root.CinelvaRatingResolve?.(card.dataset.mi,'calendar');
    const movieId=canonicalId(movie);
    if(!validId(movieId)){
-    if(movie&&movie.title&&!movie.__idLookup&&root.CinelvaMovieIdentity?.fetchOne){movie.__idLookup=true;idQueue.push({card,movie});pumpIds();}
+    if(movie&&movie.title&&(movie.__idDone||!root.CinelvaMovieIdentity?.fetchOne)){
+     const local=asLocalMovie(movie);
+     rate.onclick=event=>{event.stopPropagation();event.preventDefault();activeCard=rate;if(!open(local))rate.setAttribute('aria-label','作品IDを確認できません');};
+     card.append(rate);attachInlineScore(rate,local);
+    }else if(movie&&movie.title&&!movie.__idLookup){movie.__idLookup=true;idQueue.push({card,movie});pumpIds();}
     continue;
    }
    card.append(rate);

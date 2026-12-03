@@ -38,8 +38,12 @@ const singleMetaSize=25;
 const doubleMetaSize=24;
 
 function rule(ctx,x,y,w,color,alpha=.5){ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.fillRect(x,y,w,1.5);ctx.restore()}
-function fittedLines(ctx,text,maxWidth,maxLines,size,minSize,family,weight=400){
+function fittedLines(ctx,text,maxWidth,maxLines,size,minSize,family,weight=400,oneLine=false){
   const words=Array.from(String(text||'')); let lines=[];
+  // Titles read better on one slightly smaller line than wrapped at full size (e.g. a lone "0").
+  if(oneLine&&maxLines>1){
+    for(let s=size;s>=Math.max(minSize,size*.72);s-=2){ctx.font=`${weight} ${s}px ${family}`;if(ctx.measureText(words.join('')).width<=maxWidth)return {lines:[words.join('')],size:s}}
+  }
   for(let s=size;s>=minSize;s-=2){
     ctx.font=`${weight} ${s}px ${family}`;lines=[''];
     for(const ch of words){let i=lines.length-1;if(lines[i]&&ctx.measureText(lines[i]+ch).width>maxWidth)lines.push(ch);else lines[i]+=ch}
@@ -49,8 +53,8 @@ function fittedLines(ctx,text,maxWidth,maxLines,size,minSize,family,weight=400){
   while(last&&ctx.measureText(last+'…').width>maxWidth)last=Array.from(last).slice(0,-1).join('');
   lines[maxLines-1]=last+'…';return {lines,size:minSize};
 }
-function writeLines(ctx,text,x,y,width,maxLines,size,minSize,family,weight=400,lineHeight=1.28){
-  const fit=fittedLines(ctx,text,width,maxLines,size,minSize,family,weight);
+function writeLines(ctx,text,x,y,width,maxLines,size,minSize,family,weight=400,lineHeight=1.28,oneLine=false){
+  const fit=fittedLines(ctx,text,width,maxLines,size,minSize,family,weight,oneLine);
   ctx.font=`${weight} ${fit.size}px ${family}`;
   fit.lines.forEach((line,i)=>ctx.fillText(line,x,y+i*fit.size*lineHeight));
   return fit.lines.length*fit.size*lineHeight;
@@ -202,7 +206,7 @@ function drawRankingMovie(ctx,m,x,y,width,height,columns,shape,font,fontScale,p)
   const image=artworkImage(posterArtworkUrl(m),m);
   if(image?.complete&&image.naturalWidth)ctx.drawImage(image,posterX,posterY,posterWidth,posterHeight);
   const offset=rankWidth+posterWidth+18,tx=x+offset,tw=width-offset-8;
-  const size=(columns===2?(shape==='portrait'?54:36):(shape==='portrait'?50:28))*fontScale;
+  const size=(columns===2?(shape==='portrait'?54:36):(shape==='portrait'?50:28))*fontScale*.92;
   const rating=artworkRating(m),showRating=!!document.getElementById('showMyRating')?.checked&&rating!==null;
   const ratingHeight=showRating?48:0,titleRegionHeight=height-12-ratingHeight;
   const maxLines=Math.max(1,Math.min(4,Math.floor((titleRegionHeight-18)/(size*1.12))));
@@ -235,8 +239,7 @@ function drawBrand(ctx,w,h,theme,y=h-98){
   ctx.save();ctx.globalAlpha=1;ctx.shadowBlur=0;
   if(image?.complete&&image.naturalWidth)ctx.drawImage(image,x,y,tile,tile);
   ctx.fillStyle=p.dark?'#f2dfbb':'#b18e60';ctx.textAlign='left';ctx.textBaseline='middle';
-  ctx.font='600 42px Georgia,"Times New Roman",serif';ctx.fillText('Cinelva',x+tile+gap,y+tile/2-5);
-  ctx.font='600 9px '+artSans;ctx.fillText('EXPLORE CINEMA',x+tile+gap,y+tile-3);ctx.restore();
+  ctx.font='600 42px Georgia,"Times New Roman",serif';ctx.fillText('Cinelva',x+tile+gap,y+tile/2);ctx.restore();
 }
 const CINELVA_BEST10_URL='https://cinelva.app/best10';
 /* Every exported image credits the poster source. */
@@ -252,9 +255,11 @@ function best10ShareText(){
   return title+'\n'+lines.join('\n')+'\n\n#映画ベスト10 #Cinelva';
 }
 function best10ShortShareText(){
-  // The post announces the list; the image carries the ranking. Year follows the editor's data-year.
-  const year=String(document.getElementById('title')?.dataset?.year||'2026');
-  return year+'年のマイベスト10を発表します\n#映画ベスト10 #Cinelva';
+  // The post announces the list; the image carries the ranking. The headline follows the title field.
+  const title=(artValue('title')||'').trim(),year=(title.match(/(\d{4})\s*年/)||title.match(/\b((?:19|20)\d{2})\b/)||[])[1];
+  const allTime=/オールタイム|all[\s-]?time/i.test(title);
+  const headline=year?year+'年の映画 My Best 10':allTime?'映画 All-Time Best 10':(title||'映画 My Best 10');
+  return headline+'\n#映画ベスト10 #Cinelva';
 }
 function openXPost(){
   const url='https://x.com/intent/post?text='+encodeURIComponent(best10ShortShareText())+'&url='+encodeURIComponent(CINELVA_BEST10_URL);
@@ -302,7 +307,7 @@ function drawArtwork(movies){
   ctx.textBaseline='top';ctx.fillStyle=p.fg;
   const title=artValue('title').trim()||'私の2026年ベスト10';
   ctx.textAlign='center';
-  const titleHeight=writeLines(ctx,title,w/2,metrics.titleY,inner*.78,2,metrics.titleSize,40,font.title,font.titleWeight,1.04);
+  const titleHeight=writeLines(ctx,title,w/2,metrics.titleY,inner*.78,2,metrics.titleSize,40,font.title,font.titleWeight,1.04,true);
   const titleBottom=metrics.titleY+titleHeight;
   const titleToListGap=shape==='portrait'?(theme==='minimal'?72:78):70;
   const note=artValue('sub').trim();

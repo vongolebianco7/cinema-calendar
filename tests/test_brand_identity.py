@@ -138,7 +138,7 @@ class BrandIdentityTests(unittest.TestCase):
     def test_my_cinemap_export_keeps_existing_canvas_brand(self):
         text = (ROOT / "js/my-cinemap-art.js").read_text(encoding="utf-8")
         self.assertIn("function drawBrand", text)
-        self.assertIn("EXPLORE CINEMA", text)
+        self.assertNotIn("EXPLORE CINEMA", text)
 
     def test_manifest_is_cinelva_branded_with_existing_symbol(self):
         manifest = json.loads((ROOT / "manifest.webmanifest").read_text(encoding="utf-8"))

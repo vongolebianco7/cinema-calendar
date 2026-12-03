@@ -109,7 +109,7 @@
     const p=paletteForTheme(theme);artPalettes[theme]=p;
 
     const title=artValue('title').trim()||'私の2026年ベスト10';
-    const titleFit=fittedLines(ctx,title,inner*.76,2,metrics.titleSize*fontScale,40*fontScale,font.title,font.titleWeight),titleHeight=titleFit.lines.length*titleFit.size*1.04,titleBottom=metrics.titleY+titleHeight;
+    const titleFit=fittedLines(ctx,title,inner*.76,2,metrics.titleSize*fontScale,40*fontScale,font.title,font.titleWeight,true),titleHeight=titleFit.lines.length*titleFit.size*1.04,titleBottom=metrics.titleY+titleHeight;
     const note=artValue('sub').trim();let listTop=Math.max(metrics.listTop,titleBottom+(shape==='portrait'?82:68)),noteY=0,noteHeight=0;
     if(note){noteY=titleBottom+24;const noteFit=fittedLines(ctx,note,inner*.76,2,52*fontScale,40*fontScale,artSans,noteTextWeight);noteHeight=noteFit.lines.length*noteFit.size*1.28;listTop=Math.max(listTop,noteY+noteHeight+36)}
     const items=(movies||[]).slice(0,10),rows=columns===2?5:10,bottomTarget=h-(shape==='portrait'?174:shape==='square'?142:122),gap=columns===2?72:0,cellW=(inner-gap*(columns-1))/columns,rowH=Math.max(40,(bottomTarget-listTop)/rows),listBottom=listTop+rows*rowH;
@@ -117,19 +117,19 @@
     window.artworkHeaderBottom=listTop;
     drawContentScrim(ctx,w,h,p,listTop,listBottom,columns);
     ctx.save();ctx.shadowColor='rgba(0,0,0,0)';ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;ctx.textBaseline='top';ctx.fillStyle=p.fg;ctx.textAlign='center';
-    writeLines(ctx,title,w/2,metrics.titleY,inner*.76,2,metrics.titleSize*fontScale,40*fontScale,font.title,font.titleWeight,1.04);
+    writeLines(ctx,title,w/2,metrics.titleY,inner*.76,2,metrics.titleSize*fontScale,40*fontScale,font.title,font.titleWeight,1.04,true);
     if(note){ctx.fillStyle=p.muted;ctx.globalAlpha=.96;writeLines(ctx,note,w/2,noteY,inner*.76,2,52*fontScale,40*fontScale,artSans,noteTextWeight);ctx.globalAlpha=1;ctx.fillStyle=p.fg}
     ctx.textAlign='left';
     if(!items.length){ctx.fillStyle=p.muted;ctx.textAlign='center';ctx.font=`600 ${29*fontScale}px ${artSans}`;ctx.fillText('映画を追加すると、ここに表示されます',w/2,listTop+rowH*3.5);ctx.textAlign='left';ctx.fillStyle=p.fg}
     items.forEach((m,i)=>{
-      const col=columns===1?0:Math.floor(i/5),row=columns===1?i:i%5,x=pad+col*(cellW+gap),y=listTop+row*rowH,numberX=x+(columns===2?42:48);
+      const col=columns===1?0:Math.floor(i/5),row=columns===1?i:i%5,x=pad+col*(cellW+gap),y=listTop+row*rowH,numberX=x+(columns===2?38:44);
       if(i===0)window.artworkCells=[];window.artworkCells.push({x,y,w:cellW,h:rowH});
       rule(ctx,x,y,cellW,p.line,p.dark?.68:.54);
-      if(i<3)drawCinemaMedal(ctx,numberX,y+rowH*.5,i+1,p,1.18*fontScale);else{ctx.save();ctx.font=`${rankNumberWeight} ${(columns===2?46:46)*fontScale}px ${artNumber}`;ctx.fillStyle=p.muted;ctx.globalAlpha=.96;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),numberX,y+rowH*.5);ctx.restore()}
+      if(i<3)drawCinemaMedal(ctx,numberX,y+rowH*.5,i+1,p,1.0*fontScale);else{ctx.save();ctx.font=`${rankNumberWeight} ${(columns===2?46:46)*fontScale}px ${artNumber}`;ctx.fillStyle=p.muted;ctx.globalAlpha=.96;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),numberX,y+rowH*.5);ctx.restore()}
       drawRankingMovie(ctx,m,x,y,cellW,rowH,columns,shape,font,fontScale,p);
     });
     rule(ctx,pad,listBottom,inner,p.line,p.dark?.68:.54);
-    const footerY=brandFooterTop(shape,h,36*brandScale);drawBrandSafeZone(ctx,w,h,p,footerY,36*brandScale);drawCinemaBrand(ctx,w,h,p,footerY);ctx.restore();
+    const footerY=brandFooterTop(shape,h,36*brandScale);drawBrandSafeZone(ctx,w,h,p,footerY,36*brandScale);drawCinemaBrand(ctx,w,h,p,footerY);drawShareFooter(ctx,w,h,p);ctx.restore();
 
     c.setAttribute('aria-label',title+'。'+items.map((m,i)=>(i+1)+'位 '+artworkMovieTitle(m)).join('、'));
     scheduleArtworkBlob(c);

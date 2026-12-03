@@ -65,7 +65,9 @@
       });
     }else{
       const mode=$('artworkTitleMode'),rating=$('showMyRating');
-      if(mode)[...mode.options].forEach(o=>rail.append(choice(o.textContent,mode.value===o.value,()=>{mode.value=o.value;fire(mode)})));
+      /* Offer the original-title switch only when every work has one; a half-switched list looks broken. */
+      const canOriginal=typeof picks!=='undefined'&&picks.length>0&&picks.every(m=>String(m.original_title||m.originalTitle||m.original_name||'').trim());
+      if(mode&&(canOriginal||mode.value==='original'))[...mode.options].forEach(o=>rail.append(choice(o.textContent,mode.value===o.value,()=>{mode.value=o.value;fire(mode)})));
       if(rating)rail.append(choice(rating.checked?'MY Rating 表示中':'MY Rating を表示',rating.checked,()=>{rating.checked=!rating.checked;fire(rating)}));
     }
     if(tab in scrollByTab)rail.scrollLeft=scrollByTab[tab];

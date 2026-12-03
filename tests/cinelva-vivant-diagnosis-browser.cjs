@@ -105,6 +105,11 @@ assert.match(diagnosisHtml, /class="gSearchForm"/);
     const imageDownload = page.waitForEvent('download');
     await page.locator('.saveCardButton').click();
     assert.equal((await imageDownload).suggestedFilename(), 'vivant-diagnosis.png');
+    await page.getByRole('button', { name: '写真に保存' }).click();
+    await page.locator('.photoSaveDialog img').waitFor({ state: 'visible' });
+    assert.match(await page.locator('.photoSaveDialog img').getAttribute('src'), /^blob:/, 'save-to-photos shows the image to long-press');
+    if (process.env.VIVANT_SHOT) { const data = await page.locator('.photoSaveDialog img').evaluate(async img => { const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext('2d').drawImage(img, 0, 0); return c.toDataURL('image/png'); }); require('fs').writeFileSync(process.env.VIVANT_SHOT, Buffer.from(data.split(',')[1], 'base64')); }
+    await page.locator('.photoSaveClose').click();
     assert.equal(await page.locator('.movie .replace').count(), 0, 'watched replacement copy and controls are removed');
     const saved = await page.evaluate(() => Object.fromEntries(['cinelva-library-records-v2','cinemap-viewing-records-v1','cinelva-want-to-watch-v1'].map(key => [key, localStorage.getItem(key)])));
     assert.deepEqual(saved, preserved, 'diagnosis leaves existing records, legacy records and bookmarks untouched');

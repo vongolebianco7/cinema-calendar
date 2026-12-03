@@ -10,7 +10,9 @@
   const TABS=[['template','テンプレート'],['font','フォント'],['layout','レイアウト'],['display','表示']];
   dock.innerHTML='<div class="sdTabs" role="tablist">'+TABS.map(([k,l],i)=>'<button type="button" role="tab" class="sdTab'+(i?'':' on')+'" data-tab="'+k+'" aria-selected="'+(i?'false':'true')+'">'+l+'</button>').join('')+'</div><div class="sdRail" role="tabpanel"></div>';
   const hint=art.nextElementSibling&&art.nextElementSibling.classList.contains('cvHint')?art.nextElementSibling:art;
-  hint.after(dock);
+  /* Saving comes right after the preview; the styling dock sits below the save/share buttons. */
+  const share=document.querySelector('.best10Share');
+  if(share){hint.after(share);share.after(dock)}else hint.after(dock);
   const rail=dock.querySelector('.sdRail');let tab='template',thumbTimer=0,thumbSeq=0,thumbSig='';const thumbCache=new Map();/* theme -> canvas, reused so a repaint never blanks the thumbnails */
   const $=id=>document.getElementById(id);
   const SAVED='cinemap-my-saved-list';

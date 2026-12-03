@@ -29,7 +29,7 @@
       b.onclick=()=>toggle(film);grid.append(b);
     });
     more.hidden=true;
-    if(bar){const n=picks.length,count=bar.querySelector('.qpCount');if(count)count.textContent=n+'/10 選択中';bar.hidden=!n}
+    if(bar){const n=picks.length,count=bar.querySelector('.qpCount');if(count)count.textContent=n+'/10 選択中';bar.classList.toggle('ready',n>=10);bar.hidden=!n}
     status.textContent=list.length?'':'該当する作品がありません。上の検索から探せます。';
   }
   const jump=root.querySelector('.qpJump');

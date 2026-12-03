@@ -33,3 +33,8 @@ test("an ambiguous exact title match is not guessed", async () => {
   const dup = [...rows, { id: 2, tmdbId: 2, title: "セブン", year: "2001", poster: "https://image.tmdb.org/t/p/w342/d.jpg" }];
   assert.equal(await load(dup).identity.fetchOne({ title: "セブン 4K版" }), null);
 });
+test("a re-release label allows a one-year gap between original and Japanese release years", async () => {
+  const hit = await load(rows).identity.fetchOne({ title: "セブン 4K版", year: 1995 });
+  assert.equal(hit.tmdbId, 807);
+  assert.equal(await load(rows).identity.fetchOne({ title: "セブン", year: 1995 }), null);
+});

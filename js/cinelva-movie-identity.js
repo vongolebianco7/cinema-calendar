@@ -267,7 +267,7 @@
             ...(d.results || []),
           ].map(fromApi);
         const matches = rows.filter((m) =>
-          (!y || year(m) === y) &&
+          (!y || year(m) === y || (relabeled && Math.abs(year(m) - y) <= 1)) &&
           [m.title, m.original_title, m.originalTitle].some(
             (t) => norm(t) === norm(title),
           ),

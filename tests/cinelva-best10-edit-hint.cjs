@@ -32,7 +32,7 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
   // A heading saved with the retired all-time default migrates to the new title.
   await page.evaluate(()=>localStorage.setItem('cinelva-best10-heading-v1',JSON.stringify({title:'私のオールタイムベストベスト10',sub:''})));
   await page.reload();
-  assert.equal(await page.locator('#title').inputValue(),'ALL-TIME BEST 10');
+  assert.equal(await page.locator('#title').inputValue(),'My All-Time Best 10');
   console.log('編集ヒント: 表示・復元・消去OK');
   await browser.close();
  }finally{server.kill()}

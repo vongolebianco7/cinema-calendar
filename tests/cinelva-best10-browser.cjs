@@ -175,7 +175,7 @@ const { waitForLocalServer } = require("./helpers/local-server.cjs");
     await page.locator("#topRatingsConfirm[open]").waitFor();
     await page.locator("#topRatingsBasis").selectOption("release");
     await page.locator("#topRatingsYear").selectOption("2024");
-    assert.equal(await page.locator("#title").inputValue(), "2024 BEST 10", "the artwork title follows the selected year");
+    assert.equal(await page.locator("#title").inputValue(), "My Best 10 of 2024", "the artwork title follows the selected year");
     assert.match(await page.locator("#topRatingsCandidates").innerText(), /別年の鑑賞記録/);
     assert.doesNotMatch(await page.locator("#topRatingsCandidates").innerText(), /既存の鑑賞記録/);
     await page.locator("#topRatingsYear").selectOption("2020");

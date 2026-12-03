@@ -17,7 +17,7 @@
   return true;
  }
  async function catalog(){
-  if(!loaded)loaded=Promise.all(['../data/movies.json','../data/streaming.json'].map(async path=>{const response=await fetch(path,{cache:'force-cache'});if(!response.ok)throw Error('予定データを取得できません');const data=await response.json();return Array.isArray(data.movies)?data.movies:[]})).then(groups=>groups.flat()).catch(error=>{loaded=null;throw error;});
+  if(!loaded)loaded=Promise.all(['../data/movies.json','../data/streaming.json'].map(async path=>{const response=await fetch(path,{cache:'no-cache'});if(!response.ok)throw Error('予定データを取得できません');const data=await response.json();return Array.isArray(data.movies)?data.movies:[]})).then(groups=>groups.flat()).catch(error=>{loaded=null;throw error;});
   return loaded;
  }
  function syncVisibility(){if(panel)panel.hidden=!Object.keys(readObject(bookmarkKey)).length}

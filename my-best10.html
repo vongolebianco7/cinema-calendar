@@ -160,7 +160,7 @@ function best10RenderMatches(box,items){
  });
 }
 async function best10Catalog(){
- if(!best10CatalogPromise)best10CatalogPromise=fetch("data/movies.json",{cache:"force-cache"}).then(r=>{if(!r.ok)throw Error("Local movie catalog HTTP "+r.status);return r.json()}).then(d=>Array.isArray(d)?d:Array.isArray(d.movies)?d.movies:[]).catch(e=>{best10CatalogPromise=null;throw e;});
+ if(!best10CatalogPromise)best10CatalogPromise=fetch("data/movies.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("Local movie catalog HTTP "+r.status);return r.json()}).then(d=>Array.isArray(d)?d:Array.isArray(d.movies)?d.movies:[]).catch(e=>{best10CatalogPromise=null;throw e;});
  return best10CatalogPromise;
 }
 const best10PosterUrl=movie=>{const raw=String(movie?.poster||movie?.posterUrl||movie?.poster_path||'');if(/^\/[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp)$/i.test(raw))return 'https://image.tmdb.org/t/p/w342'+raw;if(/^https:\/\/image\.tmdb\.org\/t\/p\/w\d+\//i.test(raw))return raw;return ''};

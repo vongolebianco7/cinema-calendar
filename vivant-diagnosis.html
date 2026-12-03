@@ -47,7 +47,15 @@
     .movieHead{margin:26px 0 12px}.movieHead h2{font-size:21px;margin:0}.movieHead p{font-size:12px;line-height:1.6;color:#888;margin:6px 0 0}.movies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.movie{border:1px solid #2d2d2d;border-radius:10px;padding:15px;background:#101010;min-height:150px;display:flex;flex-direction:column}.movieNum{font-size:12px;color:var(--gold);letter-spacing:.12em}.movie h3{font-size:17px;line-height:1.4;margin:12px 0 6px}.genre{color:#999;font-size:12px;margin-bottom:auto}.movie .replace{margin-top:18px;min-height:40px;border:1px solid #3b3b3b;background:#171717;border-radius:6px;font-size:12px;padding:8px;cursor:pointer}.movie .replace:hover{border-color:#888}.sharePrompt{margin:24px 0 10px;padding:17px 18px;border-radius:10px;background:linear-gradient(110deg,#201b10,#151515);border:1px solid #5c4922;display:flex;justify-content:space-between;align-items:center;gap:12px}.sharePrompt strong{font-size:16px}.sharePrompt span{font-size:12px;color:#bbb}.shareActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.shareButton{min-height:48px;border:0;border-radius:8px;background:linear-gradient(110deg,#d6ad58,#f1d48e);color:#17130b;padding:12px 20px;font-weight:800;font-size:15px;cursor:pointer}.saveCardButton,.savePhotoButton,.postXButton,.postInstaButton{min-height:44px;border:1px solid #555;border-radius:8px;background:#191919;color:#eee;padding:10px 14px;font-size:13px;cursor:pointer}.shareStatus{min-height:1.5em;color:#aaa;font-size:12px}.resultActions{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:14px}.resultActions small{margin-right:auto;color:#777;font-size:12px;line-height:1.5}.hidden{display:none!important}.siteFooter{margin-top:30px;padding:16px 0 35px;border-top:1px solid var(--line);font-size:12px;line-height:1.7;color:#777}
     @media(max-width:620px){.wrap{padding:0 14px}.hero{padding:26px 0 18px}.choices{grid-template-columns:1fr;gap:8px}.choice{min-height:54px}.quiz{min-height:360px;padding:18px}.quizActions{margin-top:19px}.identityGrid{gap:12px}.identity{padding:16px}.movies{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.movie{min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:7px}.moviePoster{width:100%;aspect-ratio:2/3}.movieInfo{display:flex;align-items:flex-start}.movieInfo h3{margin:3px 0;font-size:12px;line-height:1.25}.movieNum{font-size:12px}.genre{font-size:12px;margin:0}.identity{padding:12px}.identityReason{font-size:12px;line-height:1.45;margin-top:10px;padding-top:9px}.fieldTrace{display:none}.favoriteResult{font-size:12px;margin:6px 0}.movieHead{margin:12px 0 6px}.resultHead{display:block}.resultHead p{margin-top:5px}.sharePrompt{margin:12px 0 6px;padding:10px}.shareActions{gap:5px}.shareButton,.saveCardButton,.savePhotoButton,.postXButton,.postInstaButton{min-height:38px;padding:8px 10px;font-size:12px}.identityGrid{grid-template-columns:1fr 1fr}.identityVisual{grid-column:1/-1;grid-row:2;width:54px;height:54px;justify-self:center}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
-  </style>
+      #result .resultActions{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px}
+    #result .shareActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+    #result .shareActions .shareHead{grid-column:1/-1;margin:6px 0 0;font-size:13px;font-weight:700;color:#8a7a52}
+    #result .shareActions button{width:100%;min-height:46px;padding:8px 6px;font-size:14px}
+    #result .shareActions .shareButton{grid-column:1/-1}
+    #result .resultActions .shareStatus{min-height:1.4em;font-size:13px;line-height:1.5}
+    #result .resultActions>small{order:9;text-align:center;color:#8b9099}
+    #result .resultActions>.action{width:100%;order:8}
+</style>
   <style id="vivant-result-art-styles">
     .identityGrid{grid-template-columns:minmax(0,1fr) clamp(128px,34vw,176px);align-items:center;gap:18px}.identityCopy{min-width:0;display:grid;gap:12px}.identityReason{margin:4px 0 0;padding-top:10px}.identityVisual{width:100%;max-width:176px;height:auto;aspect-ratio:1;border:1px solid #61502b;border-radius:14px;background-color:#111;background-image:url("assets/vivant-result-sprites.webp?v=20261201-hires");background-size:600% 300%;background-position:0 0;background-repeat:no-repeat;overflow:hidden}.favoriteQuestionInput{width:100%;min-height:54px;border:1px solid #49443a;border-radius:9px;background:#111;color:var(--text);padding:12px 14px;font-size:16px}.favoriteQuestionHint{color:var(--muted);font-size:12px;line-height:1.6;margin-top:9px}.movie{display:grid;grid-template-columns:84px minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:6px 13px;min-height:0}.moviePoster{grid-column:1;grid-row:1 / span 3;width:84px;aspect-ratio:2/3;border-radius:6px;background:linear-gradient(145deg,#302817,#111);display:grid;place-items:center;overflow:hidden;border:1px solid #403721;color:#c5a451;font-size:12px;letter-spacing:.12em}.moviePoster img{width:100%;height:100%;object-fit:cover;display:block}.movieInfo{grid-column:2;grid-row:1 / span 3;min-width:0;display:flex;flex-direction:column;align-items:flex-start}.movieInfo .movieNum{margin-top:2px}.movieInfo h3{margin:8px 0 5px}.movieInfo .genre{margin:0}.movieInfo .replace{width:100%;margin-top:auto;padding:8px 5px}.fieldTrace{margin-top:17px;padding-top:13px;border-top:1px solid var(--line)}.fieldTraceTitle{color:var(--muted);font-size:12px;margin-bottom:8px}.fieldTraceRow{display:grid;grid-template-columns:90px 1fr 24px;align-items:center;gap:8px;margin:7px 0;font-size:12px;color:var(--muted)}.fieldTraceBar{height:4px;border-radius:9px;background:#292929;overflow:hidden}.fieldTraceBar i{display:block;height:100%;background:linear-gradient(90deg,#b98f3e,#e7cf8a)}.posterLoading{font-size:12px;color:var(--muted)}.favoriteChoices .favoriteChoice{position:relative;display:flex;min-width:0;flex-direction:column;align-items:stretch;gap:7px;min-height:0;padding:7px;text-align:left;font-size:12px}.favoriteChoices .favoriteChoice[aria-pressed="true"]{border:2px solid var(--gold);padding:6px;box-shadow:0 0 0 2px rgba(229,182,77,.28);background:#211c10}.favoriteChoices .favoriteChoice[aria-pressed="true"] .favoriteChoiceCheck{display:block;position:absolute;top:5px;right:5px;width:auto;height:auto;padding:3px 5px;border-radius:4px;font-size:12px;line-height:1.2}.favoritePoster{display:grid;place-items:center;width:100%;aspect-ratio:2/3;overflow:hidden;border-radius:5px;background:linear-gradient(145deg,#302817,#111);color:#bda66f;font-size:12px}.favoritePoster img{display:block;width:100%;height:100%;object-fit:cover}.favoriteTitle{display:block;min-height:2.5em;font-size:12px;line-height:1.25}
     html[data-theme="light"] .identityVisual{border-color:#b89a5b}html[data-theme="light"] .favoriteQuestionInput{background:#fff;color:#292a27;border-color:#c8c4bb}html[data-theme="light"] .moviePoster{background:linear-gradient(145deg,#eee5d0,#ded8ca);border-color:#c4b78f}html[data-theme="light"] .favoritePoster{background:linear-gradient(145deg,#eee5d0,#ded8ca);color:#65552c}html[data-theme="light"] .favoriteChoices .favoriteChoice[aria-pressed="true"]{background:#eee3ca;color:#3e2d0b}
@@ -116,11 +124,14 @@
   const favoriteTitles = [null, null];
   let favoriteRounds = data.createFavoriteRounds();
   /* Recent, recognisable films with TMDB posters; falls back to the built-in list if unavailable. */
-  fetch('data/vivant-film-pool.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(pool => {
+  fetch('data/vivant-film-pool.json').then(r => r.ok ? r.json() : null).then(pool => {
     if (pool && data.setFilmPool?.(pool) && !favoriteTitles.some(Boolean)) {
       favoriteRounds = data.createFavoriteRounds();
       if (index >= favoriteStep) drawQuestion();
     }
+    /* The posters of the favourite-film step are fetched while the visitor answers the twelve questions.
+       Same CORS mode as the <img> elements drawn later, so the browser cache is reused. */
+    favoriteRounds.flat().forEach(movie => { const warm = new Image(); warm.crossOrigin = 'anonymous'; warm.decoding = 'async'; warm.src = movie.poster; });
   }).catch(() => {});
   let index = 0;
   const qContent = document.getElementById('questionContent');
@@ -134,9 +145,9 @@
   const API_BASE = 'https://cinelva-api.vongole-bianco-7.workers.dev';
   const TMDB_POSTER_RE = /^https:\/\/image\.tmdb\.org\/t\/p\/w\d+\/[A-Za-z0-9_-]+\.(?:jpg|png|webp)$/i;
   /* Poster URLs to try in order: the stored one, other TMDB sizes, then the current poster looked up by TMDB id. */
-  const posterSources = async function* (movie, stored) {
+  const posterSources = async function* (movie, stored, size) {
     const seen = new Set();
-    const variants = url => [url, url.replace(/\/w\d+\//, '/w185/'), url.replace(/\/w\d+\//, '/w500/')];
+    const variants = url => (size ? [url.replace(/\/w\d+\//, '/w' + size + '/'), url] : [url, url.replace(/\/w\d+\//, '/w185/'), url.replace(/\/w\d+\//, '/w500/')]);
     if (TMDB_POSTER_RE.test(stored || '')) for (const url of variants(stored)) if (!seen.has(url)) { seen.add(url); yield url; }
     const id = movie.tmdbId || String(movie.id || '').replace(/^tmdb-/, '');
     if (!/^\d+$/.test(String(id || ''))) return;
@@ -150,8 +161,8 @@
     } catch {}
   };
   /* Load the first poster that works into `image`; resolves true/false. */
-  const loadPosterInto = (image, movie, stored) => new Promise(async resolve => {
-    for await (const url of posterSources(movie, stored)) {
+  const loadPosterInto = (image, movie, stored, size) => new Promise(async resolve => {
+    for await (const url of posterSources(movie, stored, size)) {
       const ok = await new Promise(done => { image.onload = () => done(true); image.onerror = () => done(false); image.src = url; });
       if (ok) { resolve(true); return; }
     }
@@ -178,8 +189,8 @@
         button.disabled = favoriteIndex === 1 && favoriteTitles[0] === movie.title;
         button.addEventListener('click', () => { favoriteTitles[favoriteIndex] = movie.title; drawQuestion(); });
         const poster = document.createElement('span'); poster.className = 'favoritePoster';
-        const image = document.createElement('img'); image.decoding = 'async'; image.crossOrigin = 'anonymous'; image.alt = `${movie.title}のポスター`;
-        loadPosterInto(image, movie, movie.poster).then(ok => { if (!ok) poster.replaceChildren(document.createTextNode('ポスター未確認')); });
+        const image = document.createElement('img'); image.decoding = 'async'; image.alt = `${movie.title}のポスター`;
+        loadPosterInto(image, movie, movie.poster, 185).then(ok => { if (!ok) poster.replaceChildren(document.createTextNode('ポスター未確認')); });
         poster.append(image);
         const label = document.createElement('span'); label.className = 'favoriteTitle'; label.textContent = movie.title;
         const check = document.createElement('span'); check.className = 'choiceCheck favoriteChoiceCheck'; check.setAttribute('aria-hidden', 'true'); check.textContent = '✓ 選択中';
@@ -187,6 +198,7 @@
         choices.append(button);
       });
       qContent.append(choices);
+      (favoriteRounds[favoriteIndex + 1] || []).forEach(movie => { const warm = new Image(); warm.src = String(movie.poster).replace(/\/w\d+\//, '/w185/'); });
     } else {
       const question = data.QUESTIONS[index];
       const choices = document.createElement('div'); choices.className = 'choices';
@@ -267,11 +279,11 @@
     sharePrompt.innerHTML = '<div><strong>あなたはどの組織？</strong><br><span>診断結果を画像とリンクでSNSに共有。</span></div>';
     result.append(sharePrompt);
     const actions = document.createElement('div'); actions.className = 'resultActions';
-    actions.innerHTML = '<small>回答は保存されません。</small>';
+    actions.innerHTML = '';
     const status = document.createElement('span'); status.className = 'shareStatus'; status.setAttribute('aria-live', 'polite');
     const shareActions = document.createElement('div'); shareActions.className = 'shareActions';
     const shareLink = 'https://cinelva.app/vivant-diagnosis';
-    const shareText = 'VIVANT診断の結果は「' + profile.organization + '／' + profile.role + '」でした。おすすめ映画は「' + picks.map(movie => movie.title).join('」「') + '」。あなたはどの組織？ ' + shareLink + ' #VIVANT診断 #Cinelva';
+    const shareText = 'VIVANT診断の結果は「' + profile.organization + '／' + profile.role + '」でした。あなたはどの組織？ ' + shareLink + ' #VIVANT診断 #Cinelva';
     const makeShareFile = async () => {
       const canvas = document.createElement('canvas'); canvas.width = 1080; canvas.height = 1350;
       const ctx = canvas.getContext('2d'); if (!ctx) throw Error('canvas');
@@ -389,9 +401,9 @@
     status.textContent = '結果画像とポスターを準備しています。';
     shareFilePromise.then(() => { shareButtons.forEach(button => { button.disabled = false; }); status.textContent = ''; }).catch(() => { shareButtons.forEach(button => { button.disabled = false; }); status.textContent = '共有画像を準備できませんでした。'; });
     const shareHead = text => { const el = document.createElement('p'); el.className = 'shareHead'; el.textContent = text; return el; };
-    shareActions.append(shareHead('画像を残す'), saveCard, savePhoto, shareHead('SNSに投稿'), postX, postInsta, shareButton); actions.append(status,shareActions);
+    shareActions.append(shareHead('画像を残す'), saveCard, savePhoto, shareHead('SNSに投稿'), postX, postInsta, shareButton); actions.append(shareActions, status);
     const restart = document.createElement('button'); restart.type = 'button'; restart.className = 'action'; restart.textContent = 'もう一度診断する';
-    restart.addEventListener('click', () => { answers.fill(null); watched.clear(); favoriteTitles.fill(null); favoriteRounds = data.createFavoriteRounds(); index = 0; result.classList.add('hidden'); drawQuestion(); document.getElementById('quiz').scrollIntoView({behavior:'smooth',block:'start'}); });
+    restart.addEventListener('click', () => { answers.fill(null); watched.clear(); favoriteTitles.fill(null); favoriteRounds = data.createFavoriteRounds(); favoriteRounds.flat().forEach(movie => { const warm = new Image(); warm.crossOrigin = 'anonymous'; warm.src = movie.poster; }); index = 0; result.classList.add('hidden'); drawQuestion(); document.getElementById('quiz').scrollIntoView({behavior:'smooth',block:'start'}); });
     actions.append(restart); result.append(actions);
     progress.setAttribute('aria-valuenow', String(totalSteps)); progressBar.style.width = '100%';
     result.scrollIntoView({behavior:'smooth',block:'start'});

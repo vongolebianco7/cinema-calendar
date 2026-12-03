@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-02T22:11:45.020903+00:00",
+  "generated_at": "2026-12-03T00:20:56.416123+00:00",
   "refresh_policy": {
     "near_term": [
-      "2026-11-02",
-      "2027-04-01"
+      "2026-11-03",
+      "2027-04-02"
     ],
     "background_slice": [
-      "2026-09-28",
-      "2026-11-26"
+      "2026-11-28",
+      "2027-01-26"
     ],
     "max_detail_requests": 40
   },
@@ -24994,26 +24994,6 @@
       "checked_at": "2026-11-29T06:02:53.851260+00:00"
     },
     {
-      "id": 1788769,
-      "title": "ガチャ-廻世界-",
-      "original_title": "ガチャ-廻世界-",
-      "date": "2027-02-01",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/7mK027tqpxMLoyzwaAVy8sy63vg.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1788769",
-      "director": null,
-      "director_id": null,
-      "cast": [],
-      "countries": [],
-      "runtime": 0,
-      "genres": [],
-      "checked_at": "2026-10-05T18:35:02.862445+00:00"
-    },
-    {
       "id": 1725017,
       "title": "INANE FECIT",
       "original_title": "INANE FECIT",
@@ -25376,6 +25356,36 @@
         "ドラマ"
       ],
       "checked_at": "2026-11-29T06:02:53.851260+00:00"
+    },
+    {
+      "id": 1788769,
+      "title": "ガチャ-廻世界-",
+      "original_title": "ガチャ-廻世界-",
+      "date": "2027-02-19",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/7mK027tqpxMLoyzwaAVy8sy63vg.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1788769",
+      "director": "曽根隼人",
+      "director_id": 5521129,
+      "cast": [
+        "与田祐希",
+        "吉川愛",
+        "菊地姫奈",
+        "岩瀬洋志"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 0,
+      "genres": [
+        "ホラー"
+      ],
+      "keywords": [],
+      "checked_at": "2026-12-03T00:20:56.416123+00:00"
     },
     {
       "id": 1677235,

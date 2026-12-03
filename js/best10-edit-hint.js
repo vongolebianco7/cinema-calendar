@@ -4,7 +4,7 @@
 (function(){
   const canvas=document.getElementById('artCanvas'),wrap=document.getElementById('art');
   if(!canvas||!wrap)return;
-  const KEY='cinelva-best10-edit-hint-done';
+  const KEY='cinelva-best10-edit-hint-v2';
   try{if(localStorage.getItem(KEY)==='1')return}catch{}
   const style=document.createElement('style');
   style.textContent='.cvEditHint{position:absolute;inset:0;pointer-events:none;z-index:3}'

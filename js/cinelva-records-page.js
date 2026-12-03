@@ -430,11 +430,30 @@
     dialog.showModal();
   }
   const normalizeRecordSearch = value => String(value || '').normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
+  /* Films recorded without a score (for example from My Best 10) stay findable until they are rated. */
+  const isUnrated = record => ratingValues([record]).length === 0;
+  let unratedOnly = globalThis.location?.search?.includes('filter=unrated') === true;
+  function unratedToggle() {
+    if (typeof document === 'undefined') return;
+    let button = $('recordUnrated');
+    if (!button) {
+      button = document.createElement('button'); button.type = 'button'; button.id = 'recordUnrated'; button.className = 'button';
+      button.style.cssText = 'min-height:44px;width:100%;margin:0 0 12px';
+      button.addEventListener('click', () => { unratedOnly = !unratedOnly; renderList(); });
+      $('recordList').before(button);
+    }
+    const count = recordMovies().filter(isUnrated).length;
+    if (!count) unratedOnly = false;
+    button.hidden = !count;
+    button.setAttribute('aria-pressed', String(unratedOnly));
+    button.textContent = unratedOnly ? `すべての記録に戻る（未評価 ${count}本を表示中）` : `未評価の${count}本だけを見る`;
+  }
   function renderList() {
+    unratedToggle();
     const query = normalizeRecordSearch($('recordSearch').value);
     const year = $('recordYear').value;
     const sort = $('recordSort').value;
-    let rows = recordMovies().map(enriched).filter(item => (!query || [item.title, item.original_title, item.originalTitle, item.director].some(value => normalizeRecordSearch(value).includes(query))) && (year === 'all' || dateOf(item).slice(0, 4) === year));
+    let rows = recordMovies().map(enriched).filter(item => (!query || [item.title, item.original_title, item.originalTitle, item.director].some(value => normalizeRecordSearch(value).includes(query))) && (year === 'all' || dateOf(item).slice(0, 4) === year) && (!unratedOnly || isUnrated(item)));
     const userScore=m=>Number(m.vote_average??m.voteAverage??m.tmdbRating??m.score??metadataFor(m.id).vote_average??metadataFor(m.id).score??-1);
     const release=m=>String(m.release_date||m.releaseDate||m.date||m.year||'');
     rows.sort(sort==='userRating'?(a,b)=>userScore(b)-userScore(a)||a.title.localeCompare(b.title,'ja'):sort==='releaseNew'?(a,b)=>release(b).localeCompare(release(a)):sort==='releaseOld'?(a,b)=>release(a).localeCompare(release(b)):sort === 'title' ? (a, b) => a.title.localeCompare(b.title, 'ja') : sort === 'rating' ? (a, b) => (b.rating ?? -1) - (a.rating ?? -1) || dateOf(b).localeCompare(dateOf(a)) : (a, b) => dateOf(b).localeCompare(dateOf(a)) || a.title.localeCompare(b.title, 'ja'));
@@ -1398,6 +1417,7 @@
     } catch (_) { /* Private browsing can disable storage. */ }
     const params=new URLSearchParams(location.search),requestedId=params.get('record'),requestedTitle=params.get('title');
     if(!requestedId&&!requestedTitle&&params.get('tab')==='watchlist')setTab('watchlist');
+    if(!requestedId&&!requestedTitle&&params.get('filter')==='unrated')setTab('records');
     if(requestedId||requestedTitle){const query=requestedTitle||requestedId;location.replace('../search.html?'+new URLSearchParams({search:query}));}
   }
   init();

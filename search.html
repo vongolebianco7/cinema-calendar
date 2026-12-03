@@ -63,7 +63,7 @@
 #detail .movieInfo .relatedWork b{font-size:12px;line-height:1.45;min-height:2.9em;overflow-wrap:anywhere}
 #detail .movieInfo .relatedWork .small{font-size:12px;line-height:1.5}
 @media(max-width:400px){#detail .infoRow{grid-template-columns:70px minmax(0,1fr);gap:8px}}
-.recordAction{margin:12px 0 20px}.recordAction a,.recordAction button{display:inline-flex;align-items:center;min-height:42px;padding:10px 16px;border:1px solid #777;border-radius:9px;background:#1b1d22;color:var(--text);font-weight:800;text-decoration:none}.recordAction a:hover,.recordAction button:hover{background:#282b31}.recordAction a:focus-visible,.recordAction button:focus-visible{outline:3px solid #fff;outline-offset:3px}</style><script src="js/screening-model-v7.js"></script><script src="js/critic-evidence.js"></script>
+.recordAction{margin:12px 0 20px}.recordAction a,.recordAction button{display:inline-flex;align-items:center;min-height:42px;padding:10px 16px;border:1px solid #777;border-radius:9px;background:#1b1d22;color:var(--text);font-weight:800;text-decoration:none}.recordAction a:hover,.recordAction button:hover{background:#282b31}.recordAction a:focus-visible,.recordAction button:focus-visible{outline:3px solid #fff;outline-offset:3px}html body .gTop .gSearchForm{visibility:hidden}</style><script src="js/screening-model-v7.js"></script><script src="js/critic-evidence.js"></script>
 <style>
 /* movie-detail-mobile-overflow-v1 */
 @media(max-width:760px){
@@ -175,7 +175,16 @@ main:has(#grid:empty) .movieGridSort{display:none!important}
 .searchMore[hidden],.searchFilters[hidden],.searchHome[hidden]{display:none!important}
 #grid .card .metaSub{display:block;font-size:12px;opacity:.75;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
-</head><body><header class="gTop"><div class="wrap gNav"><a class="gBrand" href="index.html" aria-label="Cinelva"><img class="gBrandImage" srcset="assets/cinelva-icon-128.png?v=20261201-icon 128w" sizes="36px" src="assets/cinelva-icon.png?v=20261201-icon" alt=""><span class="gBrandWord">Cinelva</span></a><form class="gSearchForm" action="search.html"><input class="gSearch" name="search" type="search" placeholder="作品を検索" aria-label="作品を検索"><button class="gSearchBtn" aria-label="検索">⌕</button></form><button class="gMenuBtn" id="gMenuBtn" aria-label="メニュー"><span class="gMenuLines"></span></button></div></header><div class="gDrawerMask" id="gDrawerMask"></div><aside class="gDrawer" id="gDrawer">
+</head><body><header class="gTop"><div class="wrap gNav">
+ <a class="gBrand" href="index.html" aria-label="Cinelva"><img class="gBrandImage" srcset="assets/cinelva-icon-128.png?v=20261201-icon 128w" sizes="36px" src="assets/cinelva-icon.png?v=20261201-icon" alt=""><span class="gBrandWord">Cinelva</span></a>
+ <form class="gSearchForm" action="search.html" method="get">
+  <input class="gSearch" name="search" type="search" placeholder="作品・映画館を検索" autocomplete="off" aria-label="作品・映画館を検索">
+  <button class="gSearchBtn" type="submit" aria-label="検索">⌕</button>
+ </form>
+ <button class="gMenuBtn" id="gMenuBtn" aria-label="メニュー"><span class="gMenuLines" aria-hidden="true"></span></button>
+</div></header>
+<div class="gDrawerMask" id="gDrawerMask"></div>
+<aside class="gDrawer" id="gDrawer">
  <div class="gDrawerHead"><a class="gBrand" href="index.html" aria-label="Cinelva"><img class="gBrandImage" srcset="assets/cinelva-icon-128.png?v=20261201-icon 128w" sizes="36px" src="assets/cinelva-icon.png?v=20261201-icon" alt=""><span class="gBrandWord">Cinelva</span></a><button class="gDrawerClose" id="gDrawerClose" aria-label="閉じる">×</button></div>
  <a href="index.html">カレンダー</a>
  <a href="discover.html">映画を探す</a>

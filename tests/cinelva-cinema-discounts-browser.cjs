@@ -1,6 +1,8 @@
 const {chromium,webkit}=require('playwright');
 const {spawn}=require('node:child_process'),net=require('node:net'),fs=require('node:fs'),assert=require('node:assert/strict');
 const {waitForLocalServer}=require('./helpers/local-server.cjs');
+// WebKit intermittently reports this spec-defined, non-fatal ResizeObserver notice as a pageerror; it is not a defect.
+const BENIGN_RESIZE_OBSERVER=/^ResizeObserver loop (?:completed with undelivered notifications|limit exceeded)\.?$/;
 (async()=>{
  const listener=net.createServer();await new Promise(r=>listener.listen(0,'127.0.0.1',r));const port=listener.address().port;await new Promise(r=>listener.close(r));
  const server=spawn('python',['-m','http.server',String(port),'--bind','127.0.0.1'],{stdio:'ignore'});let browser;
@@ -14,7 +16,7 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
  try{
   await waitForLocalServer(port);browser=await(process.env.CINELVA_BROWSER==='webkit'?webkit:chromium).launch({headless:true,...(process.env.CINELVA_BROWSER!=='webkit'&&process.env.CINELVA_CHROMIUM_EXECUTABLE?{executablePath:process.env.CINELVA_CHROMIUM_EXECUTABLE}:{})});
   for(const route of ['/theaters.html'])for(const theme of ['light','dark']){
-   const c=await isolated();await c.addInitScript(t=>localStorage.setItem('cinelva-theme-v1',t),theme);const p=await frozen(c),errors=[];p.on('pageerror',e=>errors.push(e.message));
+   const c=await isolated();await c.addInitScript(t=>localStorage.setItem('cinelva-theme-v1',t),theme);const p=await frozen(c),errors=[];p.on('pageerror',e=>{if(!BENIGN_RESIZE_OBSERVER.test(e.message))errors.push(e.message)});
    await p.goto(`${base}${route}#discounts`);await p.locator('#discountPrefOpen').waitFor();
    assert.equal(await p.locator('#discountChain').count(),0);assert.equal(await p.locator('#discountPrefecture option').count(),48);assert.equal(await p.locator('#discountPrefDialog [data-pref-check]').count(),47);assert.equal(await p.locator('#discountPrefecture').isVisible(),false);assert.equal(await p.locator('#discountDate').isVisible(),false);assert.equal(await p.locator('#discountBestDates').count(),0);assert.equal(await p.locator('#discountTheaterDialog').count(),0);assert.equal(await p.locator('#discountTheaterPopup').getAttribute('popover'),'auto');const prefBox=await p.locator('#discountPrefOpen').boundingBox(),timeBox=await p.locator('#discountTime').boundingBox();assert.ok(Math.abs(prefBox.y-timeBox.y)<4,'prefecture and time controls share one compact row');
    await choosePrefecture(p,'神奈川県');await p.locator('.discountTable').waitFor();assert.equal(await p.locator('#discountSort').inputValue(),'public','ordinary rates are the default sort');assert.equal(await p.locator('#discountSortControl').isVisible(),true);

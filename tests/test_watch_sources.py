@@ -136,6 +136,11 @@ class RepositoryPolicyTests(unittest.TestCase):
         self.assertNotIn("push:", text)
         self.assertNotIn("pull_request", text)
 
+    def test_workflow_commits_a_brand_new_state_file(self):
+        text = (ROOT / ".github" / "workflows" / "watch-sources.yml").read_text(encoding="utf-8")
+        self.assertLess(text.index("git add data/source-watch.json"), text.index("git diff --cached --quiet"))
+        self.assertNotIn("git diff --quiet -- data/source-watch.json", text)
+
     def test_hash_state_does_not_invalidate_the_production_receipt(self):
         text = (ROOT / "scripts" / "verify-production-release.cjs").read_text(encoding="utf-8")
         self.assertIn("'source-watch'", text)

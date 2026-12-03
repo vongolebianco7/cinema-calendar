@@ -40,10 +40,11 @@ jobs:
           fi
       - name: Commit the hash state
         run: |
-          if git diff --quiet -- data/source-watch.json; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Stage first: a brand-new file is untracked, so a plain `git diff` would miss it.
           git add data/source-watch.json
+          if git diff --cached --quiet -- data/source-watch.json; then exit 0; fi
           git commit -m "data: record source page hashes"
           for attempt in 1 2 3; do
             git fetch origin main

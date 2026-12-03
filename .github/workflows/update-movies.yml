@@ -54,6 +54,10 @@ jobs:
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: python scripts/update_movies.py
+      - name: Pre-resolve community scores so visitors need no per-card API lookups
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: python scripts/build_community_scores.py
       - name: Build the discover page high-rated catalog snapshot
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}

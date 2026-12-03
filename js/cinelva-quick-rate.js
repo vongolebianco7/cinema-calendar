@@ -21,6 +21,10 @@ function readScoreStore(){try{const v=JSON.parse(root.localStorage?.getItem(scor
 function savedScore(key){const e=readScoreStore()[key];if(!Array.isArray(e))return undefined;const [score,at]=e,age=Date.now()-Number(at||0),ttl=score>0?7*864e5:864e5;return age>=0&&age<ttl?(score>0?score:null):undefined;}
 function saveScore(key,score){try{const all=readScoreStore();all[key]=[score>0?score:0,Date.now()];const keys=Object.keys(all);if(keys.length>400)keys.sort((x,y)=>(all[x][1]||0)-(all[y][1]||0)).slice(0,keys.length-400).forEach(k=>delete all[k]);root.localStorage?.setItem(scoreStoreKey,JSON.stringify(all));}catch{}}
 const normalizedTitle=x=>String(x||'').normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}]+/gu,'');
+let staticScoresPromise=null;
+function staticScores(){
+ return staticScoresPromise??=fetch(new URL('../data/community-scores.json',document.querySelector('script[src*="cinelva-quick-rate.js"]')?.src||location.href)).then(r=>r.ok?r.json():null).then(d=>d&&d.scores&&typeof d.scores==='object'?d.scores:{}).catch(()=>({}));
+}
 let backendBasePromise=null;
 function ratingBackend(){
  return backendBasePromise??=(fetch(new URL('../data/backend.json',document.querySelector('script[src*="cinelva-quick-rate.js"]')?.src||location.href)).then(r=>r.ok?r.json():null).then(c=>c?.enabled&&String(c.base_url||'').startsWith('https://')?c.base_url.replace(/\/$/,''):null).catch(()=>null));
@@ -31,7 +35,8 @@ function resolveCommunityRating(movie,done){
  const titleKey=normalizedTitle(title),wanted=Number(root.CinelvaMovieIdentity?.id(movie)||movie.tmdbId||movie.tmdb_id||movie.id||0),releaseYear=Number(movie.year||String(movie.release_date||'').slice(0,4));const key=String(wanted)+'|'+titleKey+'|'+releaseYear;if(!titleKey||(!wanted&&!releaseYear))return;
  if(tmdbCache.has(key)){tmdbCache.get(key).then(done);return;}
  const known=savedScore(key);if(known!==undefined){const hit=Promise.resolve(known);tmdbCache.set(key,hit);hit.then(done);return;}
- const task=new Promise(resolve=>{tmdbQueue.push(async()=>{
+ const staticKey=wanted?'id:'+wanted:'t:'+titleKey+'|'+releaseYear;
+ const task=new Promise(resolve=>{staticScores().then(map=>{const e=map[staticKey];if(Array.isArray(e)&&e[0]!==null&&Number.isFinite(Number(e[0]))){const v=Number(e[0])>0?Number(e[0]):null;saveScore(key,v);return resolve(v);}tmdbQueue.push(async()=>{
   try{
    const base=await ratingBackend();if(!base)return resolve(null);
    const response=await fetch(base+'/api/movies?q='+encodeURIComponent(title)+'&limit=8');
@@ -41,7 +46,7 @@ function resolveCommunityRating(movie,done){
    const score=Number(match?.vote_average??match?.score);
    const final=Number.isFinite(score)&&score>0?score:null;saveScore(key,final);resolve(final);
   }catch{resolve(null);}
- });pumpTmdb();});
+ });pumpTmdb();});});
  tmdbCache.set(key,task);task.then(done);
 }
 function pumpTmdb(){while(tmdbActive<2&&tmdbQueue.length){tmdbActive++;tmdbQueue.shift()().finally(()=>{tmdbActive--;pumpTmdb()});}}

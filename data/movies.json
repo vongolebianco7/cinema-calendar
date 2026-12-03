@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T15:13:41.433300+00:00",
+  "generated_at": "2026-12-03T15:31:48.203270+00:00",
   "note": "Calendar events only: verified Japan theatrical releases plus separately curated official streaming premiere dates. Current-availability snapshots are excluded.",
   "movies": [
     {
@@ -29774,9 +29774,9 @@
       "date": "2026-10-28",
       "event": "streaming",
       "service": "Disney+",
-      "score": 8.27,
-      "votes": 2702,
-      "overview": "",
+      "score": 8.228,
+      "votes": 2951,
+      "overview": "​想像力豊かで内気な少女・ボニーの成長を、そばで見守ってきたカウガール人形のジェシー。しかし、タブレット〈リリーパッド〉の登場で日常は大きく変わる。「みんなの時間がタブレットに支配されている」─他の子どもと同じように画面に夢中になり、このままでは遊びの中で輝いていたボニーの笑顔が失われていく…その一大事にジェシーは、ウッディに助けを求める。再びタッグを組んだウッディとバズと共に、ジェシーはボニーの心を取り戻すため立ち上がるが…。旅の途中で “ハイテクおもちゃ”のスマーティー・パンツたちと出会い、思いがけない協力によって物語は新たな方向へ──。",
       "poster": "https://image.tmdb.org/t/p/w500/dEoN5k2ulqk9mhEwVrapciKJm8s.jpg",
       "source": "配信元・制作元公式発表",
       "source_url": "https://www.disneyplus.com/ja-jp/explore/articles/new-to-disney-plus",
@@ -29789,15 +29789,32 @@
       "identity_verified_at": "2026-10-25",
       "id": 1084244,
       "tmdb": "https://www.themoviedb.org/movie/1084244",
-      "runtime": 102
+      "runtime": 102,
+      "director": "アンドリュー・スタントン",
+      "director_id": 7,
+      "cast": [
+        "ジョーン・キューザック",
+        "トム・ハンクス",
+        "ティム・アレン",
+        "コナン・オブライエン"
+      ],
+      "countries": [
+        "United States"
+      ],
+      "genres": [
+        "アニメーション",
+        "ファミリー",
+        "コメディ",
+        "アドベンチャー"
+      ]
     },
     {
       "title": "アギトー超能力戦争ー",
       "date": "2026-10-28",
       "event": "streaming",
       "service": "Prime Video",
-      "score": 6.938,
-      "votes": 8,
+      "score": 6.6,
+      "votes": 9,
       "overview": "",
       "poster": "https://image.tmdb.org/t/p/w500/j0w7wmslhyT79L6PXYeGPBbnVZX.jpg",
       "source": "Amazon Japan公式 2026年10月新着配信",
@@ -29820,17 +29837,24 @@
       "countries": [
         "Japan"
       ],
-      "identity_verified_at": "2026-10-20"
+      "identity_verified_at": "2026-10-20",
+      "id": 1623568,
+      "cast": [
+        "要潤",
+        "古川優奈",
+        "藤田瞳子",
+        "賀集利樹"
+      ]
     },
     {
       "title": "ドライブ ー偽りの関係ー",
       "date": "2026-10-28",
       "event": "streaming",
       "service": "Prime Video",
-      "score": 0,
-      "votes": 0,
+      "score": 7.558,
+      "votes": 198,
       "overview": "",
-      "poster": "https://image.tmdb.org/t/p/w500/bLDFCD3vMxeJJ5o8F4FOksnb0Fd.jpg",
+      "poster": "https://image.tmdb.org/t/p/w500/o1amTBOej7F2wdrTSKzGE6eG2CT.jpg",
       "source": "Amazon Japan公式 2026年10月新着配信",
       "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-october-2026",
       "type": "見放題",
@@ -29841,7 +29865,25 @@
       "original_title": "Drive - The Pretenders",
       "identity_verified_at": "2026-10-22",
       "runtime": 103,
-      "id": 1596275
+      "id": 1596275,
+      "year": 2026,
+      "director": "Sergej Moya",
+      "director_id": 45689,
+      "cast": [
+        "Lisa-Marie Koroll",
+        "Amin Baahmed",
+        "Gustav Schmidt",
+        "Mišel Matičević"
+      ],
+      "countries": [
+        "Germany",
+        "Canada",
+        "United States"
+      ],
+      "genres": [
+        "ロマンス",
+        "スリラー"
+      ]
     },
     {
       "original_title": "劇場版 牙狼〈GARO〉‐DIVINE FLAME‐",

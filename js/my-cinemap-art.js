@@ -161,7 +161,11 @@ function artworkImage(url,movie=null){
   artworkImages.set(url,image);
   let deadline;
   const finish=()=>{if(image.artworkSettled)return;image.artworkSettled=true;clearTimeout(deadline);drawArtwork(artworkMovies)};
-  image.onload=finish;image.onerror=()=>{finish();if(movie)recoverPoster(movie,url)};
+  image.onload=finish;
+  /* A failed load (transient error, or a copy cached earlier by a plain <img> that Safari refuses for CORS use) is retried
+     under a separate cache key and at another size before the poster is given up on. */
+  const retries=[url+(url.includes('?')?'&':'?')+'cinelva-art=1',url.replace(/\/w\d+\//,'/w500/')+'?cinelva-art=2'];
+  image.onerror=()=>{if(retries.length&&!image.artworkSettled){image.src=retries.shift();return}finish();if(movie)recoverPoster(movie,url)};
   deadline=setTimeout(()=>{image.onerror=null;image.onload=null;image.src='';finish()},10000);
   image.src=url;
   return image;

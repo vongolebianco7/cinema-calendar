@@ -105,6 +105,18 @@ assert.match(diagnosisHtml, /class="gSearchForm"/);
     const imageDownload = page.waitForEvent('download');
     await page.locator('.saveCardButton').click();
     assert.equal((await imageDownload).suggestedFilename(), 'vivant-diagnosis.png');
+    // With a share sheet, "写真に保存" opens it directly (no preview dialog).
+    await page.evaluate(() => { window.__sharedPayload = null; Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true }); });
+    await page.getByRole('button', { name: '写真に保存' }).click();
+    await page.waitForFunction(() => Boolean(window.__sharedPayload));
+    assert.equal(await page.locator('.photoSaveDialog[open]').count(), 0, 'the share sheet is used instead of a preview dialog');
+    await page.evaluate(() => { window.__sharedPayload = null; });
+    await page.getByRole('button', { name: 'Xに投稿' }).click();
+    await page.waitForFunction(() => Boolean(window.__sharedPayload));
+    assert.match(await page.evaluate(() => window.__sharedPayload.text), /VIVANT診断/);
+    assert.equal(await page.getByRole('button', { name: 'Instagramに投稿' }).count(), 1);
+    // Without a share sheet, the image opens for a long-press save.
+    await page.evaluate(() => { Object.defineProperty(navigator, 'share', { configurable: true, value: undefined }); Object.defineProperty(navigator, 'canShare', { configurable: true, value: undefined }); });
     await page.getByRole('button', { name: '写真に保存' }).click();
     await page.locator('.photoSaveDialog img').waitFor({ state: 'visible' });
     assert.match(await page.locator('.photoSaveDialog img').getAttribute('src'), /^blob:/, 'save-to-photos shows the image to long-press');

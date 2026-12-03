@@ -5,15 +5,10 @@
   "source": {
     "id": "tmdb",
     "endpoint": "/movie/now_playing",
-    "url": "https://developer.themoviedb.org/reference/movie-now-playing-list",
-    "retrieval_endpoint": "/discover/movie",
-    "upstream_window": {
-      "minimum": "2026-10-28",
-      "maximum": "2026-12-09"
-    }
+    "url": "https://developer.themoviedb.org/reference/movie-now-playing-list"
   },
   "complete": true,
-  "generated_at": "2026-12-02T23:47:37.034778+00:00",
+  "generated_at": "2026-12-03T01:10:12.804786+00:00",
   "upstream_total_results": 94,
   "movies": [
     {
@@ -23,8 +18,8 @@
       "original_title": "Clayface",
       "year": 2026,
       "poster": "https://image.tmdb.org/t/p/w342/6ttcIVdQbS6esi5wPEUuVKQN8SX.jpg",
-      "score": 7.442,
-      "votes": 542,
+      "score": 7.437,
+      "votes": 539,
       "popularity": 109.4001,
       "overview": "ゴッサムの路地裏で育った少年から、ハリウッドの主演俳優へ。瞬く間にスターの座へ駆け上がったマット・ヘイゲンだったが、地元の犯罪組織のボスによって顔を無残に損なわれ、その輝かしいキャリアは突然、悲劇的な終わりを迎える。周囲のスタッフにも見捨てられ、すべてを失ったマットは、最先端の治療に最後の望みを託す。奇跡的に元の姿を取り戻した彼だったが、その治療は思いもよらぬ形で彼の現実感覚を蝕んでいく。やがてマットは、すべてを呑み込むほどの復讐心に駆られ、破滅への道を転がり落ちていく——。",
       "source_url": "https://www.themoviedb.org/movie/1400940",
@@ -37,8 +32,8 @@
       "original_title": "Other Mommy",
       "year": 2026,
       "poster": "https://image.tmdb.org/t/p/w342/qs0kHXbRadmtDIH5EmIoiqV0rX1.jpg",
-      "score": 6.581,
-      "votes": 709,
+      "score": 6.6,
+      "votes": 708,
       "popularity": 94.8859,
       "overview": "同じ顔。同じ声。でも、ママじゃない。 “それ”は、最も大切な人の姿で現れる―― 　 あなたはもう、自分の家族を信じられない アカデミー賞®受賞俳優 ジェシカ・チャステイン主演　鬼才ジェームズ・ワンが仕掛ける日常侵蝕ホラー 　夫婦関係に問題を抱える家庭で過ごす7歳の少女、ベラ。 ある日、彼女は自分の部屋のクローゼットから出てきた母親と全く同じ見た目の“何か”と出会う。ベラが「アザ―・マミー」と呼ぶその存在は、ある質問を繰り返し問いかけ、次第に彼女や家族を脅かす存在となってゆく―――。",
       "source_url": "https://www.themoviedb.org/movie/1400837",
@@ -52,7 +47,7 @@
       "year": 2026,
       "poster": "https://image.tmdb.org/t/p/w342/jAnvCNteeMqvgG3moyBF20fIdn1.jpg",
       "score": 7.6,
-      "votes": 333,
+      "votes": 331,
       "popularity": 49.3635,
       "overview": "第96回アカデミー賞でアジア映画として初の視覚効果賞を受賞するなど、世界的に大きな話題を集めた「ゴジラ－1.0」の続編。山崎貴が引き続き監督・脚本・VFXを担い、前作から2年後の世界を舞台に、再び姿を現したゴジラとの新たな戦いを描き出す。  戦争によって「無（ゼロ）」となった日本を、ゴジラが「負（マイナス）」に叩き落としてから2年。もがき苦しみながらも復興を遂げ、ようやく取り戻したはずの日常に、再びゴジラが襲いかかる。人々はこの戦いを終わらせるべく、総力を結集して新たな作戦に乗り出す。  キャストは、前作でゴジラと壮絶な死闘を繰り広げた主人公・敷島浩一役の神木隆之介、ゴジラに襲われながらも奇跡的に一命をとりとめたヒロイン・敷島典子役の浜辺美波をはじめ、山田裕貴、佐々木蔵之介、安藤サクラ、吉岡秀隆ら前作の顔ぶれが再集結。さらに新たなメンバーとして、気象台から大型災害対策事務局に出向した天才気象予報官・青山真琴役で長澤まさみ、戦争で心に深い傷を負った生物学者・村上寛治役で田中泯、医師・緒方役で國村隼が出演。",
       "source_url": "https://www.themoviedb.org/movie/1381071",
@@ -79,8 +74,8 @@
       "original_title": "Verity",
       "year": 2026,
       "poster": "https://image.tmdb.org/t/p/w342/tDTM8p0ho8mOAd642J0XEnuJVbG.jpg",
-      "score": 6.958,
-      "votes": 825,
+      "score": 6.959,
+      "votes": 824,
       "popularity": 32.2516,
       "overview": "仕事にも人生にも行き詰まっている売れない作家ローウェン・アシュリー（ダコタ・ジョンソン）のもとへ、突然、驚くようなオファーが届く。それは交通事故で生死を彷徨う人気作家ヴェリティ・クロフォード（アン・ハサウェイ）のためのゴーストライター業だった。なぜ自分が選ばれたのか疑問を持ちながらも、またとないチャンスを引き受けるべく、ローウェンは人里離れたクロフォード家の邸宅へと移り住む。次第にヴェリティの夫ジェレミー（ジョシュ・ハートネット）と親密な関係になっていくローウェンだったが、ある日ヴェリティが書いたと思われる不気味な原稿を発見してしまう。そこには、夫との性愛や子供たちへの激しい感情、そして自らにまつわる衝撃の告白が記されていた── クロフォード家に一体何があったのか？ 善悪の境界線が揺らぐ中、やがてローウェンは闇深い真実に辿り着く…。",
       "source_url": "https://www.themoviedb.org/movie/1283515",
@@ -501,7 +496,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/aRoPHxYzfQjCLxSp4H4sJANNmou.jpg",
       "score": 0,
       "votes": 0,
-      "popularity": 0.904,
+      "popularity": 0.9921,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1688795",
       "runtime": 97
@@ -515,7 +510,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/cg0VwQsusxRMPNbyJUlUb1JBVH8.jpg",
       "score": 5.0,
       "votes": 1,
-      "popularity": 0.8977,
+      "popularity": 0.8883,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1527427",
       "runtime": 105
@@ -529,7 +524,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/xPfcMiKjHvZfFGyjRVFa8PxKFc0.jpg",
       "score": 0,
       "votes": 0,
-      "popularity": 0.8199,
+      "popularity": 0.7687,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1646897",
       "runtime": 91
@@ -543,7 +538,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/im9W3Hw08NsHhOlF60FCX76Ln7u.jpg",
       "score": 8.0,
       "votes": 1,
-      "popularity": 0.8101,
+      "popularity": 0.94,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1707282",
       "runtime": 131
@@ -557,7 +552,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/vY1eAlMBfng26chmN5PvHV6Wn8z.jpg",
       "score": 5.6,
       "votes": 11,
-      "popularity": 0.7533,
+      "popularity": 0.8179,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1160984",
       "runtime": 103
@@ -571,7 +566,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/9CfYPVwuhQSOysvcy8vYWOIBz8t.jpg",
       "score": 8.2,
       "votes": 5,
-      "popularity": 0.7009,
+      "popularity": 0.5695,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1552998",
       "runtime": 90
@@ -585,7 +580,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/8udWFUoL5NxqKR1xtYinhcxY3gn.jpg",
       "score": 0,
       "votes": 0,
-      "popularity": 0.7006,
+      "popularity": 0.8329,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1797226",
       "runtime": 60
@@ -599,7 +594,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/zo376iUKWzBG0M1MIpNW3o1tXzJ.jpg",
       "score": 0,
       "votes": 0,
-      "popularity": 0.6952,
+      "popularity": 0.5453,
       "overview": "2027年1月のテレビ放送に先行し、2週間限定で映画館で先行上映。  文久3年6月。京都・壬生浪士組屯所に、記憶を失った1人の隊員が運び込まれる。彼に手差し伸べたのは壬生浪士組の助勤・沖田総司です。「君の名前は立川迅助です」そこから始まる記憶喪失の迅助の、隊士としての日々。幕末の混迷の中、壬生浪士組――新選組はその存在感を強め、迅助たちは激動の波に飲み込んでいく。そして、すべての記憶が速やかに蘇ると、世界は大きな変貌を遂げます――――。",
       "source_url": "https://www.themoviedb.org/movie/1822524",
       "runtime": 90
@@ -613,7 +608,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/rmPpzI7t8F4JpXfxCNSqifdAdzO.jpg",
       "score": 0,
       "votes": 0,
-      "popularity": 0.6744,
+      "popularity": 0.6879,
       "overview": "名作アニメ「宇宙戦艦ヤマト」のリメイクシリーズの1作で、1980年公開の劇場映画第3作「ヤマトよ永遠（とわ）に」とテレビアニメ第3作「宇宙戦艦ヤマトIII」に新たな解釈を加えて再構成した「ヤマトよ永遠に REBEL3199」全7章（全26話）の最終章となる第7章。  これまで信じてきた現実が崩れ、自らの生きてきた証さえ見失ってしまったサーシャ。アルフォンもまた、己の存在への疑念の果てに、おそるべき結論にたどり着く。全人類を初期化する重核子爆弾・グランドリバースがもたらす破滅に抗うべく、縁に導かれるかのようにパルチザン艦隊が結集し、切り札である宇宙戦艦アリゾナが飛び立つ。森雪との約束を胸に宇宙戦艦ヤマトの艦長席に座った古代進は、数多の謎の答えと地球の未来を求め、ついにデザリアム本星へと突入する。",
       "source_url": "https://www.themoviedb.org/movie/1814090",
       "runtime": 103
@@ -627,7 +622,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/tJ37nfj8hx775m7hOHKY9G37JlG.jpg",
       "score": 0,
       "votes": 0,
-      "popularity": 0.6613,
+      "popularity": 0.6522,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1774734"
     },
@@ -640,7 +635,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/yX4ZvG4ly26ePyfOkkx6dIHeVWN.jpg",
       "score": 5.731,
       "votes": 13,
-      "popularity": 0.6612,
+      "popularity": 0.9085,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1102390",
       "runtime": 117
@@ -654,7 +649,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/m2pk8MqzzfpVdWzxwqhV9ZMJ7dQ.jpg",
       "score": 4.0,
       "votes": 1,
-      "popularity": 0.6347,
+      "popularity": 0.8247,
       "overview": "日曜のあと\r 2026年製作／日本\r 配給：ラビットハウス\r 劇場公開日：2026年11月20日",
       "source_url": "https://www.themoviedb.org/movie/1746633",
       "runtime": 82
@@ -668,7 +663,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/3QIRaf4yHONrvIwaLwWOOizEnst.jpg",
       "score": 5.0,
       "votes": 1,
-      "popularity": 0.6195,
+      "popularity": 0.6108,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1088140",
       "runtime": 126
@@ -682,7 +677,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/7gF6z6pCFHcuw17yhTtepJ42tEP.jpg",
       "score": 0,
       "votes": 0,
-      "popularity": 0.612,
+      "popularity": 0.7006,
       "overview": "長沢樹太（大倉琉人）は、音楽教室を営む目の見えない母・花江（板谷由夏）のもとで、音楽とともに育った少年。美しい歌声を持つ樹太だったが、変声期を迎えたことで、自分の声だけでなく、これまで当たり前だった日常も少しずつ変わり始める。唯一心を許せる存在は、幼い頃からいつも一緒に過ごしてきた親友・大也（原田琥之佑）。近所で喫茶店を営むケン（笠原秀幸）の店で語り合う時間は、樹太にとって何より大切な居場所だった。しかし、樹太が胸の奥で抱いていた大也への淡い恋心は、大也が恋や将来へと歩み始めたことで行き場を失い、樹太は言葉にできない孤独と喪失感を募らせていく。",
       "source_url": "https://www.themoviedb.org/movie/1754757",
       "runtime": 93
@@ -696,7 +691,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/jc3MtWlLeuHQJwEYlvb5SVcVhCv.jpg",
       "score": 5.0,
       "votes": 1,
-      "popularity": 0.5421,
+      "popularity": 0.6349,
       "overview": "子どもの頃から野球一筋だった矢上雄一は、結婚して父になってからも社会人野球に情熱を注いでいたが、年齢の壁には勝てず戦力外通告を受けてしまう。身体障害者スポーツセンターに再就職した彼は、聴覚障害を持つ泉邦衛から野球チームの監督を依頼され、戸惑いながらも引き受けることを決める。同僚の高橋明日香と共に選手集めに奔走し、やがてチームは全国大会に挑むことになるが、現実は厳しく初めての大舞台で惨敗してしまう。「勝ちたい」と言いながらも悔しそうな様子を見せない選手たちに失望した矢上は、監督を降りると宣言するが……。",
       "source_url": "https://www.themoviedb.org/movie/1773014",
       "runtime": 126
@@ -710,7 +705,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/ijOsHTIae0dYcRUSvGrCrAeTIJ6.jpg",
       "score": 0,
       "votes": 0,
-      "popularity": 0.5362,
+      "popularity": 0.4391,
       "overview": "高校生の染矢影子は、すべてにおいて“普通”で個性のない自分にコンプレックスを抱えている。同じクラスの鈴木真昼は人気急上昇中のアイドルグループ「CHROME（クロム）」のメンバーとして活躍しており、勉強も性格も完璧の“特別”な存在だ。自分とは生きる世界の違う真昼に引け目を感じてしまう影子だったが、一緒に図書委員になったことをきっかけに、彼が誰にも打ち明けてこなかった過去を知る。",
       "source_url": "https://www.themoviedb.org/movie/1724371",
       "runtime": 106
@@ -724,7 +719,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/cvOS0T7bals4dRLsYu15YOMmgsM.jpg",
       "score": 8.0,
       "votes": 1,
-      "popularity": 0.5283,
+      "popularity": 0.6914,
       "overview": "中学生の頃、いじめが原因で学校へ通えなくなり、義務教育を十分に受けられないまま大人になった潤間さやか  （桜田ひより）。学歴への引け目や生きづらさを抱えながらフリーターとして日々を過ごしていたある日、さまさまな事情から学ぶ機会を失った人たちのための\"夜間中学”があることを知る。  「もう一度やり直したいーー」勇気を振り絞って夜間中学の門を叩いたさやかは、中国残留孤児の蕗子（浅野温子）、ベトナム出身のスアン（ナターシャ）、料亭で修業に励む健児（小林虎之介）、韓国料理店を営む正子（中尾ミエ）、戦後の混乱の中で十分な教育を受けられなかった  遠見（山本學）ら、年齢も国籍も境遇も異なる仲間たちと出会う。生徒たちに寄り添う担任教師・江口（真木よう子） や夜間中学を取材する漫画家・用瀬（小泉孝太郎）  らの支えのもと、さやかの2度目の中学生活が始まる。  仲間たちとの出会いは、止まっていた彼女の人生を少しずつ動かしていくのだった。",
       "source_url": "https://www.themoviedb.org/movie/1795736",
       "runtime": 108
@@ -738,7 +733,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/qjuzeBRrqHAyGJIJLyJBGuCy5oY.jpg",
       "score": 0,
       "votes": 0,
-      "popularity": 0.5029,
+      "popularity": 0.4775,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1748514"
     },

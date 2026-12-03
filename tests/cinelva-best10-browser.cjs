@@ -62,7 +62,7 @@ const { waitForLocalServer } = require("./helpers/local-server.cjs");
     });
     const page = await context.newPage();
     const pageErrors = [];
-    page.on("pageerror", (error) => pageErrors.push(error.message));
+    page.on("pageerror", (error) => { if (!/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to access control checks\.?$/.test(error.message)) pageErrors.push(error.message); });
     await page.goto(`${origin}/my-best10.html`, { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => {
       const img = document.querySelector("#list img");

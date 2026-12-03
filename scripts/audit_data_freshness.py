@@ -3,6 +3,7 @@
 import argparse
 import datetime as dt
 import json
+import os
 from pathlib import Path
 
 if __package__:
@@ -64,7 +65,23 @@ def audit(now=None, registry=None, root=ROOT):
         if result["freshness_enforced"] and enforced_freshness != "fresh":
             enforced_failures.append(name)
         results[name] = result
-    return {"checked_at": now.isoformat(), "registry": "quality/external-data-registry.json", "datasets": results, "enforced_failures": enforced_failures}
+    # Unenforced (manual / paused) datasets never fail the audit, but a stale one
+    # must stay visible so a silent stop is not mistaken for "fresh".
+    stale_warnings = [
+        name for name, row in results.items()
+        if not row["freshness_enforced"] and row.get("snapshot_freshness", row["freshness"]) == "stale"
+    ]
+    return {"checked_at": now.isoformat(), "registry": "quality/external-data-registry.json", "datasets": results, "enforced_failures": enforced_failures, "stale_warnings": stale_warnings}
+
+
+def summarize_warnings(report):
+    lines = []
+    for name in report.get("stale_warnings", []):
+        row = report["datasets"][name]
+        days = round(row.get("age_hours", 0) / 24)
+        limit = round((row.get("max_age_hours") or 0) / 24)
+        lines.append(f"{row['category']} ({row['path']}): last update {days}d ago, allowed {limit}d, status={row['status']}")
+    return lines
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
@@ -77,4 +94,11 @@ if __name__ == "__main__":
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(content, encoding="utf-8")
+    warnings = summarize_warnings(report)
+    for line in warnings:
+        print(f"::warning title=Stale unenforced dataset::{line}")
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary and warnings:
+        with open(summary, "a", encoding="utf-8") as handle:
+            handle.write("### Stale datasets (not enforced)\n" + "\n".join(f"- {line}" for line in warnings) + "\n")
     raise SystemExit(1 if report["enforced_failures"] else 0)

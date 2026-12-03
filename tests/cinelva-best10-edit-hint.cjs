@@ -19,7 +19,7 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
   assert.equal(await page.locator('.cvEditHint i').count(),4,'an accidental long press keeps the hint');
   await page.evaluate(()=>document.getElementById('artCanvas').classList.remove('cvDragging'));
   await page.waitForFunction(()=>!document.querySelector('.cvEditHint'));
-  assert.equal(await page.evaluate(()=>localStorage.getItem('cinelva-best10-edit-hint-done')),'1');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('cinelva-best10-edit-hint-v2')),'1');
   await page.reload();await page.evaluate(()=>{picks=[1,2].map(i=>({id:i,tmdbId:i,title:'作品'+i,year:'2025'}));persist();render()});
   await page.waitForTimeout(900);
   assert.equal(await page.locator('.cvEditHint').count(),0,'stays dismissed on later visits');

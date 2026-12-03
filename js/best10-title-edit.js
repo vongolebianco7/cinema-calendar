@@ -4,7 +4,7 @@
   const canvas=document.getElementById('artCanvas'),wrap=document.getElementById('art'),title=document.getElementById('title'),sub=document.getElementById('sub');
   if(!canvas||!wrap||!title||!sub)return;
   const KEY='cinelva-best10-heading-v1';
-  try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved.title==='string'){/* The old default all-time title was replaced; carry saved headings over to the new one. */const legacy=saved.title.trim()==='私のオールタイムベスト10';title.value=(legacy?'ALL-TIME BEST 10':saved.title).slice(0,45);sub.value=String(saved.sub||'').slice(0,60);window.render?.()}}catch{}
+  try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved.title==='string'){/* The old default all-time title was replaced; carry saved headings over to the new one. */const legacy=/^私の?オールタイムベスト/.test(saved.title.trim())||/^私の\d{4}年ベスト10$/.test(saved.title.trim())||/^(\d{4} BEST 10|ALL-TIME BEST 10)$/.test(saved.title.trim());title.value=(legacy?(saved.title.match(/\d{4}/)?.[0]?'My Best 10 of '+saved.title.match(/\d{4}/)[0]:'My All-Time Best 10'):saved.title).slice(0,45);sub.value=String(saved.sub||'').slice(0,60);window.render?.()}}catch{}
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({title:title.value,sub:sub.value}))}catch{}};
   window.CinelvaBest10Heading={save};
   const panel=document.createElement('form');panel.className='ttEdit';panel.hidden=true;panel.setAttribute('aria-label','タイトルを編集');

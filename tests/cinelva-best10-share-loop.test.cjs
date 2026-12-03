@@ -28,7 +28,7 @@ test('sharing carries text, hashtags and the best10 URL, not only the image',asy
 });
 test('the post headline follows the title field',()=>{
  const r=renderer();
- r.elements.title.value='私の2024年ベスト10';assert.match(r.context.best10ShortShareText(),/^2024年の映画 My Best 10\n/);
+ r.elements.title.value='My Best 10 of 2024';assert.match(r.context.best10ShortShareText(),/^2024年の映画 My Best 10\n/);
  r.elements.title.value='ALL-TIME BEST 10';assert.match(r.context.best10ShortShareText(),/^映画 All-Time Best 10\n/);
  r.elements.title.value='夏に観た10本';assert.match(r.context.best10ShortShareText(),/^夏に観た10本\n/);
 });

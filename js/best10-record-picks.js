@@ -36,7 +36,7 @@
   const note=el('span',{});note.setAttribute('role','status');
   const button=el('button',{type:'button',className:'primary'});
   button.style.cssText='min-height:48px;width:100%;border:0;border-radius:12px;background:#f5f0e8;color:#1f1d19;font-weight:800;font-size:15px';
-  const view=el('a',{href:'my-cinelva/',textContent:'鑑賞記録を見る'});
+  const view=el('a',{href:'my-cinelva/?filter=unrated',textContent:'未評価の作品に点数を付ける'});
   const backup=el('a',{href:'data-backup.html',textContent:'バックアップを保存する'});
   box.append(heading,note,button,view,backup);
   anchor.after(box);

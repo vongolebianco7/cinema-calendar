@@ -36,7 +36,7 @@ class DisplayCopy(HTMLParser):
 class RebrandReleaseTests(unittest.TestCase):
     def test_my_best10_entry_busts_the_export_renderer_cache(self):
         source = (ROOT / 'my-best10.html').read_text()
-        self.assertIn('js/my-cinemap-art.js?v=20261203-x-post-text', source)
+        self.assertIn('js/my-cinemap-art.js?v=20261203-title-oneline', source)
 
     def test_changed_artwork_scripts_have_a_new_cache_version(self):
         for path in ['my-best10.html', 'js/my-cinemap-art.js', 'js/my-cinemap-art-direction.js']:
@@ -44,7 +44,7 @@ class RebrandReleaseTests(unittest.TestCase):
                 source = (ROOT / path).read_text()
                 urls = re.findall(r'''js/my-cinemap-(?:art|tools|art-direction|cinema-templates)\.js\?([^'"\s]+)''', source)
                 self.assertTrue(urls)
-                expected = 'v=20261203-x-post-text' if path == 'my-best10.html' else ('v=20261202-note-title' if path.startswith('js/') else 'v=20261016-cinelva-case')
+                expected = 'v=20261203-title-oneline' if path == 'my-best10.html' else ('v=20261202-note-title' if path.startswith('js/') else 'v=20261016-cinelva-case')
                 self.assertTrue(all(url == expected for url in urls), urls)
 
     def test_legacy_namespaces_and_record_modules_are_preserved(self):

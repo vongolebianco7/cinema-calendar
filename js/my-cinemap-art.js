@@ -38,8 +38,12 @@ const singleMetaSize=25;
 const doubleMetaSize=24;
 
 function rule(ctx,x,y,w,color,alpha=.5){ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.fillRect(x,y,w,1.5);ctx.restore()}
-function fittedLines(ctx,text,maxWidth,maxLines,size,minSize,family,weight=400){
+function fittedLines(ctx,text,maxWidth,maxLines,size,minSize,family,weight=400,oneLine=false){
   const words=Array.from(String(text||'')); let lines=[];
+  // Titles read better on one slightly smaller line than wrapped at full size (e.g. a lone "0").
+  if(oneLine&&maxLines>1){
+    for(let s=size;s>=Math.max(minSize,size*.72);s-=2){ctx.font=`${weight} ${s}px ${family}`;if(ctx.measureText(words.join('')).width<=maxWidth)return {lines:[words.join('')],size:s}}
+  }
   for(let s=size;s>=minSize;s-=2){
     ctx.font=`${weight} ${s}px ${family}`;lines=[''];
     for(const ch of words){let i=lines.length-1;if(lines[i]&&ctx.measureText(lines[i]+ch).width>maxWidth)lines.push(ch);else lines[i]+=ch}
@@ -49,8 +53,8 @@ function fittedLines(ctx,text,maxWidth,maxLines,size,minSize,family,weight=400){
   while(last&&ctx.measureText(last+'…').width>maxWidth)last=Array.from(last).slice(0,-1).join('');
   lines[maxLines-1]=last+'…';return {lines,size:minSize};
 }
-function writeLines(ctx,text,x,y,width,maxLines,size,minSize,family,weight=400,lineHeight=1.28){
-  const fit=fittedLines(ctx,text,width,maxLines,size,minSize,family,weight);
+function writeLines(ctx,text,x,y,width,maxLines,size,minSize,family,weight=400,lineHeight=1.28,oneLine=false){
+  const fit=fittedLines(ctx,text,width,maxLines,size,minSize,family,weight,oneLine);
   ctx.font=`${weight} ${fit.size}px ${family}`;
   fit.lines.forEach((line,i)=>ctx.fillText(line,x,y+i*fit.size*lineHeight));
   return fit.lines.length*fit.size*lineHeight;
@@ -302,7 +306,7 @@ function drawArtwork(movies){
   ctx.textBaseline='top';ctx.fillStyle=p.fg;
   const title=artValue('title').trim()||'私の2026年ベスト10';
   ctx.textAlign='center';
-  const titleHeight=writeLines(ctx,title,w/2,metrics.titleY,inner*.78,2,metrics.titleSize,40,font.title,font.titleWeight,1.04);
+  const titleHeight=writeLines(ctx,title,w/2,metrics.titleY,inner*.78,2,metrics.titleSize,40,font.title,font.titleWeight,1.04,true);
   const titleBottom=metrics.titleY+titleHeight;
   const titleToListGap=shape==='portrait'?(theme==='minimal'?72:78):70;
   const note=artValue('sub').trim();

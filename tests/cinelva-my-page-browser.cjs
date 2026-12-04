@@ -33,14 +33,17 @@ const { chromium, webkit } = require("playwright"),
         body: JSON.stringify({ movies: [], external: [], results: [], people: [], ids: [], providers: [], theaters: [], events: [], tv: [], items: [] }),
       }),
     );
+    // Pick a work the director collection actually lists (no documentaries or shorts).
+    const {isDocumentaryOrShort} = require('../js/cinelva-film-medium.js');
+    const isListedFeature = (w) => w.runtime > 40 && !isDocumentaryOrShort(w);
     const directors = JSON.parse(
       fs.readFileSync("data/directors-mobile.json"),
     ).directors;
     const director = Object.values(directors).find((d) =>
         d.name_status === 'transliterated' && d.original_name &&
-        d.works?.some((w) => w.runtime >= 30),
+        d.works?.some(isListedFeature),
       ),
-      film = director?.works.find((w) => w.runtime >= 30);
+      film = director?.works.find(isListedFeature);
     assert.ok(director && film, 'browser journey must use the generated director projection with name provenance');
     await context.addInitScript(
       ({ film, director }) => {

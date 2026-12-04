@@ -26,6 +26,19 @@
     Number(
       m?.release_year || m?.year || String(m?.release_date || "").slice(0, 4),
     ) || 0;
+  // Re-release labels such as "4K版" or "デジタルリマスター版" are not part of the film's title,
+  // so they are stripped (trailing only) before matching against TMDB.
+  const REISSUE_SUFFIX =
+    /[\s\u3000]*[（(【\[]?\s*(?:(?:[248]K|UHD|HD|IMAX|デジタル|ニュー|新)[\s・＋+]*)*(?:リマスター|レストア|修復|ニュープリント|マスター|[248]K|UHD)(?:版|上映)?\s*[）)】\]]?$/iu;
+  function cleanTitle(title) {
+    let out = String(title || "").trim();
+    for (let i = 0; i < 3; i++) {
+      const next = out.replace(REISSUE_SUFFIX, "").trim();
+      if (!next || next === out) break;
+      out = next;
+    }
+    return out;
+  }
   function movieReleaseDate(m) {
     const raw = String(m?.jp_release_date || m?.release_date || m?.releaseDate || "").slice(0, 10);
     if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
@@ -173,11 +186,14 @@
         byId.get(key) ||
         (stored[key] ? { id: key, tmdbId: key, poster: stored[key] } : null)
       );
-    const n = norm(q?.film_title || q?.title || q?.original_title),
+    const raw = q?.film_title || q?.title || q?.original_title,
       y = year(q);
-    if (!n || !y) return null;
-    const hits = aliases.get(n + "|" + y);
-    return hits?.size === 1 ? byId.get([...hits][0]) : null;
+    if (!norm(raw) || !y) return null;
+    for (const n of new Set([norm(raw), norm(cleanTitle(raw))])) {
+      const hits = aliases.get(n + "|" + y);
+      if (hits?.size === 1) return byId.get([...hits][0]);
+    }
+    return null;
   }
   // The existing /api/movies contract returns TMDB numeric IDs; database IDs are strings.
   function fromApi(m) {
@@ -218,8 +234,12 @@
     if (cached?.poster && !badPosters.has(cached.poster)) return cached;
     const wanted = id(q),
       y = year(q),
-      title = q?.film_title || q?.title || "";
-    if ((!title && !wanted) || (!wanted && !y)) return cached || null;
+      rawTitle = q?.film_title || q?.title || "",
+      title = cleanTitle(rawTitle) || rawTitle,
+      // A re-release label ("4K版" etc.) is dropped, so a missing year is tolerated only when
+      // exactly one title match comes back (checked below).
+      relabeled = title !== rawTitle;
+    if ((!title && !wanted) || (!wanted && !y && !relabeled)) return cached || null;
     const key = wanted || norm(title) + "|" + y;
     if (pending.has(key)) return pending.get(key);
     const task = (async () => {
@@ -247,7 +267,7 @@
             ...(d.results || []),
           ].map(fromApi);
         const matches = rows.filter((m) =>
-          year(m) === y &&
+          (!y || year(m) === y || (relabeled && Math.abs(year(m) - y) <= 1)) &&
           [m.title, m.original_title, m.originalTitle].some(
             (t) => norm(t) === norm(title),
           ),

@@ -38,21 +38,63 @@ const singleMetaSize=25;
 const doubleMetaSize=24;
 
 function rule(ctx,x,y,w,color,alpha=.5){ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.fillRect(x,y,w,1.5);ctx.restore()}
+/*TITLE-WRAP-START*/
+// Characters that must not begin a line (long vowel mark, middle dot, small kana, closing marks, separators).
+const NO_LINE_START=new Set(Array.from('ー・、。，．,.!?！？）)」』】〕〉》ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ々:;：；／/'));
+// Split a title into words so lines break between words, never inside "メアリー" or "オークストリート".
+function titleTokens(text){
+  const s=String(text||'');let toks=null;
+  try{if(typeof Intl!=='undefined'&&Intl.Segmenter)toks=Array.from(new Intl.Segmenter('ja',{granularity:'word'}).segment(s),x=>x.segment)}catch(e){toks=null}
+  if(!toks)toks=Array.from(s);
+  const out=[];
+  for(const t of toks){if(out.length&&NO_LINE_START.has(Array.from(t)[0]))out[out.length-1]+=t;else out.push(t)}
+  return out;
+}
+// Greedy word wrap. With allowSplit=false it fails (returns null) when a single word is wider than a line.
+function wrapTitleTokens(ctx,tokens,maxWidth,allowSplit){
+  const lines=[''],width=t=>ctx.measureText(t).width;
+  for(const raw of tokens){
+    let tok=raw,cur=lines[lines.length-1];
+    if(!cur)tok=tok.replace(/^\s+/,'');
+    if(!tok)continue;
+    if(cur&&width(cur+tok)<=maxWidth){lines[lines.length-1]=cur+tok;continue}
+    if(cur){lines.push('');tok=tok.replace(/^\s+/,'');if(!tok)continue}
+    if(width(tok)<=maxWidth){lines[lines.length-1]=tok;continue}
+    if(!allowSplit)return null;
+    for(const ch of Array.from(tok)){
+      const c=lines[lines.length-1];
+      if(c&&width(c+ch)>maxWidth){
+        const chars=Array.from(c);
+        if(NO_LINE_START.has(ch)&&chars.length>1){lines[lines.length-1]=chars.slice(0,-1).join('');lines.push(chars[chars.length-1]+ch)}
+        else lines.push(ch);
+      }else lines[lines.length-1]=c+ch;
+    }
+  }
+  return lines.map(l=>l.replace(/\s+$/,''));
+}
 function fittedLines(ctx,text,maxWidth,maxLines,size,minSize,family,weight=400,oneLine=false){
-  const words=Array.from(String(text||'')); let lines=[];
+  const words=Array.from(String(text||'')),tokens=titleTokens(text);let lines=[];
   // Titles read better on one slightly smaller line than wrapped at full size (e.g. a lone "0").
   if(oneLine&&maxLines>1){
     for(let s=size;s>=Math.max(minSize,size*.72);s-=2){ctx.font=`${weight} ${s}px ${family}`;if(ctx.measureText(words.join('')).width<=maxWidth)return {lines:[words.join('')],size:s}}
   }
+  // First choice: every line break falls between words, preferring two lines over a choppy third.
+  for(const limit of [Math.min(2,maxLines),maxLines]){
+    for(let s=size;s>=minSize;s-=2){
+      ctx.font=`${weight} ${s}px ${family}`;lines=wrapTitleTokens(ctx,tokens,maxWidth,false);
+      if(lines&&lines.length<=limit)return {lines,size:s};
+    }
+  }
+  // Otherwise break inside words, but never leave a line starting with "ー" or similar.
   for(let s=size;s>=minSize;s-=2){
-    ctx.font=`${weight} ${s}px ${family}`;lines=[''];
-    for(const ch of words){let i=lines.length-1;if(lines[i]&&ctx.measureText(lines[i]+ch).width>maxWidth)lines.push(ch);else lines[i]+=ch}
+    ctx.font=`${weight} ${s}px ${family}`;lines=wrapTitleTokens(ctx,tokens,maxWidth,true);
     if(lines.length<=maxLines)return {lines,size:s};
   }
   lines=lines.slice(0,maxLines);let last=lines[maxLines-1];
   while(last&&ctx.measureText(last+'…').width>maxWidth)last=Array.from(last).slice(0,-1).join('');
   lines[maxLines-1]=last+'…';return {lines,size:minSize};
 }
+/*TITLE-WRAP-END*/
 function writeLines(ctx,text,x,y,width,maxLines,size,minSize,family,weight=400,lineHeight=1.28,oneLine=false){
   const fit=fittedLines(ctx,text,width,maxLines,size,minSize,family,weight,oneLine);
   ctx.font=`${weight} ${fit.size}px ${family}`;

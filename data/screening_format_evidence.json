@@ -1,6 +1,6 @@
 {
   "version": 5,
-  "updated": "2026-12-01",
+  "updated": "2026-12-05",
   "source_policy": "official-first; unknown when unverified",
   "trait_policy": "cinematic traits are descriptive metadata, not manual format scores",
   "default": {
@@ -383,6 +383,109 @@
         {
           "label": "Filmmaker Magazine — Greig Fraser interview",
           "url": "https://filmmakermagazine.com/?p=112635",
+          "formats": [
+            "imax"
+          ]
+        }
+      ]
+    },
+    "920167": {
+      "title": "魔法使いの夜",
+      "official_imax_release": true,
+      "dolby_cinema_release": true,
+      "official_4dx": true,
+      "official_mx4d": true,
+      "official_screenx": true,
+      "checked_at": "2026-12-05",
+      "sources": [
+        {
+          "label": "アニプレックス公式：IMAX同時公開",
+          "url": "https://www.aniplex.co.jp/lineup/mahoyo-movie/news/detail/?id=71584",
+          "formats": [
+            "imax"
+          ]
+        },
+        {
+          "label": "アニプレックス公式：各種ラージフォーマット公開",
+          "url": "https://www.aniplex.co.jp/lineup/mahoyo-movie/news/detail/?id=71751",
+          "formats": [
+            "dolby_cinema",
+            "motion",
+            "screenx"
+          ]
+        }
+      ]
+    },
+    "1653140": {
+      "title": "VIVANT",
+      "official_imax_release": true,
+      "checked_at": "2026-12-05",
+      "sources": [
+        {
+          "label": "映画『VIVANT』公式：IMAX同時公開",
+          "url": "https://vivant.toho-movie.jp/news.html",
+          "formats": [
+            "imax"
+          ]
+        }
+      ]
+    },
+    "1538497": {
+      "title": "ビリーと魔法のはじまり",
+      "dolby_cinema_release": true,
+      "official_4dx": true,
+      "checked_at": "2026-12-05",
+      "sources": [
+        {
+          "label": "ディズニー公式：Dolby Cinema・4DX上映決定",
+          "url": "https://www.disney.co.jp/movie/billie/news/20261117_01",
+          "formats": [
+            "dolby_cinema",
+            "motion"
+          ]
+        }
+      ]
+    },
+    "1236857": {
+      "title": "楽園追放 心のレゾナンス",
+      "dolby_cinema_release": true,
+      "official_4dx": true,
+      "checked_at": "2026-12-05",
+      "sources": [
+        {
+          "label": "作品公式：4DX・Dolby Cinema公開決定",
+          "url": "https://rakuen-tsuiho-r.com/news/?article_id=71606",
+          "formats": [
+            "dolby_cinema",
+            "motion"
+          ]
+        }
+      ]
+    },
+    "1807509": {
+      "title": "三代目 J SOUL BROTHERS \"JSB FOREVER ～ONE～\" THE MOVIE",
+      "official_4dx": true,
+      "official_screenx": true,
+      "checked_at": "2026-12-05",
+      "sources": [
+        {
+          "label": "作品公式：SCREENX・4DX・ULTRA 4DX上映",
+          "url": "https://jsb3-themovie.jp/news/detail.php?id=1136040",
+          "formats": [
+            "motion",
+            "screenx"
+          ]
+        }
+      ]
+    },
+    "1457866": {
+      "title": "ザ・ファーザー・ミスアドベンチャー・オブ・クリフ・ブース",
+      "official_imax_release": true,
+      "checked_at": "2026-12-05",
+      "sources": [
+        {
+          "label": "アースシネマズ公式：IMAX上映作品",
+          "url": "https://earthcinemas.co.jp/information/465/",
           "formats": [
             "imax"
           ]

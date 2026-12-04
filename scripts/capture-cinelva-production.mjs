@@ -86,21 +86,16 @@ try {
     response = await page.goto(base + '/vivant-diagnosis.html', { waitUntil: 'domcontentloaded', timeout: 45000 });
     try { await page.waitForLoadState('networkidle', { timeout: 20000 }); } catch {}
     await page.evaluate(() => document.fonts?.ready);
-    for (let step = 0; step < 8; step++) {
-      const choices = page.locator('#questionContent .choices:not(.favoriteChoices) .choice');
+    // Answer until the result appears, so the capture follows however many questions the page has.
+    const resultHeading = page.getByRole('heading', { name: '診断結果' });
+    for (let step = 0; step < 40 && !(await resultHeading.isVisible()); step++) {
+      const choices = page.locator('#questionContent .choice:not([disabled])');
       await choices.first().waitFor({ state: 'visible', timeout: 15000 });
       const count = await choices.count();
       await choices.nth((attempt + step) % count).click();
       await page.locator('#nextButton').click();
     }
-    for (let step = 0; step < 2; step++) {
-      const choices = page.locator('#questionContent .favoriteChoice:not([disabled])');
-      await choices.first().waitFor({ state: 'visible', timeout: 15000 });
-      const count = await choices.count();
-      await choices.nth((attempt + step * 2) % count).click();
-      await page.locator('#nextButton').click();
-    }
-    await page.getByRole('heading', { name: '診断結果' }).waitFor({ state: 'visible', timeout: 20000 });
+    await resultHeading.waitFor({ state: 'visible', timeout: 20000 });
     try {
       await page.waitForFunction(() => {
         const posters = [...document.querySelectorAll('#result .moviePoster img')];

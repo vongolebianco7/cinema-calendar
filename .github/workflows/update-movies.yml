@@ -99,12 +99,12 @@ jobs:
           python scripts/audit_availability_freshness.py
           mv artifacts/availability-freshness.json "$RUNNER_TEMP/availability-freshness.json"
       - name: Upload streaming freshness diagnostics
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: streaming-freshness-audit
           path: ${{ runner.temp }}/availability-freshness.json
-          retention-days: 7
+          retention-days: 3
           if-no-files-found: warn
       - name: Build My Best 10 candidate list
         run: python scripts/build_best10_candidates.py

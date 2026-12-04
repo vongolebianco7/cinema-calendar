@@ -36,9 +36,10 @@ jobs:
           CINELVA_BASE_URL: https://cinelva.app
         run: node scripts/capture-cinelva-production.mjs
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: always()
         with:
           name: cinelva-production-iphone-dpr3
           path: artifacts/marketing-screenshots/
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 3

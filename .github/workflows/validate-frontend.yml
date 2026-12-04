@@ -108,6 +108,10 @@ permissions:
 defaults:
   run:
     shell: bash
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   browser-scope:
     runs-on: ubuntu-24.04
@@ -279,10 +283,12 @@ jobs:
           fi
           fi
       - name: Preserve browser artifacts
-        if: always()
+        continue-on-error: true
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: frontend-browser-shard-${{ matrix.shard }}
+          retention-days: 3
           path: artifacts/
           if-no-files-found: warn
   validate:
@@ -369,35 +375,41 @@ jobs:
           python scripts/build_director_mobile.py
           node scripts/build-director-feature-index.cjs
       - name: Preserve cinema discount evidence
-        if: always() && env.VIVANT_ONLY != 'true'
+        continue-on-error: true
+        if: failure() && env.VIVANT_ONLY != 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: cinema-discounts
+          retention-days: 3
           path: artifacts/cinema-discounts/
           if-no-files-found: warn
       - name: Preserve isolated demo screenshots
-        if: always() && env.VIVANT_ONLY != 'true'
+        continue-on-error: true
+        if: failure() && env.VIVANT_ONLY != 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: cinelva-demo
+          retention-days: 3
           path: artifacts/cinelva-demo/
           if-no-files-found: warn
       - name: Preserve route audit evidence
-        if: always() && env.VIVANT_ONLY != 'true'
+        continue-on-error: true
+        if: failure() && env.VIVANT_ONLY != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: cinelva-route-audit
           path: artifacts/route-audit/
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 3
       - name: Preserve calendar regression evidence
-        if: always() && env.VIVANT_ONLY != 'true'
+        continue-on-error: true
+        if: failure() && env.VIVANT_ONLY != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: cinelva-calendar-cross-screen
           path: artifacts/calendar-cross-screen/
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 3
       - name: Check Cinemap brand identity
         if: env.VIVANT_ONLY != 'true'
         run: python -m unittest discover -s tests -p 'test_brand_identity.py' -v
@@ -455,10 +467,12 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/cinelva-now-playing/node_modules" node tests/cinelva-calendar-now-playing-browser.cjs
           CINELVA_BROWSER=webkit NODE_PATH="$RUNNER_TEMP/cinelva-now-playing/node_modules" node tests/cinelva-calendar-now-playing-browser.cjs
       - name: Preserve rendered list evidence
-        if: always() && env.VIVANT_ONLY != 'true'
+        continue-on-error: true
+        if: failure() && env.VIVANT_ONLY != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: nationwide-now-playing
+          retention-days: 3
           path: artifacts/now-playing/
           if-no-files-found: warn
   reported-audit:
@@ -504,10 +518,12 @@ jobs:
           CINELVA_BROWSER=webkit NODE_PATH="$RUNNER_TEMP/cinelva-reported-audit/node_modules" node tests/cinelva-world-boxoffice-browser.cjs || result=1
           exit "$result"
       - name: Preserve reported issue evidence
-        if: always() && env.VIVANT_ONLY != 'true'
+        continue-on-error: true
+        if: failure() && env.VIVANT_ONLY != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: reported-ui-audit
+          retention-days: 3
           path: |
             artifacts/reported-audit/
             artifacts/global-search/
@@ -531,9 +547,11 @@ jobs:
           CINELVA_BROWSER=webkit NODE_PATH="$RUNNER_TEMP/cinelva-reported-audit/node_modules" node tests/cinelva-requested-performance-browser.cjs || result=1
           exit "$result"
       - name: Preserve requested operation measurements
-        if: always() && env.VIVANT_ONLY != 'true'
+        continue-on-error: true
+        if: failure() && env.VIVANT_ONLY != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: requested-performance
+          retention-days: 3
           path: artifacts/requested-performance/
           if-no-files-found: warn

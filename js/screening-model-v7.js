@@ -200,9 +200,24 @@
     const reason=(score>=4?(concert>=4&&breadth<4?'ライブ会場の空間や観客の広がりを左右の画面で再現しやすい作品です。':'広い景観・競技空間・横方向の移動など、周辺視野まで広がることで活きる空間表現があります。'):score===3?'横方向への広がりが効く場面はありますが、作品全体の核とまでは言いにくい構成です。':'周辺視野への拡張が作品体験の中心になりやすい場面は多くありません。')+'（ScreenXの左右拡張は一部の場面のみの作品が一般的です）';
     return {key:'screenx',name:LABELS.screenx,score,reason,availability:stat.label,verifiedVersion:stat.verified,authored:true,sources:sourceList('screenx',e)};
   }
-  function standardRow(maxSpecial){
+  function standardRow(maxSpecial,anySpecial){
     const score=maxSpecial>=4?3:4;
-    return {key:'standard',name:LABELS.standard,score,reason:score===4?'特殊上映で大きく伸びる決定的な要素は少なく、通常上映でも作品の中心的な表現を十分に受け取りやすい構成です。':'特殊上映で伸びる要素がありますが、通常上映でも作品の基本的な映像・音響は楽しめます。',availability:'基本上映',verifiedVersion:true,sources:[]};
+    const reason=!anySpecial?'特殊上映方式の公開を確認できていないため、通常上映を案内しています。':score===4?'特殊上映で大きく伸びる決定的な要素は少なく、通常上映でも作品の中心的な表現を十分に受け取りやすい構成です。':'特殊上映で伸びる要素がありますが、通常上映でも作品の基本的な映像・音響は楽しめます。';
+    return {key:'standard',name:LABELS.standard,score,reason,availability:'基本上映',released:true,verifiedVersion:true,sources:[]};
+  }
+  // A special format is judged only when this film's release in that format is confirmed.
+  // IMAX capture / expanded ratio and an announced upscaled (DMR) release both imply an IMAX release.
+  function isReleased(key,e){
+    if(officialStatus(key,e).unavailable)return false;
+    if(key==='imax')return e.official_imax_release===true||e.imax_dmr_only===true||imaxFilmValue(e).has;
+    if(key==='dolby_cinema')return e.dolby_cinema_release===true;
+    if(key==='motion')return e.official_4dx===true||e.official_mx4d===true;
+    return e.official_screenx===true;
+  }
+  function unreleasedRow(row,e){
+    const none=officialStatus(row.key,e).unavailable;
+    return {key:row.key,name:row.name,released:false,unavailable:none,recommendable:false,score:0,scored:false,verifiedVersion:false,sources:[],
+      reason:none?'この方式では公開されていないため、判定しません。':'この方式での公開を確認できていないため、判定しません。',availability:none?'公開なし':'公開未確認'};
   }
   // Whether a format may be the headline recommendation.
   // 4DX/MX4D and ScreenX need a per-film authored version, so they qualify only when that version is confirmed.
@@ -219,11 +234,14 @@
   function scoreMovie(m,db){
     const e=evidenceFor(m,db),tr=mergeTraits(m,e);
     const special=[imaxRow(tr,e),dolbyRow(tr,e),motionRow(tr,e,m),screenxRow(tr,e)];
-    for(const r of special){r._e=e;r.recommendable=recommendable(r,tr);r.unavailable=officialStatus(r.key,e).unavailable;delete r._e;}
-    const available=special.filter(r=>!r.unavailable).map(x=>x.score);
-    const standard=standardRow(available.length?Math.max(...available):0);
+    const judged=special.map(r=>{
+      if(!isReleased(r.key,e))return unreleasedRow(r,e);
+      r._e=e;r.recommendable=recommendable(r,tr);delete r._e;r.released=true;r.unavailable=false;return r;
+    });
+    const released=judged.filter(r=>r.released);
+    const standard=standardRow(released.length?Math.max(...released.map(x=>x.score)):0,released.length>0);
     standard.recommendable=true;
-    return [standard,...special];
+    return [standard,...judged];
   }
   // Non-recommendable rows never win. Highest score wins. Ties prefer an officially verified version, then a special format over standard, then ORDER.
   function pickBest(rows){
@@ -231,10 +249,15 @@
     const rank=r=>[r.recommendable===false?0:1,r.score,r.key!=='standard'&&r.verifiedVersion?1:0,r.key==='standard'?0:1,-ORDER.indexOf(r.key)];
     return rows.reduce((a,b)=>{const x=rank(a),y=rank(b);for(let i=0;i<x.length;i++){if(y[i]!==x[i])return y[i]>x[i]?b:a;}return a;});
   }
+  // One line naming the formats that were not judged because no release is confirmed.
+  function unconfirmedNote(rows){
+    const names=(rows||[]).filter(r=>r.released===false&&!r.unavailable).map(r=>r.name);
+    return names.length?'公開を確認できていない方式（判定していません）：'+names.join('、'):'';
+  }
   function renderReason(row){
     const sub=row.subscores?`<div class="screeningSubscores subscoreGrid" style="display:grid;grid-template-columns:max-content max-content;column-gap:6px;row-gap:2px;align-items:center"><span>映像</span><span>${stars(row.subscores.picture)}</span><span>音響</span><span>${stars(row.subscores.audio)}</span></div>`:'';
     const src=row.sources&&row.sources.length?`<div class="screeningSources">${row.sources.map(s=>s.url?`<a target="_blank" rel="noopener noreferrer" href="${String(s.url)}">${String(s.label||'公式情報')} ↗</a>`:`<span>${String(s.label||'')}</span>`).join('')}</div>`:'';
     return `${sub}<div class="screeningReason">${row.reason}</div><div class="screeningEvidenceState">${row.availability}</div>${src}`;
   }
-  return {ORDER,LABELS,stars,normTitle,evidenceFor,extractedTraits,scoreMovie,pickBest,renderReason};
+  return {ORDER,LABELS,stars,normTitle,evidenceFor,extractedTraits,scoreMovie,pickBest,unconfirmedNote,renderReason};
 });

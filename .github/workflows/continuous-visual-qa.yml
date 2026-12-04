@@ -76,8 +76,9 @@ jobs:
           CINELVA_BASE_URL: http://127.0.0.1:8765
         run: node scripts/continuous-visual-qa.mjs
       - uses: actions/upload-artifact@v4
-        if: always() && steps.scope.outputs.run_visual == 'true'
+        continue-on-error: true
+        if: failure() && steps.scope.outputs.run_visual == 'true'
         with:
           name: continuous-visual-qa-${{ matrix.browser }}
           path: artifacts/continuous-qa/${{ matrix.browser }}/
-          retention-days: 7
+          retention-days: 3

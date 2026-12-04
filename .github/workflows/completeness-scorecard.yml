@@ -38,6 +38,8 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright:v1.55.0-noble
       options: --ipc=host
+    outputs:
+      metrics: ${{ steps.metrics.outputs.metrics }}
     steps:
       - uses: actions/checkout@v4
       - name: Trust the checked-out repository (container user differs)
@@ -60,14 +62,21 @@ jobs:
         run: CINEMAP_BROWSER=webkit node tests/product/mobile-score.mjs
       - name: Score broad performance bands
         run: node tests/product/performance-score.mjs
-      - name: Upload mobile score evidence
+      - id: metrics
+        name: Hand metrics to the score job
         if: always()
+        run: |
+          mkdir -p artifacts/completeness/metrics
+          echo "metrics=$(tar -C artifacts/completeness -czf - metrics | base64 -w0)" >> "$GITHUB_OUTPUT"
+      - name: Upload mobile score evidence
+        continue-on-error: true
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: completeness-mobile-metrics
           path: artifacts/completeness/
           if-no-files-found: warn
-          retention-days: 7
+          retention-days: 3
 
   journey-e2e:
     name: Scored core journeys
@@ -76,6 +85,8 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright:v1.55.0-noble
       options: --ipc=host
+    outputs:
+      metrics: ${{ steps.metrics.outputs.metrics }}
     steps:
       - uses: actions/checkout@v4
       - name: Trust the checked-out repository (container user differs)
@@ -96,19 +107,28 @@ jobs:
         run: CINEMAP_BROWSER=chromium node tests/journeys/core-journeys.mjs
       - name: Score WebKit core journeys
         run: CINEMAP_BROWSER=webkit node tests/journeys/core-journeys.mjs
-      - name: Upload journey score evidence
+      - id: metrics
+        name: Hand metrics to the score job
         if: always()
+        run: |
+          mkdir -p artifacts/completeness/metrics
+          echo "metrics=$(tar -C artifacts/completeness -czf - metrics | base64 -w0)" >> "$GITHUB_OUTPUT"
+      - name: Upload journey score evidence
+        continue-on-error: true
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: completeness-journey-metrics
           path: artifacts/completeness/
           if-no-files-found: warn
-          retention-days: 7
+          retention-days: 3
 
   data-compliance:
     name: Scored verified data contracts
     runs-on: ubuntu-24.04
     timeout-minutes: 8
+    outputs:
+      metrics: ${{ steps.metrics.outputs.metrics }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -156,14 +176,21 @@ jobs:
       - name: Map verified data metrics
         if: always()
         run: python scripts/map_data_compliance_metrics.py /tmp/data-status.json --output artifacts/completeness/metrics/data-compliance.json
-      - name: Upload data score evidence
+      - id: metrics
+        name: Hand metrics to the score job
         if: always()
+        run: |
+          mkdir -p artifacts/completeness/metrics
+          echo "metrics=$(tar -C artifacts/completeness -czf - metrics | base64 -w0)" >> "$GITHUB_OUTPUT"
+      - name: Upload data score evidence
+        continue-on-error: true
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: completeness-data-compliance-metrics
           path: artifacts/completeness/
           if-no-files-found: warn
-          retention-days: 7
+          retention-days: 3
 
   score:
     name: Completeness score
@@ -177,12 +204,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Download producer metrics
-        uses: actions/download-artifact@v4
-        with:
-          pattern: completeness-*-metrics
-          path: artifacts/completeness
-          merge-multiple: true
+      - name: Collect producer metrics
+        env:
+          MOBILE_METRICS: ${{ needs.mobile-e2e.outputs.metrics }}
+          JOURNEY_METRICS: ${{ needs.journey-e2e.outputs.metrics }}
+          DATA_METRICS: ${{ needs.data-compliance.outputs.metrics }}
+        run: |
+          mkdir -p artifacts/completeness/metrics
+          for payload in "$MOBILE_METRICS" "$JOURNEY_METRICS" "$DATA_METRICS"; do
+            if [ -n "$payload" ]; then echo "$payload" | base64 -d | tar -xzf - -C artifacts/completeness; fi
+          done
       - name: Calculate current score
         run: python scripts/score_quality.py --metrics artifacts/completeness/metrics --output artifacts/completeness/score.json
       - name: Fetch latest successful main baseline
@@ -230,7 +261,8 @@ jobs:
         if: always()
         run: cat artifacts/completeness/score.md >> "$GITHUB_STEP_SUMMARY"
       - name: Upload final score
-        if: always()
+        continue-on-error: true
+        if: always() && github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: completeness-score

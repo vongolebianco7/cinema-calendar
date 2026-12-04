@@ -1125,6 +1125,8 @@
         ''+'<span class="director-film-rate-slot" data-film-index="'+index+'"></span></div></article>';
     };
     const show=(group,row)=>{
+      if(state.extrasPromise&&!state.directorPosters){state.extrasPromise.then(()=>{if(row.isConnected&&row.getAttribute('aria-expanded')!=='true')show(group,row);});return;}
+      if(state.directorPosters)for(const film of group.filmography.films){const art=state.directorPosters.get(String(film.id));if(art&&(!film.poster||!group.filmography.watched.has(String(film.id))))film.poster=art;}
       list.querySelectorAll('.director-pick').forEach(button=>{button.classList.toggle('active',button===row);button.setAttribute('aria-expanded',String(button===row));});
       const {director,watched,watchedCount,catalogAvailable}=group.filmography;
       const films=[...group.filmography.films].sort((a,b)=>(directorFilmYear(a,group.name)||9999)-(directorFilmYear(b,group.name)||9999)||String(a.title||'').localeCompare(String(b.title||''),'ja'));
@@ -1381,6 +1383,20 @@
     window.addEventListener('storage',event=>{if(event.key===Records.KEY||event.key===null){try{setRecords(Records.all());populateYears();drawYearCalendar();}catch(error){notify(`他のタブの記録を読み込めません：${error.message}`);}}});
   }
   function openKnownMovie(id){const existing=Insights.directorViewingRecord(state.records,{id}),movie=byId.get(String(id)),title=movie?.title||existing?.title;if(!title){notify('この作品の情報が未収録です。作品検索から追加してください。');return;}location.href='../search.html?'+new URLSearchParams({search:title});}
+  function loadDirectorExtras(){
+    if(state.extrasPromise)return state.extrasPromise;
+    const read=url=>fetch(url).then(response=>{if(!response.ok)throw Error('HTTP '+response.status);return response.json();});
+    const fromSource=()=>read('../data/directors-mobile.json').then(full=>({posters:Object.fromEntries(Object.entries(full.directors||{}).map(([key,d])=>[key,Object.fromEntries((d.works||[]).filter(w=>w.poster).map(w=>[w.id,w.poster]))])),biographies:Object.fromEntries(Object.entries(full.directors||{}).map(([key,d])=>[key,d.biography_ja]))}));
+    return state.extrasPromise=read('../data/directors-extras.json').catch(fromSource).then(data=>{
+      const byWork=new Map();
+      for(const [key,director] of Object.entries(state.directors||{})){
+        if(data.biographies?.[key])director.biography_ja=data.biographies[key];
+        for(const work of director.works||[]){const art=data.posters?.[key]?.[work.id];if(!art)continue;work.poster=art;byWork.set(String(work.id),art);}
+      }
+      for(const [id,art] of byWork){const movie=byId.get(id);if(movie&&!movie.poster)movie.poster=art;}
+      state.directorPosters=byWork;
+    }).catch(()=>{state.extrasPromise=null;state.directorPosters=null;});
+  }
   async function init() {
     try { setRecords(Records.all()); } catch(error) { notify(`保存データを読み込めません：${error.message}`); return; }
     const load=async(url,fallback)=>{
@@ -1403,14 +1419,36 @@
       }
       return fallback;
     };
-    const [movieData,awardData,directorData]=await Promise.all([load('../data/movies.json',{movies:[]}),load('../data/awards.json?v=20261025-verified-artwork',{awards:[]}),load('../data/directors-mobile.json?v=20261019-mobile-catalog',{directors:{}})]);
+    // Deploys also publish lighter copies; a checkout without them uses the sources.
+    const optional=async url=>{
+      try{const response=await (globalThis.cinelvaEarly?globalThis.cinelvaEarly.take(url):fetch(url));return response.ok?await response.json():null;}
+      catch(_){return null;}
+    };
+    const [movieData,awardData,directorData]=await Promise.all([
+      optional('../data/movies-lite.json').then(lite=>lite?.movies?.length?lite:load('../data/movies.json',{movies:[]})),
+      load('../data/awards.json?v=20261025-verified-artwork',{awards:[]}),
+      optional('../data/directors-core.json').then(async core=>{
+        if(!Object.keys(core?.directors||{}).length)return load('../data/directors-mobile.json?v=20261019-mobile-catalog',{directors:{}});
+        core.artwork=new Set();
+        for(const director of Object.values(core.directors))for(const work of director.works||[]){
+          if(work.u){work.source_url='https://www.themoviedb.org/movie/'+work.id;delete work.u;}
+          if(work.p){core.artwork.add(String(work.id));delete work.p;}
+        }
+        core.deferred=true;return core;
+      })
+    ]);
     // If the compact catalog has not been deployed yet, fall back to the full sourced snapshot.
     if(!Object.keys(directorData.directors||{}).length){
       const original=await load('../data/directors.json?v=20261019-full-catalog',{directors:{}});
       Object.assign(directorData,original);
     }
     state.movies=movieData.movies||[];state.awards=awardData.awards||[];state.awardCoverage=awardData.coverage||{};state.directors=directorData.directors||{};for(const director of Object.values(state.directors))for(const work of director.works||[]){if(!isDirectorCredit(work,director.name))continue;byId.set(String(work.id),{...work,director:work.director||director.name});}for(const movie of [...(awardData.catalog||[]),...state.movies]){const old=byId.get(String(movie.id))||{};byId.set(String(movie.id),{...globalThis.CinelvaGlobalSearch.filmMedium.mergeFilmMetadata(old,movie),poster:movie.poster||old.poster||'',year:movie.year||old.year||Number(String(movie.date||'').slice(0,4))||null});}state.movies=[...byId.values()];
+    const extras=directorData.deferred?loadDirectorExtras():null;
+    let savedView='';try{savedView=sessionStorage.getItem(TAB_STORAGE_KEY)||'';}catch(_){}
+    // Wait only when the first screen needs artwork that the extras carry, so nothing visibly swaps.
+    if(extras&&(savedView==='awards'||savedView==='watchlist'||/[?&]tab=/.test(location.search)||state.records.some(record=>{const id=String(record.tmdbId??record.tmdb_id??record.id);return !record.poster&&directorData.artwork.has(id)&&!byId.get(id)?.poster;})))await extras;
     populateYears();bindEvents();drawYearCalendar();
+    extras?.then(()=>{if(savedView!=='awards')renderAwards();});
     // Restore the selected tab after a refresh, without affecting record deep links.
     try {
       const savedTab = sessionStorage.getItem(TAB_STORAGE_KEY);

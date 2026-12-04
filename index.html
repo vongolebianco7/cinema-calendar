@@ -513,10 +513,10 @@ function groupedMovieCards(weekMovies,modeName){
     let avId=globalThis.CinelvaMovieIdentity?.id(m)||m.tmdbId||m.tmdb_id||m.id,av=(availabilitySnapshot.movies||{})[String(avId)],flat=CinelvaDataQuality.availabilityIsFresh(av)?(av.flatrate||av.services||[]):[],rent=CinelvaDataQuality.availabilityIsFresh(av)?(av.rent||[]):[],badges=[...flat.map(s=>"見放題 "+s),...rent.map(s=>"レンタル "+s)].slice(0,3).map(s=>'<span>'+s+'</span>').join("");
     if(!badges){const announced=globalThis.CinelvaOfficialOffers?.verifiedEvent(m);badges=announced?'<span title="公式発表による配信開始日">'+announced.service+' · 配信開始</span>':'<span class="availabilityUnknown">配信先未確認</span>';}
     const serviceTags=cardGroup.services.map(name=>colorTag(name,streamServiceColor(name))).join('');
-    return '<article class="streamMovie" data-mi="'+idx+'"><div class="streamMoviePoster" data-now-film-id="'+(globalThis.CinelvaCalendarNowPlaying?.id(m)||'')+'">'+(m.poster?'<img src="'+m.poster+'" alt="'+esc(m.title)+'のポスター" loading="lazy">':missingPoster())+'<span class="streamMovieDate '+(hasPeriod?'isPeriod':'isSameAsGroup')+'">'+date+'</span></div><div class="streamMovieServices" aria-label="配信サービス">'+serviceTags+'</div>'+(badges?'<div class="streamMovieAvail">'+badges+'</div>':'')+'<div class="streamMovieTitle">'+m.title+'</div><div class="streamMovieRuntime">'+runtimeLabel+'</div></article>'
+    return '<article class="streamMovie" data-mi="'+idx+'"><div class="streamMoviePoster" data-now-film-id="'+(globalThis.CinelvaCalendarNowPlaying?.id(m)||'')+'">'+(m.poster?'<img src="'+String(m.poster).replace("/t/p/w500/","/t/p/w342/")+'" alt="'+esc(m.title)+'のポスター" loading="lazy">':missingPoster())+'<span class="streamMovieDate '+(hasPeriod?'isPeriod':'isSameAsGroup')+'">'+date+'</span></div><div class="streamMovieServices" aria-label="配信サービス">'+serviceTags+'</div>'+(badges?'<div class="streamMovieAvail">'+badges+'</div>':'')+'<div class="streamMovieTitle">'+m.title+'</div><div class="streamMovieRuntime">'+runtimeLabel+'</div></article>'
    }
    let groupName=service(m),kind=groupName==="午前十時の映画祭"?"asa10":groupName==="リバイバル上映"?"revival":"theatrical";
-   return '<article class="streamMovie" data-mi="'+idx+'"><div class="streamMoviePoster" data-now-film-id="'+(globalThis.CinelvaCalendarNowPlaying?.id(m)||'')+'">'+(m.poster?'<img src="'+m.poster+'" alt="'+esc(m.title)+'のポスター" loading="lazy">':'<div class="theatricalPosterFallback">'+m.title+'</div>')+'<span class="streamMovieDate '+(hasPeriod?'isPeriod':'isSameAsGroup')+'">'+date+'</span></div>'+(kind==='theatrical'?'':colorTag(groupName,kind==='asa10'?'#c69232':'#7d5aa8'))+'<div class="streamMovieTitle">'+m.title+'</div><div class="streamMovieRuntime">'+runtimeLabel+'</div></article>'
+   return '<article class="streamMovie" data-mi="'+idx+'"><div class="streamMoviePoster" data-now-film-id="'+(globalThis.CinelvaCalendarNowPlaying?.id(m)||'')+'">'+(m.poster?'<img src="'+String(m.poster).replace("/t/p/w500/","/t/p/w342/")+'" alt="'+esc(m.title)+'のポスター" loading="lazy">':'<div class="theatricalPosterFallback">'+m.title+'</div>')+'<span class="streamMovieDate '+(hasPeriod?'isPeriod':'isSameAsGroup')+'">'+date+'</span></div>'+(kind==='theatrical'?'':colorTag(groupName,kind==='asa10'?'#c69232':'#7d5aa8'))+'<div class="streamMovieTitle">'+m.title+'</div><div class="streamMovieRuntime">'+runtimeLabel+'</div></article>'
   }).join("");
   return '<div class="weekGroup'+(cardGroups.length===1?' singleMovieDate':'')+'"><div class="weekGroupHead"><div class="weekGroupTitle">'+group.slice(5).replace('-','/')+'</div><div class="weekGroupCount">'+cardGroups.length+'作品</div></div><div class="streamingWeekMovies">'+cards+'</div></div>'
  }).join("")
@@ -1057,7 +1057,7 @@ function patchCalendarPosters(){
  document.querySelectorAll('[data-mi]').forEach(card=>{
   const movie=movies[Number(card.dataset.mi)],box=card.querySelector('.streamMoviePoster,.tvMoviePoster');
   if(!movie?.poster||!box||box.querySelector('img'))return;
-  const image=document.createElement('img');image.alt=movie.title+'のポスター';image.loading='lazy';image.src=movie.poster;
+  const image=document.createElement('img');image.alt=movie.title+'のポスター';image.loading='lazy';image.src=String(movie.poster).replace("/t/p/w500/","/t/p/w342/");
   const keep=[...box.querySelectorAll('.streamMovieDate')];box.replaceChildren(image,...keep);
  });
 }

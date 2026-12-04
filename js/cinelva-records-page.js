@@ -1388,7 +1388,8 @@
       for(let attempt=0;attempt<(essential?3:1);attempt++){
         try{
           /* The URL is version-stamped, so the first attempt may use the HTTP cache; only retries bypass it. */
-          const response=await fetch(url,{cache:essential&&attempt>0?'no-store':'default'});
+          const options={cache:essential&&attempt>0?'no-store':'default'};
+          const response=await (attempt===0&&globalThis.cinelvaEarly?globalThis.cinelvaEarly.take(url,options):fetch(url,options));
           if(!response.ok)throw new Error('HTTP '+response.status);
           const result=await response.json();
           if(essential&&(!result.directors||!Object.keys(result.directors).length))throw new Error('Empty director catalog');

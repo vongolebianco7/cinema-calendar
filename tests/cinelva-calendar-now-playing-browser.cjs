@@ -34,7 +34,7 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
     for(let i=0;!pinned&&i<24&&!(await sirat.count());i++){await page.locator('#prev').click();await page.waitForTimeout(150);}
     await sirat.waitFor();
     assert.equal(await sirat.locator('.streamMovieDate').innerText(),'11/05','Sirāt appears on its verified November 5 streaming date');
-    assert.equal(await sirat.locator('img').getAttribute('src'),'https://image.tmdb.org/t/p/w500/wcJ4lx6arqF3WsjUmXmeGR65wOB.jpg','Sirāt uses the canonical TMDB poster');
+    assert.equal(await sirat.locator('img').getAttribute('src'),'https://image.tmdb.org/t/p/w342/wcJ4lx6arqF3WsjUmXmeGR65wOB.jpg','Sirāt uses the canonical TMDB poster');
     await sirat.click();
     const netflixLink=page.locator('#detail .links a[href="https://www.netflix.com/jp/title/82169786"]');
     await netflixLink.waitFor();

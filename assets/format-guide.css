@@ -139,7 +139,7 @@ html:not([data-theme="light"]) .fmtModes button[aria-pressed="true"],html:not([d
 .ratioSlider .ratioStageValue span{font-size:16px;font-weight:700}
 
 /* 比較タブ: 1本のバーで画角・音響・体感を切り替える */
-.expTab,.expTab:nth-child(-n+3){grid-column:span 3}
+.expTab,.expTab:nth-child(-n+3){grid-column:span 6}
 .fmtList[hidden]{display:none}
 .fmtGroup{margin-top:34px}
 .ratioSlider .ratioPresets button{flex:1 1 30%;padding:0 4px}

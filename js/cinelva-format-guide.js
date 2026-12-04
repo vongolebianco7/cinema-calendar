@@ -162,6 +162,9 @@
   const RENDERERS = { theater: ['fgTheater', renderTheater], price: ['fgPrice', renderPrice] };
   const done = new Set();
   function ensure(key) {
+    if (key === 'theater' || key === 'price') { render('theater'); render('price'); }
+  }
+  function render(key) {
     const r = RENDERERS[key]; if (!r || done.has(key)) return; const host = document.getElementById(r[0]); if (!host) return;
     done.add(key); Promise.resolve(r[1](host)).catch(() => { host.innerHTML = '<p class="fgEmpty">読み込めませんでした。時間をおいてお試しください。</p>'; });
   }

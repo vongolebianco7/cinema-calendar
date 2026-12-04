@@ -17,12 +17,11 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   const base=`http://127.0.0.1:${port}/experience.html`;
   const noOverflow=async label=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,label+': no horizontal overflow');
   await page.goto(base,{waitUntil:'domcontentloaded'});
-  assert.equal(await page.locator('[data-exp-tab]').count(),4);
+  assert.equal(await page.locator('[data-exp-tab]').count(),2);
   assert.equal(await page.locator('[data-exp-tab="now"]').count(),0,'上映中タブは置かない');
   assert.equal(await page.locator('[data-exp-tab="glossary"]').count(),0,'用語タブは置かない');
   assert.equal(await page.locator('[data-exp-tab="quiz"]').count(),0,'診断タブは置かない');
   // 拡大上映の見分け方は画角タブにある。
-  await page.locator('[data-exp-tab="aspect"]').click();
   assert.match(await page.locator('#aspect .fgHowTo').innerText(),/拡大上映/);
   await noOverflow('aspect');
   // 劇場・座席
@@ -35,7 +34,6 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   assert.deepEqual(order,['どの席がいい？','方式ごとの映画館']);
   await noOverflow('theater');
   // 料金: 割引＋追加料金の合計
-  await page.locator('[data-exp-tab="price"]').click();
   await page.selectOption('#fgBase','service');await page.selectOption('#fgFmt','imax');
   assert.match(await page.locator('#fgTotal strong').innerText(),/1,800円〜2,200円/);
   await noOverflow('price');

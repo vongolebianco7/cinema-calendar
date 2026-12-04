@@ -11,7 +11,7 @@ class ExperienceVisualPolishTests(unittest.TestCase):
         self.assertIn('この比較では通常上映をシネマスコープ（2.39:1）として表示', self.text)
 
     def test_dolby_atmos_and_cinema_are_separately_labeled(self):
-        self.assertIn('<h3>Dolby Cinema</h3>', self.text)
+        self.assertIn('<b>Dolby Cinema</b>', self.text)
         self.assertIn('Dolby Atmos対応スクリーンを見る →', self.text)
         self.assertIn('Dolby Cinema対応スクリーンを見る →', self.text)
 

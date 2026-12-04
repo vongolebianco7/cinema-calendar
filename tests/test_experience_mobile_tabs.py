@@ -11,7 +11,7 @@ class ExperienceMobileTabsTests(unittest.TestCase):
         self.assertIn('class="expTabs"', text)
         for key, label in [
             ("recommend", "おすすめ"),
-            ("aspect", "比較"),
+            ("theater", "劇場・料金"),
         ]:
             self.assertIn(f'data-exp-tab="{key}"', text)
             self.assertIn(label, text)

@@ -17,7 +17,7 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   const base=`http://127.0.0.1:${port}/experience.html`;
   const noOverflow=async label=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,label+': no horizontal overflow');
   await page.goto(base,{waitUntil:'domcontentloaded'});
-  assert.equal(await page.locator('[data-exp-tab]').count(),7);
+  assert.equal(await page.locator('[data-exp-tab]').count(),6);
   assert.equal(await page.locator('[data-exp-tab="now"]').count(),0,'上映中タブは置かない');
   assert.equal(await page.locator('[data-exp-tab="glossary"]').count(),0,'用語タブは置かない');
   assert.equal(await page.locator('[data-exp-tab="quiz"]').count(),0,'診断タブは置かない');
@@ -39,6 +39,9 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   await page.selectOption('#fgBase','service');await page.selectOption('#fgFmt','imax');
   assert.match(await page.locator('#fgTotal strong').innerText(),/1,800円〜2,200円/);
   await noOverflow('price');
+  // 旧「映像」タブへのリンクは画角・映像タブを開く。
+  await page.goto(base+'?tab=visual',{waitUntil:'domcontentloaded'});
+  assert.equal(await page.locator('#aspect').isVisible(),true);
   // ?tab= ディープリンク
   await page.goto(base+'?tab=price',{waitUntil:'domcontentloaded'});
   await page.locator('#fgTotal strong').waitFor();
@@ -46,11 +49,15 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   // ライト表示でも、暗いカード上の見出し（画角タブ）が読める明るい色になる。
   await page.goto(base+'?tab=aspect',{waitUntil:'domcontentloaded'});
   await page.evaluate(()=>{document.documentElement.dataset.theme='light'});
+  await page.locator('.ratioPresets button[data-v="1"]').click();
+  assert.equal(await page.locator('#ratioSliderName').innerText(),'Dolby Cinema');
+  await page.locator('.fmtModes [data-mode="list"]').click();
+  assert.equal(await page.locator('#ratioSlider').isVisible(),false);
+  await noOverflow('aspect list');
   const headLum=await page.locator('.ratioExactHead b').first().evaluate(el=>{const [r,g,b]=getComputedStyle(el).color.match(/[\d.]+/g).map(Number);return (0.2126*r+0.7152*g+0.0722*b)/255});
   assert.ok(headLum>0.7,'light theme: card heading on dark card must be light ('+headLum+')');
-  // 海中シーンの動き: 画角の3枚と映像の3枚すべてに、画像と同じ位置・大きさで効果レイヤーが重なる。
-  assert.equal(await page.locator('.ratioViewport .seaFx').count(),3);
-  assert.equal(await page.locator('.qScreen .seaFx').count(),3);
+  // 海中シーンの動き: 方式比較の5枚すべてに、画像と同じ位置・大きさで効果レイヤーが重なる。
+  assert.equal(await page.locator('.ratioViewport .seaFx').count(),5);
   const fxFit=await page.locator('.gtExact .ratioViewport').evaluate(el=>{const r=el.getBoundingClientRect(),f=el.querySelector('.seaFx').getBoundingClientRect();return Math.abs(r.width/r.height-f.width/f.height)<0.03&&Math.abs(r.top-f.top)<2});
   assert.equal(fxFit,true,'IMAX GT: effect layer matches the 1.43:1 image');
   // おすすめの判定結果: 注釈は「判定のしくみ」にまとめ、共有ボタンを出す。

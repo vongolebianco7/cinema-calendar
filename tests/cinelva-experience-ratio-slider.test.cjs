@@ -6,28 +6,23 @@ const test = require('node:test');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'experience.html'), 'utf8');
 
-test('画角タブに画面比スライダーがあり、1.43〜2.39の範囲と3つのプリセットを持つ', () => {
-  assert.match(html, /id="ratioSliderInput"[^>]*min="143"[^>]*max="239"/);
-  for (const ratio of ['143', '190', '239']) assert.match(html, new RegExp(`data-r="${ratio}"`));
-  assert.match(html, /aria-label="画面の縦横比"/);
+test('画角・映像タブのバーで5つの上映方式を切り替えられる', () => {
+  assert.match(html, /id="ratioSliderInput"[^>]*min="0"[^>]*max="4"/);
+  for (const v of ['0', '1', '2', '3', '4']) assert.match(html, new RegExp(`data-v="${v}"`));
+  for (const name of ['通常上映', 'Dolby Cinema', 'IMAXデジタル', 'IMAXレーザー', 'IMAXレーザー/GT']) assert.ok(html.includes(`['${name}',`));
 });
 
-test('スライダーは画角タブ(#aspect)の内側にあり、既存の3比較カードより前にある', () => {
+test('バー表示と並べて見る表示を切り替えられ、どちらも画角・映像タブ内にある', () => {
   const start = html.indexOf('id="aspect"');
   const slider = html.indexOf('id="ratioSlider"');
-  const cards = html.indexOf('class="ratioCompareExact"');
+  const cards = html.indexOf('class="ratioCompareExact" hidden');
   assert.ok(start > 0 && slider > start && cards > slider);
+  assert.match(html, /data-mode="bar"/);
+  assert.match(html, /data-mode="list"/);
 });
 
-test('隠れる高さは1.43を基準に(1-1.43/比率)/2で計算され、1.43では0%・2.39では約20%', () => {
-  const bar = ratio => (1 - 1.43 / ratio) / 2 * 100;
-  assert.equal(bar(1.43), 0);
-  assert.ok(Math.abs(bar(2.39) - 20.08) < 0.1);
+test('隠れる高さは1.43を基準に計算し、追加の外部通信を持たない', () => {
   assert.ok(html.includes('(1-1.43/r)/2*100'));
-});
-
-test('追加の外部通信を持たず、既存の画像変数(--aspect-base)だけを使う', () => {
-  const block = html.slice(html.indexOf('id="ratioSlider"'), html.indexOf('class="ratioCompareExact"'));
+  const block = html.slice(html.indexOf('id="ratioSlider"'), html.indexOf('class="fgHowTo"'));
   assert.ok(!/https?:\/\//.test(block));
-  assert.ok(html.includes('background-image:var(--aspect-base,none)'));
 });

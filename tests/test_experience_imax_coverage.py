@@ -22,7 +22,7 @@ class ExperienceImaxCoverageTests(unittest.TestCase):
         self.assertIn('id="formatFinder"', text)
         self.assertIn('data-exp-tab="recommend"', text)
         self.assertIn('data-exp-tab="aspect"', text)
-        self.assertIn('data-exp-tab="visual"', text)
+        self.assertNotIn('data-exp-tab="visual"', text)
         self.assertIn('data-exp-tab="audio"', text)
         self.assertIn('data-exp-tab="special"', text)
         self.assertNotIn('id="experienceCompare"', text)

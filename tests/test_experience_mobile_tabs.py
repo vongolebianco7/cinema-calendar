@@ -11,8 +11,7 @@ class ExperienceMobileTabsTests(unittest.TestCase):
         self.assertIn('class="expTabs"', text)
         for key, label in [
             ("recommend", "おすすめ"),
-            ("aspect", "画角"),
-            ("visual", "映像"),
+            ("aspect", "画角・映像"),
             ("audio", "音響"),
             ("special", "体感"),
         ]:

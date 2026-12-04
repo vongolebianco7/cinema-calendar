@@ -53,10 +53,11 @@ jobs:
               out.write(message + '\n')
           PY
       - name: Upload Python failure inventory
+        continue-on-error: true
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: legacy-python-suite-diagnostics
           path: artifacts/python-suite/
-          retention-days: 14
+          retention-days: 3
           if-no-files-found: warn

@@ -50,8 +50,9 @@ jobs:
       - name: Test mobile calendar
         run: node tests/cinelva-mobile-layout.cjs
       - uses: actions/upload-artifact@v4
-        if: always()
+        continue-on-error: true
+        if: failure()
         with:
           name: cinelva-mobile-screenshots
           path: test-results/cinelva/
-          retention-days: 7
+          retention-days: 3

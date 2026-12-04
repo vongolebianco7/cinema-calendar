@@ -41,6 +41,10 @@ on:
       - '!data/rankings/*.json'
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -88,9 +92,11 @@ jobs:
       - name: Reject compilation changes to tracked source
         run: git diff --exit-code -- backend
       - name: Preserve dependency evidence
+        continue-on-error: true
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: backend-dependency-license-inventory
+          retention-days: 3
           path: dependency-license-inventory.json
           if-no-files-found: error

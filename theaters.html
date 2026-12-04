@@ -153,6 +153,8 @@ html,body{overflow-x:hidden}
 .quickPrefectures{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}.quickPrefectures .formatFilter{min-height:40px;padding:9px 14px;font-size:13px}.moreResults{display:block;width:100%;margin:16px 0 4px;min-height:46px;border:1px solid #444;background:#151515;color:#eee;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer}.moreResults:focus-visible,.formatFilter:focus-visible{outline:2px solid #9dc8ff;outline-offset:2px}
 /* Phones: each theater becomes a card instead of an 8-column table that needs sideways swiping. */
 @media(max-width:600px){
+ .theaterTable td.isUnknown{display:none!important}
+ .theaterTable tr.noEquipment td.noEquipmentNote{display:block;color:#8f949c;font-size:12px;padding:3px 0}
  .tableHint{display:none!important}
  .theaterTableWrap{overflow:visible;border:0}
  .theaterTable,.theaterTable tbody{display:block;min-width:0!important;width:100%}
@@ -167,6 +169,9 @@ html,body{overflow-x:hidden}
  .theaterTable .tableLinks a,.theaterTable .tableLinks button{min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid #444;border-radius:999px}
  html[data-theme="light"] .theaterTable tr{background:#fffefa;border-color:#d8d2c4}
 }
+.theaterTable td.noEquipmentNote{display:none}
+.nearMeRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.nearMeRow button{min-height:40px;padding:0 16px;border:1px solid #444;border-radius:999px;background:transparent;color:inherit;font:700 13px system-ui;cursor:pointer}.nearMeRow button[aria-pressed="true"]{background:#d8b56a;color:#1a1a1a;border-color:#d8b56a}#nearMeNote{flex:1 1 200px;color:#8f949c;font-size:11px;line-height:1.5}
+html[data-theme="light"] .nearMeRow button{border-color:#998560}html[data-theme="light"] #nearMeNote{color:#5b5f58}
 .theaterTableWrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border-top:1px solid var(--line);border-bottom:1px solid var(--line);scrollbar-width:thin}
 .theaterTable{width:100%;min-width:860px;border-collapse:collapse;table-layout:auto;font-size:12px}
 .theaterTable th,.theaterTable td{padding:11px 10px;border-bottom:1px solid #252525;text-align:left;vertical-align:top;white-space:nowrap}
@@ -188,7 +193,7 @@ html,body{overflow-x:hidden}
 .gBrandImage{width:33px!important;height:33px!important;object-fit:contain!important;flex:none}
 .gBrandWord{color:#f2dfbb;font:600 21px/1 Georgia,"Times New Roman",serif;letter-spacing:-.045em;white-space:nowrap}
 @media(max-width:370px){.gBrandImage{width:29px!important;height:29px!important}.gBrandWord{font-size:18px}}
-</style><link rel="stylesheet" href="assets/theme.css?v=20261204-rate-slot">
+</style><link rel="stylesheet" href="assets/theme.css?v=20261205-gold-wordmark">
 <meta property="og:image" content="https://cinelva.app/assets/cinelva-og.png?v=20261201-icon"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://cinelva.app/assets/cinelva-og.png?v=20261201-icon">
 <style id="cinelva-movie-row-alignment">
 /* CINELVA shared movie-row alignment: equal columns, card heights and actions. */
@@ -199,7 +204,7 @@ html,body{overflow-x:hidden}
 .presetShelfGrid img,.cinelva-discover-review-wrap .poster img,#grid .cinelva-rate-wrap .poster img{display:block;width:100%;height:100%;object-fit:cover}
 .cinelva-discover-review,.rankReviewWrap>[data-rank-review],.awardCard [data-rank-review]{margin-top:auto!important;width:100%!important;min-width:0!important;flex:0 0 auto!important}
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge{box-sizing:border-box!important;width:100%!important;min-width:0!important;margin:0!important}
-</style><link rel="stylesheet" href="assets/cinema-discounts.css?v=20261030-calendar-top3">
+</style><link rel="stylesheet" href="assets/cinema-discounts.css?v=20261205-merged">
 </head>
 <body>
 
@@ -228,7 +233,6 @@ html,body{overflow-x:hidden}
 <main class="wrap">
 <section class="hero"><h1>映画館を探す</h1><a class="experienceCta" href="experience.html"><span>IMAX・Dolby・4DX</span><b>上映方式を比較</b><i>→</i></a></section>
 
-<section id="discounts" aria-label="映画館の料金・割引比較"></section>
 <section class="section">
  <div class="sectionHead"><h2 id="directory">映画館を検索</h2><span id="scheduleMeta">読み込み中…</span></div>
  <div class="search"><input id="q" type="search" enterkeyhint="search" autocomplete="off" aria-label="映画館名・住所・地域で検索" placeholder="映画館名・住所・地域を入力"></div>
@@ -245,19 +249,21 @@ html,body{overflow-x:hidden}
   <button class="formatFilter" data-format-filter="MX4D">MX4D</button>
   <button class="formatFilter" data-format-filter="ScreenX">ScreenX</button>
  </div>
- <div class="prefectureFilterRow"><label for="prefectureFilter">都道府県で絞り込む</label><select id="prefectureFilter" aria-label="都道府県で映画館を絞り込む"><option value="">すべての都道府県</option><option value="北海道">北海道</option><option value="青森県">青森県</option><option value="岩手県">岩手県</option><option value="宮城県">宮城県</option><option value="秋田県">秋田県</option><option value="山形県">山形県</option><option value="福島県">福島県</option><option value="茨城県">茨城県</option><option value="栃木県">栃木県</option><option value="群馬県">群馬県</option><option value="埼玉県">埼玉県</option><option value="千葉県">千葉県</option><option value="東京都">東京都</option><option value="神奈川県">神奈川県</option><option value="新潟県">新潟県</option><option value="富山県">富山県</option><option value="石川県">石川県</option><option value="福井県">福井県</option><option value="山梨県">山梨県</option><option value="長野県">長野県</option><option value="岐阜県">岐阜県</option><option value="静岡県">静岡県</option><option value="愛知県">愛知県</option><option value="三重県">三重県</option><option value="滋賀県">滋賀県</option><option value="京都府">京都府</option><option value="大阪府">大阪府</option><option value="兵庫県">兵庫県</option><option value="奈良県">奈良県</option><option value="和歌山県">和歌山県</option><option value="鳥取県">鳥取県</option><option value="島根県">島根県</option><option value="岡山県">岡山県</option><option value="広島県">広島県</option><option value="山口県">山口県</option><option value="徳島県">徳島県</option><option value="香川県">香川県</option><option value="愛媛県">愛媛県</option><option value="高知県">高知県</option><option value="福岡県">福岡県</option><option value="佐賀県">佐賀県</option><option value="長崎県">長崎県</option><option value="熊本県">熊本県</option><option value="大分県">大分県</option><option value="宮崎県">宮崎県</option><option value="鹿児島県">鹿児島県</option><option value="沖縄県">沖縄県</option></select></div>
+ <div class="prefectureFilterRow"><label for="prefectureFilter">都道府県で絞り込む</label><select id="prefectureFilter" aria-label="都道府県で映画館を絞り込む"><option value="">すべての都道府県</option><option value="未登録">都道府県が未登録</option><option value="北海道">北海道</option><option value="青森県">青森県</option><option value="岩手県">岩手県</option><option value="宮城県">宮城県</option><option value="秋田県">秋田県</option><option value="山形県">山形県</option><option value="福島県">福島県</option><option value="茨城県">茨城県</option><option value="栃木県">栃木県</option><option value="群馬県">群馬県</option><option value="埼玉県">埼玉県</option><option value="千葉県">千葉県</option><option value="東京都">東京都</option><option value="神奈川県">神奈川県</option><option value="新潟県">新潟県</option><option value="富山県">富山県</option><option value="石川県">石川県</option><option value="福井県">福井県</option><option value="山梨県">山梨県</option><option value="長野県">長野県</option><option value="岐阜県">岐阜県</option><option value="静岡県">静岡県</option><option value="愛知県">愛知県</option><option value="三重県">三重県</option><option value="滋賀県">滋賀県</option><option value="京都府">京都府</option><option value="大阪府">大阪府</option><option value="兵庫県">兵庫県</option><option value="奈良県">奈良県</option><option value="和歌山県">和歌山県</option><option value="鳥取県">鳥取県</option><option value="島根県">島根県</option><option value="岡山県">岡山県</option><option value="広島県">広島県</option><option value="山口県">山口県</option><option value="徳島県">徳島県</option><option value="香川県">香川県</option><option value="愛媛県">愛媛県</option><option value="高知県">高知県</option><option value="福岡県">福岡県</option><option value="佐賀県">佐賀県</option><option value="長崎県">長崎県</option><option value="熊本県">熊本県</option><option value="大分県">大分県</option><option value="宮崎県">宮崎県</option><option value="鹿児島県">鹿児島県</option><option value="沖縄県">沖縄県</option></select></div>
+ <div class="nearMeRow"><button type="button" id="nearMe" aria-pressed="false">現在地から近い順</button><span id="nearMeNote">位置情報は並べ替えにだけ使い、送信・保存しません。座標のある映画館のみ対象です。</span></div>
 </div>
 
  <div class="meta" id="meta" role="status" aria-live="polite"></div>
  <div class="grid" id="grid"></div>
- <details class="schedulePanel" style="margin-top:28px"><summary style="cursor:pointer;font-size:16px;font-weight:800;padding:14px 0">上映時間を確認する</summary><div class="pickerLabel">映画館名を指定</div><div id="scheduleStale" class="verifiedNote" hidden>上映時刻の自動更新が24時間以内に確認できていません。取得済みの上映時刻は表示せず、各映画館の公式サイトへご案内します。</div><div class="search"><input id="scheduleQ" placeholder="映画館名・地域を入力"></div><div class="chips" id="theaterChips"></div><div id="theaterDetail"></div></details>
+ <details class="schedulePanel" style="margin-top:28px"><summary style="cursor:pointer;font-size:16px;font-weight:800;padding:14px 0">上映時間を確認する</summary><div class="pickerLabel">映画館名を指定</div><div id="scheduleStale" class="verifiedNote" hidden>現在、Cinelvaでは上映時刻を掲載していません。各映画館の公式サイトでご確認ください。</div><div class="search"><input id="scheduleQ" aria-label="上映時間を調べる映画館名・地域" placeholder="映画館名・地域を入力"></div><div class="chips" id="theaterChips"></div><div id="theaterDetail"></div></details>
 </section>
+<section id="discounts" aria-label="映画館の料金・割引比較"></section>
 
 
 
 <div class="note" id="theaterOperationNote">所在地データには過去の施設が含まれる場合があります。営業状況は未確認です。来館前に映画館の公式情報をご確認ください。</div>
 <div class="note" id="osmAttribution">映画館の所在地データの一部は <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>（ODbL）を利用しています。</div>
-<div class="note">上映時刻は24時間以内に確認できた映画館公式データのみ表示します。データが古い場合は時刻を隠して公式スケジュールへ案内します。鑑賞前にも公式情報を確認してください。<br><a href="credits.html">Credits / Data Sources</a></div>
+<div class="note">現在、上映時刻の掲載は停止しています。上映スケジュールは各映画館の公式サイトでご確認ください。掲載を再開した後も、24時間以内に確認できた映画館公式データのみ表示します。<br><a href="credits.html">Credits / Data Sources</a></div>
 </main>
 <script src="js/cinelva-cinema-discounts.js?v=20261030-calendar-top3"></script>
 <script src="js/cinelva-theater-quality.js?v=20261204-perf2"></script>
@@ -338,10 +344,11 @@ async function loadDirectory(base){
  try{const r=await fetch('data/cinema_discounts.json');if(r.ok){const d=await r.json();const venues=d.venues||[];officialCinemaTheaters=(d.regionalCoverage||[]).flatMap(region=>(region.theaters||[]).map(name=>({name,prefecture:region.prefecture,municipality:'',address:'',source:'cinema-discounts-official',source_id:region.prefecture+'-'+name,website:'',scheduleUrl:venues.find(v=>String(v.name).replace(/\s+/g,'')===String(name).replace(/\s+/g,''))?.scheduleUrl||'',source_url:region.sourceUrl})));}}catch(_){}
 
  let loaded=[];
- if(base){try{const r=await fetch(base+"/api/theater-directory",{cache:"no-store"});if(r.ok){const d=await r.json();loaded=d.theaters||[]}}catch(_){}}
+ const osmRequest=fetch("data/theaters_osm.json").then(r=>r.ok?r.json():null).catch(()=>null);
+ if(base){try{const r=await fetch(base+"/api/theater-directory");if(r.ok){const d=await r.json();loaded=d.theaters||[]}}catch(_){}}
  if(!loaded.length){try{const r=await fetch("data/theaters_master.json");if(r.ok){const d=await r.json();loaded=d.theaters||d||[]}}catch(_){}}
  theaters=Array.isArray(loaded)?loaded:[];
- try{const r=await fetch("data/theaters_osm.json");if(r.ok){const d=await r.json();osmTheaters=d.theaters||[]}}catch(_){}
+ {const d=await osmRequest;osmTheaters=d&&d.theaters||[]}
  renderDirectory();
  $("#scheduleMeta").textContent=CinelvaTheaterQuality.mergeOfficialDirectory(officialCinemaTheaters,[...theaters,...osmTheaters]).length+"館収録"
 }
@@ -351,7 +358,7 @@ function ensureSchedules(){return schedulesPromise||(schedulesPromise=fetchSched
 async function fetchSchedules(){
  try{
   const r=await fetch("data/theater_schedules.json");if(!r.ok)throw new Error();
-  scheduleData=await r.json();scheduleLoaded=true;selectedTheater=selectedTheater||param("theater")||"";selectedDate=selectedDate||param("date");if(selectedTheater&&$("#scheduleQ"))$("#scheduleQ").value=selectedTheater;renderTheaterChips();renderTheaterDetail()
+  scheduleData=await r.json();scheduleLoaded=true;try{renderDirectory()}catch(_){}selectedTheater=selectedTheater||param("theater")||"";selectedDate=selectedDate||param("date");if(selectedTheater&&$("#scheduleQ"))$("#scheduleQ").value=selectedTheater;renderTheaterChips();renderTheaterDetail()
  }catch(_){
   scheduleLoaded=true;const sc=document.getElementById("scheduleCount");if(sc)sc.textContent="";
   $("#theaterChips").innerHTML="";$("#theaterDetail").innerHTML='<div class="empty">上映スケジュールを取得できませんでした。</div>'
@@ -435,22 +442,57 @@ boot();
  }
  function rowHtml(t){
    const rows=Array.isArray(t._equipmentRows)?t._equipmentRows:window.strictTheaterFormatRows(t);
-   const place=[t.prefecture,t.municipality,t.address].filter(Boolean).join(' ')||'所在地未確認';
+   const place=([t.prefecture,t.municipality,t.address].filter(Boolean).join(' ')||'所在地未確認')+(t._km!=null?'（約'+(t._km<10?t._km.toFixed(1):Math.round(t._km))+'km）':'');
    const screens=[...new Set(rows.map(x=>String(x.screen||'').trim()).filter(Boolean))];
    const source=(rows.find(x=>x.status_note&&x.source_url)||rows.find(x=>x.source_url))?.source_url||'';
    const notes=[...new Set(rows.map(x=>String(x.status_note||'').trim()).filter(Boolean))];
    const equipment=(screens.length?screens.map(esc).join(' / '):'<span class="unknownCell">未確認</span>')+(notes.length?'<br>'+notes.map(esc).join('<br>'):'');
    const savingsChain=globalThis.CinelvaCinemaDiscounts?.chainForTheater(t.name)||'';
    const savingsLink=savingsChain?'<a href="theaters.html?discountChain='+encodeURIComponent(savingsChain)+'&amp;discountPrefecture='+encodeURIComponent(t.prefecture||'')+'&amp;discountTheater='+encodeURIComponent(t.name)+'#discounts">安く見る方法</a>':'';
-   const showtimeButton='<button type="button" class="showtimeLink" data-showtime-theater="'+esc(t.name)+'">上映時間</button>';
-   const links=showtimeButton+savingsLink+(t.website?'<a target="_blank" rel="noopener noreferrer" href="'+esc(t.website)+'">公式</a>':'')+'<a target="_blank" rel="noopener noreferrer" href="'+scheduleUrl(t)+'">上映</a><a target="_blank" rel="noopener noreferrer" href="'+mapsUrl(t)+'">地図</a>';
-   return '<tr><td data-label="映画館"><div class="theaterName">'+esc(t.name||'店舗未確認')+'</div></td><td class="areaCell" data-label="エリア">'+esc(place)+'</td><td data-label="IMAX">'+cellFormats(rows,'imax')+'</td><td data-label="Dolby">'+cellFormats(rows,'dolby')+'</td><td data-label="4DX / MX4D">'+cellFormats(rows,'motion')+'</td><td data-label="ScreenX">'+cellFormats(rows,'screenx')+'</td><td class="equipmentCell" data-label="スクリーン設備">'+equipment+(source?'<br><a class="equipmentSource" target="_blank" rel="noopener noreferrer" href="'+esc(source)+'">公式設備情報</a>':'')+'</td><td data-label="リンク"><div class="tableLinks">'+links+'</div></td></tr>';
+   const showtimeButton=hasShowtimes(t)?'<button type="button" class="showtimeLink" data-showtime-theater="'+esc(t.name)+'">上映時間</button>':'';
+   const links=showtimeButton+savingsLink+(t.website?'<a target="_blank" rel="noopener noreferrer" href="'+esc(t.website)+'">公式</a>':'')+'<a target="_blank" rel="noopener noreferrer" href="'+scheduleUrl(t)+'">'+((t.scheduleUrl||t.website)?'上映日程':'上映日程を検索')+'</a><a target="_blank" rel="noopener noreferrer" href="'+mapsUrl(t)+'">地図</a>';
+   const fam=['imax','dolby','motion','screenx'].map(k=>familyRows(rows,k).length>0),noEquipment=!fam.some(Boolean)&&!screens.length&&!notes.length;
+   const unk=ok=>ok?'':' class="isUnknown"';
+   return '<tr'+(noEquipment?' class="noEquipment"':'')+'><td data-label="映画館"><div class="theaterName">'+esc(t.name||'店舗未確認')+'</div></td><td class="areaCell" data-label="エリア">'+esc(place)+'</td><td data-label="IMAX"'+unk(fam[0])+'>'+cellFormats(rows,'imax')+'</td><td data-label="Dolby"'+unk(fam[1])+'>'+cellFormats(rows,'dolby')+'</td><td data-label="4DX / MX4D"'+unk(fam[2])+'>'+cellFormats(rows,'motion')+'</td><td data-label="ScreenX"'+unk(fam[3])+'>'+cellFormats(rows,'screenx')+'</td><td class="equipmentCell'+(screens.length||notes.length?'':' isUnknown')+'" data-label="スクリーン設備">'+equipment+(source?'<br><a class="equipmentSource" target="_blank" rel="noopener noreferrer" href="'+esc(source)+'">公式設備情報</a>':'')+'</td><td class="noEquipmentNote" aria-hidden="false">設備情報は未登録です</td><td data-label="リンク"><div class="tableLinks">'+links+'</div></td></tr>';
  }
+ const PREFS=['北海道','青森県','岩手県','宮城県','秋田県','山形県','福島県','茨城県','栃木県','群馬県','埼玉県','千葉県','東京都','神奈川県','新潟県','富山県','石川県','福井県','山梨県','長野県','岐阜県','静岡県','愛知県','三重県','滋賀県','京都府','大阪府','兵庫県','奈良県','和歌山県','鳥取県','島根県','岡山県','広島県','山口県','徳島県','香川県','愛媛県','高知県','福岡県','佐賀県','長崎県','熊本県','大分県','宮崎県','鹿児島県','沖縄県'];
+ const inferPrefecture=t=>{if(t.prefecture&&PREFS.includes(t.prefecture))return t.prefecture;const a=String(t.address||'');return PREFS.find(p=>a.startsWith(p)||a.includes(p))||''};
+ const coords=t=>{const la=Number(t.latitude??t.lat),lo=Number(t.longitude??t.lon);return Number.isFinite(la)&&Number.isFinite(lo)&&Math.abs(la)<=90&&Math.abs(lo)<=180&&!(la===0&&lo===0)?[la,lo]:null};
+ const km=(a,b)=>{const r=Math.PI/180,x=(b[1]-a[1])*r*Math.cos((a[0]+b[0])/2*r),y=(b[0]-a[0])*r;return Math.sqrt(x*x+y*y)*6371};
+ const richness=t=>['prefecture','municipality','address','website'].filter(k=>t[k]).length+(coords(t)?1:0);
+ /* The same cinema arrives from several sources; keep one card and fill its blanks from the others. */
+ function dedupeDirectory(list){
+   const groups=new Map();
+   for(const t of list){const k=normName(t.name);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(t)}
+   const out=[];
+   for(const group of groups.values()){
+     const kept=[];
+     for(const t of group){
+       const place=t.prefecture||'',c=coords(t);
+       const same=kept.find(x=>{
+         if(place&&x.prefecture&&place!==x.prefecture)return false;
+         const cx=coords(x);if(c&&cx&&km(c,cx)>1)return false;
+         if(t.address&&x.address&&normName(t.address)!==normName(x.address))return false;
+         return true;
+       });
+       if(!same){kept.push({...t});continue}
+       const rich=richness(t)>richness(same),base=rich?{...t}:same,other=rich?same:t;
+       for(const [k,v] of Object.entries(other))if((base[k]===''||base[k]==null)&&v!==''&&v!=null)base[k]=v;
+       kept[kept.indexOf(same)]=base;
+     }
+     out.push(...kept);
+   }
+   return out;
+ }
+ function hasShowtimes(t){
+   try{const snap=CinelvaTheaterSchedule.snapshot(scheduleData);if(!snap.fresh)return false;const n=normName(t.name);return snap.rows.some(x=>normName(x.theater)===n)}catch(_){return false}
+ }
+ let userPosition=null,nearMe=false;
  let mergedKey='',mergedList=[];
  /* Merging ~1,000 records is expensive; recompute only when a data source finishes loading. */
  function mergedDirectory(){
    const key=officialCinemaTheaters.length+'/'+theaters.length+'/'+osmTheaters.length;
-   if(key!==mergedKey){mergedKey=key;mergedList=CinelvaTheaterQuality.mergeOfficialDirectory(officialCinemaTheaters,[...theaters,...osmTheaters]).filter(t=>!window.isGenericChainOnly(t))}
+   if(key!==mergedKey){mergedKey=key;mergedList=dedupeDirectory(CinelvaTheaterQuality.mergeOfficialDirectory(officialCinemaTheaters,[...theaters,...osmTheaters]).filter(t=>!window.isGenericChainOnly(t)).map(t=>{const p=inferPrefecture(t);return p!==t.prefecture?{...t,prefecture:p}:t}))}
    return mergedList;
  }
  /* Best matches first: exact/prefix name, then theaters with equipment data, then known location, then the rest. */
@@ -464,13 +506,17 @@ boot();
  function renderTheaterTable(){
    const candidates=mergedDirectory();
    let directory=equipmentFilter?window.equipmentTheaters(candidates,equipmentFilter):candidates;
-   if(prefectureFilter)directory=directory.filter(t=>String(t.prefecture||'')===prefectureFilter);
+   if(prefectureFilter==='未登録')directory=directory.filter(t=>!PREFS.includes(String(t.prefecture||'')));
+   else if(prefectureFilter)directory=directory.filter(t=>String(t.prefecture||'')===prefectureFilter);
    directoryCache=directory;
    const q=$("#q").value.trim().toLowerCase();
    if(q)directory=directory.filter(t=>matchesTheaterSearch(t,q));
-   if(!q&&!equipmentFilter&&!prefectureFilter){$("#meta").textContent='';$("#grid").innerHTML='<div class="empty">映画館名・住所・地域を入力するか、上映方式を選んでください。</div><div class="quickPrefectures" role="group" aria-label="よく使う都道府県">'+['東京都','神奈川県','大阪府','愛知県','福岡県','北海道','埼玉県','千葉県','京都府','兵庫県'].map(n=>'<button type="button" class="formatFilter" data-quick-prefecture="'+n+'">'+n+'</button>').join('')+'</div>';return}
-   directory=rankDirectory(directory,q);
-   $("#meta").textContent=directory.length+'件表示'+(equipmentFilter?' · '+equipmentFilter+'（設備登録・休止中を含む）':'')+(prefectureFilter?' · '+prefectureFilter:'');
+   if(!q&&!equipmentFilter&&!prefectureFilter&&!(nearMe&&userPosition)){$("#meta").textContent='';$("#grid").innerHTML='<div class="empty">映画館名・住所・地域を入力するか、上映方式を選んでください。</div><div class="quickPrefectures" role="group" aria-label="よく使う都道府県">'+['東京都','神奈川県','大阪府','愛知県','福岡県','北海道','埼玉県','千葉県','京都府','兵庫県'].map(n=>'<button type="button" class="formatFilter" data-quick-prefecture="'+n+'">'+n+'</button>').join('')+'</div>';return}
+   if(nearMe&&userPosition){
+     const withDistance=directory.map(t=>{const c=coords(t);return [c?km(userPosition,c):Infinity,t]}).sort((a,b)=>a[0]-b[0]);
+     directory=withDistance.map(([d,t])=>d===Infinity?t:{...t,_km:d});
+   }else directory=rankDirectory(directory,q);
+   $("#meta").textContent=directory.length+'件表示'+(equipmentFilter?' · '+equipmentFilter+'（設備登録・休止中を含む）':'')+(prefectureFilter?' · '+prefectureFilter:'')+(nearMe&&userPosition?' · 現在地から近い順':'');
    if(!directory.length){$("#grid").innerHTML='<div class="empty">条件に合う映画館がありません。</div>';return}
    $("#grid").innerHTML='<div class="tableHint">表は左右にスワイプできます</div><div class="theaterTableWrap"><table class="theaterTable"><thead><tr><th>映画館</th><th>エリア</th><th>IMAX</th><th>Dolby</th><th>4DX / MX4D</th><th>ScreenX</th><th>スクリーン設備</th><th>リンク</th></tr></thead><tbody>'+directory.slice(0,visibleLimit).map(rowHtml).join('')+'</tbody></table></div>'+(directory.length>visibleLimit?'<button type="button" class="moreResults" id="moreResults">さらに表示（残り'+(directory.length-visibleLimit)+'件）</button>':'');
  }
@@ -512,10 +558,20 @@ boot();
    ensureSchedules().then(()=>{renderTheaterChips();renderTheaterDetail()});
    panel?.scrollIntoView({behavior:'smooth',block:'start'});
  });
+ const nearButton=document.getElementById('nearMe');
+ if(nearButton)nearButton.addEventListener('click',()=>{
+   const meta=document.getElementById('meta');
+   if(nearMe){nearMe=false;nearButton.setAttribute('aria-pressed','false');visibleLimit=60;renderTheaterTable();return}
+   if(!navigator.geolocation){meta.textContent='この端末では現在地を取得できません。';return}
+   meta.textContent='現在地を確認しています…';
+   navigator.geolocation.getCurrentPosition(pos=>{
+     userPosition=[pos.coords.latitude,pos.coords.longitude];nearMe=true;nearButton.setAttribute('aria-pressed','true');visibleLimit=60;renderTheaterTable();
+   },()=>{meta.textContent='現在地を取得できませんでした。位置情報の許可をご確認ください。'},{maximumAge:600000,timeout:10000});
+ });
  renderTheaterTable();
 })();
 </script>
 
-<script src="js/cinelva-cinema-discounts-ui.js?v=20261203-ro-raf"></script>
+<script src="js/cinelva-cinema-discounts-ui.js?v=20261205-calendar-ui"></script>
 <script src="js/cinelva-link-policy.js?v=20261202" defer></script>
 <script src="js/cinelva-scroll-hint.js?v=20261203-hint"></script></body></html>

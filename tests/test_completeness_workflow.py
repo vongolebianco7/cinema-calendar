@@ -51,10 +51,12 @@ class CompletenessWorkflowTests(unittest.TestCase):
         self.assertIn('--enforce-phase-a', text)
         self.assertIn('Scorecard version changed', text)
 
-    def test_all_producer_artifacts_are_downloaded_by_score_job(self):
+    def test_all_producer_metrics_reach_score_job_without_artifact_storage(self):
         text = WORKFLOW.read_text(encoding='utf-8')
-        self.assertIn('pattern: completeness-*-metrics', text)
-        self.assertIn('merge-multiple: true', text)
+        self.assertEqual(text.count('metrics: ${{ steps.metrics.outputs.metrics }}'), 3)
+        for job in ['mobile-e2e', 'journey-e2e', 'data-compliance']:
+            self.assertIn('needs.%s.outputs.metrics' % job, text)
+        self.assertNotIn('actions/download-artifact', text)
 
     def test_scorecard_browsers_run_only_for_scorecard_changes(self):
         text = WORKFLOW.read_text(encoding='utf-8')

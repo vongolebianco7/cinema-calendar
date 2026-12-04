@@ -58,7 +58,7 @@
 #discounts .discountControls button,#discounts .discountControls select{min-height:42px;padding:7px 9px;font-size:14px}
 #discounts .discountControls .discountMuted{font-size:12px;line-height:1.35;min-height:1.35em}
 #discounts .discountCalendarNav{margin:7px 0;font-size:12px}
-#discounts .discountCalendarNav button{min-height:38px;padding:6px 8px;font-size:12px}
+#discounts .discountCalendarNav button{min-height:40px;padding:6px 8px;font-size:12px}
 #discounts .discountCalendar{gap:4px;padding:2px;margin-bottom:10px;grid-template-columns:repeat(7,minmax(42px,1fr))}
 #discounts .discountDay{position:relative;gap:1px;padding:5px 2px;min-height:96px;border-radius:7px}
 #discounts .discountDay span{font-size:12px}
@@ -153,3 +153,31 @@
 @media(max-width:600px){#discounts .discountWeek .discountDay{height:190px;min-height:190px}#discounts .discountSortControl{justify-content:stretch}#discounts .discountSortControl label{width:100%;justify-content:space-between}#discounts .discountSortControl select{flex:1;min-width:0}}
 /* Equal heights are measured from actual content by the calendar renderer; never clip prices at 320px. */
 #discounts .discountWeek .discountDay{height:auto;min-height:0;box-sizing:border-box}
+
+/* Calendar readability pass: one reading order, one highlight colour, compact past days. */
+#discounts .discountCalendar{grid-template-columns:minmax(0,1fr);gap:14px}
+#discounts .discountWeek{gap:8px}
+#discounts .discountWeek h3{font-size:15px;margin:2px 0 0}
+#discounts .discountDay{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:transparent;color:inherit}
+#discounts .discountDay .discountCalendarRanks strong{white-space:normal;overflow-wrap:anywhere}
+#discounts .discountDay .discountCalendarRanks>span{grid-template-columns:14px minmax(0,1fr) auto auto}
+#discounts .discountDay .discountCalendarRanks small{grid-column:auto;grid-row:auto}
+#discounts .discountDay .discountCalendarRanks b{grid-column:auto;grid-row:auto}
+#discounts .discountDay .discountPublicLabel{color:var(--muted)}
+/* Past dates carry no data: collapse each to a single quiet line. */
+#discounts .discountDay.discountPast{display:flex;align-items:baseline;gap:10px;height:auto;min-height:0;padding:6px 12px;border-style:dashed;opacity:.72}
+#discounts .discountDay.discountPast :is(.discountPublicLabel,.discountCalendarRanks,.discountConditional,.discountLowestBadge){display:none}
+#discounts .discountDay.discountPast .discountDayDate{display:inline-flex;grid-row:auto;font-size:14px}
+#discounts .discountDay.discountPast .discountPastLabel{display:inline;margin:0}
+/* One accent for "cheapest" (gold); selection is a solid dark frame, never red. */
+#discounts .discountDay .discountLowestBadge{background:#d7ad3e;color:#17130a}
+#discounts .discountDay.discountLowest{box-shadow:inset 0 -3px 0 #d7ad3e}
+#discounts .discountDay[aria-pressed=true]:not(.discountPast){outline:3px solid var(--text);outline-offset:-1px;background:rgba(128,128,128,.12)}
+#discounts .discountPriceBadge{background:#d7ad3e;color:#17130a;border:0;font-weight:800}
+#discounts .discountTable tbody .discountLowestPrice{outline:2px solid #d7ad3e;outline-offset:-2px}
+#discounts .discountCalendarNav button{min-height:40px}
+@media(min-width:760px){#discounts .discountCalendar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Chain chips hug their label instead of stretching across the whole row. */
+#discounts .discountDay .discountCalendarRanks strong{display:block;min-width:0}
+#discounts .discountDay .discountChainLogo{width:fit-content;max-width:100%;padding-right:8px}
+#discounts .discountDay .discountChainLogo{flex-wrap:nowrap;white-space:nowrap;align-items:center;gap:5px}

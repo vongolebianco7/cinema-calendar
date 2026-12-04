@@ -10,7 +10,12 @@ on:
   schedule:
     - cron: '13 18 * * *'
 permissions:
+  actions: read
   contents: write
+# The release guard reads this repository through the API; unauthenticated reads
+# fail on a private repository and share a low rate limit on a public one.
+env:
+  ACTIONS_READ_TOKEN: ${{ github.token }}
 concurrency:
   group: cinema-database-write
   cancel-in-progress: false

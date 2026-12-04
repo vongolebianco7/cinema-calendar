@@ -130,8 +130,19 @@
   // remove failed URLs from persistent poster storage without a permanent blacklist.
   const badPosters = new Set();
   let batching = false,
-    unsaved = false;
+    unsaved = false,
+    queued = false;
+  // Coalesce every change made in one synchronous pass into a single write.
   function save() {
+    if (typeof queueMicrotask !== "function") return write();
+    if (queued) return;
+    queued = true;
+    queueMicrotask(() => {
+      queued = false;
+      write();
+    });
+  }
+  function write() {
     try {
       stored = Object.fromEntries(Object.entries(stored).slice(-MAX_CACHE));
       localStorage.setItem(CACHE_KEY, JSON.stringify(stored));

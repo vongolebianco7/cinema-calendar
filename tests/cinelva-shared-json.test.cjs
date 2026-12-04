@@ -37,6 +37,7 @@ test('discover page shares large data files and prefers the static catalog',()=>
  const watchNow=fs.readFileSync(path.join(__dirname,'..','js','cinelva-watch-now.js'),'utf8');
  assert.ok(html.indexOf('js/cinelva-shared-json.js')<html.indexOf('js/cinelva-watch-now.js'));
  assert.doesNotMatch(html,/fetch\("data\/(availability|movies)\.json"\)/);
+ assert.doesNotMatch(html,/fetch\("data\/movies\.json"/,'discover downloads movies.json only through the shared loader');
  assert.doesNotMatch(watchNow,/fetch\("data\/(availability|movies)\.json"\)/);
  assert.match(html,/fetch\("data\/discover-catalog\.json"\)/);
  const historical=html.slice(html.indexOf('async function loadHistoricalCatalog'));

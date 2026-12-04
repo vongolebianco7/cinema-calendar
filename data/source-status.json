@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-04T10:35:34.799Z",
+  "generated_at": "2026-12-04T15:11:57.774Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -8,15 +8,15 @@
       "status": "automated",
       "source": "TMDB watch/providers (JustWatch)",
       "source_url": "https://developer.themoviedb.org/reference/movie-watch-providers",
-      "source_observed_at": "2026-12-04T08:30:49.764Z",
+      "source_observed_at": "2026-12-04T14:49:09.881Z",
       "max_age_hours": 168,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-movies.yml",
       "trigger": "daily 18:17 UTC and manual",
       "coverage": "Japan observations for configured providers; 7-day UI freshness is evaluated per movie checked_at. Successful observations become due after6days; daily capacity adapts from60 to200 with a hard cap and six-minute batch deadline, proportional to the eligible catalogue. API failures and overflow remain explicit; not a complete provider catalogue.",
       "observations": {
-        "total": 7361,
-        "fresh": 7356,
+        "total": 7566,
+        "fresh": 7561,
         "stale": 5,
         "unknown": 0
       }
@@ -52,17 +52,17 @@
     {
       "id": "theater-showtimes",
       "name": "映画館の上映時刻",
-      "status": "automated",
-      "status_label": "劇場の公式上映スケジュールから自動取得",
+      "status": "disabled-pending-permission",
+      "status_label": "掲載許可の確認中のため停止中",
       "source": "official theater schedules",
       "source_url": null,
       "source_observed_at": "2026-12-01T11:33:58.799Z",
       "max_age_hours": 48,
       "freshness": "stale",
       "workflow": ".github/workflows/update-theaters.yml",
-      "trigger": "daily 05:25 JST",
-      "coverage": "109シネマズ20館の公式上映スケジュール（8日分）。他チェーンは未収録",
-      "record_count": 7624
+      "trigger": "停止中",
+      "coverage": "現在は上映時刻を掲載していない（109シネマズ・他チェーンは未収録）",
+      "record_count": 0
     },
     {
       "id": "theater-directory",
@@ -126,7 +126,7 @@
       "status": "automated",
       "source": "TMDB API plus source-reviewed release records",
       "source_url": "https://developer.themoviedb.org/",
-      "source_observed_at": "2026-12-04T08:29:18.917Z",
+      "source_observed_at": "2026-12-04T14:47:44.196Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-movies.yml",
@@ -167,13 +167,13 @@
       "status": "automated",
       "source": "TMDB API",
       "source_url": "https://developer.themoviedb.org/",
-      "source_observed_at": "2026-12-04T08:19:00.583Z",
+      "source_observed_at": "2026-12-04T15:11:56.904Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-now-playing.yml",
       "trigger": "毎日18:13 UTCと手動実行。",
       "coverage": "TMDBで公開中として返る作品。全劇場の上映時間や上映館別回数ではない。",
-      "record_count": 91
+      "record_count": 94
     },
     {
       "id": "film-events",

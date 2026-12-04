@@ -97,12 +97,34 @@ html[data-theme="light"] .sectionSubHead h3{color:var(--text)!important}
 @keyframes seaBob{from{transform:translateY(-12%)}to{transform:translateY(12%)}}
 @media (prefers-reduced-motion:reduce){.seaFx{display:none}}
 
-/* IMAXの種類の比較 */
-.imaxTypes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.imaxTypes article{border:1px solid var(--line);border-radius:12px;background:var(--fg-card);padding:14px;min-width:0}
-.imaxTypes h4{margin:0 0 8px;font-size:16px;color:var(--text)}
-.imaxTypes dl{margin:0;display:grid;gap:6px}
-.imaxTypes dl>div{display:flex;justify-content:space-between;gap:10px;font-size:14px;line-height:1.6}
-.imaxTypes dt{color:var(--fg-sub)}
-.imaxTypes dd{margin:0;color:var(--fg-ink);font-weight:700;text-align:right}
+/* IMAXの種類の比較（海の画像で画質・画角を見比べる） */
+.imaxWipe{--wipe:50%}
+.imaxWipeStage{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#061019}
+.wipeLaser,.wipeDigital{position:absolute;inset:0;overflow:hidden}
+.wipeLaser::before,.wipeDigital::before,.imaxSea::before{content:"";position:absolute;inset:0;background:var(--aspect-base,linear-gradient(180deg,#06182b,#052c3c)) center/cover}
+.wipeLaser::before,.wipeDigital::before{background-size:260%;background-position:50% 45%}
+.wipeLaser::before{filter:brightness(1.18) contrast(1.18) saturate(1.15)}
+.wipeDigital{clip-path:inset(0 calc(100% - var(--wipe)) 0 0)}
+.wipeDigital::before{inset:-6px;filter:blur(1.8px) brightness(.85) contrast(.8) saturate(.8)}
+.wipeDigital::after,.isDigital .imaxSea::after{content:"";position:absolute;inset:0;background:#6d7f8c;opacity:.16;mix-blend-mode:screen}
+.imaxWipeStage b{position:absolute;top:10px;padding:5px 9px;border-radius:8px;background:#000a;font-size:13px;color:#fff!important}
+.imaxWipeStage .tagL{left:10px}.imaxWipeStage .tagR{right:10px}
+.wipeBar{position:absolute;top:0;bottom:0;left:var(--wipe);width:2px;margin-left:-1px;background:#fff}
+.imaxWipe input{width:100%;height:44px;accent-color:#5bc8ff;touch-action:manipulation}
+.imaxTypes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px;align-items:start}
+.imaxTypes article{border:1px solid var(--line);border-radius:14px;background:var(--fg-card);padding:12px;min-width:0}
+.imaxHead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+.imaxHead h4{margin:0;font-size:16px;color:var(--text)}
+.imaxHead strong{font-size:20px;color:var(--text)}
+.imaxFrame{aspect-ratio:1.43/1;display:flex;align-items:center;background:#000;border-radius:10px;overflow:hidden}
+.imaxSea{position:relative;width:100%;aspect-ratio:1.9/1;overflow:hidden}
+.isGt .imaxSea{aspect-ratio:1.43/1}
+.isDigital .imaxSea::before{inset:-4px;filter:blur(.9px) brightness(.82) contrast(.82) saturate(.8)}
+.isLaser .imaxSea::before,.isGt .imaxSea::before{filter:brightness(1.12) contrast(1.15) saturate(1.12)}
+.imaxFacts{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px}
+.imaxFacts p{margin:0;font-size:14px;line-height:1.8;color:var(--fg-ink);font-weight:700}
+.imaxSpk{position:relative;flex:0 0 104px;height:86px;border:1px solid var(--line);border-radius:8px}
+.imaxSpk span{position:absolute;left:25%;right:25%;top:2px;border-top:3px solid var(--fg-faint)}
+.imaxSpk i{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--fg-ink)}
+.imaxSpk i.add{background:var(--fg-gold)}
 @media(max-width:700px){.imaxTypes{grid-template-columns:1fr}}

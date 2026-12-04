@@ -474,11 +474,11 @@ function attachInlineScore(button,movie) {
  // 52px actions + 5px padding + room for "MY 未鑑賞" / "TMDB 0.0" at 11-12px (~66px).
  // Geometry changes are deferred to the next frame and applied only when the layout mode flips, so the observer never re-enters within one frame.
  const measureActions=()=>{const width=controls.getBoundingClientRect().width;if(!width)return null;const wide=width>=125;return controls.dataset.actionLayout!==(wide?'wide':'stacked')?()=>applyActionGeometry(wide):null};
- const fitActions=()=>measureActions()?.();
  applyActionGeometry(true);
- // Measuring here forced a full layout per card; the observer reports the first size anyway.
- if(typeof ResizeObserver!=='function')fitActions();
- else{controls.__cinelvaMeasureActions=measureActions;(window.__cinelvaActionResize||(window.__cinelvaActionResize=new ResizeObserver(entries=>{const targets=entries.map(entry=>entry.target);requestAnimationFrame(()=>{/* Read every card before writing any, so layout runs once. */const writes=targets.map(target=>target.__cinelvaMeasureActions?.());for(const write of writes)write?.()})}))).observe(controls);}
+ // Measure every card mounted in this pass before writing any, so layout runs once instead of once per card.
+ const queue=window.__cinelvaFitQueue||(window.__cinelvaFitQueue=[]);
+ if(queue.push(measureActions)===1)queueMicrotask(()=>{const writes=queue.splice(0).map(measure=>measure());for(const write of writes)write?.()});
+ if(typeof ResizeObserver==='function'){controls.__cinelvaMeasureActions=measureActions;(window.__cinelvaActionResize||(window.__cinelvaActionResize=new ResizeObserver(entries=>{const targets=entries.map(entry=>entry.target);requestAnimationFrame(()=>{/* Read every card before writing any, so layout runs once. */const writes=targets.map(target=>target.__cinelvaMeasureActions?.());for(const write of writes)write?.()})}))).observe(controls);}
  root.addEventListener('cinelva-record-updated',updatePersonal);
  updatePersonal();
  for(const type of ['pointerdown','pointermove','pointerup','touchstart','touchmove','touchend','mousedown','mouseup','click','dblclick']){

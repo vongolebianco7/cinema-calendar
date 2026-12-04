@@ -34,8 +34,10 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   assert.deepEqual(order,['どの席がいい？','方式ごとの映画館']);
   await noOverflow('theater');
   // 料金: 割引＋追加料金の合計
-  await page.selectOption('#fgBase','service');await page.selectOption('#fgFmt','imax');
-  assert.match(await page.locator('#fgTotal strong').innerText(),/1,800円〜2,200円/);
+  assert.equal(await page.locator('.fgRule').count(),8);
+  assert.match(await page.locator('.fgRule[data-key="imax"] .off').innerText(),/1,800〜2,200円/);
+  await page.locator('[data-discount="late"]').click();
+  assert.match(await page.locator('.fgRule[data-key="imax"] .off').innerText(),/2,000〜2,400円/);
   await noOverflow('price');
   // 旧タブへのリンクは比較タブで該当方式を選んだ状態になる。
   for(const [tab,label] of [['special','4DX'],['screenx','ScreenX']]){await page.goto(base+'?tab='+tab,{waitUntil:'domcontentloaded'});assert.equal(await page.locator('#ratioSliderName').innerText(),label);await noOverflow(tab)}
@@ -43,7 +45,7 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   assert.equal(await page.locator('#aspect').isVisible(),true);
   // ?tab= ディープリンク
   await page.goto(base+'?tab=price',{waitUntil:'domcontentloaded'});
-  await page.locator('#fgTotal strong').waitFor();
+  await page.locator('.fgRule').first().waitFor();
   assert.equal(await page.locator('#formatFinder').isVisible(),false);
   // ライト表示でも、暗いカード上の見出し（画角タブ）が読める明るい色になる。
   await page.goto(base+'?tab=aspect',{waitUntil:'domcontentloaded'});

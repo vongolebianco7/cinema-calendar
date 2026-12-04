@@ -178,3 +178,21 @@ html:not([data-theme="light"]) .fmtModes button[aria-pressed="true"],html:not([d
 @keyframes fmtFlash{0%,88%,100%{opacity:0}91%{opacity:.4}}
 @media(prefers-reduced-motion:reduce){.ratioStage,.ratioStage *,.fmtRoom *{animation:none!important}.ratioStage .flash{display:none!important}}
 #fmtLink{color:var(--fg-link)!important;border-color:var(--line)!important}
+
+/* 料金のものさし */
+.fgChips{display:flex;gap:8px;margin-top:12px}
+.fgChips button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--fg-card);color:var(--text);font:inherit;font-size:13px;font-weight:800;cursor:pointer;padding:0 4px}
+.fgChips button[aria-pressed="true"]{border:2px solid #3b82c4!important;background:#3b82c4!important;color:#fff!important}
+.fgRuler{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--fg-card)}
+.fgRule+.fgRule{margin-top:16px}
+.fgRuleHead,.fgNums{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.fgRuleHead b{font-size:15px}.fgRuleHead span{font-size:13px;color:var(--fg-sub)}
+.fgTrack{position:relative;height:18px;margin:6px 0 4px;border-radius:9px;background:var(--fg-seat);overflow:hidden}
+.fgTrack i{position:absolute;top:0;bottom:0;min-width:8px;border-radius:9px;transition:left .3s,width .3s}
+.fgTrack .fgGuide{background:var(--text);opacity:.14;border-radius:0}
+.fgTrack .fgOff{background:#3b82c4}.fgTrack .fgFull{background:#c08a14}
+.fgNums span{font-size:14px;font-weight:800}
+.fgNums .off{color:var(--fg-link)}.fgNums .full{color:var(--fg-gold)}
+.fgAxis{position:relative;height:18px;margin-top:10px}
+.fgAxis span{position:absolute;transform:translateX(-50%);font-size:12px;color:var(--fg-faint);white-space:nowrap}
+.fgAxis span:first-child{transform:none}

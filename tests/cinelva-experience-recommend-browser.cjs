@@ -39,6 +39,7 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   assert.match(await page.locator('.formatUnconfirmed').innerText(),/IMAX、Dolby Cinema、ScreenX/);
   // 2) 劇場公式スケジュールで確認できた方式は「確認できた根拠」に出る。
   await pick(films.imax);
+  await page.locator('.formatBest .formatEvidence').waitFor({timeout:15000}).catch(async e=>{console.error('DIAG',JSON.stringify({errors,current:current.title,state:await page.evaluate(()=>({input:document.getElementById('formatFilm').value,result:document.getElementById('formatResult').innerText.slice(0,600),candidates:document.getElementById('formatCandidates')?.innerText.slice(0,300)}))}));throw e});
   const evidence=await page.locator('.formatBest .formatEvidence').innerText();assert.match(evidence,/確認できた根拠/);assert.match(evidence,/IMAX/);
   assert.match(await page.locator('.formatBestHead b').innerText(),/IMAX/);
   assert.ok(await page.locator('.formatBest a.screenLink[href*="theaters.html?format=IMAX"]').count()>=1);

@@ -96,3 +96,13 @@ html[data-theme="light"] .sectionSubHead h3{color:var(--text)!important}
 @keyframes seaSwim3{to{translate:1400% 0}}
 @keyframes seaBob{from{transform:translateY(-12%)}to{transform:translateY(12%)}}
 @media (prefers-reduced-motion:reduce){.seaFx{display:none}}
+
+/* IMAXの種類の比較 */
+.imaxTypes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.imaxTypes article{border:1px solid var(--line);border-radius:12px;background:var(--fg-card);padding:14px;min-width:0}
+.imaxTypes h4{margin:0 0 8px;font-size:16px;color:var(--text)}
+.imaxTypes dl{margin:0;display:grid;gap:6px}
+.imaxTypes dl>div{display:flex;justify-content:space-between;gap:10px;font-size:14px;line-height:1.6}
+.imaxTypes dt{color:var(--fg-sub)}
+.imaxTypes dd{margin:0;color:var(--fg-ink);font-weight:700;text-align:right}
+@media(max-width:700px){.imaxTypes{grid-template-columns:1fr}}

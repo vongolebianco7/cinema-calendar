@@ -61,7 +61,7 @@ const {chromium,webkit}=require('playwright'),{spawn}=require('child_process'),n
   assert.ok(tvStatus.includes(`収録件数：${tvRecordCount}件`),'TV source status count matches its registry record');
   const showtimes=await page.locator('[data-source-category="theater-showtimes"]').innerText();
   const showtimeCount=require('../data/source-status.json').sources.find(source=>source.id==='theater-showtimes').record_count;
-  assert.match(showtimes,/劇場の公式上映スケジュールから自動取得[\s\S]*daily 05:25 JST[\s\S]*109シネマズ20館/);
+  assert.match(showtimes,/掲載許可の確認中のため停止中[\s\S]*現在は上映時刻を掲載していない/);
   assert.ok(showtimes.includes(`収録件数：${showtimeCount}件`),'showtime count matches the collected snapshot');
   const nowPlaying=await page.locator('[data-source-category="now-playing"]').innerText();
   const expectedNowPlayingCount=require('../data/now_playing.json').movies.length;

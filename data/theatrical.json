@@ -1,43 +1,17 @@
 {
-  "generated_at": "2026-12-03T23:46:44.320363+00:00",
+  "generated_at": "2026-12-04T00:34:24.165016+00:00",
   "refresh_policy": {
     "near_term": [
-      "2026-11-03",
-      "2027-04-02"
+      "2026-11-04",
+      "2027-04-03"
     ],
     "background_slice": [
-      "2026-11-28",
-      "2027-01-26"
+      "2027-01-28",
+      "2027-03-28"
     ],
     "max_detail_requests": 40
   },
   "movies": [
-    {
-      "id": 1606597,
-      "title": "法廷の死神 第1章",
-      "original_title": "法廷の死神 第1章",
-      "date": "2025-12-03",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/AvMFpC2UUWIaysF0oIq1q3FHzqi.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1606597",
-      "director": "Kiyoto Naruse",
-      "director_id": 2321874,
-      "cast": [
-        "小沢仁志",
-        "青柳翔",
-        "辻凪子",
-        "文音"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 71,
-      "genres": []
-    },
     {
       "id": 1104331,
       "title": "12月の君へ",
@@ -25047,7 +25021,7 @@
       ],
       "countries": [
         "France",
-        "United States of America",
+        "United States",
         "Martinique"
       ],
       "runtime": 0,
@@ -25059,7 +25033,18 @@
         "アクション",
         "犯罪"
       ],
-      "checked_at": "2026-10-08T18:34:09.239976+00:00"
+      "keywords": [
+        "super power",
+        "rebirth",
+        "short film",
+        "science fiction",
+        "fantasy",
+        "thriller",
+        "drama",
+        "action",
+        "indie film"
+      ],
+      "checked_at": "2026-12-04T00:34:24.165016+00:00"
     },
     {
       "id": 1772119,

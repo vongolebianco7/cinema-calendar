@@ -129,6 +129,8 @@
   // Image errors can be transient. Quarantine only within this document;
   // remove failed URLs from persistent poster storage without a permanent blacklist.
   const badPosters = new Set();
+  let batching = false,
+    unsaved = false;
   function save() {
     try {
       stored = Object.fromEntries(Object.entries(stored).slice(-MAX_CACHE));
@@ -163,9 +165,10 @@
       poster: poster(prev) || poster(m) || stored[key] || "",
     };
     byId.set(key, next);
-    if (next.poster) {
+    if (next.poster && stored[key] !== next.poster) {
       stored[key] = next.poster;
-      save();
+      if (batching) unsaved = true;
+      else save();
     }
     for (const title of [next.title, next.original_title, m.film_title]) {
       const n = norm(title);
@@ -176,8 +179,18 @@
     }
     return next;
   }
+  // Writing the whole registry once per movie froze phones on large catalogs.
   function ingestMany(rows) {
-    for (const m of rows || []) ingest(m);
+    batching = true;
+    try {
+      for (const m of rows || []) ingest(m);
+    } finally {
+      batching = false;
+      if (unsaved) {
+        unsaved = false;
+        save();
+      }
+    }
   }
   function resolve(q) {
     const key = id(q);

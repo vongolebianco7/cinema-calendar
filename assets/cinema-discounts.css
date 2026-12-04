@@ -58,7 +58,7 @@
 #discounts .discountControls button,#discounts .discountControls select{min-height:42px;padding:7px 9px;font-size:14px}
 #discounts .discountControls .discountMuted{font-size:12px;line-height:1.35;min-height:1.35em}
 #discounts .discountCalendarNav{margin:7px 0;font-size:12px}
-#discounts .discountCalendarNav button{min-height:38px;padding:6px 8px;font-size:12px}
+#discounts .discountCalendarNav button{min-height:40px;padding:6px 8px;font-size:12px}
 #discounts .discountCalendar{gap:4px;padding:2px;margin-bottom:10px;grid-template-columns:repeat(7,minmax(42px,1fr))}
 #discounts .discountDay{position:relative;gap:1px;padding:5px 2px;min-height:96px;border-radius:7px}
 #discounts .discountDay span{font-size:12px}

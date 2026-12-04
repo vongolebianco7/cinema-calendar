@@ -30,7 +30,9 @@
  <input type="date" id="discountDate" hidden aria-hidden="true" tabindex="-1">
  <div id="discountTheater" class="discountMuted"></div>
  <div class="discountCalendarNav"><button type="button" id="discountPrev">前の2週間</button><span id="discountPeriod"></span><button type="button" id="discountNext">次の2週間</button></div>
- <div id="discountCalendar" class="discountCalendar" aria-label="県内の系列別・日別料金 上位3系列"></div>
+ <div id="discountHeat" class="discountHeat" aria-label="系列×日付の料金ヒートマップ"></div>
+ <details id="discountDayDetails" class="discountDayDetails"><summary>日ごとの上位3系列を見る</summary>
+ <div id="discountCalendar" class="discountCalendar" aria-label="県内の系列別・日別料金 上位3系列"></div></details>
  <div id="discountSummary" class="discountStatus" role="status" aria-live="polite">料金を読み込んでいます…</div>
  <div id="discountSortControl" class="discountSortControl" hidden><label for="discountSort">系列の並び順<select id="discountSort"><option value="public">登録不要料金（通常）</option><option value="conditional">会員・カード等の料金</option></select></label></div>
  <div id="discountResults" class="discountResults"></div>
@@ -123,6 +125,36 @@
  }
  const tablePrice=o=>o?`<span class="discountPriceValue">${money(o.price)}</span>${o.maxPrice&&o.maxPrice!==o.price?`<small>〜${money(o.maxPrice)}</small>`:''}`:'未掲載';
  function method(o){const groups=new Map(),normalize=s=>String(s||'').normalize('NFKC').replace(/[\s・･ー−–—-]/g,'').toLowerCase();for(const row of Array.isArray(o.theaterPrices)?o.theaterPrices:[]){const theaters=Array.isArray(row.theaters)?row.theaters.filter(t=>o.applicableTheaters.some(name=>normalize(name).includes(normalize(t)))):[],href=official(row.sourceUrl);if(!href||!theaters.length)continue;if(!groups.has(href))groups.set(href,[]);groups.get(href).push(...theaters);}const theaterSources=groups.size?`<details class="discountTheaterSources"><summary>劇場別の公式料金表（${o.applicableTheaters.length}館）</summary><ul>${[...groups].map(([href,theaters])=>`<li>${theaters.map(esc).join('・')} <a href="${href}" target="_blank" rel="noopener noreferrer">公式料金表</a></li>`).join('')}</ul></details>`:'';return `<section class="discountWay"><h4>${esc(o.label)} · ${price(o)}</h4><table class="discountOfferFacts"><tbody><tr><th scope="row">料金</th><td>${price(o)}</td></tr><tr><th scope="row">割引条件・適用時間</th><td>${esc(labels[o.access]||'条件あり')}<br>${esc(o.condition)}</td></tr><tr><th scope="row">会費・注意事項</th><td>${esc(o.feeText)}</td></tr><tr><th scope="row">対象映画館</th><td>${o.applicableTheaters.map(esc).join('・')}</td></tr></tbody></table>${theaterSources}<ol class="discountSteps">${o.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><div class="discountLinks">${official(o.sourceUrl)?`<a href="${official(o.sourceUrl)}" target="_blank" rel="noopener noreferrer">公式で条件・購入手順を確認</a>`:''}${official(o.feeSourceUrl)?`<a href="${official(o.feeSourceUrl)}" target="_blank" rel="noopener noreferrer">会費・ポイントの公式情報</a>`:''}</div><p class="discountMuted">条件確認日：${esc(o.verifiedAt)}</p></section>`;}
+ /* Chain x date price matrix: one glance shows which chain is cheap on which day. */
+ function heatmapHtml(days,options,conditional){
+  const futureDays=days.filter(d=>d.date>=today),cells=new Map(),meta=new Map();
+  for(const d of futureDays){
+   for(const c of D.regionalGuide(data,{...options,date:d.date})){
+    const best=conditional?c.conditionalBest:c.publicBest;
+    meta.set(c.id,c.name);
+    cells.set(c.id+'|'+d.date,Number.isFinite(best?.price)?best.price:null);
+   }
+  }
+  const prices=[...cells.values()].filter(Number.isFinite);
+  if(!prices.length)return '<p class="discountMuted">この期間は料金を確認できた系列がまだありません。</p>';
+  const lo=Math.min(...prices),hi=Math.max(...prices);
+  const chainMin=id=>Math.min(...futureDays.map(d=>cells.get(id+'|'+d.date)).filter(Number.isFinite),Infinity);
+  const ids=[...meta.keys()].sort((a,b)=>chainMin(a)-chainMin(b)||(shortNames[a]||meta.get(a)).localeCompare(shortNames[b]||meta.get(b),'ja'));
+  const cellHtml=(id,d)=>{
+   if(d.date<today)return '<span class="heatCell heatPast" aria-hidden="true"></span>';
+   const v=cells.get(id+'|'+d.date);
+   if(!Number.isFinite(v))return `<span class="heatCell heatNone" title="${esc(meta.get(id))} ${dayLabel(d.date)} 料金未確認">－</span>`;
+   const t=hi===lo?1:(hi-v)/(hi-lo);
+   return `<span class="heatCell${v===lo?' heatLowest':''}${d.date===selectedDate?' heatSelected':''}" style="--t:${t.toFixed(2)}" title="${esc(meta.get(id))} ${dayLabel(d.date)} ${money(v)}">${v.toLocaleString('ja-JP')}</span>`;
+  };
+  const weekHtml=week=>{
+   const head=week.map(d=>`<button type="button" class="heatHead${d.date===selectedDate?' heatSelected':''}" data-heat-date="${d.date}" ${d.date<today?'disabled':''} aria-label="${esc(dayLabel(d.date))}を選ぶ">${Number(d.date.slice(8))}<small>${dayLabel(d.date).slice(dayLabel(d.date).indexOf('（')+1,-1)}</small></button>`).join('');
+   const body=ids.map(id=>`<div class="heatRow"><span class="heatName" title="${esc(meta.get(id))}">${esc(shortNames[id]||meta.get(id))}</span>${week.map(d=>cellHtml(id,d)).join('')}</div>`).join('');
+   const dayMin=week.map(d=>{const v=ids.map(id=>cells.get(id+'|'+d.date)).filter(Number.isFinite);return d.date<today||!v.length?'<span class="heatCell heatPast"></span>':`<span class="heatSum${Math.min(...v)===lo?' heatLowest':''}">${Math.min(...v).toLocaleString('ja-JP')}</span>`}).join('');
+   return `<div class="heatWeek"><div class="heatRow heatHeadRow"><span class="heatName"></span>${head}</div>${body}<div class="heatRow heatSumRow"><span class="heatName">最安</span>${dayMin}</div></div>`;
+  };
+  return `<div class="heatTitle"><b>${conditional?'会員・カード等':'登録不要'}の最安料金（円）</b><span class="heatLegend"><i></i>安い<i class="hot"></i>高い<i class="none"></i>未確認</span></div>`+[days.slice(0,7),days.slice(7)].map(weekHtml).join('');
+ }
  function render(){
   if(!data)return;
   if(!D.addDays(selectedDate,0)||selectedDate<today||selectedDate>lastDate){summary.textContent='今日以降の有効な鑑賞日を選択してください。';results.innerHTML='';return;}
@@ -142,6 +174,8 @@
    if(start===D.addDays(current,7))return '翌週';
    return dayLabel(start)+'から';
   };
+  const heat=host.querySelector('#discountHeat');
+  heat.innerHTML=days.length?heatmapHtml(days,options,sortInput.value==='conditional'):'';
   host.querySelector('#discountCalendar').innerHTML=days.length?[days.slice(0,7),days.slice(7)].map(week=>
    `<section class="discountWeek"><h3>${weekLabel(week[0].date)}</h3>${week.map(renderDay).join('')}</section>`
   ).join(''):'';
@@ -194,6 +228,6 @@
  sortInput.addEventListener('change',()=>{updateUrl();render();});
  dateInput.addEventListener('change',()=>{selectedDate=dateInput.value;if(D.addDays(selectedDate,0)&&selectedDate>=today)calendarStart=monday(selectedDate>D.addDays(today,47)?D.addDays(today,47):selectedDate);updateUrl();render();});
  prefInput.addEventListener('change',()=>{selectedPrefs=prefInput.value?[prefInput.value]:[];requestedPrefecture=prefInput.value;updateUrl();render();});
- host.addEventListener('click',e=>{const theater=e.target.closest('[data-theater-chain]');if(theater){const c=activeRows.find(c=>c.id===theater.dataset.theaterChain);if(c){host.querySelector('#discountTheaterTitle').textContent=c.name+' の対象映画館';host.querySelector('#discountTheaterBody').innerHTML='<table class="discountOfferFacts"><thead><tr><th scope="col">対象映画館</th></tr></thead><tbody>'+c.theaters.map(t=>'<tr><td><a href="theaters.html?search='+encodeURIComponent(t.replace(/^.*?：/,''))+'">'+esc(t)+'</a></td></tr>').join('')+'</tbody></table>';theaterPopup.showPopover();const r=theater.getBoundingClientRect(),p=theaterPopup.getBoundingClientRect();theaterPopup.style.left=Math.max(8,Math.min(innerWidth-p.width-8,r.left))+'px';theaterPopup.style.top=Math.max(8,Math.min(innerHeight-p.height-8,r.bottom+6))+'px';}return;}const detail=e.target.closest('[data-discount-chain]');if(detail){const c=activeRows.find(c=>c.id===detail.dataset.discountChain);if(c){returnFocus=detail;dialog.querySelector('#discountDetailTitle').textContent=c.name+' の割引・利用条件';dialogBody.innerHTML='<p class="discountMuted">'+esc(c.note)+'</p>'+(c.available.length?c.available.map(method).join(''):'<p>この日の確認済み割引はありません。公式情報をご確認ください。</p>')+'<p class="discountMuted">県内の掲載対象館：'+c.theaters.map(esc).join('・')+'</p>';dialog.showModal();}return;}const day=e.target.closest('[data-discount-date]');if(day){selectedDate=day.dataset.discountDate;dateInput.value=selectedDate;updateUrl();render();summary.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});}if(e.target.closest('#discountPrev')||e.target.closest('#discountNext')){const shift=e.target.closest('#discountPrev')?-14:14;calendarStart=D.addDays(calendarStart,shift);if(calendarStart>monday(D.addDays(today,47)))calendarStart=monday(D.addDays(today,47));if(calendarStart<monday(today))calendarStart=monday(today);selectedDate=calendarStart<today?today:calendarStart;dateInput.value=selectedDate;updateUrl();render();}if(e.target.closest('#discountRetry'))load();});
+ host.addEventListener('click',e=>{const heatDay=e.target.closest('[data-heat-date]');if(heatDay){host.querySelector('.discountDay[data-discount-date="'+heatDay.dataset.heatDate+'"]')?.click();return;}const theater=e.target.closest('[data-theater-chain]');if(theater){const c=activeRows.find(c=>c.id===theater.dataset.theaterChain);if(c){host.querySelector('#discountTheaterTitle').textContent=c.name+' の対象映画館';host.querySelector('#discountTheaterBody').innerHTML='<table class="discountOfferFacts"><thead><tr><th scope="col">対象映画館</th></tr></thead><tbody>'+c.theaters.map(t=>'<tr><td><a href="theaters.html?search='+encodeURIComponent(t.replace(/^.*?：/,''))+'">'+esc(t)+'</a></td></tr>').join('')+'</tbody></table>';theaterPopup.showPopover();const r=theater.getBoundingClientRect(),p=theaterPopup.getBoundingClientRect();theaterPopup.style.left=Math.max(8,Math.min(innerWidth-p.width-8,r.left))+'px';theaterPopup.style.top=Math.max(8,Math.min(innerHeight-p.height-8,r.bottom+6))+'px';}return;}const detail=e.target.closest('[data-discount-chain]');if(detail){const c=activeRows.find(c=>c.id===detail.dataset.discountChain);if(c){returnFocus=detail;dialog.querySelector('#discountDetailTitle').textContent=c.name+' の割引・利用条件';dialogBody.innerHTML='<p class="discountMuted">'+esc(c.note)+'</p>'+(c.available.length?c.available.map(method).join(''):'<p>この日の確認済み割引はありません。公式情報をご確認ください。</p>')+'<p class="discountMuted">県内の掲載対象館：'+c.theaters.map(esc).join('・')+'</p>';dialog.showModal();}return;}const day=e.target.closest('[data-discount-date]');if(day){selectedDate=day.dataset.discountDate;dateInput.value=selectedDate;updateUrl();render();summary.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});}if(e.target.closest('#discountPrev')||e.target.closest('#discountNext')){const shift=e.target.closest('#discountPrev')?-14:14;calendarStart=D.addDays(calendarStart,shift);if(calendarStart>monday(D.addDays(today,47)))calendarStart=monday(D.addDays(today,47));if(calendarStart<monday(today))calendarStart=monday(today);selectedDate=calendarStart<today?today:calendarStart;dateInput.value=selectedDate;updateUrl();render();}if(e.target.closest('#discountRetry'))load();});
  load();
 })();

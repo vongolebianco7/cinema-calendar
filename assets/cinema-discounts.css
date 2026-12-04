@@ -181,3 +181,29 @@
 #discounts .discountDay .discountCalendarRanks strong{display:block;min-width:0}
 #discounts .discountDay .discountChainLogo{width:fit-content;max-width:100%;padding-right:8px}
 #discounts .discountDay .discountChainLogo{flex-wrap:nowrap;white-space:nowrap;align-items:center;gap:5px}
+
+/* Heatmap: chain rows x date columns; gold intensity = cheaper. */
+#discounts .discountChainMark{display:none}
+#discounts .discountHeat{display:grid;gap:14px;margin:12px 0}
+.heatTitle{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+.heatLegend{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--muted)}
+.heatLegend i{width:14px;height:10px;border-radius:2px;background:rgba(215,173,62,1);display:inline-block}
+.heatLegend i.hot{background:rgba(215,173,62,.18);margin-left:6px}.heatLegend i.none{background:transparent;border:1px dashed var(--line);margin-left:6px}
+.heatWeek{display:grid;gap:3px}
+.heatRow{display:grid;grid-template-columns:62px repeat(7,minmax(0,1fr));gap:3px;align-items:stretch}
+.heatName{display:flex;align-items:center;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.heatCell,.heatSum{display:flex;align-items:center;justify-content:center;min-height:30px;border-radius:5px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;background:rgba(215,173,62,calc(.16 + var(--t,0)*.84));color:var(--text)}
+.heatCell[style*="--t:1"],.heatCell.heatLowest{color:#17130a}
+.heatCell.heatLowest,.heatSum.heatLowest{box-shadow:inset 0 0 0 2px #fff6d0}
+.heatNone{background:transparent;border:1px dashed var(--line);color:var(--muted);font-weight:400}
+.heatPast{background:transparent;border:0}
+.heatHead{min-height:38px;padding:2px 0;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit;font:700 12px system-ui;line-height:1.1;cursor:pointer}
+.heatHead small{display:block;font-size:10px;font-weight:400;color:var(--muted)}
+.heatHead:disabled{opacity:.35;cursor:default}
+.heatHead.heatSelected{background:var(--text);color:var(--bg,#111)}.heatHead.heatSelected small{color:inherit}
+.heatCell.heatSelected{outline:2px solid var(--text);outline-offset:-2px}
+.heatSumRow .heatName{color:var(--muted);font-weight:400}
+.heatSum{background:transparent;border-top:1px solid var(--line);border-radius:0;min-height:26px}
+.heatSum.heatLowest{background:#d7ad3e;color:#17130a;border-radius:5px;box-shadow:none}
+.discountDayDetails{margin:8px 0}.discountDayDetails>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:13px;font-weight:700}
+@media(min-width:760px){.discountHeat{grid-template-columns:1fr 1fr}.heatTitle{grid-column:1/-1}}

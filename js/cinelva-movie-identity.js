@@ -243,6 +243,53 @@
     // creating an unbounded request loop when the service remains unavailable.
     return fetch(url);
   }
+  // Title lookups hit the shared API once per card, so every answer (including "no match") is
+  // remembered on this device. Hits stay for a week, misses for half a day.
+  const LOOKUP_KEY = "cinelva-title-lookup-v1",
+    LOOKUP_HIT_MS = 7 * 864e5,
+    LOOKUP_MISS_MS = 12 * 36e5,
+    LOOKUP_MAX = 1500;
+  let lookupMemo = null;
+  function memoRead() {
+    if (lookupMemo) return lookupMemo;
+    try {
+      const raw = JSON.parse(localStorage.getItem(LOOKUP_KEY) || "{}");
+      lookupMemo = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+    } catch {
+      lookupMemo = {};
+    }
+    return lookupMemo;
+  }
+  function memoGet(key) {
+    const entry = memoRead()[key];
+    if (!Array.isArray(entry)) return undefined;
+    const [at, record] = entry;
+    if (Date.now() - at > (record ? LOOKUP_HIT_MS : LOOKUP_MISS_MS)) return undefined;
+    return record || null;
+  }
+  function memoSet(key, match) {
+    const memo = memoRead();
+    memo[key] = [
+      Date.now(),
+      match
+        ? {
+            id: id(match),
+            tmdbId: id(match),
+            title: match.title,
+            original_title: match.original_title || match.originalTitle || "",
+            year: match.year,
+            release_year: match.release_year,
+            poster: poster(match),
+          }
+        : 0,
+    ];
+    try {
+      const keys = Object.keys(memo);
+      if (keys.length > LOOKUP_MAX)
+        for (const k of keys.slice(0, keys.length - LOOKUP_MAX)) delete memo[k];
+      localStorage.setItem(LOOKUP_KEY, JSON.stringify(memo));
+    } catch {}
+  }
   async function fetchOne(q) {
     const requestedTitle = norm(q?.film_title || q?.title || q?.original_title);
     if (
@@ -279,6 +326,9 @@
           return id(movie) === wanted && (poster(movie) || !title)
             ? ingest(movie) : cached || null;
         }
+        const remembered = memoGet(key);
+        if (remembered !== undefined)
+          return remembered ? ingest(remembered) : cached || null;
         const r = await requestWithRateLimitRetry(
           "https://cinelva-api.vongole-bianco-7.workers.dev/api/movies?" +
             new URLSearchParams({ q: title, limit: "30" }),
@@ -296,9 +346,12 @@
             (t) => norm(t) === norm(title),
           ),
         );
-        if (new Set(matches.map(id).filter(Boolean)).size !== 1)
+        if (new Set(matches.map(id).filter(Boolean)).size !== 1) {
+          memoSet(key, null);
           return cached || null;
+        }
         const match = matches.find((m) => poster(m));
+        memoSet(key, match || null);
         return match ? ingest(match) : cached || null;
       } catch {
         return cached || null;

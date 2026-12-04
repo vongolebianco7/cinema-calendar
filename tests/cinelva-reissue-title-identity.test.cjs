@@ -38,3 +38,19 @@ test("a re-release label allows a one-year gap between original and Japanese rel
   assert.equal(hit.tmdbId, 807);
   assert.equal(await load(rows).identity.fetchOne({ title: "セブン", year: 1995 }), null);
 });
+test("title lookups are remembered on the device, including misses", async () => {
+  const store = new Map(), window = {}; let calls = 0;
+  const run = () => vm.runInNewContext(fs.readFileSync("js/cinelva-movie-identity.js", "utf8"), {
+    window, URL, URLSearchParams,
+    localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) },
+    fetch: async () => { calls++; return { ok: true, status: 200, json: async () => ({ movies: rows }) }; },
+  });
+  run();
+  assert.equal((await window.CinelvaMovieIdentity.fetchOne({ title: "セブン", year: 1996 })).tmdbId, 807);
+  assert.equal(await window.CinelvaMovieIdentity.fetchOne({ title: "存在しない映画", year: 2001 }), null);
+  assert.equal(calls, 2);
+  run(); // a fresh page load reads the remembered answers
+  assert.equal((await window.CinelvaMovieIdentity.fetchOne({ title: "セブン", year: 1996 })).tmdbId, 807);
+  assert.equal(await window.CinelvaMovieIdentity.fetchOne({ title: "存在しない映画", year: 2001 }), null);
+  assert.equal(calls, 2);
+});

@@ -42,6 +42,5 @@ if (cinelvaDemo.shouldIncludeDemo(process.env)) {
   const result = cinelvaDemo.buildDemoPageFromRoot(root, output);
   console.log(`Built isolated My Cinelva demo with ${result.records} local sample records for this preview only.`);
 }
-require('./build-lite-data.cjs').writeLiteData(root, output);
 fs.writeFileSync(path.join(output, 'data/source-status.json'), JSON.stringify(require('./source-status.cjs').fromRoot(root), null, 2) + '\n');
 console.log('Static site built; retired Ocean publishes only its eight legacy redirects.');

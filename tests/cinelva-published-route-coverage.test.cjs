@@ -13,7 +13,7 @@ test('every declared active route is published or redirects to its published can
   t.after(()=>fs.rmSync(fixture,{recursive:true,force:true}));
   for(const directory of ['assets','js','data','preview','my-cinelva','scripts']) fs.mkdirSync(path.join(fixture,directory));
   for(const file of ['_headers','_redirects'])fs.copyFileSync(file,path.join(fixture,file));
-  for(const name of ['build-static.cjs','build-lite-data.cjs','cinelva-demo-build.cjs','cinelva-demo-fixture.cjs','source-status.cjs'])fs.copyFileSync('scripts/'+name,path.join(fixture,'scripts',name));
+  for(const name of ['build-static.cjs','cinelva-demo-build.cjs','cinelva-demo-fixture.cjs','source-status.cjs'])fs.copyFileSync('scripts/'+name,path.join(fixture,'scripts',name));
   for(const {path:route} of routes){
     const target=path.join(fixture,route);
     fs.mkdirSync(path.dirname(target),{recursive:true});fs.copyFileSync(route,target);

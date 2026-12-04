@@ -125,6 +125,18 @@
  }
  const tablePrice=o=>o?`<span class="discountPriceValue">${money(o.price)}</span>${o.maxPrice&&o.maxPrice!==o.price?`<small>〜${money(o.maxPrice)}</small>`:''}`:'未掲載';
  function method(o){const groups=new Map(),normalize=s=>String(s||'').normalize('NFKC').replace(/[\s・･ー−–—-]/g,'').toLowerCase();for(const row of Array.isArray(o.theaterPrices)?o.theaterPrices:[]){const theaters=Array.isArray(row.theaters)?row.theaters.filter(t=>o.applicableTheaters.some(name=>normalize(name).includes(normalize(t)))):[],href=official(row.sourceUrl);if(!href||!theaters.length)continue;if(!groups.has(href))groups.set(href,[]);groups.get(href).push(...theaters);}const theaterSources=groups.size?`<details class="discountTheaterSources"><summary>劇場別の公式料金表（${o.applicableTheaters.length}館）</summary><ul>${[...groups].map(([href,theaters])=>`<li>${theaters.map(esc).join('・')} <a href="${href}" target="_blank" rel="noopener noreferrer">公式料金表</a></li>`).join('')}</ul></details>`:'';return `<section class="discountWay"><h4>${esc(o.label)} · ${price(o)}</h4><table class="discountOfferFacts"><tbody><tr><th scope="row">料金</th><td>${price(o)}</td></tr><tr><th scope="row">割引条件・適用時間</th><td>${esc(labels[o.access]||'条件あり')}<br>${esc(o.condition)}</td></tr><tr><th scope="row">会費・注意事項</th><td>${esc(o.feeText)}</td></tr><tr><th scope="row">対象映画館</th><td>${o.applicableTheaters.map(esc).join('・')}</td></tr></tbody></table>${theaterSources}<ol class="discountSteps">${o.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><div class="discountLinks">${official(o.sourceUrl)?`<a href="${official(o.sourceUrl)}" target="_blank" rel="noopener noreferrer">公式で条件・購入手順を確認</a>`:''}${official(o.feeSourceUrl)?`<a href="${official(o.feeSourceUrl)}" target="_blank" rel="noopener noreferrer">会費・ポイントの公式情報</a>`:''}</div><p class="discountMuted">条件確認日：${esc(o.verifiedAt)}</p></section>`;}
+ function trendHtml(days){
+  const pts=days.filter(d=>d.date>=today).map(d=>({date:d.date,pub:d.publicPrice,con:d.conditionalPrice}));
+  const vals=pts.flatMap(p=>[p.pub,p.con]).filter(Number.isFinite);
+  if(pts.length<2||!vals.length)return '';
+  const W=336,H=104,L=34,B=22,T=8,top=Math.ceil(Math.max(...vals)/500)*500,slot=(W-L)/pts.length,y=v=>T+(H-T-B)*(1-v/top);
+  const x=d=>L+slot*(pts.findIndex(q=>q.date===d)+.5),pubMin=Math.min(...pts.map(p=>p.pub).filter(Number.isFinite));
+  const grid=[0,top/2,top].map(v=>`<line x1="${L}" x2="${W}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="trendGrid"/><text x="${L-4}" y="${(y(v)+3).toFixed(1)}" text-anchor="end" class="trendAxis">${v.toLocaleString('ja-JP')}</text>`).join('');
+  const bars=pts.filter(p=>Number.isFinite(p.pub)).map(p=>`<rect x="${(x(p.date)-slot*.34).toFixed(1)}" y="${y(p.pub).toFixed(1)}" width="${(slot*.68).toFixed(1)}" height="${(y(0)-y(p.pub)).toFixed(1)}" rx="2" class="trendBar${p.pub===pubMin?' trendLow':''}"><title>${dayLabel(p.date)} 登録不要 ${money(p.pub)}</title></rect>`).join('');
+  const con=pts.filter(p=>Number.isFinite(p.con)),line=con.length>1?`<polyline class="trendLine" points="${con.map(p=>x(p.date).toFixed(1)+','+y(p.con).toFixed(1)).join(' ')}"/>`:'',dots=con.map(p=>`<circle class="trendDot" cx="${x(p.date).toFixed(1)}" cy="${y(p.con).toFixed(1)}" r="2.6"><title>${dayLabel(p.date)} 会員・カード等 ${money(p.con)}</title></circle>`).join('');
+  const labels=pts.map(d=>(d.date===pts[0].date||Number(d.date.slice(8))===1||new Date(d.date+'T00:00:00Z').getUTCDay()===1)?`<text x="${x(d.date).toFixed(1)}" y="${H-6}" text-anchor="middle" class="trendAxis">${Number(d.date.slice(5,7))}/${Number(d.date.slice(8))}</text>`:'').join('');
+  return `<figure class="discountTrend"><figcaption><b>日ごとの最安料金</b><span class="heatLegend"><i></i>登録不要<i class="line"></i>会員・カード等</span></figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="今日から2週間の最安料金の推移。登録不要は棒、会員・カード等は折れ線">${grid}${bars}${line}${dots}${labels}</svg></figure>`;
+ }
  /* Chain x date price matrix: one glance shows which chain is cheap on which day. */
  function heatmapHtml(days,options,conditional){
   const futureDays=days.filter(d=>d.date>=today),cells=new Map(),meta=new Map();
@@ -149,7 +161,7 @@
   };
   const weekHtml=week=>{
    const head=week.map(d=>`<button type="button" class="heatHead${d.date===selectedDate?' heatSelected':''}" data-heat-date="${d.date}" ${d.date<today?'disabled':''} aria-label="${esc(dayLabel(d.date))}を選ぶ">${Number(d.date.slice(8))}<small>${dayLabel(d.date).slice(dayLabel(d.date).indexOf('（')+1,-1)}</small></button>`).join('');
-   const body=ids.map(id=>`<div class="heatRow"><span class="heatName" title="${esc(meta.get(id))}">${esc(shortNames[id]||meta.get(id))}</span>${week.map(d=>cellHtml(id,d)).join('')}</div>`).join('');
+   const body=ids.map(id=>`<div class="heatRow"><button type="button" class="heatName" data-theater-chain="${esc(id)}" title="${esc(meta.get(id))}の対象映画館を見る" aria-label="${esc(meta.get(id))}の対象映画館を見る">${esc(shortNames[id]||meta.get(id))}</button>${week.map(d=>cellHtml(id,d)).join('')}</div>`).join('');
    const dayMin=week.map(d=>{const v=ids.map(id=>cells.get(id+'|'+d.date)).filter(Number.isFinite);return d.date<today||!v.length?'<span class="heatCell heatPast"></span>':`<span class="heatSum${Math.min(...v)===lo?' heatLowest':''}">${Math.min(...v).toLocaleString('ja-JP')}</span>`}).join('');
    return `<div class="heatWeek"><div class="heatRow heatHeadRow"><span class="heatName"></span>${head}</div>${body}<div class="heatRow heatSumRow"><span class="heatName">最安</span>${dayMin}</div></div>`;
   };
@@ -175,7 +187,7 @@
    return dayLabel(start)+'から';
   };
   const heat=host.querySelector('#discountHeat');
-  heat.innerHTML=days.length?heatmapHtml(days,options,sortInput.value==='conditional'):'';
+  heat.innerHTML=days.length?trendHtml(days)+heatmapHtml(days,options,sortInput.value==='conditional'):'';
   host.querySelector('#discountCalendar').innerHTML=days.length?[days.slice(0,7),days.slice(7)].map(week=>
    `<section class="discountWeek"><h3>${weekLabel(week[0].date)}</h3>${week.map(renderDay).join('')}</section>`
   ).join(''):'';

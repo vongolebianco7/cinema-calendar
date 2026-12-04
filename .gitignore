@@ -3,3 +3,8 @@ __pycache__/
 
 # Local browser-test evidence (CI uploads its own copies)
 artifacts/
+
+# Generated at deploy time from the sources by scripts/build-lite-data.cjs
+data/directors-core.json
+data/directors-extras.json
+data/movies-lite.json

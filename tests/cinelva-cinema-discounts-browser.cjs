@@ -56,6 +56,14 @@ assert.equal(await chain(p).count(),8);assert.equal(await p.locator('.discountTa
    await p.locator('[data-heat-date="2026-10-29"]').click();assert.match(await p.locator('#discountSummary').innerText(),/10\/29/,'tapping a heatmap date selects it');
    const nb=await p.locator('.discountTrend .trendBar').count();assert.equal(nb>=1,true,'trend chart draws one bar per upcoming day');
    await p.locator('.heatName[data-theater-chain]').first().click();assert.match(await p.locator('#discountTheaterTitle').innerText(),/の対象映画館/,'tapping a chain name opens its theaters');
+   assert.equal(await p.locator('.discountVerdict').count(),1,'a verdict card answers today / cheapest day first');
+   const before=await p.locator('.heatSum').first().innerText();
+   await p.locator('#discountOwn summary').click();await p.locator('[data-own="tohoone"]').check({force:true});
+   assert.equal(await p.locator('#discountOwnSummary').innerText().then(t=>/1件選択中/.test(t)),true,'owned benefits are counted');
+   assert.match(await p.locator('.discountBasisNote').innerText(),/あなたの会員・カード/,'basis switches to the visitor\'s own benefits');
+   await p.locator('[data-own="tohoone"]').uncheck({force:true});
+   await p.locator('button.heatCell').first().click();assert.equal(await p.locator('#discountDetailDialog[open]').count(),1,'tapping a price cell opens its breakdown');await p.keyboard.press('Escape');
+   assert.equal(await p.locator('#discountShare').count(),1,'a share button is offered');
    assert.equal(await p.locator('.heatHead').first().evaluate(e=>e.getBoundingClientRect().height>=36),true);await c.close();}
   {const c=await isolated(),p=await frozen(c);await p.clock.setSystemTime(new Date('2026-10-30T01:00:00Z'));await p.goto(`${base}/theaters.html?discountPrefecture=神奈川県&discountDate=2026-10-30#discounts`);await p.locator('.discountTable').waitFor();const day=p.locator('[data-discount-date="2026-10-30"]');assert.equal(await day.locator('.discountCalendarRanks > span').count(),3);assert.match(await day.innerText(),/2,000円/);assert.match(await day.innerText(),/対象1館/);await p.locator('tr[data-chain="toho"] .discountDetailButton').click();assert.ok(await p.locator('#discountDialogBody .discountTheaterSources').count()>0);assert.ok(await p.locator('#discountDialogBody a[href*="/008/price.html"]').count()>0);await p.locator('#discountDialogClose').click();assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await c.close();}
   for(const route of ['/theaters.html']){

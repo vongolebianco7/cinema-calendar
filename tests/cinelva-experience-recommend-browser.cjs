@@ -13,7 +13,7 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
  };
  try{await waitForLocalServer(port);const isWebkit=process.env.CINELVA_BROWSER==='webkit';browser=await (isWebkit?webkit:chromium).launch(!isWebkit&&process.env.CINELVA_LOCAL_CHROME?{executablePath:process.env.CINELVA_LOCAL_CHROME,args:['--no-sandbox']}:{});
   const context=await browser.newContext({viewport:{width:390,height:844}});await mockBackendApi(context);
-  await context.route('**/data/screening_live_formats.json',r=>r.fulfill({json:{titles:{'テスト作品':{formats:['imax'],theaters:3,last_seen:'2026-12-02'},'拡大上映作品':{formats:['imax'],theaters:3,last_seen:'2026-12-02'}}}}));
+  await context.route('**/data/screening_live_formats.json',r=>r.fulfill({json:{titles:{'アニメ冒険譚':{formats:['4dx'],theaters:2,last_seen:'2026-12-02'},'テスト作品':{formats:['imax'],theaters:3,last_seen:'2026-12-02'},'拡大上映作品':{formats:['imax'],theaters:3,last_seen:'2026-12-02'}}}}));
   await context.route('**/data/screening_format_evidence.json',r=>r.fulfill({json:{version:5,default:{},title_fixtures:{},films:{'9002':{imax_camera:'imax_film',imax_expanded_ratio:'mixed',filmed_for_imax:true,imax_dmr_only:false,sources:[{label:'IMAX — テスト作品',url:'https://www.imax.com/movie/test',formats:['imax']}]}}}}));
   let current=films.anime;
   await context.route('**/api/movies?*',r=>r.fulfill({json:{movies:[current],external:[]}}));
@@ -34,6 +34,9 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   const motionRow=page.locator('.formatOthers .formatScore',{hasText:/4DX|MX4D/});
   assert.equal(await motionRow.count(),1);
   assert.ok((await motionRow.locator('strong').innerText()).split('★').length-1<=2,'anime motion score must be capped at 2 stars');
+  // 1b) 公開を確認できていない方式は判定せず、名前だけを一行で示す。
+  assert.equal(await page.locator('.formatOthers .formatScore',{hasText:/IMAX|ScreenX|Dolby/}).count(),0);
+  assert.match(await page.locator('.formatUnconfirmed').innerText(),/IMAX、Dolby Cinema、ScreenX/);
   // 2) 劇場公式スケジュールで確認できた方式は「確認できた根拠」に出る。
   await pick(films.imax);
   const evidence=await page.locator('.formatBest .formatEvidence').innerText();assert.match(evidence,/確認できた根拠/);assert.match(evidence,/IMAX/);

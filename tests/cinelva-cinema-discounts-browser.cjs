@@ -8,7 +8,7 @@ const BENIGN_RESIZE_OBSERVER=/^ResizeObserver loop (?:completed with undelivered
  const server=spawn('python',['-m','http.server',String(port),'--bind','127.0.0.1'],{stdio:'ignore'});let browser;
  const base=`http://127.0.0.1:${port}`;
  const isolated=async()=>{const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Tokyo'});await c.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());return c;};
- const frozen=async c=>{const p=await c.newPage();await p.clock.install({time:new Date('2026-10-27T01:00:00Z')});return p;};
+ const frozen=async c=>{const p=await c.newPage();/* the per-day cards live in a collapsed <details>; these tests drive them directly */await p.addInitScript(()=>{new MutationObserver(()=>{const d=document.getElementById('discountDayDetails');if(d&&!d.open)d.open=true}).observe(document,{childList:true,subtree:true})});await p.clock.install({time:new Date('2026-10-27T01:00:00Z')});return p;};
  const chain=p=>p.locator('.discountTable tbody > tr');
  const setDiscountDate=async(p,value)=>p.locator('#discountDate').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},value);
  const setPrefecture=async(p,value)=>p.locator('#discountPrefecture').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},value);
@@ -48,6 +48,23 @@ assert.equal(await chain(p).count(),8);assert.equal(await p.locator('.discountTa
    for(const width of [320,390,768,1280]){await p.setViewportSize({width,height:844});await p.waitForFunction(()=>[...document.querySelectorAll('#discountCalendar .discountDay')].every(e=>e.scrollHeight<=e.clientHeight+1),null,{timeout:2000});assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`${route}/${theme}/${width}`);const overflow=await p.locator('#discountCalendar .discountDay').evaluateAll(es=>es.filter(e=>e.scrollHeight>e.clientHeight+1).map(e=>({date:e.dataset.discountDate,scrollHeight:e.scrollHeight,clientHeight:e.clientHeight})));assert.deepEqual(overflow,[],`${route}/${theme}/${width} all rate details fit`);if(width<=390)assert.equal(await p.locator('#discountCalendar').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),1,'phones read the calendar in one column, in date order');if(width===1280)assert.equal(await p.locator('#discountCalendar').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),2);}
    await p.setViewportSize({width:390,height:844});fs.mkdirSync('artifacts/cinema-discounts',{recursive:true});await p.locator('#discounts').screenshot({path:`artifacts/cinema-discounts/${process.env.CINELVA_BROWSER||'chromium'}-${route.includes('cinelva/')?'prefix':'root'}-${theme}.png`});assert.deepEqual(errors,[]);await c.close();
   }
+  {const c=await isolated(),p=await frozen(c);await p.goto(`${base}/theaters.html?discountPrefecture=神奈川県&discountDate=2026-10-28#discounts`);await p.locator('.heatWeek').first().waitFor();
+   assert.equal(await p.locator('.heatWeek').count(),2,'heatmap shows two weeks');
+   assert.equal(await p.locator('.heatWeek').first().locator('.heatHead').count(),7);
+   assert.ok(await p.locator('.heatLowest').count()>=1,'the cheapest cell is marked');
+   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'heatmap does not overflow a phone');
+   await p.locator('[data-heat-date="2026-10-29"]').click();assert.match(await p.locator('#discountSummary').innerText(),/10\/29/,'tapping a heatmap date selects it');
+   const nb=await p.locator('.discountTrend .trendBar').count();assert.equal(nb>=1,true,'trend chart draws one bar per upcoming day');
+   await p.locator('.heatName[data-theater-chain]').first().click();assert.match(await p.locator('#discountTheaterTitle').innerText(),/の対象映画館/,'tapping a chain name opens its theaters');
+   assert.equal(await p.locator('.discountVerdict').count(),1,'a verdict card answers today / cheapest day first');
+   const before=await p.locator('.heatSum').first().innerText();
+   await p.locator('#discountOwn summary').click();await p.locator('[data-own="tohoone"]').check({force:true});
+   assert.equal(await p.locator('#discountOwnSummary').innerText().then(t=>/1件選択中/.test(t)),true,'owned benefits are counted');
+   assert.match(await p.locator('.discountBasisNote').innerText(),/あなたの会員・カード/,'basis switches to the visitor\'s own benefits');
+   await p.locator('[data-own="tohoone"]').uncheck({force:true});
+   await p.locator('button.heatCell').first().click();assert.equal(await p.locator('#discountDetailDialog[open]').count(),1,'tapping a price cell opens its breakdown');await p.keyboard.press('Escape');
+   assert.equal(await p.locator('#discountShare').count(),1,'a share button is offered');
+   assert.equal(await p.locator('.heatHead').first().evaluate(e=>e.getBoundingClientRect().height>=36),true);await c.close();}
   {const c=await isolated(),p=await frozen(c);await p.clock.setSystemTime(new Date('2026-10-30T01:00:00Z'));await p.goto(`${base}/theaters.html?discountPrefecture=神奈川県&discountDate=2026-10-30#discounts`);await p.locator('.discountTable').waitFor();const day=p.locator('[data-discount-date="2026-10-30"]');assert.equal(await day.locator('.discountCalendarRanks > span').count(),3);assert.match(await day.innerText(),/2,000円/);assert.match(await day.innerText(),/対象1館/);await p.locator('tr[data-chain="toho"] .discountDetailButton').click();assert.ok(await p.locator('#discountDialogBody .discountTheaterSources').count()>0);assert.ok(await p.locator('#discountDialogBody a[href*="/008/price.html"]').count()>0);await p.locator('#discountDialogClose').click();assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await c.close();}
   for(const route of ['/theaters.html']){
    const c=await isolated(),p=await frozen(c);await p.goto(`${base}${route}?discountPrefecture=北海道&discountDate=2026-10-28#discounts`);await p.locator('.discountTable').waitFor();

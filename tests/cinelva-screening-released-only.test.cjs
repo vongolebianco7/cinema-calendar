@@ -1,0 +1,24 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const model=require('../js/screening-model-v7.js');
+const movie={id:1,title:'大規模アクション',year:2026,genres:['Action','Science Fiction'],overview:'宇宙の戦闘と追跡'};
+
+test('formats without a confirmed release are not judged or recommended',()=>{
+  const rows=model.scoreMovie(movie,{});
+  for(const row of rows.slice(1)){assert.equal(row.released,false);assert.equal(row.score,0);assert.equal(row.recommendable,false);}
+  assert.equal(model.pickBest(rows).key,'standard');
+  assert.match(rows[0].reason,/確認できていない/);
+  assert.match(model.unconfirmedNote(rows),/IMAX、Dolby Cinema、4DX \/ MX4D、ScreenX/);
+});
+
+test('only confirmed formats are judged; an announced absence is not listed as unconfirmed',()=>{
+  const rows=model.scoreMovie(movie,{default:{},films:{1:{dolby_cinema_release:true,official_imax_release:false}}});
+  assert.deepEqual(rows.filter(r=>r.released).map(r=>r.key),['standard','dolby_cinema']);
+  const note=model.unconfirmedNote(rows);
+  assert.doesNotMatch(note,/IMAX|Dolby/);assert.match(note,/ScreenX/);
+});
+
+test('a Dolby master alone does not count as a Dolby Cinema release',()=>{
+  const rows=model.scoreMovie(movie,{default:{},films:{1:{dolby_vision_master:true,dolby_atmos_mix:true}}});
+  assert.equal(rows.find(r=>r.key==='dolby_cinema').released,false);
+});

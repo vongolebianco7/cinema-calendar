@@ -365,6 +365,24 @@
       "commercial_use_note": "Manually entered facts from official announcements."
     },
     {
+      "id": "manual_film_screening_format_announcements",
+      "name": "Official per-film premium-format release announcements",
+      "mode": "approved",
+      "purpose": [
+        "manual_screening_format_facts"
+      ],
+      "basis": "Owner decision 2026-12-05: manually record which premium formats a film is released in, from official announcements by its distributor, official film site, format brand or exhibitor, checked Monday, Wednesday and Friday. The app judges only formats confirmed this way or by existing approved evidence.",
+      "terms_url": "https://dolby.com/jp/ja/find-a-movie-theatre.html",
+      "requirements": [
+        "Official announcements only; never press estimates or third-party databases",
+        "Keep the source link and checked date per film",
+        "Absence of an announcement is unconfirmed, never recorded as not released",
+        "No automated crawling, disabled sources, copied images or text; at most one visit per site per run"
+      ],
+      "commercial_use": "review_required",
+      "commercial_use_note": "Manually entered facts from official announcements."
+    },
+    {
       "id": "manual_cinema_discount_facts",
       "name": "映画館公式料金表の手動確認済み料金・割引条件",
       "mode": "approved",

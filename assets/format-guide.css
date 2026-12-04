@@ -137,3 +137,44 @@ html:not([data-theme="light"]) .fmtModes button[aria-pressed="true"],html:not([d
 .ratioSlider .ratioStageValue{margin:0 0 10px}
 .ratioSlider .ratioStageValue strong{font-size:19px}
 .ratioSlider .ratioStageValue span{font-size:16px;font-weight:700}
+
+/* 比較タブ: 1本のバーで画角・音響・体感を切り替える */
+.expTab,.expTab:nth-child(-n+3){grid-column:span 3}
+.fmtList[hidden]{display:none}
+.fmtGroup{margin-top:34px}
+.ratioSlider .ratioPresets button{flex:1 1 30%;padding:0 4px}
+.fmtSense{display:flex;gap:14px;align-items:center;margin-top:14px}
+.fmtRoom{position:relative;flex:0 0 132px;height:118px;border:1px solid var(--line);border-radius:10px}
+.fmtRoom b{position:absolute;left:25%;right:25%;top:3px;border-top:3px solid var(--fg-faint)}
+.fmtRoom i{position:absolute;width:9px;height:9px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--text);animation:fmtPing 1.8s ease-in-out infinite}
+.fmtRoom i.add{background:var(--fg-gold);animation-delay:.9s}
+.fmtRoom.mute{opacity:.45}
+.fmtRoom em{position:absolute;width:13px;height:13px;margin:-6px;border-radius:50%;background:#bc70ff;box-shadow:0 0 12px #bc70ff;left:15%;top:80%;animation:fmtOrb 3.6s ease-in-out infinite}
+.fmtSense dl{margin:0;display:grid;gap:10px;min-width:0}
+.fmtSense dt{font-size:13px;color:var(--fg-sub)}
+.fmtSense dd{margin:0;font-size:15px;font-weight:800;color:var(--text)}
+#fmtLink{display:inline-block;margin-top:12px}#fmtLink[hidden]{display:none}
+.ratioStage .sx,.ratioStage .mv{position:absolute;display:none;pointer-events:none}
+.ratioStage.isScreenx{background-image:none;background-color:#000}
+.ratioStage.isScreenx i{display:none}
+.ratioStage.isScreenx .sx{display:block;background-image:var(--aspect-base);background-repeat:no-repeat}
+.ratioStage .fgSxc{left:20%;width:60%;top:29%;height:42%;background-size:166.7% auto;background-position:50% 45%}
+.ratioStage .fgSxl,.ratioStage .fgSxr{top:12%;height:76%;width:20%;background-size:500% auto;filter:brightness(.78)}
+.ratioStage .fgSxl{left:0;background-position:0 45%;clip-path:polygon(0 0,100% 22.4%,100% 77.6%,0 100%);animation:fmtGlow 1.6s ease-out}
+.ratioStage .fgSxr{right:0;background-position:100% 45%;clip-path:polygon(0 22.4%,100% 0,100% 100%,0 77.6%);animation:fmtGlow 1.6s ease-out}
+.ratioStage.is4dx{animation:fmtShake 2.4s ease-in-out infinite}
+.ratioStage.isMx4d{animation:fmtBuzz 1.5s linear infinite}
+.ratioStage.is4dx .mv,.ratioStage.isMx4d .wind,.ratioStage.isMx4d .water{display:block;inset:0;z-index:2}
+.ratioStage .wind{background:repeating-linear-gradient(172deg,transparent 0 22px,#fff5 23px 24px,transparent 25px 47px);background-size:220% 100%;animation:fmtWind .8s linear infinite;opacity:.55}
+.ratioStage .water{background-image:radial-gradient(circle,#dff6ff 0 2px,transparent 3px),radial-gradient(circle,#bfe9ff 0 1.5px,transparent 2.5px);background-size:61px 83px,43px 59px;animation:fmtWater 1.1s linear infinite;opacity:.8}
+.ratioStage .flash{background:#fff;opacity:0;animation:fmtFlash 4.8s ease-out infinite}
+@keyframes fmtPing{50%{transform:scale(1.5);opacity:.55}}
+@keyframes fmtOrb{25%{left:34%;top:38%}50%{left:66%;top:40%}75%{left:85%;top:76%}}
+@keyframes fmtGlow{from{opacity:0}}
+@keyframes fmtShake{0%,100%{transform:none}15%{transform:translate(-5px,3px) rotate(-1.4deg)}35%{transform:translate(4px,-4px) rotate(1.2deg)}50%{transform:translate(-2px,2px)}70%{transform:translate(5px,3px) rotate(.9deg)}}
+@keyframes fmtBuzz{0%,60%,100%{transform:none}68%{transform:translateX(-3px)}76%{transform:translateX(3px)}84%{transform:translateX(-2px)}}
+@keyframes fmtWind{to{background-position:-220% 0}}
+@keyframes fmtWater{to{background-position:-30px 83px,-20px 59px}}
+@keyframes fmtFlash{0%,88%,100%{opacity:0}91%{opacity:.4}}
+@media(prefers-reduced-motion:reduce){.ratioStage,.ratioStage *,.fmtRoom *{animation:none!important}.ratioStage .flash{display:none!important}}
+#fmtLink{color:var(--fg-link)!important;border-color:var(--line)!important}

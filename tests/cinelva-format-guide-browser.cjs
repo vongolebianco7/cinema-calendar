@@ -17,7 +17,7 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   const base=`http://127.0.0.1:${port}/experience.html`;
   const noOverflow=async label=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,label+': no horizontal overflow');
   await page.goto(base,{waitUntil:'domcontentloaded'});
-  assert.equal(await page.locator('[data-exp-tab]').count(),6);
+  assert.equal(await page.locator('[data-exp-tab]').count(),4);
   assert.equal(await page.locator('[data-exp-tab="now"]').count(),0,'上映中タブは置かない');
   assert.equal(await page.locator('[data-exp-tab="glossary"]').count(),0,'用語タブは置かない');
   assert.equal(await page.locator('[data-exp-tab="quiz"]').count(),0,'診断タブは置かない');
@@ -39,7 +39,8 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   await page.selectOption('#fgBase','service');await page.selectOption('#fgFmt','imax');
   assert.match(await page.locator('#fgTotal strong').innerText(),/1,800円〜2,200円/);
   await noOverflow('price');
-  // 旧「映像」タブへのリンクは画角・映像タブを開く。
+  // 旧タブへのリンクは比較タブで該当方式を選んだ状態になる。
+  for(const [tab,label] of [['special','4DX'],['screenx','ScreenX']]){await page.goto(base+'?tab='+tab,{waitUntil:'domcontentloaded'});assert.equal(await page.locator('#ratioSliderName').innerText(),label);await noOverflow(tab)}
   await page.goto(base+'?tab=visual',{waitUntil:'domcontentloaded'});
   assert.equal(await page.locator('#aspect').isVisible(),true);
   // ?tab= ディープリンク

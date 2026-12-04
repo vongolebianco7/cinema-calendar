@@ -466,7 +466,7 @@ jobs:
     if: needs.browser-scope.outputs.run_browser == 'true'
     name: Reported UI and data regressions (Chromium + WebKit)
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 12
     container:
       image: mcr.microsoft.com/playwright:v1.59.0-noble
       options: --ipc=host

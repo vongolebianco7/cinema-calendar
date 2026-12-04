@@ -19,8 +19,17 @@
   const tvMovie=fields.some(key=>televisionMovie(work[key]))||genres.some(genre=>Number(typeof genre==='object'?genre?.id:genre)===10770||televisionMovie(typeof genre==='object'?genre?.name:genre));
   return !tvMovie||hasTheatricalRelease(work);
  }
+ // Director filmographies list features only: no documentaries (TMDB genre 99) or shorts (40 minutes or less).
+ // An unknown runtime is not evidence of a short.
+ function isDocumentaryOrShort(work){
+  const genres=[...(Array.isArray(work?.genre_ids)?work.genre_ids:[]),...(Array.isArray(work?.genres)?work.genres:[]),...(Array.isArray(work?.genre_names)?work.genre_names:[])];
+  if(genres.some(genre=>Number(typeof genre==='object'?genre?.id:genre)===99||/documentary|ドキュメンタリー|\bshort\b|短編|短篇/.test(normal(typeof genre==='object'?genre?.name:genre))))return true;
+  if([work?.is_short,work?.isShort,work?.short_film,work?.shortFilm].some(value=>value===true))return true;
+  const runtime=Number(work?.runtime??work?.duration??work?.length_minutes??work?.runtime_minutes);
+  return Number.isFinite(runtime)&&runtime>0&&runtime<=40;
+ }
  function filmMediumMetadata(work){const result={};for(const key of classificationFields)if(work&&Object.prototype.hasOwnProperty.call(work,key))result[key]=work[key];return result;}
  // A viewing record may update rating/title but cannot erase catalog medium evidence.
  function mergeFilmMetadata(catalog,record){return {...catalog,...record,...filmMediumMetadata(catalog)};}
- return {isFilmMedium,hasTheatricalRelease,filmMediumMetadata,mergeFilmMetadata};
+ return {isFilmMedium,isDocumentaryOrShort,hasTheatricalRelease,filmMediumMetadata,mergeFilmMetadata};
 });

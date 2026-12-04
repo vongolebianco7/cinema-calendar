@@ -161,3 +161,14 @@ test("a transient failure in a previous document cannot permanently block health
   const { api } = registry([], { 99: url }, [url]);
   assert.equal(api.posterFor({ tmdbId: 99, poster: "/recovered.jpg" }), url);
 });
+test("a synchronous pass over the catalog writes the poster registry once", async () => {
+  let writes = 0;
+  const window = {};
+  vm.runInNewContext(fs.readFileSync("js/cinelva-movie-identity.js", "utf8"), {
+    window, URL, URLSearchParams, queueMicrotask,
+    localStorage: { getItem: () => null, setItem: (k) => { if (k === "cinelva-poster-registry-v1") writes++; } },
+  });
+  for (let id = 1; id <= 50; id++) window.CinelvaMovieIdentity.ingest({ id, tmdb_id: id, title: `Film ${id}`, poster: `/p${id}.jpg` });
+  await Promise.resolve();
+  assert.equal(writes, 1);
+});

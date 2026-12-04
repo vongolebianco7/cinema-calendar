@@ -27,10 +27,12 @@
   function mergeOfficialDirectory(official,existing,now=Date.now()){
     const key=row=>normalize(row?.name).replace(/[・･.\-（）()]/g,'')+'|'+normalize(row?.prefecture);
     const prior=(existing||[]).filter(row=>row&&typeof row==='object');
-    const consumed=new Set(),output=[];
+    const consumed=new Set(),output=[],priorByKey=new Map();
+    // Index once: comparing every official row with every directory row froze phones.
+    for(const item of prior){const k=key(item),list=priorByKey.get(k);if(list)list.push(item);else priorByKey.set(k,[item]);}
     for(const row of official||[]){
       if(!row||typeof row!=='object')continue;
-      const matches=normalize(row.prefecture)?prior.filter(item=>key(item)===key(row)):[];
+      const matches=normalize(row.prefecture)?priorByKey.get(key(row))||[]:[];
       matches.forEach(item=>consumed.add(item));
       if(matches.length===1){
         // A sparse official branch list enriches identity, never erases trusted

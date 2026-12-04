@@ -11,7 +11,7 @@
  function cinelvaSharedJson(url){
   const key=String(url);
   if(!cache.has(key)){
-   const pending=fetch(key).then(response=>response.ok?response.json():null);
+   const pending=fetch(key,{cache:"no-cache"}).then(response=>response.ok?response.json():null);
    // Do not keep failures: a later caller may retry.
    pending.catch(()=>cache.delete(key));
    cache.set(key,pending);

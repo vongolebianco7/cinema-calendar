@@ -23,3 +23,11 @@ test('source identity deduplicates repeats without conflating different same-nam
 test('exact name/address duplicates collapse across sources but missing geography does not merge unrelated facilities',()=>{const {directory}=quality();const rows=[{name:'ABC cinema',address:'東京都1-2',source:'Wikidata',source_id:'Q1'},{name:'ＡＢＣ cinema',address:'東京都1-2',source:'OpenStreetMap',osm_type:'node',osm_id:2},{name:'Cinema'},{name:'Cinema'}];assert.equal(directory(rows).length,3);});
 test('empty source identifiers do not collapse unrelated unlocated facilities',()=>{const {directory}=quality();assert.equal(directory([{name:'One',source:'API',source_id:''},{name:'Two',source:'API',source_id:''}]).length,2);});
 test('nearby same-name facilities with distinct coordinates remain separate',()=>{assert.equal(quality().directory([{name:'Cinema',lat:35.00001,lon:139},{name:'Cinema',lat:35.00002,lon:139}]).length,2);});
+
+require('node:test')('directory merge stays linear for a nationwide list',()=>{
+  const {mergeOfficialDirectory}=require('../js/cinelva-theater-quality.js');
+  const rows=Array.from({length:4000},(_,i)=>({name:`劇場${i}`,prefecture:'東京都'}));
+  const started=Date.now();
+  assert.equal(mergeOfficialDirectory(rows,rows).length,4000);
+  assert.ok(Date.now()-started<2000);
+});

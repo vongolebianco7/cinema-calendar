@@ -17,6 +17,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   update:
+    # Disabled until 109 Cinemas grants publication permission (owner, 2026-12-03).
+    if: ${{ false }}
     runs-on: ubuntu-latest
     # The scraper stops early when the site is unreachable; this is the backstop.
     timeout-minutes: 40

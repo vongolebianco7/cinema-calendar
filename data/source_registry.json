@@ -97,11 +97,11 @@
     {
       "id": "109cinemas",
       "name": "109 Cinemas",
-      "mode": "approved",
+      "mode": "disabled",
       "purpose": [
         "showtimes"
       ],
-      "basis": "Project owner approved automated collection on 2026-12-01. Public official schedule pages only; no written permission or licensed API from 109 Cinemas is held.",
+      "basis": "Disabled by the project owner on 2026-12-03 until 109 Cinemas replies about publication permission. Collection was approved on 2026-12-01 without written permission or a licensed API.",
       "requirements": [
         "Official schedule pages only (cinema.109cinemas.net det.cgi)",
         "At most once a day, sequential requests paced >=1.5s",

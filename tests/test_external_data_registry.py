@@ -32,9 +32,11 @@ class ExternalDataRegistryTests(unittest.TestCase):
         self.assertIn("TMDB公式API", television["acquisition"])
         self.assertFalse(television["freshness_enforced"])
         showtimes = next(row for row in rows if row["id"] == "theater-showtimes")
-        self.assertEqual(showtimes["status"], "automated")
-        self.assertIn("公式上映スケジュール", showtimes["status_label"])
-        self.assertTrue(showtimes["freshness_enforced"])
+        self.assertEqual(showtimes["status"], "disabled-pending-permission")
+        self.assertIn("停止中", showtimes["status_label"])
+        self.assertFalse(showtimes["freshness_enforced"])
+        published = json.loads((ROOT / "data" / "theater_schedules.json").read_text(encoding="utf-8"))
+        self.assertEqual(published["schedules"], [])
 
     def test_audit_reports_every_registry_entry_and_only_enforces_declared_datasets(self):
         with tempfile.TemporaryDirectory() as directory:

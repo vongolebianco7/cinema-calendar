@@ -66,23 +66,23 @@
     {
       "id": "theater-showtimes",
       "category": "theater-schedules",
-      "status": "automated",
+      "status": "disabled-pending-permission",
       "dataset": "data/theater_schedules.json",
       "generated_at_field": "generated_at",
       "max_age_hours": 48,
-      "freshness_enforced": true,
+      "freshness_enforced": false,
       "source": "official theater schedules",
       "source_url": "per-theater official_url",
-      "acquisition": "109シネマズ公式上映スケジュールを1日1回取得（逐次・1.5秒間隔、オーナー承認 2026-12-01）",
-      "coverage": "109シネマズ20館の公式上映スケジュール（8日分）。他チェーンは未収録",
+      "acquisition": "109シネマズの掲載許可を確認中のため停止（2026-12-03 オーナー判断）",
+      "coverage": "現在は上映時刻を掲載していない（109シネマズ・他チェーンは未収録）",
       "workflow": ".github/workflows/update-theaters.yml",
-      "trigger": "daily 05:25 JST",
+      "trigger": "停止中",
       "ui_routes": [
         "theaters.html"
       ],
       "name": "映画館の上映時刻",
       "count_field": "schedules",
-      "status_label": "劇場の公式上映スケジュールから自動取得"
+      "status_label": "掲載許可の確認中のため停止中"
     },
     {
       "id": "theater-directory",

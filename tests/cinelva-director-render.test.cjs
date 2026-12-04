@@ -244,16 +244,16 @@ test('unknown runtime retains an explicitly verified directing credit', () => {
   assert.match(row.innerHTML,/<b>1<\/b><small>レビュー済み<\/small><\/span><span><b>2<\/b>/);
 });
 
-test('30-minute films remain, while 29-minute films are excluded', () => {
-  const rated = { id: 8300, title: '30分作品', director: 'Other Director', runtime: 30, rating: 4 };
-  const under = { id: 8301, title: '29分作品', director: 'Other Director', runtime: 29 };
+test('41-minute films remain, while shorts of 40 minutes or less are excluded', () => {
+  const rated = { id: 8300, title: '41分作品', director: 'Other Director', runtime: 41, rating: 4 };
+  const under = { id: 8301, title: '40分作品', director: 'Other Director', runtime: 40 };
   const fortyFive = { id: 8302, title: '45分作品', director: 'Other Director', runtime: 45 };
   const { row, detail } = render({ records: [rated], works: [rated, under, fortyFive], name: 'Other Director' });
   assert.match(row.innerHTML, /<b>1<\/b><small>レビュー済み<\/small><\/span><span><b>2<\/b>/);
   row.listeners.click();
-  assert.match(detail.innerHTML, /30分作品/);
+  assert.match(detail.innerHTML, /41分作品/);
   assert.match(detail.innerHTML, /45分作品/);
-  assert.doesNotMatch(detail.innerHTML, /29分作品/);
+  assert.doesNotMatch(detail.innerHTML, /40分作品/);
 });
 
 test('Paul Thomas Anderson partial TMDB catalog never reports a false 1/1 total', () => {

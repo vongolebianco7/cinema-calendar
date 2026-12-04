@@ -15,11 +15,7 @@
     const titleText=(title+' '+original).toLowerCase();
     // These are standalone feature-film directorographies, not all person credits.
     if (/cinema\s*16\b|short\s*films?|shorts?\s*collection|amazing\s*stories:\s*the\s*movie|anthology|compilation|behind.the.scenes|making.of|メイキング|短編|短篇|総集編|オムニバス/i.test(titleText)) return false;
-    const genres=[...(Array.isArray(work.genres)?work.genres:[]),...(Array.isArray(work.genre_names)?work.genre_names:[])].map(g=>typeof g==='string'?g:g?.name||'').join(' ').toLowerCase();
-    if (/\bshort\b|短編|短篇/.test(genres)) return false;
-    if ([work.is_short,work.isShort,work.short_film,work.shortFilm].some(x=>x===true)) return false;
-    const duration=Number(work.runtime??work.duration??work.length_minutes??work.runtime_minutes);
-    if (Number.isFinite(duration)&&duration>0&&duration<30) return false;
+    if (FilmMedium.isDocumentaryOrShort(work)) return false;
     // A TMDB directing credit alone does not prove feature-film length:
     // exclude runtime-unverified catalog credits until movie detail is fetched.
     // Saved viewing records retain their existing handling.

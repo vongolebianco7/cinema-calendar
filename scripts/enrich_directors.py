@@ -288,7 +288,7 @@ def main():
     # TMDB person/movie_credits omits runtime. Fetch the movie detail to
     # distinguish genuine feature films from short films. Process a bounded
     # slice on every refresh, retaining verified runtimes across runs.
-    verification_budget = 240
+    verification_budget = 1500
     newly_discovered = set(discovery.get('added', []))
     verification_order = sorted(directors, key=lambda identifier: (
         0 if identifier in newly_discovered else

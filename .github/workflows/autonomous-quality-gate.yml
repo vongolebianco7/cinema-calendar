@@ -81,10 +81,11 @@ jobs:
       - name: Verify theme controls and mobile layouts in WebKit
         run: CINEMAP_BROWSER=webkit node tests/cinelva-theme-browser.mjs
       - name: Upload mobile screenshots
-        if: always()
+        continue-on-error: true
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: mobile-smoke-screenshots
           path: artifacts/mobile-smoke/
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: 3

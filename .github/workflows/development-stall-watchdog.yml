@@ -2,7 +2,7 @@ name: CINELVA development stall watchdog
 
 on:
   schedule:
-    - cron: '13,43 * * * *'
+    - cron: '13 3,15 * * *'
   workflow_dispatch:
 
 permissions:

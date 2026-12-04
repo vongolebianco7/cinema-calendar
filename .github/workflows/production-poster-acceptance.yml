@@ -77,8 +77,9 @@ jobs:
           CINELVA_BASE_URL: https://cinelva.app
         run: node scripts/production-poster-acceptance.mjs
       - uses: actions/upload-artifact@v4
-        if: always()
+        continue-on-error: true
+        if: failure()
         with:
           name: production-poster-acceptance-${{ matrix.browser }}-${{ matrix.width }}
           path: artifacts/production-poster-acceptance/
-          retention-days: 14
+          retention-days: 3

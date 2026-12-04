@@ -3,7 +3,7 @@
 const {chromium,webkit}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
-const EXPECTED={dark:'rgb(242, 223, 187)',light:'rgb(36, 37, 33)'};
+const EXPECTED={dark:'rgb(177, 142, 96)',light:'rgb(177, 142, 96)'};
 const routes=[...fs.readdirSync('.').filter(f=>f.endsWith('.html')),...fs.readdirSync('my-cinelva').filter(f=>f.endsWith('.html')).map(f=>'my-cinelva/'+f)].sort();
 const measure=()=>[...document.querySelectorAll('body *')].filter(e=>{
   const own=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();

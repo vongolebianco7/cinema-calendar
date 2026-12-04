@@ -395,12 +395,11 @@ html body .gTop .gBrand .gBrandWord,html body .gDrawerHead .gBrand .gBrandWord{c
 /* ==========================================================================
    Cinelva wordmark: the ONE definition of its font and color.
    Every page, header and menu uses this. One font (Georgia, semibold, tight),
-   one color per theme: cream on dark, ink on light. No gradient, no per-page
+   ONE color (#b18e60) in both dark and light. No gradient, no per-page
    color. Page CSS must not restyle it; tests/cinelva-wordmark-consistency-
    browser.cjs fails if any page renders it differently.
    ========================================================================== */
-:root{--cinelva-wordmark:#f2dfbb}
-html[data-theme="light"]{--cinelva-wordmark:#242521}
+:root{--cinelva-wordmark:#b18e60}
 html body .gTop .gBrand .gBrandWord,
 html body .gDrawer .gBrand .gBrandWord,
 html body .gDrawerHead .gBrand .gBrandWord,

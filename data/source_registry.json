@@ -347,6 +347,24 @@
       "commercial_use_note": "Manual figures from TOHO IR material."
     },
     {
+      "id": "manual_distributor_boxoffice_announcements",
+      "name": "Distributor official box-office announcements",
+      "mode": "approved",
+      "purpose": [
+        "manual_boxoffice_facts"
+      ],
+      "basis": "Owner decision 2026-12-04: manually record a film's Japanese theatrical gross from the distributor's own official announcement (official site, press release or official account). Facts only; no ranking tables from third-party compilers.",
+      "terms_url": "https://x.com/toho_movie/status/2119670378100633866",
+      "requirements": [
+        "Primary source must be the distributor or production committee itself; never press estimates or third-party rankings",
+        "Keep the source link, as-of date and lower-bound wording per film",
+        "Never imply a complete nationwide ranking",
+        "No automated crawling, paid service or copied images or text"
+      ],
+      "commercial_use": "review_required",
+      "commercial_use_note": "Manually entered facts from official announcements."
+    },
+    {
       "id": "manual_cinema_discount_facts",
       "name": "映画館公式料金表の手動確認済み料金・割引条件",
       "mode": "approved",

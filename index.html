@@ -271,7 +271,7 @@ button.active *,.chip.active *,.dateBtn.active *{color:#111!important}.modeTab.a
 .presetShelfGrid img,.cinelva-discover-review-wrap .poster img,#grid .cinelva-rate-wrap .poster img{display:block;width:100%;height:100%;object-fit:cover}
 .cinelva-discover-review,.rankReviewWrap>[data-rank-review],.awardCard [data-rank-review]{margin-top:auto!important;width:100%!important;min-width:0!important;flex:0 0 auto!important}
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge{box-sizing:border-box!important;width:100%!important;min-width:0!important;margin:0!important}
-</style><style id="outdoor-film-common-review">.outdoorFilmGrid>.outdoorFilmEntry{min-width:0;display:flex;flex-direction:column}.outdoorFilmEntry>.outdoorFilmItem{flex:1}.outdoorFilmReview{margin-top:auto;min-width:0}.outdoorScreeningTime{font-weight:700;color:#b9cde4}</style><style id="festival-details-list">.cinelvaFestivalDetails{display:grid;gap:12px;margin:20px 0}.cinelvaFestivalDetail{border:1px solid #34373c;background:#14171b;border-radius:10px;padding:14px}.cinelvaFestivalDetail h3{margin:7px 0}.cinelvaFestivalDetail p{margin:7px 0;line-height:1.6;color:#c5c9d0}.cinelvaFestivalDetail a{color:#8bc7ff}</style><script src="js/cinelva-movie-identity.js?v=20261204-reissue-title"></script><link rel="stylesheet" href="assets/calendar-now-playing.css"><script src="js/cinelva-now-playing.js?v=20261024-now-playing"></script><script src="js/cinelva-calendar-now-playing.js?v=20261024-label"></script><script src="js/cinelva-official-offers.js?v=20261024-evidence"></script><style id="cinelva-experience-light-readable">
+</style><style id="outdoor-film-common-review">.outdoorFilmGrid>.outdoorFilmEntry{min-width:0;display:flex;flex-direction:column}.outdoorFilmEntry>.outdoorFilmItem{flex:1}.outdoorFilmReview{margin-top:auto;min-width:0}.outdoorScreeningTime{font-weight:700;color:#b9cde4}</style><style id="festival-details-list">.cinelvaFestivalDetails{display:grid;gap:12px;margin:20px 0}.cinelvaFestivalDetail{border:1px solid #34373c;background:#14171b;border-radius:10px;padding:14px}.cinelvaFestivalDetail h3{margin:7px 0}.cinelvaFestivalDetail p{margin:7px 0;line-height:1.6;color:#c5c9d0}.cinelvaFestivalDetail a{color:#8bc7ff}</style><script src="js/cinelva-movie-identity.js?v=20261204-calendar-speed"></script><link rel="stylesheet" href="assets/calendar-now-playing.css"><script src="js/cinelva-now-playing.js?v=20261024-now-playing"></script><script src="js/cinelva-calendar-now-playing.js?v=20261024-label"></script><script src="js/cinelva-official-offers.js?v=20261024-evidence"></script><style id="cinelva-experience-light-readable">
 html[data-theme="light"] .experienceFitCard{background:#fffefa!important;color:#242521!important;border:1px solid #d2cbc1!important;box-shadow:0 2px 8px #00000008}
 html[data-theme="light"] .experienceFitCard span,html[data-theme="light"] .experienceFitCard b{color:#242521!important}
 html[data-theme="light"] .experienceFitCard em{color:#665126!important;background:#f2ece1!important;border:1px solid #c5b18d!important}
@@ -306,7 +306,7 @@ html[data-theme="light"] .experienceTheaterLink{background:#f0eae0!important;col
 <main class="wrap">
 <section class="hero"><h1>映画カレンダー</h1><div class="heroActions"><a href="discover.html" class="heroAction ghost">映画を探す</a><a href="discover.html#watchNow" class="heroAction ghost">いま観られる作品</a><a href="theaters.html#discounts" class="heroAction ghost">映画館の割引比較</a><a href="experience.html" class="heroAction ghost">上映方式ガイド</a><a href="rankings.html" class="heroAction ghost">ランキング</a><a href="my-cinelva/" class="heroAction ghost">鑑賞記録</a></div></section>
 <div class="modeTabs"><button type="button" class="modeTab active" data-mode="theatrical" onclick="setMode('theatrical')"> 劇場公開</button><button type="button" class="modeTab" data-mode="streaming" onclick="setMode('streaming')"> 配信公開</button><button type="button" class="modeTab" data-mode="tv" onclick="setMode('tv')">テレビ放映</button><button type="button" class="modeTab" data-mode="festival" onclick="setMode('festival')">映画祭・イベント</button></div><div class="chips" id="chips"></div>
-<section class="section"><div class="sectionHead"><h2>カレンダー</h2><a class="revivalEditorialLink" href="revivals.html">劇場公開の特集：再上映情報 →</a></div><div class="legend" id="legend"></div><div class="calendar"><div class="calHead"><button id="prev">‹</button><strong id="month"></strong><button id="next">›</button></div><div class="days" id="weekdays"><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div>土</div><div>日</div></div><div class="dates" id="dates"></div></div></section>
+<section class="section"><div class="sectionHead"><h2>カレンダー</h2><a class="revivalEditorialLink" href="revivals.html">劇場公開の特集：再上映情報 →</a></div><div class="legend" id="legend"></div><div class="calendar"><div class="calHead"><button id="prev">‹</button><strong id="month"></strong><button id="next">›</button></div><div class="days" id="weekdays"><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div>土</div><div>日</div></div><div class="dates" id="dates"><div class="empty">読み込み中…</div></div></div></section>
 <footer class="wrap small" style="padding:24px 18px 50px;line-height:1.7">This product uses the TMDB API but is not endorsed or certified by TMDB.<br>Streaming availability data is provided via TMDB watch providers and JustWatch.<br>IMAX、Dolby Cinema、Dolby Atmos、4DX、ScreenXなどの名称は各社の商標または登録商標です。Cinelvaは各社と提携・承認関係にありません。<br><a href="credits.html">Credits / Data Sources</a><br><span id="publicVersion" style="display:inline-block;margin-top:8px;color:#888;font-size:12px">Cinelva</span></footer></main>
 <div class="modal" id="modal"><div class="sheet"><button class="close" id="close">×</button><div id="detail"></div></div></div>
 <script src="js/calendar-context.js"></script><script src="js/calendar-dedupe.js"></script><script>
@@ -1035,40 +1035,54 @@ $("#modal").onclick=e=>{if(e.target.id==="modal")hideModal()};$("#modal").addEve
 
 function revivalNorm(s){return String(s||"").toLowerCase().normalize("NFKC").replace(/[\s　・･:：!！?？「」『』【】\[\]()（）\-―ー]/g,"")}
 function applyRevivalClassification(){
- const hist=(releaseHistory.records||[]).filter(r=>r.kind==="theatrical"&&r.date),DAY=86400000;
+ // Index the earliest theatrical date once; normalizing history per movie took seconds on phones.
+ const byId=new Map(),byTitle=new Map(),DAY=86400000;
+ const keep=(map,key,time)=>{if(key&&!(map.get(key)<=time))map.set(key,time)};
+ for(const r of releaseHistory.records||[]){
+  if(r.kind!=="theatrical"||!r.date)continue;
+  const time=new Date(r.date+"T00:00:00").getTime();if(Number.isNaN(time))continue;
+  keep(byId,String(r.id||r.tmdbId||""),time);keep(byTitle,revivalNorm(r.title),time);
+ }
  for(const m of movies){
   if(m.special_screening==="asa10"||m.event!=="theatrical"||!m.date)continue;
-  const cur=new Date(m.date+"T00:00:00"),key=revivalNorm(m.title),id=String(m.id||m.tmdbId||"");
-  const old=hist.some(r=>{if(!r.date)return false;const rd=new Date(r.date+"T00:00:00");if((cur-rd)<180*DAY)return false;return (id&&String(r.id||r.tmdbId||"")===id)||(key&&revivalNorm(r.title)===key)});
-  if(old){m.service="リバイバル上映";m.revival=true}
+  const limit=new Date(m.date+"T00:00:00").getTime()-180*DAY;
+  if(byId.get(String(m.id||m.tmdbId||""))<=limit||byTitle.get(revivalNorm(m.title))<=limit){m.service="リバイバル上映";m.revival=true}
  }
 }
 function morningTenQuery(title){return String(title||"").replace(/（\d{4}年版）/g,"").replace(/【[^】]+】/g,"").trim()}
 function titleYearHint(title){const m=String(title||"").match(/（(\d{4})年版）/);return m?m[1]:""}
 async function hydrateMorningTenPosters(){for(const m of movies.filter(m=>(m.special_screening==="asa10"||m.service==="リバイバル上映")&&!m.poster)){try{const shared=window.CinelvaMovieIdentity,hit=await shared?.fetchOne({...m,title:morningTenQuery(m.title),year:m.release_year||m.year||titleYearHint(m.title)});if(hit){m.poster=shared.posterFor(hit);m.tmdbId=hit.tmdbId;m.score=hit.score??m.score;m.votes=hit.votes??m.votes}}catch(e){console.warn("Calendar poster enrichment skipped",e)}}}
 
-async function hydrateStreamingPosters(){const rows=movies.filter(m=>m.event==="streaming"&&!m.poster),unresolved=[];let recovered=0;for(const m of rows){const shared=window.CinelvaMovieIdentity,hit=await shared?.fetchOne(m);if(hit?.poster){m.poster=shared.posterFor(hit);m.tmdbId=hit.tmdbId;recovered++}else unresolved.push({title:m.title,tmdbId:shared?.id(m)||null,reason:shared?.id(m)||shared?.year(m)?'verified source unavailable':'missing TMDB ID and release year'})}window.CinelvaStreamingPosterAudit={total:movies.filter(m=>m.event==="streaming").length,initiallyMissing:rows.length,recovered,unresolved,remaining:unresolved.length};if(recovered)render()}
-
-let calendarFullDataStarted=false;
-async function fastInitialCalendarPaint(){
- try{
-  const r=await fetch("data/movies.json",{cache:"no-cache"});
-  if(!r.ok)return;
-  const d=await r.json();
-  const firstMovies=d.movies||[];
-  if(!firstMovies.length||calendarFullDataStarted)return;
-  movies=CinemapCalendarDedupe.dedupe(firstMovies);window.CinelvaMovieIdentity?.ingestMany(movies);
-  applyRevivalClassification();
-  render();
- }catch(e){console.warn("fast calendar paint unavailable",e)}
+function patchCalendarPosters(){
+ document.querySelectorAll('[data-mi]').forEach(card=>{
+  const movie=movies[Number(card.dataset.mi)],box=card.querySelector('.streamMoviePoster,.tvMoviePoster');
+  if(!movie?.poster||!box||box.querySelector('img'))return;
+  const image=document.createElement('img');image.alt=movie.title+'のポスター';image.loading='lazy';image.src=movie.poster;
+  const keep=[...box.querySelectorAll('.streamMovieDate')];box.replaceChildren(image,...keep);
+ });
 }
-async function boot(){
-// Paint once with complete data. A partial paint is only a stopgap on slow connections.
-const slowPaint=setTimeout(fastInitialCalendarPaint,2500);try{let [mr,tr,dr,fr,er,sr,hr,ar,lr,tdr,spr,rr]=await Promise.all([fetch("data/movies.json",{cache:"no-cache"}),fetchBackendOrFallback("/api/tv","data/tv.json").catch(()=>null),Promise.resolve(null),fetch("data/rankings_extra.json").catch(()=>null),fetch("data/events.json").catch(()=>null),fetchBackendOrFallback("/api/theaters","data/theater_schedules.json").catch(()=>null),fetch("data/release_history.json").catch(()=>null),fetch("data/availability.json").catch(()=>null),fetch("data/locations.json").catch(()=>null),fetchBackendOrFallback("/api/theater-directory","data/theaters_master.json").catch(()=>null),fetch("data/special_screenings.json").catch(()=>null),fetch("data/revival_screenings.json").catch(()=>null)]);calendarFullDataStarted=true;clearTimeout(slowPaint);let md=await mr.json();if(!(md.movies||[]).length){let fallback=await fetch("data/movies.json");if(fallback.ok)md=await fallback.json()}movies=md.movies||[];
+async function hydrateStreamingPosters(){const rows=movies.filter(m=>m.event==="streaming"&&!m.poster),unresolved=[];let recovered=0;for(const m of rows){const shared=window.CinelvaMovieIdentity,hit=await shared?.fetchOne(m);if(hit?.poster){m.poster=shared.posterFor(hit);m.tmdbId=hit.tmdbId;recovered++}else unresolved.push({title:m.title,tmdbId:shared?.id(m)||null,reason:shared?.id(m)||shared?.year(m)?'verified source unavailable':'missing TMDB ID and release year'})}window.CinelvaStreamingPosterAudit={total:movies.filter(m=>m.event==="streaming").length,initiallyMissing:rows.length,recovered,unresolved,remaining:unresolved.length};if(recovered)patchCalendarPosters()}
+
+async function loadCalendarDetails(availabilityShown){
+ const readJson=async response=>response?.ok?response.json():null;
+ const [availability,locations,directory]=await Promise.all([
+  availabilityShown?null:fetch("data/availability.json",{cache:"no-cache"}).then(readJson).catch(()=>null),
+  fetch("data/locations.json").then(readJson).catch(()=>null),
+  fetchBackendOrFallback("/api/theater-directory","data/theaters_master.json").then(readJson).catch(()=>null)
+ ]);
+ if(locations)filmingLocations=locations;
+ if(directory){theaterDirectory=directory.theaters||[];if($("#q")?.value.trim())renderSearchResults()}
+ if(availability){availabilitySnapshot=availability;if(mode==="streaming")render()}
+}
+async function boot(){try{const getStatic=path=>fetch(path,{cache:"no-cache"}).catch(()=>null);
+// Only what the first calendar paint needs. Large detail data loads afterwards.
+const earlyAvailability=mode==="streaming"?getStatic("data/availability.json"):null;
+const dailyRequest=getStatic("data/streaming-official-current.json");
+let [mr,tr,er,hr,spr,rr,ar]=await Promise.all([fetch("data/movies.json",{cache:"no-cache"}),getStatic("data/tv.json"),getStatic("data/events.json"),getStatic("data/release_history.json"),getStatic("data/special_screenings.json"),getStatic("data/revival_screenings.json"),earlyAvailability]);let md=await mr.json();if(!(md.movies||[]).length){let fallback=await fetch("data/movies.json");if(fallback.ok)md=await fallback.json()}movies=md.movies||[];
 // Load the independently validated daily streaming supplement; never replace existing catalog.
 try{
- const dailyResponse=await fetch("data/streaming-official-current.json");
- if(dailyResponse.ok){
+  const dailyResponse=await dailyRequest;
+ if(dailyResponse?.ok){
   const daily=await dailyResponse.json();
   if(Array.isArray(daily.movies)){
    const keyOf=m=>[m.date,m.service,String(m.title||"").normalize("NFKC").replace(/[\s　・･:：\/／\-－—]/g,"").toLowerCase()].join("|");
@@ -1093,7 +1107,7 @@ if(mode==="streaming"&&active!=="すべて"){
   const inWindow=m=>{if(m.event!=="streaming"||!m.date)return false;const d=new Date(m.date+"T00:00:00");return d>=ws&&d<=we};
   if(movies.some(inWindow)&&!movies.some(m=>inWindow(m)&&m.service===active)){active="すべて";localStorage.setItem("cinemaNow.active",active)}
 }
-if(tr&&tr.ok){let td=await tr.json();for(let t of(td.movies||[])){if(onlineOnlyTvChannel(t.service))continue;let base=movies.find(x=>x.title===t.title);movies.push({...base,...t})}}if(er&&er.ok){let ed=await er.json();festivalEvents=ed.events||[];festivalEvents.filter(ev=>ev.service!=="国内イベント").forEach(ev=>movies.push({...ev,start_date:ev.date,event:"festival"}))}if(sr&&sr.ok){theaterSchedules=await sr.json()}if(hr&&hr.ok){releaseHistory=await hr.json()}if(ar&&ar.ok){availabilitySnapshot=await ar.json()}if(lr&&lr.ok){filmingLocations=await lr.json()}if(tdr&&tdr.ok){let td=await tdr.json();theaterDirectory=td.theaters||[]}movies=CinemapCalendarDedupe.dedupe(movies);window.CinelvaMovieIdentity?.ingestMany(movies);applyRevivalClassification();await Promise.race([hydrateMorningTenPosters(),new Promise(done=>setTimeout(done,800))]);render();hydrateStreamingPosters().catch(()=>{});const initialSearch=new URLSearchParams(location.search).get("search");if(initialSearch){$("#q").value=initialSearch;document.querySelectorAll(".gSearch").forEach(x=>x.value=initialSearch);renderSearchResults();await fetchRemoteMovieResults(initialSearch)}}catch(e){console.warn("Calendar refresh failed; retaining last good movie snapshot",e);if(!movies.length)$("#dates").innerHTML='<div class="empty">データを読み込めませんでした</div>'} }
+if(tr&&tr.ok){let td=await tr.json();for(let t of(td.movies||[])){if(onlineOnlyTvChannel(t.service))continue;let base=movies.find(x=>x.title===t.title);movies.push({...base,...t})}}if(er&&er.ok){let ed=await er.json();festivalEvents=ed.events||[];festivalEvents.filter(ev=>ev.service!=="国内イベント").forEach(ev=>movies.push({...ev,start_date:ev.date,event:"festival"}))}if(hr&&hr.ok){releaseHistory=await hr.json()}if(ar&&ar.ok){availabilitySnapshot=await ar.json()}movies=CinemapCalendarDedupe.dedupe(movies);window.CinelvaMovieIdentity?.ingestMany(movies);applyRevivalClassification();render();loadCalendarDetails(!!ar).catch(error=>console.warn("Calendar detail data unavailable",error));hydrateMorningTenPosters().then(patchCalendarPosters).then(hydrateStreamingPosters).catch(()=>{});const initialSearch=new URLSearchParams(location.search).get("search");if(initialSearch){$("#q").value=initialSearch;document.querySelectorAll(".gSearch").forEach(x=>x.value=initialSearch);renderSearchResults();await fetchRemoteMovieResults(initialSearch)}}catch(e){console.warn("Calendar refresh failed; retaining last good movie snapshot",e);if(!movies.length)$("#dates").innerHTML='<div class="empty">データを読み込めませんでした</div>'} }
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#modal").classList.contains("show"))hideModal();if(e.key==="Escape")closeDrawer()});function openDrawer(){$("#gDrawer").classList.add("show");$("#gDrawerMask").classList.add("show")}function closeDrawer(){$("#gDrawer").classList.remove("show");$("#gDrawerMask").classList.remove("show")}$("#gMenuBtn").onclick=openDrawer;$("#gDrawerClose").onclick=closeDrawer;$("#gDrawerMask").onclick=closeDrawer;
 if(mode==="festival")loadOutdoorEvents();boot();
 </script><script>

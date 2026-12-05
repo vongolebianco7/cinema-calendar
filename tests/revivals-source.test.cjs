@@ -5,10 +5,11 @@ const vm = require('node:vm');
 
 test('revivals render confirmed items from the static editorial file without per-movie requests', async () => {
   const html = fs.readFileSync('revivals.html', 'utf8');
-  const script = html.match(/<script>(const (?:API|E)=[\s\S]*?)<\/script>/)?.[1];
+  const script = html.match(/<script>\s*(const (?:API|E)=[\s\S]*?)<\/script>/)?.[1];
   assert.ok(script, 'revivals page script exists');
-  const nodes = { status: {}, grid: {} }, requests = [];
+  const nodes = { status: {}, grid: { querySelectorAll: () => [] } }, requests = [];
   const context = {
+    window: { CinelvaMovieIdentity: { id: () => 0, hydrateCard() {} } }, URLSearchParams,
     document: { getElementById: id => nodes[id] },
     Date, encodeURIComponent,
     fetch: async url => {

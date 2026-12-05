@@ -196,9 +196,9 @@
    const head=week.map(d=>`<button type="button" class="heatHead${d.date===selectedDate?' heatSelected':''}" data-heat-date="${d.date}" ${d.date<today?'disabled':''} aria-label="${esc(dayLabel(d.date))}を選ぶ">${Number(d.date.slice(8))}<small>${youbi(d.date)}</small>${tags.has(d.date)?`<em class="heatTag">${esc(tags.get(d.date))}</em>`:''}</button>`).join('');
    const body=ids.map(id=>`<div class="heatRow"><button type="button" class="heatName" data-theater-chain="${esc(id)}" title="${esc(meta.get(id))}の対象映画館を見る" aria-label="${esc(meta.get(id))}の対象映画館を見る">${esc(chainLabel(id,meta.get(id)))}</button>${week.map(d=>cellHtml(id,d)).join('')}</div>`).join('');
    const sum=week.map(d=>{const m=dayMin.get(d.date);return d.date<today||!m?'<span class="heatCell heatPast"></span>':`<span class="heatSum${m.price===lo?' heatLowest':''}">${m.price.toLocaleString('ja-JP')}</span>`}).join('');
-   return `<div class="heatWeek"><div class="heatRow heatHeadRow"><span class="heatName"></span>${head}</div>${body}<div class="heatRow heatSumRow"><span class="heatName">最安</span>${sum}</div></div>`;
+   return `<div class="heatWeek" style="--cols:${week.length}"><div class="heatRow heatHeadRow"><span class="heatName"></span>${head}</div>${body}<div class="heatRow heatSumRow"><span class="heatName">最安</span>${sum}</div></div>`;
   };
-  return verdict+trend+`<div class="heatTitle"><b>${esc(modeLabel)}（円）</b><span class="heatLegend"><i></i>安い<i class="hot"></i>高い<i class="none"></i>未確認</span></div>`+[days.slice(0,7),days.slice(7)].map(weekHtml).join('');
+  return verdict+trend+`<div class="heatTitle"><b>${esc(modeLabel)}（円）</b><span class="heatLegend"><i></i>安い<i class="hot"></i>高い<i class="none"></i>未確認</span></div>`+'<div class="heatScroll" tabindex="0" role="region" aria-label="系列×日付の料金表（横にスクロールできます）">'+weekHtml(days)+'</div>';
  }
  let announced=null;
  function announce(){const key=selectedPrefs.join(',');if(key===announced)return;const initial=announced===null;announced=key;window.dispatchEvent(new CustomEvent('cinelva:discount-prefectures',{detail:{prefectures:selectedPrefs.slice(),initial}}))}
@@ -225,6 +225,7 @@
   heat.innerHTML=days.length?heatSectionHtml(days,options,sortInput.value==='conditional'):'';
   host.querySelector('#discountOwnSummary').textContent=owned.size?`持っている会員・カードで比べる（${owned.size}件選択中）`:'持っている会員・カードで比べる';
   announce();
+  {const sc=host.querySelector('.heatScroll'),first=sc&&sc.querySelector('.heatHead:not([disabled])');if(sc&&first)sc.scrollLeft=Math.max(0,first.getBoundingClientRect().left-sc.getBoundingClientRect().left+sc.scrollLeft-(sc.querySelector('.heatName')?.offsetWidth||0)-3)}
   host.querySelector('#discountOwn').hidden=!selectedPrefs.length;host.querySelector('#discountShareRow').hidden=!selectedPrefs.length;
   host.querySelector('#discountCalendar').innerHTML=days.length?[days.slice(0,7),days.slice(7)].map(week=>
    `<section class="discountWeek"><h3>${weekLabel(week[0].date)}</h3>${week.map(renderDay).join('')}</section>`

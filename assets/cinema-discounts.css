@@ -242,3 +242,16 @@ button.heatCell:focus-visible,.heatHead:focus-visible,.heatName:focus-visible{ou
 #discounts button.heatCell.heatSelected{outline:2px solid var(--text);outline-offset:-2px}
 .heatHead .heatTag{white-space:nowrap}
 .discountVerdict b{white-space:nowrap}
+
+/* One 14-day matrix that scrolls sideways; chain names stay pinned on the left. */
+.heatScroll{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+.heatScroll:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.heatWeek{min-width:calc(78px + var(--cols,14) * 47px)}
+.heatRow{grid-template-columns:78px repeat(var(--cols,14),47px)}
+.heatRow .heatName{position:sticky;left:0;z-index:2;background:var(--bg,#111);padding-right:6px;box-shadow:6px 0 6px -6px rgba(0,0,0,.45)}
+html[data-theme="light"] .heatRow .heatName{background:var(--bg,#fff)}
+@media(min-width:760px){.discountHeat{grid-template-columns:1fr}.heatWeek{min-width:0}.heatRow{grid-template-columns:78px repeat(var(--cols,14),minmax(0,1fr))}}
+/* Pinned chain names must be opaque so scrolled cells never show through. */
+#discounts .heatRow .heatName,#discounts .heatRow button.heatName{position:sticky;left:0;z-index:3;background:var(--bg,#090909);opacity:1}
+#discounts .heatRow .heatHead,#discounts .heatRow .heatCell,#discounts .heatRow .heatSum{position:relative;z-index:1}
+html[data-theme="light"] #discounts .heatRow .heatName,html[data-theme="light"] #discounts .heatRow button.heatName{background:var(--bg,#f6f3ec)}

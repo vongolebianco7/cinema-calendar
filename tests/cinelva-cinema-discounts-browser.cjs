@@ -49,8 +49,8 @@ assert.equal(await chain(p).count(),8);assert.equal(await p.locator('.discountTa
    await p.setViewportSize({width:390,height:844});fs.mkdirSync('artifacts/cinema-discounts',{recursive:true});await p.locator('#discounts').screenshot({path:`artifacts/cinema-discounts/${process.env.CINELVA_BROWSER||'chromium'}-${route.includes('cinelva/')?'prefix':'root'}-${theme}.png`});assert.deepEqual(errors,[]);await c.close();
   }
   {const c=await isolated(),p=await frozen(c);await p.goto(`${base}/theaters.html?discountPrefecture=神奈川県&discountDate=2026-10-28#discounts`);await p.locator('.heatWeek').first().waitFor();
-   assert.equal(await p.locator('.heatWeek').count(),2,'heatmap shows two weeks');
-   assert.equal(await p.locator('.heatWeek').first().locator('.heatHead').count(),7);
+   assert.equal(await p.locator('.heatWeek').count(),1,'heatmap is one 14-day matrix');
+   assert.equal(await p.locator('.heatWeek .heatHead').count(),14);assert.equal(await p.locator('.heatScroll').evaluate(e=>e.scrollWidth>e.clientWidth||getComputedStyle(e).overflowX==='auto'),true,'the matrix scrolls sideways inside its own box');
    assert.ok(await p.locator('.heatLowest').count()>=1,'the cheapest cell is marked');
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'heatmap does not overflow a phone');
    await p.locator('[data-heat-date="2026-10-29"]').click();assert.match(await p.locator('#discountSummary').innerText(),/10\/29/,'tapping a heatmap date selects it');

@@ -8,9 +8,12 @@ import os
 import pathlib
 import re
 import socket
+import ssl
+import sys
 import tempfile
 from datetime import date, datetime, timezone
 import unicodedata
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
@@ -114,6 +117,8 @@ def discover(config=CONFIG, output=OUTPUT, opener=urllib.request.urlopen,
         if isinstance(item, dict) and item.get("auto_premiere_discovery") is True
     }
     candidates = []
+    failed_feeds = 0
+    last_error = None
     for feed in feeds.get("feeds", []):
         if feed.get("service") not in enabled_services:
             raise ValueError("Official feed service does not have premiere discovery enabled")
@@ -128,11 +133,21 @@ def discover(config=CONFIG, output=OUTPUT, opener=urllib.request.urlopen,
             if not ip.is_global:
                 raise ValueError("Official feed resolved to a non-public address")
         request = urllib.request.Request(url, headers={"User-Agent": "Cinelva-feed-discovery/1.0"})
-        with opener(request, timeout=12) as response:
-            final_url = response.geturl() if hasattr(response, "geturl") else url
-            if not final_url.startswith("https://") or (urlparse(final_url).hostname or "").lower() != hostname:
-                raise ValueError("Feed redirected outside the configured HTTPS hostname")
-            raw = response.read(1_000_001)
+        raw = None
+        for attempt in range(2):
+            try:
+                with opener(request, timeout=12) as response:
+                    final_url = response.geturl() if hasattr(response, "geturl") else url
+                    if not final_url.startswith("https://") or (urlparse(final_url).hostname or "").lower() != hostname:
+                        raise ValueError("Feed redirected outside the configured HTTPS hostname")
+                    raw = response.read(1_000_001)
+                break
+            except (TimeoutError, ConnectionError, urllib.error.URLError, ssl.SSLError) as error:
+                last_error = error
+        if raw is None:
+            failed_feeds += 1
+            print(f"Skipped feed after network error ({hostname}): {last_error}", file=sys.stderr)
+            continue
         if len(raw) > 1_000_000:
             raise ValueError("Official feed exceeded size limit")
         root = ET.fromstring(raw)
@@ -147,6 +162,8 @@ def discover(config=CONFIG, output=OUTPUT, opener=urllib.request.urlopen,
                 link = atom.get("href", "") if atom is not None else ""
             if title and KEYWORDS.search(title) and link.startswith("https://"):
                 candidates.append({"service": feed["service"], "title": title, "source_url": link, "status": "needs_release_date_verification"})
+    if feeds.get("feeds") and failed_feeds == len(feeds["feeds"]):
+        raise RuntimeError(f"All official feeds failed: {last_error}")
     unique = list({(item["service"], item["source_url"]): item for item in candidates}.values())
     classified = [classify_candidate(item, verified_movies) for item in unique]
     if not feeds.get("feeds"):

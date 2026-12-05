@@ -406,3 +406,6 @@ html body header .brand[aria-label="Cinelva"]>span {
   text-shadow:none!important;
 }
 html body header .brand[aria-label="Cinelva"]>span { font:600 21px/1 Georgia,"Times New Roman",serif!important;letter-spacing:-.045em!important }
+
+/* The best-fit badge sits on pale gold in every theme, so card-level `small` colors must not lighten its text. */
+html body .formatCompactRecommended{color:#3d321a!important;-webkit-text-fill-color:#3d321a!important}

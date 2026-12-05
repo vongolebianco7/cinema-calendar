@@ -162,6 +162,8 @@ const { chromium, webkit } = require("playwright"),
     await page.goto(`http://127.0.0.1:${port}/my-cinelva/index.html`,{waitUntil:'domcontentloaded'});
     await page.locator('[data-tab="records"]').click();
     const imported=page.locator('[data-record-card="550"]');
+    // The oldest record sits below the summary card and month headings; review controls mount near the viewport.
+    await imported.scrollIntoViewIfNeeded();
     await imported.locator('.cinelva-rate-button').waitFor();
     assert.equal(new URL(await imported.locator('a').first().getAttribute('href'),'http://local/').searchParams.get('id'),null);
     assert.equal(await imported.locator('.cinelva-bookmark-button').isDisabled(),true);

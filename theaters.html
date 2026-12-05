@@ -204,7 +204,7 @@ html[data-theme="light"] .nearMeRow button{border-color:#998560}html[data-theme=
 .presetShelfGrid img,.cinelva-discover-review-wrap .poster img,#grid .cinelva-rate-wrap .poster img{display:block;width:100%;height:100%;object-fit:cover}
 .cinelva-discover-review,.rankReviewWrap>[data-rank-review],.awardCard [data-rank-review]{margin-top:auto!important;width:100%!important;min-width:0!important;flex:0 0 auto!important}
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge{box-sizing:border-box!important;width:100%!important;min-width:0!important;margin:0!important}
-</style><link rel="stylesheet" href="assets/cinema-discounts.css?v=20261205-heat6">
+</style><link rel="stylesheet" href="assets/cinema-discounts.css?v=20261205-heatcolor2">
 </head>
 <body>
 
@@ -558,6 +558,16 @@ boot();
    ensureSchedules().then(()=>{renderTheaterChips();renderTheaterDetail()});
    panel?.scrollIntoView({behavior:'smooth',block:'start'});
  });
+ /* Keep the directory filter in step with the price calendar's prefecture. */
+ window.addEventListener('cinelva:discount-prefectures',e=>{
+   const list=(e.detail&&e.detail.prefectures)||[];if(list.length!==1)return;
+   const p=list[0],select=document.getElementById('prefectureFilter');
+   if(!select||prefectureFilter===p||(e.detail.initial&&prefectureFilter))return;
+   if(![...select.options].some(o=>o.value===p))return;
+   prefectureFilter=p;select.value=p;visibleLimit=60;
+   /* No URL write here: WebKit throws after 100 replaceState calls per 30 s, and the calendar already keeps its own URL. */
+   renderTheaterTable();
+ });
  const nearButton=document.getElementById('nearMe');
  if(nearButton)nearButton.addEventListener('click',()=>{
    const meta=document.getElementById('meta');
@@ -566,12 +576,15 @@ boot();
    meta.textContent='現在地を確認しています…';
    navigator.geolocation.getCurrentPosition(pos=>{
      userPosition=[pos.coords.latitude,pos.coords.longitude];nearMe=true;nearButton.setAttribute('aria-pressed','true');visibleLimit=60;renderTheaterTable();
+     /* Point the price calendar at the prefecture of the closest theater (position never leaves the device). */
+     const closest=mergedDirectory().filter(x=>PREFS.includes(x.prefecture)&&coords(x)).map(x=>[km(userPosition,coords(x)),x.prefecture]).sort((a,b)=>a[0]-b[0])[0];
+     if(closest&&closest[0]<80)window.dispatchEvent(new CustomEvent('cinelva:near-prefecture',{detail:{prefecture:closest[1]}}));
    },()=>{meta.textContent='現在地を取得できませんでした。位置情報の許可をご確認ください。'},{maximumAge:600000,timeout:10000});
  });
  renderTheaterTable();
 })();
 </script>
 
-<script src="js/cinelva-cinema-discounts-ui.js?v=20261205-heat6"></script>
+<script src="js/cinelva-cinema-discounts-ui.js?v=20261205-heatcolor2"></script>
 <script src="js/cinelva-link-policy.js?v=20261202" defer></script>
 <script src="js/cinelva-scroll-hint.js?v=20261203-hint"></script></body></html>

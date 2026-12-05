@@ -278,3 +278,8 @@ html[data-theme="light"] #discounts .heatRow button.heatName{background:var(--bg
 .trendLegend i{background:rgba(215,173,62,.45)}
 .trendLegend i.line{position:relative;width:22px;height:2px;margin:0;border-radius:0;background:var(--text)}
 .trendLegend i.line::after{content:"";position:absolute;left:8px;top:-2px;width:6px;height:6px;border-radius:50%;background:var(--text)}
+/* Prefecture button and time select share one box: iOS ignores min-height on native selects. */
+#discounts .discountControls{align-items:start}
+#discounts .discountControls .discountField{display:flex;flex-direction:column}
+#discounts .discountControls .discountField>span:first-child,#discounts .discountControls .discountTimeField{line-height:18px}
+#discounts .discountControls #discountPrefOpen,#discounts .discountControls #discountTime{box-sizing:border-box;width:100%;min-width:0;height:44px!important;min-height:44px!important;margin:0!important;padding:0 28px 0 10px!important;border:1px solid var(--line,#8886)!important;border-radius:10px!important;font:400 16px/1.2 inherit;font-family:inherit!important;font-size:16px!important;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-appearance:none;appearance:none;color:inherit;background-color:var(--panel,transparent)!important;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%)!important;background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%!important;background-size:5px 5px!important;background-repeat:no-repeat!important}

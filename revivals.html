@@ -72,6 +72,7 @@
 .cinelva-discover-review,.rankReviewWrap>[data-rank-review],.awardCard [data-rank-review]{margin-top:auto!important;width:100%!important;min-width:0!important;flex:0 0 auto!important}
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge{box-sizing:border-box!important;width:100%!important;min-width:0!important;margin:0!important}
 </style><script src="js/cinelva-movie-identity.js?v=20261204-lookup-memo"></script><style>.revival-detail{display:block;color:inherit;text-decoration:none}.revival-detail .title{padding:0 10px}.card{min-width:0}</style><style id="cls-guard">main{min-height:100vh}</style><style id="revival-mobile-cols">@media(max-width:560px){#grid.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.revival-source{color:var(--text,#222);display:block;text-align:center;line-height:1.3;padding:10px 8px;min-height:44px;font-size:13px}}</style>
+<style id="revival-review-align">#grid .card{display:flex;flex-direction:column;height:100%}#grid .card>.body{flex:1;display:flex;flex-direction:column;gap:4px}#grid .tag{align-self:flex-start;background:none;padding:0}#grid .revival-review{margin-top:auto;padding-top:6px}</style>
 </head><body><header class="gTop"><div class="wrap gNav">
  <a class="gBrand" href="index.html" aria-label="Cinelva"><img class="gBrandImage" srcset="assets/cinelva-icon-128.png?v=20261201-icon 128w" sizes="36px" src="assets/cinelva-icon.png?v=20261201-icon" alt=""><span class="gBrandWord">Cinelva</span></a>
  <form class="gSearchForm" action="search.html" method="get">
@@ -99,7 +100,7 @@ async function run(){
  try{
   const response=await fetch('data/revival_screenings.json');if(!response.ok)throw Error('revivals unavailable');
   const data=await response.json(),screenings=(data.screenings||[]).filter(m=>m.title&&m.date&&/^https:\/\//.test(m.source_url||''));
-  const today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);const live=m=>(m.end_date||m.date)>=today;screenings.sort((a,b)=>(live(b)-live(a))||(live(a)?String(a.date).localeCompare(String(b.date)):String(b.date).localeCompare(String(a.date))));
+  const today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);const until=m=>m.end_date||(m.limited_weeks?new Date(Date.parse(m.date)+(m.limited_weeks*7+28)*864e5).toISOString().slice(0,10):m.date);const live=m=>until(m)>=today;screenings.sort((a,b)=>(live(b)-live(a))||(live(a)?String(a.date).localeCompare(String(b.date)):String(b.date).localeCompare(String(a.date))));
   status.textContent=screenings.length+'件 · 開催日の近い順 · 確認日 '+(data.generated_at||'不明');
   grid.innerHTML=screenings.map((m,i)=>'<article class="card" data-revival-index="'+i+'"><a class="revival-detail" href="search.html?'+E(new URLSearchParams({...identity.id(m)?{id:identity.id(m)}:{},search:m.title}).toString())+'"><div class="poster"><span data-poster-fallback>ポスター未確認</span></div><div class="title">'+E(m.title)+'</div></a><div class="body"><div class="tag">公式情報で確認</div><div class="meta">'+'再上映 '+E(m.date)+(m.end_date?'〜'+E(m.end_date):' 開始')+' · '+E(m.venue||'劇場は公式案内で確認')+'</div><div class="meta"><a class="revival-source" href="'+E(m.source_url)+'" target="_blank" rel="noopener noreferrer">公式サイトで確認 →</a></div><div class="revival-review"></div></div></article>').join('')||'<div class="status">現在、確認済みの再上映情報はありません。</div>';
   for(const card of grid.querySelectorAll('[data-revival-index]')){

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-09-26",
+  "generated_at": "2026-12-05",
   "note": "公式劇場・配給ページで再上映／リバイバル上映として確認したものを手動整理。終映日が公式に示されていない場合は開始日のみ保持する。",
   "screenings": [
     {
@@ -89,20 +89,38 @@
       "identity_verified_at": "2026-10-20"
     },
     {
+      "date": "2026-11-13",
+      "title": "ブリジット・ジョーンズの日記 4Kレストア版",
+      "event": "theatrical",
+      "service": "リバイバル上映",
+      "revival": true,
+      "venue": "全国70館・2週間限定",
+      "source_url": "https://filmaga.filmarks.com/articles/337121/",
+      "release_year": 2001,
+      "year": 2001,
+      "checked_at": "2026-12-05",
+      "limited_weeks": 2,
+      "tmdbId": 634,
+      "tmdb": "https://www.themoviedb.org/movie/634",
+      "original_title": "Bridget Jones's Diary",
+      "poster": "https://image.tmdb.org/t/p/w500/2HSXeyg0JTrBpsgEbtPp6bSmEtt.jpg"
+    },
+    {
       "date": "2026-12-04",
       "title": "セブン 4K版",
       "event": "theatrical",
       "service": "リバイバル上映",
       "revival": true,
-      "venue": "全国の上映劇場（3週間限定）",
-      "source_url": "https://koubo.jp/press-release/prtimes/c8641_r810",
+      "venue": "全国109館・3週間限定",
+      "source_url": "https://filmaga.filmarks.com/articles/337612/",
       "release_year": 1995,
       "year": 1995,
-      "checked_at": "2026-12-04",
+      "checked_at": "2026-12-05",
       "tmdbId": 807,
       "tmdb": "https://www.themoviedb.org/movie/807",
       "original_title": "Se7en",
-      "poster": "https://image.tmdb.org/t/p/w500/2g97P45nSbzgiHxpNtrxXAw0Apa.jpg"
+      "poster": "https://image.tmdb.org/t/p/w500/2g97P45nSbzgiHxpNtrxXAw0Apa.jpg",
+      "limited_weeks": 3
     },
     {
       "date": "2026-12-18",
@@ -110,15 +128,16 @@
       "event": "theatrical",
       "service": "リバイバル上映",
       "revival": true,
-      "venue": "全国の上映劇場（2週間限定・劇場により異なる）",
+      "venue": "全国84館・2週間限定",
       "source_url": "https://filmaga.filmarks.com/articles/337157/",
       "release_year": 1981,
       "year": 1981,
-      "checked_at": "2026-12-04",
+      "checked_at": "2026-12-05",
       "tmdbId": 59717,
       "tmdb": "https://www.themoviedb.org/movie/59717",
       "original_title": "さよなら銀河鉄道999 -アンドロメダ終着駅-",
-      "poster": "https://image.tmdb.org/t/p/w500/mZweXqrwqolwI7aL2anN3Mu8V66.jpg"
+      "poster": "https://image.tmdb.org/t/p/w500/mZweXqrwqolwI7aL2anN3Mu8V66.jpg",
+      "limited_weeks": 2
     },
     {
       "date": "2026-12-18",
@@ -126,15 +145,16 @@
       "event": "theatrical",
       "service": "リバイバル上映",
       "revival": true,
-      "venue": "テアトル新宿・テアトル梅田（1週間限定）",
+      "venue": "テアトル新宿ほか・1週間限定",
       "source_url": "https://dengekionline.com/article/202609/88923",
       "release_year": 1991,
       "year": 1991,
-      "checked_at": "2026-12-04",
+      "checked_at": "2026-12-05",
       "tmdbId": 35648,
       "tmdb": "https://www.themoviedb.org/movie/35648",
       "original_title": "老人Z",
-      "poster": "https://image.tmdb.org/t/p/w500/qsi1BLKMZAGVyVYse0ehYVzpv1N.jpg"
+      "poster": "https://image.tmdb.org/t/p/w500/qsi1BLKMZAGVyVYse0ehYVzpv1N.jpg",
+      "limited_weeks": 1
     },
     {
       "date": "2027-01-08",
@@ -142,15 +162,33 @@
       "event": "theatrical",
       "service": "リバイバル上映",
       "revival": true,
-      "venue": "全国69館・順次追加予定（2週間限定。劇場により上映日・期間が異なります）",
+      "venue": "全国69館・2週間限定",
       "source_url": "https://prtimes.jp/main/html/rd/p/000000840.000008641.html",
       "release_year": 2007,
       "year": 2007,
-      "checked_at": "2026-12-04",
+      "checked_at": "2026-12-05",
       "tmdbId": 5876,
       "tmdb": "https://www.themoviedb.org/movie/5876",
       "original_title": "The Mist",
-      "poster": "https://image.tmdb.org/t/p/w500/92gbGBkrFqHJtNVwp2KehMBNYnJ.jpg"
+      "poster": "https://image.tmdb.org/t/p/w500/92gbGBkrFqHJtNVwp2KehMBNYnJ.jpg",
+      "limited_weeks": 2
+    },
+    {
+      "date": "2027-02-12",
+      "title": "シャイニング 4K（北米公開版）",
+      "event": "theatrical",
+      "service": "リバイバル上映",
+      "revival": true,
+      "venue": "劇場は後日発表・2週間限定",
+      "source_url": "https://filmaga.filmarks.com/articles/337706/",
+      "release_year": 1980,
+      "year": 1980,
+      "checked_at": "2026-12-05",
+      "limited_weeks": 2,
+      "tmdbId": 694,
+      "tmdb": "https://www.themoviedb.org/movie/694",
+      "original_title": "The Shining",
+      "poster": "https://image.tmdb.org/t/p/w342/njWo2LDTRPbb7Rt0lHkksrl0VOk.jpg"
     }
   ]
 }

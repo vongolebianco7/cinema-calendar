@@ -501,28 +501,26 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
 </aside>
 <main class="wrap">
 <section class="hero">
- <div class="eyebrow">CINEMA EXPERIENCE</div>
- <h1>同じ映画でも、<br>上映方式でここまで変わる。</h1>
- <p>画面比率、映像、音、体感を分けて比較します。スクリーンの実寸は映画館ごとの設備なので、IMAXかどうかとは別に扱います。</p>
+ <h1>上映方式ガイド</h1>
 </section>
 <nav class="expTabs" aria-label="上映方式の比較カテゴリ">
  <button type="button" class="expTab active" data-exp-tab="recommend" aria-selected="true">おすすめ・比較</button>
  <button type="button" class="expTab" data-exp-tab="theater" aria-selected="false">劇場・料金</button>
 </nav>
-<section class="decisionBox expTabPanel" id="formatFinder" data-exp-panel="recommend"><h2>作品から上映方式を選ぶ</h2><p>作品名を入力すると候補が表示されます。正しい作品を選んでからおすすめを表示します。</p><div class="filmPicker livePicker"><input id="formatFilm" type="search" placeholder="作品名を入力（例：スター・ウォーズ）" aria-label="上映方式を選ぶ作品名" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="formatCandidates" aria-expanded="false"></div><div class="filmCandidates" id="formatCandidates" role="listbox" hidden></div><div class="selectedMovieCard" id="formatSelectedMovie" hidden></div><div class="formatResult" id="formatResult"><div class="decisionNote">2文字以上入力すると候補が表示されます。</div><div class="formatTry"><span>まず試す</span><button type="button" class="formatTryChip" data-try="インターステラー">インターステラー</button><button type="button" class="formatTryChip" data-try="ダンケルク">ダンケルク</button><button type="button" class="formatTryChip" data-try="オッペンハイマー">オッペンハイマー</button><button type="button" class="formatTryChip" data-try="DUNE">DUNE</button></div><p class="formatTryNote">IMAXは撮影方法まで確認できた作品だけ採点します。上の作品名を押すと、実際の判定例を見られます。</p></div></section>
+<section class="decisionBox expTabPanel" id="formatFinder" data-exp-panel="recommend"><h2>作品から上映方式を選ぶ</h2><div class="filmPicker livePicker"><input id="formatFilm" type="search" placeholder="作品名を入力（例：スター・ウォーズ）" aria-label="上映方式を選ぶ作品名" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="formatCandidates" aria-expanded="false"></div><div class="filmCandidates" id="formatCandidates" role="listbox" hidden></div><div class="selectedMovieCard" id="formatSelectedMovie" hidden></div><div class="formatResult" id="formatResult"><div class="formatTry"><span>例</span><button type="button" class="formatTryChip" data-try="インターステラー">インターステラー</button><button type="button" class="formatTryChip" data-try="DUNE">DUNE</button><button type="button" class="formatTryChip" data-try="ゴジラ-0.0">ゴジラ-0.0</button><button type="button" class="formatTryChip" data-try="プロジェクト・ヘイル・メアリー">ヘイル・メアリー</button></div></div></section>
 
 
 <section class="section expTabPanel fgPanel" id="theater-seat-guide" data-exp-panel="theater" hidden>
- <div class="sectionHead"><h2>座席えらびと映画館</h2><p>上映方式ごとのおすすめの席と、対応している映画館です。</p></div>
+ <div class="sectionHead"><h2>おすすめの席</h2></div>
  <div id="fgTheater"></div>
 </section>
 <section class="section expTabPanel fgPanel" id="format-prices" data-exp-panel="theater" hidden>
- <div class="sectionHead"><h2>料金と割引</h2><p>上映方式ごとの追加料金と、割引と組み合わせたときの合計です。</p></div>
+ <div class="sectionHead"><h2>料金と割引</h2></div>
  <div id="fgPrice"></div>
 </section>
 
 <section class="section expSection expTabPanel" id="aspect" data-exp-panel="recommend">
- <div class="sectionHead"><h2>上映方式を比べる</h2><p>ボタンで方式を切り替えて、画角・音・体感を比べます。違いを強調したイメージで、設備の構成は劇場やスクリーンによって異なります。この比較では通常上映をシネマスコープ（2.39:1）として表示しています。</p></div>
+ <div class="sectionHead"><h2>上映方式を比べる</h2></div>
  <div class="ratioSlider" id="ratioSlider">
   <div class="ratioStageValue"><strong id="ratioSliderName">IMAXレーザー/GT</strong><span id="ratioSliderValue">1.43:1</span></div>
   <div class="ratioStage lookLaser" role="img" aria-label="選んだ上映方式の画角と体感のイメージ"><i class="barTop"></i><i class="barBottom"></i><span class="sx fgSxl"></span><span class="sx fgSxc"></span><span class="sx fgSxr"></span></div>
@@ -539,22 +537,22 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
    <a class="screenLink" data-fmt="SCREENX" href="theaters.html?format=SCREENX" hidden>ScreenX対応スクリーンを見る →</a>
   </div>
  </div>
- <div class="fgHowTo">
-  <h3>「拡大上映」のIMAXを見分ける</h3>
-  <ol>
-   <li><b>「Filmed for IMAX」と書かれているか</b>　作品の公式サイトやIMAX公式で確認できます。</li>
-   <li><b>IMAXカメラで撮影されたか</b>　IMAXフィルムカメラかIMAX認証のデジタルカメラです。</li>
-   <li><b>上下に広がる場面があるか</b>　画面比率1.90:1や1.43:1の「拡張画角」です。</li>
-  </ol>
-  <p>どれにも当てはまらなければ、通常の画面を大きく映すだけの拡大上映です。音と明るさは良くなりますが、見える範囲は通常上映と同じなので、Cinelvaは点数をつけません。</p>
- </div>
+ <details class="fgHowTo">
+  <summary>「拡大上映」のIMAXの見分け方</summary>
+  <ul>
+   <li>「Filmed for IMAX」の表記がある</li>
+   <li>IMAXカメラで撮影されている</li>
+   <li>画面が上下に広がる（1.90:1・1.43:1）</li>
+  </ul>
+  <p>どれもなければ、通常の画面を大きく映す拡大上映です。</p>
+ </details>
 
 
 </section>
 
-<section class="section expTabPanel" id="imax-gt-theaters" data-exp-panel="recommend"><div class="sectionHead"><div><div class="eyebrow">VERIFIED SCREENS</div><h2>IMAX GTを観られる映画館・スクリーン</h2></div><p>公式劇場ページでスクリーンまで確認できた国内のIMAX GT。通常のIMAXレーザーとは分けて表示します。</p></div><div class="gtTheaters"><article class="gtTheater"><b>グランドシネマサンシャイン 池袋</b><strong>シアター12</strong><span class="note">東京都 · IMAX GT</span><a href="https://www.cinemasunshine.co.jp/pages/gdcs/" target="_blank" rel="noopener noreferrer">劇場公式で確認 →</a></article><article class="gtTheater"><b>109シネマズ大阪エキスポシティ</b><strong>シアター11</strong><span class="note">大阪府 · IMAX GT</span><a href="https://109cinemas.net/osaka-expocity/establishment.html" target="_blank" rel="noopener noreferrer">劇場公式で確認 →</a></article></div></section></main>
-<link rel="stylesheet" href="assets/format-guide.css?v=20261205-seat4">
-<script src="js/cinelva-format-guide.js?v=20261205-seat4"></script>
+<section class="section expTabPanel" id="imax-gt-theaters" data-exp-panel="recommend"><div class="sectionHead"><h2>IMAX GTの映画館</h2></div><div class="gtTheaters"><article class="gtTheater"><b>グランドシネマサンシャイン 池袋</b><strong>シアター12</strong><span class="note">東京都</span> <a href="https://www.cinemasunshine.co.jp/pages/gdcs/" target="_blank" rel="noopener noreferrer">劇場公式 →</a></article><article class="gtTheater"><b>109シネマズ大阪エキスポシティ</b><strong>シアター11</strong><span class="note">大阪府</span> <a href="https://109cinemas.net/osaka-expocity/establishment.html" target="_blank" rel="noopener noreferrer">劇場公式 →</a></article></div></section></main>
+<link rel="stylesheet" href="assets/format-guide.css?v=20261205-simple">
+<script src="js/cinelva-format-guide.js?v=20261205-simple"></script>
 <script>
 (()=>{const b=document.getElementById("gMenuBtn"),d=document.getElementById("gDrawer"),m=document.getElementById("gDrawerMask"),x=document.getElementById("gDrawerClose");if(!b||!d||!m)return;const open=()=>{d.classList.add("show");m.classList.add("show")},close=()=>{d.classList.remove("show");m.classList.remove("show")};b.addEventListener("click",open);m.addEventListener("click",close);x&&x.addEventListener("click",close)})();
 </script>
@@ -662,12 +660,12 @@ const list=[['通常上映',2.39,'lookNormal','一般的に5.1 / 7.1ch','なし'
 const front=[[50,12],[20,16],[80,16]],sur=[[10,58],[90,58]],rear=[[28,90],[72,90]],top=[[34,40],[66,40],[34,70],[66,70]];
 const layouts={s71:[[...front,...sur,...rear],[]],atmos:[[...front,...sur,...rear],top],s6:[[...front,[50,30],...rear],[]],s12:[[...front,[50,30],...rear],[[6,46],[94,46],...top]]};
 let v=4;
-function update(){const [label,r,look,sound,feel,spk,fmt]=list[v],bar=(1-1.43/r)/2*100,kind=v===5?' is4dx':v===6?' isMx4d':v===7?' isScreenx':'';bars.forEach(b=>b.style.height=Math.max(0,bar)+'%');name.textContent=label;val.textContent=v>=5?'':r.toFixed(2)+':1';stage.className='ratioStage '+look+kind;
+function update(){const [label,r,look,sound,feel,spk,fmt]=list[v],bar=(1-1.43/r)/2*100,kind=v===5?' is4dx':v===6?' isMx4d':v===7?' isScreenx':'';bars.forEach(b=>b.style.height=Math.max(0,bar)+'%');name.textContent=label;val.textContent=v>=5?'':r.toFixed(2)+':1'+(v?'':'の場合');stage.className='ratioStage '+look+kind;
 const [key,mute]=spk.split(' '),[base,add]=layouts[key],dot=(c,[x,y])=>'<i class="'+c+'" style="left:'+x+'%;top:'+y+'%"></i>';room.className='fmtRoom'+(mute?' mute':'');room.innerHTML='<b></b>'+base.map(p=>dot('',p)).join('')+add.map(p=>dot('add',p)).join('')+(key==='atmos'?'<em></em>':'');
 $('#fmtSound').textContent=sound;$('#fmtFeel').textContent=feel;links.forEach(a=>a.hidden=a.dataset.fmt!==fmt);chips.forEach(c=>c.setAttribute('aria-pressed',String(Number(c.dataset.v)===v)))}
 chips.forEach(c=>c.addEventListener('click',()=>{v=Number(c.dataset.v);update()}));update();
 window.showFormat=n=>{v=n;update()};
 const q=new URLSearchParams(location.search),alias={visual:1,special:5,screenx:7}[q.get('tab')||location.hash.slice(1)];if(alias!==undefined)window.showFormat(alias)})();
 </script>
-<script src="js/cinelva-fourd-effects.js?v=20261205-seat4"></script>
+<script src="js/cinelva-fourd-effects.js?v=20261205-simple"></script>
 </body></html>

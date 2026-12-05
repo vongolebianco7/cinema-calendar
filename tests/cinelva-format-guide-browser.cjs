@@ -31,7 +31,7 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   assert.ok(await page.locator('#fgTheater a[href*="theaters.html?format=IMAX"]').count()>=1);
   // 座席の図が先、方式ごとの映画館は一番下。IMAXの種類の話は画角タブにあるので置かない。
   const order=await page.locator('#fgTheater .fgH3').allInnerTexts();
-  assert.deepEqual(order,['どの席がいい？','方式ごとの映画館']);
+  assert.deepEqual(order,['方式ごとの映画館']);
   await noOverflow('theater');
   // 料金: 割引＋追加料金の合計
   assert.equal(await page.locator('.fgRule').count(),8);

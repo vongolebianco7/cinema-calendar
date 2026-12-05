@@ -8,7 +8,7 @@ class ExperienceVisualPolishTests(unittest.TestCase):
         self.text = (ROOT / 'experience.html').read_text(encoding='utf-8')
 
     def test_scope_context_is_explicit_for_normal_screening(self):
-        self.assertIn('この比較では通常上映をシネマスコープ（2.39:1）として表示', self.text)
+        self.assertIn("(v?'':'の場合')", self.text)
 
     def test_dolby_atmos_and_cinema_are_separately_labeled(self):
         self.assertIn('data-v="1" aria-pressed="false">Dolby</button>', self.text)

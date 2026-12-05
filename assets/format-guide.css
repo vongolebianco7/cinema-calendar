@@ -169,3 +169,10 @@ html:not([data-theme="light"]) .ratioSlider .ratioPresets button[aria-pressed="t
 .ratioSlider .ratioPresets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .ratioSlider .ratioPresets button{grid-column:span 2;min-width:0;padding:0 2px;font-size:12px}
 .ratioSlider .ratioPresets button[data-v="0"],.ratioSlider .ratioPresets button[data-v="1"]{grid-column:span 3}
+/* 文字を減らした表示 */
+details.fgHowTo{margin-top:14px}
+details.fgHowTo summary{cursor:pointer;font-weight:800;min-height:28px;line-height:28px}
+details.fgHowTo ul{margin:10px 0 6px;padding-left:20px}
+details.fgHowTo p{margin:0}
+.fgLegend{display:flex;gap:14px;margin:0 0 8px;font-size:13px;font-weight:800}
+.fgLegend .full{color:#b8841a}.fgLegend .off{color:#3b82c4}

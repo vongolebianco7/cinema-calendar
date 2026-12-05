@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-04T22:45:35.297542+00:00",
+  "generated_at": "2026-12-05T01:57:55.295920+00:00",
   "refresh_policy": {
     "near_term": [
-      "2026-11-04",
-      "2027-04-03"
+      "2026-11-05",
+      "2027-04-04"
     ],
     "background_slice": [
-      "2027-01-28",
-      "2027-03-28"
+      "2027-03-30",
+      "2027-05-28"
     ],
     "max_detail_requests": 40
   },
@@ -26253,6 +26253,43 @@
       "checked_at": "2026-11-09T23:57:18.887336+00:00"
     },
     {
+      "id": 1828176,
+      "title": "名探偵コナン ふたりの名探偵",
+      "original_title": "名探偵コナン ふたりの名探偵",
+      "date": "2027-04-16",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/ny5VyHOKKSQtATAbywhIMhps3Lg.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1828176",
+      "director": "立川譲",
+      "director_id": 1144885,
+      "cast": [
+        "高山みなみ",
+        "山口勝平",
+        "岡村明美",
+        "小山力也"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 0,
+      "genres": [
+        "アニメーション",
+        "謎",
+        "犯罪",
+        "ロマンス"
+      ],
+      "keywords": [
+        "detective",
+        "based on manga",
+        "anime"
+      ],
+      "checked_at": "2026-12-05T01:57:55.295920+00:00"
+    },
+    {
       "id": 1820746,
       "title": "沖縄コンフィデンシャル",
       "original_title": "沖縄コンフィデンシャル",
@@ -26372,6 +26409,46 @@
         "音楽"
       ],
       "checked_at": "2026-11-10T01:30:01.789566+00:00"
+    },
+    {
+      "id": 1417668,
+      "title": "スター・ウォーズ／スターファイター",
+      "original_title": "Star Wars: Starfighter",
+      "date": "2027-05-28",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/rUK3Q0MvGoUHmqh2ARsmyEWJGZZ.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1417668",
+      "director": "ショーン・レヴィ",
+      "director_id": 17825,
+      "cast": [
+        "ライアン・ゴズリング",
+        "Flynn Gray",
+        "ミア・ゴス",
+        "マット・スミス"
+      ],
+      "countries": [
+        "United States"
+      ],
+      "runtime": 0,
+      "genres": [
+        "サイエンスフィクション",
+        "アドベンチャー",
+        "アクション"
+      ],
+      "keywords": [
+        "galaxy",
+        "starship",
+        "space",
+        "battle",
+        "space opera",
+        "space adventure",
+        "star wars collection"
+      ],
+      "checked_at": "2026-12-05T01:57:55.295920+00:00"
     }
   ]
 }

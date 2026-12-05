@@ -392,20 +392,31 @@ html body .gTop .gSearchBtn{width:40px!important;padding:0!important;flex:0 0 40
 html body .gTop .gBrand .gBrandWord,html body .gDrawerHead .gBrand .gBrandWord{color:#f2dfbb;font:600 21px/1 Georgia,"Times New Roman",serif;letter-spacing:-.045em;white-space:nowrap}
 @media(max-width:370px){html body .gTop .gBrand .gBrandWord,html body .gDrawerHead .gBrand .gBrandWord{font-size:18px}}
 
-/* The Cinelva wordmark is the approved metallic gold on every page and in both
-   themes. Page-level styles must not turn it white or cream. */
+/* ==========================================================================
+   Cinelva wordmark: the ONE definition of its font and color.
+   Every page, header and menu uses this. One font (Georgia, semibold, tight),
+   ONE color (#b18e60) in both dark and light. No gradient, no per-page
+   color. Page CSS must not restyle it; tests/cinelva-wordmark-consistency-
+   browser.cjs fails if any page renders it differently.
+   ========================================================================== */
+:root{--cinelva-wordmark:#b18e60}
 html body .gTop .gBrand .gBrandWord,
 html body .gDrawer .gBrand .gBrandWord,
-html body header .brand[aria-label="Cinelva"]>span {
-  color:#b18e60!important;
-  background-image:linear-gradient(105deg,#aa814c 0%,#cbb08b 52%,#b18e60 100%)!important;
-  -webkit-background-clip:text!important;
-  background-clip:text!important;
-  -webkit-text-fill-color:transparent!important;
+html body .gDrawerHead .gBrand .gBrandWord,
+html body header .brand[aria-label="Cinelva"]>span,
+html body .backupBrand>span,
+html body .feedbackBrand{
+  color:var(--cinelva-wordmark)!important;
+  -webkit-text-fill-color:var(--cinelva-wordmark)!important;
+  background:none!important;
   -webkit-text-stroke:0!important;
   text-shadow:none!important;
+  font-family:Georgia,"Times New Roman",serif!important;
+  font-size:21px!important;
+  font-weight:600!important;
+  line-height:1!important;
+  letter-spacing:-.045em!important;
 }
-html body header .brand[aria-label="Cinelva"]>span { font:600 21px/1 Georgia,"Times New Roman",serif!important;letter-spacing:-.045em!important }
 
 /* The best-fit badge sits on pale gold in every theme, so card-level `small` colors must not lighten its text. */
 html body .formatCompactRecommended{color:#3d321a!important;-webkit-text-fill-color:#3d321a!important}

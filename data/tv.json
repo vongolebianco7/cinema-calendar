@@ -2,8 +2,8 @@
   "generated_at": "2026-12-05",
   "note": "Partial television schedule coverage: curated records plus anime-related movie broadcasts from a public feed. This is not a nationwide all-channel listing; schedules may change and source links are retained per item.",
   "automation_source": "syoboi_calendar",
-  "automation_generated_at": "2026-12-05T12:16:58.862627Z",
-  "automation_checked_at": "2026-12-05T12:16:58.888450Z",
+  "automation_generated_at": "2026-12-05T13:21:51.995009Z",
+  "automation_checked_at": "2026-12-05T13:21:52.014082Z",
   "automated_movies": [
     {
       "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
@@ -950,7 +950,8 @@
       "poster": "https://image.tmdb.org/t/p/w500/wAuQNTBFBu2yXZsX6yLhUPiwTlW.jpg",
       "poster_match_status": "matched",
       "id": 82682,
-      "tmdb": "https://www.themoviedb.org/movie/82682"
+      "tmdb": "https://www.themoviedb.org/movie/82682",
+      "runtime": 113
     },
     {
       "title": "室井慎次 敗れざる者",
@@ -1103,7 +1104,8 @@
       "id": 375588,
       "tmdb": "https://www.themoviedb.org/movie/375588",
       "poster": "https://image.tmdb.org/t/p/w342/iElsLdPjQeOKcSLucjbI6gp95TF.jpg",
-      "poster_match_status": "matched"
+      "poster_match_status": "matched",
+      "runtime": 116
     },
     {
       "title": "ゼロ・グラビティ",
@@ -1122,7 +1124,8 @@
       "poster": "https://image.tmdb.org/t/p/w500/sNCXdnxARkInt8F87moQruXeBKc.jpg",
       "poster_match_status": "matched",
       "id": 49047,
-      "tmdb": "https://www.themoviedb.org/movie/49047"
+      "tmdb": "https://www.themoviedb.org/movie/49047",
+      "runtime": 91
     },
     {
       "title": "ヒットマンズ・ボディガード",
@@ -1286,7 +1289,8 @@
       "id": 256474,
       "tmdb": "https://www.themoviedb.org/movie/256474",
       "poster": "https://image.tmdb.org/t/p/w342/zLqmFJWiXnkhKFmx1dbsARwNWgu.jpg",
-      "poster_match_status": "matched"
+      "poster_match_status": "matched",
+      "runtime": 108
     },
     {
       "title": "コン・エアー",
@@ -1374,7 +1378,8 @@
       "poster": "https://image.tmdb.org/t/p/w500/42H4UqYSkNxKAFYO1hkm8cvTyfd.jpg",
       "poster_match_status": "fuzzy_tmdb_search_fallback",
       "id": 78,
-      "tmdb": "https://www.themoviedb.org/movie/78"
+      "tmdb": "https://www.themoviedb.org/movie/78",
+      "runtime": 117
     },
     {
       "title": "碁盤斬り",
@@ -1409,7 +1414,8 @@
       "poster": "https://image.tmdb.org/t/p/w342/hrMCglrWh72LPwvdpG3jfmQYjRR.jpg",
       "poster_match_status": "matched",
       "release_year": 1968,
-      "year": 1968
+      "year": 1968,
+      "runtime": 130
     },
     {
       "title": "絞殺魔",
@@ -1427,7 +1433,8 @@
       "poster": "https://image.tmdb.org/t/p/w342/hIVMUQf80zT4PyTMmXA1LXUzmBF.jpg",
       "poster_match_status": "matched",
       "release_year": 1968,
-      "year": 1968
+      "year": 1968,
+      "runtime": 116
     },
     {
       "title": "リオの男",
@@ -1445,7 +1452,8 @@
       "poster": "https://image.tmdb.org/t/p/w342/33Fe3pZs3PTfHoK9mSbcIG3Bz7j.jpg",
       "poster_match_status": "matched",
       "release_year": 1964,
-      "year": 1964
+      "year": 1964,
+      "runtime": 116
     },
     {
       "title": "乱れ雲",
@@ -1463,7 +1471,8 @@
       "poster": "https://image.tmdb.org/t/p/w342/9r90QCza1tm63ON1bMmeGWXrxs7.jpg",
       "poster_match_status": "matched",
       "release_year": 1967,
-      "year": 1967
+      "year": 1967,
+      "runtime": 108
     },
     {
       "title": "ジュニア・ボナー／華麗なる挑戦",
@@ -1481,7 +1490,8 @@
       "poster": "https://image.tmdb.org/t/p/w342/fkWp3v621NlddR8hFoqlE34jHY7.jpg",
       "poster_match_status": "matched",
       "release_year": 1972,
-      "year": 1972
+      "year": 1972,
+      "runtime": 100
     },
     {
       "title": "雪之丞変化　4Kデジタル修復版",
@@ -1499,7 +1509,8 @@
       "poster": "https://image.tmdb.org/t/p/w342/xmXcyNWO1YMj7apboo01lrMPOfO.jpg",
       "poster_match_status": "matched",
       "release_year": 1963,
-      "year": 1963
+      "year": 1963,
+      "runtime": 114
     },
     {
       "title": "戦場にかける橋",
@@ -1517,7 +1528,8 @@
       "poster": "https://image.tmdb.org/t/p/w342/pFPiPEq1JppemNvasfeCZut6tK3.jpg",
       "poster_match_status": "matched",
       "release_year": 1957,
-      "year": 1957
+      "year": 1957,
+      "runtime": 162
     },
     {
       "title": "男はつらいよ 口笛を吹く寅次郎 4Kデジタル修復版",
@@ -1574,7 +1586,8 @@
       "poster": "https://image.tmdb.org/t/p/w342/krxLLDnFuDtjagN7KrCjuH6QrcW.jpg",
       "poster_match_status": "matched",
       "release_year": 1988,
-      "year": 1988
+      "year": 1988,
+      "runtime": 90
     },
     {
       "title": "夕陽のガンマン",
@@ -1593,7 +1606,8 @@
       "poster": "https://image.tmdb.org/t/p/w342/ujPL0RwhezCQ6gUz452tACyYXTJ.jpg",
       "poster_match_status": "matched",
       "release_year": 1965,
-      "year": 1965
+      "year": 1965,
+      "runtime": 132
     },
     {
       "title": "新・夕陽のガンマン/復讐の旅",
@@ -1612,7 +1626,8 @@
       "poster": "https://image.tmdb.org/t/p/w342/obvGfc4doA3vLGlz0B8fINEuzGf.jpg",
       "poster_match_status": "matched",
       "release_year": 1967,
-      "year": 1967
+      "year": 1967,
+      "runtime": 115
     },
     {
       "title": "ストリートファイターII MOVIE（HDリマスター版）",
@@ -1631,7 +1646,8 @@
       "poster": "https://image.tmdb.org/t/p/w342/hFxxXsTa4cYUhF9CBOKXhJVqTEU.jpg",
       "poster_match_status": "matched",
       "release_year": 1994,
-      "year": 1994
+      "year": 1994,
+      "runtime": 102
     },
     {
       "title": "映画 小林さんちのメイドラゴン さみしがりやの竜",
@@ -1650,7 +1666,8 @@
       "poster": "https://image.tmdb.org/t/p/w342/udnoedTfNkI01LEZYmU50HJKy2R.jpg",
       "poster_match_status": "matched",
       "release_year": 2025,
-      "year": 2025
+      "year": 2025,
+      "runtime": 105
     },
     {
       "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",

@@ -41,7 +41,7 @@
    controls.hidden=false;
    const render=()=>{
     const all=selectMovies(data.movies,search.value,sort.value),shown=expanded?all:all.slice(0,12);
-    grid.replaceChildren();status.textContent=all.length+'作品'+(all.length>shown.length?'（'+shown.length+'作品を表示）':'');
+    grid.replaceChildren();status.textContent='';
     if(!all.length){const empty=doc.createElement('p');empty.className='empty';empty.textContent='条件に合う上映中作品はありません。';grid.append(empty);}
     for(const movie of shown){
      root.CinelvaMovieIdentity?.ingest(movie);
@@ -60,7 +60,7 @@
      if(artwork)root.CinelvaMovieIdentity?.hydrateCard(poster,{...movie,poster:artwork});
      else{const missing=doc.createElement('span');missing.textContent='画像未提供';poster.append(missing);}
     }
-    more.hidden=all.length<=12;more.textContent=expanded?'閉じる':'すべて表示（'+all.length+'作品）';more.setAttribute('aria-expanded',String(expanded));
+    more.hidden=all.length<=12;more.textContent=expanded?'閉じる':'すべて表示';more.setAttribute('aria-expanded',String(expanded));
    };
    search.addEventListener('input',()=>{expanded=false;render();});sort.addEventListener('change',render);more.addEventListener('click',()=>{expanded=!expanded;render();});render();
   }catch{unavailable('上映情報を取得できません');}

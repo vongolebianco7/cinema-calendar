@@ -537,7 +537,7 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
    <a class="screenLink" data-fmt="SCREENX" href="theaters.html?format=SCREENX" hidden>ScreenX対応スクリーンを見る →</a>
   </div>
  </div>
- <style id="dmr-css">.dmrPair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}.dmrPair figure{margin:0}.dmrScr{position:relative;aspect-ratio:1.9/1;overflow:hidden;border-radius:4px;background-color:#061019;background-image:var(--aspect-base,none);background-size:cover;background-position:50% 50%;border:1px solid #2d2d2d}.dmrScr i{position:absolute;left:0;right:0;height:10.3%;background:#000}.dmrScr i:first-child{top:0}.dmrScr i:last-child{bottom:0}.dmrPair figcaption{margin-top:5px;font-size:12px;font-weight:700;text-align:center;color:#2a2a2a}</style>
+ <style id="dmr-css">.dmrPair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 4px}.dmrPair figure{margin:0}.dmrScr{position:relative;aspect-ratio:1.9/1;overflow:hidden;border-radius:4px;background-color:#061019;background-image:var(--aspect-base,none);background-size:cover;background-position:50% 50%;border:1px solid #2d2d2d}.dmrScr i{position:absolute;left:0;right:0;height:10.3%;background:#000}.dmrScr i:first-child{top:0}.dmrScr i:last-child{bottom:0}.dmrScr.dmrSmall{background:#000}.dmrScr.dmrSmall b{position:absolute;left:14%;right:14%;top:50%;aspect-ratio:2.39/1;transform:translateY(-50%);background-image:var(--aspect-base,none);background-size:cover;background-position:50% 50%;background-color:#061019}.dmrPair figcaption{margin-top:5px;font-size:12px;font-weight:700;text-align:center;color:#2a2a2a}</style>
 <details class="fgHowTo">
   <summary>「拡大上映」のIMAXの見分け方</summary>
   <ul>
@@ -546,8 +546,9 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
    <li>画面が上下に広がる（1.90:1・1.43:1）</li>
   </ul>
   <div class="dmrPair">
+   <figure><div class="dmrScr dmrSmall"><b></b></div><figcaption>通常上映</figcaption></figure>
    <figure><div class="dmrScr"><i></i><i></i></div><figcaption>拡大上映</figcaption></figure>
-   <figure><div class="dmrScr"></div><figcaption>IMAX撮影・拡張画角</figcaption></figure>
+   <figure><div class="dmrScr"></div><figcaption>IMAX撮影</figcaption></figure>
   </div>
   <p>どれもなければ、通常の画面を大きく映す拡大上映です。</p>
  </details>

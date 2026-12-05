@@ -395,11 +395,12 @@ html body .gTop .gBrand .gBrandWord,html body .gDrawerHead .gBrand .gBrandWord{c
 /* ==========================================================================
    Cinelva wordmark: the ONE definition of its font and color.
    Every page, header and menu uses this. One font (Georgia, semibold, tight),
-   ONE color (#b18e60) in both dark and light. No gradient, no per-page
-   color. Page CSS must not restyle it; tests/cinelva-wordmark-consistency-
-   browser.cjs fails if any page renders it differently.
+   metallic-gold gradient (the leading "C" is the deeper gold) in both dark and
+   light. No per-page color. Page CSS must not restyle it;
+   tests/cinelva-wordmark-consistency-browser.cjs fails if any page renders it
+   differently.
    ========================================================================== */
-:root{--cinelva-wordmark:#b18e60}
+:root{--cinelva-wordmark:#b18e60;--cinelva-wordmark-gold:linear-gradient(105deg,#aa814c 0%,#cbb08b 52%,#b18e60 100%)}
 html body .gTop .gBrand .gBrandWord,
 html body .gDrawer .gBrand .gBrandWord,
 html body .gDrawerHead .gBrand .gBrandWord,
@@ -407,8 +408,10 @@ html body header .brand[aria-label="Cinelva"]>span,
 html body .backupBrand>span,
 html body .feedbackBrand{
   color:var(--cinelva-wordmark)!important;
-  -webkit-text-fill-color:var(--cinelva-wordmark)!important;
-  background:none!important;
+  -webkit-text-fill-color:transparent!important;
+  background:var(--cinelva-wordmark-gold)!important;
+  -webkit-background-clip:text!important;
+  background-clip:text!important;
   -webkit-text-stroke:0!important;
   text-shadow:none!important;
   font-family:Georgia,"Times New Roman",serif!important;

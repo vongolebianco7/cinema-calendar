@@ -206,6 +206,7 @@ html[data-theme="light"] .nearMeRow button{border-color:#998560}html[data-theme=
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge{box-sizing:border-box!important;width:100%!important;min-width:0!important;margin:0!important}
 </style><link rel="stylesheet" href="assets/cinema-discounts.css?v=20261205-heat-light">
 <style id="cls-guard">#discounts{min-height:340px}</style>
+<style id="hide-counts">#scheduleMeta{display:none!important}</style>
 </head>
 <body>
 
@@ -327,7 +328,7 @@ function renderFormatDirectory(){
  if(!selectedFormat)return false;
  const rows=(formatData.screens||[]).filter(x=>formatMatches(x.format,selectedFormat));
  $("#q").value="";
- $("#meta").textContent=selectedFormat+" 対応スクリーン "+rows.length+"件";
+ $("#meta").textContent=selectedFormat+" 対応スクリーン";
  $("#grid").innerHTML=rows.length?rows.map(x=>'<article class="card"><h3>'+esc(x.theater)+'</h3><div class="place">'+esc([x.prefecture,x.screen].filter(Boolean).join(" · "))+'</div><div class="btns"><a class="btn" target="_blank" rel="noopener noreferrer" href="'+esc(x.source_url)+'">設備の公式情報</a><a class="btn" href="theaters.html?search='+encodeURIComponent(x.theater)+'">映画館を開く</a></div></article>').join(""):'<div class="empty">確認済みの対応スクリーンがありません。</div>';
  return true
 }
@@ -338,7 +339,7 @@ function renderDirectory(){
  directoryCache=directory;
  if(!q){$("#meta").textContent="";$("#grid").innerHTML='<div class="empty">映画館名・住所・地域を入力してください。</div>';return}
  const list=directory.filter(t=>[t.name,t.prefecture,t.municipality,t.address].filter(Boolean).join(" ").toLowerCase().includes(q)).slice(0,80);
- $("#meta").textContent=list.length+"件";
+ $("#meta").textContent="";
  $("#grid").innerHTML=list.length?list.map(t=>{const place=[t.prefecture,t.municipality,t.address].filter(Boolean).join(" ");return '<article class="card"><h3>'+esc(t.name||"名称未登録")+'</h3><div class="place">'+esc(place||"所在地未登録")+'</div><div class="btns">'+(t.website?'<a class="btn" target="_blank" rel="noopener noreferrer" href="'+esc(t.website)+'">公式</a>':'')+'<a class="btn" target="_blank" rel="noopener noreferrer" href="'+scheduleUrl(t)+'">上映スケジュール</a><a class="btn" target="_blank" rel="noopener noreferrer" href="'+mapsUrl(t)+'">地図</a></div></article>'}).join(""):'<div class="empty">該当する映画館がありません。</div>'
 }
 async function loadDirectory(base){
@@ -517,7 +518,7 @@ boot();
      const withDistance=directory.map(t=>{const c=coords(t);return [c?km(userPosition,c):Infinity,t]}).sort((a,b)=>a[0]-b[0]);
      directory=withDistance.map(([d,t])=>d===Infinity?t:{...t,_km:d});
    }else directory=rankDirectory(directory,q);
-   $("#meta").textContent=directory.length+'件表示'+(equipmentFilter?' · '+equipmentFilter+'（設備登録・休止中を含む）':'')+(prefectureFilter?' · '+prefectureFilter:'')+(nearMe&&userPosition?' · 現在地から近い順':'');
+   $("#meta").textContent=[(equipmentFilter?equipmentFilter+'（設備登録・休止中を含む）':''),(prefectureFilter||''),(nearMe&&userPosition?'現在地から近い順':'')].filter(Boolean).join(' · ');
    if(!directory.length){$("#grid").innerHTML='<div class="empty">条件に合う映画館がありません。</div>';return}
    $("#grid").innerHTML='<div class="tableHint">表は左右にスワイプできます</div><div class="theaterTableWrap"><table class="theaterTable"><thead><tr><th>映画館</th><th>エリア</th><th>IMAX</th><th>Dolby</th><th>4DX / MX4D</th><th>ScreenX</th><th>スクリーン設備</th><th>リンク</th></tr></thead><tbody>'+directory.slice(0,visibleLimit).map(rowHtml).join('')+'</tbody></table></div>'+(directory.length>visibleLimit?'<button type="button" class="moreResults" id="moreResults">さらに表示（残り'+(directory.length-visibleLimit)+'件）</button>':'');
  }

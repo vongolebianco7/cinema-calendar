@@ -194,6 +194,7 @@
 @media(max-width:370px){#watchNow .wnGrid{gap:6px}#watchNow .wnServices,#watchNow .wnChecked{font-size:12px}}
 </style>
 <style id="cls-guard">#watchNow .wnMore[hidden]{display:none!important}#watchNow .wnGrid:empty{min-height:640px}</style>
+<style id="hide-counts">#theatricalCount,#streamingCount,#theatricalPopularStatus,#catalogPopularStatus{display:none!important}#streamingStatus{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}</style>
 </head><body><header class="gTop"><div class="wrap gNav">
  <a class="gBrand" href="index.html" aria-label="Cinelva"><img class="gBrandImage" srcset="assets/cinelva-icon-128.png?v=20261201-icon 128w" sizes="36px" src="assets/cinelva-icon.png?v=20261201-icon" alt=""><span class="gBrandWord">Cinelva</span></a>
  <form class="gSearchForm" action="search.html" method="get">
@@ -366,7 +367,7 @@ async function load(reset=true){
   totalPages=data.total_pages||1;
   const movies=(data.movies||[]).filter(movie=>!credits||credits.ids.has(String(movie.tmdbId||movie.tmdb_id||movie.id)));
   items=items.concat(movies.map(normalizeLocalMovie));render();renderPersonProfile();
-  $("#status").textContent=credits?items.length.toLocaleString()+"作品（監督作品"+(credits.asOf?"・"+credits.asOf+"収録":"")+"）":(data.total_results||items.length).toLocaleString()+"作品";
+  $("#status").textContent=credits?items.length.toLocaleString()+"作品":(data.total_results||items.length).toLocaleString()+"作品";
   $("#more").style.display=page<Math.min(totalPages,500)?"block":"none";
  }catch(error){if(token!==discoveryLoadToken)return;$("#status").textContent="取得できませんでした";$("#grid").innerHTML='<div class="empty">作品データを取得できませんでした。</div>';$("#more").style.display="none"}
  finally{if(token===discoveryLoadToken){discoveryLoading=false;$("#more").disabled=false;}}

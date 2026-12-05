@@ -106,3 +106,7 @@ Spend stronger-model capacity on ambiguous product/architecture decisions and ha
 - The receipt does not grant access. GitHub verification failure blocks publication and preserves serving deployments. Do not override or disable the guard to work around an API limit.
 - Generated data and documentation may retain an unchanged source receipt. data/source_registry.json is executable policy and must renew proof.
 - Manual intake such as `data/streaming_announcements.json` is protected source, even when only film records change. Check `GENERATED_DATA` in `scripts/verify-production-release.cjs`; never infer an exemption from the directory or JSON extension. Combine intake changes with the exact executable source, run the four required workflows, then renew the receipt before publication.
+
+## Adding works to any listing
+- Every added work must ship with a poster and TMDB ID, and its card's review area (score, record, bookmark) must match neighbouring cards. Check at 390px.
+- Match identity by title and year from the local catalog or Cinelva's own movie API; never borrow another work's poster. If none can be identified, set `poster_unavailable_reason` and tell the user.

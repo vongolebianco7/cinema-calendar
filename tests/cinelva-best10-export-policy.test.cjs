@@ -9,11 +9,12 @@ function renderer(){
  vm.createContext(context);vm.runInContext(fs.readFileSync('js/my-cinemap-art.js','utf8'),context);vm.runInContext(fs.readFileSync('js/my-cinemap-cinema-templates.js','utf8'),context);
  return {calls,elements,context,recovery,load(){for(const img of calls.images){img.complete=true;img.naturalWidth=600;img.naturalHeight=900;img.onload?.()}}};
 }
-test('the three font choices use visibly distinct Japanese font fallbacks',()=>{
+test('the font choices stay distinct and the retired serif renders as the sans',()=>{
  const r=renderer(),movie={title:'千と千尋の神隠し'};
  const fonts=new Map();
  for(const choice of ['modern','clean','classic']){r.elements.fontStyle.value=choice;r.calls.fonts=[];r.context.drawArtwork([movie]);assert.ok(r.calls.fonts.length>0,`${choice} font must render`);fonts.set(choice,r.calls.fonts.join('\n'))}
- assert.match(fonts.get('modern'),/Baskerville/);assert.match(fonts.get('clean'),/Avenir Next/);assert.match(fonts.get('classic'),/Hiragino Maru Gothic ProN/);assert.doesNotMatch(fonts.get('classic'),/Baskerville|Hiragino Mincho/);assert.notEqual(fonts.get('modern'),fonts.get('classic'),'the first and third font choices must differ');
+ assert.equal(fonts.get('modern'),fonts.get('clean'),'older saves naming the retired serif use the sans');
+ assert.doesNotMatch(fonts.get('modern'),/Baskerville/);assert.match(fonts.get('clean'),/Avenir Next/);assert.match(fonts.get('classic'),/Hiragino Maru Gothic ProN/);assert.notEqual(fonts.get('clean'),fonts.get('classic'));
 });
 test('My Best 10 cache-busts the updated typography renderer',()=>{
  const html=fs.readFileSync('my-best10.html','utf8');

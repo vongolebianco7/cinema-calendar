@@ -33,7 +33,7 @@ const mockBackendApi=require('./helpers/mock-backend-api.cjs');
   await context.route('**/api/discover?*',r=>r.fulfill({json:{movies:[{id:27205,tmdbId:27205,title:'インセプション',year:2010},{id:141052,tmdbId:141052,title:'Justice League',year:2017},{id:57729,tmdbId:57729,title:'The Cobol Job',year:2010}],total_pages:1,total_results:3}}));
   await page.reload({waitUntil:'domcontentloaded'});await page.locator('#grid .card').waitFor();
   assert.equal(await page.locator('#grid .card').count(),1);assert.equal(await page.locator('#grid .title').innerText(),'インセプション');
-  assert.match(await page.locator('#status').innerText(),/作品/);
+  assert.match(await page.locator('#status').innerText(),/収録/);
   await page.waitForLoadState('networkidle');
   const event={id:'qa-outdoor',date:'2026-10-23',start_date:'2026-10-23',end_date:'2026-10-23',name:'QA上映イベント',area:'東京',place:'確認済み会場',url:'https://www.ttcg.jp/',movie:movie.title,tmdbId:movie.id,poster_url:movie.poster,time:'18:30'};
   await context.route('**/data/outdoor-events.json',r=>r.fulfill({json:{events:[event]}}));

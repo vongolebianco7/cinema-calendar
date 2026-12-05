@@ -255,3 +255,16 @@ html[data-theme="light"] .heatRow .heatName{background:var(--bg,#fff)}
 #discounts .heatRow .heatName,#discounts .heatRow button.heatName{position:sticky;left:0;z-index:3;background:var(--bg,#090909);opacity:1}
 #discounts .heatRow .heatHead,#discounts .heatRow .heatCell,#discounts .heatRow .heatSum{position:relative;z-index:1}
 html[data-theme="light"] #discounts .heatRow .heatName,html[data-theme="light"] #discounts .heatRow button.heatName{background:var(--bg,#f6f3ec)}
+
+/* Benefit cards */
+.discountOwnImpact{margin:6px 0 10px;padding:10px 12px;border-radius:10px;background:rgba(215,173,62,.14);border:1px solid rgba(215,173,62,.5);font-size:13px;line-height:1.5}
+.discountOwnCards{display:grid;gap:8px}
+.ownCard{display:flex;position:relative;cursor:pointer}.ownCard input{position:absolute;opacity:0;pointer-events:none}
+.ownCardBody{display:grid;gap:2px;width:100%;box-sizing:border-box;padding:10px 12px 10px 40px;border:1px solid var(--line);border-radius:12px;font-size:12px;line-height:1.45;position:relative}
+.ownCardBody::before{content:"";position:absolute;left:12px;top:12px;width:18px;height:18px;border:2px solid var(--line);border-radius:5px;box-sizing:border-box}
+.ownCardBody strong{font-size:14px}.ownCardBody small{color:var(--muted);font-size:11px}.ownCardBody b{font-variant-numeric:tabular-nums}
+.ownCard input:checked+.ownCardBody{border-color:#d7ad3e;background:rgba(215,173,62,.12)}
+.ownCard input:checked+.ownCardBody::before{background:#d7ad3e;border-color:#d7ad3e;box-shadow:inset 0 0 0 3px var(--bg,#111)}
+.ownCard input:focus-visible+.ownCardBody{outline:2px solid var(--text);outline-offset:2px}
+.discountOwnActions{margin:8px 0}.discountOwnActions button{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:inherit;font:700 13px system-ui;cursor:pointer}
+@media(min-width:760px){.discountOwnCards{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -58,8 +58,8 @@ assert.equal(await chain(p).count(),8);assert.equal(await p.locator('.discountTa
    await p.locator('.heatName[data-theater-chain]').first().click();assert.match(await p.locator('#discountTheaterTitle').innerText(),/の対象映画館/,'tapping a chain name opens its theaters');
    assert.notEqual(await p.locator('button.heatCell').first().evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)','price cells are tinted (inline colour, no calc()-in-rgba that Safari drops)');
    assert.equal(await p.locator('.discountVerdict').count(),1,'a verdict card answers today / cheapest day first');
-   const before=await p.locator('.heatSum').first().innerText();
-   await p.locator('#discountOwn summary').click();await p.locator('[data-own="tohoone"]').check({force:true});
+   assert.equal(await p.locator('.heatSumRow').count(),0,'no redundant cheapest-row under the matrix');
+   await p.locator('#discountOwn summary').click();await p.locator('[data-own="tohoone"]').check({force:true});assert.match(await p.locator('#discountOwnImpact').innerText(),/最安は|見つかりませんでした/,'impact line explains the effect');assert.ok(await p.locator('.ownCard').count()>=6,'every benefit is a card with its own terms');
    assert.equal(await p.locator('#discountOwnSummary').innerText().then(t=>/1件選択中/.test(t)),true,'owned benefits are counted');
    assert.match(await p.locator('.discountBasisNote').innerText(),/あなたの会員・カード/,'basis switches to the visitor\'s own benefits');
    await p.locator('[data-own="tohoone"]').uncheck({force:true});

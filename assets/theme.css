@@ -121,6 +121,10 @@ html[data-theme="light"] .gDrawerHead .gBrandWord {color:#242521!important}
 }
 
 .cinelvaSourcesLink{display:block;margin:14px 0;padding:8px 0;font-size:13px;line-height:1.5;color:inherit;overflow-wrap:anywhere}
+/* Rarely used drawer entries: smaller and muted so they do not read as primary menu items. */
+html body .gDrawer>a[href$="feedback.html"],html body .gDrawer>a.cinelvaSourcesLink{display:flex;align-items:center;min-height:40px;margin:0;padding:6px 4px;border:0;font-size:13px;font-weight:500;color:#a9afb8!important}
+html body .gDrawer>a[href$="feedback.html"]{margin-top:16px}
+html[data-theme="light"] body .gDrawer>a[href$="feedback.html"],html[data-theme="light"] body .gDrawer>a.cinelvaSourcesLink{color:#5c5e57!important}
 
 /* Secondary headers use the same approved logo asset as the shared header. */
 html[data-theme="light"] img[src$="411DC24B-E557-4A36-95D2-5FA3550E7BD7.png"] { background:transparent!important;border-radius:0!important;padding:0!important; }

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-07",
+  "generated_at": "2026-12-05",
   "note": "公式発表で日程を確認できた国内・海外の主要映画祭／映画関連イベント。日程は変更される場合があります。",
   "events": [
     {
@@ -471,16 +471,64 @@
       "checked_at": "2026-10-22"
     },
     {
-      "title": "恵比寿映像祭2027（仮）",
+      "title": "第56回ロッテルダム国際映画祭",
+      "date": "2027-01-28",
+      "end_date": "2027-02-07",
+      "event": "festival",
+      "service": "海外映画祭",
+      "scope": "overseas",
+      "venue": "Rotterdam, Netherlands",
+      "source": "IFFR 公式カレンダー",
+      "source_url": "https://iffr.com/en/calendar",
+      "overview": "オランダ・ロッテルダムの国際映画祭。",
+      "timezone": "Europe/Amsterdam",
+      "checked_at": "2026-12-05",
+      "collection_method": "manual_official_announcement"
+    },
+    {
+      "title": "恵比寿映像祭2027「あそびのルール」",
       "date": "2027-02-05",
       "end_date": "2027-02-21",
       "event": "festival",
       "service": "国内映画祭",
       "scope": "domestic",
       "venue": "東京都写真美術館ほか",
-      "source": "主催・会場公式発表",
-      "source_url": "https://topmuseum.jp/exhibition/5425/",
-      "checked_at": "2026-10-22"
+      "source": "主催者公式リリース",
+      "source_url": "https://prtimes.jp/main/html/rd/p/000000255.000065348.html",
+      "overview": "テーマは「あそびのルール｜Rules of Play」。",
+      "timezone": "Asia/Tokyo",
+      "checked_at": "2026-12-05",
+      "collection_method": "manual_official_announcement"
+    },
+    {
+      "title": "映画のまち調布 シネマフェスティバル2027",
+      "date": "2027-02-05",
+      "end_date": "2027-02-28",
+      "event": "festival",
+      "service": "国内映画祭",
+      "scope": "domestic",
+      "venue": "調布市文化会館たづくり、調布市グリーンホール、イオンシネマ シアタス調布ほか",
+      "source": "映画のまち調布 シネマフェスティバル 公式",
+      "source_url": "https://chofucinemafestival.com/",
+      "overview": "調布市内の複数会場で開催。企画ごとの日程は公式サイトで確認。",
+      "timezone": "Asia/Tokyo",
+      "checked_at": "2026-12-05",
+      "collection_method": "manual_official_announcement"
+    },
+    {
+      "title": "第77回ベルリン国際映画祭",
+      "date": "2027-02-10",
+      "end_date": "2027-02-21",
+      "event": "festival",
+      "service": "海外映画祭",
+      "scope": "overseas",
+      "venue": "Berlin, Germany",
+      "source": "Berlinale 公式発表",
+      "source_url": "https://www.berlinale.de/en/2027/news-press-releases/278428.html",
+      "overview": "授賞式は2月19日。",
+      "timezone": "Europe/Berlin",
+      "checked_at": "2026-12-05",
+      "collection_method": "manual_official_announcement"
     },
     {
       "title": "2027 EE BAFTA Film Awards",
@@ -495,6 +543,21 @@
       "overview": "英国アカデミー賞の2027年授賞式。開催都市・日程を公式発表で確認。",
       "timezone": "Europe/London",
       "checked_at": "2026-10-24",
+      "collection_method": "manual_official_announcement"
+    },
+    {
+      "title": "第22回大阪アジアン映画祭",
+      "date": "2027-03-05",
+      "end_date": "2027-03-14",
+      "event": "festival",
+      "service": "国内映画祭",
+      "scope": "domestic",
+      "venue": "大阪",
+      "source": "大阪アジアン映画祭 公式",
+      "source_url": "https://oaff.jp/",
+      "overview": "アジア映画を特集する映画祭。",
+      "timezone": "Asia/Tokyo",
+      "checked_at": "2026-12-05",
       "collection_method": "manual_official_announcement"
     },
     {
@@ -530,9 +593,9 @@
     }
   ],
   "discovery_count": 0,
-  "last_attempt_at": "2026-11-07",
+  "last_attempt_at": "2026-12-05",
   "verified_count": 0,
-  "curated_count": 18,
+  "curated_count": 23,
   "collection_mode": "manual_only",
   "automation_status": "disabled_pending_licensed_feed"
 }

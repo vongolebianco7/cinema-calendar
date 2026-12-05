@@ -197,7 +197,7 @@
    const bars=pts.filter(p=>Number.isFinite(p.pub)).map(p=>`<rect x="${(x(p.date)-slot*.34).toFixed(1)}" y="${y(p.pub).toFixed(1)}" width="${(slot*.68).toFixed(1)}" height="${(y(0)-y(p.pub)).toFixed(1)}" rx="2" class="trendBar${p.pub===pm?' trendLow':''}"><title>${dayLabel(p.date)} 登録不要 ${money(p.pub)}</title></rect>`).join('');
    const con=pts.filter(p=>Number.isFinite(p.con)),line=con.length>1?`<polyline class="trendLine" points="${con.map(p=>x(p.date).toFixed(1)+','+y(p.con).toFixed(1)).join(' ')}"/>`:'',dots=con.map(p=>`<circle class="trendDot" cx="${x(p.date).toFixed(1)}" cy="${y(p.con).toFixed(1)}" r="2.6"><title>${dayLabel(p.date)} ${mode==='own'?'あなたの最安':'会員・カード等'} ${money(p.con)}</title></circle>`).join('');
    const labels=pts.map(d=>(d.date===pts[0].date||Number(d.date.slice(8))===1||youbi(d.date)==='月')?`<text x="${x(d.date).toFixed(1)}" y="${H-6}" text-anchor="middle" class="trendAxis">${Number(d.date.slice(5,7))}/${Number(d.date.slice(8))}</text>`:'').join('');
-   trend=`<figure class="discountTrend"><figcaption><b>日ごとの最安料金</b><span class="heatLegend"><i></i>登録不要<i class="line"></i>${mode==='own'?'あなたの最安':'会員・カード等'}</span></figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="今日から2週間の最安料金の推移。登録不要は棒、${mode==='own'?'あなたの会員・カードでの最安':'会員・カード等'}は折れ線">${grid}${bars}${line}${dots}${labels}</svg></figure>`;
+   trend=`<figure class="discountTrend"><figcaption><b>日ごとの最安料金</b><span class="heatLegend trendLegend"><span><i></i>棒：登録不要の最安</span><span><i class="line"></i>折れ線：${mode==='own'?'あなたの最安':'会員・カード等の最安'}</span></span></figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="今日から2週間の最安料金の推移。登録不要は棒、${mode==='own'?'あなたの会員・カードでの最安':'会員・カード等'}は折れ線">${grid}${bars}${line}${dots}${labels}</svg></figure>`;
   }
   /* 3/4. matrix with tappable cells and discount-day tags */
   const chainMin=id=>Math.min(...futureDates.map(d=>cells.get(id+'|'+d)?.price).filter(Number.isFinite),Infinity);
@@ -207,7 +207,7 @@
    const c=cells.get(id+'|'+d.date);
    if(!c)return `<span class="heatCell heatNone" title="${esc(meta.get(id))} ${dayLabel(d.date)} 料金未確認">－</span>`;
    const t=hi===lo?1:(hi-c.price)/(hi-lo);
-   return `<button type="button" class="heatCell${c.price===lo?' heatLowest':''}${d.date===selectedDate?' heatSelected':''}" data-heat-cell="${esc(id)}|${d.date}" style="--t:${t.toFixed(2)};background-color:rgba(215,173,62,${(.16+t*.84).toFixed(2)});${t>.5?'color:#17130a;':''}" aria-label="${esc(meta.get(id))} ${dayLabel(d.date)} ${money(c.price)}。タップで内訳">${c.price.toLocaleString('ja-JP')}</button>`;
+   return `<button type="button" class="heatCell${c.price===lo?' heatLowest':''}${d.date===selectedDate?' heatSelected':''}" data-heat-cell="${esc(id)}|${d.date}" style="--t:${t.toFixed(2)};background-color:rgba(215,173,62,${(.16+t*.84).toFixed(2)})!important;${t>.5?'color:#17130a!important;':''}" aria-label="${esc(meta.get(id))} ${dayLabel(d.date)} ${money(c.price)}。タップで内訳">${c.price.toLocaleString('ja-JP')}</button>`;
   };
   const weekHtml=week=>{
    const head=week.map(d=>`<button type="button" class="heatHead${d.date===selectedDate?' heatSelected':''}" data-heat-date="${d.date}" ${d.date<today?'disabled':''} aria-label="${esc(dayLabel(d.date))}を選ぶ">${Number(d.date.slice(8))}<small>${youbi(d.date)}</small>${tags.has(d.date)?`<em class="heatTag">${esc(tags.get(d.date))}</em>`:''}</button>`).join('');

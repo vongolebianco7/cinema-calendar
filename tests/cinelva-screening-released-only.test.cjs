@@ -22,3 +22,9 @@ test('a Dolby master alone does not count as a Dolby Cinema release',()=>{
   const rows=model.scoreMovie(movie,{default:{},films:{1:{dolby_vision_master:true,dolby_atmos_mix:true}}});
   assert.equal(rows.find(r=>r.key==='dolby_cinema').released,false);
 });
+
+test('calendar and work search share one detail section with the same verdicts',()=>{
+  const html=model.detailSection(movie,{default:{},films:{1:{official_imax_release:true}}});
+  assert.match(html,/劇場で観るなら、どの上映方式？/);assert.match(html,/data-format-key="imax"/);
+  assert.doesNotMatch(html,/data-format-key="screenx"/);assert.equal((html.match(/>おすすめ</g)||[]).length,1);
+});

@@ -37,7 +37,10 @@ test('detail timeline follows production information and related films are last'
 });
 
 test('light mode renders format cards legibly and marks one recommendation', () => {
-  assert.match(search, /formatCompactRecommended/);
+  for (const page of [search, calendar]) {
+    assert.match(page, /ScreeningModelV7\.detailSection\(m,/);
+    assert.match(page, /assets\/screening-section\.css/);
+  }
   assert.match(theme, /html\[data-theme="light"\] #detail \.formatCompact/);
   assert.match(theme, /\.experienceFitCard\.recommended/);
 });

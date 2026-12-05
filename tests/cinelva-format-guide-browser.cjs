@@ -17,12 +17,11 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   const base=`http://127.0.0.1:${port}/experience.html`;
   const noOverflow=async label=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,label+': no horizontal overflow');
   await page.goto(base,{waitUntil:'domcontentloaded'});
-  assert.equal(await page.locator('[data-exp-tab]').count(),7);
+  assert.equal(await page.locator('[data-exp-tab]').count(),2);
   assert.equal(await page.locator('[data-exp-tab="now"]').count(),0,'上映中タブは置かない');
   assert.equal(await page.locator('[data-exp-tab="glossary"]').count(),0,'用語タブは置かない');
   assert.equal(await page.locator('[data-exp-tab="quiz"]').count(),0,'診断タブは置かない');
   // 拡大上映の見分け方は画角タブにある。
-  await page.locator('[data-exp-tab="aspect"]').click();
   assert.match(await page.locator('#aspect .fgHowTo').innerText(),/拡大上映/);
   await noOverflow('aspect');
   // 劇場・座席
@@ -35,22 +34,31 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   assert.deepEqual(order,['どの席がいい？','方式ごとの映画館']);
   await noOverflow('theater');
   // 料金: 割引＋追加料金の合計
-  await page.locator('[data-exp-tab="price"]').click();
-  await page.selectOption('#fgBase','service');await page.selectOption('#fgFmt','imax');
-  assert.match(await page.locator('#fgTotal strong').innerText(),/1,800円〜2,200円/);
+  assert.equal(await page.locator('.fgRule').count(),8);
+  assert.match(await page.locator('.fgRule[data-key="imax"] .off').innerText(),/1,800〜2,200円/);
+  await page.locator('[data-discount="late"]').click();
+  assert.match(await page.locator('.fgRule[data-key="imax"] .off').innerText(),/2,000〜2,400円/);
   await noOverflow('price');
+  // 旧タブへのリンクは比較タブで該当方式を選んだ状態になる。
+  for(const [tab,label] of [['special','4DX'],['screenx','ScreenX']]){await page.goto(base+'?tab='+tab,{waitUntil:'domcontentloaded'});assert.equal(await page.locator('#ratioSliderName').innerText(),label);await noOverflow(tab)}
+  await page.goto(base+'?tab=visual',{waitUntil:'domcontentloaded'});
+  assert.equal(await page.locator('#aspect').isVisible(),true);
   // ?tab= ディープリンク
   await page.goto(base+'?tab=price',{waitUntil:'domcontentloaded'});
-  await page.locator('#fgTotal strong').waitFor();
+  await page.locator('.fgRule').first().waitFor();
   assert.equal(await page.locator('#formatFinder').isVisible(),false);
   // ライト表示でも、暗いカード上の見出し（画角タブ）が読める明るい色になる。
   await page.goto(base+'?tab=aspect',{waitUntil:'domcontentloaded'});
   await page.evaluate(()=>{document.documentElement.dataset.theme='light'});
+  await page.locator('.ratioPresets button[data-v="1"]').click();
+  assert.equal(await page.locator('#ratioSliderName').innerText(),'Dolby Cinema');
+  await page.locator('.fmtModes [data-mode="list"]').click();
+  assert.equal(await page.locator('#ratioSlider').isVisible(),false);
+  await noOverflow('aspect list');
   const headLum=await page.locator('.ratioExactHead b').first().evaluate(el=>{const [r,g,b]=getComputedStyle(el).color.match(/[\d.]+/g).map(Number);return (0.2126*r+0.7152*g+0.0722*b)/255});
   assert.ok(headLum>0.7,'light theme: card heading on dark card must be light ('+headLum+')');
-  // 海中シーンの動き: 画角の3枚と映像の3枚すべてに、画像と同じ位置・大きさで効果レイヤーが重なる。
-  assert.equal(await page.locator('.ratioViewport .seaFx').count(),3);
-  assert.equal(await page.locator('.qScreen .seaFx').count(),3);
+  // 海中シーンの動き: 方式比較の5枚すべてに、画像と同じ位置・大きさで効果レイヤーが重なる。
+  assert.equal(await page.locator('.ratioViewport .seaFx').count(),5);
   const fxFit=await page.locator('.gtExact .ratioViewport').evaluate(el=>{const r=el.getBoundingClientRect(),f=el.querySelector('.seaFx').getBoundingClientRect();return Math.abs(r.width/r.height-f.width/f.height)<0.03&&Math.abs(r.top-f.top)<2});
   assert.equal(fxFit,true,'IMAX GT: effect layer matches the 1.43:1 image');
   // おすすめの判定結果: 注釈は「判定のしくみ」にまとめ、共有ボタンを出す。

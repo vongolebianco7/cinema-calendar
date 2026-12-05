@@ -50,9 +50,13 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   assert.match(await dmrRow.locator('strong').innerText(),/点数なし/);
   assert.match(await dmrRow.innerText(),/点数をつけません/);
   await pick(films.imax);
+  // 2c) 作品名を打ち替えた直後は、前の候補を残さない(フォーカスが戻っても古い候補を選べない)。
+  await page.locator('#formatFilm').fill('別の作品');
+  assert.equal(await page.evaluate(()=>{const i=document.getElementById('formatFilm');i.dispatchEvent(new Event('focus'));return document.querySelectorAll('[data-candidate-index]').length}),0);
+  await pick(films.imax);
   // 3) 詳細タブへ遷移でき、?tab= のディープリンクが効く。
   await page.locator('.formatBest [data-go-tab]').first().click();assert.equal(await page.locator('#aspect').isVisible(),true);
-  await page.goto(`http://127.0.0.1:${port}/experience.html?tab=special`,{waitUntil:'domcontentloaded'});assert.equal(await page.locator('#special').isVisible(),true);assert.equal(await page.locator('#formatFinder').isVisible(),false);
+  await page.goto(`http://127.0.0.1:${port}/experience.html?tab=special`,{waitUntil:'domcontentloaded'});assert.equal(await page.locator('#aspect').isVisible(),true);assert.equal(await page.locator('#ratioSliderName').innerText(),'4DX');assert.equal(await page.locator('#formatFinder').isVisible(),true);
   await page.goto(`http://127.0.0.1:${port}/experience.html?tab=unknown`,{waitUntil:'domcontentloaded'});assert.equal(await page.locator('#formatFinder').isVisible(),true);
   // 4) 390px幅でページ全体が横にはみ出さない。
   await pick(films.imax);

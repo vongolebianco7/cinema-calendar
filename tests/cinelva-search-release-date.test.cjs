@@ -54,7 +54,7 @@ test('search cards do not use a streaming premiere as the original film year', a
 });
 
 test('offline details retain the event date with its actual meaning', () => {
-  const context={window:{},E:String,movieRuntimeLabel:m=>Number(m.runtime)>0?m.runtime+'分':'未確認'};
+  const context={window:{CinelvaPeopleStrip:require('../js/cinelva-people-strip.js')},URLSearchParams,E:String,movieRuntimeLabel:m=>Number(m.runtime)>0?m.runtime+'分':'未確認'};
   vm.runInNewContext(helpers+section('function viewingTimelineHtml(', 'function screeningKnown(')
     +section('function renderMovieInformation(', "document.addEventListener('click',event=>"),context);
   const timeline=context.viewingTimelineHtml(event,{}), info=context.renderMovieInformation(event);

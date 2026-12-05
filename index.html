@@ -489,7 +489,7 @@ function calendarWeekSections(blocks){
  // blocks: [{html,past,count}] in week order. Past weeks of the current month fold into one row so this week leads.
  const viewingCurrentMonth=view.getFullYear()===new Date().getFullYear()&&view.getMonth()===new Date().getMonth();
  const past=viewingCurrentMonth?blocks.filter(b=>b.past):[],rest=viewingCurrentMonth?blocks.filter(b=>!b.past):blocks;
- const fold=past.length?'<details class="pastWeeks"><summary>先週までの公開（'+past.length+'週・'+past.reduce((n,b)=>n+b.count,0)+'作品）</summary>'+past.map(b=>b.html).join('')+'</details>':'';
+ const fold=past.length?'<details class="pastWeeks"><summary>先週までの公開</summary>'+past.map(b=>b.html).join('')+'</details>':'';
  return fold+rest.map(b=>b.html).join('');
 }
 function groupedMovieCards(weekMovies,modeName){
@@ -519,7 +519,7 @@ function groupedMovieCards(weekMovies,modeName){
    let groupName=service(m),kind=groupName==="午前十時の映画祭"?"asa10":groupName==="リバイバル上映"?"revival":"theatrical";
    return '<article class="streamMovie" data-mi="'+idx+'"><div class="streamMoviePoster" data-now-film-id="'+(globalThis.CinelvaCalendarNowPlaying?.id(m)||'')+'">'+(m.poster?'<img src="'+String(m.poster).replace("/t/p/w500/","/t/p/w342/")+'" alt="'+esc(m.title)+'のポスター" loading="lazy">':'<div class="theatricalPosterFallback">'+m.title+'</div>')+'<span class="streamMovieDate '+(hasPeriod?'isPeriod':'isSameAsGroup')+'">'+date+'</span></div>'+(kind==='theatrical'?'':colorTag(groupName,kind==='asa10'?'#c69232':'#7d5aa8'))+'<div class="streamMovieTitle">'+m.title+'</div><div class="streamMovieRuntime">'+runtimeLabel+'</div></article>'
   }).join("");
-  return '<div class="weekGroup'+(cardGroups.length===1?' singleMovieDate':'')+'"><div class="weekGroupHead"><div class="weekGroupTitle">'+group.slice(5).replace('-','/')+'</div><div class="weekGroupCount">'+cardGroups.length+'作品</div></div><div class="streamingWeekMovies">'+cards+'</div></div>'
+  return '<div class="weekGroup'+(cardGroups.length===1?' singleMovieDate':'')+'"><div class="weekGroupHead"><div class="weekGroupTitle">'+group.slice(5).replace('-','/')+'</div></div><div class="streamingWeekMovies">'+cards+'</div></div>'
  }).join("")
 }
 
@@ -621,7 +621,7 @@ function renderCal(){if(mode==="festival"||mode==="events"){renderOutdoorCalenda
     return m.event==="streaming"&&d>=ws&&d<=we
    }).sort((a,b)=>a.date.localeCompare(b.date)||popularitySort(a,b));
    let groups=groupedMovieCards(weekMovies,"streaming"),isCurrent=sameDay(ws,currentWeekStart()),workCount=CinemapCalendarDedupe.groupStreamingWorks(weekMovies).length;
-   blocks.push({past:we<currentWeekStart(),count:workCount,html:'<section class="streamingWeekBlock '+(isCurrent?'isCurrentWeek':'')+'"><div class="streamingWeekLabel">'+(ws.getMonth()+1)+'/'+ws.getDate()+' 〜 '+(we.getMonth()+1)+'/'+we.getDate()+' · '+workCount+'作品</div><div class="streamingWeekFrame">'+(groups?'<div class="weekGroups">'+groups+'</div>':'<div class="small">この週の配信開始作品はありません</div>')+'</div></section>'})
+   blocks.push({past:we<currentWeekStart(),count:workCount,html:'<section class="streamingWeekBlock '+(isCurrent?'isCurrentWeek':'')+'"><div class="streamingWeekLabel">'+(ws.getMonth()+1)+'/'+ws.getDate()+' 〜 '+(we.getMonth()+1)+'/'+we.getDate()+'</div><div class="streamingWeekFrame">'+(groups?'<div class="weekGroups">'+groups+'</div>':'<div class="small">この週の配信開始作品はありません</div>')+'</div></section>'})
   }
   if(!blocks.some(b=>b.count>0))out+='<div class="streamingEmptyMonth" role="status">この月の配信開始作品の登録はまだありません。公開情報の追加を待っています。</div>';
   out+=calendarWeekSections(blocks)+'</div>';
@@ -658,7 +658,7 @@ function renderCal(){if(mode==="festival"||mode==="events"){renderOutdoorCalenda
     let otherHtml=others?'<div class="tvMovieStatus"><span class="tvStatusMuted">ほかの放送：<br>'+others+'</span></div>':'';
     return '<article class="tvMovie" data-mi="'+idx+'"><div class="tvMoviePoster" data-now-film-id="'+(globalThis.CinelvaCalendarNowPlaying?.id(m)||'')+'">'+(m.poster?calendarImg(m.poster):missingPoster())+'</div><div class="tvMovieBody"><div class="tvMovieTop"><span class="tvMovieDate">'+date+'</span><span class="tvMovieTime">'+(m.time||"時間未確認")+'</span></div><div class="tvMovieChannel" style="background:'+tvChannelColor(m.service)+';color:#fff">'+(m.service||"放送局未確認")+'</div><div class="tvMovieProgram">'+(m.program||"番組名未確認")+'</div><div class="tvMovieTitle">'+m.title+'</div><div class="tvMovieStatus">'+status+'</div>'+otherHtml+'</div></article>'
    }).join("");
-   out+='<section class="streamingWeekBlock '+(sameDay(ws,currentWeekStart())?'isCurrentWeek':'')+'"><div class="streamingWeekLabel">'+(ws.getMonth()+1)+'/'+ws.getDate()+' 〜 '+(we.getMonth()+1)+'/'+we.getDate()+' · '+tvWorks.length+'作品</div><div class="streamingWeekFrame">'+(cards?'<div class="tvWeekMovies">'+cards+'</div>':'<div class="small">この週の映画放映予定はありません</div>')+'</div></section>'
+   out+='<section class="streamingWeekBlock '+(sameDay(ws,currentWeekStart())?'isCurrentWeek':'')+'"><div class="streamingWeekLabel">'+(ws.getMonth()+1)+'/'+ws.getDate()+' 〜 '+(we.getMonth()+1)+'/'+we.getDate()+'</div><div class="streamingWeekFrame">'+(cards?'<div class="tvWeekMovies">'+cards+'</div>':'<div class="small">この週の映画放映予定はありません</div>')+'</div></section>'
   }
   out+='</div>';
   $("#dates").innerHTML=out;
@@ -719,9 +719,9 @@ function renderCal(){if(mode==="festival"||mode==="events"){renderOutdoorCalenda
    weekMovies=dedupeMorningTenWeek(weekMovies).sort((a,b)=>a.date.localeCompare(b.date)||popularitySort(a,b));
    // Screenings that opened before this month are shown once, in their own "上映中" row, instead of under the first week.
    const monthStartIso=isoOf(monthBounds.start),carried=weekMovies.filter(m=>m.date<monthStartIso);
-   if(carried.length){weekMovies=weekMovies.filter(m=>m.date>=monthStartIso);nowShowing+='<section class="streamingWeekBlock nowShowingBlock"><div class="streamingWeekLabel">上映中 · 先月までに公開 · '+carried.length+'作品</div><div class="streamingWeekFrame"><div class="weekGroups">'+groupedMovieCards(carried,"theatrical")+'</div></div></section>';}
+   if(carried.length){weekMovies=weekMovies.filter(m=>m.date>=monthStartIso);nowShowing+='<section class="streamingWeekBlock nowShowingBlock"><div class="streamingWeekLabel">上映中 · 先月までに公開</div><div class="streamingWeekFrame"><div class="weekGroups">'+groupedMovieCards(carried,"theatrical")+'</div></div></section>';}
    let groups=groupedMovieCards(weekMovies,"theatrical"),isCurrent=sameDay(ws,currentWeekStart());
-   blocks.push({past:we<currentWeekStart(),count:weekMovies.length,html:'<section class="streamingWeekBlock '+(isCurrent?'isCurrentWeek':'')+'"><div class="streamingWeekLabel">'+(visibleStart.getMonth()+1)+'/'+visibleStart.getDate()+' 〜 '+(visibleEnd.getMonth()+1)+'/'+visibleEnd.getDate()+' · '+weekMovies.length+'作品</div><div class="streamingWeekFrame">'+(groups?'<div class="weekGroups">'+groups+'</div>':'<div class="small">この週の劇場公開作品はありません</div>')+'</div></section>'})
+   blocks.push({past:we<currentWeekStart(),count:weekMovies.length,html:'<section class="streamingWeekBlock '+(isCurrent?'isCurrentWeek':'')+'"><div class="streamingWeekLabel">'+(visibleStart.getMonth()+1)+'/'+visibleStart.getDate()+' 〜 '+(visibleEnd.getMonth()+1)+'/'+visibleEnd.getDate()+'</div><div class="streamingWeekFrame">'+(groups?'<div class="weekGroups">'+groups+'</div>':'<div class="small">この週の劇場公開作品はありません</div>')+'</div></section>'})
   }
   out+=nowShowing+calendarWeekSections(blocks)+'</div>';
   $("#dates").innerHTML=out;

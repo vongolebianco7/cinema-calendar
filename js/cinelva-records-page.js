@@ -468,18 +468,21 @@
     if (!box) { box = document.createElement('section'); box.id = 'recordHighlight'; box.setAttribute('aria-label', '鑑賞のまとめ'); $('recordsView').prepend(box); }
     const data = highlightData(recordMovies(), $('recordYear').value, String(new Date().getFullYear()));
     box.hidden = !data;
-    if (!data) { box.replaceChildren(); return; }
+    if (!data) { box.replaceChildren(); box.renderedHTML = ''; return; }
     const best = data.best ? enriched(data.best) : null, max = Math.max(...data.months, 1);
     const canonical = best && globalThis.CinelvaMovieIdentity?.id(best);
     const bestHTML = best ? '<a class="rh-best" href="' + escapeHTML('../search.html?' + (canonical ? 'id=' + encodeURIComponent(canonical) + '&' : '') + 'search=' + encodeURIComponent(best.title || '')) + '">'
       + '<span class="rh-badge">ベスト1</span>' + posterHTML(best, 'ポスター未確認')
       + '<span class="rh-best-title">' + escapeHTML(best.title || '作品名不明') + '</span><span class="rh-best-score">★ ' + Number(best.rating).toFixed(1) + '</span></a>' : '';
-    box.innerHTML = '<div class="rh-head">' + bestHTML + '<div class="rh-numbers"><span class="rh-label">' + escapeHTML(data.year) + '年に観た本数</span><p class="rh-count"><strong>' + data.count + '</strong>本</p>'
+    const html = '<div class="rh-head">' + bestHTML + '<div class="rh-numbers"><span class="rh-label">' + escapeHTML(data.year) + '年に観た本数</span><p class="rh-count"><strong>' + data.count + '</strong>本</p>'
       + '<dl class="rh-stats"><div><dt>映画館で</dt><dd>' + data.cinema + '本</dd></div><div><dt>平均評価</dt><dd>' + (data.average === '—' ? '—' : '★' + data.average) + '</dd></div></dl></div></div>'
       + '<ol class="rh-months" aria-label="月ごとの本数">' + data.months.map((count, i) => '<li aria-label="' + (i + 1) + '月 ' + count + '本"><span class="rh-bar" style="height:' + (count ? Math.max(4, Math.round(count / max * 44)) : 0) + 'px"></span><small aria-hidden="true">' + (i + 1) + '</small></li>').join('') + '</ol><p class="rh-axis" aria-hidden="true">月ごとの本数</p>';
+    /* Typing in the search box re-renders the list; leave an unchanged card (and its artwork) alone. */
+    if (box.renderedHTML === html) return;
+    box.renderedHTML = html; box.innerHTML = html;
     if (best) globalThis.CinelvaMovieIdentity?.hydrateCard?.(box.querySelector('.rh-best .poster'), best);
   }
-  /* The date order is shown as a month-by-month poster timeline. */
+  /* The date order is shown as a month-by-month poster timeline; search results stay a plain grid. */
   function timelineHTML(rows) {
     const groups = new Map();
     for (const item of rows) {
@@ -504,7 +507,7 @@
     const userScore=m=>Number(m.vote_average??m.voteAverage??m.tmdbRating??m.score??metadataFor(m.id).vote_average??metadataFor(m.id).score??-1);
     const release=m=>String(m.release_date||m.releaseDate||m.date||m.year||'');
     rows.sort(sort==='userRating'?(a,b)=>userScore(b)-userScore(a)||a.title.localeCompare(b.title,'ja'):sort==='releaseNew'?(a,b)=>release(b).localeCompare(release(a)):sort==='releaseOld'?(a,b)=>release(a).localeCompare(release(b)):sort === 'title' ? (a, b) => a.title.localeCompare(b.title, 'ja') : sort === 'rating' ? (a, b) => (b.rating ?? -1) - (a.rating ?? -1) || dateOf(b).localeCompare(dateOf(a)) : (a, b) => dateOf(b).localeCompare(dateOf(a)) || a.title.localeCompare(b.title, 'ja'));
-    $('recordList').innerHTML = rows.length ? (sort === 'date' ? timelineHTML(rows) : rows.map(card).join('')) : `<div class="empty" style="grid-column:1/-1"><strong>${recordMovies().length ? '条件に合う鑑賞記録はありません。' : 'ここから、映画の記録がはじまります。'}</strong><p>作品検索から鑑賞日と評価を保存できます。</p><a class="button primary" href="../search.html">映画を検索して記録</a></div>`;
+    $('recordList').innerHTML = rows.length ? (sort === 'date' && !query ? timelineHTML(rows) : rows.map(card).join('')) : `<div class="empty" style="grid-column:1/-1"><strong>${recordMovies().length ? '条件に合う鑑賞記録はありません。' : 'ここから、映画の記録がはじまります。'}</strong><p>作品検索から鑑賞日と評価を保存できます。</p><a class="button primary" href="../search.html">映画を検索して記録</a></div>`;
     mountRecordReviewAreas($('recordList'));
   }
   const TAB_STORAGE_KEY = 'cinelva-active-tab-v1';

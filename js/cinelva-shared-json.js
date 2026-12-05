@@ -8,6 +8,12 @@
  */
 (function(root){
  const cache=new Map();
+ // Pages that never read the change history ask for this: the deploy-time lighter copy,
+ // or the source file where no copy was built (local serving, fixtures).
+ function cinelvaAvailability(){
+  const full=()=>cinelvaSharedJson("data/availability.json");
+  return cinelvaSharedJson("data/availability-lite.json").then(lite=>lite?.movies?lite:full(),full);
+ }
  function cinelvaSharedJson(url){
   const key=String(url);
   if(!cache.has(key)){
@@ -19,6 +25,6 @@
   }
   return cache.get(key);
  }
- if(typeof module==="object"&&module.exports)module.exports={cinelvaSharedJson};
- if(root)root.cinelvaSharedJson=cinelvaSharedJson;
+ if(typeof module==="object"&&module.exports)module.exports={cinelvaSharedJson,cinelvaAvailability};
+ if(root){root.cinelvaSharedJson=cinelvaSharedJson;root.cinelvaAvailability=cinelvaAvailability;}
 })(typeof window!=="undefined"?window:null);

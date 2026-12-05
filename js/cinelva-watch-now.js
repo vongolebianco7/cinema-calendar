@@ -56,10 +56,12 @@ function cardHtml(row,section){
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function hasPoster(row){try{return posterFor(row.movie||{},row.entry)?1:0}catch(e){return 0}}
+// Poster lookup is comparatively costly; look it up once per row, never inside the comparator.
+function postersFirst(rows,compare){const has=new Map(rows.map(row=>[row,hasPoster(row)]));return rows.sort((a,b)=>(has.get(b)-has.get(a))||compare(a,b))}
 function filtered(section){
  const q="",service=$("service").value;
- if(section==="theatrical")return theatrical.filter(row=>!q||clean(row.movie.title).includes(q)).sort((a,b)=>(hasPoster(b)-hasPoster(a))||(Number(b.movie.popularity||0)-Number(a.movie.popularity||0))||a.movie.title.localeCompare(b.movie.title,"ja"));
- return all.filter(row=>{const names=providerNames(row.entry),targets=names.map(findTarget).filter(Boolean);return names.length>0&&(!q||clean(row.entry.title||row.movie?.title).includes(q))&&(!service||targets.includes(service));}).sort((a,b)=>(hasPoster(b)-hasPoster(a))||(Number(b.movie?.popularity||0)-Number(a.movie?.popularity||0))||(a.entry.title||"").localeCompare(b.entry.title||"","ja"));
+ if(section==="theatrical")return postersFirst(theatrical.filter(row=>!q||clean(row.movie.title).includes(q)),(a,b)=>(Number(b.movie.popularity||0)-Number(a.movie.popularity||0))||a.movie.title.localeCompare(b.movie.title,"ja"));
+ return postersFirst(all.filter(row=>{const names=providerNames(row.entry),targets=names.map(findTarget).filter(Boolean);return names.length>0&&(!q||clean(row.entry.title||row.movie?.title).includes(q))&&(!service||targets.includes(service));}),(a,b)=>(Number(b.movie?.popularity||0)-Number(a.movie?.popularity||0))||(a.entry.title||"").localeCompare(b.entry.title||"","ja"));
 }
 function mountCards(grid,rows,section){for(const slot of grid.querySelectorAll("[data-review-id]")){const row=rows.find(item=>String(item.id)===slot.dataset.reviewId);if(row)window.CinelvaQuickRate?.mountInline(slot,{...row.movie,id:Number(row.id),tmdbId:String(row.id),title:row.movie.title||row.entry?.title});}for(const card of grid.querySelectorAll(".wnCard[data-movie-id]")){const row=rows.find(item=>String(item.id)===card.dataset.movieId);const image=card.querySelector(".poster img");if(row&&image)window.CinelvaMovieIdentity?.hydratePoster(image,{...row.movie,id:Number(row.id),tmdbId:String(row.id),title:row.movie.title||row.entry?.title,poster:image.getAttribute("src")});}}
 function render(section,reset=true){
@@ -77,7 +79,7 @@ async function load(){
  try{
   // Shared loader: discover.html reads the same files; download/parse each once.
   const loadJson=window.cinelvaSharedJson||(url=>fetch(url).then(r=>r.ok?r.json():null));
-  const [av,moviesJson,playing,theatricalJson]=await Promise.all(["data/availability.json","data/movies.json","data/now_playing.json","data/theatrical.json"].map(loadJson));
+  const [av,moviesJson,playing,theatricalJson]=await Promise.all([window.cinelvaAvailability?window.cinelvaAvailability():loadJson("data/availability.json"),...["data/movies.json","data/now_playing.json","data/theatrical.json"].map(loadJson)]);
   if(!av||!moviesJson||!playing||!theatricalJson)throw Error("data");
   // Copy records: the parsed JSON is shared with other scripts and must stay read-only.
   const movies=Array.isArray(moviesJson)?moviesJson:(moviesJson.movies||[]),byId=new Map(movies.map(m=>[String(m.tmdbId||m.tmdb_id||m.id||""),{...m}]));

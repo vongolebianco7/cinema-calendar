@@ -33,3 +33,15 @@ test('the Pages build command writes the copies beside the served sources',()=>{
  require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'..','scripts/build-lite-data.cjs'),out]);
  assert.ok(fs.statSync(path.join(out,'data','directors-core.json')).size>0);
 });
+
+test('the lighter availability copy keeps every title and every field discovery reads',()=>{
+ const {availabilityLite}=require('../scripts/build-lite-data.cjs');
+ const full=JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,'../data/availability.json'),'utf8'));
+ const lite=availabilityLite(full);
+ assert.deepEqual(Object.keys(lite.movies),Object.keys(full.movies));
+ for(const [id,entry] of Object.entries(full.movies)){
+  const slim=lite.movies[id];
+  for(const key of ['title','checked_at','source_url','poster','flatrate','rent','buy','free','ads'])assert.deepEqual(slim[key],entry[key]);
+  assert.deepEqual(slim.flatrate||slim.services,entry.flatrate||entry.services);
+ }
+});

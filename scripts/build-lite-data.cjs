@@ -27,6 +27,18 @@ function directorFiles(full){
 // My Cinelva never shows synopses.
 const moviesLite=full=>({...full,movies:(full.movies||[]).map(({overview,...movie})=>movie)});
 
+// Discovery and search never show the provider change history (only the calendar detail does),
+// and `services` repeats `flatrate` for almost every title.
+function availabilityLite(full){
+ const movies={};
+ for(const [id,entry] of Object.entries(full.movies||{})){
+  const {changes,poster_source,poster_checked_at,services,...slim}=entry;
+  if(services!==undefined&&JSON.stringify(services)!==JSON.stringify(slim.flatrate))slim.services=services;
+  movies[id]=slim;
+ }
+ return {...full,movies};
+}
+
 function writeLiteData(sourceRoot,outputRoot){
  const source=name=>path.join(sourceRoot,'data',name);
  const read=name=>JSON.parse(fs.readFileSync(source(name),'utf8'));
@@ -39,7 +51,8 @@ function writeLiteData(sourceRoot,outputRoot){
   write('directors-extras.json',extras);
  }
  if(fs.existsSync(source('movies.json')))write('movies-lite.json',moviesLite(read('movies.json')));
+ if(fs.existsSync(source('availability.json')))write('availability-lite.json',availabilityLite(read('availability.json')));
 }
-module.exports={directorFiles,moviesLite,writeLiteData,workUrl};
+module.exports={directorFiles,moviesLite,availabilityLite,writeLiteData,workUrl};
 // Cloudflare Pages build command: add the copies next to the sources it serves.
 if(require.main===module){const root=path.resolve(__dirname,'..'),output=path.resolve(process.argv[2]||root);writeLiteData(root,output);}

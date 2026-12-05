@@ -43,7 +43,8 @@
   const searchUrl=new URL('../search.html',script).href;
   const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const normalize=normalizeName;
-  const onSearchPage=/\/search\.html$/.test(location.pathname);
+  // Cloudflare Pages serves search.html as /search, keeping the query string.
+  const onSearchPage=/\/search(?:\.html)?$/.test(location.pathname);
   const cache=new Map(),profiles=new Map();let localCatalog,localPeople,savedDirectors,featureIndex,sequence=0;
   const dataUrl=name=>new URL('../data/'+name,script).href;
   let backendBasePromise=null;

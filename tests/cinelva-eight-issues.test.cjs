@@ -31,7 +31,7 @@ test('Interstellar receives explicit IMAX recommendation evidence',()=>{
 test('cast links and poster fallback are present',()=>{
  assert.match(search,/URLSearchParams\(\/\^\\d\+\$\/\.test\(String\(id\)\)\?/);
  assert.match(search,/type:"person"/);
- assert.match(page,/function cinelvaCastLinks/);
+ assert.match(page,/CinelvaPeopleStrip\.section\(m\)/);
  assert.match(page,/posterMissing/);
  assert.match(ranking,/img\.onerror=/);
 });

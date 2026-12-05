@@ -279,7 +279,7 @@ button.active *,.chip.active *,.dateBtn.active *{color:#111!important}.modeTab.a
 
 
 </style><style id="calendar-movie-card-runtime-and-poster-fallback">.streamMovieRuntime{margin-top:3px;color:var(--muted);font-size:12px;line-height:1.35}.streamMoviePoster.posterMissing::after{content:"ポスター未確認";position:absolute;inset:0;display:grid;place-items:center;padding:8px;color:#a2a2a2;text-align:center;font-size:12px;line-height:1.4;background:#222}</style><style id="calendar-single-poster-size">.calPosters>.cinelva-now-thumb:only-child{width:64px;max-width:100%;align-self:start;margin:0 auto}.calPosters>.cinelva-now-thumb:only-child img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover}@media(max-width:760px){.calPosters>.cinelva-now-thumb:only-child{grid-column:1/-1;width:min(80%,72px);justify-self:center}.calPosters>.cinelva-now-thumb:only-child img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover}}</style><style id="cls-guard">#dates>.empty:only-child{min-height:110vh}</style>
-</head>
+<link rel="stylesheet" href="assets/people-strip.css?v=20261206"><script src="js/cinelva-people-strip.js?v=20261206"></script></head>
 <body>
 
 
@@ -347,7 +347,6 @@ function renderChips(){
  $("#chips").innerHTML=ss.map(s=>{const c=chipColor(s);return '<button class="chip '+(s===active?'active':'')+'" data-s="'+esc(s)+'">'+(c?'<i class="chipDot" aria-hidden="true" style="background:'+c+'"></i>':'')+esc(s)+'</button>'}).join("");
  document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{active=b.dataset.s;localStorage.setItem("cinemaNow.active",active);render()})
 }
-function cinelvaCastLinks(names){return (names||[]).filter(Boolean).map(person=>{const name=typeof person==='string'?person:String(person.name||'');const safe=name.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));return '<a href="https://www.themoviedb.org/search/person?query='+encodeURIComponent(name)+'" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="color:#cdbef5;text-decoration:underline">'+safe+'</a>';}).join('、')}
 
 function searchMovieResults(){
  let q=normTitle($("#q").value),hasRuntime=!!(runtimeMin||runtimeMax);
@@ -924,7 +923,7 @@ function openMovie(m){
  let av=(m.availability?{...m.availability}:null)||(m.catalog?null:((availabilitySnapshot.movies||{})[String(globalThis.CinelvaMovieIdentity?.id(m)||m.tmdbId||m.tmdb_id||m.id)]));
  const freshAvailability=av&&CinelvaDataQuality.availabilityIsFresh(av);let flat=freshAvailability?(av.flatrate||av.services||[]):[],rent=freshAvailability?(av.rent||[]):[],buy=freshAvailability?(av.buy||[]):[];
  let d=m.director_id&&directors[String(m.director_id)],works=(d&&d.works?d.works:(m.director_works||[])).filter(work=>globalThis.CinelvaFilmMedium?.isFilmMedium(work)&&!globalThis.CinelvaFilmMedium.isDocumentaryOrShort(work));
- let peopleIntro='<section class="detailSection info"><h3>監督・出演者</h3><div class="small" style="line-height:1.8">'+(m.director?'監督：'+m.director+'<br>':'')+(m.cast&&m.cast.length?'主な出演：'+cinelvaCastLinks(m.cast.slice(0,8)):'')+'</div></section>';
+ let peopleHtml=CinelvaPeopleStrip.section(m),peopleIntro=peopleHtml?'<section class="detailSection info"><h3>監督・出演者</h3><div data-people-strip>'+peopleHtml+'</div></section>':'';
  let filmHtml=works.length?'<section class="detailSection info"><h3>'+(m.director||"監督")+'の作品を辿る</h3><div class="small" style="margin-bottom:10px">監督のフィルモグラフィー</div><div class="filmography">'+works.slice(0,14).map(w=>{let local=movies.findIndex(x=>String(x.id||"")===String(w.id||"")||normTitle(x.title)===normTitle(w.title));let body=(w.poster?'<img src="'+w.poster+'" loading="lazy">':'<div style="width:108px;aspect-ratio:2/3;background:#222;border-radius:8px"></div>')+'<b>'+w.title+'</b><span class="small">'+(w.year||"")+' · ★ '+Number(w.score||0).toFixed(1)+'</span>';return local>=0?'<button type="button" class="filmItem relatedMovie" data-related="'+local+'" style="border:0;background:transparent;color:inherit;text-align:left;padding:0;cursor:pointer">'+body+'</button>':'<div class="filmItem"><a target="_blank" rel="noopener noreferrer" href="'+w.tmdb+'" style="color:inherit;text-decoration:none">'+body+'</a></div>'}).join("")+'</div></section>':"";
  let trailer=m.trailer_url||('https://www.youtube.com/results?search_query='+encodeURIComponent(m.title+' 予告 公式'));
  let teaser='https://www.youtube.com/results?search_query='+encodeURIComponent(m.title+' 特報 ティザー 公式');
@@ -954,6 +953,7 @@ function openMovie(m){
  let theater=theatrical?'<section class="detailSection theater"><h3>劇場別上映スケジュール</h3><div id="theaterResult">'+theaterScheduleHtml(m)+'</div></section>':"";
  $("#detail").innerHTML='<p class="eyebrow">MOVIE</p><div class="movieDetailHeader" style="display:grid;grid-template-columns:82px 1fr;gap:12px;align-items:start"><div class="movieDetailPoster" style="width:82px;aspect-ratio:2/3;overflow:hidden;border-radius:8px;background:#222;display:flex;align-items:center;justify-content:center;text-align:center;color:#aaa;font-size:12px"><span data-poster-fallback>ポスター未確認</span></div><h2 style="font-size:24px;line-height:1.25;margin:8px 0 8px">'+esc(m.title)+'</h2></div>'+rating+info+timeline+story+experienceFit+peopleIntro+filmHtml+locations+watch+videos+links+theater;
  window.CinelvaMovieIdentity?.hydrateCard($("#detail .movieDetailPoster"),m);
+ CinelvaPeopleStrip.hydrate($("#detail [data-people-strip]"),m,"https://cinelva-api.vongole-bianco-7.workers.dev");
  showModal();
  document.querySelectorAll(".relatedMovie").forEach(b=>b.onclick=()=>openMovie(movies[+b.dataset.related]))
 }
@@ -1146,5 +1146,5 @@ window.addEventListener("load",applyHeaderSearchParam);
 @media(min-width:761px){.streamingWeekFrame:has(.streamingWeekMovies>:last-child:nth-child(-n+4)){width:fit-content;max-width:100%;min-width:min(100%,380px)}.streamingWeekFrame:has(.streamingWeekMovies>:last-child:nth-child(-n+4)) .streamingWeekMovies{grid-template-columns:repeat(auto-fit,minmax(132px,140px))}}
 </style>
 <!-- frontend-deploy-trigger: discover-recommendations-v1 -->
-<script src="js/movie-grid-sort.js?v=20261024-concrete-sort" defer></script><script src="js/cinelva-library-records.js?v=20261018-safe-film-edits"></script><script>window.CinelvaRatingResolve=(i)=>movies[Number(i)];</script><script src="js/cinelva-quick-rate.js?v=20261205-perf6"></script><script src="js/cinelva-link-policy.js?v=20261202" defer></script>
+<script src="js/movie-grid-sort.js?v=20261206-pretty-url" defer></script><script src="js/cinelva-library-records.js?v=20261018-safe-film-edits"></script><script>window.CinelvaRatingResolve=(i)=>movies[Number(i)];</script><script src="js/cinelva-quick-rate.js?v=20261205-perf6"></script><script src="js/cinelva-link-policy.js?v=20261202" defer></script>
 </body></html>

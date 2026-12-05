@@ -1,9 +1,14 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 function route(fetcher,configured=true){let code=require('node:module').stripTypeScriptTypes(fs.readFileSync('backend/app/api/people/route.ts','utf8'),{mode:'transform'});code=code.replace(/^import .*?;\n/gm,'').replaceAll('export ','');const medium=require('../js/cinelva-film-medium.js');const ctx={...medium,FilmMedium:medium,URL,AbortSignal,process:{env:configured?{TMDB_API_KEY:'test-key'}:{}},fetch:fetcher,json:(body,options)=>({body,status:options?.status||200}),rateLimited:()=>null,options:()=>null};vm.runInNewContext(code+';globalThis.get=GET',ctx);return ctx.get;}
 test('director credits exclude producer/writer credits and deduplicate canonical films',async()=>{
- let requested='';const get=route(async url=>{requested=String(url);return {ok:true,json:async()=>({crew:[{id:27205,job:'Director'},{id:27205,job:'Director'},{id:141052,job:'Producer'},{id:57729,job:'Writer'}]})}});
+ const requested=[];const get=route(async url=>{requested.push(String(url));return {ok:true,json:async()=>({crew:[{id:27205,job:'Director'},{id:27205,job:'Director'},{id:141052,job:'Producer'},{id:57729,job:'Writer'}]})}});
  const r=await get({url:'https://local/api/people?role=director&id=525'});
- assert.deepEqual(Array.from(r.body.ids||[]),[27205]);assert.match(requested,/person\/525\/movie_credits/);
+ assert.deepEqual(Array.from(r.body.ids||[]),[27205]);assert.ok(requested.some(url=>/person\/525\/movie_credits/.test(url)));
+});
+test('director credits drop films TMDB reports as 40 minutes or less',async()=>{
+ const get=route(async url=>({ok:true,json:async()=>String(url).includes('/discover/movie')?{total_pages:1,results:[{id:2}]}:{crew:[{id:1,job:'Director'},{id:2,job:'Director'},{id:3,job:'Director',genre_ids:[99]}]}}));
+ const r=await get({url:'https://local/api/people?role=director&id=525'});
+ assert.deepEqual(Array.from(r.body.ids||[]),[1]);
 });
 test('invalid director ID and unavailable upstream fail explicitly',async()=>{
  const get=route(async()=>({ok:false}));assert.equal((await get({url:'https://local/api/people?role=director&id=-1'})).status,400);

@@ -56,6 +56,7 @@ assert.equal(await chain(p).count(),8);assert.equal(await p.locator('.discountTa
    await p.locator('[data-heat-date="2026-10-29"]').click();assert.match(await p.locator('#discountSummary').innerText(),/10\/29/,'tapping a heatmap date selects it');
    const nb=await p.locator('.discountTrend .trendBar').count();assert.equal(nb>=1,true,'trend chart draws one bar per upcoming day');
    await p.locator('.heatName[data-theater-chain]').first().click();assert.match(await p.locator('#discountTheaterTitle').innerText(),/の対象映画館/,'tapping a chain name opens its theaters');
+   assert.notEqual(await p.locator('button.heatCell').first().evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)','price cells are tinted (inline colour, no calc()-in-rgba that Safari drops)');
    assert.equal(await p.locator('.discountVerdict').count(),1,'a verdict card answers today / cheapest day first');
    const before=await p.locator('.heatSum').first().innerText();
    await p.locator('#discountOwn summary').click();await p.locator('[data-own="tohoone"]').check({force:true});

@@ -190,7 +190,7 @@
    const c=cells.get(id+'|'+d.date);
    if(!c)return `<span class="heatCell heatNone" title="${esc(meta.get(id))} ${dayLabel(d.date)} 料金未確認">－</span>`;
    const t=hi===lo?1:(hi-c.price)/(hi-lo);
-   return `<button type="button" class="heatCell${c.price===lo?' heatLowest':''}${d.date===selectedDate?' heatSelected':''}" data-heat-cell="${esc(id)}|${d.date}" style="--t:${t.toFixed(2)}" aria-label="${esc(meta.get(id))} ${dayLabel(d.date)} ${money(c.price)}。タップで内訳">${c.price.toLocaleString('ja-JP')}</button>`;
+   return `<button type="button" class="heatCell${c.price===lo?' heatLowest':''}${d.date===selectedDate?' heatSelected':''}" data-heat-cell="${esc(id)}|${d.date}" style="--t:${t.toFixed(2)};background-color:rgba(215,173,62,${(.16+t*.84).toFixed(2)});${t>.5?'color:#17130a;':''}" aria-label="${esc(meta.get(id))} ${dayLabel(d.date)} ${money(c.price)}。タップで内訳">${c.price.toLocaleString('ja-JP')}</button>`;
   };
   const weekHtml=week=>{
    const head=week.map(d=>`<button type="button" class="heatHead${d.date===selectedDate?' heatSelected':''}" data-heat-date="${d.date}" ${d.date<today?'disabled':''} aria-label="${esc(dayLabel(d.date))}を選ぶ">${Number(d.date.slice(8))}<small>${youbi(d.date)}</small>${tags.has(d.date)?`<em class="heatTag">${esc(tags.get(d.date))}</em>`:''}</button>`).join('');

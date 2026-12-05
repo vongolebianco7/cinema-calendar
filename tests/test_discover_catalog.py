@@ -29,6 +29,19 @@ class DiscoverCatalogTest(unittest.TestCase):
         self.assertEqual(p["sort_by"], "vote_average.desc")
         self.assertEqual((p["language"], p["region"], p["page"]), ("ja-JP", "JP", "3"))
 
+    def test_true_story_and_short_flags(self):
+        def fetcher(params):
+            ids = [1]
+            if params.get("with_keywords"):
+                ids = [1, 2]
+            if params.get("with_runtime.lte"):
+                ids = [3]
+            return {"total_pages": 1, "results": [{"id": i, "title": str(i)} for i in ids]}
+        movies = {m["id"]: m for m in catalog.build(fetcher, {})}
+        self.assertEqual(sorted(movies), [1, 2, 3])
+        self.assertTrue(movies[1]["trueStory"] and movies[2]["trueStory"] and movies[3]["shortFeature"])
+        self.assertNotIn("trueStory", movies[3])
+
     def test_build_dedupes_and_matches_api_shape(self):
         movies = catalog.build(fake_results, {"101": 142})
         ids = [m["id"] for m in movies]

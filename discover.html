@@ -274,12 +274,12 @@ function recMatch(m,axis){
  const text=[m.title,m.originalTitle,m.overview,...(m.genres||[])].join(" ").toLowerCase();
  const genres=(m.genres||[]).join(" ").toLowerCase();
  if(!["short"].includes(axis)&&votes<50)return false;
- if(axis==="rated")return score>=7.2&&votes>=500;
+ if(axis==="rated")return score>=7.2&&votes>=1000;
  if(axis==="classic")return year>0&&year<=now-20&&score>=7.3&&votes>=500&&CinelvaDiscoveryShelves.confidenceScore(m)>=7;
  if(axis==="hidden")return score>=7.1&&votes>=200&&votes<=10000&&CinelvaDiscoveryShelves.confidenceScore(m)>=6.9;
  if(axis==="recentbest")return year>=now-7&&year<=now&&score>=7.3&&votes>=500&&CinelvaDiscoveryShelves.confidenceScore(m)>=7;
  if(axis==="history")return CinelvaDiscoveryShelves.isTrueStoryCandidate(m);
- if(axis==="short")return runtime>0&&runtime<=90&&score>=7&&votes>=200;
+ if(axis==="short")return (m.shortFeature===true||(runtime>0&&runtime<=90))&&score>=7&&votes>=500;
  if(axis==="long")return runtime>120&&score>=6.5;
  if(axis==="think")return score>=6.5&&(hasAny(genres,["謎","ミステリー","サイエンスフィクション","science fiction","スリラー","thriller"])||hasAny(text,["記憶","時間","タイム","意識","夢","真相","謎","ループ","世界","現実","正体"]));
  if(axis==="tension")return score>=6.3&&hasAny(genres,["スリラー","thriller","犯罪","crime","ホラー","horror","アクション","action"]);
@@ -299,7 +299,7 @@ function recMatch(m,axis){
  if(axis==="popular")return Number(m.popularity||0)>0||votes>=100;
  return true
 }
-function recSort(axis){return (a,b)=>{if(axis==="new")return String(b.date||"").localeCompare(String(a.date||""))||popularityValue(b)-popularityValue(a);if(["hidden","recentbest","classic"].includes(axis))return CinelvaDiscoveryShelves.discoveryRank(b,axis)-CinelvaDiscoveryShelves.discoveryRank(a,axis);if(axis==="popular"||axis==="short"||axis==="easy"||axis==="visual")return popularityValue(b)-popularityValue(a);return Number(b.score||0)-Number(a.score||0)||Number(b.votes||0)-Number(a.votes||0)||popularityValue(b)-popularityValue(a)}}
+function recSort(axis){return (a,b)=>{if(axis==="new")return String(b.date||"").localeCompare(String(a.date||""))||popularityValue(b)-popularityValue(a);if(["rated","history","short","nineties","twoThousands","hidden","recentbest","classic"].includes(axis))return CinelvaDiscoveryShelves.discoveryRank(b,axis)-CinelvaDiscoveryShelves.discoveryRank(a,axis);if(axis==="popular"||axis==="easy"||axis==="visual")return popularityValue(b)-popularityValue(a);return Number(b.score||0)-Number(a.score||0)||Number(b.votes||0)-Number(a.votes||0)||popularityValue(b)-popularityValue(a)}}
 const CINELVA_RELIABLE_PRESETS=new Set(["rated","classic","history","recentbest","short","nineties","twoThousands"]);
 function applyRecommendationAxis(axis){if(globalThis.cinelvaPopularPending===true)return;if(!CINELVA_RELIABLE_PRESETS.has(axis))axis="rated";const names={rated:"時代を超えた傑作",classic:"映画史をたどる",history:"史実をもとにした作品",recentbest:"近年の傑作",short:"90分の濃密な映画体験",nineties:"90年代の傑作",twoThousands:"2000年代の傑作"},label=names[axis]||"おすすめ";theatricalPopular=dedupePopular(theatricalSource.filter(isCurrentTheatrical).filter(m=>recMatch(m,axis))).sort(recSort(axis));streamingPopular=dedupePopular(streamingSource.concat(catalogSource).filter(m=>{const info=discoveryAvailability.movies?.[String(m.tmdbId||m.id)];return CinelvaDataQuality.availabilityIsFresh(info)&&[...(info.flatrate||info.services||[]),...(info.rent||[]),...(info.buy||[])].length>0;}).filter(m=>recMatch(m,axis))).sort(recSort(axis));catalogPopular=dedupePopular(catalogSource.concat(streamingSource).filter(m=>recMatch(m,axis))).sort(recSort(axis));$("#catalogShelfTitle").textContent="高評価の映画を探す · "+label;$("#catalogPopularStatus").textContent=catalogPopular.length?catalogPopular.length+"作品":"該当0件";$("#theatricalShelfTitle").textContent="劇場公開作品 · "+label;$("#theatricalPopularStatus").textContent=theatricalPopular.length?theatricalPopular.length+"作品":"該当0件（公開時期による絞り込み）";renderPopularShelves()}
 async function localPopularFallback(){const loadJson=window.cinelvaSharedJson||(url=>fetch(url).then(r=>r.ok?r.json():null));const [t,s]=await Promise.all([loadJson("data/theatrical.json"),loadJson("data/streaming.json")]);if(!t||!s)throw Error("local data");theatricalSource=dedupePopular((t.movies||[]).map(normalizeLocalMovie));streamingSource=dedupePopular((s.movies||[]).map(normalizeLocalMovie));await enrichDiscoverySources();globalThis.cinelvaPopularPending=false;applyRecommendationAxis(preset)}

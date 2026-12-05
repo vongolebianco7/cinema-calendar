@@ -268,3 +268,13 @@ html[data-theme="light"] #discounts .heatRow .heatName,html[data-theme="light"] 
 .ownCard input:focus-visible+.ownCardBody{outline:2px solid var(--text);outline-offset:2px}
 .discountOwnActions{margin:8px 0}.discountOwnActions button{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:inherit;font:700 13px system-ui;cursor:pointer}
 @media(min-width:760px){.discountOwnCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Light mode paints every button with !important; keep the pinned chain names on the page colour.
+   (Price cells carry their heat colour as an inline !important for the same reason.) */
+html[data-theme="light"] #discounts .heatRow button.heatName{background:var(--bg,#f6f3ec)!important}
+/* Trend legend on its own line so the bars and the line are easy to tell apart. */
+.discountTrend figcaption .trendLegend{display:flex;flex-wrap:wrap;gap:4px 16px;width:100%;font-size:12px;color:var(--text)}
+.trendLegend>span{display:inline-flex;align-items:center;gap:6px}
+.trendLegend i{background:rgba(215,173,62,.45)}
+.trendLegend i.line{position:relative;width:22px;height:2px;margin:0;border-radius:0;background:var(--text)}
+.trendLegend i.line::after{content:"";position:absolute;left:8px;top:-2px;width:6px;height:6px;border-radius:50%;background:var(--text)}

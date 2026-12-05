@@ -25,8 +25,7 @@
   const BASE_PRICES = [
     { id: 'general', label: '一般', min: 2000, max: 2200 },
     { id: 'service', label: 'サービスデー（水曜など）', min: 1300, max: 1400 },
-    { id: 'late', label: 'レイトショー', min: 1500, max: 1600 },
-    { id: 'ponta', label: 'Pontaパス割', min: 1100, max: 1400 }
+    { id: 'late', label: 'レイトショー', min: 1500, max: 1600 }
   ];
   function priceRange(baseId, surchargeKey) {
     const b = BASE_PRICES.find(x => x.id === baseId) || BASE_PRICES[0];
@@ -96,7 +95,7 @@
     const discounts = BASE_PRICES.filter(b => b.id !== 'general');
     host.innerHTML =
       '<p class="fgLegend"><span class="full">● 一般</span><span class="off">● 割引</span></p>' +
-      '<div class="fgChips" role="group" aria-label="比べる割引">' + discounts.map((b, n) => '<button type="button" data-discount="' + b.id + '" aria-pressed="' + (n === 0) + '">' + esc(b.label.replace('（水曜など）', '')) + '</button>').join('') + '</div>' +
+      '<div class="fgChips" role="group" aria-label="比べる割引">' + discounts.map((b, n) => '<button type="button" data-discount="' + b.id + '" aria-pressed="' + (n === 0) + '">' + esc(b.label) + '</button>').join('') + '</div>' +
       '<div class="fgRuler" id="fgRuler" aria-live="polite">' + rulerHtml(discounts[0].id) + '</div>' +
       '<p class="fgLead">2026年12月時点の目安。IMAX GTは+800円。割引は使えない場合があります。</p>' +
       '<div class="fgLinks"><a class="fgMore" href="theaters.html#discounts">劇場ごとの割引を見る →</a>' +

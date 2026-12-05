@@ -45,10 +45,9 @@
     [[0, 'rgba(0,0,0,.7)'], [.22, 'rgba(0,0,0,.1)'], [.38, 'rgba(160,185,215,.13)'], [.6, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.7)']].forEach(s => side.addColorStop(s[0], s[1]));
     ctx.fillStyle = side; ctx.fillRect(-x * 1.1, -u * 26, sw * 1.1, u * 32);
     ctx.restore();
-    // 背面パネルの合わせ目と座席番号のプレート
+    // 背面パネルの合わせ目
     path(() => ctx.roundRect(-x * .68, -u * 18.5, sw * .68, u * 24, [sw * .14, sw * .14, 2, 2]), null, 'rgba(0,0,0,.85)', 1.4);
     path(() => { ctx.moveTo(-x * .56, -u * 17.7); ctx.quadraticCurveTo(0, -u * 18.7, x * .56, -u * 17.7); }, null, 'rgba(170,195,225,.22)', 1);
-    path(() => ctx.roundRect(-sw * .1, -u * 15.5, sw * .2, u * 2.6, 2), shade(-u * 15.5, -u * 12.9, ['#c9cfd6', '#6f767e']));
     // 画面の光が座席の上の縁に回り込む
     path(() => { ctx.moveTo(-x * .58, -u * 29); ctx.quadraticCurveTo(-x * .58, -u * 32.5, -x * .34, -u * 32.5); ctx.lineTo(x * .34, -u * 32.5); ctx.quadraticCurveTo(x * .58, -u * 32.5, x * .58, -u * 29); }, null, 'rgba(140,210,255,.85)', 1.4);
     path(() => { ctx.moveTo(-x * .93, -u * 16); ctx.quadraticCurveTo(-x * .96, -u * 22.5, -x * .52, -u * 22.8); ctx.quadraticCurveTo(0, -u * 23.6, x * .52, -u * 22.8); ctx.quadraticCurveTo(x * .96, -u * 22.5, x * .93, -u * 16); }, null, 'rgba(140,210,255,.7)', 1.3);

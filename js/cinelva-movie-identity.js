@@ -17,11 +17,18 @@
   const CACHE_KEY = "cinelva-poster-registry-v1",
     BAD_KEY = "cinelva-broken-posters-v1",
     MAX_CACHE = 3000;
-  const norm = (s) =>
-    String(s || "")
-      .normalize("NFKC")
-      .toLocaleLowerCase()
-      .replace(/[^\p{L}\p{N}]/gu, "");
+  // Titles are normalized repeatedly while matching records to cards.
+  const normCache = new Map();
+  const norm = (s) => {
+    const raw = String(s || "");
+    let out = normCache.get(raw);
+    if (out === undefined) {
+      out = raw.normalize("NFKC").toLocaleLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+      if (normCache.size >= 20000) normCache.clear();
+      normCache.set(raw, out);
+    }
+    return out;
+  };
   const year = (m) =>
     Number(
       m?.release_year || m?.year || String(m?.release_date || "").slice(0, 4),

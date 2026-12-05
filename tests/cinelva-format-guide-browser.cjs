@@ -52,15 +52,9 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   await page.evaluate(()=>{document.documentElement.dataset.theme='light'});
   await page.locator('.ratioPresets button[data-v="1"]').click();
   assert.equal(await page.locator('#ratioSliderName').innerText(),'Dolby Cinema');
-  await page.locator('.fmtModes [data-mode="list"]').click();
-  assert.equal(await page.locator('#ratioSlider').isVisible(),false);
-  await noOverflow('aspect list');
-  const headLum=await page.locator('.ratioExactHead b').first().evaluate(el=>{const [r,g,b]=getComputedStyle(el).color.match(/[\d.]+/g).map(Number);return (0.2126*r+0.7152*g+0.0722*b)/255});
-  assert.ok(headLum>0.7,'light theme: card heading on dark card must be light ('+headLum+')');
-  // 海中シーンの動き: 方式比較の5枚すべてに、画像と同じ位置・大きさで効果レイヤーが重なる。
-  assert.equal(await page.locator('.ratioViewport .seaFx').count(),5);
-  const fxFit=await page.locator('.gtExact .ratioViewport').evaluate(el=>{const r=el.getBoundingClientRect(),f=el.querySelector('.seaFx').getBoundingClientRect();return Math.abs(r.width/r.height-f.width/f.height)<0.03&&Math.abs(r.top-f.top)<2});
-  assert.equal(fxFit,true,'IMAX GT: effect layer matches the 1.43:1 image');
+  const tops=await page.locator('.ratioPresets button').evaluateAll(b=>b.slice(2,5).map(x=>Math.round(x.getBoundingClientRect().top)));
+  assert.equal(new Set(tops).size,1,'IMAX 3 buttons share one row ('+tops+')');
+  await noOverflow('aspect');
   // おすすめの判定結果: 注釈は「判定のしくみ」にまとめ、共有ボタンを出す。
   await page.goto(base,{waitUntil:'domcontentloaded'});
   await page.locator('#formatFilm').fill('テスト作品');await page.locator('[data-candidate-index="0"]').click();

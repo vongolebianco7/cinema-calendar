@@ -521,73 +521,22 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
 </section>
 
 <section class="section expSection expTabPanel" id="aspect" data-exp-panel="recommend">
- <div class="sectionHead"><h2>上映方式を比べる</h2><p>画角・音・体感を切り替えて比べます。違いを強調したイメージです。この比較では通常上映をシネマスコープ（2.39:1）として表示しています。</p></div>
- <div class="fmtModes" role="group" aria-label="見比べ方"><button type="button" data-mode="bar" aria-pressed="true">バーで切り替え</button><button type="button" data-mode="list" aria-pressed="false">並べて見る</button></div>
+ <div class="sectionHead"><h2>上映方式を比べる</h2><p>ボタンで方式を切り替えて、画角・音・体感を比べます。違いを強調したイメージで、設備の構成は劇場やスクリーンによって異なります。この比較では通常上映をシネマスコープ（2.39:1）として表示しています。</p></div>
  <div class="ratioSlider" id="ratioSlider">
   <div class="ratioStageValue"><strong id="ratioSliderName">IMAXレーザー/GT</strong><span id="ratioSliderValue">1.43:1</span></div>
-  <div class="ratioStage lookLaser" role="img" aria-label="選んだ上映方式の画角と体感のイメージ"><i class="barTop"></i><i class="barBottom"></i><span class="sx fgSxl"></span><span class="sx fgSxc"></span><span class="sx fgSxr"></span><span class="mv wind"></span><span class="mv water"></span><span class="mv flash"></span></div>
-  <input type="range" id="ratioSliderInput" min="0" max="7" step="1" value="4" aria-label="上映方式を切り替える">
-  <div class="ratioPresets"><button type="button" data-v="0" aria-pressed="false">通常</button><button type="button" data-v="1" aria-pressed="false">Dolby</button><button type="button" data-v="2" aria-pressed="false">IMAXデジタル</button><button type="button" data-v="3" aria-pressed="false">IMAXレーザー</button><button type="button" data-v="4" aria-pressed="true">IMAX GT</button><button type="button" data-v="5" aria-pressed="false">4DX</button><button type="button" data-v="6" aria-pressed="false">MX4D</button><button type="button" data-v="7" aria-pressed="false">ScreenX</button></div>
+  <div class="ratioStage lookLaser" role="img" aria-label="選んだ上映方式の画角と体感のイメージ"><i class="barTop"></i><i class="barBottom"></i><span class="sx fgSxl"></span><span class="sx fgSxc"></span><span class="sx fgSxr"></span></div>
+  <div class="fxChips" id="fxChips" role="group" aria-label="4D演出" hidden></div>
+  <div class="ratioPresets"><button type="button" data-v="0" aria-pressed="false">通常</button><button type="button" data-v="1" aria-pressed="false">Dolby</button><button type="button" data-v="2" aria-pressed="false">IMAX(デジタル)</button><button type="button" data-v="3" aria-pressed="false">IMAXレーザー</button><button type="button" data-v="4" aria-pressed="true">IMAX GT</button><button type="button" data-v="5" aria-pressed="false">4DX</button><button type="button" data-v="6" aria-pressed="false">MX4D</button><button type="button" data-v="7" aria-pressed="false">ScreenX</button></div>
   <div class="fmtSense"><div class="fmtRoom" id="fmtRoom" role="img" aria-label="客席を上から見たスピーカー配置"></div><dl><div><dt>音響</dt><dd id="fmtSound"></dd></div><div><dt>体感</dt><dd id="fmtFeel"></dd></div></dl></div>
-  <a class="screenLink" id="fmtLink" href="theaters.html?format=IMAX%20GT">対応スクリーンを見る →</a>
- </div>
- <div class="fmtList" id="fmtList" hidden>
- <div class="ratioCompareExact" aria-label="上映方式ごとの画角と色合いの比較">
-  <article class="ratioExactCard gtExact">
-   <div class="ratioExactHead"><div><b>IMAXレーザー/GT</b><strong>1.43:1</strong></div><span>4K・レーザー2台</span></div>
-   <div class="fmtFrame"><div class="ratioViewport ratio143 lookLaser" role="img" aria-label="IMAXレーザー/GTの画角と色合いのイメージ"></div></div>
-   <a class="screenLink" href="theaters.html?format=IMAX%20GT">IMAX GT対応スクリーンを見る →</a>
-  </article>
-  <article class="ratioExactCard imaxExact">
-   <div class="ratioExactHead"><div><b>IMAXレーザー</b><strong>1.90:1</strong></div><span>4K・明るく鮮明</span></div>
-   <div class="fmtFrame"><div class="ratioViewport ratio190 lookLaser" role="img" aria-label="IMAXレーザーの画角と色合いのイメージ"></div></div>
-   <a class="screenLink" href="theaters.html?format=IMAX">IMAX対応スクリーンを見る →</a>
-  </article>
-  <article class="ratioExactCard digitalExact">
-   <div class="ratioExactHead"><div><b>IMAXデジタル</b><strong>1.90:1</strong></div><span>2K・ランプ光源</span></div>
-   <div class="fmtFrame"><div class="ratioViewport ratio190 lookDigital" role="img" aria-label="IMAXデジタルの画角と色合いのイメージ"></div></div>
-  </article>
-  <article class="ratioExactCard dolbyExact">
-   <div class="ratioExactHead"><div><b>Dolby Cinema</b><strong>2.39:1</strong></div><span>深い黒</span></div>
-   <div class="fmtFrame"><div class="ratioViewport ratio239 lookDolby" role="img" aria-label="Dolby Cinemaの画角と色合いのイメージ"></div></div>
-   <a class="screenLink" href="theaters.html?format=Dolby%20Cinema">Dolby Cinema対応スクリーンを見る →</a>
-  </article>
-  <article class="ratioExactCard scopeExact">
-   <div class="ratioExactHead"><div><b>通常上映</b><strong>2.39:1</strong></div><span>基準</span></div>
-   <div class="fmtFrame"><div class="ratioViewport ratio239 lookNormal" role="img" aria-label="通常上映の画角と色合いのイメージ"></div></div>
-  </article>
- </div>
- <div class="fmtGroup" id="audio">
- <div class="sectionHead"><h2>音響</h2><p>多くの通常上映で使われる5.1ch / 7.1ch、IMAX 12ch、Dolby Atmosを比較。Atmosは高さ方向を含む立体的な配置がポイントです。劇場やスクリーンによって構成は異なります。</p></div>
- <div class="audioGrid audioCompare audio3d">
-<article class="audioCard"><div class="audioTop"><h3 class="audioTitleNowrap standardAudioTitle">一般的な通常上映（5.1 / 7.1ch）</h3><span>水平リング</span></div><div class="room3d flatRoom"><div class="ceilingPlane"></div><div class="floorPlane"></div><div class="screen3d"></div><div class="seat3d"></div><i class="sp3 f1"></i><i class="sp3 f2"></i><i class="sp3 s1"></i><i class="sp3 s2"></i><i class="sp3 r1"></i><i class="sp3 r2"></i><div class="horizontalRing"></div></div><p><b>耳の高さの1層</b>で、前→横→後ろを包む。</p></article>
-<article class="audioCard imaxA"><div class="audioTop"><h3>IMAX 12ch</h3><span>水平＋上層</span></div><div class="room3d imaxRoom"><div class="ceilingPlane"></div><div class="floorPlane"></div><div class="screen3d"></div><div class="seat3d"></div><i class="sp3 f1"></i><i class="sp3 f2"></i><i class="sp3 s1"></i><i class="sp3 s2"></i><i class="sp3 r1"></i><i class="sp3 r2"></i><i class="sp3 h1"></i><i class="sp3 h2"></i><i class="sp3 h3"></i><i class="sp3 h4"></i><div class="horizontalRing"></div><div class="upperRing"></div></div><p><b>水平層＋高い位置の層</b>。上下を含む多方向から強く包む。</p><a class="screenLink" href="theaters.html?format=IMAX">IMAX対応スクリーンを見る →</a></article>
-<article class="audioCard atmosA"><div class="audioTop"><h3 class="audioTitleNowrap">Dolby Atmos / Dolby Cinema</h3><span>3Dオブジェクト</span></div><div class="room3d atmosRoom"><div class="ceilingPlane"></div><div class="floorPlane"></div><div class="screen3d"></div><div class="seat3d"></div><i class="sp3 f1"></i><i class="sp3 f2"></i><i class="sp3 s1"></i><i class="sp3 s2"></i><i class="sp3 h1"></i><i class="sp3 h2"></i><i class="sp3 h3"></i><i class="sp3 h4"></i><div class="flightPath"></div><b class="soundOrb">●</b></div><p><b>点の音が3D空間を移動</b>。頭上を通過する音まで位置として表現。</p><p class="dolbyCinemaNote"><b>Dolby Cinemaの音響もDolby Atmos</b>。映像はDolby Visionとの組み合わせです。</p><a class="screenLink" href="theaters.html?format=Dolby%20Atmos">Dolby Atmos対応スクリーンを見る →</a><a class="screenLink" href="theaters.html?format=Dolby%20Cinema">Dolby Cinema対応スクリーンを見る →</a></article>
-</div>
-<div class="audioKey"><span>5.1/7.1：1層</span><span>IMAX 12ch：2層</span><span>Atmos：空間内を移動</span></div>
-</div>
- <div class="fmtGroup" id="special">
- <div class="sectionHead"><h2>体感・特殊上映</h2><p>4DX / MX4Dは同じ1枚のシーン上に、体感エフェクトだけを重ねて違いを見せます。</p></div>
- <div class="motionGrid premiumMotion">
-  <article class="motionCard dx4"><div class="motionHead"><h3>4DX</h3><span>座席＋環境効果</span></div>
-   <div class="singleMotionScene"><span class="fxWind"></span><span class="fxWater"></span><span class="fxFlash"></span><span class="fxSeat">SEAT MOTION</span></div>
-   <div class="effectLegend"><span>↕ MOVE</span><span>〰 WIND</span><span>•• WATER</span><span>✦ FLASH</span></div>
-   <p>映像に合わせて座席が揺れ、風・水・フラッシュなどが重なる体感型。</p><a class="screenLink" href="theaters.html?format=4DX">4DX対応スクリーンを見る →</a>
-  </article>
-  <article class="motionCard mx4d"><div class="motionHead"><h3>MX4D</h3><span>シート連動＋局所効果</span></div>
-   <div class="singleMotionScene"><span class="fxAir"></span><span class="fxWater"></span><span class="fxSeat">SEAT MOTION</span></div>
-   <div class="effectLegend"><span>↔ MOVE</span><span>〰 AIR</span><span>•• WATER</span></div>
-   <p>同じ映像を基準に、シートの細かな動きと局所的な風・水などを表現。</p><a class="screenLink" href="theaters.html?format=MX4D">MX4D対応スクリーンを見る →</a>
-  </article>
- </div>
- <div class="sectionSubHead"><h3>ScreenX</h3><p>中央映像の左右に「続き」が広がるパノラマ上映。3面に同じ映像を複製する方式ではありません。</p></div>
- <div class="screenxCard"><div class="experienceCrop cropScreenx" role="img" aria-label="ScreenX 270度パノラマ上映イメージ"></div><p>正面映像の外側の世界が左右へ連続して広がる、最大270°のパノラマ表現。</p><a class="screenLink" href="theaters.html?format=SCREENX">ScreenX対応スクリーンを見る →</a></div>
-</div>
- </div>
- <div class="sectionSubHead"><h3>IMAXデジタルとレーザーの画質</h3><p>拡大して比べても差はわずかで、主な違いは明るさです。画像はイメージです。</p></div>
- <div class="imaxWipe" id="imaxWipe">
-  <div class="imaxWipeStage" role="img" aria-label="IMAXデジタルとIMAXレーザーの画質比較イメージ"><div class="wipeLaser"></div><div class="wipeDigital"></div><b class="tagL">デジタル 2K</b><b class="tagR">レーザー 4K</b><span class="wipeBar"></span></div>
-  <input type="range" min="0" max="100" value="50" aria-label="デジタルとレーザーの境目" oninput="this.parentNode.style.setProperty('--wipe',this.value+'%')">
+  <div class="fmtLinks" id="fmtLinks">
+   <a class="screenLink" data-fmt="IMAX" href="theaters.html?format=IMAX" hidden>IMAX対応スクリーンを見る →</a>
+   <a class="screenLink" data-fmt="IMAX GT" href="theaters.html?format=IMAX%20GT">IMAX GT対応スクリーンを見る →</a>
+   <a class="screenLink" data-fmt="Dolby Cinema" href="theaters.html?format=Dolby%20Cinema" hidden>Dolby Cinema対応スクリーンを見る →</a>
+   <a class="screenLink" data-fmt="Dolby Cinema" href="theaters.html?format=Dolby%20Atmos" hidden>Dolby Atmos対応スクリーンを見る →</a>
+   <a class="screenLink" data-fmt="4DX" href="theaters.html?format=4DX" hidden>4DX対応スクリーンを見る →</a>
+   <a class="screenLink" data-fmt="MX4D" href="theaters.html?format=MX4D" hidden>MX4D対応スクリーンを見る →</a>
+   <a class="screenLink" data-fmt="SCREENX" href="theaters.html?format=SCREENX" hidden>ScreenX対応スクリーンを見る →</a>
+  </div>
  </div>
  <div class="fgHowTo">
   <h3>「拡大上映」のIMAXを見分ける</h3>
@@ -603,8 +552,8 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
 </section>
 
 <section class="section expTabPanel" id="imax-gt-theaters" data-exp-panel="recommend"><div class="sectionHead"><div><div class="eyebrow">VERIFIED SCREENS</div><h2>IMAX GTを観られる映画館・スクリーン</h2></div><p>公式劇場ページでスクリーンまで確認できた国内のIMAX GT。通常のIMAXレーザーとは分けて表示します。</p></div><div class="gtTheaters"><article class="gtTheater"><b>グランドシネマサンシャイン 池袋</b><strong>シアター12</strong><span class="note">東京都 · IMAX GT</span><a href="https://www.cinemasunshine.co.jp/pages/gdcs/" target="_blank" rel="noopener noreferrer">劇場公式で確認 →</a></article><article class="gtTheater"><b>109シネマズ大阪エキスポシティ</b><strong>シアター11</strong><span class="note">大阪府 · IMAX GT</span><a href="https://109cinemas.net/osaka-expocity/establishment.html" target="_blank" rel="noopener noreferrer">劇場公式で確認 →</a></article></div></section></main>
-<link rel="stylesheet" href="assets/format-guide.css?v=20261205-subtle">
-<script src="js/cinelva-format-guide.js?v=20261205-ruler2"></script>
+<link rel="stylesheet" href="assets/format-guide.css?v=20261205-buttons3">
+<script src="js/cinelva-format-guide.js?v=20261205-buttons3"></script>
 <script>
 (()=>{const b=document.getElementById("gMenuBtn"),d=document.getElementById("gDrawer"),m=document.getElementById("gDrawerMask"),x=document.getElementById("gDrawerClose");if(!b||!d||!m)return;const open=()=>{d.classList.add("show");m.classList.add("show")},close=()=>{d.classList.remove("show");m.classList.remove("show")};b.addEventListener("click",open);m.addEventListener("click",close);x&&x.addEventListener("click",close)})();
 </script>
@@ -707,16 +656,17 @@ input.addEventListener('input',()=>{selectedMovie=null;candidates=[];candidateBo
 </script>
 <footer class="cinelvaLegalFooter" style="max-width:860px;margin:0 auto;padding:24px 18px 50px;color:#8b9099;font-size:12px;line-height:1.7;overflow-wrap:anywhere">This product uses the TMDB API but is not endorsed or certified by TMDB.<br>IMAX、Dolby Cinema、Dolby Atmos、4DX、ScreenXなどの名称は各社の商標または登録商標です。Cinelvaは各社と提携・承認関係にありません。<br><a href="credits.html" style="color:#9dc8ff">Credits / Data Sources</a></footer>
 <script>
-(()=>{const root=document.getElementById('ratioSlider');if(!root)return;const $=q=>root.querySelector(q),input=$('#ratioSliderInput'),val=$('#ratioSliderValue'),name=$('#ratioSliderName'),stage=$('.ratioStage'),room=$('#fmtRoom'),link=$('#fmtLink'),bars=root.querySelectorAll('.ratioStage i'),chips=[...root.querySelectorAll('.ratioPresets button')];
-const list=[['通常上映',2.39,'lookNormal','5.1 / 7.1ch','なし','s71',''],['Dolby Cinema',2.39,'lookDolby','Dolby Atmos（頭上も）','なし','atmos','Dolby Cinema'],['IMAXデジタル',1.9,'lookDigital','6ch','なし','s6','IMAX'],['IMAXレーザー',1.9,'lookLaser','主に12ch','なし','s12','IMAX'],['IMAXレーザー/GT',1.43,'lookLaser','12ch','なし','s12','IMAX GT'],['4DX',2.39,'lookPlain','劇場による','揺れ・風・水・光','s71 mute','4DX'],['MX4D',2.39,'lookPlain','劇場による','細かな揺れ・風・水','s71 mute','MX4D'],['ScreenX',2.39,'lookPlain','劇場による','左右の壁まで映像','s71 mute','SCREENX']];
+(()=>{const root=document.getElementById('ratioSlider');if(!root)return;const $=q=>root.querySelector(q),val=$('#ratioSliderValue'),name=$('#ratioSliderName'),stage=$('.ratioStage'),room=$('#fmtRoom'),links=root.querySelectorAll('#fmtLinks a'),bars=root.querySelectorAll('.ratioStage i'),chips=[...root.querySelectorAll('.ratioPresets button')];
+const list=[['通常上映',2.39,'lookNormal','一般的に5.1 / 7.1ch','なし','s71',''],['Dolby Cinema',2.39,'lookDolby','Dolby Atmos（頭上も）','なし','atmos','Dolby Cinema'],['IMAX(デジタル)',1.9,'lookDigital','6ch','なし','s6','IMAX'],['IMAXレーザー',1.9,'lookLaser','主に12ch','なし','s12','IMAX'],['IMAXレーザー/GT',1.43,'lookLaser','12ch','なし','s12','IMAX GT'],['4DX',2.39,'lookPlain','劇場による','揺れ・風・水・光','s71 mute','4DX'],['MX4D',2.39,'lookPlain','劇場による','細かな揺れ・風・水','s71 mute','MX4D'],['ScreenX',2.39,'lookPlain','劇場による','左右の壁まで映像','s71 mute','SCREENX']];
 const front=[[50,12],[20,16],[80,16]],sur=[[10,58],[90,58]],rear=[[28,90],[72,90]],top=[[34,40],[66,40],[34,70],[66,70]];
 const layouts={s71:[[...front,...sur,...rear],[]],atmos:[[...front,...sur,...rear],top],s6:[[...front,[50,30],...rear],[]],s12:[[...front,[50,30],...rear],[[6,46],[94,46],...top]]};
-function update(){const v=Number(input.value),[label,r,look,sound,feel,spk,fmt]=list[v],bar=(1-1.43/r)/2*100,kind=v===5?' is4dx':v===6?' isMx4d':v===7?' isScreenx':'';bars.forEach(b=>b.style.height=Math.max(0,bar)+'%');name.textContent=label;val.textContent=v>=5?'':r.toFixed(2)+':1';stage.className='ratioStage '+look+kind;
+let v=4;
+function update(){const [label,r,look,sound,feel,spk,fmt]=list[v],bar=(1-1.43/r)/2*100,kind=v===5?' is4dx':v===6?' isMx4d':v===7?' isScreenx':'';bars.forEach(b=>b.style.height=Math.max(0,bar)+'%');name.textContent=label;val.textContent=v>=5?'':r.toFixed(2)+':1';stage.className='ratioStage '+look+kind;
 const [key,mute]=spk.split(' '),[base,add]=layouts[key],dot=(c,[x,y])=>'<i class="'+c+'" style="left:'+x+'%;top:'+y+'%"></i>';room.className='fmtRoom'+(mute?' mute':'');room.innerHTML='<b></b>'+base.map(p=>dot('',p)).join('')+add.map(p=>dot('add',p)).join('')+(key==='atmos'?'<em></em>':'');
-$('#fmtSound').textContent=sound;$('#fmtFeel').textContent=feel;link.hidden=!fmt;if(fmt)link.href='theaters.html?format='+encodeURIComponent(fmt);chips.forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.v===input.value)))}
-input.addEventListener('input',update);chips.forEach(c=>c.addEventListener('click',()=>{input.value=c.dataset.v;update()}));update();
-const modes=[...document.querySelectorAll('.fmtModes button')],cards=document.getElementById('fmtList');const mode=k=>{const asList=k==='list';root.hidden=asList;cards.hidden=!asList;modes.forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mode===k)))};modes.forEach(m=>m.addEventListener('click',()=>mode(m.dataset.mode)));
-window.showFormat=v=>{mode('bar');input.value=v;update()};
+$('#fmtSound').textContent=sound;$('#fmtFeel').textContent=feel;links.forEach(a=>a.hidden=a.dataset.fmt!==fmt);chips.forEach(c=>c.setAttribute('aria-pressed',String(Number(c.dataset.v)===v)))}
+chips.forEach(c=>c.addEventListener('click',()=>{v=Number(c.dataset.v);update()}));update();
+window.showFormat=n=>{v=n;update()};
 const q=new URLSearchParams(location.search),alias={visual:1,special:5,screenx:7}[q.get('tab')||location.hash.slice(1)];if(alias!==undefined)window.showFormat(alias)})();
 </script>
+<script src="js/cinelva-fourd-effects.js?v=20261205-buttons3"></script>
 </body></html>

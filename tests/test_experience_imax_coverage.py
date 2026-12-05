@@ -24,8 +24,8 @@ class ExperienceImaxCoverageTests(unittest.TestCase):
         self.assertIn('data-exp-tab="theater"', text)
         for merged in ('aspect', 'visual', 'audio', 'special', 'price'):
             self.assertNotIn(f'data-exp-tab="{merged}"', text)
-        for section in ('aspect', 'audio', 'special'):
-            self.assertIn(f'id="{section}"', text)
+        self.assertIn('id="aspect"', text)
+        self.assertIn('id="ratioSlider"', text)
         self.assertNotIn('id="experienceCompare"', text)
         self.assertIn('作品から上映方式を選ぶ', text)
         self.assertIn('通常上映', text)

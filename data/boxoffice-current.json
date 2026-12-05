@@ -8,7 +8,7 @@
   "checked_at": "2026-10-25",
   "source_name": "東宝 2027年2月期中間決算説明資料 p49",
   "source_url": "https://www.toho.co.jp/ir/2026/1015-ir-2.pdf#page=50",
-  "coverage": "東宝・東宝東和等の配給作品のうち9/30時点で国内興収10億円以上。配給会社の公式発表があった作品は個別の時点で更新。全国全配給会社の年間ランキングではありません。",
+  "coverage": "東宝・東宝東和等の配給作品のうち9/30時点で国内興収10億円以上の作品と、各社の公式発表で確認した作品（発表時点の金額）。全国全配給会社の年間ランキングではありません。",
   "movies": [
     {
       "title": "映画ちいかわ 人魚の島のひみつ",
@@ -27,7 +27,7 @@
       "source_name": "東宝映画情報【公式】",
       "source_type": "distributor_announcement",
       "lower_bound": true,
-      "checked_at": "2026-12-04"
+      "checked_at": "2026-12-05"
     },
     {
       "title": "劇場版 名探偵コナン ハイウェイの堕天使",
@@ -43,6 +43,45 @@
       "tmdbId": 1545621,
       "poster": "https://image.tmdb.org/t/p/w500/l2kfiNoRi6ofM5pSjr1rCloOfpx.jpg",
       "original_title": "名探偵コナン ハイウェイの堕天使"
+    },
+    {
+      "title": "トイ・ストーリー5",
+      "year": "2026",
+      "release_date": "2026-07-03",
+      "gross": 120.0,
+      "region": "洋画",
+      "metric": "興行収入",
+      "currency": "JPY",
+      "market": "Japan",
+      "as_of": "2026-08-27",
+      "source_url": "https://www.disney.co.jp/corporate/news/2026/20260827",
+      "source_name": "ウォルト・ディズニー・ジャパン",
+      "source_type": "distributor_announcement",
+      "lower_bound": true,
+      "checked_at": "2026-12-05",
+      "tmdbId": 1084244,
+      "poster": "https://image.tmdb.org/t/p/w500/dEoN5k2ulqk9mhEwVrapciKJm8s.jpg",
+      "original_title": "Toy Story 5"
+    },
+    {
+      "title": "Michael／マイケル",
+      "year": "2026",
+      "release_date": "2026-06-12",
+      "gross": 88.0,
+      "region": "洋画",
+      "metric": "興行収入",
+      "currency": "JPY",
+      "market": "Japan",
+      "as_of": "2026-12-02",
+      "source_url": "https://www.kinoshita-group.co.jp/news/12658/",
+      "source_name": "木下グループ（提供）・キノフィルムズ配給",
+      "source_type": "distributor_announcement",
+      "lower_bound": false,
+      "checked_at": "2026-12-05",
+      "tmdbId": 936075,
+      "poster": "https://image.tmdb.org/t/p/w500/A23qVaLfdpfQlJ9VS1vvP5m5UfS.jpg",
+      "original_title": "Michael",
+      "approximate": true
     },
     {
       "title": "ザ・スーパーマリオギャラクシー・ムービー",
@@ -73,6 +112,25 @@
       "tmdbId": 1511675,
       "poster": "https://image.tmdb.org/t/p/w500/iSPPbrrkiiT2O8WkLjUL2YafEJw.jpg",
       "original_title": "キングダム 魂の決戦"
+    },
+    {
+      "title": "映画ドラえもん 新・のび太の海底鬼岩城",
+      "year": "2026",
+      "release_date": "2026-02-27",
+      "gross": 30.0,
+      "region": "邦画",
+      "metric": "興行収入",
+      "currency": "JPY",
+      "market": "Japan",
+      "as_of": "2026-03-29",
+      "source_url": "https://x.com/toho_movie/status/2039222494436184101",
+      "source_name": "東宝映画情報【公式】",
+      "source_type": "distributor_announcement",
+      "lower_bound": true,
+      "checked_at": "2026-12-05",
+      "tmdbId": 1542261,
+      "poster": "https://image.tmdb.org/t/p/w500/wPzyoIvJBOXFnuGWgu09gnlO26K.jpg",
+      "original_title": "映画ドラえもん 新・のび太の海底鬼岩城"
     },
     {
       "title": "映画クレヨンしんちゃん 奇々怪々！オラの妖怪バケ～ション",

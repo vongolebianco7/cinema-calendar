@@ -14,8 +14,8 @@ test('circled explanatory copy is removed while page titles and actions remain',
  }
  for(const file of ['discover.html']){
   const html=read(file);
-  // The live page is titled 映画を探す (matching the menu); the retired /cinelva/ mirror keeps its old heading.
-  assert.match(html,file==='discover.html'?/<h1>映画を探す<\/h1>/:/<h1>見る映画を探す<\/h1>/);
+  // The live page is titled 映画作品を探す (matching the menu); the retired /cinelva/ mirror keeps its old heading.
+  assert.match(html,file==='discover.html'?/<h1>映画作品を探す<\/h1>/:/<h1>見る映画作品を探す<\/h1>/);
   assert.doesNotMatch(html,/タイトルが決まっていなくても、気分・年代・評価・上映時間・テーマから映画を掘る。/);
   assert.doesNotMatch(html,/TMDBが日本向けに掲載している上映中作品/);
   assert.doesNotMatch(html,/情報提供：TMDB|data-now-observed/);

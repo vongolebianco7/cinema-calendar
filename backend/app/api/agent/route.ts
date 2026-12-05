@@ -2,7 +2,7 @@ import { json, rateLimited, options, readJsonBody } from "../../../lib/http";
 export const dynamic="force-dynamic";
 const B="https://api.themoviedb.org/3";
 function auth(u:URL){const t=process.env.TMDB_READ_ACCESS_TOKEN||process.env.TMDB_API_TOKEN,k=process.env.TMDB_API_KEY,h:Record<string,string>={accept:"application/json"};if(t)h.Authorization=`Bearer ${t}`;else if(k)u.searchParams.set("api_key",k);return t||k?h:null}
-const genres:Record<string,string>={"SF":"878","ＳＦ":"878","サイエンスフィクション":"878","ドラマ":"18","アクション":"28","コメディ":"35","ホラー":"27","ミステリー":"9648","スリラー":"53","アニメ":"16","アニメーション":"16","ファンタジー":"14","恋愛":"10749","ロマンス":"10749","ドキュメンタリー":"99","戦争":"10752","西部劇":"37","犯罪":"80","音楽":"10402"};
+const genres:Record<string,string>={"SF":"878","ＳＦ":"878","サイエンスフィクション":"878","ドラマ":"18","アクション":"28","コメディ":"35","ホラー":"27","ミステリー":"9648","スリラー":"53","アニメ":"16","アニメーション":"16","ファンタジー":"14","恋愛":"10749","ロマンス":"10749","ドキュメンタリー":"99","戦争":"10752","西部劇":"37","犯罪":"80","クライム":"80","音楽":"10402"};
 const providers:Record<string,string>={"Netflix":"8","ネットフリックス":"8","Prime Video":"9","Amazon Prime":"9","アマプラ":"9","Disney+":"337","ディズニープラス":"337","U-NEXT":"84","ユーネクスト":"84","Hulu":"15","Apple TV+":"350"};
 function yearRange(q:string){let m=q.match(/(19|20)(\d)0年代/);if(m){const y=Number(m[1]+m[2]+"0");return[y,y+9]}m=q.match(/(19|20)\d{2}/);if(m){const y=Number(m[0]);return[y,y]}return null}
 function runtime(q:string){const m=q.match(/(\d{1,3})\s*(分|minutes?|min)/i);if(m)return Number(m[1]);const h=q.match(/(\d(?:\.\d)?)\s*時間/);return h?Math.round(Number(h[1])*60):null}

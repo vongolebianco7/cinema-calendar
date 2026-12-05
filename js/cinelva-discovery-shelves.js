@@ -43,6 +43,7 @@
       const positive=/実話に基づ|実話を(?:基|もと)に|実際の事件|実際の出来事|実在の人物|実録|伝記|based on (a )?true story|based on (true|real|actual) events|based on real (people|life)|biograph|true account/i;
       const negative=/実話ではない|実話ではありません|架空の物語|フィクションです|not based on (a )?true story|fictional story/i;
       if(negative.test(text))return false;
+      if(movie?.trueStory===true)return true;
       if(positive.test(text))return true;
       return tags.some(x=>/^(based on a true story|based on true events|true story|biography|biographical|実話|実録|伝記|史実|実際の事件)$/.test(x));
     }

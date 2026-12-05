@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T13:04:49.341650+00:00",
+  "generated_at": "2026-12-05T22:01:21.806816+00:00",
   "note": "出典付きの公開・配信開始・テレビ放映予定の掲載履歴。実際の上映・放映を保証する記録ではありません。",
   "records": [
     {
@@ -24685,6 +24685,84 @@
       "service": "NHK BSP4K",
       "time": "21:00",
       "program": "プレミアムシネマ4K",
+      "source": "NHK プレミアムシネマ 公式放送予定",
+      "source_url": "https://www.web.nhk/tv/pl/series-tep-QPN1RW1PYW/schedule",
+      "record_type": "掲載した予定日（実施確認なし）"
+    },
+    {
+      "kind": "streaming",
+      "title": "フォールガイ",
+      "id": null,
+      "original_title": null,
+      "date": "2026-12-06",
+      "service": "Prime Video",
+      "time": null,
+      "program": null,
+      "source": "About Amazon Japan: Prime Video 2026年12月新着配信コンテンツ",
+      "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-december-2026",
+      "record_type": "掲載した予定日（実施確認なし）"
+    },
+    {
+      "kind": "tv",
+      "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
+      "id": null,
+      "original_title": "Girls und Panzer: Motto Love Love Sakusen Desu!",
+      "date": "2026-12-06",
+      "service": "BS日テレ",
+      "time": "00:00",
+      "program": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
+      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
+      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
+      "record_type": "掲載した予定日（実施確認なし）"
+    },
+    {
+      "kind": "tv",
+      "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
+      "id": null,
+      "original_title": "Girls und Panzer: Motto Love Love Sakusen Desu!",
+      "date": "2026-12-06",
+      "service": "ディズニー・チャンネル",
+      "time": "00:00",
+      "program": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
+      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
+      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
+      "record_type": "掲載した予定日（実施確認なし）"
+    },
+    {
+      "kind": "tv",
+      "title": "劇場版『ゾンビランドサガ ゆめぎんがパラダイス』",
+      "id": 959646,
+      "original_title": "Zombie Land Saga Movie",
+      "date": "2026-12-06",
+      "service": "ラブコメアニメ",
+      "time": "20:00",
+      "program": "劇場版『ゾンビランドサガ ゆめぎんがパラダイス』",
+      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
+      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
+      "record_type": "掲載した予定日（実施確認なし）"
+    },
+    {
+      "kind": "tv",
+      "title": "映画 おしりたんてい テントウムシいせきの なぞ",
+      "id": null,
+      "original_title": null,
+      "date": "2026-12-06",
+      "service": "NHK Eテレ",
+      "time": "16:20",
+      "program": "映画 おしりたんてい テントウムシいせきの なぞ",
+      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
+      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
+      "record_type": "掲載した予定日（実施確認なし）"
+    },
+    {
+      "kind": "tv",
+      "title": "碁盤斬り",
+      "id": 1264349,
+      "original_title": null,
+      "date": "2026-12-06",
+      "service": "NHK BS",
+      "time": "11:49",
+      "program": "プレミアムシネマ",
       "source": "NHK プレミアムシネマ 公式放送予定",
       "source_url": "https://www.web.nhk/tv/pl/series-tep-QPN1RW1PYW/schedule",
       "record_type": "掲載した予定日（実施確認なし）"

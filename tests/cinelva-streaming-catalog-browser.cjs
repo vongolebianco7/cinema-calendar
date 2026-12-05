@@ -63,7 +63,7 @@ const mockBackendApi=require('./helpers/mock-backend-api.cjs');
   await page.addInitScript(({savedRecord,savedBookmarks})=>{localStorage.setItem('cinelva-library-records-v2',savedRecord);localStorage.setItem('cinelva-want-to-watch-v1',savedBookmarks);}, {savedRecord,savedBookmarks});
   page.on('pageerror',error=>errors.push(error.message));
   const delayedImageRequest=page.waitForRequest('**/delayed-fail.jpg');
-  // 劇場公開中・配信中 now lives in 映画を探す as いま観られる; ?view=streaming opens the 配信 tab.
+  // 劇場公開中・配信中 now lives in 映画作品を探す as いま観られる; ?view=streaming opens the 配信 tab.
   await page.goto(`http://127.0.0.1:${port}/discover.html?view=streaming`);
   await page.locator('#streamingGrid .wnCard').filter({hasText:'削除後に失敗するポスター'}).scrollIntoViewIfNeeded();
   await delayedImageRequest;
@@ -76,7 +76,7 @@ const mockBackendApi=require('./helpers/mock-backend-api.cjs');
   assert.equal(await theaterCard.locator('.cinelva-rating-pair').innerText().then(text=>text.includes('4.2')) ,true,'existing MY rating is read from the existing record key');
   assert.equal(await theaterCard.locator('.cinelva-bookmark-button').getAttribute('aria-pressed'),'true','existing bookmark is read from the existing bookmark key');
   assert.match(await page.locator('header.gTop').innerText(),/Cinelva/,'the canonical shared navigation header is present');
-  assert.equal(await page.locator('#streamingGrid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),3,'streaming cards use three columns on iPhone width');
+  assert.equal(await page.locator('#streamingGrid').evaluate(el=>getComputedStyle(el).gridAutoFlow.startsWith('column')&&el.scrollWidth>el.clientWidth&&document.documentElement.scrollWidth<=innerWidth),true,'streaming cards scroll sideways without widening the page');
   assert.equal(await page.locator('#theatricalPanel').isVisible(),false,'the theater panel starts hidden while the streaming tab is active');
   assert.equal(await page.locator('.streamingFilters').first().isVisible(),true,'streaming-specific filters are visible on the streaming tab');
   await page.locator('#theatricalTab').click();
@@ -150,7 +150,7 @@ const mockBackendApi=require('./helpers/mock-backend-api.cjs');
   assert.equal(await page.evaluate(()=>[localStorage.getItem('cinelva-library-records-v2'),localStorage.getItem('cinelva-want-to-watch-v1')].join('|')),[savedRecord,savedBookmarks].join('|'),'rendering the page does not rewrite existing viewing records or bookmarks');
   assert.deepEqual(errors,[]);
   await context.close();
-  console.log('映画を探す · いま観られる (formerly streaming.html): recovers posters by explicit TMDB ID when the movie catalog is missing a row, filters availability, and labels freshness.');
+  console.log('映画作品を探す · いま観られる (formerly streaming.html): recovers posters by explicit TMDB ID when the movie catalog is missing a row, filters availability, and labels freshness.');
  }finally{
   if(browser)await browser.close();
   server.kill();

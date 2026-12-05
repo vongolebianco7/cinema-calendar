@@ -892,7 +892,7 @@ html[data-theme="light"] .director-profile-stat{border-color:#d4d0c7}
 <aside class="gDrawer" id="gDrawer">
  <div class="gDrawerHead"><a class="gBrand" href="../index.html" aria-label="Cinelva"><img class="gBrandImage" srcset="../assets/cinelva-icon-128.png?v=20261201-icon 128w" sizes="36px" src="../assets/cinelva-icon.png?v=20261201-icon" alt=""><span class="gBrandWord">Cinelva</span></a><button class="gDrawerClose" id="gDrawerClose" aria-label="閉じる">×</button></div>
  <a href="../index.html">カレンダー</a>
- <a href="../discover.html">映画を探す</a>
+ <a href="../discover.html">映画作品を探す</a>
  <a href="../theaters.html">映画館を探す</a>
  <a href="../experience.html">上映方式ガイド</a>
  <a href="../rankings.html">ランキング</a>
@@ -986,7 +986,7 @@ function render(){
  const entries=sortedBookmarks(Object.values(read()).filter(x=>x&&Number(x.id)>0).map(item=>({...globalThis.CinelvaMovieIdentity?.resolve?.({tmdbId:Number(item.tmdbId??item.tmdb_id??item.id)}),...item})),select.value);
  list.replaceChildren();
  toolbar.hidden=!entries.length;
- if(!entries.length){const p=document.createElement('p');p.className='want-watch-empty';p.textContent='見たい映画はまだありません。映画一覧のブックマークから追加できます。';const a=document.createElement('a');a.className='want-watch-cta';a.href='../discover.html';a.textContent='映画を探す';list.append(p);list.append(a);return}
+ if(!entries.length){const p=document.createElement('p');p.className='want-watch-empty';p.textContent='見たい映画はまだありません。映画一覧のブックマークから追加できます。';const a=document.createElement('a');a.className='want-watch-cta';a.href='../discover.html';a.textContent='映画作品を探す';list.append(p);list.append(a);return}
  for(const item of entries){
   const card=document.createElement('article');card.className='want-watch-item';list.append(card);
   const link=document.createElement('a');link.className='want-watch-film';link.href='../search.html?id='+encodeURIComponent(item.id)+'&search='+encodeURIComponent(item.title||'');

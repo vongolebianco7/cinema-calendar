@@ -95,7 +95,7 @@ async function freePort() {
           assert.ok(response && response.ok(), `${route} responds successfully at ${width}px in ${theme} mode`);
           // A legacy route may replace its URL during document load. Wait for the
           // concierge destination rather than sampling the outgoing document.
-          // Legacy routes that location.replace into 映画を探す: [query key, expected value].
+          // Legacy routes that location.replace into 映画作品を探す: [query key, expected value].
           const legacyRedirect = {'agent.html': ['mode', 'concierge'], 'streaming.html': ['view', 'streaming']}[route];
           if (legacyRedirect) {
             const destination = '/discover.html';

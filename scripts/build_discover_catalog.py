@@ -26,7 +26,7 @@ SEARCHES = (
     {"from": "2000", "to": "2015", "rating": "7.3", "votes": "1500", "pages": 6},
     {"from": "2016", "rating": "7.2", "votes": "1500", "pages": 6},
     {"rating": "7", "votes": "500", "keyword": TRUE_STORY_KEYWORD, "pages": 8, "flag": "trueStory"},
-    {"rating": "7", "votes": "500", "min_runtime": "60", "max_runtime": "90", "pages": 3, "flag": "shortFeature"},
+    {"rating": "7", "votes": "500", "min_runtime": "60", "max_runtime": "100", "pages": 5, "flag": "shortFeature"},
 )
 
 

@@ -506,13 +506,8 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
  <p>画面比率、映像、音、体感を分けて比較します。スクリーンの実寸は映画館ごとの設備なので、IMAXかどうかとは別に扱います。</p>
 </section>
 <nav class="expTabs" aria-label="上映方式の比較カテゴリ">
- <button type="button" class="expTab active" data-exp-tab="recommend" aria-selected="true">おすすめ</button>
- <button type="button" class="expTab" data-exp-tab="theater" aria-selected="false">劇場・座席</button>
- <button type="button" class="expTab" data-exp-tab="price" aria-selected="false">料金</button>
- <button type="button" class="expTab" data-exp-tab="aspect" aria-selected="false">画角</button>
- <button type="button" class="expTab" data-exp-tab="visual" aria-selected="false">映像</button>
- <button type="button" class="expTab" data-exp-tab="audio" aria-selected="false">音響</button>
- <button type="button" class="expTab" data-exp-tab="special" aria-selected="false">体感</button>
+ <button type="button" class="expTab active" data-exp-tab="recommend" aria-selected="true">おすすめ・比較</button>
+ <button type="button" class="expTab" data-exp-tab="theater" aria-selected="false">劇場・料金</button>
 </nav>
 <section class="decisionBox expTabPanel" id="formatFinder" data-exp-panel="recommend"><h2>作品から上映方式を選ぶ</h2><p>作品名を入力すると候補が表示されます。正しい作品を選んでからおすすめを表示します。</p><div class="filmPicker livePicker"><input id="formatFilm" type="search" placeholder="作品名を入力（例：スター・ウォーズ）" aria-label="上映方式を選ぶ作品名" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="formatCandidates" aria-expanded="false"></div><div class="filmCandidates" id="formatCandidates" role="listbox" hidden></div><div class="selectedMovieCard" id="formatSelectedMovie" hidden></div><div class="formatResult" id="formatResult"><div class="decisionNote">2文字以上入力すると候補が表示されます。</div><div class="formatTry"><span>まず試す</span><button type="button" class="formatTryChip" data-try="インターステラー">インターステラー</button><button type="button" class="formatTryChip" data-try="ダンケルク">ダンケルク</button><button type="button" class="formatTryChip" data-try="オッペンハイマー">オッペンハイマー</button><button type="button" class="formatTryChip" data-try="DUNE">DUNE</button></div><p class="formatTryNote">IMAXは撮影方法まで確認できた作品だけ採点します。上の作品名を押すと、実際の判定例を見られます。</p></div></section>
 
@@ -521,65 +516,49 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
  <div class="sectionHead"><h2>座席えらびと映画館</h2><p>上映方式ごとのおすすめの席と、対応している映画館です。</p></div>
  <div id="fgTheater"></div>
 </section>
-<section class="section expTabPanel fgPanel" id="format-prices" data-exp-panel="price" hidden>
+<section class="section expTabPanel fgPanel" id="format-prices" data-exp-panel="theater" hidden>
  <div class="sectionHead"><h2>料金と割引</h2><p>上映方式ごとの追加料金と、割引と組み合わせたときの合計です。</p></div>
  <div id="fgPrice"></div>
 </section>
 
-<section class="section expSection expTabPanel" id="aspect" data-exp-panel="aspect" hidden>
- <div class="sectionHead"><h2>見える範囲</h2><p>この比較では通常上映をシネマスコープ（2.39:1）として表示。同じ1枚の1.43:1画像を、横幅を変えずに上下だけ中央クロップして比較します。</p></div>
- <div class="fgHowTo">
-  <h3>「拡大上映」のIMAXを見分ける</h3>
-  <ol>
-   <li><b>「Filmed for IMAX」と書かれているか</b>　作品の公式サイトやIMAX公式で確認できます。</li>
-   <li><b>IMAXカメラで撮影されたか</b>　IMAXフィルムカメラかIMAX認証のデジタルカメラです。</li>
-   <li><b>上下に広がる場面があるか</b>　画面比率1.90:1や1.43:1の「拡張画角」です。</li>
-  </ol>
-  <p>どれにも当てはまらなければ、通常の画面を大きく映すだけの拡大上映です。音と明るさは良くなりますが、見える範囲は通常上映と同じなので、Cinelvaは点数をつけません。</p>
- </div>
-
-
+<section class="section expSection expTabPanel" id="aspect" data-exp-panel="recommend">
+ <div class="sectionHead"><h2>上映方式を比べる</h2><p>画角・音・体感を切り替えて比べます。違いを強調したイメージです。この比較では通常上映をシネマスコープ（2.39:1）として表示しています。</p></div>
+ <div class="fmtModes" role="group" aria-label="見比べ方"><button type="button" data-mode="bar" aria-pressed="true">バーで切り替え</button><button type="button" data-mode="list" aria-pressed="false">並べて見る</button></div>
  <div class="ratioSlider" id="ratioSlider">
-  <h3>スライダーで見える範囲を比べる</h3>
-  <p>同じ1枚の画像を、画面の比率だけ変えて表示します。右へ動かすほど横長になり、上下が隠れます。</p>
-  <div class="ratioStage" role="img" aria-label="比率に応じて上下が隠れる海中シーン"><i class="barTop"></i><i class="barBottom"></i></div>
-  <div class="ratioStageValue"><strong id="ratioSliderValue">1.43:1</strong><span id="ratioSliderName">IMAX GT（元画像のまま）</span></div>
-  <input type="range" id="ratioSliderInput" min="143" max="239" step="1" value="143" aria-label="画面の縦横比">
-  <div class="ratioPresets"><button type="button" data-r="143" aria-pressed="true">IMAX GT 1.43</button><button type="button" data-r="190" aria-pressed="false">IMAX 1.90</button><button type="button" data-r="239" aria-pressed="false">シネスコ 2.39</button></div>
+  <div class="ratioStageValue"><strong id="ratioSliderName">IMAXレーザー/GT</strong><span id="ratioSliderValue">1.43:1</span></div>
+  <div class="ratioStage lookLaser" role="img" aria-label="選んだ上映方式の画角と体感のイメージ"><i class="barTop"></i><i class="barBottom"></i><span class="sx fgSxl"></span><span class="sx fgSxc"></span><span class="sx fgSxr"></span><span class="mv wind"></span><span class="mv water"></span><span class="mv flash"></span></div>
+  <input type="range" id="ratioSliderInput" min="0" max="7" step="1" value="4" aria-label="上映方式を切り替える">
+  <div class="ratioPresets"><button type="button" data-v="0" aria-pressed="false">通常</button><button type="button" data-v="1" aria-pressed="false">Dolby</button><button type="button" data-v="2" aria-pressed="false">IMAXデジタル</button><button type="button" data-v="3" aria-pressed="false">IMAXレーザー</button><button type="button" data-v="4" aria-pressed="true">IMAX GT</button><button type="button" data-v="5" aria-pressed="false">4DX</button><button type="button" data-v="6" aria-pressed="false">MX4D</button><button type="button" data-v="7" aria-pressed="false">ScreenX</button></div>
+  <div class="fmtSense"><div class="fmtRoom" id="fmtRoom" role="img" aria-label="客席を上から見たスピーカー配置"></div><dl><div><dt>音響</dt><dd id="fmtSound"></dd></div><div><dt>体感</dt><dd id="fmtFeel"></dd></div></dl></div>
+  <a class="screenLink" id="fmtLink" href="theaters.html?format=IMAX%20GT">対応スクリーンを見る →</a>
  </div>
- <div class="ratioCompareExact" aria-label="同一の海中画像を正確な画面比率で比較">
-  <article class="ratioExactCard scopeExact">
-   <div class="ratioExactHead"><div><b>シネマスコープ</b><strong>2.39:1</strong></div><span>上下を大きくクロップ</span></div>
-   <div class="ratioViewport ratio239" role="img" aria-label="シネマスコープ2.39対1の海中シーン"></div>
-  </article>
-
-  <article class="ratioExactCard imaxExact">
-   <div class="ratioExactHead"><div><b>IMAX</b><strong>1.90:1</strong></div><span>上下の情報が増える</span></div>
-   <div class="ratioViewport ratio190" role="img" aria-label="IMAX1.90対1の海中シーン"></div>
-   <a class="screenLink" href="theaters.html?format=IMAX">IMAX対応スクリーンを見る →</a>
-  </article>
-
+ <div class="fmtList" id="fmtList" hidden>
+ <div class="ratioCompareExact" aria-label="上映方式ごとの画角と色合いの比較">
   <article class="ratioExactCard gtExact">
-   <div class="ratioExactHead"><div><b>IMAX GT</b><strong>1.43:1</strong></div><span>元画像をほぼそのまま表示</span></div>
-   <div class="ratioViewport ratio143" role="img" aria-label="IMAX GT1.43対1の海中シーン"></div>
+   <div class="ratioExactHead"><div><b>IMAXレーザー/GT</b><strong>1.43:1</strong></div><span>4K・レーザー2台</span></div>
+   <div class="fmtFrame"><div class="ratioViewport ratio143 lookLaser" role="img" aria-label="IMAXレーザー/GTの画角と色合いのイメージ"></div></div>
    <a class="screenLink" href="theaters.html?format=IMAX%20GT">IMAX GT対応スクリーンを見る →</a>
   </article>
+  <article class="ratioExactCard imaxExact">
+   <div class="ratioExactHead"><div><b>IMAXレーザー</b><strong>1.90:1</strong></div><span>4K・明るく鮮明</span></div>
+   <div class="fmtFrame"><div class="ratioViewport ratio190 lookLaser" role="img" aria-label="IMAXレーザーの画角と色合いのイメージ"></div></div>
+   <a class="screenLink" href="theaters.html?format=IMAX">IMAX対応スクリーンを見る →</a>
+  </article>
+  <article class="ratioExactCard digitalExact">
+   <div class="ratioExactHead"><div><b>IMAXデジタル</b><strong>1.90:1</strong></div><span>2K・ランプ光源</span></div>
+   <div class="fmtFrame"><div class="ratioViewport ratio190 lookDigital" role="img" aria-label="IMAXデジタルの画角と色合いのイメージ"></div></div>
+  </article>
+  <article class="ratioExactCard dolbyExact">
+   <div class="ratioExactHead"><div><b>Dolby Cinema</b><strong>2.39:1</strong></div><span>深い黒</span></div>
+   <div class="fmtFrame"><div class="ratioViewport ratio239 lookDolby" role="img" aria-label="Dolby Cinemaの画角と色合いのイメージ"></div></div>
+   <a class="screenLink" href="theaters.html?format=Dolby%20Cinema">Dolby Cinema対応スクリーンを見る →</a>
+  </article>
+  <article class="ratioExactCard scopeExact">
+   <div class="ratioExactHead"><div><b>通常上映</b><strong>2.39:1</strong></div><span>基準</span></div>
+   <div class="fmtFrame"><div class="ratioViewport ratio239 lookNormal" role="img" aria-label="通常上映の画角と色合いのイメージ"></div></div>
+  </article>
  </div>
-
- <p class="fgLead">3つとも同じ1枚の画像です。横幅はそのままで、上下だけを切り取って比べています。</p>
-</section>
-
-<section class="section expSection expTabPanel" id="visual" data-exp-panel="visual" hidden>
- <div class="sectionHead"><h2>映像</h2><p>同じ海中シーンで、通常上映・IMAXレーザー・Dolby Cinemaの明るさ、黒、コントラストの方向性を比較します。</p></div>
- <div class="qualityGrid">
-<article class="qualityCard normalQ"><h3>通常上映</h3><div class="qualityDemo"><div class="qScreen qNormal"></div></div><p><b>基準</b> — 作品本来のルックを標準的な明るさ・コントラストで。</p></article>
-<article class="qualityCard imaxQ"><h3>IMAXレーザー</h3><div class="qualityDemo"><div class="qScreen qImax"></div></div><p><b>高輝度・高精細</b> — 明部の抜けと細部の見通しを意識した表現。</p><a class="screenLink" href="theaters.html?format=IMAX">IMAX対応スクリーンを見る →</a></article>
-<article class="qualityCard dolbyQ"><h3>Dolby Cinema</h3><div class="qualityDemo"><div class="qScreen qDolby"></div></div><p><b>深い黒・高コントラスト</b> — 暗部と光の差を強調した表現。</p><a class="screenLink" href="theaters.html?format=Dolby%20Cinema">Dolby Cinema対応スクリーンを見る →</a></article>
-</div>
- <p class="fgLead">違いが分かりやすいように表現したイメージです。実際の見え方は作品や劇場、座る位置で変わります。</p>
-</section>
-
-<section class="section expSection expTabPanel" id="audio" data-exp-panel="audio" hidden>
+ <div class="fmtGroup" id="audio">
  <div class="sectionHead"><h2>音響</h2><p>多くの通常上映で使われる5.1ch / 7.1ch、IMAX 12ch、Dolby Atmosを比較。Atmosは高さ方向を含む立体的な配置がポイントです。劇場やスクリーンによって構成は異なります。</p></div>
  <div class="audioGrid audioCompare audio3d">
 <article class="audioCard"><div class="audioTop"><h3 class="audioTitleNowrap standardAudioTitle">一般的な通常上映（5.1 / 7.1ch）</h3><span>水平リング</span></div><div class="room3d flatRoom"><div class="ceilingPlane"></div><div class="floorPlane"></div><div class="screen3d"></div><div class="seat3d"></div><i class="sp3 f1"></i><i class="sp3 f2"></i><i class="sp3 s1"></i><i class="sp3 s2"></i><i class="sp3 r1"></i><i class="sp3 r2"></i><div class="horizontalRing"></div></div><p><b>耳の高さの1層</b>で、前→横→後ろを包む。</p></article>
@@ -587,9 +566,8 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
 <article class="audioCard atmosA"><div class="audioTop"><h3 class="audioTitleNowrap">Dolby Atmos / Dolby Cinema</h3><span>3Dオブジェクト</span></div><div class="room3d atmosRoom"><div class="ceilingPlane"></div><div class="floorPlane"></div><div class="screen3d"></div><div class="seat3d"></div><i class="sp3 f1"></i><i class="sp3 f2"></i><i class="sp3 s1"></i><i class="sp3 s2"></i><i class="sp3 h1"></i><i class="sp3 h2"></i><i class="sp3 h3"></i><i class="sp3 h4"></i><div class="flightPath"></div><b class="soundOrb">●</b></div><p><b>点の音が3D空間を移動</b>。頭上を通過する音まで位置として表現。</p><p class="dolbyCinemaNote"><b>Dolby Cinemaの音響もDolby Atmos</b>。映像はDolby Visionとの組み合わせです。</p><a class="screenLink" href="theaters.html?format=Dolby%20Atmos">Dolby Atmos対応スクリーンを見る →</a><a class="screenLink" href="theaters.html?format=Dolby%20Cinema">Dolby Cinema対応スクリーンを見る →</a></article>
 </div>
 <div class="audioKey"><span>5.1/7.1：1層</span><span>IMAX 12ch：2層</span><span>Atmos：空間内を移動</span></div>
-</section>
-
-<section class="section expSection expTabPanel" id="special" data-exp-panel="special" hidden>
+</div>
+ <div class="fmtGroup" id="special">
  <div class="sectionHead"><h2>体感・特殊上映</h2><p>4DX / MX4Dは同じ1枚のシーン上に、体感エフェクトだけを重ねて違いを見せます。</p></div>
  <div class="motionGrid premiumMotion">
   <article class="motionCard dx4"><div class="motionHead"><h3>4DX</h3><span>座席＋環境効果</span></div>
@@ -605,11 +583,29 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
  </div>
  <div class="sectionSubHead"><h3>ScreenX</h3><p>中央映像の左右に「続き」が広がるパノラマ上映。3面に同じ映像を複製する方式ではありません。</p></div>
  <div class="screenxCard"><div class="experienceCrop cropScreenx" role="img" aria-label="ScreenX 270度パノラマ上映イメージ"></div><p>正面映像の外側の世界が左右へ連続して広がる、最大270°のパノラマ表現。</p><a class="screenLink" href="theaters.html?format=SCREENX">ScreenX対応スクリーンを見る →</a></div>
+</div>
+ </div>
+ <div class="sectionSubHead"><h3>IMAXデジタルとレーザーの画質</h3><p>つまみを左右に動かすと、同じ場面を拡大して見比べられます。</p></div>
+ <div class="imaxWipe" id="imaxWipe">
+  <div class="imaxWipeStage" role="img" aria-label="IMAXデジタルとIMAXレーザーの画質比較イメージ"><div class="wipeLaser"></div><div class="wipeDigital"></div><b class="tagL">デジタル 2K</b><b class="tagR">レーザー 4K</b><span class="wipeBar"></span></div>
+  <input type="range" min="0" max="100" value="50" aria-label="デジタルとレーザーの境目" oninput="this.parentNode.style.setProperty('--wipe',this.value+'%')">
+ </div>
+ <div class="fgHowTo">
+  <h3>「拡大上映」のIMAXを見分ける</h3>
+  <ol>
+   <li><b>「Filmed for IMAX」と書かれているか</b>　作品の公式サイトやIMAX公式で確認できます。</li>
+   <li><b>IMAXカメラで撮影されたか</b>　IMAXフィルムカメラかIMAX認証のデジタルカメラです。</li>
+   <li><b>上下に広がる場面があるか</b>　画面比率1.90:1や1.43:1の「拡張画角」です。</li>
+  </ol>
+  <p>どれにも当てはまらなければ、通常の画面を大きく映すだけの拡大上映です。音と明るさは良くなりますが、見える範囲は通常上映と同じなので、Cinelvaは点数をつけません。</p>
+ </div>
+
+
 </section>
 
-<section class="section expTabPanel" id="imax-gt-theaters" data-exp-panel="aspect" hidden><div class="sectionHead"><div><div class="eyebrow">VERIFIED SCREENS</div><h2>IMAX GTを観られる映画館・スクリーン</h2></div><p>公式劇場ページでスクリーンまで確認できた国内のIMAX GT。通常のIMAXレーザーとは分けて表示します。</p></div><div class="gtTheaters"><article class="gtTheater"><b>グランドシネマサンシャイン 池袋</b><strong>シアター12</strong><span class="note">東京都 · IMAX GT</span><a href="https://www.cinemasunshine.co.jp/pages/gdcs/" target="_blank" rel="noopener noreferrer">劇場公式で確認 →</a></article><article class="gtTheater"><b>109シネマズ大阪エキスポシティ</b><strong>シアター11</strong><span class="note">大阪府 · IMAX GT</span><a href="https://109cinemas.net/osaka-expocity/establishment.html" target="_blank" rel="noopener noreferrer">劇場公式で確認 →</a></article></div></section></main>
-<link rel="stylesheet" href="assets/format-guide.css?v=20261202-trim3">
-<script src="js/cinelva-format-guide.js?v=20261202-trim3"></script>
+<section class="section expTabPanel" id="imax-gt-theaters" data-exp-panel="recommend"><div class="sectionHead"><div><div class="eyebrow">VERIFIED SCREENS</div><h2>IMAX GTを観られる映画館・スクリーン</h2></div><p>公式劇場ページでスクリーンまで確認できた国内のIMAX GT。通常のIMAXレーザーとは分けて表示します。</p></div><div class="gtTheaters"><article class="gtTheater"><b>グランドシネマサンシャイン 池袋</b><strong>シアター12</strong><span class="note">東京都 · IMAX GT</span><a href="https://www.cinemasunshine.co.jp/pages/gdcs/" target="_blank" rel="noopener noreferrer">劇場公式で確認 →</a></article><article class="gtTheater"><b>109シネマズ大阪エキスポシティ</b><strong>シアター11</strong><span class="note">大阪府 · IMAX GT</span><a href="https://109cinemas.net/osaka-expocity/establishment.html" target="_blank" rel="noopener noreferrer">劇場公式で確認 →</a></article></div></section></main>
+<link rel="stylesheet" href="assets/format-guide.css?v=20261205-ruler2">
+<script src="js/cinelva-format-guide.js?v=20261205-ruler2"></script>
 <script>
 (()=>{const b=document.getElementById("gMenuBtn"),d=document.getElementById("gDrawer"),m=document.getElementById("gDrawerMask"),x=document.getElementById("gDrawerClose");if(!b||!d||!m)return;const open=()=>{d.classList.add("show");m.classList.add("show")},close=()=>{d.classList.remove("show");m.classList.remove("show")};b.addEventListener("click",open);m.addEventListener("click",close);x&&x.addEventListener("click",close)})();
 </script>
@@ -678,7 +674,7 @@ function loadEvidence(){if(!evidencePromise)evidencePromise=Promise.all([fetch('
 const stars=n=>V7.stars(n);
 const THEATER_FORMAT={imax:'IMAX',dolby_cinema:'Dolby Cinema',motion:'4DX',screenx:'SCREENX'};
 function summary(k){return k==='imax'?'大画面・スケール感を重視':k==='dolby_cinema'?'黒・コントラストと立体音響を重視':k==='motion'?'座席の動きと環境効果を重視':k==='screenx'?'左右へ広がる視界を重視':'追加演出なしで作品に集中'}
-function tabFor(k){return k==='imax'?'aspect':k==='dolby_cinema'?'visual':k==='motion'||k==='screenx'?'special':null}
+function tabFor(k){return k==='imax'?'aspect':k==='dolby_cinema'?'visual':k==='motion'?'special':k==='screenx'?'screenx':null}
 function tabLabel(k){return k==='imax'?'画角を詳しく見る':k==='dolby_cinema'?'映像を詳しく見る':k==='motion'||k==='screenx'?'体感を詳しく見る':''}
 function sourcesHtml(row){return (row.sources||[]).map(s=>/^https:\/\//.test(String(s.url||''))?'<a target="_blank" rel="noopener noreferrer" href="'+esc(s.url)+'">'+esc(s.label||'公式情報')+' ↗</a>':'<span>'+esc(s.label||'')+'</span>').join('')}
 function actionsHtml(row){const t=tabFor(row.key),f=THEATER_FORMAT[row.key];return '<span class="formatScoreActions">'+(t?'<button type="button" class="formatScoreCta" data-go-tab="'+t+'">'+tabLabel(row.key)+' →</button>':'')+(f?'<a class="screenLink" href="theaters.html?format='+encodeURIComponent(f)+'">'+esc(row.name)+'対応スクリーンを見る →</a>':'')+'</span>'}
@@ -690,8 +686,8 @@ function renderSelectedMovie(){if(!selectedMovie){selectedMovieCard.hidden=true;
 function renderCandidates(){const shown=candidates.slice(0,visibleCandidateCount);candidateBox.innerHTML=shown.map((m,i)=>{const poster=candidatePoster(m),title=searchLabel(m)||'タイトル不明',original=searchOriginal(m),runtime=Number(m.runtime),date=String(m.release_date||m.releaseDate||m.date||'').slice(0,10),meta=[Number.isFinite(runtime)&&runtime>0?runtime+'分':'',/^\d{4}-\d{2}-\d{2}$/.test(date)?date.replaceAll('-','/'):/^\d{4}$/.test(String(m.year||''))?String(m.year)+'年':'',original&&normalizeSearchText(original)!==normalizeSearchText(title)?original:''].filter(Boolean).join(' · ');return '<button type="button" class="filmCandidate" role="option" data-candidate-index="'+i+'">'+(poster?'<img class="filmCandidatePoster" src="'+esc(poster)+'" alt="" loading="lazy" decoding="async">':'<span class="filmCandidatePosterFallback">NO IMAGE</span>')+'<span class="filmCandidateBody"><b>'+esc(title)+'</b><span class="filmCandidateMeta">'+esc(meta)+'</span></span></button>'}).join('')+(candidates.length>visibleCandidateCount?'<button type="button" class="candidateMore" data-candidate-more>さらに見る（残り'+(candidates.length-visibleCandidateCount)+'件）</button>':'');candidateBox.querySelectorAll('[data-candidate-index]').forEach(el=>{const m=shown[Number(el.dataset.candidateIndex)];window.CinelvaMovieIdentity?.hydrateCard(el,m)});candidateBox.hidden=!candidates.length;input.setAttribute('aria-expanded',candidates.length?'true':'false');candidateBox.querySelectorAll('[data-candidate-index]').forEach(el=>el.addEventListener('click',()=>{const i=Number(el.dataset.candidateIndex);selectedMovie=candidates[i];input.value=searchLabel(selectedMovie)||input.value;candidateBox.innerHTML='';candidateBox.hidden=true;input.setAttribute('aria-expanded','false');renderSelectedMovie();renderRecommendation()}));candidateBox.querySelector('[data-candidate-more]')?.addEventListener('click',()=>{visibleCandidateCount+=5;renderCandidates()})}
 async function fetchCandidateQuery(q,signal){const r=await fetch('https://cinelva-api.vongole-bianco-7.workers.dev/api/movies?q='+encodeURIComponent(q)+'&limit=100',{cache:'no-store',signal});if(!r.ok)throw new Error('HTTP '+r.status);return normalizePayload(await r.json())}
 async function loadCandidates(){const q=input.value.trim();if(q.length<2){candidates=[];candidateBox.hidden=true;input.setAttribute('aria-expanded','false');return}if(candidateRequest)candidateRequest.abort();candidateRequest=new AbortController();candidateBox.hidden=false;candidateBox.innerHTML='<div class="candidateState">候補を検索中…</div>';input.setAttribute('aria-expanded','true');visibleCandidateCount=5;try{let rows=await fetchCandidateQuery(q,candidateRequest.signal);let merged=mergeCandidates(rows,q),nq=normalizeSearchText(q),strong=merged.some(m=>normalizeSearchText(searchLabel(m))===nq||normalizeSearchText(searchOriginal(m))===nq);if(!strong&&q.length>=3){const broad=q.slice(0,3);const extra=await fetchCandidateQuery(broad,candidateRequest.signal);rows=rows.concat(extra);merged=mergeCandidates(rows,q)}candidates=merged;if(!candidates.length){candidateBox.innerHTML='<div class="candidateState">候補が見つかりませんでした。</div>';return}renderCandidates()}catch(e){if(e.name==='AbortError')return;candidateBox.hidden=false;candidateBox.innerHTML='<div class="candidateState">候補を取得できませんでした。入力を変えてお試しください。</div>';input.setAttribute('aria-expanded','true')}}
-async function renderRecommendation(){if(!selectedMovie)return;candidateBox.hidden=true;input.setAttribute('aria-expanded','false');const movie=selectedMovie,seq=++renderSeq;out.innerHTML='<div class="decisionNote">判定中…</div>';const db=await loadEvidence();if(seq!==renderSeq||movie!==selectedMovie)return;const m=Object.assign({},movie,{genres:movie.genres||movie.genre_names||[]}),rows=V7.scoreMovie(m,db),best=V7.pickBest(rows)||rows[0],others=rows.filter(r=>r!==best&&r.released!==false).sort((a,b)=>(b.recommendable===false?0:1)-(a.recommendable===false?0:1)||b.score-a.score),title=searchLabel(movie)||input.value.trim();out.innerHTML='<div class="decisionNote"><b>'+esc(title)+'</b>の上映方式の目安</div><div class="formatBest"><div class="formatBestLabel">いちばんのおすすめ</div><div class="formatBestHead"><b>'+esc(best.name)+'</b><strong>'+stars(best.score)+'</strong></div><p class="formatBestReason">'+esc(best.reason)+'</p>'+(evidenceHtml(best)?'':'<div class="formatBestState">'+esc(best.availability||'')+'</div>')+evidenceHtml(best)+actionsHtml(best)+'</div>'+(others.length?'<details class="formatOthers"><summary>ほかの方式を比べる（'+others.length+'）</summary>'+others.map(r=>'<div class="formatScore"><b>'+esc(r.name)+'</b><strong>'+stars(r.score)+'</strong><span class="formatScoreMeta"><span>'+esc(r.reason)+'</span><span class="formatStateLine">'+esc(r.availability||summary(r.key))+'</span>'+evidenceHtml(r)+actionsHtml(r)+'</span></div>').join('')+'</details>':'')+(V7.unconfirmedNote(rows)?'<div class="decisionNote formatUnconfirmed">'+esc(V7.unconfirmedNote(rows))+'</div>':'')+'<div class="decisionNote">※星は作品の特性と上映方式の相性を示す参考値です。星を付けるのは、この作品の公開を確認できた方式だけです。公式に確認できた上映・仕様は「確認できた根拠」に分けて表示します。IMAXはIMAXカメラ撮影または拡張画角を確認できた作品だけ採点し、通常画面の拡大上映は点数なしです。実際の上映有無・時間は劇場公式でご確認ください。</div>';out.querySelectorAll('[data-go-tab]').forEach(el=>el.addEventListener('click',()=>window.switchExperienceTab&&window.switchExperienceTab(el.dataset.goTab,true)))}
-input.addEventListener('input',()=>{selectedMovie=null;out.innerHTML='<div class="decisionNote">候補から作品を選んでください。</div>';clearTimeout(candidateTimer);candidateTimer=setTimeout(loadCandidates,250)});input.addEventListener('focus',()=>{if(candidates.length&&!selectedMovie){candidateBox.hidden=false;input.setAttribute('aria-expanded','true')}});
+async function renderRecommendation(){if(!selectedMovie)return;candidateBox.hidden=true;input.setAttribute('aria-expanded','false');const movie=selectedMovie,seq=++renderSeq;out.innerHTML='<div class="decisionNote">判定中…</div>';const db=await loadEvidence();if(seq!==renderSeq||movie!==selectedMovie)return;const m=Object.assign({},movie,{genres:movie.genres||movie.genre_names||[]}),rows=V7.scoreMovie(m,db),best=V7.pickBest(rows)||rows[0],others=rows.filter(r=>r!==best&&r.released!==false).sort((a,b)=>(b.recommendable===false?0:1)-(a.recommendable===false?0:1)||b.score-a.score),title=searchLabel(movie)||input.value.trim();if(window.showFormat)window.showFormat({dolby_cinema:1,imax:3,motion:5,screenx:7}[best.key]||0);out.innerHTML='<div class="decisionNote"><b>'+esc(title)+'</b>の上映方式の目安</div><div class="formatBest"><div class="formatBestLabel">いちばんのおすすめ</div><div class="formatBestHead"><b>'+esc(best.name)+'</b><strong>'+stars(best.score)+'</strong></div><p class="formatBestReason">'+esc(best.reason)+'</p>'+(evidenceHtml(best)?'':'<div class="formatBestState">'+esc(best.availability||'')+'</div>')+evidenceHtml(best)+actionsHtml(best)+'</div>'+(others.length?'<details class="formatOthers"><summary>ほかの方式を比べる（'+others.length+'）</summary>'+others.map(r=>'<div class="formatScore"><b>'+esc(r.name)+'</b><strong>'+stars(r.score)+'</strong><span class="formatScoreMeta"><span>'+esc(r.reason)+'</span><span class="formatStateLine">'+esc(r.availability||summary(r.key))+'</span>'+evidenceHtml(r)+actionsHtml(r)+'</span></div>').join('')+'</details>':'')+(V7.unconfirmedNote(rows)?'<div class="decisionNote formatUnconfirmed">'+esc(V7.unconfirmedNote(rows))+'</div>':'')+'<div class="decisionNote">※星は作品の特性と上映方式の相性を示す参考値です。星を付けるのは、この作品の公開を確認できた方式だけです。公式に確認できた上映・仕様は「確認できた根拠」に分けて表示します。IMAXはIMAXカメラ撮影または拡張画角を確認できた作品だけ採点し、通常画面の拡大上映は点数なしです。実際の上映有無・時間は劇場公式でご確認ください。</div>';out.querySelectorAll('[data-go-tab]').forEach(el=>el.addEventListener('click',()=>window.switchExperienceTab&&window.switchExperienceTab(el.dataset.goTab,true)))}
+input.addEventListener('input',()=>{selectedMovie=null;candidates=[];candidateBox.hidden=true;candidateBox.innerHTML='';input.setAttribute('aria-expanded','false');out.innerHTML='<div class="decisionNote">候補から作品を選んでください。</div>';clearTimeout(candidateTimer);candidateTimer=setTimeout(loadCandidates,250)});input.addEventListener('focus',()=>{if(candidates.length&&!selectedMovie){candidateBox.hidden=false;input.setAttribute('aria-expanded','true')}});
 })();</script>
 
 <script id="experience-tabs-js">
@@ -703,16 +699,25 @@ input.addEventListener('input',()=>{selectedMovie=null;out.innerHTML='<div class
   tabs.forEach(tab=>{const on=tab.dataset.expTab===key;tab.classList.toggle('active',on);tab.setAttribute('aria-selected',on?'true':'false')});
   panels.forEach(panel=>{const on=panel.dataset.expPanel===key;panel.hidden=true;if(on)panel.hidden=false});
  }
- window.switchExperienceTab=(key,scroll)=>{show(key);if(scroll){const nav=document.querySelector('.expTabs');if(nav)nav.scrollIntoView({behavior:'smooth',block:'start'})}};
+ window.switchExperienceTab=(key,scroll)=>{const asked=key;const preset={visual:1,special:5,screenx:7}[key];if(preset!==undefined||key==='audio'||key==='aspect')key='recommend';if(key==='price')key='theater';if(preset!==undefined&&window.showFormat)window.showFormat(preset);show(key);if(scroll){const to=document.querySelector(['aspect','audio','visual','special','screenx'].includes(asked)?'#aspect':asked==='price'?'#format-prices':'.expTabs');if(to)to.scrollIntoView({behavior:'smooth',block:'start'})}};
  tabs.forEach(tab=>tab.addEventListener('click',()=>window.switchExperienceTab(tab.dataset.expTab,false)));
- const qs=new URLSearchParams(location.search),want=qs.get('tab')||location.hash.replace(/^#/,''),valid=tabs.map(t=>t.dataset.expTab);
+ const qs=new URLSearchParams(location.search),raw=qs.get('tab')||location.hash.replace(/^#/,''),want=['aspect','visual','audio','special','screenx'].includes(raw)?'recommend':raw==='price'?'theater':raw,valid=tabs.map(t=>t.dataset.expTab);
  show(valid.includes(want)?want:'recommend');
+ if(want!==raw&&raw){const to=document.querySelector(raw==='price'?'#format-prices':'#aspect');if(to)requestAnimationFrame(()=>to.scrollIntoView({block:'start'}))}
 })();
 </script>
 <footer class="cinelvaLegalFooter" style="max-width:860px;margin:0 auto;padding:24px 18px 50px;color:#8b9099;font-size:12px;line-height:1.7;overflow-wrap:anywhere">This product uses the TMDB API but is not endorsed or certified by TMDB.<br>IMAX、Dolby Cinema、Dolby Atmos、4DX、ScreenXなどの名称は各社の商標または登録商標です。Cinelvaは各社と提携・承認関係にありません。<br><a href="credits.html" style="color:#9dc8ff">Credits / Data Sources</a></footer>
 <script>
-(()=>{const root=document.getElementById('ratioSlider');if(!root)return;const input=root.querySelector('#ratioSliderInput'),val=root.querySelector('#ratioSliderValue'),name=root.querySelector('#ratioSliderName'),bars=root.querySelectorAll('.ratioStage i'),chips=[...root.querySelectorAll('.ratioPresets button')];
-function update(){const r=Number(input.value)/100,bar=(1-1.43/r)/2*100;bars.forEach(b=>b.style.height=Math.max(0,bar)+'%');val.textContent=r.toFixed(2)+':1';name.textContent=r<1.6?'IMAX GT（元画像のまま）':r<2.1?'IMAX（上下が少し隠れる）':'シネマスコープ（上下が大きく隠れる）';chips.forEach(c=>c.setAttribute('aria-pressed',String(Math.abs(Number(c.dataset.r)-Number(input.value))<8)))}
-input.addEventListener('input',update);chips.forEach(c=>c.addEventListener('click',()=>{input.value=c.dataset.r;update()}));update()})();
+(()=>{const root=document.getElementById('ratioSlider');if(!root)return;const $=q=>root.querySelector(q),input=$('#ratioSliderInput'),val=$('#ratioSliderValue'),name=$('#ratioSliderName'),stage=$('.ratioStage'),room=$('#fmtRoom'),link=$('#fmtLink'),bars=root.querySelectorAll('.ratioStage i'),chips=[...root.querySelectorAll('.ratioPresets button')];
+const list=[['通常上映',2.39,'lookNormal','5.1 / 7.1ch','なし','s71',''],['Dolby Cinema',2.39,'lookDolby','Dolby Atmos（頭上も）','なし','atmos','Dolby Cinema'],['IMAXデジタル',1.9,'lookDigital','6ch','なし','s6','IMAX'],['IMAXレーザー',1.9,'lookLaser','主に12ch','なし','s12','IMAX'],['IMAXレーザー/GT',1.43,'lookLaser','12ch','なし','s12','IMAX GT'],['4DX',2.39,'lookPlain','劇場による','揺れ・風・水・光','s71 mute','4DX'],['MX4D',2.39,'lookPlain','劇場による','細かな揺れ・風・水','s71 mute','MX4D'],['ScreenX',2.39,'lookPlain','劇場による','左右の壁まで映像','s71 mute','SCREENX']];
+const front=[[50,12],[20,16],[80,16]],sur=[[10,58],[90,58]],rear=[[28,90],[72,90]],top=[[34,40],[66,40],[34,70],[66,70]];
+const layouts={s71:[[...front,...sur,...rear],[]],atmos:[[...front,...sur,...rear],top],s6:[[...front,[50,30],...rear],[]],s12:[[...front,[50,30],...rear],[[6,46],[94,46],...top]]};
+function update(){const v=Number(input.value),[label,r,look,sound,feel,spk,fmt]=list[v],bar=(1-1.43/r)/2*100,kind=v===5?' is4dx':v===6?' isMx4d':v===7?' isScreenx':'';bars.forEach(b=>b.style.height=Math.max(0,bar)+'%');name.textContent=label;val.textContent=v>=5?'':r.toFixed(2)+':1';stage.className='ratioStage '+look+kind;
+const [key,mute]=spk.split(' '),[base,add]=layouts[key],dot=(c,[x,y])=>'<i class="'+c+'" style="left:'+x+'%;top:'+y+'%"></i>';room.className='fmtRoom'+(mute?' mute':'');room.innerHTML='<b></b>'+base.map(p=>dot('',p)).join('')+add.map(p=>dot('add',p)).join('')+(key==='atmos'?'<em></em>':'');
+$('#fmtSound').textContent=sound;$('#fmtFeel').textContent=feel;link.hidden=!fmt;if(fmt)link.href='theaters.html?format='+encodeURIComponent(fmt);chips.forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.v===input.value)))}
+input.addEventListener('input',update);chips.forEach(c=>c.addEventListener('click',()=>{input.value=c.dataset.v;update()}));update();
+const modes=[...document.querySelectorAll('.fmtModes button')],cards=document.getElementById('fmtList');const mode=k=>{const asList=k==='list';root.hidden=asList;cards.hidden=!asList;modes.forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mode===k)))};modes.forEach(m=>m.addEventListener('click',()=>mode(m.dataset.mode)));
+window.showFormat=v=>{mode('bar');input.value=v;update()};
+const q=new URLSearchParams(location.search),alias={visual:1,special:5,screenx:7}[q.get('tab')||location.hash.slice(1)];if(alias!==undefined)window.showFormat(alias)})();
 </script>
 </body></html>

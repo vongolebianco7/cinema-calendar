@@ -21,10 +21,11 @@ class ExperienceImaxCoverageTests(unittest.TestCase):
         text = (ROOT/'experience.html').read_text(encoding='utf-8')
         self.assertIn('id="formatFinder"', text)
         self.assertIn('data-exp-tab="recommend"', text)
-        self.assertIn('data-exp-tab="aspect"', text)
-        self.assertIn('data-exp-tab="visual"', text)
-        self.assertIn('data-exp-tab="audio"', text)
-        self.assertIn('data-exp-tab="special"', text)
+        self.assertIn('data-exp-tab="theater"', text)
+        for merged in ('aspect', 'visual', 'audio', 'special', 'price'):
+            self.assertNotIn(f'data-exp-tab="{merged}"', text)
+        for section in ('aspect', 'audio', 'special'):
+            self.assertIn(f'id="{section}"', text)
         self.assertNotIn('id="experienceCompare"', text)
         self.assertIn('作品から上映方式を選ぶ', text)
         self.assertIn('通常上映', text)

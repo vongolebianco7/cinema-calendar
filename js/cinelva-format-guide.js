@@ -76,21 +76,36 @@
       }).join('') + '</div>';
   }
 
+  // 料金のものさし: 一般料金と割引料金の合計(追加料金込み)を、同じ目盛りの上に帯で並べる。
+  const SCALE = { min: 1000, max: 3600 };
+  const at = v => (v - SCALE.min) / (SCALE.max - SCALE.min) * 100;
+  const span = r => yen(r.min).replace('円', '') + (r.max !== r.min ? '〜' + yen(r.max) : '円');
+  const band = (cls, r) => '<i class="' + cls + '" style="left:' + at(r.min).toFixed(1) + '%;width:' + (at(r.max) - at(r.min)).toFixed(1) + '%"></i>';
+  const RULER_ROWS = [{ key: 'standard', name: '通常上映', min: 0, max: 0 }].concat(SURCHARGES);
+  function rulerHtml(discountId) {
+    const d = BASE_PRICES.find(x => x.id === discountId) || BASE_PRICES[1];
+    const guide = band('fgGuide', priceRange('general', 'standard'));
+    return RULER_ROWS.map(s => {
+      const g = priceRange('general', s.key), c = priceRange(d.id, s.key);
+      return '<div class="fgRule" data-key="' + s.key + '"><div class="fgRuleHead"><b>' + esc(s.name) + '</b><span>' + (s.max ? '+' + span(s) : '追加なし') + '</span></div>' +
+        '<div class="fgTrack">' + guide + band('fgOff', c) + band('fgFull', g) + '</div>' +
+        '<div class="fgNums"><span class="off">' + span(c) + '</span><span class="full">' + span(g) + '</span></div></div>';
+    }).join('') + '<div class="fgAxis">' + [1000, 2000, 3000].map(v => '<span style="left:' + at(v).toFixed(1) + '%">' + yen(v) + '</span>').join('') + '</div>';
+  }
   function renderPrice(host) {
+    const discounts = BASE_PRICES.filter(b => b.id !== 'general');
     host.innerHTML =
-      '<h3 class="fgH3">追加料金の目安</h3><p class="fgLead">主要な映画館チェーンの料金案内（2026年12月確認）をもとにした幅です。劇場や作品によって変わります。</p>' +
-      '<div class="fgPriceList">' + SURCHARGES.map(s => '<div class="fgPrice"><b>' + esc(s.name) + '</b><strong>+' + yen(s.min) + (s.max !== s.min ? '〜' + yen(s.max) : '') + '</strong>' + (s.note ? '<span>' + esc(s.note) + '</span>' : '') + '</div>').join('') + '</div>' +
-      '<h3 class="fgH3">合計いくら？</h3><p class="fgLead">追加料金は割引料金にもそのまま上乗せされます。サービスデーなら、特殊上映でも一般料金とほぼ同じ金額で観られます。</p>' +
-      '<div class="fgCalc"><label>料金<select id="fgBase">' + BASE_PRICES.map(b => '<option value="' + b.id + '">' + esc(b.label) + '</option>').join('') + '</select></label>' +
-      '<label>上映方式<select id="fgFmt">' + SURCHARGES.map(s => '<option value="' + s.key + '">' + esc(s.name) + '</option>').join('') + '</select></label>' +
-      '<div class="fgTotal" id="fgTotal" aria-live="polite"></div></div>' +
-      '<p class="fgLead">招待券や一部の割引は特殊上映に使えない劇場があります。</p>' +
+      '<h3 class="fgH3">料金のものさし</h3><p class="fgLead">金色が一般、青が割引の合計額です。薄い縦の帯は、一般で通常上映を観る金額です。</p>' +
+      '<div class="fgChips" role="group" aria-label="比べる割引">' + discounts.map((b, n) => '<button type="button" data-discount="' + b.id + '" aria-pressed="' + (n === 0) + '">' + esc(b.label.replace('（水曜など）', '')) + '</button>').join('') + '</div>' +
+      '<div class="fgRuler" id="fgRuler" aria-live="polite">' + rulerHtml(discounts[0].id) + '</div>' +
+      '<p class="fgLead">主要な映画館チェーンの料金案内（2026年12月確認）をもとにした幅です。IMAX GTの劇場は+800円、ULTRA 4DXは+1,500円前後です。招待券や一部の割引は特殊上映に使えない劇場があります。</p>' +
       '<div class="fgLinks"><a class="fgMore" href="theaters.html#discounts">劇場ごとの割引を見る →</a>' +
       PRICE_SOURCES.map(s => '<a class="fgSrc" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.label) + ' ↗</a>').join('') + '</div>';
-    const base = host.querySelector('#fgBase'), fmt = host.querySelector('#fgFmt'), total = host.querySelector('#fgTotal');
-    const update = () => { const r = priceRange(base.value, fmt.value), b = BASE_PRICES.find(x => x.id === base.value);
-      total.innerHTML = '<span>' + esc(b.label) + '（' + yen(b.min) + (b.max !== b.min ? '〜' + yen(b.max) : '') + '）＋追加料金</span><strong>' + yen(r.min) + (r.max !== r.min ? '〜' + yen(r.max) : '') + '</strong>'; };
-    base.addEventListener('change', update); fmt.addEventListener('change', update); update();
+    const chips = [...host.querySelectorAll('[data-discount]')];
+    chips.forEach(c => c.addEventListener('click', () => {
+      host.querySelector('#fgRuler').innerHTML = rulerHtml(c.dataset.discount);
+      chips.forEach(x => x.setAttribute('aria-pressed', String(x === c)));
+    }));
   }
 
   /* ---------- ⑥ 判定結果の整理と共有画像 ---------- */
@@ -162,6 +177,9 @@
   const RENDERERS = { theater: ['fgTheater', renderTheater], price: ['fgPrice', renderPrice] };
   const done = new Set();
   function ensure(key) {
+    if (key === 'theater' || key === 'price') { render('theater'); render('price'); }
+  }
+  function render(key) {
     const r = RENDERERS[key]; if (!r || done.has(key)) return; const host = document.getElementById(r[0]); if (!host) return;
     done.add(key); Promise.resolve(r[1](host)).catch(() => { host.innerHTML = '<p class="fgEmpty">読み込めませんでした。時間をおいてお試しください。</p>'; });
   }

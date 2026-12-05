@@ -102,10 +102,9 @@ html[data-theme="light"] .sectionSubHead h3{color:var(--text)!important}
 .wipeLaser,.wipeDigital{position:absolute;inset:0;overflow:hidden}
 .wipeLaser::before,.wipeDigital::before{content:"";position:absolute;inset:0;background:var(--aspect-base,linear-gradient(180deg,#06182b,#052c3c)) center/cover}
 .wipeLaser::before,.wipeDigital::before{background-size:260%;background-position:50% 45%}
-.wipeLaser::before{filter:brightness(1.18) contrast(1.18) saturate(1.15)}
+.wipeLaser::before{filter:brightness(1.08) contrast(1.08) saturate(1.06)}
 .wipeDigital{clip-path:inset(0 calc(100% - var(--wipe)) 0 0)}
-.wipeDigital::before{inset:-6px;filter:blur(1.8px) brightness(.85) contrast(.8) saturate(.8)}
-.wipeDigital::after{content:"";position:absolute;inset:0;background:#6d7f8c;opacity:.16;mix-blend-mode:screen}
+.wipeDigital::before{inset:-2px;filter:blur(.35px) brightness(1.02) contrast(1.02)}
 .imaxWipeStage b{position:absolute;top:10px;padding:5px 9px;border-radius:8px;background:#000a;font-size:13px;color:#fff!important}
 .imaxWipeStage .tagL{left:10px}.imaxWipeStage .tagR{right:10px}
 .wipeBar{position:absolute;top:0;bottom:0;left:var(--wipe);width:2px;margin-left:-1px;background:#fff}
@@ -114,10 +113,10 @@ html[data-theme="light"] .sectionSubHead h3{color:var(--text)!important}
 /* 方式ごとの画角＋色合い: 同じ1.43:1の枠に、映る範囲だけを表示する */
 .ratioCompareExact .fmtFrame{aspect-ratio:1.43/1;display:flex;align-items:center;background:#000;border-radius:10px;overflow:hidden}
 .ratioCompareExact .fmtFrame .ratioViewport{border-radius:0}
-.ratioViewport.lookNormal{filter:brightness(.82) contrast(.86) saturate(.82)}
-.ratioViewport.lookDigital{filter:brightness(.92) contrast(.9) saturate(.9) blur(.6px)}
-.ratioViewport.lookLaser{filter:brightness(1.14) contrast(1.14) saturate(1.14)}
-.ratioViewport.lookDolby{filter:brightness(.98) contrast(1.42) saturate(1.25)}
+.ratioViewport.lookNormal{filter:brightness(.96) contrast(.97) saturate(.96)}
+.ratioViewport.lookDigital{filter:brightness(1.02) contrast(1.03) saturate(1.02)}
+.ratioViewport.lookLaser{filter:brightness(1.09) contrast(1.09) saturate(1.07)}
+.ratioViewport.lookDolby{filter:brightness(.99) contrast(1.24) saturate(1.14)}
 .digitalExact strong{color:#8fa9b8}.dolbyExact strong{color:#bc70ff}
 .fmtModes{display:flex;gap:8px;margin-top:16px}
 .fmtModes button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--fg-card);color:var(--text);font:inherit;font-size:14px;font-weight:800;cursor:pointer}
@@ -125,10 +124,10 @@ html[data-theme="light"] .sectionSubHead h3{color:var(--text)!important}
 .ratioSlider[hidden],.ratioCompareExact[hidden]{display:none}
 .ratioSlider .ratioStage{transition:filter .25s}
 .ratioSlider .ratioStage i{transition:height .25s}
-.ratioStage.lookNormal{filter:brightness(.82) contrast(.86) saturate(.82)}
-.ratioStage.lookDigital{filter:brightness(.92) contrast(.9) saturate(.9) blur(.6px)}
-.ratioStage.lookLaser{filter:brightness(1.14) contrast(1.14) saturate(1.14)}
-.ratioStage.lookDolby{filter:brightness(.98) contrast(1.42) saturate(1.25)}
+.ratioStage.lookNormal{filter:brightness(.96) contrast(.97) saturate(.96)}
+.ratioStage.lookDigital{filter:brightness(1.02) contrast(1.03) saturate(1.02)}
+.ratioStage.lookLaser{filter:brightness(1.09) contrast(1.09) saturate(1.07)}
+.ratioStage.lookDolby{filter:brightness(.99) contrast(1.24) saturate(1.14)}
 .ratioSlider .ratioPresets{flex-wrap:wrap}
 .ratioSlider .ratioPresets button{flex:1 1 30%}
 .ratioSlider .ratioPresets button[aria-pressed="true"]{border-color:#5bc8ff;border-width:2px}

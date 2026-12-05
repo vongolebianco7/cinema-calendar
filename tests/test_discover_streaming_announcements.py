@@ -102,5 +102,55 @@ class DiscoveryTests(unittest.TestCase):
             self.assertEqual(result["verified_catalog_matches"], 0)
 
 
+    def _feed_config(self, root):
+        config = root / "feeds.json"
+        config.write_text(json.dumps({"feeds": [
+            {"service": "Netflix", "url": "https://about.netflix.com/feed"},
+            {"service": "Apple TV+", "url": "https://www.apple.com/tv-pr/feed"},
+        ]}), encoding="utf-8")
+        return config
+
+    def test_one_timing_out_feed_is_skipped_after_retry(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            config = self._feed_config(root)
+            calls = []
+
+            class Response:
+                def __enter__(self):
+                    return self
+                def __exit__(self, *args):
+                    return False
+                def geturl(self):
+                    return "https://www.apple.com/tv-pr/feed"
+                def read(self, limit):
+                    return b"<rss><channel><item><title>Apple TV announces film Example</title><link>https://www.apple.com/tv-pr/news/2026/example/</link></item></channel></rss>"
+
+            def opener(request, timeout):
+                calls.append(request.full_url)
+                if "netflix" in request.full_url:
+                    raise TimeoutError("read timed out")
+                return Response()
+
+            public_dns = [(2, 1, 6, "", ("93.184.216.34", 443))]
+            with patch("scripts.discover_streaming_announcements.socket.getaddrinfo", return_value=public_dns):
+                self.assertEqual(discover(config, root / "out.json", opener=opener,
+                                          now=datetime(2026, 11, 18, 1, 23, tzinfo=timezone.utc)), 1)
+            self.assertEqual(sum("netflix" in url for url in calls), 2)
+
+    def test_all_feeds_failing_still_raises(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            config = self._feed_config(root)
+
+            def opener(request, timeout):
+                raise TimeoutError("read timed out")
+
+            public_dns = [(2, 1, 6, "", ("93.184.216.34", 443))]
+            with patch("scripts.discover_streaming_announcements.socket.getaddrinfo", return_value=public_dns):
+                with self.assertRaisesRegex(RuntimeError, "All official feeds failed"):
+                    discover(config, root / "out.json", opener=opener)
+
+
 if __name__ == "__main__":
     unittest.main()

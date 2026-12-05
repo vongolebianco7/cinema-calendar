@@ -16,18 +16,69 @@
   let kind = '', index = 0, pinned = false, start = 0, frame = 0, visible = true;
   const rnd = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
 
+  const shade = (y0, y1, stops) => { const g = ctx.createLinearGradient(0, y0, 0, y1); stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c)); return g; };
+  function path(d, fill, stroke, width) {
+    ctx.beginPath(); d();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); }
+  }
+  // 後ろから見た映画館の座席。原点は座席の下端中央。画面の青い光が上の縁に当たる。
+  function seat(sw, h) {
+    const u = h * .01, x = sw / 2;
+    // ひじ掛け(上面のパッドとドリンクホルダー)
+    for (const d of [-1, 1]) {
+      const ax = d * sw * .54;
+      path(() => ctx.rect(ax - sw * .045, -u * 8, sw * .09, u * 14), shade(-u * 8, u * 5, ['#22252a', '#08090a']));
+      path(() => ctx.roundRect(ax - sw * .095, -u * 10.5, sw * .19, u * 3.6, u * 1.8), shade(-u * 10.5, -u * 7, ['#4a515b', '#17191d']), 'rgba(0,0,0,.8)');
+      path(() => ctx.ellipse(ax, -u * 9.3, sw * .05, u * .8, 0, 0, 7), '#030304', 'rgba(170,200,230,.4)', .8);
+    }
+    // 背もたれ(肩が丸く、腰で少し絞れる)
+    const back = () => {
+      ctx.moveTo(-x * .86, u * 5); ctx.bezierCurveTo(-x * .8, -u * 7, -x * 1.02, -u * 13, -x * .94, -u * 18);
+      ctx.quadraticCurveTo(-x * .88, -u * 23.5, -x * .48, -u * 23); ctx.quadraticCurveTo(0, -u * 21.5, x * .48, -u * 23);
+      ctx.quadraticCurveTo(x * .88, -u * 23.5, x * .94, -u * 18); ctx.bezierCurveTo(x * 1.02, -u * 13, x * .8, -u * 7, x * .86, u * 5); ctx.closePath();
+    };
+    path(back, shade(-u * 23, u * 3, ['#8f2733', '#58101a', '#24050a']), '#1d0407', 1.2);
+    // 左右の丸み(光と影)
+    ctx.save(); ctx.beginPath(); back(); ctx.clip();
+    const side = ctx.createLinearGradient(-x, 0, x, 0);
+    [[0, 'rgba(0,0,0,.6)'], [.2, 'rgba(255,190,190,.1)'], [.3, 'rgba(0,0,0,.12)'], [.5, 'rgba(255,200,200,.12)'], [.7, 'rgba(0,0,0,.12)'], [.8, 'rgba(255,190,190,.1)'], [1, 'rgba(0,0,0,.6)']].forEach(s => side.addColorStop(s[0], s[1]));
+    ctx.fillStyle = side; ctx.fillRect(-x * 1.1, -u * 26, sw * 1.1, u * 32);
+    ctx.fillStyle = shade(-u * 16, u * 2, ['rgba(0,0,0,0)', 'rgba(0,0,0,.45)']); ctx.fillRect(-x * 1.1, -u * 16, sw * 1.1, u * 24);
+    // 革のしわと細かな質感
+    for (let i = 0; i < 70; i++) { ctx.fillStyle = i % 2 ? 'rgba(255,205,205,.09)' : 'rgba(0,0,0,.18)'; ctx.fillRect((rnd(i + 61) - .5) * sw, -u * 23 * rnd(i + 97), 1.2, .8); }
+    ctx.restore();
+    // 縫い目
+    ctx.setLineDash([2.5, 2]);
+    for (const d of [-1, 1]) path(() => { ctx.moveTo(d * x * .58, -u * 21.5); ctx.bezierCurveTo(d * x * .7, -u * 15, d * x * .5, -u * 9, d * x * .56, -u * 2); }, null, 'rgba(255,170,170,.3)', .8);
+    ctx.setLineDash([]);
+    // 背面の樹脂カバー
+    path(() => ctx.roundRect(-x * .66, -u * 6.5, sw * .66, u * 13, [sw * .16, sw * .16, 2, 2]), shade(-u * 6.5, u * 4, ['#33373e', '#15171a', '#08090a']), 'rgba(0,0,0,.8)');
+    path(() => { ctx.moveTo(-x * .46, -u * 5.4); ctx.quadraticCurveTo(0, -u * 6.6, x * .46, -u * 5.4); }, null, 'rgba(180,205,235,.35)', 1);
+    // ヘッドレスト(支柱と、左右が少し前に出るクッション)
+    for (const d of [-1, 1]) path(() => ctx.rect(d * x * .24 - sw * .025, -u * 25.5, sw * .05, u * 4), shade(-u * 25.5, -u * 21.5, ['#aab2bc', '#3d4249']));
+    const head = () => {
+      ctx.moveTo(-x * .6, -u * 25); ctx.bezierCurveTo(-x * .72, -u * 31, -x * .55, -u * 33.5, -x * .3, -u * 32.5);
+      ctx.quadraticCurveTo(0, -u * 31.6, x * .3, -u * 32.5); ctx.bezierCurveTo(x * .55, -u * 33.5, x * .72, -u * 31, x * .6, -u * 25);
+      ctx.quadraticCurveTo(x * .52, -u * 23.6, x * .36, -u * 24); ctx.quadraticCurveTo(0, -u * 24.8, -x * .36, -u * 24); ctx.quadraticCurveTo(-x * .52, -u * 23.6, -x * .6, -u * 25); ctx.closePath();
+    };
+    path(head, shade(-u * 33, -u * 24, ['#a33440', '#64131d', '#30070c']), '#1d0407', 1.2);
+    path(() => { ctx.moveTo(-x * .48, -u * 28.4); ctx.quadraticCurveTo(0, -u * 27.4, x * .48, -u * 28.4); }, null, 'rgba(0,0,0,.45)', 1.4);
+    // 画面の光の反射
+    path(() => { ctx.moveTo(-x * .56, -u * 31.2); ctx.quadraticCurveTo(-x * .48, -u * 33.2, -x * .3, -u * 32.4); ctx.quadraticCurveTo(0, -u * 31.5, x * .3, -u * 32.4); ctx.quadraticCurveTo(x * .48, -u * 33.2, x * .56, -u * 31.2); }, null, 'rgba(150,215,255,.8)', 1.3);
+    path(() => { ctx.moveTo(-x * .9, -u * 19.6); ctx.quadraticCurveTo(-x * .84, -u * 23.2, -x * .62, -u * 23.1); ctx.moveTo(x * .62, -u * 23.1); ctx.quadraticCurveTo(x * .84, -u * 23.2, x * .9, -u * 19.6); }, null, 'rgba(150,215,255,.6)', 1.2);
+  }
   function seats(w, h, fx, t) {
     const n = 4, sw = w / 5.2, gap = (w - n * sw) / (n + 1), beat = Math.sin(t * 9);
+    ctx.fillStyle = shade(h * .8, h, ['rgba(0,0,0,0)', 'rgba(0,0,0,.88)']); ctx.fillRect(0, h * .8, w, h * .2);
     for (let i = 0; i < n; i++) {
       let angle = 0, lift = 0;
       if (fx === 'tilt') { angle = Math.sin(t * 4.2) * .2; lift = Math.sin(t * 8.4) * h * .018; }
       if (fx === 'thump') lift = -Math.pow(Math.max(0, beat), 6) * h * .07;
       ctx.save();
-      ctx.translate(gap + i * (sw + gap) + sw / 2, h * 1.04 + lift);
+      ctx.translate(gap + i * (sw + gap) + sw / 2, h * 1.045 + lift);
       ctx.rotate(angle);
-      ctx.fillStyle = '#17090c'; ctx.strokeStyle = '#d8434e'; ctx.lineWidth = Math.max(1.5, w / 260);
-      ctx.beginPath(); ctx.roundRect(-sw / 2, -h * .21, sw, h * .25, sw * .22); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.roundRect(-sw * .27, -h * .285, sw * .54, h * .085, sw * .16); ctx.fill(); ctx.stroke();
+      seat(sw, h);
       ctx.restore();
       if (fx === 'tilt' || fx === 'thump') motion(gap + i * (sw + gap) + sw / 2, h, sw, fx, t);
     }

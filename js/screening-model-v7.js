@@ -259,5 +259,19 @@
     const src=row.sources&&row.sources.length?`<div class="screeningSources">${row.sources.map(s=>s.url?`<a target="_blank" rel="noopener noreferrer" href="${String(s.url)}">${String(s.label||'公式情報')} ↗</a>`:`<span>${String(s.label||'')}</span>`).join('')}</div>`:'';
     return `${sub}<div class="screeningReason">${row.reason}</div><div class="screeningEvidenceState">${row.availability}</div>${src}`;
   }
-  return {ORDER,LABELS,stars,normTitle,evidenceFor,extractedTraits,scoreMovie,pickBest,unconfirmedNote,renderReason};
+  // The one detail-screen presentation, shared by the calendar and work search so both read identically.
+  const EXP_TAB={imax:'aspect',dolby_cinema:'visual',motion:'special',screenx:'screenx'};
+  const escapeHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function detailSection(m,db){
+    const rows=scoreMovie(m,db),best=pickBest(rows);
+    const cards=rows.filter(x=>x.released!==false).map(x=>{
+      const sub=x.subscores?`<div class="small subscoreGrid" style="margin-top:5px;display:grid;grid-template-columns:max-content max-content;column-gap:6px;row-gap:2px;align-items:center"><span>映像</span><span>${stars(x.subscores.picture)}</span><span>音響</span><span>${stars(x.subscores.audio)}</span></div>`:'';
+      const src=(x.sources||[]).length?`<div class="small" style="margin-top:6px">${x.sources.map(a=>/^https?:\/\//.test(String(a.url||''))?`<a target="_blank" rel="noopener noreferrer" href="${escapeHtml(a.url)}">${escapeHtml(a.label||'公式情報')} ↗</a>`:`<span>${escapeHtml(a.label)}</span>`).join('　')}</div>`:'';
+      const more=EXP_TAB[x.key]?`<a class="experienceFormatLink" href="experience.html?tab=${EXP_TAB[x.key]}">${escapeHtml(x.name)}の違いを見る →</a>`:'';
+      return `<div class="experienceFitCard${Number(x.score)>=4?' best':''}${x===best?' recommended':''}" data-format-key="${x.key}"><span><b>${escapeHtml(x.name)}</b>${x===best?'<small class="formatCompactRecommended">おすすめ</small>':''}<em class="experienceStars" aria-label="${x.score>0?x.score+' / 5':'点数なし'}">${stars(x.score)}</em></span>${sub}<small>${escapeHtml(x.reason)}</small><div class="small" style="margin-top:6px">${escapeHtml(x.availability)}</div>${src}${more}</div>`;
+    }).join('');
+    const unconfirmed=unconfirmedNote(rows);
+    return `<section class="section detailSection experienceFit" data-screening-section><h3>劇場で観るなら、どの上映方式？</h3><p class="small" style="margin:0 0 12px">★は作品と上映方式の相性を示す参考値です。この作品の公開を確認できた方式だけを判定します。</p><div class="experienceFitGrid">${cards}</div>${unconfirmed?`<p class="small formatUnconfirmed" style="margin-top:9px">${escapeHtml(unconfirmed)}</p>`:''}<p class="small" style="margin-top:9px">実際の上映方式・設備・上映時刻は劇場の公式案内をご確認ください。「公開未確認」は非対応を意味しません。IMAXはIMAXカメラ撮影または拡張画角を確認できた作品だけに点数をつけ、通常画面の拡大上映は点数なしとします。</p><a class="experienceTheaterLink" href="experience.html">上映方式の違いを見る →</a></section>`;
+  }
+  return {detailSection,ORDER,LABELS,stars,normTitle,evidenceFor,extractedTraits,scoreMovie,pickBest,unconfirmedNote,renderReason};
 });

@@ -1,0 +1,33 @@
+/* Screening-format section shared by the calendar and work-search details. */
+.experienceFitGrid{display:grid;gap:9px}
+.experienceFitCard{display:block;padding:13px 14px;border:1px solid #ffffff18;border-radius:14px;background:linear-gradient(135deg,#11161d,#0b0d11);color:inherit;text-decoration:none}
+.experienceFitCard span{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.experienceFitCard b{font-size:15px}
+.experienceFitCard em{font-style:normal;font-size:12px;color:#aeb8c8;border:1px solid #ffffff18;border-radius:999px;padding:3px 8px}
+.experienceFitCard small{display:block;color:#b8c0cc;line-height:1.55;margin-top:7px}
+.experienceFitCard i{display:block;font-style:normal;font-size:12px;font-weight:800;margin-top:8px;color:#8dcfff}
+.experienceFormatLink{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:var(--gold,#d6b45f);text-decoration:none}
+.experienceTheaterLink{display:block;margin-top:11px;padding:12px 14px;border-radius:12px;background:#ffffff0c;border:1px solid #ffffff16;color:#fff;text-decoration:none;font-weight:800;font-size:13px}
+.experienceFitCard.best{border-color:#75652f;background:linear-gradient(135deg,#191710,#0b0d11)}
+.experienceStars{font-style:normal!important;color:#f0c86a!important;border:0!important;padding:0!important;font-size:12px!important;letter-spacing:.03em!important}
+@media(max-width:760px){#detail .experienceFitGrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+#detail .experienceFitCard{min-width:0!important;padding:10px!important}
+#detail .experienceFitCard span{flex-wrap:wrap;gap:2px!important}
+#detail .experienceFitCard small{font-size:12px!important;line-height:1.5!important}
+#detail .experienceFitCard .small{font-size:12px!important}
+#detail .experienceFitCard .experienceStars{font-size:12px!important}
+}
+#detail .experienceFitGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.experienceFitCard:has(.experienceStars[aria-label^="4"]),.experienceFitCard:has(.experienceStars[aria-label^="5"]){outline:2px solid #d6ae56;outline-offset:-2px;border-radius:12px}
+@media(min-width:400px){.experienceFitGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.experienceFitCard{min-width:0;padding:10px}
+.experienceFitCard b{font-size:13px}
+.experienceFitCard small{font-size:12px}
+}
+.experienceFitCard.best{outline:2px solid #d6ae56;outline-offset:-2px}
+html[data-theme="light"] .experienceFitCard{background:#fffefa!important;color:#242521!important;border:1px solid #d2cbc1!important;box-shadow:0 2px 8px #00000008}
+html[data-theme="light"] .experienceFitCard span,html[data-theme="light"] .experienceFitCard b{color:#242521!important}
+html[data-theme="light"] .experienceFitCard em{color:#665126!important;background:#f2ece1!important;border:1px solid #c5b18d!important}
+html[data-theme="light"] .experienceFitCard small{color:#53564f!important}
+html[data-theme="light"] .experienceFitCard i{color:#24628c!important}
+html[data-theme="light"] .experienceTheaterLink{background:#f0eae0!important;color:#2f302d!important;border:1px solid #d6cdbf!important}

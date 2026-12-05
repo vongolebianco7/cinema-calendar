@@ -34,17 +34,17 @@
     return { min: b.min + s.min, max: b.max + s.max };
   }
   const PRICE_SOURCES = [
-    { label: '109シネマズ 料金案内（公式PDF）', url: 'https://109cinemas.net/images/theater/20260528/20260528price_all.pdf' },
-    { label: 'TOHOシネマズ 川崎 料金（公式）', url: 'https://www.tohotheater.jp/theater/010/price.html' }
+    { label: '出典：109シネマズ', url: 'https://109cinemas.net/images/theater/20260528/20260528price_all.pdf' },
+    { label: 'TOHOシネマズ', url: 'https://www.tohotheater.jp/theater/010/price.html' }
   ];
 
   /* ---------- ② 劇場・座席 ---------- */
   const SEATS = [
-    { key: 'imax', name: 'IMAX', rows: [0.45, 0.8], cols: [0.2, 0.8], text: '中央よりやや後ろ。画面が上下いっぱいに視界を覆う位置です。GTは前方だと見上げ続けて首が疲れます。' },
-    { key: 'dolby_cinema', name: 'Dolby Cinema', rows: [0.4, 0.75], cols: [0.25, 0.75], text: '客席の真ん中あたり。音の聞こえ方がいちばん整う位置です。' },
-    { key: 'motion', name: '4DX / MX4D', rows: [0.35, 0.8], cols: [0.2, 0.8], text: '揺れや効果はどの席も同じなので、画面全体が見える中央付近に。飲み物はふた付きがおすすめ。' },
-    { key: 'screenx', name: 'ScreenX', rows: [0.6, 1], cols: [0.3, 0.7], text: '後方の中央。左右の壁の映像まで視界に入ります。前方や端の席では側面が見えにくくなります。' },
-    { key: 'standard', name: '通常上映', rows: [0.5, 0.85], cols: [0.25, 0.75], text: '中央からやや後ろ。画面全体が首を動かさずに収まる位置です。' }
+    { key: 'imax', name: 'IMAX', rows: [0.45, 0.8], cols: [0.2, 0.8], text: '中央よりやや後ろ' },
+    { key: 'dolby_cinema', name: 'Dolby Cinema', rows: [0.4, 0.75], cols: [0.25, 0.75], text: '客席の真ん中' },
+    { key: 'motion', name: '4DX / MX4D', rows: [0.35, 0.8], cols: [0.2, 0.8], text: '中央付近。飲み物はふた付き' },
+    { key: 'screenx', name: 'ScreenX', rows: [0.6, 1], cols: [0.3, 0.7], text: '後方の中央' },
+    { key: 'standard', name: '通常上映', rows: [0.5, 0.85], cols: [0.25, 0.75], text: '中央からやや後ろ' }
   ];
 
   /* ---------- browser ---------- */
@@ -68,7 +68,7 @@
     const fmtLinks = [['IMAX', 'IMAX'], ['Dolby Cinema', 'Dolby Cinema'], ['Dolby Atmos', 'Dolby Atmos'], ['4DX', '4DX'], ['MX4D', 'MX4D'], ['ScreenX', 'SCREENX']];
     const imaxCount = count('IMAX') + count('IMAXレーザー') + count('IMAX GT');
     host.innerHTML =
-      '<h3 class="fgH3">どの席がいい？</h3><p class="fgLead">明るい部分がおすすめの範囲の目安です。劇場の形で多少変わります。</p>' +
+      '' +
       '<div class="fgSeatGrid">' + SEATS.map(s => '<article class="fgSeat"><b>' + esc(s.name) + '</b>' + seatMap(s) + '<p>' + esc(s.text) + '</p></article>').join('') + '</div>' +
       '<h3 class="fgH3">方式ごとの映画館</h3><div class="fgFmtLinks">' + fmtLinks.map(([label, f]) => {
         const n = f === 'IMAX' ? imaxCount : count(f);
@@ -95,10 +95,10 @@
   function renderPrice(host) {
     const discounts = BASE_PRICES.filter(b => b.id !== 'general');
     host.innerHTML =
-      '<h3 class="fgH3">料金のものさし</h3><p class="fgLead">金色が一般、青が割引の合計額です。薄い縦の帯は、一般で通常上映を観る金額です。</p>' +
+      '<p class="fgLegend"><span class="full">● 一般</span><span class="off">● 割引</span></p>' +
       '<div class="fgChips" role="group" aria-label="比べる割引">' + discounts.map((b, n) => '<button type="button" data-discount="' + b.id + '" aria-pressed="' + (n === 0) + '">' + esc(b.label.replace('（水曜など）', '')) + '</button>').join('') + '</div>' +
       '<div class="fgRuler" id="fgRuler" aria-live="polite">' + rulerHtml(discounts[0].id) + '</div>' +
-      '<p class="fgLead">主要な映画館チェーンの料金案内（2026年12月確認）をもとにした幅です。IMAX GTの劇場は+800円、ULTRA 4DXは+1,500円前後です。招待券や一部の割引は特殊上映に使えない劇場があります。</p>' +
+      '<p class="fgLead">2026年12月時点の目安。IMAX GTは+800円。割引は使えない場合があります。</p>' +
       '<div class="fgLinks"><a class="fgMore" href="theaters.html#discounts">劇場ごとの割引を見る →</a>' +
       PRICE_SOURCES.map(s => '<a class="fgSrc" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.label) + ' ↗</a>').join('') + '</div>';
     const chips = [...host.querySelectorAll('[data-discount]')];

@@ -353,9 +353,10 @@
       return `<tr><th scope="row"><button class="button" data-calendar-year="${year}">${year}年</button></th><td><div class="annual-count"><span>${count}本</span><span class="annual-bar" aria-hidden="true" style="width:${width}%"></span></div></td></tr>`;
     }).join('')}</tbody></table>`;
   }
-  function posterHTML(movie) {
+  /* The span is the one shared "no poster" slot, so identity recovery never adds a second one. */
+  function posterHTML(movie, label) {
     const source = poster(movie);
-    return `<div class="poster">${source ? `<img src="${escapeHTML(source)}" alt="" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false">` : ''}<span ${source ? 'hidden' : ''}>${escapeHTML(movie.title || '作品画像なし')}</span></div>`;
+    return `<div class="poster">${source ? `<img src="${escapeHTML(source)}" alt="" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false">` : ''}<span data-poster-fallback ${source ? 'hidden' : ''}>${escapeHTML(label || movie.title || '作品画像なし')}</span></div>`;
   }
   function card(movie) {
     const id=escapeHTML(movie.id),title=escapeHTML(movie.title||'作品名不明');
@@ -365,7 +366,7 @@
     const releaseDate=/^\d{4}-\d{2}-\d{2}$/.test(releaseCandidate)?releaseCandidate.replaceAll('-','/'):(movie.year?String(movie.year)+'年':'');
     const movieFacts=[Number(movie.runtime)>0?Number(movie.runtime)+'分':'',releaseDate].filter(Boolean).join(' · ');
     return '<article class="movie cinelva-unified-record-card" data-record-card="'+id+'">'+
-      '<a class="cinelva-record-poster" href="'+detail+'" aria-label="作品詳細：'+title+'">'+posterHTML(movie)+'</a>'+
+      '<a class="cinelva-record-poster" href="'+detail+'" aria-label="作品詳細：'+title+'">'+posterHTML(movie,'ポスター未確認')+'</a>'+
       '<a class="cinelva-record-title" href="'+detail+'">'+title+'</a>'+
       '<div class="cinelva-record-meta"><small>'+escapeHTML(movieFacts)+'</small></div>'+
       '<div class="cinelva-record-review" data-record-review-id="'+id+'"></div></article>';

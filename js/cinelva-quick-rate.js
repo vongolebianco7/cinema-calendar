@@ -159,7 +159,7 @@ function syncViewingVenue(saved=''){
  select.value=saved||'';
 }
 $('cinelvaRatePlace').addEventListener('change',()=>syncViewingVenue());
-let localRecordIndexSource=null,localRecordIndex=null;
+let localRecordIndexSource=null,localRecordIndex=null,explicitIndex=null;
 // Works whose TMDB identity could not be verified (broadcast/stream rows with only a title) must still be
 // ratable. They get a deterministic local id far above TMDB's range, derived from title + year, and are saved
 // as local records (no tmdbId), the same shape the records page already supports.
@@ -188,13 +188,19 @@ function viewingRecord(movie){
   }
   return localRecordIndex.get(String(movie.id));
  }
- return records.find(record=>{
-  const explicit=identity?.id(record)||record.tmdbId||record.tmdb_id;
-  if(explicit)return String(explicit)===String(target);
+ // Records with their own TMDB id are indexed once per snapshot; only the rest need matching per card.
+ if(explicitIndex?.records!==records||explicitIndex.identity!==identity){
+  explicitIndex={records,identity,byId:new Map(),rest:[]};
+  records.forEach((record,order)=>{const explicit=identity?.id(record)||record.tmdbId||record.tmdb_id;if(!explicit)explicitIndex.rest.push({record,order});else if(!explicitIndex.byId.has(String(explicit)))explicitIndex.byId.set(String(explicit),{record,order});});
+ }
+ const exact=explicitIndex.byId.get(String(target));
+ const matched=explicitIndex.rest.find(({record,order})=>{
+  if(exact&&order>exact.order)return false;
   const resolved=identity?.id(identity?.resolve(record));
   if(resolved)return String(resolved)===String(target);
   return String(record.id)===String(target)&&String(record.title)===String(movie.title)&&Number(record.year)>0&&Number(record.year)===Number(movie.year);
- })||(movie.title&&!isLocalId(target)?records.find(record=>String(record.id)===String(localIdFor(movie))):undefined);
+ });
+ return matched?.record||exact?.record||(movie.title&&!isLocalId(target)?records.find(record=>String(record.id)===String(localIdFor(movie))):undefined);
 }
 function open(movie,options={}) {
  const id=canonicalId(movie);

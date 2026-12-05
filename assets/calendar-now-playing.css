@@ -4,3 +4,6 @@
 .cinelva-now-thumb>.cinelva-now-playing-label{top:1px;right:0;padding:1.5px 2.5px;font-size:12px}
 
 .cinelva-label-poster{display:block;position:relative;min-width:0;max-width:100%;width:fit-content}
+
+/* Ranking cards: the poster holds its 2:3 space before the image arrives, so rows do not jump. */
+.rankCard>.cinelva-label-poster{width:100%}

@@ -57,6 +57,8 @@ assert.equal(await chain(p).count(),8);assert.equal(await p.locator('.discountTa
    const nb=await p.locator('.discountTrend .trendBar').count();assert.equal(nb>=1,true,'trend chart draws one bar per upcoming day');
    await p.locator('.heatName[data-theater-chain]').first().click();assert.match(await p.locator('#discountTheaterTitle').innerText(),/の対象映画館/,'tapping a chain name opens its theaters');
    assert.notEqual(await p.locator('button.heatCell').first().evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)','price cells are tinted (inline colour, no calc()-in-rgba that Safari drops)');
+   assert.match(await p.locator('.trendLegend').innerText(),/棒：登録不要[\s\S]*折れ線：/,'the trend chart explains its bars and line');
+   for(const theme of ['light','dark']){await p.evaluate(t=>document.documentElement.setAttribute('data-theme',t),theme);assert.match(await p.locator('button.heatCell').first().evaluate(e=>getComputedStyle(e).backgroundColor),/^rgba?\(215, 173, 62/,theme+': price cells keep the heat colour');}
    assert.equal(await p.locator('.discountVerdict').count(),1,'a verdict card answers today / cheapest day first');
    assert.equal(await p.locator('.heatSumRow').count(),0,'no redundant cheapest-row under the matrix');
    await p.locator('#discountOwn summary').click();await p.locator('[data-own="tohoone"]').check({force:true});assert.match(await p.locator('#discountOwnImpact').innerText(),/最安は|見つかりませんでした/,'impact line explains the effect');assert.ok(await p.locator('.ownCard').count()>=6,'every benefit is a card with its own terms');

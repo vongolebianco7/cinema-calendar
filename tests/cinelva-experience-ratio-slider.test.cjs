@@ -6,19 +6,17 @@ const test = require('node:test');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'experience.html'), 'utf8');
 
-test('比較タブのバーで8つの上映方式を切り替えられる', () => {
-  assert.match(html, /id="ratioSliderInput"[^>]*min="0"[^>]*max="7"/);
+test('8つの上映方式をボタンで切り替えられる', () => {
   for (const v of ['0', '1', '2', '3', '4', '5', '6', '7']) assert.match(html, new RegExp(`data-v="${v}"`));
-  for (const name of ['通常上映', 'Dolby Cinema', 'IMAXデジタル', 'IMAXレーザー', 'IMAXレーザー/GT', '4DX', 'MX4D', 'ScreenX']) assert.ok(html.includes(`['${name}',`));
+  for (const name of ['通常上映', 'Dolby Cinema', 'IMAX(デジタル)', 'IMAXレーザー', 'IMAXレーザー/GT', '4DX', 'MX4D', 'ScreenX']) assert.ok(html.includes(`['${name}',`));
 });
 
-test('バー表示と並べて見る表示を切り替えられ、どちらも比較タブ内にある', () => {
-  const start = html.indexOf('id="aspect"');
-  const slider = html.indexOf('id="ratioSlider"');
-  const cards = html.indexOf('class="fmtList" id="fmtList" hidden');
-  assert.ok(start > 0 && slider > start && cards > slider);
-  assert.match(html, /data-mode="bar"/);
-  assert.match(html, /data-mode="list"/);
+test('切り替えはボタンのみで、IMAXの3方式は横一列に並ぶ', () => {
+  assert.ok(html.indexOf('id="ratioSlider"') > html.indexOf('id="aspect"'));
+  assert.ok(!/type="range"|fmtModes|id="fmtList"|imaxWipe/.test(html));
+  const css = fs.readFileSync(path.join(__dirname, '..', 'assets', 'format-guide.css'), 'utf8');
+  assert.equal(css.split('{').length, css.split('}').length, 'CSS braces are balanced');
+  assert.match(css, /\.ratioPresets\{display:grid;grid-template-columns:repeat\(6,/);
 });
 
 test('隠れる高さは1.43を基準に計算し、追加の外部通信を持たない', () => {

@@ -185,7 +185,7 @@
   }
   // 海中シーンの静止画に、光のゆらぎ・泡・漂う粒子を重ねて動かす（CSSは assets/format-guide.css）。
   function addSeaMotion() {
-    document.querySelectorAll('.ratioViewport, .qScreen').forEach(el => {
+    document.querySelectorAll('.qScreen').forEach(el => {
       if (el.querySelector('.seaFx')) return;
       const fx = document.createElement('span'); fx.className = 'seaFx'; fx.setAttribute('aria-hidden', 'true');
       fx.innerHTML = '<i class="seaGlow"></i><i class="seaRays"></i><i class="seaSnow"></i><i class="seaFish f1"></i><i class="seaFish f2"></i><i class="seaFish f3"></i><i class="seaBubbles"></i>';

@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const html=fs.readFileSync('discover.html','utf8');
 function app(saved){
- const start=html.indexOf('function saveDiscoveryState()'),end=html.indexOf('function focusPersonField(');
+ const start=html.indexOf('function saveDiscoveryState()'),end=html.indexOf('return true;\n}',html.indexOf('function restoreDiscoveryState()'))+'return true;\n}'.length;
  assert.ok(start>=0,'discovery must preserve its history-entry state');
  const nodes=Object.fromEntries(['conditionResults','personResultTools','heading','status','director','filterMode','conciergeMode'].map(id=>[id,{hidden:false,textContent:'',value:'',checked:false}]));
  let rendered=0,scrolled;

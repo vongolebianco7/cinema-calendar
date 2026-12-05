@@ -11,7 +11,7 @@
 <link rel="preload" as="image" href="assets/8897F0A1-FC35-4609-A239-1C800BF9EAE9.webp?v=0424">
 <link rel="preload" as="image" href="assets/887F3A99-0D56-4E3F-9754-859B5C27E764.webp?v=0432">
 <link rel="preload" as="image" href="assets/cinemap-experience.webp?v=0420">
-<script src="js/theme.js?v=20261023-frame-2"></script>
+<script src="js/theme.js?v=20261206-split-suggestions"></script>
 <style>
 :root{--bg:#090909;--panel:#111;--panel2:#171717;--text:#f4f4f4;--muted:#929292;--line:#292929;--blue:#38a9ff;--green:#37d08b;--gold:#e5b64d;--violet:#c96aff;--red:#ff5757}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Yu Gothic",sans-serif}.wrap{max-width:1120px;margin:auto;padding:0 18px}a{color:inherit;text-decoration:none}
@@ -471,7 +471,7 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
 .gBrandImage{width:33px!important;height:33px!important;object-fit:contain!important;flex:none}
 .gBrandWord{color:#f2dfbb;font:600 21px/1 Georgia,"Times New Roman",serif;letter-spacing:-.045em;white-space:nowrap}
 @media(max-width:370px){.gBrandImage{width:29px!important;height:29px!important}.gBrandWord{font-size:18px}}
-</style><link rel="stylesheet" href="assets/theme.css?v=20261205-wordmark-gradient"><link rel="stylesheet" href="assets/format-guide.css?v=20261205-simple">
+</style><link rel="stylesheet" href="assets/theme.css?v=20261206-drawer-sub"><link rel="stylesheet" href="assets/format-guide.css?v=20261205-simple">
 <meta property="og:image" content="https://cinelva.app/assets/cinelva-og.png?v=20261201-icon"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://cinelva.app/assets/cinelva-og.png?v=20261201-icon">
 <script src="js/cinelva-movie-identity.js?v=20261205-perf6"></script><style id="exp-first-screen">@media(max-width:700px){main.wrap>.hero{padding:14px 0 6px!important}main.wrap>.hero .eyebrow{display:none}main.wrap>.hero h1{font-size:22px!important;line-height:1.3!important;margin:0 0 4px!important}main.wrap>.hero h1 br{display:none}main.wrap>.hero p{font-size:12px!important;line-height:1.5!important;margin:2px 0 0!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#formatFinder{margin-top:8px}#formatFinder>h2{font-size:17px!important;margin:0 0 4px}#formatFinder>p{display:none}}</style>
 </head>
@@ -490,7 +490,7 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
 <aside class="gDrawer" id="gDrawer">
  <div class="gDrawerHead"><a class="gBrand" href="index.html" aria-label="Cinelva"><img class="gBrandImage" srcset="assets/cinelva-icon-128.png?v=20261201-icon 128w" sizes="36px" src="assets/cinelva-icon.png?v=20261201-icon" alt=""><span class="gBrandWord">Cinelva</span></a><button class="gDrawerClose" id="gDrawerClose" aria-label="閉じる">×</button></div>
  <a href="index.html">カレンダー</a>
- <a href="discover.html">映画を探す</a>
+ <a href="discover.html">映画作品を探す</a>
  <a href="theaters.html">映画館を探す</a>
  <a href="experience.html">上映方式ガイド</a>
  <a href="rankings.html">ランキング</a>
@@ -507,7 +507,7 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
  <button type="button" class="expTab active" data-exp-tab="recommend" aria-selected="true">おすすめ・比較</button>
  <button type="button" class="expTab" data-exp-tab="theater" aria-selected="false">劇場・料金</button>
 </nav>
-<section class="decisionBox expTabPanel" id="formatFinder" data-exp-panel="recommend"><h2>作品から上映方式を選ぶ</h2><div class="filmPicker livePicker"><input id="formatFilm" type="search" placeholder="作品名を入力（例：スター・ウォーズ）" aria-label="上映方式を選ぶ作品名" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="formatCandidates" aria-expanded="false"></div><div class="filmCandidates" id="formatCandidates" role="listbox" hidden></div><div class="selectedMovieCard" id="formatSelectedMovie" hidden></div><div class="formatResult" id="formatResult"><div class="formatTry"><span>例</span><button type="button" class="formatTryChip" data-try="インターステラー">インターステラー</button><button type="button" class="formatTryChip" data-try="DUNE">DUNE</button><button type="button" class="formatTryChip" data-try="ゴジラ-0.0">ゴジラ-0.0</button><button type="button" class="formatTryChip" data-try="プロジェクト・ヘイル・メアリー">ヘイル・メアリー</button></div></div></section>
+<section class="decisionBox expTabPanel" id="formatFinder" data-exp-panel="recommend"><h2>作品から上映方式を選ぶ</h2><div class="filmPicker livePicker"><input id="formatFilm" type="search" placeholder="作品名を入力（例：スター・ウォーズ）" aria-label="上映方式を選ぶ作品名" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="formatCandidates" aria-expanded="false"></div><div class="filmCandidates" id="formatCandidates" role="listbox" hidden></div><div class="selectedMovieCard" id="formatSelectedMovie" hidden></div><div class="formatResult" id="formatResult"><div class="formatTry"><span>例</span><button type="button" class="formatTryChip" data-try="インターステラー">インターステラー</button><button type="button" class="formatTryChip" data-try="DUNE">DUNE</button><button type="button" class="formatTryChip" data-try="ゴジラ-0.0">ゴジラ-0.0</button></div></div></section>
 
 
 <section class="section expTabPanel fgPanel" id="theater-seat-guide" data-exp-panel="theater" hidden>
@@ -537,18 +537,18 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
    <a class="screenLink" data-fmt="SCREENX" href="theaters.html?format=SCREENX" hidden>ScreenX対応スクリーンを見る →</a>
   </div>
  </div>
- <details class="fgHowTo">
+ <style id="dmr-css">.dmrPair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}.dmrPair figure{margin:0}.dmrScr{position:relative;aspect-ratio:1.9/1;overflow:hidden;border-radius:4px;background-color:#061019;background-image:var(--aspect-base,none);background-size:cover;background-position:50% 50%;border:1px solid #2d2d2d}.dmrScr i{position:absolute;left:0;right:0;height:10.3%;background:#000}.dmrScr i:first-child{top:0}.dmrScr i:last-child{bottom:0}.dmrPair figcaption{margin-top:5px;font-size:12px;font-weight:700;text-align:center;color:#2a2a2a}</style>
+<details class="fgHowTo">
   <summary>「拡大上映」のIMAXの見分け方</summary>
   <ul>
    <li>「Filmed for IMAX」の表記がある</li>
    <li>IMAXカメラで撮影されている</li>
    <li>画面が上下に広がる（1.90:1・1.43:1）</li>
   </ul>
-  <svg class="dmrDiagram" viewBox="0 0 340 150" role="img" aria-label="拡大上映は上下に黒い帯が出て、IMAX撮影の作品は画面いっぱいに映る">
-   <style>.dmrDiagram{display:block;width:100%;max-width:420px;margin:10px 0 4px}.dmrDiagram text{fill:#cfd5db;font:600 11px -apple-system,"Hiragino Sans",sans-serif}.dmrDiagram .scr{fill:#05090d;stroke:#7d8791;stroke-width:1.5}.dmrDiagram .pic{fill:#2b6f9a}.dmrDiagram .pic2{fill:#3d8fc2}</style>
-   <g><rect class="scr" x="10" y="18" width="150" height="105" rx="3"/><rect class="pic" x="11" y="53" width="148" height="35"/><text x="85" y="14" text-anchor="middle" fill="#2a2a2a" style="fill:#2a2a2a;font-size:12px;font-weight:700">拡大上映</text><text x="85" y="140" text-anchor="middle" fill="#2a2a2a" style="fill:#2a2a2a;font-size:12px;font-weight:700">上下に黒い帯</text></g>
-   <g><rect class="scr" x="180" y="18" width="150" height="105" rx="3"/><rect class="pic2" x="181" y="19" width="148" height="103"/><text x="255" y="14" text-anchor="middle" fill="#2a2a2a" style="fill:#2a2a2a;font-size:12px;font-weight:700">IMAX撮影・拡張画角</text><text x="255" y="140" text-anchor="middle" fill="#2a2a2a" style="fill:#2a2a2a;font-size:12px;font-weight:700">画面いっぱい</text></g>
-  </svg>
+  <div class="dmrPair">
+   <figure><div class="dmrScr"><i></i><i></i></div><figcaption>拡大上映</figcaption></figure>
+   <figure><div class="dmrScr"></div><figcaption>IMAX撮影・拡張画角</figcaption></figure>
+  </div>
   <p>どれもなければ、通常の画面を大きく映す拡大上映です。</p>
  </details>
 
@@ -556,7 +556,7 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
 </section>
 
 <section class="section expTabPanel" id="imax-gt-theaters" data-exp-panel="recommend"><div class="sectionHead"><h2>IMAX GTの映画館</h2></div><div class="gtTheaters"><article class="gtTheater"><b>グランドシネマサンシャイン 池袋</b><strong>シアター12</strong><span class="note">東京都</span> <a href="https://www.cinemasunshine.co.jp/pages/gdcs/" target="_blank" rel="noopener noreferrer">劇場公式 →</a></article><article class="gtTheater"><b>109シネマズ大阪エキスポシティ</b><strong>シアター11</strong><span class="note">大阪府</span> <a href="https://109cinemas.net/osaka-expocity/establishment.html" target="_blank" rel="noopener noreferrer">劇場公式 →</a></article></div></section></main>
-<script src="js/cinelva-format-guide.js?v=20261205-simple"></script>
+<script src="js/cinelva-format-guide.js?v=20261206-two-discounts"></script>
 <script>
 (()=>{const b=document.getElementById("gMenuBtn"),d=document.getElementById("gDrawer"),m=document.getElementById("gDrawerMask"),x=document.getElementById("gDrawerClose");if(!b||!d||!m)return;const open=()=>{d.classList.add("show");m.classList.add("show")},close=()=>{d.classList.remove("show");m.classList.remove("show")};b.addEventListener("click",open);m.addEventListener("click",close);x&&x.addEventListener("click",close)})();
 </script>

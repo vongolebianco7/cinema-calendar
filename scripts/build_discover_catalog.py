@@ -15,13 +15,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data/discover-catalog.json"
 BASE = "https://api.themoviedb.org/3"
-PAGES = (1, 2, 3, 4)
-# Keep in sync with the historical searches previously issued by discover.html.
+# TMDB keyword "based on true story". The overview text rarely says so, so the
+# true-story shelf relies on this community keyword.
+TRUE_STORY_KEYWORD = "9672"
+# Documentary, music and TV movie: concert films and specials crowd out feature films.
+EXCLUDED_GENRES = "99,10402,10770"
+# High vote floors keep obscure titles with a handful of enthusiastic votes out.
 SEARCHES = (
-    {"to": "1999", "rating": "7.5", "votes": "500"},
-    {"from": "2000", "to": "2015", "rating": "7.3", "votes": "400"},
-    {"from": "2016", "rating": "7.2", "votes": "300"},
-    {"to": "2015", "rating": "7", "votes": "50"},
+    {"to": "1999", "rating": "7.5", "votes": "1000", "pages": 6},
+    {"from": "2000", "to": "2015", "rating": "7.3", "votes": "1500", "pages": 6},
+    {"from": "2016", "rating": "7.2", "votes": "1500", "pages": 6},
+    {"rating": "7", "votes": "500", "keyword": TRUE_STORY_KEYWORD, "pages": 8, "flag": "trueStory"},
+    {"rating": "7", "votes": "500", "min_runtime": "60", "max_runtime": "100", "pages": 5, "flag": "shortFeature"},
 )
 
 
@@ -30,11 +35,15 @@ def tmdb_params(search, page):
         "language": "ja-JP", "region": "JP", "include_adult": "false", "include_video": "false",
         "page": str(page), "sort_by": "vote_average.desc", "vote_count.gte": search["votes"],
         "vote_average.gte": search["rating"],
+        "without_genres": EXCLUDED_GENRES,
     }
     if search.get("from"):
         p["primary_release_date.gte"] = search["from"] + "-01-01"
     if search.get("to"):
         p["primary_release_date.lte"] = search["to"] + "-12-31"
+    for source, target in (("keyword", "with_keywords"), ("min_runtime", "with_runtime.gte"), ("max_runtime", "with_runtime.lte")):
+        if search.get(source):
+            p[target] = search[source]
     return p
 
 
@@ -79,14 +88,21 @@ def fetch(params, key):
 
 
 def build(fetcher, runtimes):
-    seen, movies = set(), []
+    seen, movies = {}, []
     for search in SEARCHES:
-        for page in PAGES:
-            for m in fetcher(tmdb_params(search, page)).get("results", []):
-                if not m.get("id") or m.get("adult") or m["id"] in seen:
+        flag = search.get("flag")
+        for page in range(1, search["pages"] + 1):
+            data = fetcher(tmdb_params(search, page))
+            for m in data.get("results", []):
+                if not m.get("id") or m.get("adult"):
                     continue
-                seen.add(m["id"])
-                movies.append(normalize(m, runtimes))
+                if m["id"] not in seen:
+                    seen[m["id"]] = normalize(m, runtimes)
+                    movies.append(seen[m["id"]])
+                if flag:
+                    seen[m["id"]][flag] = True
+            if page >= data.get("total_pages", search["pages"]):
+                break
     return movies
 
 

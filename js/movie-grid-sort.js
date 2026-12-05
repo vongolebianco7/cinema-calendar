@@ -1,6 +1,7 @@
 /* Client-side sorting for three-column movie lists. No additional requests. */
 (()=>{
-  const page=location.pathname.split('/').pop();
+  const name=location.pathname.split('/').pop();
+  const page=!name?'index.html':name.endsWith('.html')?name:name+'.html';
   if(!['search.html','discover.html','rankings.html','index.html'].includes(page))return;
   const root=document.getElementById(page==='index.html'?'dates':'grid');
   if(!root)return;

@@ -11,5 +11,5 @@ const personExplore = page.indexOf('<section class="personExploreIntro"');
 test('standalone promotional offer blocks are retired from discovery', () => {
   assert.equal(offers, -1, 'standalone offer blocks remain absent');
   assert.notEqual(catalog, -1, 'general discovery shelves remain available');
-  assert.notEqual(personExplore, -1, 'person discovery remains available');
+  assert.equal(personExplore, -1, 'person search lives in the header only');
 });

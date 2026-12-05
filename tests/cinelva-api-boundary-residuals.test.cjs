@@ -67,8 +67,9 @@ test('people profile, director, and search requests use an eight-second upstream
     assert.equal(response.status, 200);
   }
 
-  assert.deepEqual(timeouts, [8000, 8000, 8000]);
-  assert.equal(signals.length, 3);
+  // Profile and director requests each add one short-film lookup.
+  assert.deepEqual(timeouts, [8000, 8000, 8000, 8000, 8000]);
+  assert.equal(signals.length, 5);
   assert.ok(signals.every(signal => signal instanceof AbortSignal));
 });
 test('people profile and director reject unsafe IDs before upstream access', async () => {

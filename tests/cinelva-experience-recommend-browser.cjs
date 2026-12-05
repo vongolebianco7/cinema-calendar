@@ -21,7 +21,7 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   const pick=async film=>{current=film;await page.locator('#formatFilm').fill(film.title);await page.locator('[data-candidate-index="0"]').waitFor();await page.locator('[data-candidate-index="0"]').click();await page.locator('.formatBest').waitFor()};
   await page.goto(`http://127.0.0.1:${port}/experience.html`,{waitUntil:'domcontentloaded'});
   // 0) 初期表示から作品例を押して試せる。
-  assert.equal(await page.locator('.formatTryChip').count(),4);
+  assert.equal(await page.locator('.formatTryChip').count(),3);
   await page.locator('.formatTryChip').first().click();
   assert.equal(await page.locator('#formatFilm').inputValue(),'インターステラー');
   await page.locator('[data-candidate-index="0"]').waitFor();

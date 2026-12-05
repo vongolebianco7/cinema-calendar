@@ -1,4 +1,4 @@
-/* Search page: in-page search box, empty-state home (recent searches + link to 映画を探す),
+/* Search page: in-page search box, empty-state home (recent searches + link to 映画作品を探す),
    result filters (すべて / 上映中 / 見放題配信) and a 24-card first page with "もっと見る". */
 (function(root){
  'use strict';

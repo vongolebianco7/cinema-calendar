@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261201-fullbleed">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a0c0f">
-<script src="js/cinelva-film-medium.js?v=20261204-director-features"></script><script src="js/theme.js?v=20261029-series-films"></script>
+<script src="js/cinelva-film-medium.js?v=20261204-director-features"></script><script src="js/theme.js?v=20261206-split-suggestions"></script>
 <style>
 :root{--bg:#0a0a0a;--panel:#111;--panel2:#171717;--text:#f2f2f2;--muted:#888;--accent:#ef3f3f;--line:#262626}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-size:14px;letter-spacing:0}
@@ -249,7 +249,7 @@ button.active *,.chip.active *,.dateBtn.active *{color:#111!important}.modeTab.a
 .gBrandImage{width:33px!important;height:33px!important;object-fit:contain!important;flex:none}
 .gBrandWord{color:#f2dfbb;font:600 21px/1 Georgia,"Times New Roman",serif;letter-spacing:-.045em;white-space:nowrap}
 @media(max-width:370px){.gBrandImage{width:29px!important;height:29px!important}.gBrandWord{font-size:18px}}
-</style><link rel="stylesheet" href="assets/screening-section.css?v=20261205-shared"><link rel="stylesheet" href="assets/theme.css?v=20261205-wordmark-gradient">
+</style><link rel="stylesheet" href="assets/screening-section.css?v=20261205-shared"><link rel="stylesheet" href="assets/theme.css?v=20261206-drawer-sub">
 <link rel="canonical" href="https://cinelva.app/">
 <style id="cinelva-modal-compact-20261017">
 
@@ -279,7 +279,7 @@ button.active *,.chip.active *,.dateBtn.active *{color:#111!important}.modeTab.a
 
 
 </style><style id="calendar-movie-card-runtime-and-poster-fallback">.streamMovieRuntime{margin-top:3px;color:var(--muted);font-size:12px;line-height:1.35}.streamMoviePoster.posterMissing::after{content:"ポスター未確認";position:absolute;inset:0;display:grid;place-items:center;padding:8px;color:#a2a2a2;text-align:center;font-size:12px;line-height:1.4;background:#222}</style><style id="calendar-single-poster-size">.calPosters>.cinelva-now-thumb:only-child{width:64px;max-width:100%;align-self:start;margin:0 auto}.calPosters>.cinelva-now-thumb:only-child img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover}@media(max-width:760px){.calPosters>.cinelva-now-thumb:only-child{grid-column:1/-1;width:min(80%,72px);justify-self:center}.calPosters>.cinelva-now-thumb:only-child img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover}}</style><style id="cls-guard">#dates>.empty:only-child{min-height:110vh}</style>
-</head>
+<link rel="stylesheet" href="assets/people-strip.css?v=20261206"><script src="js/cinelva-people-strip.js?v=20261206"></script></head>
 <body>
 
 
@@ -295,7 +295,7 @@ button.active *,.chip.active *,.dateBtn.active *{color:#111!important}.modeTab.a
 <aside class="gDrawer" id="gDrawer">
  <div class="gDrawerHead"><a class="gBrand" href="index.html" aria-label="Cinelva"><img class="gBrandImage" srcset="assets/cinelva-icon-128.png?v=20261201-icon 128w" sizes="36px" src="assets/cinelva-icon.png?v=20261201-icon" alt=""><span class="gBrandWord">Cinelva</span></a><button class="gDrawerClose" id="gDrawerClose" aria-label="閉じる">×</button></div>
  <a href="index.html">カレンダー</a>
- <a href="discover.html">映画を探す</a>
+ <a href="discover.html">映画作品を探す</a>
  <a href="theaters.html">映画館を探す</a>
  <a href="experience.html">上映方式ガイド</a>
  <a href="rankings.html">ランキング</a>
@@ -305,7 +305,7 @@ button.active *,.chip.active *,.dateBtn.active *{color:#111!important}.modeTab.a
  <a href="feedback.html">ご意見・ご要望</a>
 </aside>
 <main class="wrap">
-<section class="hero"><h1>映画カレンダー</h1><div class="heroActions"><a href="discover.html" class="heroAction ghost">映画を探す</a><a href="discover.html#watchNow" class="heroAction ghost">いま観られる作品</a><a href="theaters.html#discounts" class="heroAction ghost">映画館の割引比較</a><a href="experience.html" class="heroAction ghost">上映方式ガイド</a><a href="rankings.html" class="heroAction ghost">ランキング</a><a href="my-cinelva/" class="heroAction ghost">鑑賞記録</a></div></section>
+<section class="hero"><h1>映画カレンダー</h1><div class="heroActions"><a href="discover.html" class="heroAction ghost">映画作品を探す</a><a href="discover.html#watchNow" class="heroAction ghost">いま観られる作品</a><a href="theaters.html#discounts" class="heroAction ghost">映画館の割引比較</a><a href="experience.html" class="heroAction ghost">上映方式ガイド</a><a href="rankings.html" class="heroAction ghost">ランキング</a><a href="my-cinelva/" class="heroAction ghost">鑑賞記録</a></div></section>
 <div class="modeTabs"><button type="button" class="modeTab active" data-mode="theatrical" onclick="setMode('theatrical')"> 劇場公開</button><button type="button" class="modeTab" data-mode="streaming" onclick="setMode('streaming')"> 配信公開</button><button type="button" class="modeTab" data-mode="tv" onclick="setMode('tv')">テレビ放映</button><button type="button" class="modeTab" data-mode="festival" onclick="setMode('festival')">映画祭・イベント</button></div><div class="chips" id="chips"></div>
 <section class="section"><div class="sectionHead"><h2>カレンダー</h2><a class="revivalEditorialLink" href="revivals.html">劇場公開の特集：再上映情報 →</a></div><div class="legend" id="legend"></div><div class="calendar"><div class="calHead"><button id="prev">‹</button><strong id="month"></strong><button id="next">›</button></div><div class="days" id="weekdays"><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div>土</div><div>日</div></div><div class="dates" id="dates"><div class="empty">読み込み中…</div></div></div></section>
 <footer class="wrap small" style="padding:24px 18px 50px;line-height:1.7">This product uses the TMDB API but is not endorsed or certified by TMDB.<br>Streaming availability data is provided via TMDB watch providers and JustWatch.<br>IMAX、Dolby Cinema、Dolby Atmos、4DX、ScreenXなどの名称は各社の商標または登録商標です。Cinelvaは各社と提携・承認関係にありません。<br><a href="credits.html">Credits / Data Sources</a><br><span id="publicVersion" style="display:inline-block;margin-top:8px;color:#888;font-size:12px">Cinelva</span></footer></main>
@@ -347,7 +347,6 @@ function renderChips(){
  $("#chips").innerHTML=ss.map(s=>{const c=chipColor(s);return '<button class="chip '+(s===active?'active':'')+'" data-s="'+esc(s)+'">'+(c?'<i class="chipDot" aria-hidden="true" style="background:'+c+'"></i>':'')+esc(s)+'</button>'}).join("");
  document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{active=b.dataset.s;localStorage.setItem("cinemaNow.active",active);render()})
 }
-function cinelvaCastLinks(names){return (names||[]).filter(Boolean).map(person=>{const name=typeof person==='string'?person:String(person.name||'');const safe=name.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));return '<a href="https://www.themoviedb.org/search/person?query='+encodeURIComponent(name)+'" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="color:#cdbef5;text-decoration:underline">'+safe+'</a>';}).join('、')}
 
 function searchMovieResults(){
  let q=normTitle($("#q").value),hasRuntime=!!(runtimeMin||runtimeMax);
@@ -924,7 +923,7 @@ function openMovie(m){
  let av=(m.availability?{...m.availability}:null)||(m.catalog?null:((availabilitySnapshot.movies||{})[String(globalThis.CinelvaMovieIdentity?.id(m)||m.tmdbId||m.tmdb_id||m.id)]));
  const freshAvailability=av&&CinelvaDataQuality.availabilityIsFresh(av);let flat=freshAvailability?(av.flatrate||av.services||[]):[],rent=freshAvailability?(av.rent||[]):[],buy=freshAvailability?(av.buy||[]):[];
  let d=m.director_id&&directors[String(m.director_id)],works=(d&&d.works?d.works:(m.director_works||[])).filter(work=>globalThis.CinelvaFilmMedium?.isFilmMedium(work)&&!globalThis.CinelvaFilmMedium.isDocumentaryOrShort(work));
- let peopleIntro='<section class="detailSection info"><h3>監督・出演者</h3><div class="small" style="line-height:1.8">'+(m.director?'監督：'+m.director+'<br>':'')+(m.cast&&m.cast.length?'主な出演：'+cinelvaCastLinks(m.cast.slice(0,8)):'')+'</div></section>';
+ let peopleHtml=CinelvaPeopleStrip.section(m),peopleIntro=peopleHtml?'<section class="detailSection info"><h3>監督・出演者</h3><div data-people-strip>'+peopleHtml+'</div></section>':'';
  let filmHtml=works.length?'<section class="detailSection info"><h3>'+(m.director||"監督")+'の作品を辿る</h3><div class="small" style="margin-bottom:10px">監督のフィルモグラフィー</div><div class="filmography">'+works.slice(0,14).map(w=>{let local=movies.findIndex(x=>String(x.id||"")===String(w.id||"")||normTitle(x.title)===normTitle(w.title));let body=(w.poster?'<img src="'+w.poster+'" loading="lazy">':'<div style="width:108px;aspect-ratio:2/3;background:#222;border-radius:8px"></div>')+'<b>'+w.title+'</b><span class="small">'+(w.year||"")+' · ★ '+Number(w.score||0).toFixed(1)+'</span>';return local>=0?'<button type="button" class="filmItem relatedMovie" data-related="'+local+'" style="border:0;background:transparent;color:inherit;text-align:left;padding:0;cursor:pointer">'+body+'</button>':'<div class="filmItem"><a target="_blank" rel="noopener noreferrer" href="'+w.tmdb+'" style="color:inherit;text-decoration:none">'+body+'</a></div>'}).join("")+'</div></section>':"";
  let trailer=m.trailer_url||('https://www.youtube.com/results?search_query='+encodeURIComponent(m.title+' 予告 公式'));
  let teaser='https://www.youtube.com/results?search_query='+encodeURIComponent(m.title+' 特報 ティザー 公式');
@@ -954,6 +953,7 @@ function openMovie(m){
  let theater=theatrical?'<section class="detailSection theater"><h3>劇場別上映スケジュール</h3><div id="theaterResult">'+theaterScheduleHtml(m)+'</div></section>':"";
  $("#detail").innerHTML='<p class="eyebrow">MOVIE</p><div class="movieDetailHeader" style="display:grid;grid-template-columns:82px 1fr;gap:12px;align-items:start"><div class="movieDetailPoster" style="width:82px;aspect-ratio:2/3;overflow:hidden;border-radius:8px;background:#222;display:flex;align-items:center;justify-content:center;text-align:center;color:#aaa;font-size:12px"><span data-poster-fallback>ポスター未確認</span></div><h2 style="font-size:24px;line-height:1.25;margin:8px 0 8px">'+esc(m.title)+'</h2></div>'+rating+info+timeline+story+experienceFit+peopleIntro+filmHtml+locations+watch+videos+links+theater;
  window.CinelvaMovieIdentity?.hydrateCard($("#detail .movieDetailPoster"),m);
+ CinelvaPeopleStrip.hydrate($("#detail [data-people-strip]"),m,"https://cinelva-api.vongole-bianco-7.workers.dev");
  showModal();
  document.querySelectorAll(".relatedMovie").forEach(b=>b.onclick=()=>openMovie(movies[+b.dataset.related]))
 }
@@ -1146,5 +1146,5 @@ window.addEventListener("load",applyHeaderSearchParam);
 @media(min-width:761px){.streamingWeekFrame:has(.streamingWeekMovies>:last-child:nth-child(-n+4)){width:fit-content;max-width:100%;min-width:min(100%,380px)}.streamingWeekFrame:has(.streamingWeekMovies>:last-child:nth-child(-n+4)) .streamingWeekMovies{grid-template-columns:repeat(auto-fit,minmax(132px,140px))}}
 </style>
 <!-- frontend-deploy-trigger: discover-recommendations-v1 -->
-<script src="js/movie-grid-sort.js?v=20261024-concrete-sort" defer></script><script src="js/cinelva-library-records.js?v=20261018-safe-film-edits"></script><script>window.CinelvaRatingResolve=(i)=>movies[Number(i)];</script><script src="js/cinelva-quick-rate.js?v=20261205-perf6"></script><script src="js/cinelva-link-policy.js?v=20261202" defer></script>
+<script src="js/movie-grid-sort.js?v=20261206-pretty-url" defer></script><script src="js/cinelva-library-records.js?v=20261018-safe-film-edits"></script><script>window.CinelvaRatingResolve=(i)=>movies[Number(i)];</script><script src="js/cinelva-quick-rate.js?v=20261205-perf6"></script><script src="js/cinelva-link-policy.js?v=20261202" defer></script>
 </body></html>

@@ -275,7 +275,7 @@
     }
 
     function updatePotentialScore() {
-      potentialScore.textContent = '正解で ' + scoreForAnswer(revealCount, wrongCount) + ' 点';
+      potentialScore.textContent = '正解で ' + scoreForAnswer(revealCount, wrongCount) + ' 点・不正解は 0 点';
       reveal.textContent = revealCount >= REVEAL_STEPS
         ? 'これ以上見せられません'
         : 'もう少し見せる（-1点）';
@@ -430,7 +430,7 @@
       updateTop();
     }
 
-    function finishQuestion(correct) {
+    function finishQuestion(correct, missed) {
       if (answered) return;
       answered = true;
       const movie = questions[questionIndex];
@@ -444,8 +444,8 @@
         feedback.className = 'posterFeedback isCorrect';
       } else {
         figure.dataset.complete = 'true';
-        image.alt = 'スキップした映画のポスター';
-        feedback.textContent = 'スキップしました。『' + movie.title + '』です。0点';
+        image.alt = missed ? '不正解だった映画のポスター' : 'スキップした映画のポスター';
+        feedback.textContent = (missed ? '不正解。' : 'スキップしました。') + '『' + movie.title + '』です。0点';
         feedback.className = 'posterFeedback';
       }
       answerRevealTitle.textContent = movie.title;
@@ -533,9 +533,9 @@
         finishQuestion(true);
         return;
       }
+      // One answer per poster: a miss ends the question with 0 points.
       wrongCount++;
-      updatePotentialScore();
-      feedback.textContent = '不正解。入力を直して再回答できます。';
+      finishQuestion(false, true);
       feedback.className = 'posterFeedback isError';
     });
 

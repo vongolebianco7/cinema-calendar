@@ -53,8 +53,8 @@ for(const path of candidates){
   await page.locator('.answerButton').click();
   const feedback=await page.locator('.posterFeedback').innerText();
   if(!feedback.includes('不正解'))errors.push('poster-quiz.html: wrong answer feedback missing');
-  if(!(await input.isEnabled())||await input.inputValue()!=='存在しない映画')errors.push('poster-quiz.html: answer should remain editable after a wrong guess');
-  if(!(await page.locator('.posterPotentialScore').innerText()).includes('点'))errors.push('poster-quiz.html: current possible score missing after a wrong guess');
+  if(!feedback.includes('0点')||!await page.locator('.posterAnswerReveal').isVisible()||await input.isVisible())errors.push('poster-quiz.html: a wrong answer should end the question with 0 points and show the film');
+  await page.locator('.nextButton').click();
   const currentPoster=await page.locator('.posterImage').getAttribute('src');
   const expectedTitle=await page.evaluate(async poster=>{
    const catalog=await fetch('/data/poster-quiz-catalog.json').then(response=>response.json());

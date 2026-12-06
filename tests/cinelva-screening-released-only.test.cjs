@@ -28,3 +28,14 @@ test('calendar and work search share one detail section with the same verdicts',
   assert.match(html,/劇場で観るなら、どの上映方式？/);assert.match(html,/data-format-key="imax"/);
   assert.doesNotMatch(html,/data-format-key="screenx"/);assert.equal((html.match(/>おすすめ</g)||[]).length,1);
 });
+
+test('unconfirmed formats that suit the film appear only as hints, never as the pick',()=>{
+  const musical={id:2,title:'ミュージカル作品',year:2016,genres:['Drama','Romance','Music'],overview:'歌とダンスのミュージカル。色彩豊かな夢の物語。'};
+  const rows=model.scoreMovie(musical,{});
+  assert.equal(model.pickBest(rows).key,'standard');
+  const hints=model.affinityHints(rows,2);
+  assert.ok(hints.length>=1&&hints.every(h=>h.score>=4));
+  assert.ok(hints.some(h=>h.key==='dolby_cinema'));
+  const announcedNone=model.scoreMovie(musical,{default:{},films:{2:{dolby_cinema_release:false}}});
+  assert.ok(!model.affinityHints(announcedNone,3).some(h=>h.key==='dolby_cinema'));
+});

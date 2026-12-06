@@ -25,12 +25,9 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   assert.match(await page.locator('#aspect .fgHowTo').innerText(),/拡大上映/);
   await noOverflow('aspect');
   // 劇場・座席
-  await page.locator('.fgSeat').first().waitFor();
-  assert.equal(await page.locator('.fgSeat').count(),5);
+  await page.locator('#fgTheater a').first().waitFor();
+  assert.equal(await page.locator('.fgSeat').count(),0,'個別方式に席があるので単独の座席エリアは置かない');
   assert.ok(await page.locator('#fgTheater a[href*="theaters.html?format=IMAX"]').count()>=1);
-  // 座席の図が先、方式ごとの映画館は一番下。IMAXの種類の話は画角タブにあるので置かない。
-  const order=await page.locator('#fgTheater .fgH3').allInnerTexts();
-  assert.deepEqual(order,['方式ごとの映画館']);
   await noOverflow('theater');
   // 料金: 割引＋追加料金の合計
   assert.equal(await page.locator('.fgRule').count(),8);

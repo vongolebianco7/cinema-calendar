@@ -3,7 +3,7 @@
   'use strict';
   const key = 'cinelva-theme-v1';
   const sourceHref = document.currentScript?.src ? new URL('../credits.html#data-status', document.currentScript.src).href : 'credits.html#data-status';
-  const globalSearchHref = document.currentScript?.src ? new URL('cinelva-global-search.js?v=20261206-staff', document.currentScript.src).href : '';
+  const globalSearchHref = document.currentScript?.src ? new URL('cinelva-global-search.js?v=20261206-awards', document.currentScript.src).href : '';
   const filmMediumHref = document.currentScript?.src ? new URL('cinelva-film-medium.js?v=20261204-director-features', document.currentScript.src).href : '';
   const feedbackHref = document.currentScript?.src ? new URL('../feedback.html', document.currentScript.src).href : 'feedback.html';
   const specialsHref = document.currentScript?.src ? new URL('../specials.html', document.currentScript.src).href : 'specials.html';

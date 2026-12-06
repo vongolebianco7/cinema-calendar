@@ -83,7 +83,7 @@
     if(f.has('mx4d'))out.official_mx4d=true;
     if(f.has('screenx'))out.official_screenx=true;
     const map={imax:'imax',dolby_cinema:'dolby_cinema','4dx':'motion',mx4d:'motion',screenx:'screenx'};
-    out._liveSource={label:'劇場公式上映スケジュール（'+(hit.theaters||0)+'館・'+(hit.last_seen||'')+'時点）',url:'',formats:[...new Set([...f].map(x=>map[x]).filter(Boolean))]};
+    out._liveSource={label:'109シネマズ公式の上映予定',url:'',formats:[...new Set([...f].map(x=>map[x]).filter(Boolean))]};
     return out;
   }
   function evidenceFor(m,db){
@@ -266,10 +266,9 @@
     const cards=rows.filter(x=>x.released!==false).map(x=>{
       const src=(x.sources||[]).length?`<div class="small" style="margin-top:6px">${x.sources.map(a=>/^https?:\/\//.test(String(a.url||''))?`<a target="_blank" rel="noopener noreferrer" href="${escapeHtml(a.url)}">${escapeHtml(a.label||'公式情報')} ↗</a>`:`<span>${escapeHtml(a.label)}</span>`).join('　')}</div>`:'';
       const more=EXP_TAB[x.key]?`<a class="experienceFormatLink" href="experience.html?tab=${EXP_TAB[x.key]}">${escapeHtml(x.name)}の違いを見る →</a>`:'';
-      return `<div class="experienceFitCard${Number(x.score)>=4?' best':''}${x===best?' recommended':''}" data-format-key="${x.key}"><span><b>${escapeHtml(x.name)}</b>${x===best?'<small class="formatCompactRecommended">おすすめ</small>':''}<em class="experienceStars" aria-label="${x.score>0?x.score+' / 5':'点数なし'}">${stars(x.score)}</em></span><small>${escapeHtml(x.reason)}</small><div class="small" style="margin-top:6px">${escapeHtml(x.availability)}</div>${src}${more}</div>`;
+      return `<div class="experienceFitCard${Number(x.score)>=4?' best':''}${x===best?' recommended':''}" data-format-key="${x.key}"><span><b>${escapeHtml(x.name)}</b>${x===best?'<small class="formatCompactRecommended">おすすめ</small>':''}<em class="experienceStars" aria-label="${x.score>0?x.score+' / 5':'点数なし'}">${stars(x.score)}</em></span><small>${escapeHtml(x.reason)}</small>${src}${more}</div>`;
     }).join('');
-    const unconfirmed=unconfirmedNote(rows);
-    return `<section class="section detailSection experienceFit" data-screening-section><h3>劇場で観るなら、どの上映方式？</h3><p class="small" style="margin:0 0 12px">★は作品と上映方式の相性を示す参考値です。この作品の公開を確認できた方式だけを判定します。</p><div class="experienceFitGrid">${cards}</div>${unconfirmed?`<p class="small formatUnconfirmed" style="margin-top:9px">${escapeHtml(unconfirmed)}</p>`:''}<p class="small" style="margin-top:9px">実際の上映方式・設備・上映時刻は劇場の公式案内をご確認ください。「公開未確認」は非対応を意味しません。IMAXはIMAXカメラ撮影または拡張画角を確認できた作品だけに点数をつけ、通常画面の拡大上映は点数なしとします。</p><a class="experienceTheaterLink" href="experience.html">上映方式の違いを見る →</a></section>`;
+    return `<section class="section detailSection experienceFit" data-screening-section><h3>劇場で観るなら、どの上映方式？</h3><div class="experienceFitGrid">${cards}</div><p class="small" style="margin-top:9px">★は相性の目安です。上映の有無は劇場公式でご確認ください。</p><a class="experienceTheaterLink" href="experience.html">上映方式の違いを見る →</a></section>`;
   }
   return {detailSection,ORDER,LABELS,stars,normTitle,evidenceFor,extractedTraits,scoreMovie,pickBest,unconfirmedNote,renderReason};
 });

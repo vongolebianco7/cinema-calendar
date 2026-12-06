@@ -36,8 +36,18 @@
     // Missing credits are not evidence of direction; require an explicit match.
     return role==='director'||role==='監督'||work.is_director===true||work.isDirector===true||Boolean(named);
   }
+ function majorAwards(entries,films,role,limit=5){
+  // Film awards only: acting awards of co-stars must not read as this person's own.
+  const titles=new Map((films||[]).map(f=>[Number(f.id),f.title]));
+  const top=e=>/^(作品賞|最優秀作品賞|パルム・ドール|金獅子賞|金熊賞)$/.test(e.category)||/^作品賞（/.test(e.category);
+  const seen=new Set();
+  return (Array.isArray(entries)?entries:[]).filter(e=>titles.has(Number(e.tmdb_id))&&(top(e)||role==='director'&&/監督賞/.test(e.category)))
+   .sort((a,b)=>Number(top(b))-Number(top(a))||Number(b.year)-Number(a.year))
+   .filter(e=>{const k=[e.tmdb_id,e.organization,e.category,e.year].join('|');if(seen.has(k))return false;seen.add(k);return true;})
+   .slice(0,limit).map(e=>({year:e.year,organization:e.organization,category:e.category,tmdb_id:Number(e.tmdb_id),title:titles.get(Number(e.tmdb_id))}));
+ }
  function creditFilms(rows,role,directorName,featureIds){const allowed=role==='director'&&Array.isArray(featureIds)?new Set(featureIds.map(Number)):null;const seen=new Set();return (Array.isArray(rows)?rows:[]).filter(x=>{if(!FilmMedium?.isFilmMedium(x)||!validId(x.id)||allowed&&!allowed.has(Number(x.id))||x.adult||role==='director'&&!isDirectorCredit(x,directorName||x.director||x.director_name||'')||seen.has(Number(x.id)))return false;seen.add(Number(x.id));return true;}).map(x=>({...x,id:Number(x.id),tmdbId:Number(x.id),title:x.title||x.original_title||'作品名未確認',year:(x.release_date||x.date||'').slice(0,4),poster:x.poster||imageUrl(x.poster_path,'w342'),source:'tmdb',catalog:true})).sort((a,b)=>(a.release_date||a.date||'9999').localeCompare(b.release_date||b.date||'9999')||a.title.localeCompare(b.title,'ja'));}
- function boot(){
+ function boot(){let savedAwards;
   if(typeof document==='undefined'||document.documentElement.dataset.globalSearchMounted)return;
   const script=document.currentScript?.src||new URL('js/cinelva-global-search.js',location.href).href;
   const searchUrl=new URL('../search.html',script).href;
@@ -95,6 +105,16 @@
   }
   function peopleHost(){let host=document.getElementById('globalSearchPeople');if(!host){host=document.createElement('section');host.id='globalSearchPeople';host.className='cinelva-people-results';document.getElementById('grid')?.before(host);}return host;}
   async function loadPeople(term){const current=++sequence,host=peopleHost();host.hidden=false;host.innerHTML='';try{const d=cache.get(normalize(term))||await personMatches(term);if(current!==sequence)return;const exact=d.people.filter(p=>normalize(p.name)===normalize(term));if(exact.length===1){history.replaceState(null,'',candidateUrl(exact[0],searchUrl));return loadProfile(Number(exact[0].id),exact[0].role);}host.innerHTML=d.people.length?'<h2>監督・キャスト</h2><div class="cinelva-people-matches">'+d.people.map(x=>'<a href="'+E(candidateUrl(x,searchUrl))+'">'+(imageUrl(x.profile_path)?'<img src="'+E(imageUrl(x.profile_path))+'" alt="" loading="lazy">':'')+'<strong>'+E(x.name)+'</strong><small>'+(x.role==='director'?'監督':'キャスト')+'</small></a>').join('')+'</div><h2>作品</h2>':d.failed?'<p>人物候補を取得できませんでした。再検索してください。</p>':'';}catch{if(current===sequence)host.textContent='人物候補を取得できませんでした。';}}
+  async function showPersonAwards(slot,films,role,base){
+   if(!slot||role==='staff')return;
+   try{
+    const rows=majorAwards((await (savedAwards||(savedAwards=get(dataUrl('awards.json')).catch(error=>{savedAwards=null;throw error;}))))?.awards,films,role);
+    if(!rows.length||!slot.isConnected)return;
+    const link=new URL('rankings.html?axis=awards',base);
+    slot.innerHTML='<h3>'+(role==='director'?'監督作の主な受賞':'出演作の主な受賞')+'</h3><ul>'+rows.map(r=>'<li>'+E(r.year)+'年 '+E(r.organization)+' <strong>'+E(r.category)+'</strong><br><a href="'+E(candidateUrl({kind:'movie',id:r.tmdb_id,name:r.title},base))+'">'+E(r.title)+'</a></li>').join('')+'</ul><a href="'+E(link.href)+'">受賞作ランキングを見る →</a>';
+    slot.hidden=false;
+   }catch{}
+  }
   async function loadProfile(id,role){
    const current=++sequence;const grid=document.getElementById('grid');if(!grid)return;document.body.dataset.personSearch='true';grid.hidden=true;document.getElementById('globalSearchPeople')?.remove();document.getElementById('status').textContent='';
    let host=document.getElementById('globalPersonProfile');if(!host){host=document.createElement('section');host.id='globalPersonProfile';grid.before(host);}host.innerHTML='<p role="status">人物情報を読み込み中…</p>';
@@ -106,12 +126,13 @@
     const p={...(remote?.person||{}),...(local||{})},name=p.nameJa||p.name||'人物',films=creditFilms(role==='director'?(!index&&local?.works?local.works:remote?.credits?.director||local?.works||[]):(remote?.credits?.[role]||[]),role,name,index?.directors?.[String(id)]?.complete?index.directors[String(id)].ids:undefined),confirmed=remote?.coverage?.truncated===false||role==='director'&&local?.coverage?.truncated===false;
     document.querySelector('.hero h1').textContent=name;document.querySelector('.hero p').textContent='人物情報とフィルモグラフィー';
     const tabs=['director','cast','staff'].map(r=>'<button type="button" data-person-role="'+r+'" aria-pressed="'+String(role===r)+'">'+({director:'監督作品',cast:'出演作品',staff:'スタッフ参加'})[r]+'</button>').join('');
-    host.innerHTML='<div class="cinelva-person-profile">'+(imageUrl(p.profile_path)?'<img src="'+E(imageUrl(p.profile_path))+'" alt="'+E(name)+'の写真">':'')+'<div><h2>'+E(name)+'</h2>'+(p.birthday?'<p>生年月日：'+E(p.birthday)+'</p>':'')+(p.place_of_birth?'<p>出身地：'+E(p.place_of_birth)+'</p>':'')+((p.biography_ja||p.biography)?'<details><summary>経歴を読む</summary><p>'+E(p.biography_ja||p.biography)+'</p></details>':'')+'<a href="https://www.themoviedb.org/person/'+id+'" target="_blank" rel="noopener noreferrer">人物の出典情報 ↗</a></div></div><div class="cinelva-person-tabs">'+tabs+'</div><p>'+films.length+'本 · 公開年の古い順'+(!confirmed?'（作品一覧を取得できていません）':'')+'</p><div class="cinelva-person-films">'+films.map((m,i)=>'<article><a href="'+E(candidateUrl({...m,kind:'movie',name:m.title},searchUrl))+'" aria-label="'+E(m.title)+'の作品情報"><div class="cinelva-person-poster">'+(m.poster?'<img src="'+E(m.poster)+'" alt="" loading="lazy">':'<span>ポスター未確認</span>')+'</div><span class="cinelva-person-year">'+E(m.year||'公開年未確認')+'</span><strong>'+E(m.title)+'</strong>'+(m.jobs?.length?'<span class="cinelva-person-year">'+E(m.jobs.join('・'))+'</span>':'')+'</a><div data-person-review="'+i+'"></div></article>').join('')+'</div>'+(!films.length?'<p>'+(confirmed?'この区分の作品は情報元に掲載されていません。':'作品情報を取得できませんでした。')+'</p>':'')+(!remote?'<p>最新の人物情報を取得できなかったため、保存済みの監督情報を表示しています。</p>':'')+'<p class="cinelva-person-coverage">出典：TMDB。掲載作品の範囲・公開年は情報元の登録状況によって異なります。</p>';
+    host.innerHTML='<div class="cinelva-person-profile">'+(imageUrl(p.profile_path)?'<img src="'+E(imageUrl(p.profile_path))+'" alt="'+E(name)+'の写真">':'')+'<div><h2>'+E(name)+'</h2>'+(p.birthday?'<p>生年月日：'+E(p.birthday)+'</p>':'')+(p.place_of_birth?'<p>出身地：'+E(p.place_of_birth)+'</p>':'')+((p.biography_ja||p.biography)?'<details><summary>経歴を読む</summary><p>'+E(p.biography_ja||p.biography)+'</p></details>':'')+'<a href="https://www.themoviedb.org/person/'+id+'" target="_blank" rel="noopener noreferrer">人物の出典情報 ↗</a></div></div><section data-person-awards hidden></section><div class="cinelva-person-tabs">'+tabs+'</div><p>'+films.length+'本 · 公開年の古い順'+(!confirmed?'（作品一覧を取得できていません）':'')+'</p><div class="cinelva-person-films">'+films.map((m,i)=>'<article><a href="'+E(candidateUrl({...m,kind:'movie',name:m.title},searchUrl))+'" aria-label="'+E(m.title)+'の作品情報"><div class="cinelva-person-poster">'+(m.poster?'<img src="'+E(m.poster)+'" alt="" loading="lazy">':'<span>ポスター未確認</span>')+'</div><span class="cinelva-person-year">'+E(m.year||'公開年未確認')+'</span><strong>'+E(m.title)+'</strong>'+(m.jobs?.length?'<span class="cinelva-person-year">'+E(m.jobs.join('・'))+'</span>':'')+'</a><div data-person-review="'+i+'"></div></article>').join('')+'</div>'+(!films.length?'<p>'+(confirmed?'この区分の作品は情報元に掲載されていません。':'作品情報を取得できませんでした。')+'</p>':'')+(!remote?'<p>最新の人物情報を取得できなかったため、保存済みの監督情報を表示しています。</p>':'')+'<p class="cinelva-person-coverage">出典：TMDB。掲載作品の範囲・公開年は情報元の登録状況によって異なります。</p>';
+    showPersonAwards(host.querySelector?.('[data-person-awards]'),films,role,searchUrl);
     host.querySelectorAll('[data-person-role]').forEach(b=>b.onclick=()=>{const u=new URL(location.href);u.searchParams.set('role',b.dataset.personRole);history.replaceState(null,'',u);loadProfile(id,b.dataset.personRole);});
     host.querySelectorAll('[data-person-review]').forEach(slot=>{const film=films[Number(slot.dataset.personReview)],m=role==='director'?{...film,director:name,director_id:id}:film;window.CinelvaMovieIdentity?.ingest(m);window.CinelvaQuickRate?.mountInline(slot,m);});
    }catch{if(current===sequence){host.innerHTML='<p>人物情報を取得できませんでした。</p><button type="button" data-person-retry>再試行</button>';host.querySelector('[data-person-retry]').onclick=()=>loadProfile(id,role);}}
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
  }
- return {filmMedium:FilmMedium,candidateImage,normalizeName,isDirectorCredit,candidateKey,candidateUrl,peopleCandidates,creditFilms,imageUrl,boot};
+ return {filmMedium:FilmMedium,candidateImage,normalizeName,isDirectorCredit,candidateKey,candidateUrl,peopleCandidates,creditFilms,majorAwards,imageUrl,boot};
 });

@@ -217,7 +217,7 @@
   function unreleasedRow(row,e){
     const none=officialStatus(row.key,e).unavailable;
     return {key:row.key,name:row.name,released:false,unavailable:none,recommendable:false,score:0,scored:false,verifiedVersion:false,sources:[],
-      reason:none?'この方式では公開されていないため、判定しません。':'この方式での公開を確認できていないため、判定しません。',availability:none?'公開なし':'公開未確認'};
+      reason:none?'この方式では公開されていないため、判定しません。':'この方式での公開を確認できていないため、判定しません。',availability:none?'公開なし':'公開未確認',affinity:none?null:{score:row.score,reason:row.reason}};
   }
   // Whether a format may be the headline recommendation.
   // 4DX/MX4D and ScreenX need a per-film authored version, so they qualify only when that version is confirmed.
@@ -254,6 +254,11 @@
     const names=(rows||[]).filter(r=>r.released===false&&!r.unavailable).map(r=>r.name);
     return names.length?'公開を確認できていない方式（判定していません）：'+names.join('、'):'';
   }
+  // Formats whose release is unconfirmed but that suit the film's traits. Shown separately as a hint, never as the headline pick.
+  function affinityHints(rows,limit){
+    return (rows||[]).filter(r=>r.released===false&&!r.unavailable&&r.affinity&&Number(r.affinity.score)>=4)
+      .sort((a,b)=>b.affinity.score-a.affinity.score).slice(0,limit||2).map(r=>({key:r.key,name:r.name,score:r.affinity.score,reason:r.affinity.reason}));
+  }
   function renderReason(row){
     const src=row.sources&&row.sources.length?`<div class="screeningSources">${row.sources.map(s=>s.url?`<a target="_blank" rel="noopener noreferrer" href="${String(s.url)}">${String(s.label||'公式情報')} ↗</a>`:`<span>${String(s.label||'')}</span>`).join('')}</div>`:'';
     return `<div class="screeningReason">${row.reason}</div><div class="screeningEvidenceState">${row.availability}</div>${src}`;
@@ -270,5 +275,5 @@
     }).join('');
     return `<section class="section detailSection experienceFit" data-screening-section><h3>劇場で観るなら、どの上映方式？</h3><div class="experienceFitGrid">${cards}</div><p class="small" style="margin-top:9px">★は相性の目安です。上映の有無は劇場公式でご確認ください。</p><a class="experienceTheaterLink" href="experience.html">上映方式の違いを見る →</a></section>`;
   }
-  return {detailSection,ORDER,LABELS,stars,normTitle,evidenceFor,extractedTraits,scoreMovie,pickBest,unconfirmedNote,renderReason};
+  return {detailSection,ORDER,LABELS,stars,normTitle,evidenceFor,extractedTraits,scoreMovie,pickBest,unconfirmedNote,affinityHints,renderReason};
 });

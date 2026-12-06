@@ -184,3 +184,5 @@ details.fgHowTo p{margin:0}
 .fmtSeatPrice dl{margin:0;display:grid;gap:8px}.fmtSeatPrice dt{font-size:12px;color:var(--fg-sub)}.fmtSeatPrice dd{margin:0;font-size:15px;font-weight:800;color:var(--fg-ink)}
 .fmtSeatPrice .priceNote{margin:6px 0 0;font-size:11px;line-height:1.5;color:var(--fg-sub)}
 .fgChips button[data-base]{font-size:12px;padding:0 2px;line-height:1.25;word-break:keep-all}
+
+.ratioStage.isScreenx:after{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;z-index:3;pointer-events:none;background:radial-gradient(circle 6px at 50% 9px,#8b94a0 98%,transparent 100%) 0 0/26px 34px repeat-x,radial-gradient(ellipse 12px 11px at 50% 30px,#68717d 98%,transparent 100%) 0 0/26px 34px repeat-x,linear-gradient(transparent,#0e1115 40%)}

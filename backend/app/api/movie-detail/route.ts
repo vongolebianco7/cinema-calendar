@@ -21,12 +21,12 @@ export async function GET(request:Request){const limited=rateLimited(request,60)
    release_date:m.release_date,year:(m.release_date||"").slice(0,4),runtime:m.runtime||null,score:m.vote_average,votes:m.vote_count,
    poster:m.poster_path?`https://image.tmdb.org/t/p/w500${m.poster_path}`:null,
   }});
-  const jp=m["watch/providers"]?.results?.JP||{},crew=m.credits?.crew||[],cast=m.credits?.cast||[];
+  const jp=m["watch/providers"]?.results?.JP||{},crew=m.credits?.crew||[],cast=(m.credits?.cast||[]).filter((x:any)=>!/uncredited|archive footage|ノンクレジット/i.test(String(x.character||"")));
   const directorObj=crew.find((x:any)=>x.job==="Director"),director=directorObj?.name||"",directorOriginalName=directorObj?.original_name||director,directorIsJapanese=(m.production_countries||[]).some((c:any)=>c.iso_3166_1==="JP");
   const pick=(jobs:string[])=>crew.filter((x:any)=>jobs.includes(x.job)).slice(0,6).map((x:any)=>({id:x.id,name:x.name,job:x.job,profile_path:x.profile_path||null}));
-  const dna={directors:pick(["Director"]),writers:pick(["Screenplay","Writer","Story"]),cinematography:pick(["Director of Photography","Cinematography"]),music:pick(["Original Music Composer","Music"]),editing:pick(["Editor"]),production:(m.production_companies||[]).slice(0,6).map((x:any)=>({id:x.id,name:x.name})),genres:(m.genres||[]).map((x:any)=>({id:x.id,name:x.name}))};
+  const dna={directors:pick(["Director"]),producers:pick(["Producer","Executive Producer"]),writers:pick(["Screenplay","Writer","Story"]),cinematography:pick(["Director of Photography","Cinematography"]),music:pick(["Original Music Composer","Music"]),editing:pick(["Editor"]),production:(m.production_companies||[]).slice(0,6).map((x:any)=>({id:x.id,name:x.name})),genres:(m.genres||[]).map((x:any)=>({id:x.id,name:x.name}))};
   const castPeople=cast.slice(0,12).map((x:any)=>({id:x.id,name:x.name,character:x.character,profile_path:x.profile_path||null}));
-  await PersonNameJa.localize([...dna.writers,...dna.cinematography,...dna.music,...dna.editing,...castPeople],async(personId:number)=>{const pu=new URL(BASE+`/person/${personId}`);pu.searchParams.set("language","ja-JP");const ph=auth(pu);if(!ph)return null;const pr=await fetch(pu,{headers:ph,next:{revalidate:86400},signal:AbortSignal.timeout(3000)});return pr.ok?pr.json():null;});
+  await PersonNameJa.localize([...dna.producers,...dna.writers,...dna.cinematography,...dna.music,...dna.editing,...castPeople],async(personId:number)=>{const pu=new URL(BASE+`/person/${personId}`);pu.searchParams.set("language","ja-JP");const ph=auth(pu);if(!ph)return null;const pr=await fetch(pu,{headers:ph,next:{revalidate:86400},signal:AbortSignal.timeout(3000)});return pr.ok?pr.json():null;});
   let directorWorks:any[]=[];
   const indexed=(featureIndex.directors as Record<string,{ids?:number[]}>)[String(directorObj?.id)];
   const verifiedFeatureIds=new Set(indexed?.ids||[]);

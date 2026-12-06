@@ -9,7 +9,7 @@ function detailRoute(fetch){
     .replace(/^import .*?;\n/gm,'').replaceAll('export ','');
   const medium=require('../js/cinelva-film-medium.js');
   const context={
-    FilmMedium:medium,
+    FilmMedium:medium,PersonNameJa:require('../js/cinelva-person-name-ja.js'),
     URL, console, process:{env:{TMDB_API_KEY:'fixture'}},
     featureIndex:require('../data/director-feature-index.json'),
     rateLimited:()=>null, options:()=>null,

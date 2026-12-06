@@ -79,34 +79,21 @@
   const span = r => yen(r.min).replace('円', '') + (r.max !== r.min ? '〜' + yen(r.max) : '円');
   const PRICE_TABS = [{ id: 'general', label: '一般料金' }, { id: 'service', label: 'サービスデー料金' }, { id: 'late', label: 'レイトショー料金' }];
   const RULER_ROWS = [{ key: 'standard', name: '通常上映', min: 0, max: 0 }].concat(SURCHARGES);
+  const SHORT = { general: '一般', service: 'サービスデー', late: 'レイト' };
   function rulerRows() {
     return RULER_ROWS.map(s => '<div class="fgRule" data-key="' + s.key + '"><div class="fgRuleHead"><b>' + esc(s.name) + '</b><span>' + (s.max ? '+' + span(s) : '追加なし') + '</span></div>' +
-      '<div class="fgTrack"><i class="fgBand"></i></div><div class="fgNums"><span class="fgNum"></span></div></div>').join('') +
+      PRICE_TABS.map(b => {
+        const r = priceRange(b.id, s.key === 'standard' ? 'standard' : s.key);
+        return '<div class="fgLine" data-base="' + b.id + '"><span class="fgLab">' + SHORT[b.id] + '</span><div class="fgTrack"><i class="fgBand" style="left:' + at(r.min).toFixed(1) + '%;width:' + Math.max(at(r.max) - at(r.min), 1.2).toFixed(1) + '%"></i></div><span class="fgNum">' + span(r) + '</span></div>';
+      }).join('') + '</div>').join('') +
       '<div class="fgAxis">' + [1000, 2000, 3000].map(v => '<span style="left:' + at(v).toFixed(1) + '%">' + yen(v) + '</span>').join('') + '</div>';
-  }
-  function setRuler(host, baseId) {
-    host.dataset.base = baseId;
-    host.querySelectorAll('.fgRule').forEach(row => {
-      const r = priceRange(baseId, row.dataset.key === 'standard' ? 'standard' : row.dataset.key);
-      const band = row.querySelector('.fgBand');
-      band.style.left = at(r.min).toFixed(1) + '%';
-      band.style.width = Math.max(at(r.max) - at(r.min), 1.2).toFixed(1) + '%';
-      row.querySelector('.fgNum').textContent = span(r);
-    });
   }
   function renderPrice(host) {
     host.innerHTML =
-      '<div class="fgChips" role="group" aria-label="料金の種類">' + PRICE_TABS.map((b, n) => '<button type="button" data-base="' + b.id + '" aria-pressed="' + (n === 0) + '">' + esc(b.label) + '</button>').join('') + '</div>' +
       '<div class="fgRuler" id="fgRuler" aria-live="polite">' + rulerRows() + '</div>' +
       '<p class="fgLead">2026年12月時点の目安。IMAX GTは+800円。割引は使えない場合があります。</p>' +
       '<div class="fgLinks"><a class="fgMore" href="theaters.html#discounts">劇場ごとの割引を見る →</a>' +
       PRICE_SOURCES.map(s => '<a class="fgSrc" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.label) + ' ↗</a>').join('') + '</div>';
-    const ruler = host.querySelector('#fgRuler'), chips = [...host.querySelectorAll('[data-base]')];
-    setRuler(ruler, 'general');
-    chips.forEach(c => c.addEventListener('click', () => {
-      setRuler(ruler, c.dataset.base);
-      chips.forEach(x => x.setAttribute('aria-pressed', String(x === c)));
-    }));
   }
 
   /* ---------- ⑥ 判定結果の整理と共有画像 ---------- */

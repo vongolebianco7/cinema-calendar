@@ -31,11 +31,10 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   await noOverflow('theater');
   // 料金: 割引＋追加料金の合計
   assert.equal(await page.locator('.fgRule').count(),8);
-  assert.match(await page.locator('.fgRule[data-key="imax"] .fgNum').innerText(),/2,500〜3,000円/);
-  await page.locator('[data-base="service"]').click();
-  assert.match(await page.locator('.fgRule[data-key="imax"] .fgNum').innerText(),/1,800〜2,200円/);
-  await page.locator('[data-base="late"]').click();
-  assert.match(await page.locator('.fgRule[data-key="imax"] .fgNum').innerText(),/2,000〜2,400円/);
+  const imax=async b=>page.locator('.fgRule[data-key="imax"] .fgLine[data-base="'+b+'"] .fgNum').innerText();
+  assert.match(await imax('general'),/2,500〜3,000円/);
+  assert.match(await imax('service'),/1,800〜2,200円/);
+  assert.match(await imax('late'),/2,000〜2,400円/);
   await noOverflow('price');
   // 旧タブへのリンクは比較タブで該当方式を選んだ状態になる。
   for(const [tab,label] of [['special','4DX'],['screenx','ScreenX']]){await page.goto(base+'?tab='+tab,{waitUntil:'domcontentloaded'});assert.equal(await page.locator('#ratioSliderName').innerText(),label);await noOverflow(tab)}

@@ -67,9 +67,7 @@
     const fmtLinks = [['IMAX', 'IMAX'], ['Dolby Cinema', 'Dolby Cinema'], ['Dolby Atmos', 'Dolby Atmos'], ['4DX', '4DX'], ['MX4D', 'MX4D'], ['ScreenX', 'SCREENX']];
     const imaxCount = count('IMAX') + count('IMAXレーザー') + count('IMAX GT');
     host.innerHTML =
-      '' +
-      '<div class="fgSeatGrid">' + SEATS.map(s => '<article class="fgSeat"><b>' + esc(s.name) + '</b>' + seatMap(s) + '<p>' + esc(s.text) + '</p></article>').join('') + '</div>' +
-      '<h3 class="fgH3">方式ごとの映画館</h3><div class="fgFmtLinks">' + fmtLinks.map(([label, f]) => {
+      '<div class="fgFmtLinks">' + fmtLinks.map(([label, f]) => {
         const n = f === 'IMAX' ? imaxCount : count(f);
         return '<a href="theaters.html?format=' + encodeURIComponent(f) + '"><b>' + esc(label) + '</b><span>' + n + '館</span></a>';
       }).join('') + '</div>';

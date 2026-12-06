@@ -471,7 +471,7 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
 .gBrandImage{width:33px!important;height:33px!important;object-fit:contain!important;flex:none}
 .gBrandWord{color:#f2dfbb;font:600 21px/1 Georgia,"Times New Roman",serif;letter-spacing:-.045em;white-space:nowrap}
 @media(max-width:370px){.gBrandImage{width:29px!important;height:29px!important}.gBrandWord{font-size:18px}}
-</style><link rel="stylesheet" href="assets/theme.css?v=20261206-drawer-sub"><link rel="stylesheet" href="assets/format-guide.css?v=20261205-simple">
+</style><link rel="stylesheet" href="assets/theme.css?v=20261206-drawer-sub"><link rel="stylesheet" href="assets/format-guide.css?v=20261206-seatprice">
 <meta property="og:image" content="https://cinelva.app/assets/cinelva-og.png?v=20261201-icon"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://cinelva.app/assets/cinelva-og.png?v=20261201-icon">
 <script src="js/cinelva-movie-identity.js?v=20261205-perf6"></script><style id="exp-first-screen">@media(max-width:700px){main.wrap>.hero{padding:14px 0 6px!important}main.wrap>.hero .eyebrow{display:none}main.wrap>.hero h1{font-size:22px!important;line-height:1.3!important;margin:0 0 4px!important}main.wrap>.hero h1 br{display:none}main.wrap>.hero p{font-size:12px!important;line-height:1.5!important;margin:2px 0 0!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#formatFinder{margin-top:8px}#formatFinder>h2{font-size:17px!important;margin:0 0 4px}#formatFinder>p{display:none}}</style>
 </head>
@@ -527,6 +527,7 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
   <div class="fxChips" id="fxChips" role="group" aria-label="4D演出" hidden></div>
   <div class="ratioPresets"><button type="button" data-v="0" aria-pressed="false">通常</button><button type="button" data-v="1" aria-pressed="false">Dolby</button><button type="button" data-v="2" aria-pressed="false">IMAX(デジタル)</button><button type="button" data-v="3" aria-pressed="false">IMAXレーザー</button><button type="button" data-v="4" aria-pressed="true">IMAX GT</button><button type="button" data-v="5" aria-pressed="false">4DX</button><button type="button" data-v="6" aria-pressed="false">MX4D</button><button type="button" data-v="7" aria-pressed="false">ScreenX</button></div>
   <div class="fmtSense"><div class="fmtRoom" id="fmtRoom" role="img" aria-label="客席を上から見たスピーカー配置"></div><dl><div><dt>音響</dt><dd id="fmtSound"></dd></div><div><dt>体感</dt><dd id="fmtFeel"></dd></div></dl></div>
+  <div class="fmtSeatPrice" id="fmtSeatPrice"></div>
   <div class="fmtLinks" id="fmtLinks">
    <a class="screenLink" data-fmt="IMAX" href="theaters.html?format=IMAX" hidden>IMAX対応スクリーンを見る →</a>
    <a class="screenLink" data-fmt="IMAX GT" href="theaters.html?format=IMAX%20GT">IMAX GT対応スクリーンを見る →</a>
@@ -537,7 +538,7 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
    <a class="screenLink" data-fmt="SCREENX" href="theaters.html?format=SCREENX" hidden>ScreenX対応スクリーンを見る →</a>
   </div>
  </div>
- <style id="sp-fmt-css">.spFmt{margin:12px 0 4px}.spFmt h3{font-size:15px;margin:14px 0 8px}.spGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}.spGrid article{margin:0}.spGrid .dmrRoom{aspect-ratio:1.25/1}.spGrid h4{margin:6px 0 2px;font-size:13px}.spGrid p{margin:0;font-size:12px;line-height:1.5;opacity:.88}.spGrid .dmrScr{top:10%}.spGrid .noAud:after{display:none}
+ <style id="sp-fmt-css">.spFmt{margin:12px 0 4px}.spGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}.spGrid article{margin:0}.spGrid .dmrRoom{aspect-ratio:1.25/1}.spGrid h4{margin:6px 0 2px;font-size:13px}.spGrid p{margin:0;font-size:12px;line-height:1.5;opacity:.88}.spGrid .dmrScr{top:10%}.spGrid .noAud:after{display:none}
 .spk{position:absolute;bottom:30%;width:13px;height:20px;background:#3a3f47;border-radius:3px;border:1px solid #6b7480}.spk.l{left:5%}.spk.r{right:5%}.ring{position:absolute;bottom:34%;width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,190,90,.75);box-shadow:0 0 0 7px rgba(255,190,90,.35)}.ring.l{left:0}.ring.r{right:0}
 .sideScr{position:absolute;top:12%;width:22%;height:44%;background-color:#061019;background-image:var(--aspect-base,none);background-size:cover;border:2px solid #c9d1da;box-sizing:border-box}.sideScr.l{left:2%;transform:perspective(60px) rotateY(32deg)}.sideScr.r{right:2%;transform:perspective(60px) rotateY(-32deg)}
 .armchair{position:absolute;bottom:8%;width:34%;height:42%;background:#7a4a3a;border-radius:10px 10px 4px 4px;box-shadow:inset 0 -8px 0 #5c372a,0 0 0 3px #3a2219}.armchair.l{left:10%}.armchair.r{right:10%}.armchair:before{content:"";position:absolute;left:-9%;right:-9%;top:38%;bottom:0;border-radius:6px;background:#8d5a47}
@@ -560,8 +561,8 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
   </div>
   <p>どれもなければ、通常の画面を大きく映す拡大上映です。</p>
  </details>
- <div class="spFmt">
-  <h3>特殊な上映方式</h3>
+ <details class="fgHowTo spFmt">
+  <summary>特殊な上映方式（音響・フィルム・参加型ほか）</summary>
   <div class="spGrid">
    <article><div class="dmrRoom"><div class="dmrScr" style="--w:70%;--r:2.39/1;top:16%"></div><i class="ring l"></i><i class="ring r"></i><i class="spk l"></i><i class="spk r"></i></div><h4>轟音・爆音上映</h4><p>低音を強くした音響の上映。TOHOシネマズの「轟音」、立川シネマシティの「極上爆音」、川崎チネチッタの「LIVE ZOUND」など劇場ごとの名前があります。</p></article>
    <article><div class="dmrRoom"><div class="dmrScr" style="--w:100%;--r:auto;top:0;height:62%;border-width:0 0 2px"></div></div><h4>ULTIRA</h4><p>イオンシネマ独自の方式。壁いっぱいの大型スクリーンと、立体的な音響が特徴です。</p></article>
@@ -571,13 +572,13 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
    <article><div class="dmrRoom"><div class="dmrScr" style="--w:70%;--r:2.39/1;top:16%"></div><i class="pen" style="left:14%;color:#ff4d6d"></i><i class="pen" style="left:30%;color:#4dd0ff;bottom:30%"></i><i class="pen" style="left:48%;color:#ffe14d"></i><i class="pen" style="left:66%;color:#7dff6a;bottom:30%"></i><i class="pen" style="left:82%;color:#ff4d6d"></i></div><h4>応援上映・絶叫上映</h4><p>声援やペンライトOKの上映。いつもの静かな鑑賞とは違い、観客みんなで盛り上がる前提の回です。</p></article>
    <article><div class="dmrRoom"><span class="live">LIVE</span><div class="dmrScr stage" style="--w:70%;--r:2.39/1;top:16%;background-image:none"></div></div><h4>ライブビューイング</h4><p>コンサートやスポーツ、舞台の生中継を映画館の大スクリーンで観る形式。配信ではなく劇場で観客と一緒に観ます。</p></article>
   </div>
- </div>
+ </details>
 
 
 </section>
 
-<section class="section expTabPanel" id="imax-gt-theaters" data-exp-panel="recommend"><div class="sectionHead"><h2>IMAX GTの映画館</h2></div><div class="gtTheaters"><article class="gtTheater"><b>グランドシネマサンシャイン 池袋</b><strong>シアター12</strong><span class="note">東京都</span> <a href="https://www.cinemasunshine.co.jp/pages/gdcs/" target="_blank" rel="noopener noreferrer">劇場公式 →</a></article><article class="gtTheater"><b>109シネマズ大阪エキスポシティ</b><strong>シアター11</strong><span class="note">大阪府</span> <a href="https://109cinemas.net/osaka-expocity/establishment.html" target="_blank" rel="noopener noreferrer">劇場公式 →</a></article></div></section></main>
-<script src="js/cinelva-format-guide.js?v=20261206-two-discounts"></script>
+</main>
+<script src="js/cinelva-format-guide.js?v=20261206-seatprice"></script>
 <script>
 (()=>{const b=document.getElementById("gMenuBtn"),d=document.getElementById("gDrawer"),m=document.getElementById("gDrawerMask"),x=document.getElementById("gDrawerClose");if(!b||!d||!m)return;const open=()=>{d.classList.add("show");m.classList.add("show")},close=()=>{d.classList.remove("show");m.classList.remove("show")};b.addEventListener("click",open);m.addEventListener("click",close);x&&x.addEventListener("click",close)})();
 </script>
@@ -685,9 +686,10 @@ const list=[['通常上映',2.39,'lookNormal','一般的に5.1 / 7.1ch','なし'
 const front=[[50,12],[20,16],[80,16]],sur=[[10,58],[90,58]],rear=[[28,90],[72,90]],top=[[34,40],[66,40],[34,70],[66,70]];
 const layouts={s71:[[...front,...sur,...rear],[]],atmos:[[...front,...sur,...rear],top],s6:[[...front,[50,30],...rear],[]],s12:[[...front,[50,30],...rear],[[6,46],[94,46],...top]]};
 let v=4;
+function seatPrice(){const G=window.CinelvaFormatGuide,box=$('#fmtSeatPrice');if(!G||!box)return;const map=[['standard',''],['dolby_cinema','dolby_cinema'],['imax','imax'],['imax','imax'],['imax','imax'],['motion','4dx'],['motion','mx4d'],['screenx','screenx']][v],seat=G.SEATS.find(x=>x.key===map[0]),gen=G.priceRange('general',map[1]),svc=G.priceRange('service',map[1]),sc=G.SURCHARGES.find(x=>x.key===map[1]),f=r=>r.min.toLocaleString('ja-JP')+(r.max!==r.min?'〜'+r.max.toLocaleString('ja-JP'):'')+'円';box.innerHTML='<div><h4>おすすめの席</h4>'+G.seatMap(seat)+'<p class="seatNote">'+seat.text+'</p></div><div><h4>料金の目安</h4><dl><div><dt>一般</dt><dd>'+f(gen)+'</dd></div><div><dt>サービスデー等</dt><dd>'+f(svc)+'</dd></div></dl><p class="priceNote">'+(v===4?'IMAX GTの劇場は+800円。':sc&&sc.note?sc.note+'。':'')+'劇場・作品で変わります。</p></div>'}
 function update(){const [label,r,look,sound,feel,spk,fmt]=list[v],bar=(1-1.43/r)/2*100,kind=v===5?' is4dx':v===6?' isMx4d':v===7?' isScreenx':'';bars.forEach(b=>b.style.height=Math.max(0,bar)+'%');name.textContent=label;val.textContent=v>=5?'':r.toFixed(2)+':1'+(v?'':'の場合');stage.className='ratioStage '+look+kind;
 const [key,mute]=spk.split(' '),[base,add]=layouts[key],dot=(c,[x,y])=>'<i class="'+c+'" style="left:'+x+'%;top:'+y+'%"></i>';room.className='fmtRoom'+(mute?' mute':'');room.innerHTML='<b></b>'+base.map(p=>dot('',p)).join('')+add.map(p=>dot('add',p)).join('')+(key==='atmos'?'<em></em>':'');
-$('#fmtSound').textContent=sound;$('#fmtFeel').textContent=feel;links.forEach(a=>a.hidden=a.dataset.fmt!==fmt);chips.forEach(c=>c.setAttribute('aria-pressed',String(Number(c.dataset.v)===v)))}
+$('#fmtSound').textContent=sound;$('#fmtFeel').textContent=feel;seatPrice();links.forEach(a=>a.hidden=a.dataset.fmt!==fmt);chips.forEach(c=>c.setAttribute('aria-pressed',String(Number(c.dataset.v)===v)))}
 chips.forEach(c=>c.addEventListener('click',()=>{v=Number(c.dataset.v);update()}));update();
 window.showFormat=n=>{v=n;update()};
 const q=new URLSearchParams(location.search),alias={visual:1,special:5,screenx:7}[q.get('tab')||location.hash.slice(1)];if(alias!==undefined)window.showFormat(alias)})();

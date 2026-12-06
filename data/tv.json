@@ -2,8 +2,8 @@
   "generated_at": "2026-12-05",
   "note": "Partial television schedule coverage: curated records plus anime-related movie broadcasts from a public feed. This is not a nationwide all-channel listing; schedules may change and source links are retained per item.",
   "automation_source": "syoboi_calendar",
-  "automation_generated_at": "2026-12-06T01:19:54.474219Z",
-  "automation_checked_at": "2026-12-06T01:19:54.498033Z",
+  "automation_generated_at": "2026-12-06T01:55:09.274384Z",
+  "automation_checked_at": "2026-12-06T01:55:09.289285Z",
   "automated_movies": [
     {
       "title": "映画 おしりたんてい テントウムシいせきの なぞ",
@@ -19,7 +19,10 @@
       "source_program_id": "726595",
       "source_title_id": "6012",
       "release_year": 2020,
-      "year": 2020
+      "year": 2020,
+      "runtime": 40,
+      "poster": "https://image.tmdb.org/t/p/w500/cAcjnLxwReS3gG9UXjwaDGhwYzM.jpg",
+      "poster_match_status": "matched"
     },
     {
       "title": "劇場版『ゾンビランドサガ ゆめぎんがパラダイス』",
@@ -39,7 +42,8 @@
       "year": 2025,
       "id": 959646,
       "tmdb": "https://www.themoviedb.org/movie/959646",
-      "poster": "https://image.tmdb.org/t/p/w342/wmsBwd3dtd9i1Pl6nDZyd0WlTeO.jpg"
+      "poster": "https://image.tmdb.org/t/p/w342/wmsBwd3dtd9i1Pl6nDZyd0WlTeO.jpg",
+      "runtime": 121
     },
     {
       "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
@@ -56,7 +60,9 @@
       "source_title_id": "7738",
       "original_title": "Girls und Panzer: Motto Love Love Sakusen Desu!",
       "release_year": 2025,
-      "year": 2025
+      "year": 2025,
+      "poster": "https://image.tmdb.org/t/p/w500/dugOSr2KtXpPzjt8XEK1kGErFPU.jpg",
+      "poster_match_status": "fuzzy_tmdb_search_fallback"
     },
     {
       "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
@@ -73,7 +79,9 @@
       "source_title_id": "7738",
       "original_title": "Girls und Panzer: Motto Love Love Sakusen Desu!",
       "release_year": 2025,
-      "year": 2025
+      "year": 2025,
+      "poster": "https://image.tmdb.org/t/p/w500/dugOSr2KtXpPzjt8XEK1kGErFPU.jpg",
+      "poster_match_status": "fuzzy_tmdb_search_fallback"
     },
     {
       "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
@@ -90,7 +98,9 @@
       "source_title_id": "7738",
       "original_title": "Girls und Panzer: Motto Love Love Sakusen Desu!",
       "release_year": 2025,
-      "year": 2025
+      "year": 2025,
+      "poster": "https://image.tmdb.org/t/p/w500/dugOSr2KtXpPzjt8XEK1kGErFPU.jpg",
+      "poster_match_status": "fuzzy_tmdb_search_fallback"
     }
   ],
   "movies": [
@@ -1673,7 +1683,10 @@
       "source_program_id": "726595",
       "source_title_id": "6012",
       "release_year": 2020,
-      "year": 2020
+      "year": 2020,
+      "runtime": 40,
+      "poster": "https://image.tmdb.org/t/p/w500/cAcjnLxwReS3gG9UXjwaDGhwYzM.jpg",
+      "poster_match_status": "matched"
     },
     {
       "title": "劇場版『ゾンビランドサガ ゆめぎんがパラダイス』",
@@ -1693,7 +1706,8 @@
       "year": 2025,
       "id": 959646,
       "tmdb": "https://www.themoviedb.org/movie/959646",
-      "poster": "https://image.tmdb.org/t/p/w342/wmsBwd3dtd9i1Pl6nDZyd0WlTeO.jpg"
+      "poster": "https://image.tmdb.org/t/p/w342/wmsBwd3dtd9i1Pl6nDZyd0WlTeO.jpg",
+      "runtime": 121
     },
     {
       "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
@@ -1710,7 +1724,9 @@
       "source_title_id": "7738",
       "original_title": "Girls und Panzer: Motto Love Love Sakusen Desu!",
       "release_year": 2025,
-      "year": 2025
+      "year": 2025,
+      "poster": "https://image.tmdb.org/t/p/w500/dugOSr2KtXpPzjt8XEK1kGErFPU.jpg",
+      "poster_match_status": "fuzzy_tmdb_search_fallback"
     },
     {
       "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
@@ -1727,7 +1743,9 @@
       "source_title_id": "7738",
       "original_title": "Girls und Panzer: Motto Love Love Sakusen Desu!",
       "release_year": 2025,
-      "year": 2025
+      "year": 2025,
+      "poster": "https://image.tmdb.org/t/p/w500/dugOSr2KtXpPzjt8XEK1kGErFPU.jpg",
+      "poster_match_status": "fuzzy_tmdb_search_fallback"
     },
     {
       "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
@@ -1744,7 +1762,9 @@
       "source_title_id": "7738",
       "original_title": "Girls und Panzer: Motto Love Love Sakusen Desu!",
       "release_year": 2025,
-      "year": 2025
+      "year": 2025,
+      "poster": "https://image.tmdb.org/t/p/w500/dugOSr2KtXpPzjt8XEK1kGErFPU.jpg",
+      "poster_match_status": "fuzzy_tmdb_search_fallback"
     }
   ],
   "source_cache_control": "max-age=180, s-maxage=180"

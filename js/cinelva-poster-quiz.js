@@ -219,12 +219,10 @@
     figure.append(image, revealLayer, unavailable);
 
     const controls = el('div', 'posterQuizControls');
-    const eyebrow = el('span', 'posterQuizEyebrow', 'MOVIE POSTER QUIZ');
-    const prompt = el('h2', 'posterQuizPrompt', 'この映画、わかる？');
-    const scoreNote = el('p', 'posterQuizNote', '早く当てるほど高得点。');
+    const prompt = el('h2', 'posterQuizPrompt', 'この映画は？');
     const potentialScore = el('p', 'posterPotentialScore');
     potentialScore.setAttribute('aria-live', 'polite');
-    const feedback = el('p', 'posterFeedback', 'ポスターの一部から映画を当ててください。');
+    const feedback = el('p', 'posterFeedback', '');
     feedback.setAttribute('aria-live', 'polite');
     const answerReveal = el('div', 'posterAnswerReveal');
     answerReveal.hidden = true;
@@ -239,7 +237,7 @@
     const input = el('input', 'answerInput');
     input.type = 'text';
     input.autocomplete = 'off';
-    input.placeholder = '映画タイトルを入力すると候補が出ます';
+    input.placeholder = 'タイトルを入力';
     input.setAttribute('aria-label', '映画タイトル');
     input.setAttribute('role', 'combobox');
     input.setAttribute('aria-autocomplete', 'list');
@@ -251,8 +249,7 @@
     suggestions.hidden = true;
     const submit = el('button', 'posterQuizButton answerButton', '答える');
     submit.type = 'submit';
-    const hint = el('p', 'posterAnswerHint', '🔍 タイトルの一部を入力すると、下に候補が表示されます。');
-    form.append(input, submit, suggestions, hint);
+    form.append(input, submit, suggestions);
 
     const skip = button('posterQuizButton skipButton', 'わからない（0点）');
     skip.hidden = true;
@@ -260,7 +257,7 @@
     next.hidden = true;
     const actions = el('div', 'posterQuizActions');
     actions.append(reveal, skip, next);
-    controls.append(eyebrow, prompt, scoreNote, potentialScore, feedback, answerReveal, actions, form);
+    controls.append(prompt, potentialScore, feedback, answerReveal, actions, form);
     content.append(figure, controls);
 
     const attribution = el('p', 'posterQuizAttribution');
@@ -278,7 +275,7 @@
     }
 
     function updatePotentialScore() {
-      potentialScore.textContent = '今正解すると ' + scoreForAnswer(revealCount, wrongCount) + ' 点';
+      potentialScore.textContent = '正解で ' + scoreForAnswer(revealCount, wrongCount) + ' 点';
       reveal.textContent = revealCount >= REVEAL_STEPS
         ? 'これ以上見せられません'
         : 'もう少し見せる（-1点）';
@@ -411,7 +408,7 @@
       revealSpotIndex = 0;
       addRevealSpot(movie);
       image.alt = 'ぼかされた映画ポスターの全体';
-      feedback.textContent = 'ポスターの一部から映画を当ててください。';
+      feedback.textContent = '';
       feedback.className = 'posterFeedback';
       input.value = '';
       answerReveal.hidden = true;

@@ -27,7 +27,7 @@ class ExperienceMovieCandidateSelectionTests(unittest.TestCase):
     def test_unverified_reason_copy_is_not_shown_as_evidence(self):
         text = (ROOT / 'experience.html').read_text(encoding='utf-8')
         self.assertNotIn('作品ジャンルとの相性を基準にした目安で', text)
-        self.assertIn('公式に確認できた上映・仕様は「確認できた根拠」に分けて表示します', text)
+        self.assertIn('★は相性の目安です。上映の有無は劇場公式でご確認ください。', text)
 
 if __name__ == '__main__':
     unittest.main()

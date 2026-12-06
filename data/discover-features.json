@@ -1,0 +1,506 @@
+{
+ "note": "手動選定の特集。作品情報はリポジトリ内の既存データから転記。",
+ "features": {
+  "a24": [
+   {
+    "id": 545611,
+    "tmdbId": 545611,
+    "title": "エブリシング・エブリウェア・オール・アット・ワンス",
+    "original_title": "Everything Everywhere All at Once",
+    "poster": "https://image.tmdb.org/t/p/w342/lSBIQml4j0VxpsrR9ruOn3rvJtT.jpg",
+    "year": "2022",
+    "score": 7.712,
+    "votes": 8432
+   },
+   {
+    "id": 376867,
+    "tmdbId": 376867,
+    "title": "ムーンライト",
+    "original_title": "Moonlight",
+    "poster": "https://image.tmdb.org/t/p/w500/yf9fxr6ABIUmNL3wISLCO64UW08.jpg",
+    "year": "2016",
+    "score": 7.355,
+    "votes": 7742
+   },
+   {
+    "id": 391713,
+    "tmdbId": 391713,
+    "title": "レディ・バード",
+    "original_title": "Lady Bird",
+    "poster": "https://image.tmdb.org/t/p/w342/3WPEK2R1riE7KFbv7fS8SCF1un4.jpg",
+    "year": "2017",
+    "score": 7.247,
+    "votes": 9325
+   },
+   {
+    "id": 530385,
+    "tmdbId": 530385,
+    "title": "ミッドサマー",
+    "original_title": "Midsommar",
+    "poster": "https://image.tmdb.org/t/p/w342/8fpyy5NC1busoN4WV8dBl3eBf8q.jpg",
+    "year": "2019",
+    "score": 7.144,
+    "votes": 8443
+   },
+   {
+    "id": 493922,
+    "tmdbId": 493922,
+    "title": "ヘレディタリー／継承",
+    "original_title": "Hereditary",
+    "poster": "https://image.tmdb.org/t/p/w342/t0Lr3xOB88ifQgsVFC9iadmYVc2.jpg",
+    "year": "2018",
+    "score": 7.297,
+    "votes": 8908
+   },
+   {
+    "id": 264660,
+    "tmdbId": 264660,
+    "title": "エクス・マキナ",
+    "original_title": "Ex Machina",
+    "poster": "https://image.tmdb.org/t/p/w342/vQ88OEeV11DEBRJx6Dj8zwaCwDN.jpg",
+    "year": "2015",
+    "score": 7.57,
+    "votes": 14603
+   },
+   {
+    "id": 264644,
+    "tmdbId": 264644,
+    "title": "ルーム",
+    "original_title": "Room",
+    "poster": "https://image.tmdb.org/t/p/w342/lS80sPn9RtDYAco4HjhVwYJQ9k2.jpg",
+    "release_date": "2016-04-08",
+    "year": "2016",
+    "score": 7.983,
+    "votes": 9988,
+    "overview": "作家エマ・ドナヒューのベストセラー小説をブリー・ラーソン主演で映画化。監禁された女性とその部屋で生まれ育った息子が外界へと脱出。そこから始まるさまざまな葛藤や苦悩、感動を描き上げていく。"
+   },
+   {
+    "id": 785084,
+    "tmdbId": 785084,
+    "title": "ザ・ホエール",
+    "original_title": "The Whale",
+    "poster": "https://image.tmdb.org/t/p/w342/raziaximLmyODyTxGE4BpvVB7Xi.jpg",
+    "release_date": "2022-12-09",
+    "year": "2022",
+    "score": 7.749,
+    "votes": 5071,
+    "overview": "40代のチャーリーはボーイフレンドのアランを亡くして以来、過食と引きこもり生活を続けたせいで健康を損なってしまう。アランの妹で看護師のリズに助けてもらいながら、オンライン授業の講師として生計を立てているが、心不全の症状が悪化しても病院へ行くことを拒否し続けていた。自身の死期が近いことを悟った彼は、8年前にアランと暮らすために家庭を捨ててから疎遠になっていた娘エリーに会いに行くが、彼女は学校生活や家庭に多くの問題を抱えていた。"
+   },
+   {
+    "id": 666277,
+    "tmdbId": 666277,
+    "title": "パスト ライブス／再会",
+    "original_title": "Past Lives",
+    "poster": "https://image.tmdb.org/t/p/w342/3H2T8nfw6wTPWBeEmWF1OQXPB1r.jpg",
+    "year": "2023",
+    "score": 7.698,
+    "votes": 2472
+   },
+   {
+    "id": 467244,
+    "tmdbId": 467244,
+    "title": "関心領域",
+    "original_title": "The Zone of Interest",
+    "poster": "https://image.tmdb.org/t/p/w342/m62six4iJgG9hb0XX0OPT0nf7HX.jpg",
+    "year": "2023",
+    "score": 7.01,
+    "votes": 2759
+   },
+   {
+    "id": 473033,
+    "tmdbId": 473033,
+    "title": "アンカット・ダイヤモンド",
+    "original_title": "Uncut Gems",
+    "poster": "https://image.tmdb.org/t/p/w342/7Q4STBVQ8M62WBCfL5DUQxnqunr.jpg",
+    "year": "2019",
+    "score": 7.171,
+    "votes": 5756,
+    "runtime": 136
+   },
+   {
+    "id": 503919,
+    "tmdbId": 503919,
+    "title": "ライトハウス",
+    "original_title": "The Lighthouse",
+    "poster": "https://image.tmdb.org/t/p/w342/lTPSbEEA2J0VwAXJaDypb0003cF.jpg",
+    "release_date": "2021-07-09",
+    "year": "2021",
+    "score": 7.463,
+    "votes": 5964,
+    "overview": "ロバート・エガース監督が、19世紀イギリスの実在の事件を映画化したスリラー。孤島に赴任してきた2人の灯台守が険悪な関係となり、思わぬ事件に発展する。"
+   },
+   {
+    "id": 929590,
+    "tmdbId": 929590,
+    "title": "シビル・ウォー アメリカ最後の日",
+    "original_title": "Civil War",
+    "poster": "https://image.tmdb.org/t/p/w342/pP9i0iStttI5dLf3BAfgjV1XdFQ.jpg",
+    "year": "2024",
+    "score": 6.839,
+    "votes": 4777
+   },
+   {
+    "id": 1008042,
+    "tmdbId": 1008042,
+    "title": "TALK TO ME トーク・トゥ・ミー",
+    "original_title": "Talk to Me",
+    "poster": "https://image.tmdb.org/t/p/w342/hCyXUslWFh2sCN5zlUfEclDUaAZ.jpg",
+    "year": "2023",
+    "score": 7.1,
+    "votes": 3975
+   },
+   {
+    "id": 949423,
+    "tmdbId": 949423,
+    "title": "Pearl パール",
+    "original_title": "Pearl",
+    "poster": "https://image.tmdb.org/t/p/w342/h7xwpgVCxdImnUYmYMQPK6fbl6H.jpg",
+    "year": "2022",
+    "score": 7.235,
+    "votes": 2751
+   },
+   {
+    "id": 760104,
+    "tmdbId": 760104,
+    "title": "X エックス",
+    "original_title": "X",
+    "poster": "https://image.tmdb.org/t/p/w342/9zBOO8JUKescHhmfPdMAwYwE84o.jpg",
+    "year": "2022",
+    "score": 6.687,
+    "votes": 4277
+   },
+   {
+    "id": 310131,
+    "tmdbId": 310131,
+    "title": "ウィッチ",
+    "original_title": "The Witch",
+    "poster": "https://image.tmdb.org/t/p/w342/vmHlZfuxWH1QnXd8VHbJel0k9Tr.jpg",
+    "year": "2016",
+    "score": 7.007,
+    "votes": 8067
+   },
+   {
+    "id": 1317288,
+    "tmdbId": 1317288,
+    "title": "マーティ・シュプリーム 世界をつかめ",
+    "original_title": "Marty Supreme",
+    "poster": "https://image.tmdb.org/t/p/w500/hVhPgJ6FZL0AJbd86bEhWESYwYw.jpg",
+    "year": "2025",
+    "score": 7.369,
+    "votes": 2213,
+    "runtime": 150,
+    "overview": "物語は1950年代のNYを舞台に、実在の卓球選手　マーティ・リーズマンの人生に着想を得た物語。\r 卓球人気の低いアメリカで世界を夢見る天才卓球プレイヤー、マーティ・マウザーは、親戚の靴屋で働きながら世界選手権に参加するための資金を稼ぐ。ロンドンで行われた世界選手権で日本の選手に敗れたマーティは、次回日本で行われる世界選手権へ参加し、彼を破って世界一になるために、ありとあらゆる方法で資金を稼ごうとする・・・・。"
+   },
+   {
+    "id": 1136867,
+    "tmdbId": 1136867,
+    "title": "マテリアリスト 結婚の条件",
+    "original_title": "Materialists",
+    "poster": "https://image.tmdb.org/t/p/w500/phw7iwIeAuElwyyKrVXC55RXQQS.jpg",
+    "year": 2025,
+    "score": 6.275,
+    "votes": 1441,
+    "runtime": 116,
+    "overview": "愛か条件か――“婚活のプロ”ルーシーの人生の選択とは？  婚活も日々進化を遂げるニューヨークでは、クライアントの理想や条件をマッチングさせ、ベストパートナーを見つけ出す結婚相談所が大流行。そんな現代の婚活市場を舞台に、凄腕のマッチメーカーが、結婚相手として最高なリッチで優しい恋人と、夢を追う売れない俳優の元カレとの間で揺れる姿を描く。監督・脚本は、『パスト ライブス／再会』（24）で世界中を魅了したセリーヌ・ソン。主人公のルーシーを演じるのは、『フィフティ・シェイズ・オブ・グレイ』でスターの座を獲得したダコタ・ジョンソン。ルーシーの元カレ・ジョンにクリス・エヴァンス、リッチで優しい恋人・ハリーにはペドロ・パスカルがそれぞれ扮し、プライスレスな三角関係が映し出される。現代的なテーマを兼ね備えた新たな傑作ラブストーリーがついに日本公開。"
+   },
+   {
+    "id": 798286,
+    "tmdbId": 798286,
+    "title": "ボーはおそれている",
+    "original_title": "Beau Is Afraid",
+    "poster": "https://image.tmdb.org/t/p/w342/xRdBv7iCuiCAJ8v2lwhXmdRSDNA.jpg",
+    "year": "2023",
+    "score": 6.729,
+    "votes": 1470
+   },
+   {
+    "id": 850165,
+    "tmdbId": 850165,
+    "title": "アイアンクロー",
+    "original_title": "The Iron Claw",
+    "poster": "https://image.tmdb.org/t/p/w342/iViohxVh27xJiOAxTBxLj0Llsyy.jpg",
+    "release_date": "2024-04-05",
+    "year": "2024",
+    "score": 7.507,
+    "votes": 1435,
+    "overview": "プロレス界の伝説、フォン・エリック家の知られざる実話をザック・エフロン主演で映画化した実録ドラマ。元AWA世界ヘビー級王者の父に育てられた息子たちが、最強を目指しながら不幸な運命に翻弄されていく。"
+   },
+   {
+    "id": 254320,
+    "tmdbId": 254320,
+    "title": "ロブスター",
+    "original_title": "The Lobster",
+    "poster": "https://image.tmdb.org/t/p/w342/gsFAqzdCfdKoyn4xdHbisSNGipj.jpg",
+    "year": "2015",
+    "score": 7.018,
+    "votes": 7257
+   },
+   {
+    "id": 437586,
+    "tmdbId": 437586,
+    "title": "mid90s ミッドナインティーズ",
+    "original_title": "Mid90s",
+    "poster": "https://image.tmdb.org/t/p/w342/dftfnniCMZKs1pYcnzZeRdp5CQH.jpg",
+    "year": "2018",
+    "score": 7.46,
+    "votes": 1916
+   },
+   {
+    "id": 1020006,
+    "tmdbId": 1020006,
+    "title": "プリシラ",
+    "original_title": "Priscilla",
+    "poster": "https://image.tmdb.org/t/p/w342/uDCeELWWpsNq7ErM61Yuq70WAE9.jpg",
+    "year": "2023",
+    "score": 6.679,
+    "votes": 1160
+   },
+   {
+    "id": 1241436,
+    "tmdbId": 1241436,
+    "title": "ウォーフェア 戦地最前線",
+    "original_title": "Warfare",
+    "poster": "https://image.tmdb.org/t/p/w500/ikdVFWer1HWuRcpSVE9EIhoQVPV.jpg",
+    "year": "2025",
+    "score": 7.068,
+    "votes": 1622,
+    "runtime": 95,
+    "overview": "＜極限の95分、映画史上最もリアルな戦場に、あなたを閉じ込める＞\r 2006年、イラク。監督を務めたメンドーサが所属していたアメリカ特殊部隊の小隊８名は、危険地帯ラマディで、アルカイダ幹部の監視と狙撃の任務についていた。ところが事態を察知した敵兵から先制攻撃を受け、全面衝突が始まる。反乱勢力に完全包囲され、負傷者は続出。救助を要請するが、さらなる攻撃を受け現場は地獄と化す。本部との通信を閉ざした通信兵・メンドーサ、指揮官のジョーは部隊への指示を完全に放棄し、皆から信頼される狙撃手のエリオット（愛称:ブージャー･ブー(鼻くそブーの意)）は爆撃により意識を失ってしまう。痛みに耐えきれず叫び声を上げる者、鎮痛剤のモルヒネを打ち間違える者、持ち場を守らずパニックに陥る者。彼らは逃げ場のない、轟音鳴り響くウォーフェア（戦闘）から、いかにして脱出するのか。"
+   },
+   {
+    "id": 648878,
+    "tmdbId": 648878,
+    "title": "エディントンへようこそ",
+    "original_title": "Eddington",
+    "poster": "https://image.tmdb.org/t/p/w500/cISgZGvGBJKjOBmAW86lZ6hiK3c.jpg",
+    "year": "2025",
+    "score": 6.471,
+    "votes": 954,
+    "runtime": 148,
+    "overview": "2020年、アメリカ・ニューメキシコ州の小さな町エディントン。コロナ禍のロックダウンにより息苦しい隔離生活を強いられ、住民たちの不満と不安は爆発寸前に陥っていた。そんな中、町の保安官ジョーは、IT企業誘致で町を救おうとする野心家の市長テッドとマスクの着用をめぐる小競り合いから対立し、突如として市長選に立候補する。ジョーとテッドの諍いの火は周囲へと燃え広がり、SNSはフェイクニュースと憎悪で大炎上する事態となる。一方、ジョーの妻ルイーズはカルト集団の教祖ヴァーノンの扇動動画に心を奪われ、陰謀論にのめりこむ。疑いと論争と憤怒が渦巻き、暴力が暴力を呼び、批判と陰謀が真実を覆い尽くすなか、エディントンの町は破滅の淵へと突き進んでいく。"
+   },
+   {
+    "id": 1151031,
+    "tmdbId": 1151031,
+    "title": "ブリング・ハー・バック",
+    "original_title": "Bring Her Back",
+    "poster": "https://image.tmdb.org/t/p/w500/1Q3GlCXGYWELifxANYZ5OVMRVZl.jpg",
+    "year": "2025",
+    "score": 7.33,
+    "votes": 1954,
+    "runtime": 104,
+    "overview": "父親を亡くしたアンディと目の不自由なパイパーの兄妹は、とても親切な里親ローラの元で暮らし始めることに。そこには言葉を話さない男の子オリヴァーが住んでいた。ローラの異様なまでの愛情にアンディは違和感を覚えながらも、新たな生活を始める。ある日を境にこの家で次々と起こる不穏な出来事、家の周りに点在する謎の円のモチーフ、そしてオリヴァーの存在──それらが全て繋がった時、隠されていたローラの“恐るべき願い”が明かされる──。"
+   },
+   {
+    "id": 760329,
+    "tmdbId": 760329,
+    "title": "スマッシング・マシーン",
+    "original_title": "The Smashing Machine",
+    "poster": "https://image.tmdb.org/t/p/w500/3YCxCGaFXKcjpldfJY5BxGLJeqf.jpg",
+    "year": 2025,
+    "score": 6.4,
+    "votes": 710,
+    "runtime": 123
+   },
+   {
+    "id": 429200,
+    "tmdbId": 429200,
+    "title": "グッド・タイム",
+    "original_title": "Good Time",
+    "poster": "https://image.tmdb.org/t/p/w342/5OKWdebuIQw6FS1TVHN2D7fhh3B.jpg",
+    "year": "2017",
+    "score": 7.203,
+    "votes": 3338,
+    "runtime": 100
+   },
+   {
+    "id": 97370,
+    "tmdbId": 97370,
+    "title": "アンダー・ザ・スキン 種の捕食",
+    "original_title": "Under the Skin",
+    "poster": "https://image.tmdb.org/t/p/w342/7gT56rtetoUhOkuDV1NBG2hf8JX.jpg",
+    "year": "2014",
+    "score": 6.145,
+    "votes": 4029
+   },
+   {
+    "id": 823482,
+    "tmdbId": 823482,
+    "title": "ドリーム・シナリオ",
+    "original_title": "Dream Scenario",
+    "poster": "https://image.tmdb.org/t/p/w342/vsVCnYMf8TVFgaW6HG3NivEi4QO.jpg",
+    "year": "2023",
+    "score": 6.645,
+    "votes": 1530
+   },
+   {
+    "id": 948549,
+    "tmdbId": 948549,
+    "title": "愛はステロイド",
+    "original_title": "Love Lies Bleeding",
+    "poster": "https://image.tmdb.org/t/p/w500/1bxOOchvNo5SDFTwZ2JljpdOGu9.jpg",
+    "year": 2024,
+    "score": 6.585,
+    "votes": 1083,
+    "runtime": 104,
+    "overview": "1989年。トレーニングジムで働くルーは、自分の夢をかなえるためラスベガスへ向かう野心家のボディビルダー、ジャッキーと運命的な出会いを果たし恋に落ちる。しかしルーは、街の裏社会を仕切り凶悪な犯罪を繰り返す父親や、夫からDVを受けている姉など、家族にさまざまな問題を抱えていた。そんなルーをかばおうとするジャッキーは、思いもよらない犯罪網へと引きずりこまれていく。"
+   }
+  ],
+  "xmas": [
+   {
+    "id": 508,
+    "tmdbId": 508,
+    "title": "ラブ・アクチュアリー",
+    "original_title": "Love Actually",
+    "poster": "https://image.tmdb.org/t/p/w500/dbiDxg9XY6sWtVt5gjkWNVIwkqT.jpg",
+    "year": "2003",
+    "score": 7.097,
+    "votes": 7577
+   },
+   {
+    "id": 508965,
+    "tmdbId": 508965,
+    "title": "クロース",
+    "original_title": "Klaus",
+    "poster": "https://image.tmdb.org/t/p/w342/1362clsgCdbPJK4SX2WoTVGkgXn.jpg",
+    "release_date": "2019-11-15",
+    "year": "2019",
+    "score": 8.21,
+    "votes": 4971,
+    "overview": "自己中な郵便配達員と人を寄せ付けないおもちゃ職人。この2人がなぜかいっしょに、暗く凍てつく町にオモチャを配達。芽生えた友情は、喜びと奇跡をもたらす。"
+   },
+   {
+    "id": 5255,
+    "tmdbId": 5255,
+    "title": "ポーラー・エクスプレス",
+    "original_title": "The Polar Express",
+    "poster": "https://image.tmdb.org/t/p/w342/cWbUYRGjARR9prfQAasVfgYaZOO.jpg",
+    "year": "2004",
+    "score": 6.728,
+    "votes": 7195,
+    "runtime": 100
+   },
+   {
+    "id": 10719,
+    "tmdbId": 10719,
+    "title": "エルフ 〜サンタの国からやってきた〜",
+    "original_title": "Elf",
+    "poster": "https://image.tmdb.org/t/p/w342/GCH1HL7dzvvNzylhgy4KEYOZzo.jpg",
+    "year": "2003",
+    "score": 6.676,
+    "votes": 4821
+   },
+   {
+    "id": 360920,
+    "tmdbId": 360920,
+    "title": "グリンチ",
+    "original_title": "The Grinch",
+    "poster": "https://image.tmdb.org/t/p/w500/5jViQ0KAQZlbiARQd6eenE8NkZi.jpg",
+    "year": 2019
+   },
+   {
+    "id": 17979,
+    "tmdbId": 17979,
+    "title": "Disney's クリスマス・キャロル",
+    "original_title": "A Christmas Carol",
+    "poster": "https://image.tmdb.org/t/p/w342/zIzxjrYoZyp1nTimdEnOvIAGj8j.jpg",
+    "year": "2009",
+    "score": 6.916,
+    "votes": 5087,
+    "runtime": 97
+   },
+   {
+    "id": 549053,
+    "tmdbId": 549053,
+    "title": "ラスト・クリスマス",
+    "original_title": "Last Christmas",
+    "poster": "https://image.tmdb.org/t/p/w342/n3KLC07YSQpCxaYyizxZNPaQha1.jpg",
+    "year": "2019",
+    "score": 7.18,
+    "votes": 2730,
+    "runtime": 103
+   },
+   {
+    "id": 840430,
+    "tmdbId": 840430,
+    "title": "ホールドオーバーズ 置いてけぼりのホリディ",
+    "original_title": "The Holdovers",
+    "poster": "https://image.tmdb.org/t/p/w342/2DZ802ByOYPKluHMnGqNRM2f9x5.jpg",
+    "year": "2023",
+    "score": 7.6,
+    "votes": 2681
+   },
+   {
+    "id": 162,
+    "tmdbId": 162,
+    "title": "シザーハンズ",
+    "original_title": "Edward Scissorhands",
+    "poster": "https://image.tmdb.org/t/p/w342/qZ7UXcsCPUYn9XtaYKw79n8FPQI.jpg",
+    "year": "1990",
+    "score": 7.72,
+    "votes": 14047,
+    "runtime": 98
+   },
+   {
+    "id": 5994,
+    "tmdbId": 5994,
+    "title": "天使のくれた時間",
+    "original_title": "The Family Man",
+    "poster": "https://image.tmdb.org/t/p/w342/8uDfd280Fopd8ecuWprS60EgQKq.jpg",
+    "year": "2000",
+    "score": 6.844,
+    "votes": 2352,
+    "runtime": 125
+   },
+   {
+    "id": 899112,
+    "tmdbId": 899112,
+    "title": "バイオレント・ナイト",
+    "original_title": "Violent Night",
+    "poster": "https://image.tmdb.org/t/p/w342/ldizgq7ZMBcVlHz3mNik7xCToc1.jpg",
+    "year": "2022",
+    "score": 7.208,
+    "votes": 2640
+   },
+   {
+    "id": 634,
+    "tmdbId": 634,
+    "title": "ブリジット・ジョーンズの日記",
+    "original_title": "Bridget Jones's Diary",
+    "poster": "https://image.tmdb.org/t/p/w500/2HSXeyg0JTrBpsgEbtPp6bSmEtt.jpg",
+    "year": 2001
+   },
+   {
+    "id": 345,
+    "tmdbId": 345,
+    "title": "アイズ ワイド シャット",
+    "original_title": "Eyes Wide Shut",
+    "poster": "https://image.tmdb.org/t/p/w342/xepMThSANgfvHSUlyZUTve9qaTI.jpg",
+    "year": "1999",
+    "score": 7.5,
+    "votes": 7324
+   },
+   {
+    "id": 9647,
+    "tmdbId": 9647,
+    "title": "3人のゴースト",
+    "original_title": "Scrooged",
+    "poster": "https://image.tmdb.org/t/p/w342/uO0znfB2ZzTXA1IS7jkrjNbpkYK.jpg",
+    "year": "1988",
+    "score": 6.785,
+    "votes": 1759,
+    "runtime": 101
+   },
+   {
+    "id": 454467,
+    "tmdbId": 454467,
+    "title": "Noelle",
+    "original_title": "Noelle",
+    "poster": "https://image.tmdb.org/t/p/w342/ljxeeVQJra8O4slFsmmnf5NgFx4.jpg",
+    "year": "2019",
+    "score": 6.6,
+    "votes": 765
+   }
+  ]
+ }
+}

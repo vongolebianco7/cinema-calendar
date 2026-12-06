@@ -2,6 +2,35 @@ import { readWithSnapshot, movieSnapshot } from "../../../lib/catalog-snapshot.c
 import { searchMovies } from "../../../lib/movie-search.cjs";
 import { prisma } from "../../../lib/prisma";
 import { json, rateLimited, options } from "../../../lib/http";
+// Lenient Japanese-name matching: ignores separators, dakuten/handakuten,
+// long-vowel marks and hiragana/katakana differences, so "ブラットピット" can
+// find "ブラッド・ピット" and "ララランド" can find "ラ・ラ・ランド".
+const foldKana = (value: unknown): string =>
+  String(value ?? "")
+    .normalize("NFKC")
+    .toLocaleLowerCase()
+    .replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60))
+    .replace(/[\s\p{P}\p{S}]+/gu, "")
+    .normalize("NFD")
+    .replace(/[゙゚]/g, "")
+    .normalize("NFC")
+    .replace(/ー/g, "");
+
+const isKanaOnly = (value: string): boolean => /^[ァ-ヶー]+$/.test(foldKana(value) || "x");
+
+// TMDB tokenises on separators that people usually omit. Try bounded split
+// points near the start of the word (at most two splits, at most 10 variants).
+function splitVariants(query: string): string[] {
+  const s = String(query || "").normalize("NFKC").replace(/[\s・･·]+/g, "");
+  if (s.length < 3 || s.length > 14) return [];
+  const cuts = [1, 2, 3, 4].filter((i) => i < s.length - 1);
+  const out = new Set<string>();
+  const cut = (idx: number[]) => { let prev = 0; const parts: string[] = []; for (const i of idx) { parts.push(s.slice(prev, i)); prev = i; } parts.push(s.slice(prev)); return parts.join(" "); };
+  for (const a of cuts) out.add(cut([a]));
+  for (const a of cuts) for (const b of cuts) if (b > a) out.add(cut([a, b]));
+  return [...out].slice(0, 10);
+}
+
 
 export const dynamic = "force-dynamic";
 const TMDB_BASE = "https://api.themoviedb.org/3";
@@ -136,6 +165,31 @@ export async function GET(request: Request) {
             source: "tmdb",
             catalog: true,
           }));
+        // Spelling without separators (ララランド for ラ・ラ・ランド): retry bounded split variants.
+        const foldKey = foldKana(q);
+        const hasLenient = [...movies, ...external].some((m: any) => foldKana(m.title).includes(foldKey) || foldKana(m.original_title).includes(foldKey));
+        if (!hasLenient && isKanaOnly(q) && foldKey.length >= 3) {
+          const seen = new Set(external.map((m: any) => String(m.tmdbId)).concat(movies.map((m: any) => String(m.tmdbId || m.id || ""))));
+          const pages = await Promise.all(splitVariants(q).map(async (variant) => {
+            const remaining = deadline - Date.now();
+            if (remaining <= 0) return [] as any[];
+            try {
+              const url = new URL(authUrl);
+              url.searchParams.set("query", variant);
+              url.searchParams.set("language", "ja-JP");
+              url.searchParams.set("region", "JP");
+              url.searchParams.set("include_adult", "false");
+              const res = await fetch(url, { headers, next: { revalidate: 3600 }, signal: AbortSignal.timeout(Math.min(2500, remaining)) });
+              return res.ok ? ((await res.json()).results || []) : [];
+            } catch { return [] as any[]; }
+          }));
+          for (const m of pages.flat()) {
+            if (!m || seen.has(String(m.id))) continue;
+            if (!(foldKana(m.title).includes(foldKey) || foldKana(m.original_title).includes(foldKey))) continue;
+            seen.add(String(m.id));
+            external.push({ id: m.id, tmdbId: m.id, title: m.title, original_title: m.original_title, overview: m.overview, date: m.release_date, release_date: m.release_date || "", release_date_source: "tmdb_region_with_primary_fallback", release_date_region_requested: "JP", year: (m.release_date || "").slice(0, 4), score: m.vote_average, votes: m.vote_count, poster: m.poster_path ? `https://image.tmdb.org/t/p/w342${m.poster_path}` : null, event: "catalog", service: "作品カタログ", source: "tmdb", catalog: true });
+          }
+        }
       } else externalSearch.incomplete = true;
     } catch (e) { externalSearch.incomplete = true; console.warn("TMDB search unavailable"); }
   }

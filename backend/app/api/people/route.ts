@@ -1,6 +1,35 @@
 import FilmMedium from "../../../../js/cinelva-film-medium.js";
 const { isFilmMedium, isDocumentaryOrShort, filmMediumMetadata } = FilmMedium;
 import { json, rateLimited, options } from "../../../lib/http";
+// Lenient Japanese-name matching: ignores separators, dakuten/handakuten,
+// long-vowel marks and hiragana/katakana differences, so "ブラットピット" can
+// find "ブラッド・ピット" and "ララランド" can find "ラ・ラ・ランド".
+const foldKana = (value: unknown): string =>
+  String(value ?? "")
+    .normalize("NFKC")
+    .toLocaleLowerCase()
+    .replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60))
+    .replace(/[\s\p{P}\p{S}]+/gu, "")
+    .normalize("NFD")
+    .replace(/[゙゚]/g, "")
+    .normalize("NFC")
+    .replace(/ー/g, "");
+
+const isKanaOnly = (value: string): boolean => /^[ァ-ヶー]+$/.test(foldKana(value) || "x");
+
+// TMDB tokenises on separators that people usually omit. Try bounded split
+// points near the start of the word (at most two splits, at most 10 variants).
+function splitVariants(query: string): string[] {
+  const s = String(query || "").normalize("NFKC").replace(/[\s・･·]+/g, "");
+  if (s.length < 3 || s.length > 14) return [];
+  const cuts = [1, 2, 3, 4].filter((i) => i < s.length - 1);
+  const out = new Set<string>();
+  const cut = (idx: number[]) => { let prev = 0; const parts: string[] = []; for (const i of idx) { parts.push(s.slice(prev, i)); prev = i; } parts.push(s.slice(prev)); return parts.join(" "); };
+  for (const a of cuts) out.add(cut([a]));
+  for (const a of cuts) for (const b of cuts) if (b > a) out.add(cut([a, b]));
+  return [...out].slice(0, 10);
+}
+
 export const dynamic="force-dynamic";const B="https://api.themoviedb.org/3";
 function auth(u:URL){const t=process.env.TMDB_READ_ACCESS_TOKEN||process.env.TMDB_API_TOKEN,k=process.env.TMDB_API_KEY,h:Record<string,string>={accept:"application/json"};if(t)h.Authorization=`Bearer ${t}`;else if(k)u.searchParams.set("api_key",k);return t||k?h:null}
 // Person credits carry no runtime. Ask TMDB which of this person's films are 40 minutes or less;
@@ -28,6 +57,8 @@ export async function GET(req:Request){const limited=rateLimited(req,90);if(limi
   // TMDB requires Japanese name separators. A bounded prefix lookup recovers
   // omitted separators while full normalized-name matching excludes other people.
   if(!rows.length&&key.length>2&&/^[ァ-ヶー]+$/.test(key)){rows=(await search(key.slice(0,2))).filter((x:any)=>normalize(x.name).includes(key)||normalize(x.original_name).includes(key));}
+  // Spelling variants such as ブラットピット for ブラッド・ピット: look up bounded prefixes and match leniently.
+  if(!rows.length&&isKanaOnly(q)&&foldKana(q).length>2){const fk=foldKana(q);for(const n of [3,2]){const found=(await search(key.slice(0,n))).filter((x:any)=>foldKana(x.name).includes(fk)||foldKana(x.original_name).includes(fk));if(found.length){rows=found;break}}}
   return json({people:rows.slice(0,8).map((x:any)=>({id:x.id,name:x.name,department:x.known_for_department,profile_path:x.profile_path||null,known_for:(x.known_for||[]).filter(isFilmMedium).map((m:any)=>m.title||m.name).filter(Boolean).slice(0,3)}))});
  }catch{return json({people:[]},{status:502})}}
 export async function OPTIONS(request:Request){return options(request)}

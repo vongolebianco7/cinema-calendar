@@ -20,8 +20,7 @@ class ExperienceImaxCoverageTests(unittest.TestCase):
     def test_experience_has_picker_and_tabbed_comparison(self):
         text = (ROOT/'experience.html').read_text(encoding='utf-8')
         self.assertIn('id="formatFinder"', text)
-        self.assertIn('data-exp-tab="recommend"', text)
-        self.assertIn('data-exp-tab="theater"', text)
+        self.assertNotIn('data-exp-tab=', text)
         for merged in ('aspect', 'visual', 'audio', 'special', 'price'):
             self.assertNotIn(f'data-exp-tab="{merged}"', text)
         self.assertIn('id="aspect"', text)

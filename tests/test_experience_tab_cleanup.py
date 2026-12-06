@@ -8,7 +8,6 @@ class ExperienceTabCleanupTests(unittest.TestCase):
         text = (ROOT / "experience.html").read_text(encoding="utf-8")
         self.assertNotIn('id="guide"', text)
         self.assertIn('class="decisionBox expTabPanel" id="formatFinder" data-exp-panel="recommend"', text)
-        self.assertLess(text.index('class="expTabs"'), text.index('id="formatFinder"'))
         self.assertNotIn('IMAX GTを観られる確認済みスクリーン', text)
         self.assertNotIn('id="imax-gt-theaters"', text)
         self.assertEqual(text.count('グランドシネマサンシャイン 池袋'), 0)

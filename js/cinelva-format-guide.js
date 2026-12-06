@@ -75,34 +75,38 @@
       }).join('') + '</div>';
   }
 
-  // 料金のものさし: 一般料金と割引料金の合計(追加料金込み)を、同じ目盛りの上に帯で並べる。
+  // 料金のものさし: 一般・サービスデー・レイトショーの3タブ。同じ目盛りの上で帯が動いて切り替わる。
   const SCALE = { min: 1000, max: 3600 };
   const at = v => (v - SCALE.min) / (SCALE.max - SCALE.min) * 100;
   const span = r => yen(r.min).replace('円', '') + (r.max !== r.min ? '〜' + yen(r.max) : '円');
-  const band = (cls, r) => '<i class="' + cls + '" style="left:' + at(r.min).toFixed(1) + '%;width:' + (at(r.max) - at(r.min)).toFixed(1) + '%"></i>';
+  const PRICE_TABS = [{ id: 'general', label: '一般料金' }, { id: 'service', label: 'サービスデー料金' }, { id: 'late', label: 'レイトショー料金' }];
   const RULER_ROWS = [{ key: 'standard', name: '通常上映', min: 0, max: 0 }].concat(SURCHARGES);
-  function rulerHtml(discountId) {
-    const d = BASE_PRICES.find(x => x.id === discountId) || BASE_PRICES[1];
-    const guide = band('fgGuide', priceRange('general', 'standard'));
-    return RULER_ROWS.map(s => {
-      const g = priceRange('general', s.key), c = priceRange(d.id, s.key);
-      return '<div class="fgRule" data-key="' + s.key + '"><div class="fgRuleHead"><b>' + esc(s.name) + '</b><span>' + (s.max ? '+' + span(s) : '追加なし') + '</span></div>' +
-        '<div class="fgTrack">' + guide + band('fgOff', c) + band('fgFull', g) + '</div>' +
-        '<div class="fgNums"><span class="off">' + span(c) + '</span><span class="full">' + span(g) + '</span></div></div>';
-    }).join('') + '<div class="fgAxis">' + [1000, 2000, 3000].map(v => '<span style="left:' + at(v).toFixed(1) + '%">' + yen(v) + '</span>').join('') + '</div>';
+  function rulerRows() {
+    return RULER_ROWS.map(s => '<div class="fgRule" data-key="' + s.key + '"><div class="fgRuleHead"><b>' + esc(s.name) + '</b><span>' + (s.max ? '+' + span(s) : '追加なし') + '</span></div>' +
+      '<div class="fgTrack"><i class="fgBand"></i></div><div class="fgNums"><span class="fgNum"></span></div></div>').join('') +
+      '<div class="fgAxis">' + [1000, 2000, 3000].map(v => '<span style="left:' + at(v).toFixed(1) + '%">' + yen(v) + '</span>').join('') + '</div>';
+  }
+  function setRuler(host, baseId) {
+    host.dataset.base = baseId;
+    host.querySelectorAll('.fgRule').forEach(row => {
+      const r = priceRange(baseId, row.dataset.key === 'standard' ? 'standard' : row.dataset.key);
+      const band = row.querySelector('.fgBand');
+      band.style.left = at(r.min).toFixed(1) + '%';
+      band.style.width = Math.max(at(r.max) - at(r.min), 1.2).toFixed(1) + '%';
+      row.querySelector('.fgNum').textContent = span(r);
+    });
   }
   function renderPrice(host) {
-    const discounts = BASE_PRICES.filter(b => b.id !== 'general');
     host.innerHTML =
-      '<p class="fgLegend"><span class="full">● 一般</span><span class="off">● 割引</span></p>' +
-      '<div class="fgChips" role="group" aria-label="比べる割引">' + discounts.map((b, n) => '<button type="button" data-discount="' + b.id + '" aria-pressed="' + (n === 0) + '">' + esc(b.label) + '</button>').join('') + '</div>' +
-      '<div class="fgRuler" id="fgRuler" aria-live="polite">' + rulerHtml(discounts[0].id) + '</div>' +
+      '<div class="fgChips" role="group" aria-label="料金の種類">' + PRICE_TABS.map((b, n) => '<button type="button" data-base="' + b.id + '" aria-pressed="' + (n === 0) + '">' + esc(b.label) + '</button>').join('') + '</div>' +
+      '<div class="fgRuler" id="fgRuler" aria-live="polite">' + rulerRows() + '</div>' +
       '<p class="fgLead">2026年12月時点の目安。IMAX GTは+800円。割引は使えない場合があります。</p>' +
       '<div class="fgLinks"><a class="fgMore" href="theaters.html#discounts">劇場ごとの割引を見る →</a>' +
       PRICE_SOURCES.map(s => '<a class="fgSrc" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.label) + ' ↗</a>').join('') + '</div>';
-    const chips = [...host.querySelectorAll('[data-discount]')];
+    const ruler = host.querySelector('#fgRuler'), chips = [...host.querySelectorAll('[data-base]')];
+    setRuler(ruler, 'general');
     chips.forEach(c => c.addEventListener('click', () => {
-      host.querySelector('#fgRuler').innerHTML = rulerHtml(c.dataset.discount);
+      setRuler(ruler, c.dataset.base);
       chips.forEach(x => x.setAttribute('aria-pressed', String(x === c)));
     }));
   }
@@ -192,8 +196,9 @@
     });
   }
   function mount() {
-    if (typeof document === 'undefined' || !document.querySelector('.expTabs')) return;
+    if (typeof document === 'undefined' || !(document.getElementById('fgTheater') || document.querySelector('.expTabs'))) return;
     addSeaMotion();
+    render('theater'); render('price');
     const prev = globalThis.switchExperienceTab;
     if (typeof prev === 'function' && !prev.__fg) {
       const wrapped = (key, scroll) => { prev(key, scroll); ensure(key); }; wrapped.__fg = true; globalThis.switchExperienceTab = wrapped;

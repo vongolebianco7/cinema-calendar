@@ -4,26 +4,22 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 
 class ExperienceMobileTabsTests(unittest.TestCase):
-    def test_comparison_table_removed_and_tabs_drive_sections(self):
+    def test_comparison_table_removed_and_page_is_a_single_screen(self):
         text = (ROOT / "experience.html").read_text(encoding="utf-8")
         self.assertNotIn('id="experienceCompare"', text)
         self.assertNotIn('class="experienceCompare"', text)
-        self.assertIn('class="expTabs"', text)
-        for key, label in [
-            ("recommend", "おすすめ"),
-            ("theater", "劇場・料金"),
-        ]:
-            self.assertIn(f'data-exp-tab="{key}"', text)
-            self.assertIn(label, text)
-            self.assertIn(f'data-exp-panel="{key}"', text)
-        self.assertIn('.expTabs{position:sticky', text)
-        self.assertIn('panel.hidden=true', text)
-        self.assertIn('panel.hidden=false', text)
+        # 上のタブは置かず、劇場・料金も同じ画面に並べる。
+        self.assertNotIn('class="expTabs"', text)
+        self.assertNotIn('data-exp-tab=', text)
+        for section in ("formatFinder", "aspect", "theater-seat-guide", "format-prices"):
+            self.assertIn(f'id="{section}"', text)
+        self.assertLess(text.index('id="aspect"'), text.index('id="theater-seat-guide"'))
+        self.assertLess(text.index('id="theater-seat-guide"'), text.index('id="format-prices"'))
 
-    def test_finder_is_recommend_panel_after_tabs(self):
+    def test_finder_is_first_section(self):
         text = (ROOT / "experience.html").read_text(encoding="utf-8")
-        self.assertLess(text.index('class="expTabs"'), text.index('id="formatFinder"'))
         self.assertIn('id="formatFinder" data-exp-panel="recommend"', text)
+        self.assertLess(text.index('id="formatFinder"'), text.index('id="aspect"'))
 
 if __name__ == "__main__":
     unittest.main()

@@ -176,3 +176,11 @@ details.fgHowTo ul{margin:10px 0 6px;padding-left:20px}
 details.fgHowTo p{margin:0}
 .fgLegend{display:flex;gap:14px;margin:0 0 8px;font-size:13px;font-weight:800}
 .fgLegend .full{color:#b8841a}.fgLegend .off{color:#3b82c4}
+
+.fmtSeatPrice{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--fg-chip-line)}
+.fmtSeatPrice h4{margin:0 0 4px;font-size:13px;color:var(--fg-sub)}
+.fmtSeatPrice .fgSeatMap{margin-top:4px}
+.fmtSeatPrice .fgScreen{font-size:10px;margin-bottom:6px}
+.fmtSeatPrice .seatNote{margin:6px 0 0;font-size:12px;line-height:1.5;color:var(--fg-ink)}
+.fmtSeatPrice dl{margin:0;display:grid;gap:8px}.fmtSeatPrice dt{font-size:12px;color:var(--fg-sub)}.fmtSeatPrice dd{margin:0;font-size:15px;font-weight:800;color:var(--fg-ink)}
+.fmtSeatPrice .priceNote{margin:6px 0 0;font-size:11px;line-height:1.5;color:var(--fg-sub)}

@@ -10,9 +10,9 @@ class ExperienceTabCleanupTests(unittest.TestCase):
         self.assertIn('class="decisionBox expTabPanel" id="formatFinder" data-exp-panel="recommend"', text)
         self.assertLess(text.index('class="expTabs"'), text.index('id="formatFinder"'))
         self.assertNotIn('IMAX GTを観られる確認済みスクリーン', text)
-        self.assertIn('class="section expTabPanel" id="imax-gt-theaters" data-exp-panel="recommend"', text)
-        self.assertEqual(text.count('グランドシネマサンシャイン 池袋'), 1)
-        self.assertEqual(text.count('109シネマズ大阪エキスポシティ'), 1)
+        self.assertNotIn('id="imax-gt-theaters"', text)
+        self.assertEqual(text.count('グランドシネマサンシャイン 池袋'), 0)
+        self.assertEqual(text.count('109シネマズ大阪エキスポシティ'), 0)
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,33 @@
+/* PC向けレイアウト。900px未満（スマホ）には影響させない。 */
+@media (min-width:900px){
+  /* トップ: 公開週カレンダーは横幅を使い、公開日ごとの塊を左から並べる */
+  body .calendar.theatricalWeekMode .streamingWeekFrame{width:auto!important;max-width:100%!important}
+  body .calendar.theatricalWeekMode .weekGroups{display:flex;flex-direction:row;flex-wrap:wrap;align-items:flex-start;column-gap:24px}
+  body .calendar.theatricalWeekMode .weekGroup{flex:0 1 auto;min-width:0;max-width:100%}
+  body .calendar.theatricalWeekMode .streamingWeekMovies{display:flex!important;flex-wrap:wrap;gap:12px}
+  body .calendar.theatricalWeekMode .streamingWeekMovies>*{flex:0 0 140px;width:140px}
+
+  /* 探す: 本文幅を他ページに揃え、選択肢は列数を増やして整列 */
+  body main.wrap{width:100%;max-width:1180px;margin-left:auto;margin-right:auto}
+  body #genres{grid-template-columns:repeat(6,minmax(0,1fr))}
+  body #providerChecks{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+  body .filters .selects{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+  /* 作品詳細: 下から出るシートではなく中央の広いダイアログ */
+  body .modal{align-items:center;justify-content:center}
+  body .modal .sheet{width:min(920px,92vw);max-width:920px;min-height:0;max-height:90dvh;overflow-y:auto;margin:auto;border-radius:12px}
+
+  /* トップの導線6件は3列×2段で揃える */
+  body main .heroActions{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  /* 詳細ダイアログがヘッダーに隠れないようにする */
+  body #modal.modal{z-index:90}
+
+  /* 作品詳細は2カラム: 左にポスター（スクロール中も固定）、右に情報 */
+  body #modal .sheet:has(.movieDetailPoster,.detailPoster){width:min(1000px,94vw);max-width:1000px}
+  body #modal #detail:has(>.movieDetailHeader,>.detailTop){display:grid;grid-template-columns:240px minmax(0,1fr);column-gap:28px;align-content:start;padding-top:44px}
+  body #modal #detail:has(>.movieDetailHeader,>.detailTop)>*{grid-column:2;min-width:0}
+  body #modal #detail>:is(.movieDetailHeader,.detailTop){display:contents!important}
+  body #modal #detail>.movieDetailHeader>*,body #modal #detail>.detailTop>*{grid-column:2;min-width:0}
+  body #modal #detail>:is(.movieDetailHeader,.detailTop)>:is(.movieDetailPoster,.detailPoster){grid-column:1;grid-row:1/span 40;align-self:start;position:sticky!important;top:0;width:240px!important;max-width:240px!important;height:360px!important;aspect-ratio:2/3}
+  body #modal .detailPoster img,body #modal .movieDetailPoster img{width:100%;height:100%;object-fit:cover}
+}

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T01:55:10.524Z",
+  "generated_at": "2026-12-06T02:39:10.767Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -8,15 +8,15 @@
       "status": "automated",
       "source": "TMDB watch/providers (JustWatch)",
       "source_url": "https://developer.themoviedb.org/reference/movie-watch-providers",
-      "source_observed_at": "2026-12-06T00:23:22.754Z",
+      "source_observed_at": "2026-12-06T02:11:27.528Z",
       "max_age_hours": 168,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-movies.yml",
       "trigger": "daily 18:17 UTC and manual",
       "coverage": "Japan observations for configured providers; 7-day UI freshness is evaluated per movie checked_at. Successful observations become due after6days; daily capacity adapts from60 to200 with a hard cap and six-minute batch deadline, proportional to the eligible catalogue. API failures and overflow remain explicit; not a complete provider catalogue.",
       "observations": {
-        "total": 8585,
-        "fresh": 8580,
+        "total": 8693,
+        "fresh": 8688,
         "stale": 5,
         "unknown": 0
       }
@@ -43,7 +43,7 @@
       "source_url": null,
       "source_observed_at": "2026-12-04T02:06:38.679Z",
       "max_age_hours": 48,
-      "freshness": "within_window",
+      "freshness": "stale",
       "workflow": ".github/workflows/refresh-official-streaming.yml",
       "trigger": "毎日01:23 UTCと関連設定変更時。取得失敗時は直近の成功候補を保持。",
       "coverage": "3つの公式ニュースフィードから発表候補を検出。映画か、日付が日本向けか、TMDB作品IDが一意かは別途審査し、合格した記録だけを配信開始予定へ公開する。全サービス・全作品の網羅ではない。",
@@ -98,7 +98,7 @@
       "status": "automated",
       "source": "しょぼいカレンダー公開番組表 API（映画カテゴリ）",
       "source_url": "https://docs.cal.syoboi.jp/spec/rss2.php/",
-      "source_observed_at": "2026-12-06T01:55:09.289Z",
+      "source_observed_at": "2026-12-06T02:39:09.722Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-tv-movie-broadcasts.yml",
@@ -126,7 +126,7 @@
       "status": "automated",
       "source": "TMDB API plus source-reviewed release records",
       "source_url": "https://developer.themoviedb.org/",
-      "source_observed_at": "2026-12-06T00:22:00.744Z",
+      "source_observed_at": "2026-12-06T02:10:01.725Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-movies.yml",
@@ -167,7 +167,7 @@
       "status": "automated",
       "source": "TMDB API",
       "source_url": "https://developer.themoviedb.org/",
-      "source_observed_at": "2026-12-06T01:18:04.290Z",
+      "source_observed_at": "2026-12-06T02:22:01.525Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-now-playing.yml",

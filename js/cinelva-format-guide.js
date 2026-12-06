@@ -205,5 +205,5 @@
     if (out && typeof MutationObserver === 'function') new MutationObserver(() => enhanceResult(out)).observe(out, { childList: true });
   }
 
-  return { SURCHARGES, BASE_PRICES, priceRange, SEATS, mount };
+  return { SURCHARGES, BASE_PRICES, priceRange, SEATS, seatMap, mount };
 });

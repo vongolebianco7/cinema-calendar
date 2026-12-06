@@ -83,3 +83,15 @@ test('people profile and director reject unsafe IDs before upstream access', asy
   }
   assert.equal(calls,0);
 });
+
+test('people search tolerates kana spelling variants such as ブラットピット for ブラッド・ピット', async () => {
+  const queries = [];
+  const api = loadRoute('backend/app/api/people/route.ts', async url => {
+    const q = new URL(url).searchParams.get('query');
+    queries.push(q);
+    return { ok: true, json: async () => ({ results: q === 'ブラッ' ? [{ id: 287, name: 'ブラッド・ピット', known_for_department: 'Acting', known_for: [] }, { id: 1, name: '別人', known_for_department: 'Acting', known_for: [] }] : [] }) };
+  });
+  const response = await api.GET(new Request('https://cinelva.test/api/people?q=' + encodeURIComponent('ブラットピット')));
+  const body = await response.json();
+  assert.deepEqual(Array.from(body.people, p => p.id), [287]);
+});

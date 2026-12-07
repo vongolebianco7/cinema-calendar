@@ -17,7 +17,7 @@ test('unknown services use verified source instead of a fabricated provider URL'
 });
 test('rejects injected or wrong-film source URLs and never invents availability',()=>{
  for(const source_url of ['javascript:alert(1)','https://evil.example/','https://www.themoviedb.org/movie/43/watch','https://www.themoviedb.org@evil.example/movie/42/watch']){
- const out=render({id:42,title:'Film'},{source_url});assert.ok(!out.includes(source_url));assert.ok(out.includes('配信情報を確認できていません'));assert.ok(!out.includes('Netflix'));
+ const out=render({id:42,title:'Film'},{source_url});assert.ok(!out.includes(source_url));assert.equal(out,'');
  }
 });
 test('provider controls are used by both shared detail routes before long work information',()=>{

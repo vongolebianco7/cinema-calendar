@@ -30,4 +30,7 @@
   body #modal #detail>.movieDetailHeader>*,body #modal #detail>.detailTop>*{grid-column:2;min-width:0}
   body #modal #detail>:is(.movieDetailHeader,.detailTop)>:is(.movieDetailPoster,.detailPoster){grid-column:1;grid-row:1/span 40;align-self:start;position:sticky!important;top:0;width:240px!important;max-width:240px!important;height:360px!important;aspect-ratio:2/3}
   body #modal .detailPoster img,body #modal .movieDetailPoster img{width:100%;height:100%;object-fit:cover}
+
+  /* ポスター一覧は列数を増やし、カードの巨大化と縦長化を防ぐ（rankings / revivals） */
+  body .rankGrid:not(.awardGrid),body #grid.rankGrid:not(.awardGrid),body #grid.grid:not(.awardGrid){grid-template-columns:repeat(5,minmax(0,1fr))!important}
 }

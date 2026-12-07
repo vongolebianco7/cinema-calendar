@@ -39,7 +39,7 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
    assert.equal(await page.locator('#providerChecks input[value="15"]').isChecked(),true,'provider selection survives return');
    await page.waitForFunction(y=>Math.abs(scrollY-y)<80,before,{timeout:5000});
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);assert.deepEqual(errors,[]);
-   await page.locator('[data-p="classic"]').click();await page.locator('[data-availability="available"]').click();
+   await page.locator('#presetPick summary').click();await page.locator('[data-p="classic"]').click();await page.locator('[data-availability="available"]').click();
    await page.locator('#catalogPopularGrid .presetCard[data-popular-id="77"]').click();await page.waitForURL('**/search.html?id=77&search=*');
    await page.waitForLoadState('networkidle');await page.locator('#close').click();await page.waitForURL('**/discover.html*');await page.waitForLoadState('networkidle');await page.reload({waitUntil:'domcontentloaded'});
    await page.locator('#catalogPopularGrid .presetCard[data-popular-id="77"]').waitFor();

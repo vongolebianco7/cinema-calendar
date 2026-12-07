@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T09:46:31.933871+00:00",
+  "generated_at": "2026-12-07T17:14:55.033826+00:00",
   "note": "出典付きの公開・配信開始・テレビ放映予定の掲載履歴。実際の上映・放映を保証する記録ではありません。",
   "records": [
     {
@@ -24799,6 +24799,58 @@
       "id": 158068,
       "original_title": null,
       "date": "2026-12-07",
+      "service": "NHK BS",
+      "time": "13:00",
+      "program": "NHK映画",
+      "source": "NHK 映画放送予定 公式",
+      "source_url": "https://www.web.nhk/tv/pl/series-tep-QPN1RW1PYW/schedule",
+      "record_type": "掲載した予定日（実施確認なし）"
+    },
+    {
+      "kind": "streaming",
+      "title": "プリミティブ・ウォー　恐竜戦争",
+      "id": null,
+      "original_title": null,
+      "date": "2026-12-08",
+      "service": "U-NEXT",
+      "time": null,
+      "program": null,
+      "source": "U-NEXT 2026年12月新着配信ラインナップ",
+      "source_url": "https://www.unext.co.jp/ja/press-room/2026-12-unext-lineup",
+      "record_type": "掲載した予定日（実施確認なし）"
+    },
+    {
+      "kind": "streaming",
+      "title": "史上最強のスピーチライター",
+      "id": 1601652,
+      "original_title": "The Baddest Speechwriter of All",
+      "date": "2026-12-08",
+      "service": "Netflix",
+      "time": null,
+      "program": null,
+      "source": "Netflix公式「新作情報」映画タブ（2026年12月）",
+      "source_url": "https://about.netflix.com/ja/new-to-watch",
+      "record_type": "掲載した予定日（実施確認なし）"
+    },
+    {
+      "kind": "tv",
+      "title": "キリングゲーム",
+      "id": null,
+      "original_title": null,
+      "date": "2026-12-08",
+      "service": "テレビ東京",
+      "time": "13:40",
+      "program": "午後のロードショー",
+      "source": "テレビ東京 午後のロードショー（公式2026年12月ラインナップ）",
+      "source_url": "https://www.tv-tokyo.co.jp/telecine/oa_afr_load/smp/",
+      "record_type": "掲載した予定日（実施確認なし）"
+    },
+    {
+      "kind": "tv",
+      "title": "絞殺魔",
+      "id": 26690,
+      "original_title": null,
+      "date": "2026-12-08",
       "service": "NHK BS",
       "time": "13:00",
       "program": "NHK映画",

@@ -106,7 +106,7 @@
     const fontKey=artValue('fontStyle')||'modern',font=artFonts[fontKey]||artFonts.modern;
     c.width=1600;c.height=2000;
     const w=c.width,h=c.height,columns=layout==='double'?2:1,metrics=Object.assign({},layoutMetrics(shape,columns,'noir')),pad=metrics.pad,inner=w-2*pad;
-    if(theme==='christmas'){metrics.titleY=columns===2?105:130;metrics.listTop=Math.max(metrics.listTop,columns===2?285:320)}
+    if(theme==='christmas'){metrics.titleY=columns===2?140:130;metrics.listTop=Math.max(metrics.listTop,columns===2?335:320)}
     const img=getTemplateImage(theme);
     if(img.complete&&img.naturalWidth)drawImageCover(ctx,img,w,h);else{ctx.fillStyle='#111318';ctx.fillRect(0,0,w,h)}
     const p=paletteForTheme(theme);artPalettes[theme]=p;
@@ -115,7 +115,7 @@
     const titleFit=fittedLines(ctx,title,inner*.76,2,metrics.titleSize*fontScale,40*fontScale,font.title,font.titleWeight,true),titleHeight=titleFit.lines.length*titleFit.size*1.04,titleBottom=metrics.titleY+titleHeight;
     const note=artValue('sub').trim();let listTop=Math.max(metrics.listTop,titleBottom+(shape==='portrait'?82:68)),noteY=0,noteHeight=0;
     if(note){noteY=titleBottom+24;const noteFit=fittedLines(ctx,note,inner*.76,2,52*fontScale,40*fontScale,artSans,noteTextWeight);noteHeight=noteFit.lines.length*noteFit.size*1.28;listTop=Math.max(listTop,noteY+noteHeight+36)}
-    const items=(movies||[]).slice(0,10),rows=columns===2?5:10,bottomTarget=h-(shape==='portrait'?174:shape==='square'?142:122)-(theme==='christmas'&&columns===2?190:0),gap=columns===2?72:0,cellW=(inner-gap*(columns-1))/columns,rowH=Math.max(40,(bottomTarget-listTop)/rows),listBottom=listTop+rows*rowH;
+    const items=(movies||[]).slice(0,10),rows=columns===2?5:10,bottomTarget=h-(shape==='portrait'?174:shape==='square'?142:122)-(theme==='christmas'&&columns===2?160:0),gap=columns===2?72:0,cellW=(inner-gap*(columns-1))/columns,rowH=Math.max(40,(bottomTarget-listTop)/rows),listBottom=listTop+rows*rowH;
 
     window.artworkHeaderBottom=listTop;
     if(theme!=='christmas')drawContentScrim(ctx,w,h,p,listTop,listBottom,columns);

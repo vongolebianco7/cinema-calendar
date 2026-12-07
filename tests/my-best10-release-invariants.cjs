@@ -8,6 +8,6 @@ assert.match(html,/fetch\("data\/movies.json"/);
 assert.match(html,/api\/movies\?q=/);
 assert.match(html,/best10Normalize/);
 assert.equal((html.match(/data-theme="cinema-[1-5]"/g)||[]).length,0);
-for(const theme of ['minimal','noir','burgundy','bluegray'])assert.match(html,new RegExp('data-theme="'+theme+'"'));
+for(const theme of ['minimal','noir','burgundy','christmas','bluegray'])assert.match(html,new RegExp('data-theme="'+theme+'"'));
 assert.doesNotMatch(art,/drawOriginalUploadedBackground/);
 console.log('My Best 10 release invariants passed');

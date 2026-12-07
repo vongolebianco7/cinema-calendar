@@ -26,7 +26,7 @@
     if(layout&&[...layout.options].some(o=>o.value===s.layout))layout.value=s.layout;
     if(format)format.value='portrait';
     let cinemaSaved=false;try{cinemaSaved=!!localStorage.getItem('cinemap-my-cinema-theme')}catch{}
-    if(theme&&!cinemaSaved&&/^(minimal|noir|burgundy|cinema-projector|cinema-theater|cinema-archive)$/.test(String(s.theme||''))){theme.value=s.theme;if(typeof syncThemeChoices==='function')syncThemeChoices()}
+    if(theme&&!cinemaSaved&&/^(minimal|noir|burgundy|christmas|cinema-projector|cinema-theater|cinema-archive)$/.test(String(s.theme||''))){theme.value=s.theme;if(typeof syncThemeChoices==='function')syncThemeChoices()}
     window.render?.();
   }
   restoreSettings();
@@ -47,7 +47,7 @@
       themeButtons().forEach(btn=>{
         let thumb=thumbCache.get(btn.dataset.theme);if(!thumb){thumb=document.createElement('canvas');thumb.className='sdThumb';thumb.width=160;thumb.height=200;thumb.dataset.theme=btn.dataset.theme;thumbCache.set(btn.dataset.theme,thumb)}
         const name=[...btn.querySelectorAll('b')].map(b=>b.textContent.trim()).find(t=>t.length>2)||btn.dataset.theme;
-        rail.append(choice(name,btn.dataset.theme===current,()=>btn.click(),thumb));
+        const card=choice(name,btn.dataset.theme===current,()=>btn.click(),thumb);if(btn.dataset.badge){const badge=document.createElement('span');badge.className='sdBadge';badge.textContent=btn.dataset.badge;card.append(badge)}rail.append(card);
       });
       scheduleThumbs();
     }else if(tab==='font'){

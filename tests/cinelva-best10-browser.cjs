@@ -95,12 +95,12 @@ const { waitForLocalServer } = require("./helpers/local-server.cjs");
     assert.equal(await addButton.count(), 1, "ranking add action exposes its visible accessible name");
     await addButton.click({ timeout: 5000 });
     await page.waitForFunction(() => document.querySelector("#count")?.textContent === "2/10");
-    // The three cinema templates come first, and the template rail opens at its left edge so they are visible.
-    await page.waitForFunction(() => document.querySelectorAll('.styleDock .sdRail .sdChoice').length >= 4);
+    // The seasonal feature template comes first, then the three cinema templates; the rail opens at its left edge so they are visible.
+    await page.waitForFunction(() => document.querySelectorAll('.styleDock .sdRail .sdChoice').length >= 5);
     assert.deepEqual(
-      await page.locator('.styleDock .sdRail .sdChoice .sdLabel').allInnerTexts().then((names) => names.slice(0, 4)),
-      ['Cinema Projector', 'Theater Curtain', 'Film Archive', 'Minimal'],
-      'cinema templates are listed first',
+      await page.locator('.styleDock .sdRail .sdChoice .sdLabel').allInnerTexts().then((names) => names.slice(0, 5)),
+      ['Christmas Bordeaux', 'Cinema Projector', 'Theater Curtain', 'Film Archive', 'Minimal'],
+      'the seasonal feature template and cinema templates are listed first',
     );
     assert.equal(
       await page.locator('.styleDock .sdRail').evaluate((rail) => {

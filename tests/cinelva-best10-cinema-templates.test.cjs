@@ -1,11 +1,12 @@
 const fs=require('node:fs'),vm=require('node:vm'),test=require('node:test'),assert=require('node:assert/strict');
 const html=fs.readFileSync('my-best10.html','utf8');
 const CINEMA=['cinema-projector','cinema-theater','cinema-archive'];
+const PHOTO_TEMPLATES=[...CINEMA,'christmas'];
 
-test('My Best 10 lists the three cinema templates before the plain ones',()=>{
+test('My Best 10 lists the seasonal feature template first, then the three cinema templates before the plain ones',()=>{
  const block=html.slice(html.indexOf('id="themeChoices"'));
- const order=[...block.matchAll(/data-theme="([a-z-]+)"/g)].map(m=>m[1]).slice(0,7);
- assert.deepEqual(order,[...CINEMA,'minimal','noir','burgundy','bluegray']);
+ const order=[...block.matchAll(/data-theme="([a-z-]+)"/g)].map(m=>m[1]).slice(0,8);
+ assert.deepEqual(order,['christmas',...CINEMA,'minimal','noir','burgundy','bluegray']);
 });
 
 test('the cinema template renderer loads right after the art renderer and before anything wraps drawArtwork',()=>{
@@ -17,7 +18,7 @@ test('the cinema template renderer loads right after the art renderer and before
 
 test('template backgrounds are the compressed WebP files, each under 400 KB',()=>{
  const js=fs.readFileSync('js/my-cinemap-cinema-templates.js','utf8');
- for(const key of CINEMA){
+ for(const key of PHOTO_TEMPLATES){
   const file=`assets/best10-templates/${key}.webp`;
   assert.ok(js.includes(`'${key}':'${file}'`),key+' points at its WebP');
   assert.ok(fs.statSync(file).size<400*1024,file+' stays small enough for mobile');

@@ -42,13 +42,13 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   const evidence=await page.locator('.formatBest .formatEvidence').innerText();assert.match(evidence,/確認できた根拠/);assert.match(evidence,/IMAX/);
   assert.match(await page.locator('.formatBestHead b').innerText(),/IMAX/);
   assert.ok(await page.locator('.formatBest a.screenLink[href*="theaters.html?format=IMAX"]').count()>=1);
-  // 2b) IMAXで上映されていても、撮影・拡張画角の根拠がなければ点数なし・一押しにならない。
+  // 2b) IMAXで上映されていても、撮影・拡張画角の根拠がなければ音響・大画面の分の★3にとどまり、一押しにならない。
   await pick(films.dmr);
   assert.doesNotMatch(await page.locator('.formatBestHead b').innerText(),/IMAX/);
   const dmrRow=page.locator('.formatOthers .formatScore',{hasText:'IMAX'});
   await page.locator('.formatOthers summary').click();
-  assert.match(await dmrRow.locator('strong').innerText(),/点数なし/);
-  assert.match(await dmrRow.innerText(),/点数をつけません/);
+  assert.match(await dmrRow.locator('strong').innerText(),/★★★☆☆/);
+  assert.match(await dmrRow.innerText(),/割増料金に見合うかは作品次第/);
   await pick(films.imax);
   // 2c) 作品名を打ち替えた直後は、前の候補を残さない(フォーカスが戻っても古い候補を選べない)。
   await page.locator('#formatFilm').fill('別の作品');

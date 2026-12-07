@@ -26,7 +26,7 @@
     if(layout&&[...layout.options].some(o=>o.value===s.layout))layout.value=s.layout;
     if(format)format.value='portrait';
     let cinemaSaved=false;try{cinemaSaved=!!localStorage.getItem('cinemap-my-cinema-theme')}catch{}
-    if(theme&&!cinemaSaved&&/^(minimal|noir|burgundy|cinema-projector|cinema-theater|cinema-archive)$/.test(String(s.theme||''))){theme.value=s.theme;if(typeof syncThemeChoices==='function')syncThemeChoices()}
+    if(theme&&!cinemaSaved&&/^(minimal|noir|burgundy|christmas|cinema-projector|cinema-theater|cinema-archive)$/.test(String(s.theme||''))){theme.value=s.theme;if(typeof syncThemeChoices==='function')syncThemeChoices()}
     window.render?.();
   }
   restoreSettings();

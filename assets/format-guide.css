@@ -1,4 +1,4 @@
-/* 上映方式ガイド: 劇場/座席・料金・拡大上映の見分け方（js/cinelva-format-guide.js） */
+/* 上映方式ガイド: 劇場/座席・料金・拡大上映・額縁上映の説明（js/cinelva-format-guide.js） */
 /* 色はテーマ(ライト/ダーク)に追従する */
 .wrap{--fg-card:#0f1114;--fg-ink:#e3e7ec;--fg-sub:#b4bac2;--fg-faint:#8b9099;--fg-link:#9dc8ff;--fg-gold:#e5b64d;--fg-seat:#272b31;--fg-chip-bg:#0c1620;--fg-chip-line:#2f4a63;--fg-warn-bg:#2a1d10;--fg-warn-line:#5a3d1c;--fg-warn-ink:#f0c98a;--fg-btn:#f2eee6;--fg-btn-ink:#111}
 html[data-theme="light"] .wrap{--fg-card:#fffefa;--fg-ink:#242521;--fg-sub:#4f524b;--fg-faint:#6b6c64;--fg-link:#1f5f9e;--fg-gold:#a66f00;--fg-seat:#e2ded4;--fg-chip-bg:#eef4fa;--fg-chip-line:#b9cde2;--fg-warn-bg:#fbf1e2;--fg-warn-line:#e0c08f;--fg-warn-ink:#7a4a08;--fg-btn:#242521;--fg-btn-ink:#fffefa}

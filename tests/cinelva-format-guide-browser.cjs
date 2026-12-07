@@ -21,7 +21,7 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   assert.equal(await page.locator('[data-exp-tab="now"]').count(),0,'上映中タブは置かない');
   assert.equal(await page.locator('[data-exp-tab="glossary"]').count(),0,'用語タブは置かない');
   assert.equal(await page.locator('[data-exp-tab="quiz"]').count(),0,'診断タブは置かない');
-  // 拡大上映の見分け方は画角タブにある。
+  // 拡大上映・額縁上映の説明は画角タブにある。
   assert.match(await page.locator('#aspect .fgHowTo').innerText(),/拡大上映/);
   await noOverflow('aspect');
   // 劇場・座席

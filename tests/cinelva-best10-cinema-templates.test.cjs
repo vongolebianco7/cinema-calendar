@@ -2,10 +2,10 @@ const fs=require('node:fs'),vm=require('node:vm'),test=require('node:test'),asse
 const html=fs.readFileSync('my-best10.html','utf8');
 const CINEMA=['cinema-projector','cinema-theater','cinema-archive'];
 
-test('My Best 10 lists the three cinema templates before the plain ones',()=>{
+test('My Best 10 lists the seasonal feature template first, then the three cinema templates before the plain ones',()=>{
  const block=html.slice(html.indexOf('id="themeChoices"'));
- const order=[...block.matchAll(/data-theme="([a-z-]+)"/g)].map(m=>m[1]).slice(0,7);
- assert.deepEqual(order,[...CINEMA,'minimal','noir','burgundy','bluegray']);
+ const order=[...block.matchAll(/data-theme="([a-z-]+)"/g)].map(m=>m[1]).slice(0,8);
+ assert.deepEqual(order,['christmas',...CINEMA,'minimal','noir','burgundy','bluegray']);
 });
 
 test('the cinema template renderer loads right after the art renderer and before anything wraps drawArtwork',()=>{

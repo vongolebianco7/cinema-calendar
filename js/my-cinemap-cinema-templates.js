@@ -106,7 +106,7 @@
     const fontKey=artValue('fontStyle')||'modern',font=artFonts[fontKey]||artFonts.modern;
     c.width=1600;c.height=2000;
     const w=c.width,h=c.height,columns=layout==='double'?2:1,metrics=Object.assign({},layoutMetrics(shape,columns,'noir')),pad=metrics.pad,inner=w-2*pad;
-    if(theme==='christmas'){metrics.titleY=392;metrics.listTop=Math.max(metrics.listTop,640)}
+    if(theme==='christmas'){metrics.titleY=250;metrics.listTop=Math.max(metrics.listTop,540)}
     const img=getTemplateImage(theme);
     if(img.complete&&img.naturalWidth)drawImageCover(ctx,img,w,h);else{ctx.fillStyle='#111318';ctx.fillRect(0,0,w,h)}
     const p=paletteForTheme(theme);artPalettes[theme]=p;
@@ -119,9 +119,6 @@
 
     window.artworkHeaderBottom=listTop;
     if(theme!=='christmas')drawContentScrim(ctx,w,h,p,listTop,listBottom,columns);
-    else{/* keep the ribbon tail of the photo from fighting with the rank medals */
-      ctx.save();const g=ctx.createLinearGradient(0,0,380,0);g.addColorStop(0,'rgba(3,2,3,.72)');g.addColorStop(.62,'rgba(3,2,3,.5)');g.addColorStop(1,'rgba(3,2,3,0)');ctx.fillStyle=g;ctx.fillRect(0,listTop-8,380,Math.min(rowH*3.2,listBottom-listTop));ctx.restore();
-    }
     ctx.save();ctx.shadowColor='rgba(0,0,0,0)';ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;ctx.textBaseline='top';ctx.fillStyle=p.fg;ctx.textAlign='center';
     writeLines(ctx,title,w/2,metrics.titleY,inner*.76,2,metrics.titleSize*fontScale,40*fontScale,font.title,font.titleWeight,1.04,true);
     if(note){ctx.fillStyle=p.muted;ctx.globalAlpha=.96;writeLines(ctx,note,w/2,noteY,inner*.76,2,52*fontScale,40*fontScale,artSans,noteTextWeight);ctx.globalAlpha=1;ctx.fillStyle=p.fg}

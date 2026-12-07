@@ -5,12 +5,14 @@
   const cinemaTemplates={
     'cinema-projector':'assets/best10-templates/cinema-projector.webp',
     'cinema-theater':'assets/best10-templates/cinema-theater.webp',
-    'cinema-archive':'assets/best10-templates/cinema-archive.webp'
+    'cinema-archive':'assets/best10-templates/cinema-archive.webp',
+    'christmas':'assets/best10-templates/christmas.webp'
   };
   const templateMode={
     'cinema-projector':'light',
     'cinema-theater':'dark',
-    'cinema-archive':'dark'
+    'cinema-archive':'dark',
+    'christmas':'dark'
   };
   const rankNumberWeight=650;
   const metaTextWeight=600;
@@ -103,7 +105,8 @@
     const fontScale={small:1,medium:1.18,large:1.36}[artValue('fontSize')]||1;
     const fontKey=artValue('fontStyle')||'modern',font=artFonts[fontKey]||artFonts.modern;
     c.width=1600;c.height=2000;
-    const w=c.width,h=c.height,columns=layout==='double'?2:1,metrics=layoutMetrics(shape,columns,'noir'),pad=metrics.pad,inner=w-2*pad;
+    const w=c.width,h=c.height,columns=layout==='double'?2:1,metrics=Object.assign({},layoutMetrics(shape,columns,'noir')),pad=metrics.pad,inner=w-2*pad;
+    if(theme==='christmas'){metrics.titleY=392;metrics.listTop=Math.max(metrics.listTop,640)}
     const img=getTemplateImage(theme);
     if(img.complete&&img.naturalWidth)drawImageCover(ctx,img,w,h);else{ctx.fillStyle='#111318';ctx.fillRect(0,0,w,h)}
     const p=paletteForTheme(theme);artPalettes[theme]=p;
@@ -115,7 +118,10 @@
     const items=(movies||[]).slice(0,10),rows=columns===2?5:10,bottomTarget=h-(shape==='portrait'?174:shape==='square'?142:122),gap=columns===2?72:0,cellW=(inner-gap*(columns-1))/columns,rowH=Math.max(40,(bottomTarget-listTop)/rows),listBottom=listTop+rows*rowH;
 
     window.artworkHeaderBottom=listTop;
-    drawContentScrim(ctx,w,h,p,listTop,listBottom,columns);
+    if(theme!=='christmas')drawContentScrim(ctx,w,h,p,listTop,listBottom,columns);
+    else{/* keep the ribbon tail of the photo from fighting with the rank medals */
+      ctx.save();const g=ctx.createLinearGradient(0,0,380,0);g.addColorStop(0,'rgba(3,2,3,.72)');g.addColorStop(.62,'rgba(3,2,3,.5)');g.addColorStop(1,'rgba(3,2,3,0)');ctx.fillStyle=g;ctx.fillRect(0,listTop-8,380,Math.min(rowH*3.2,listBottom-listTop));ctx.restore();
+    }
     ctx.save();ctx.shadowColor='rgba(0,0,0,0)';ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;ctx.textBaseline='top';ctx.fillStyle=p.fg;ctx.textAlign='center';
     writeLines(ctx,title,w/2,metrics.titleY,inner*.76,2,metrics.titleSize*fontScale,40*fontScale,font.title,font.titleWeight,1.04,true);
     if(note){ctx.fillStyle=p.muted;ctx.globalAlpha=.96;writeLines(ctx,note,w/2,noteY,inner*.76,2,52*fontScale,40*fontScale,artSans,noteTextWeight);ctx.globalAlpha=1;ctx.fillStyle=p.fg}
@@ -139,7 +145,7 @@
     artworkMovies=(movies||[]).slice(0,10);
     artworkRatingLookup=buildArtworkRatingLookup(artworkMovies);
     const theme=artValue('theme')||'minimal';
-    if(!theme.startsWith('cinema-'))return originalDrawArtwork(movies);
+    if(!theme.startsWith('cinema-')&&theme!=='christmas')return originalDrawArtwork(movies);
     window.artworkCells=[];
     renderCinemaTemplate(movies,theme);
   };

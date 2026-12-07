@@ -138,15 +138,15 @@
     const {expanded,captured,has}=imaxFilmValue(e);
     const stat0=officialStatus('imax',e);
     // A confirmed official IMAX release still adds a larger screen and IMAX sound even without IMAX-specific framing.
-    if(!has&&!(e.official_imax_release===true&&e.imax_dmr_only!==true)){
+    if(!has&&e.official_imax_release!==true&&e.imax_dmr_only!==true){
       const reason=e.imax_dmr_only===true?'IMAXカメラで撮影されておらず、IMAX拡張画角もない作品です。通常の画面を大型スクリーン向けに変換した上映のため、点数をつけません。':'IMAXカメラ撮影・IMAX拡張画角を確認できていないため、点数をつけません（画面の拡大上映の可能性があります）。';
       return {key:'imax',name:LABELS.imax,score:0,scored:false,reason,availability:stat0.label,verifiedVersion:false,sources:sourceList('imax',e),details:{expandedRatio:e.imax_expanded_ratio||'unknown',capture:e.imax_camera||'unknown'}};
     }
     const officialIntent=e.filmed_for_imax===true||e.official_imax_release===true;
     if(!has){
-      // Official IMAX release without IMAX-specific framing: sound and screen size help, but rarely justify the surcharge.
+      // IMAX showing without IMAX-specific framing (enlarged standard picture): sound and screen size help, but rarely justify the surcharge.
       const stat=officialStatus('imax',e);
-      return {key:'imax',name:LABELS.imax,score:3,reason:'IMAX専用の映像は未確認です。大画面と音響の上乗せはありますが、割増料金に見合うかは作品次第です。',availability:stat.label,verifiedVersion:stat.verified,sources:sourceList('imax',e),details:{expandedRatio:e.imax_expanded_ratio||'unknown',capture:e.imax_camera||'unknown'}};
+      return {key:'imax',name:LABELS.imax,score:3,reason:e.imax_dmr_only===true?'IMAXカメラ撮影・拡張画角はなく、通常の画面を拡大した上映です。大画面と音響の上乗せはありますが、割増料金に見合うかは作品次第です。':'IMAX専用の映像は未確認です。大画面と音響の上乗せはありますが、割増料金に見合うかは作品次第です。',availability:stat.label,verifiedVersion:stat.verified,sources:sourceList('imax',e),details:{expandedRatio:e.imax_expanded_ratio||'unknown',capture:e.imax_camera||'unknown'}};
     }
     const strongFit=Math.max(tr.scale,tr.audio,tr.motion,tr.setpiece)>=4;
     const clearlyLowFit=Math.max(tr.scale,tr.audio,tr.motion,tr.setpiece)<=2&&tr.contemplative>=4;

@@ -99,7 +99,7 @@ const { waitForLocalServer } = require("./helpers/local-server.cjs");
     await page.waitForFunction(() => document.querySelectorAll('.styleDock .sdRail .sdChoice').length >= 5);
     assert.deepEqual(
       await page.locator('.styleDock .sdRail .sdChoice .sdLabel').allInnerTexts().then((names) => names.slice(0, 5)),
-      ['Christmas Night', 'Cinema Projector', 'Theater Curtain', 'Film Archive', 'Minimal'],
+      ['Christmas Bordeaux', 'Cinema Projector', 'Theater Curtain', 'Film Archive', 'Minimal'],
       'the seasonal feature template and cinema templates are listed first',
     );
     assert.equal(

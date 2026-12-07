@@ -266,7 +266,8 @@
       .sort((a,b)=>b.affinity.score-a.affinity.score).slice(0,limit||2).map(r=>({key:r.key,name:r.name,score:r.affinity.score,reason:r.affinity.reason}));
   }
   function renderReason(row){
-    const src=row.sources&&row.sources.length?`<div class="screeningSources">${row.sources.map(s=>s.url?`<a target="_blank" rel="noopener noreferrer" href="${String(s.url)}">${String(s.label||'公式情報')} ↗</a>`:`<span>${String(s.label||'')}</span>`).join('')}</div>`:'';
+    const linked=(row.sources||[]).filter(s=>s&&s.url);
+    const src=linked.length?`<div class="screeningSources">${linked.map(s=>`<a target="_blank" rel="noopener noreferrer" href="${String(s.url)}">${String(s.label||'公式情報')} ↗</a>`).join('')}</div>`:'';
     return `<div class="screeningReason">${row.reason}</div><div class="screeningEvidenceState">${row.availability}</div>${src}`;
   }
   // The one detail-screen presentation, shared by the calendar and work search so both read identically.

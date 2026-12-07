@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T14:25:31.835413+00:00",
+  "generated_at": "2026-12-07T15:13:45.805562+00:00",
   "refresh_policy": {
     "near_term": [
       "2026-11-07",
@@ -24968,8 +24968,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/xthXNYltOOm80vW5Kxjzxx5gvQ6.jpg",
-      "score": 7.579,
-      "votes": 1593,
+      "score": 7.576,
+      "votes": 1605,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/1214931",
       "director": "ジェームズ・ヴァンダービルト",
@@ -24989,7 +24989,18 @@
         "履歴",
         "ドラマ"
       ],
-      "checked_at": "2026-11-30T14:54:05.604498+00:00"
+      "keywords": [
+        "based on novel or book",
+        "world war ii",
+        "nuremberg trials",
+        "based on true story",
+        "nuremberg, germany",
+        "post world war ii",
+        "historical drama",
+        "1940s",
+        "hermann göring"
+      ],
+      "checked_at": "2026-12-07T15:13:45.805562+00:00"
     },
     {
       "id": 1753605,
@@ -25015,7 +25026,8 @@
       "genres": [
         "ドラマ"
       ],
-      "checked_at": "2026-11-30T14:54:05.604498+00:00"
+      "keywords": [],
+      "checked_at": "2026-12-07T15:13:45.805562+00:00"
     },
     {
       "id": 1440769,
@@ -25024,7 +25036,7 @@
       "date": "2027-01-15",
       "event": "theatrical",
       "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/kY4QnQsyjAKltT18raxf5YOGsH0.jpg",
+      "poster": "https://image.tmdb.org/t/p/w500/xlutnD8qZkrZmaDVyzIRCJlrUPp.jpg",
       "score": 0.0,
       "votes": 0,
       "overview": "",
@@ -25041,13 +25053,16 @@
         "United States",
         "United Kingdom"
       ],
-      "runtime": 0,
+      "runtime": 116,
       "genres": [
         "アクション",
         "犯罪",
         "スリラー"
       ],
-      "checked_at": "2026-11-30T14:54:05.604498+00:00"
+      "keywords": [
+        "sequel"
+      ],
+      "checked_at": "2026-12-07T15:13:45.805562+00:00"
     },
     {
       "id": 1695893,
@@ -25079,7 +25094,16 @@
         "アクション",
         "ドラマ"
       ],
-      "checked_at": "2026-11-30T14:54:05.604498+00:00"
+      "keywords": [
+        "hijacking",
+        "prequel",
+        "mecha",
+        "anime",
+        "real robot",
+        "based on tv series",
+        "gundam"
+      ],
+      "checked_at": "2026-12-07T15:13:45.805562+00:00"
     },
     {
       "id": 1804139,

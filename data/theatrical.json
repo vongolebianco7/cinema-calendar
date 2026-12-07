@@ -1,71 +1,17 @@
 {
-  "generated_at": "2026-12-06T09:19:06.151757+00:00",
+  "generated_at": "2026-12-07T00:12:23.697671+00:00",
   "refresh_policy": {
     "near_term": [
-      "2026-11-06",
-      "2027-04-05"
+      "2026-11-07",
+      "2027-04-06"
     ],
     "background_slice": [
-      "2027-05-30",
-      "2027-07-28"
+      "2027-07-30",
+      "2027-09-27"
     ],
     "max_detail_requests": 40
   },
   "movies": [
-    {
-      "id": 1597426,
-      "title": "MyGO!!!!! 8th LIVE「想いのかたちが積もるとき」",
-      "original_title": "MyGO!!!!! 8th LIVE「想いのかたちが積もるとき」",
-      "date": "2025-12-06",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/cV8HjGe03Rt1xWMQYqB4NUT3BLh.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1597426",
-      "director": null,
-      "director_id": null,
-      "cast": [
-        "羊宮妃那",
-        "立石凛",
-        "青木陽菜",
-        "小日向美香"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 140,
-      "genres": []
-    },
-    {
-      "id": 1550008,
-      "title": "ブラックホールに願いを！",
-      "original_title": "ブラックホールに願いを！",
-      "date": "2025-12-06",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/wExUm4ptSovCE6ZvQ4P1gigS9zl.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1550008",
-      "director": "So Watanabe",
-      "director_id": 2315067,
-      "cast": [
-        "Narumi Yonezawa",
-        "吉見茉莉奈",
-        "Riku Saito",
-        "濱津隆之"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 117,
-      "genres": [
-        "サイエンスフィクション"
-      ]
-    },
     {
       "id": 1624810,
       "title": "UNVOICED",
@@ -21355,8 +21301,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/7ZsxOt6MnEf2Z67sEMJoEPKMPe4.jpg",
-      "score": 8.0,
-      "votes": 1,
+      "score": 5.5,
+      "votes": 2,
       "overview": "ある事件をきっかけに心を閉ざしてしまった孤独な女子高生・榊ユラは、同級生と一緒に立入禁止の旧校舎を掃除することになる。彼らはそこで、ボロボロになった1台のスマホを見つけるが、突如として画面が起動し不気味な動画が流れはじめる。その動画を目にしたことで呪いのスマホとつながってしまったユラたちは、それ以来「死の通知」を受け取るようになり、1人また1人と命を落としていく。やがてユラは呪いのスマホに隠された衝撃の真実にたどり着くが、それはさらなる恐怖の幕開けに過ぎなかった。",
       "tmdb": "https://www.themoviedb.org/movie/1707955",
       "director": "山元環",
@@ -21374,7 +21320,19 @@
       "genres": [
         "ホラー"
       ],
-      "checked_at": "2026-11-29T15:00:27.751269+00:00"
+      "keywords": [
+        "supernatural",
+        "curse",
+        "found footage",
+        "japanese high school",
+        "psychological horror",
+        "smartphone",
+        "teen horror",
+        "horror",
+        "thriller",
+        "found objects"
+      ],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1806317,
@@ -23589,7 +23547,21 @@
         "ドラマ",
         "謎"
       ],
-      "checked_at": "2026-11-29T07:06:43.666594+00:00"
+      "keywords": [
+        "detective",
+        "homeland",
+        "concubine",
+        "little boy",
+        "historical",
+        "royal court",
+        "hidden treasure",
+        "anime",
+        "medical",
+        "skeletal remains",
+        "based on light novel",
+        "pirates"
+      ],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1317512,
@@ -23738,7 +23710,8 @@
       "genres": [
         "ドキュメンタリー"
       ],
-      "checked_at": "2026-11-29T07:06:43.666594+00:00"
+      "keywords": [],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1800641,
@@ -23766,7 +23739,8 @@
         "ドキュメンタリー",
         "音楽"
       ],
-      "checked_at": "2026-11-29T07:06:43.666594+00:00"
+      "keywords": [],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1170608,
@@ -23797,7 +23771,19 @@
         "サイエンスフィクション",
         "アドベンチャー"
       ],
-      "checked_at": "2026-11-29T07:06:43.666594+00:00"
+      "keywords": [
+        "based on novel or book",
+        "religious war",
+        "sequel",
+        "space",
+        "planet",
+        "desert",
+        "space opera",
+        "space adventure",
+        "messianic",
+        "political conspiracy"
+      ],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1003596,
@@ -23828,7 +23814,16 @@
         "アクション",
         "アドベンチャー"
       ],
-      "checked_at": "2026-11-29T07:06:43.666594+00:00"
+      "keywords": [
+        "superhero",
+        "based on comic",
+        "sequel",
+        "superhero team",
+        "marvel cinematic universe (mcu)",
+        "team up",
+        "multiverse"
+      ],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1220564,
@@ -23838,8 +23833,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/j4uObYUBht95uiIxGy8VqVmHwet.jpg",
-      "score": 7.13,
-      "votes": 974,
+      "score": 7.129,
+      "votes": 984,
       "overview": "1977 年、軍事政権下のブラジル。カーニバルの喧騒に紛れ、男は再び街へと舞い戻る。過去を消し身分を隠し、抑圧された僅かな自由にすがる人々と猜疑心渦巻くこの国で、「ある目的」を果たすために……。",
       "tmdb": "https://www.themoviedb.org/movie/1220564",
       "director": "クレベール・メンドンサ・フィリオ",
@@ -23863,7 +23858,19 @@
         "ドラマ",
         "犯罪"
       ],
-      "checked_at": "2026-11-29T07:06:43.666594+00:00"
+      "keywords": [
+        "police",
+        "professor",
+        "1970s",
+        "secret agent",
+        "dictatorship",
+        "on the run",
+        "recife",
+        "brazilian politics",
+        "brazil",
+        "ditadura militar brasileira"
+      ],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1790602,
@@ -23893,7 +23900,8 @@
         "ドラマ",
         "コメディ"
       ],
-      "checked_at": "2026-11-29T07:06:43.666594+00:00"
+      "keywords": [],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1094274,
@@ -23903,8 +23911,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/vWigdAG9Q4xrlbcWcBOYkIJZ4sb.jpg",
-      "score": 5.1,
-      "votes": 336,
+      "score": 5.149,
+      "votes": 340,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/1094274",
       "director": "カイル・ムーニー",
@@ -23924,7 +23932,34 @@
         "ホラー",
         "コメディ"
       ],
-      "checked_at": "2026-11-29T07:06:43.666594+00:00"
+      "keywords": [
+        "new year's eve",
+        "android",
+        "artificial intelligence (a.i.)",
+        "beheading",
+        "condom",
+        "coming of age",
+        "y2k",
+        "1990s",
+        "assimilation",
+        "satirical",
+        "technological singularity",
+        "aol",
+        "acoustic guitar",
+        "evil robot",
+        "playful",
+        "severed arm",
+        "party",
+        "teenager",
+        "teen horror",
+        "computers",
+        "new year's party",
+        "hilarious",
+        "mocking",
+        "wry",
+        "android horror"
+      ],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1397364,
@@ -23934,8 +23969,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/g8x2zmPvlmYobahJRb7enPDa1ZU.jpg",
-      "score": 7.317,
-      "votes": 472,
+      "score": 7.32,
+      "votes": 473,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/1397364",
       "director": "パオロ・ソレンティーノ",
@@ -23953,7 +23988,11 @@
       "genres": [
         "ドラマ"
       ],
-      "checked_at": "2026-11-29T07:06:43.666594+00:00"
+      "keywords": [
+        "moral crisis",
+        "presidency"
+      ],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1284016,
@@ -23963,8 +24002,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/sGgX2K0SJqw90Ju8TONdhDVwlzT.jpg",
-      "score": 7.139,
-      "votes": 148,
+      "score": 7.119,
+      "votes": 156,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/1284016",
       "director": "ジョン・カーニー",
@@ -23985,7 +24024,13 @@
         "音楽",
         "ドラマ"
       ],
-      "checked_at": "2026-11-29T07:06:43.666594+00:00"
+      "keywords": [
+        "songwriting",
+        "boy band",
+        "music",
+        "past their prime"
+      ],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1117898,
@@ -23995,8 +24040,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/ltbl17lqYWdbHfgfsm5BPujOS4f.jpg",
-      "score": 7.3,
-      "votes": 36,
+      "score": 7.267,
+      "votes": 45,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/1117898",
       "director": "Erica Rivinoja",
@@ -24019,7 +24064,27 @@
         "ファミリー",
         "コメディ"
       ],
-      "checked_at": "2026-11-29T07:06:43.666594+00:00"
+      "keywords": [
+        "sibling relationship",
+        "based on novel or book",
+        "hat",
+        "cat",
+        "based on children's book",
+        "goldfish",
+        "new town",
+        "talking cat",
+        "talking fish",
+        "fiction",
+        "lighthearted",
+        "absurd",
+        "cheer up",
+        "hilarious",
+        "whimsical",
+        "enthusiastic",
+        "ridiculous",
+        "dr. seuss"
+      ],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1757707,
@@ -24048,7 +24113,19 @@
       "genres": [
         "ホラー"
       ],
-      "checked_at": "2026-11-29T12:45:26.424287+00:00"
+      "keywords": [
+        "ritual",
+        "investigation",
+        "supernatural",
+        "forest",
+        "urban legend",
+        "psychological horror",
+        "horror",
+        "mystery",
+        "abandoned village",
+        "based on urban legend"
+      ],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1657317,
@@ -24057,7 +24134,7 @@
       "date": "2026-12-25",
       "event": "theatrical",
       "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/5AvghJZ79dqvbmfKMILVHjrWq0I.jpg",
+      "poster": "https://image.tmdb.org/t/p/w500/dfvluW2GfSHcZUIOteBuQnohHE5.jpg",
       "score": 0.0,
       "votes": 0,
       "overview": "",
@@ -24066,7 +24143,9 @@
       "director_id": 1289548,
       "cast": [
         "大泉洋",
-        "松田龍平"
+        "松田龍平",
+        "鈴木京香",
+        "蒔田彩珠"
       ],
       "countries": [
         "Japan"
@@ -24076,7 +24155,10 @@
         "謎",
         "アクション"
       ],
-      "checked_at": "2026-11-29T12:45:26.424287+00:00"
+      "keywords": [
+        "sapporo, hokkaido, japan"
+      ],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1621673,
@@ -24107,7 +24189,15 @@
         "音楽",
         "履歴"
       ],
-      "checked_at": "2026-11-29T12:45:26.424287+00:00"
+      "keywords": [
+        "orchestra",
+        "biography",
+        "based on true story",
+        "based on song, poem or rhyme",
+        "based on real person",
+        "orchestral music"
+      ],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1260649,
@@ -24132,13 +24222,23 @@
       "countries": [
         "United States"
       ],
-      "runtime": 0,
+      "runtime": 121,
       "genres": [
         "アドベンチャー",
         "コメディ",
         "ファンタジー"
       ],
-      "checked_at": "2026-11-29T07:06:43.666594+00:00"
+      "keywords": [
+        "based on novel or book",
+        "video game",
+        "winter",
+        "sequel",
+        "jungle",
+        "snow",
+        "body swap",
+        "christmas"
+      ],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1824798,
@@ -24150,20 +24250,25 @@
       "poster": "https://image.tmdb.org/t/p/w500/S3MLIhP020vWA3o8XnDxhTIBoh.jpg",
       "score": 0.0,
       "votes": 0,
-      "overview": "",
+      "overview": "玄影夢（げいむ）　 それは、人々の心を満たすために生まれた 遊戯の世界。  なぜ誰もこの世界を理解しないのか。 間違っているのは、人間ではないか。  それとも、私が危険なのか？  大衆よ、この不可思議なGAMEの攻略法となれ。 仮面ライダーの、一筋の光となれ——",
       "tmdb": "https://www.themoviedb.org/movie/1824798",
       "director": null,
       "director_id": null,
       "cast": [
         "秋谷郁甫",
-        "飯島寛騎"
+        "飯島寛騎",
+        "東啓介",
+        "岩永徹也"
       ],
       "countries": [
         "Japan"
       ],
-      "runtime": 0,
+      "runtime": 45,
       "genres": [],
-      "checked_at": "2026-11-29T07:06:43.666594+00:00"
+      "keywords": [
+        "stage show"
+      ],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1825680,
@@ -24188,7 +24293,8 @@
       "countries": [],
       "runtime": 0,
       "genres": [],
-      "checked_at": "2026-11-29T07:06:43.666594+00:00"
+      "keywords": [],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1696095,
@@ -24217,7 +24323,18 @@
       "genres": [
         "ロマンス"
       ],
-      "checked_at": "2026-11-29T12:45:26.424287+00:00"
+      "keywords": [
+        "moon",
+        "romance",
+        "teacher",
+        "villager",
+        "moon girl moon",
+        "drama",
+        "nepali film",
+        "anmol kc",
+        "lover seperation"
+      ],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1320392,
@@ -24227,8 +24344,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/7jv9DMLnYVCux6Q0FFWZCjdo5XF.jpg",
-      "score": 7.095,
-      "votes": 21,
+      "score": 7.136,
+      "votes": 22,
       "overview": "ジョン・レノンがビートルズ解散後に唯一行ったフルコンサート「One to One」を含む18ヶ月の日々を軸に、ジョンと妻オノ・ヨーコが駆け抜けた1970年代初頭のニューヨークを没入感たっぷりに描いたドキュメンタリー。  ザ・ビートルズ解散後の1971年、ジョン・レノンとヨーコ・オノはイギリスを離れ、ニューヨークの小さなアパートに移り住み新生活を始める。彼らがブラウン管越しに見つめていたのは、ベトナム戦争の狂騒やニクソン大統領の演説、そして華やかなテレビ番組やCMなど、混沌としたアメリカ社会そのものだった。平和を願うメッセージで熱狂的な称賛を浴びるジョンとヨーコだったが、既存の枠組みを揺るがす彼らの姿は、時にメディアや権力からの誹謗の標的となってしまう。そんな逆風の中でも、2人は信念を貫き「愛と平和」を歌い続ける。 グリニッチ・ビレッジの自由な空気の中で芸術家やミュージシャン、反戦・反体制活動家たちとの交流を深め、さまざまな活動を繰り広げていく。その一つが1972年8月30日にニューヨークのマディソン・スクエア・ガーデンで行われたチャリティー・コンサート「One to One」で、ジョンがザ・ビートルズ解散後に行なった唯一のフル・コンサートとしてよく知られている。新たに修復された同コンサートの鮮明な映像を中心に、2人が撮影したホームビデオ映像や肉声を記録した通話音声、当時のテレビ番組のアーカイブ映像などを織り交ぜ、ジョンとヨーコの親密な姿やビレッジの活気、反戦・反差別を訴えアクティブに活動した彼らのひたむきな姿を捉えながら、時代の空気を鮮烈に呼び起こす。",
       "tmdb": "https://www.themoviedb.org/movie/1320392",
       "director": "ケヴィン・マクドナルド",
@@ -24247,7 +24364,14 @@
         "ドキュメンタリー",
         "音楽"
       ],
-      "checked_at": "2026-11-29T12:45:26.424287+00:00"
+      "keywords": [
+        "new york city",
+        "1970s",
+        "old footage",
+        "farewell concert",
+        "concert footage"
+      ],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1167307,
@@ -24257,7 +24381,7 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/7lFG1WrCwAxBfyGK8ahlBVzXno7.jpg",
-      "score": 8.078,
+      "score": 8.1,
       "votes": 212,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/1167307",
@@ -24281,7 +24405,29 @@
         "履歴",
         "アドベンチャー"
       ],
-      "checked_at": "2026-11-29T12:45:26.424287+00:00"
+      "keywords": [
+        "aggression",
+        "bible",
+        "musical",
+        "religion",
+        "prophet",
+        "giant man",
+        "david vs. goliath",
+        "old testament",
+        "ancient regime",
+        "primitive civilization",
+        "shepherd boy",
+        "3d animation",
+        "independent film",
+        "philistine",
+        "bible prophecy",
+        "battles",
+        "biblical epic",
+        "songs",
+        "faith in god",
+        "winners vs. losers"
+      ],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 840464,
@@ -24291,11 +24437,11 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/z2tqCJLsw6uEJ8nJV8BsQXGa3dr.jpg",
-      "score": 6.361,
-      "votes": 1678,
+      "score": 6.351,
+      "votes": 1689,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/840464",
-      "director": "Ric Roman Waugh",
+      "director": "リック・ローマン・ウォー",
       "director_id": 76422,
       "cast": [
         "ジェラルド・バトラー",
@@ -24313,7 +24459,27 @@
         "スリラー",
         "サイエンスフィクション"
       ],
-      "checked_at": "2026-11-29T12:45:26.424287+00:00"
+      "keywords": [
+        "natural disaster",
+        "sequel",
+        "shelter",
+        "protective father",
+        "traumatized child",
+        "absurd",
+        "audacious",
+        "human resilience",
+        "emotional trauma",
+        "post‑apocalyptic journey",
+        "family survival",
+        "constant threat",
+        "resourceful mother",
+        "military authority",
+        "collapse of society",
+        "resource scarcity",
+        "parental sacrifice",
+        "lawless zones"
+      ],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1375646,
@@ -24323,8 +24489,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/zrYz4XEfT4Rx6Div0wPFfQwyFqK.jpg",
-      "score": 8.166,
-      "votes": 1657,
+      "score": 8.156,
+      "votes": 1688,
       "overview": "ソウル都心の超高層ビル。突如発生した未知のバイオテロにより封鎖され逃げ場なきビルに残されたバイオテクノロジー教授であるクォン・セジョン（チョン・ジヒョン）らは、粘る糸を引きながら猛スピードで襲い来る“未知の感染者たち”が、集団知性を持ち、進化し続けることに気づく。生存者たちはヤツらから逃げ切り、超高層ビルから脱出することが出来るのかー──？",
       "tmdb": "https://www.themoviedb.org/movie/1375646",
       "director": "ヨン・サンホ",
@@ -24344,7 +24510,17 @@
         "アクション",
         "サイエンスフィクション"
       ],
-      "checked_at": "2026-11-29T12:45:26.424287+00:00"
+      "keywords": [
+        "zombie",
+        "vaccine",
+        "curious",
+        "disturbed",
+        "aggressive",
+        "vindictive",
+        "disgusted",
+        "horrified"
+      ],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1481955,
@@ -24373,7 +24549,13 @@
       "genres": [
         "ドラマ"
       ],
-      "checked_at": "2026-11-29T12:45:26.424287+00:00"
+      "keywords": [
+        "choir",
+        "remake",
+        "foreign language adaptation",
+        "based on movie"
+      ],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1153714,
@@ -24383,9 +24565,9 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/gXKK70iltV8zMUlAFeZMNCGAveZ.jpg",
-      "score": 6.342,
-      "votes": 996,
-      "overview": "",
+      "score": 6.3,
+      "votes": 1001,
+      "overview": "⽶国⼀の製薬会社の弁護⼠として働くエリオットは娘のリドリーを連れて、創業家のレオポルド⼀族が待つ別荘に向かう道中、⼦どものユニコーンを轢いてしまう。ユニコーンに病気を癒す不思議な⼒があると知った彼らは⼀儲けしようと画策するが、我が⼦を奪われた怒れる親ユニコーンが容赦なく襲い掛かる。",
       "tmdb": "https://www.themoviedb.org/movie/1153714",
       "director": "Alex Scharfman",
       "director_id": 1292106,
@@ -24404,7 +24586,24 @@
         "ファンタジー",
         "コメディ"
       ],
-      "checked_at": "2026-11-29T12:45:26.424287+00:00"
+      "keywords": [
+        "dark comedy",
+        "mythical creature",
+        "unicorn",
+        "dark fantasy",
+        "folk horror",
+        "accidental killing",
+        "moral corruption",
+        "father daughter estrangement",
+        "magical realism",
+        "​hidden world",
+        "medicinal properties",
+        "biological exploitation",
+        "secret research",
+        "broken bond",
+        "reluctant accomplice"
+      ],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1740088,
@@ -24435,7 +24634,8 @@
         "犯罪",
         "ドラマ"
       ],
-      "checked_at": "2026-11-29T12:45:26.424287+00:00"
+      "keywords": [],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1628271,
@@ -24465,7 +24665,12 @@
         "ドラマ",
         "コメディ"
       ],
-      "checked_at": "2026-11-29T12:45:26.424287+00:00"
+      "keywords": [
+        "high school",
+        "based on comic",
+        "based on manga"
+      ],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1520395,
@@ -24494,7 +24699,8 @@
       "genres": [
         "ドラマ"
       ],
-      "checked_at": "2026-11-29T12:45:26.424287+00:00"
+      "keywords": [],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1725084,
@@ -24518,7 +24724,8 @@
       ],
       "runtime": 86,
       "genres": [],
-      "checked_at": "2026-11-29T12:45:26.424287+00:00"
+      "keywords": [],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1284465,
@@ -24528,8 +24735,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/13MmRwmG5NmaMfU8qNrtgGXisiD.jpg",
-      "score": 6.7,
-      "votes": 650,
+      "score": 6.65,
+      "votes": 671,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/1284465",
       "director": "マイケル・サルノスキ",
@@ -24550,7 +24757,15 @@
         "ドラマ",
         "アクション"
       ],
-      "checked_at": "2026-11-29T12:45:26.424287+00:00"
+      "keywords": [
+        "robin hood",
+        "based on myths, legends or folklore",
+        "grim",
+        "somber",
+        "salvation",
+        "grimdark"
+      ],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1400336,
@@ -24560,8 +24775,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/iHJhSfqFpDMOyeMc6h6BOeHxse2.jpg",
-      "score": 7.058,
-      "votes": 43,
+      "score": 7.018,
+      "votes": 110,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/1400336",
       "director": "John Hamburg",
@@ -24580,7 +24795,17 @@
         "コメディ",
         "ロマンス"
       ],
-      "checked_at": "2026-11-29T12:45:26.424287+00:00"
+      "keywords": [
+        "marriage",
+        "romcom",
+        "family relationships",
+        "sequel",
+        "overbearing father",
+        "daughter–in–law father–in–law relationship",
+        "witty",
+        "familiar"
+      ],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1820676,
@@ -24604,7 +24829,8 @@
       "genres": [
         "音楽"
       ],
-      "checked_at": "2026-11-29T12:45:26.424287+00:00"
+      "keywords": [],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1321179,
@@ -24614,8 +24840,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/kkJB3SeUJp7Y0IXXLkv5QZHJGkH.jpg",
-      "score": 6.9,
-      "votes": 35,
+      "score": 6.972,
+      "votes": 36,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/1321179",
       "director": "장항준",
@@ -24634,7 +24860,22 @@
         "履歴",
         "ドラマ"
       ],
-      "checked_at": "2026-11-29T12:45:26.424287+00:00"
+      "keywords": [
+        "coup d'etat",
+        "exile",
+        "based on true story",
+        "king",
+        "period drama",
+        "middle ages (476-1453)",
+        "historical drama",
+        "depose",
+        "nobleman",
+        "15th century",
+        "joseon dynasty (1392–1910)",
+        "based on real person",
+        "the gyeyu rebellion"
+      ],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1820368,
@@ -24658,7 +24899,8 @@
       "genres": [
         "ドキュメンタリー"
       ],
-      "checked_at": "2026-11-29T12:45:26.424287+00:00"
+      "keywords": [],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1549686,
@@ -24683,7 +24925,8 @@
       "genres": [
         "ドラマ"
       ],
-      "checked_at": "2026-11-29T12:45:26.424287+00:00"
+      "keywords": [],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1214931,
@@ -24831,7 +25074,8 @@
       "genres": [
         "ドラマ"
       ],
-      "checked_at": "2026-11-29T12:45:26.424287+00:00"
+      "keywords": [],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1388805,
@@ -24903,7 +25147,12 @@
       "genres": [
         "ドラマ"
       ],
-      "checked_at": "2026-11-29T12:45:26.424287+00:00"
+      "keywords": [
+        "alone",
+        "loneliness",
+        "kodokushi"
+      ],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1774278,
@@ -25222,8 +25471,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/sOSrlaXvItVdwU1P5Qpttcl12sd.jpg",
-      "score": 8.538,
-      "votes": 13,
+      "score": 8.571,
+      "votes": 14,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/1596332",
       "director": "Poh Si Teng",
@@ -25246,7 +25495,29 @@
         "ドキュメンタリー",
         "戦争"
       ],
-      "checked_at": "2026-11-29T06:02:53.851260+00:00"
+      "keywords": [
+        "zionism",
+        "doctors without borders",
+        "genocide",
+        "woman director",
+        "cinéma vérité",
+        "heroic mission",
+        "social & cultural documentary",
+        "hamas terrorist group",
+        "gaza",
+        "war surgeon",
+        "independent film",
+        "war documentary",
+        "israeli war crimes",
+        "empathetic",
+        "horrified",
+        "risking life",
+        "palestinian genocide",
+        "settler genocide",
+        "uncover the truth",
+        "israel-hamas war"
+      ],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1725017,
@@ -25399,7 +25670,10 @@
       "genres": [
         "ドラマ"
       ],
-      "checked_at": "2026-10-16T18:47:16.198708+00:00"
+      "keywords": [
+        "based on novel or book"
+      ],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     },
     {
       "id": 1154801,
@@ -26746,6 +27020,31 @@
         "star wars collection"
       ],
       "checked_at": "2026-12-05T01:57:55.295920+00:00"
+    },
+    {
+      "id": 1847156,
+      "title": "スピノザの診察室",
+      "original_title": "スピノザの診察室",
+      "date": "2027-08-27",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/scfjA3XaagZQTIEPkVACB5JmfYI.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "人生の最期に寄り添い、希望の明かりをともす医師の物語。",
+      "tmdb": "https://www.themoviedb.org/movie/1847156",
+      "director": "中野量太",
+      "director_id": 1147289,
+      "cast": [
+        "二宮和也"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 0,
+      "genres": [],
+      "keywords": [],
+      "checked_at": "2026-12-07T00:12:23.697671+00:00"
     }
   ]
 }

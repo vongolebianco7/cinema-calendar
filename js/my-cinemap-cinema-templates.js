@@ -106,7 +106,7 @@
     const fontKey=artValue('fontStyle')||'modern',font=artFonts[fontKey]||artFonts.modern;
     c.width=1600;c.height=2000;
     const w=c.width,h=c.height,columns=layout==='double'?2:1,metrics=Object.assign({},layoutMetrics(shape,columns,'noir')),pad=metrics.pad,inner=w-2*pad;
-    if(theme==='christmas'){metrics.titleY=columns===2?80:130;metrics.listTop=Math.max(metrics.listTop,columns===2?250:320)}
+    if(theme==='christmas'){metrics.titleY=columns===2?105:130;metrics.listTop=Math.max(metrics.listTop,columns===2?285:320)}
     const img=getTemplateImage(theme);
     if(img.complete&&img.naturalWidth)drawImageCover(ctx,img,w,h);else{ctx.fillStyle='#111318';ctx.fillRect(0,0,w,h)}
     const p=paletteForTheme(theme);artPalettes[theme]=p;

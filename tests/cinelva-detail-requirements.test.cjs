@@ -33,7 +33,7 @@ test('detail timeline follows production information and related films are last'
   // Check the call in the rendered detail template, not the helper's earlier
   // function declaration; declaration order does not determine section order.
   assert.ok(search.indexOf("作り手の別作品へ") < search.indexOf("+renderMovieRelated(m)"));
-  assert.match(calendar, /\+rating\+info\+timeline\+story/);
+  assert.match(calendar, /\+rating\+experienceFit\+info\+timeline\+story/);
 });
 
 test('light mode renders format cards legibly and marks one recommendation', () => {

@@ -80,7 +80,7 @@ assert.match(diagnosisHtml, /class="gSearchForm"/);
     assert.equal(await page.locator('.shareActions .shareButton').count(), 1, 'one general SNS share button opens the native share sheet');
     assert.equal(await page.locator('.identityBlock').count(), 2);
     const resultArt = await page.locator('.identityVisual').evaluate(el => ({ backgroundImage: getComputedStyle(el).backgroundImage, label: el.getAttribute('aria-label') }));
-    assert.equal(resultArt.backgroundImage, 'none', 'the emblem is drawn by the page, not a third-party image');
+    assert.match(resultArt.backgroundImage, /house-art-(gryffindor|hufflepuff|ravenclaw|slytherin)\.svg/);
     assert.match(resultArt.label, /[ぁ-んァ-ヶ一-龠]/);
     assert.ok(firstFavorite && secondFavorite && firstFavorite !== secondFavorite, 'both questions retain different selected films');
     assert.ok(!((await page.locator('.movie h3').allInnerTexts()).some(title => [firstFavorite, secondFavorite].includes(title))));

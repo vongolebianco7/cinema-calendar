@@ -42,14 +42,14 @@
     return { prompt: question.prompt, choices: rotated.map(([id, label, traits]) => ({ id, label, traits })) };
   });
 
-  // id, house, trait, three axes (weighted 3/2/1), reason, emblem character, colour. Emblems are original, not the official crests.
+  // id, house, trait, three axes (weighted 3/2/1), reason. Illustrations (assets/house-art-<id>.svg) are original, not the official crests.
   const resultRows = [
-    ['gryffindor','グリフィンドール','勇気で踏み出す人','nerve empathy trust','迷う場面でも一歩を踏み出し、仲間のために動ける人が集まる寮です。','勇','#8e2a2a'],
-    ['hufflepuff','ハッフルパフ','誠実に支える人','patience trust empathy','地道な積み重ねを大切にし、誰にでも公平に接する人が集まる寮です。','誠','#8a6d12'],
-    ['ravenclaw','レイブンクロー','知りたがりの探究者','curiosity patience mischief','気になることをとことん確かめ、独自の発想を楽しむ人が集まる寮です。','知','#274a7d'],
-    ['slytherin','スリザリン','機転で道を開く人','mischief nerve curiosity','目標に向けて知恵を使い、状況を読んで抜け目なく動ける人が集まる寮です。','志','#1f5c40']
+    ['gryffindor','グリフィンドール','勇気で踏み出す人','nerve empathy trust','迷う場面でも一歩を踏み出し、仲間のために動ける人が集まる寮です。'],
+    ['hufflepuff','ハッフルパフ','誠実に支える人','patience trust empathy','地道な積み重ねを大切にし、誰にでも公平に接する人が集まる寮です。'],
+    ['ravenclaw','レイブンクロー','知りたがりの探究者','curiosity patience mischief','気になることをとことん確かめ、独自の発想を楽しむ人が集まる寮です。'],
+    ['slytherin','スリザリン','機転で道を開く人','mischief nerve curiosity','目標に向けて知恵を使い、状況を読んで抜け目なく動ける人が集まる寮です。']
   ];
-  const results = resultRows.map(([id, house, trait, axisText, reason, emblem, color]) => {
+  const results = resultRows.map(([id, house, trait, axisText, reason]) => {
     const axes = axisText.split(' ');
     const vector = Object.fromEntries(AXES.map(axis => [axis, axes.slice(0, 2).includes(axis) ? 2 : 0]));
     // Ordered 3-axis signature (weights 3/2/1), centered and unit-length so no result is favored by its axis mix.
@@ -58,7 +58,7 @@
     const centered = raw.map(value => value - mean);
     const norm = Math.hypot(...centered) || 1;
     const match = centered.map(value => value / norm);
-    return { id, house, trait, vector, match, reason, emblem, color };
+    return { id, house, trait, vector, match, reason };
   });
 
   const genreRows = [

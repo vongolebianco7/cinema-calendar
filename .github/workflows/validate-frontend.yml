@@ -131,7 +131,7 @@ jobs:
           git fetch --no-tags origin "$GITHUB_BASE_REF" --depth=1
           BASE_SHA="$(git rev-parse FETCH_HEAD)"
           git diff --name-only "$BASE_SHA" HEAD > /tmp/cinelva-frontend-changed
-          if [ -s /tmp/cinelva-frontend-changed ] && ! grep -Ev '^(assets/house-result(-art|-sprites)?\.webp|js/house-diagnosis\.js|tests/cinelva-house-diagnosis(-browser|\.test)?\.cjs|house-diagnosis\.html|\.github/workflows/(validate-frontend|autonomous-quality-gate)\.yml)$' /tmp/cinelva-frontend-changed >/dev/null; then
+          if [ -s /tmp/cinelva-frontend-changed ] && ! grep -Ev '^(assets/house-art-[a-z]+\.svg|js/house-diagnosis\.js|tests/cinelva-house-diagnosis(-browser|\.test)?\.cjs|house-diagnosis\.html|\.github/workflows/(validate-frontend|autonomous-quality-gate)\.yml)$' /tmp/cinelva-frontend-changed >/dev/null; then
             echo 'run_browser=false' >> "$GITHUB_OUTPUT"
             echo 'run_house=true' >> "$GITHUB_OUTPUT"
             echo 'Running only the house diagnosis Chromium + WebKit journey.' >> "$GITHUB_STEP_SUMMARY"

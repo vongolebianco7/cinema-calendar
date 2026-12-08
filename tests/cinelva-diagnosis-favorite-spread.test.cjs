@@ -1,8 +1,8 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-test('VIVANT favourite rounds spread franchises, eras and animation',()=>{
- const ctx={window:{},console};vm.createContext(ctx);vm.runInContext(fs.readFileSync('js/vivant-diagnosis.js','utf8'),ctx);
- const D=ctx.window.VivantDiagnosis||ctx.VivantDiagnosis;
- assert.ok(D.setFilmPool(JSON.parse(fs.readFileSync('data/vivant-film-pool.json','utf8'))));
+test('house favourite rounds spread franchises, eras and animation',()=>{
+ const ctx={window:{},console};vm.createContext(ctx);vm.runInContext(fs.readFileSync('js/house-diagnosis.js','utf8'),ctx);
+ const D=ctx.window.HouseDiagnosis||ctx.HouseDiagnosis;
+ assert.ok(D.setFilmPool(JSON.parse(fs.readFileSync('data/diagnosis-film-pool.json','utf8'))));
  const mcu=/アベンジャーズ|アイアンマン|スパイダーマン|キャプテン・アメリカ|マイティ・ソー|ガーディアンズ|ブラックパンサー|ドクター・ストレンジ|アントマン|シビル・ウォー/;
  for(let i=0;i<300;i++){
   const rounds=D.createFavoriteRounds();

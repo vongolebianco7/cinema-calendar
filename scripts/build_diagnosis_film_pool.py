@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Build the film pool for VIVANT診断 (favorites to pick from + recommendations).
+"""Build the film pool for ハリー・ポッター寮診断 (favorites to pick from + recommendations).
 
 Source: data/rankings/<region>-<tmdbGenreId>-<decade>.json (TMDB popularity rankings, already
-approved, posters included). No network access. Output: data/vivant-film-pool.json
+approved, posters included). No network access. Output: data/diagnosis-film-pool.json
 
 - favorites: well-known films (high vote counts, 2000+) so most people recognise them; the page
   draws a fresh random 18 each time.
@@ -61,8 +61,8 @@ def build_title_index(ranked: dict[str, dict]) -> dict[str, dict]:
 
 
 def resolve_curation(idx: dict[str, dict]) -> tuple[dict, dict, list[dict]]:
-    """Resolve hand-curated picks (data/vivant-curation.json) to films with posters. Unresolved or pre-1990 titles are dropped."""
-    cur = json.loads((ROOT / "data/vivant-curation.json").read_text(encoding="utf-8"))
+    """Resolve hand-curated picks (data/diagnosis-curation.json) to films with posters. Unresolved or pre-1990 titles are dropped."""
+    cur = json.loads((ROOT / "data/diagnosis-curation.json").read_text(encoding="utf-8"))
 
     def pick(entry) -> dict | None:
         film = idx.get(norm(entry[0]))
@@ -133,7 +133,7 @@ def main() -> None:
         "curated": {"related": related, "roles": roles},
         "films": sorted((slim(f) for f in rec.values()), key=lambda f: -f["votes"]),
     }
-    (ROOT / "data/vivant-film-pool.json").write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    (ROOT / "data/diagnosis-film-pool.json").write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"favorites={len(payload['favorites'])} films={len(payload['films'])} related={len(related)} roles={len(roles)}")
 
 

@@ -289,38 +289,36 @@
     motion:{'4dx':chair('rotate(-22 28 28)',G)+chair('rotate(22 28 28)')+line('M12 12Q28-2 44 12M12 6V12H18M44 6V12H38'),
       mx4d:chair('')+line('M13 35V29M10 32L13 29L16 32M44 35V29M41 32L44 29L47 32M10 12l3 3-3 3 3 3M46 12l-3 3 3 3-3 3')}
   };
-  const SPECS={standard:['2.39:1が一般的','5.1/7.1ch'],imax:['1.90:1・GT 1.43:1','12chの館も'],dolby_cinema:['深い黒と明暗','Dolby Atmos'],screenx:['左右にも映像','音は劇場しだい'],'4dx':['劇場全体で演出'],mx4d:['座席まわりが中心']};
   const ICONS={'水':'M8 2C5 6 4 8 4 10a4 4 0 0 0 8 0c0-2-1-4-4-8z','風':'M1 6h8a2 2 0 1 0-2-2M1 10h11a2 2 0 1 1-2 2','香り':'M5 14c-3-3 3-5 0-8M11 14c-3-3 3-5 0-8M8 8c-2-2 2-4 0-6','光':'M9 1L3 9h4l-1 6 7-9H9z','煙':'M4 12a3 3 0 0 1 0-6 4 4 0 0 1 8 0 3 3 0 0 1 0 6z','雪':'M8 1v14M2 4.5l12 7M14 4.5l-12 7'};
   const EFFECTS={'4dx':['水','風','香り','光','煙','雪'],mx4d:['水','風','香り','光']};
   const MOTION_LABEL={'4dx':'大きく<br>傾く',mx4d:'細かく<br>突き上げ'};
   const figure=(label,art)=>`<figure class="sfxFig"><svg viewBox="0 0 56 40" aria-hidden="true"><rect width="56" height="40" rx="3" fill="#2c2c2a"/>${art}</svg><figcaption>${label}</figcaption></figure>`;
   function traitsHtml(key){
-    const note=`<p class="sfxSpec">${SPECS[key].join('<br>')}</p>`;
-    if(!EFFECTS[key])return `<div class="sfxPair">${figure(key==='dolby_cinema'||key==='screenx'?'画角・映像':'画角',ART.picture[key])}${figure('音響',ART.sound[key])}</div>${note}`;
+    if(!EFFECTS[key])return `<div class="sfxPair">${figure(key==='dolby_cinema'||key==='screenx'?'画角・映像':'画角',ART.picture[key])}${figure('音響',ART.sound[key])}</div>`;
     const icons=EFFECTS[key].map(n=>`<span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${ICONS[n]}" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>${n}</span>`).join('');
-    return `<div class="sfxPair">${figure('揺れ方<br>'+MOTION_LABEL[key],ART.motion[key])}<div class="sfxFig sfxEffects" aria-label="演出">${icons}</div></div>${note}`;
+    return `<div class="sfxPair">${figure('揺れ方<br>'+MOTION_LABEL[key],ART.motion[key])}<div class="sfxFig sfxEffects" aria-label="演出">${icons}</div></div>`;
   }
-  // Reasons use only release, capture, framing, sound-mix and price facts; never the film's content.
+  // One line about the format in general, shown apart from the verdict for this film.
+  const ABOUT={standard:'横長2.39:1が一般的',imax:'大画面 1.90〜1.43:1',dolby_cinema:'深い黒と立体音響',screenx:'左右の壁にも映像','4dx':'劇場全体で演出',mx4d:'座席まわりで演出'};
+  // Reasons use only release, capture, framing, sound-mix, score and price facts; never the film's content.
   function shortReason(row,rows,best,e){
     const imax=imaxFilmValue(e);
     if(row.key==='standard'){
-      const special=rows.filter(r=>r.key!=='standard'&&r.released);
-      if(row!==best)return '追加料金なしで観たい人向け';
-      if(!special.length)return '追加料金なし。特殊上映は公開未確認';
-      return imax.has||e.dolby_vision_master===true||e.dolby_atmos_mix===true?'追加料金なしで観られる':'コスパ最良。\n専用画角の案内なし';
+      if(row!==best)return '特殊上映の方が高評価';
+      if(!rows.some(r=>r.key!=='standard'&&r.released))return '特殊上映は公開未確認';
+      return imax.has||e.dolby_vision_master===true||e.dolby_atmos_mix===true?'特殊上映との差は小さめ':'割増方式の大きな強みは\n見つけられず';
     }
     if(row.key==='imax'){
-      if(imax.captured&&imax.expanded)return 'IMAXカメラ撮影で画角も広がる';
+      if(imax.captured&&imax.expanded)return 'IMAX撮影で画角も広がる';
       if(imax.expanded)return 'IMAXで画角が広がる';
       if(imax.captured)return 'IMAXカメラで撮影';
-      return e.imax_dmr_only===true?'通常版の画面を拡大した上映':'割増は大画面と音の分';
+      return e.imax_dmr_only===true?'IMAX専用画角なし':'IMAX専用画角は\n見つけられず';
     }
     if(row.key==='dolby_cinema'){
       const has=[e.dolby_vision_master===true?'Vision':'',e.dolby_atmos_mix===true?'Atmos':''].filter(Boolean);
-      return has.length?'Dolby '+has.join('・')+'版あり':'割増は明暗と立体音響の分';
+      return has.length?'Dolby '+has.join('・')+'版あり':'Dolby版の情報は\n見つけられず';
     }
-    if(row.key==='screenx')return '割増は左右に広がる映像の分';
-    return row.score<=2?'割増に見合う場面は限られそう':'割増は座席の動きと演出の分';
+    return row.score>=4?'割増に見合う場面が多そう':row.score===3?'割増に見合う場面は一部':'割増に見合う場面は少なそう';
   }
   // 4DX and MX4D share one score but are separate cards, each released only when confirmed.
   function displayRows(rows,e){
@@ -337,8 +335,12 @@
       const on=r.released!==false;
       const verdict=on?`<div class="sfxStars" aria-label="${r.score>0?r.score+' / 5':'点数なし'}">${stars(r.score)}</div>`:'';
       const badge=r===pick?'<span class="sfxBadge">おすすめ</span>':'';
-      const reason=on?`<p class="sfxReason">${escapeHtml(shortReason(r.source,rows,best,e))}</p>`:'';
-      return `<div class="sfxCard${r===pick?' recommended':''}${on?'':' unreleased'}" data-format-key="${r.format}" data-released="${on}"><div class="sfxHead"><b>${escapeHtml(r.name)}</b>${badge}</div>${verdict}<div class="sfxPrice">${PRICES[r.format]}</div>${reason}${traitsHtml(r.format)}</div>`;
+      const line=(cls,label,text)=>`<p class="${cls}"><span>${label}</span>${escapeHtml(text)}</p>`;
+      const reason=on?line('sfxReason','判定の理由',shortReason(r.source,rows,best,e)):'';
+      // IMAX with no film-specific framing found: link to the guide's explanation of upscaled releases.
+      const upscale=on&&r.format==='imax'&&!imaxFilmValue(e).has?'<a class="sfxMore" href="experience.html#imax-upscale">拡大上映とは？ →</a>':'';
+      const about=line('sfxAbout','方式の特徴',ABOUT[r.format]);
+      return `<div class="sfxCard${r===pick?' recommended':''}${on?'':' unreleased'}" data-format-key="${r.format}" data-released="${on}"><div class="sfxHead"><b>${escapeHtml(r.name)}</b>${badge}</div>${verdict}<div class="sfxPrice">${PRICES[r.format]}</div>${reason}${upscale}${about}${traitsHtml(r.format)}</div>`;
     };
     const grid=list=>list.length?`<div class="sfxGrid">${list.map(card).join('')}</div>`:'';
     const group=(label,list)=>list.length?`<h4 class="sfxGroup">${label}</h4>${grid(list)}`:'';

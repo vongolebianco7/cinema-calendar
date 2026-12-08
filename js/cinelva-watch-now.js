@@ -39,13 +39,23 @@ function metaDate(movie, theatricalEntry){
 }
 // Details filled in by scripts/enrich_movie_details.py; catalog values win when present.
 function withDetails(movie,entry){const out={...movie};for(const key of ["runtime","jp_release_date","year","score","votes"])if(!out[key]&&entry[key])out[key]=entry[key];return out}
-function verifiedAvailabilitySource(row,section){
- if(section!=="streaming"||!row?.entry?.source_url)return "";
+const MAIN_CHIPS={"Netflix":["Netflix","netflix"],"Prime Video":["Prime","prime"],"U-NEXT":["U-NEXT","unext"],"Hulu":["Hulu","hulu"],"Disney+":["Disney+","disney"]};
+// Service tags; they link to the title's verified TMDB observation when there is one.
+function serviceChips(row,section,providers){
+ if(section!=="streaming")return "";
+ const main=providers.filter(name=>MAIN_CHIPS[name]),shownNames=main.length?main:(providers.length?providers:providerNames(row.entry)).slice(0,3);
+ const chips=shownNames.map(name=>'<span class="wnChip '+(MAIN_CHIPS[name]?.[1]||"other")+'">'+escapeHtml(MAIN_CHIPS[name]?.[0]||name)+'</span>').join("");
+ const url=verifiedSourceUrl(row);
+ if(!url)return '<div class="wnServices">'+chips+'</div>';
+ const title=row.entry.title||row.movie?.title||"作品";
+ return '<a class="sourceLink wnServices" href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+escapeHtml(title+'の配信情報の確認元（TMDB）')+'">'+chips+'</a>';
+}
+function verifiedSourceUrl(row){
+ if(!row?.entry?.source_url)return "";
  try{
   const url=new URL(row.entry.source_url),match=url.pathname.match(new RegExp("^/movie/(\\d+)(?:-[^/]*)?/watch/?$","i"));
   if(url.protocol!=="https:"||url.hostname!=="www.themoviedb.org"||!match||match[1]!==String(row.id))return "";
-  const title=row.entry.title||row.movie?.title||"作品";
-  return '<a class="sourceLink" href="'+escapeHtml(url.href)+'" target="_blank" rel="noopener noreferrer" aria-label="'+escapeHtml(title+'の配信情報の確認元（TMDB）')+'">確認元: TMDB</a>';
+  return url.href;
  }catch{return ""}
 }
 function cardHtml(row,section){
@@ -54,9 +64,8 @@ function cardHtml(row,section){
  const img=posterFor(m,row.entry);
  const runtime=Number(m.runtime)>0?Number(m.runtime)+"分":"上映時間未確認";
  const date=metaDate(m,section==="theatrical"?row.entry:null);
- const extra=section==="streaming"?'<div class="wnServices">'+escapeHtml(providers.join("・")||providerNames(row.entry).join("・"))+'</div><div class="wnChecked">'+(row.entry.checked_at?new Date(row.entry.checked_at).toLocaleDateString("ja-JP",{month:"numeric",day:"numeric"})+"確認":"確認日不明")+'</div>':'';
  const movie={...m,id:Number(id),tmdbId:String(id),title};
- return '<article class="wnCard" data-movie-id="'+escapeHtml(id)+'"><a class="cardMain" href="search.html?'+new URLSearchParams({id,search:title}).toString()+'" aria-label="'+escapeHtml(title)+'の作品詳細"><div class="poster" data-popular-id="'+escapeHtml(id)+'" data-fallback="ポスター未確認">'+(img?'<img loading="lazy" decoding="async" src="'+img.replace('/t/p/w500/','/t/p/w342/').replaceAll('"',"&quot;")+'" alt="'+escapeHtml(title)+'のポスター">':'ポスター未確認')+'</div><div class="wnBody"><div class="wnTitle">'+escapeHtml(title)+'</div><div class="wnMeta"><span>'+escapeHtml(runtime)+'</span><span>'+escapeHtml(date)+'</span></div>'+extra+'</div></a>'+verifiedAvailabilitySource(row,section)+'<div class="cinelva-review-slot" data-review-id="'+escapeHtml(id)+'"></div></article>';
+ return '<article class="wnCard" data-movie-id="'+escapeHtml(id)+'"><a class="cardMain" href="search.html?'+new URLSearchParams({id,search:title}).toString()+'" aria-label="'+escapeHtml(title)+'の作品詳細"><div class="poster" data-popular-id="'+escapeHtml(id)+'" data-fallback="ポスター未確認">'+(img?'<img loading="lazy" decoding="async" src="'+img.replace('/t/p/w500/','/t/p/w342/').replaceAll('"',"&quot;")+'" alt="'+escapeHtml(title)+'のポスター">':'ポスター未確認')+'</div><div class="wnBody"><div class="wnTitle">'+escapeHtml(title)+'</div><div class="wnMeta"><span>'+escapeHtml(runtime)+'</span><span>'+escapeHtml(date)+'</span></div></div></a>'+serviceChips(row,section,providers)+'<div class="cinelva-review-slot" data-review-id="'+escapeHtml(id)+'"></div></article>';
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 // Any stored artwork field already makes posterFor truthy; only rows without one need the shared lookup.
@@ -76,6 +85,8 @@ function render(section,reset=true){
  else{const added=visible.slice(from),box=document.createElement("div");box.innerHTML=added.map(row=>cardHtml(row,section)).join("");mountCards(box,added,section);grid.append(...box.children);}count.textContent=list.length.toLocaleString("ja-JP")+"作品";
  if(isTheatrical)status.textContent="";
  else{const coverage=TARGETS.map(target=>{const n=list.filter(row=>providerNames(row.entry).some(name=>findTarget(name)===target)).length;return n?target+" "+n:null;}).filter(Boolean).join("・");status.textContent=list.length.toLocaleString("ja-JP")+"作品 · "+({flatrate:"見放題",free_ads:"無料・広告つき",rent:"レンタル",buy:"購入"}[kind])+" · "+(coverage||"該当なし");}
+ if(!isTheatrical){const days=visible.map(row=>Date.parse(row.entry.checked_at||"")).filter(Number.isFinite),md=t=>new Date(t).toLocaleDateString("ja-JP",{month:"numeric",day:"numeric"}),source=$("streamingSource");
+  if(source){const a=days.length?md(Math.min(...days)):"",b=days.length?md(Math.max(...days)):"";source.textContent=days.length?"配信情報：TMDB／JustWatch（"+(a===b?a:a+"〜"+b)+"確認）":"";}}
  more.hidden=shown[section]>=list.length;more.textContent="さらに表示 ("+shown[section].toLocaleString("ja-JP")+" / "+list.length.toLocaleString("ja-JP")+")";
 }
 let theatricalGenerated="";

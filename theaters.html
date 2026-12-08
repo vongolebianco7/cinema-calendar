@@ -207,7 +207,21 @@ html[data-theme="light"] .nearMeRow button{border-color:#998560}html[data-theme=
 </style><link rel="stylesheet" href="assets/cinema-discounts.css?v=20261206-filter-align">
 <style id="cls-guard">#discounts{min-height:340px}</style>
 <style id="hide-counts">#scheduleMeta{display:none!important}</style>
-</head>
+<style id="theater-format-tags">
+.theaterTable .tagCell{display:none}
+@media(max-width:700px){
+ .theaterTable td.tagCell:not(.isUnknown){display:block!important}
+ .theaterTable td[data-label="IMAX"],.theaterTable td[data-label="Dolby"],.theaterTable td[data-label="4DX / MX4D"],.theaterTable td[data-label="ScreenX"],.theaterTable td.equipmentCell{display:none!important}
+ .theaterTable .fmtTags{display:flex;flex-wrap:wrap;gap:5px;padding:5px 0;text-decoration:none}
+ .theaterTable .fmtTag{font-size:12px;font-weight:700;line-height:1.5;padding:3px 8px;border-radius:5px;color:#fff;background:#666}
+ .theaterTable .fmtTag.imax{background:#1f4e9c}.theaterTable .fmtTag.dolby{background:#222;border:1px solid #666}.theaterTable .fmtTag.motion{background:#9c4a1f}.theaterTable .fmtTag.sx{background:#2f6b57}
+ .theaterTable .tagNote{font-size:12px}
+ .theaterTable .tableLinks{flex-wrap:nowrap!important;gap:6px!important}
+ .theaterTable .tableLinks>*{flex:1 1 auto;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap}
+ .theaterTable tr{position:relative}.theaterTable td[data-label="映画館"],.theaterTable td.areaCell{padding-right:76px!important}
+ .theaterTable .tableLinks a[href*="google.com/maps"]{position:absolute;top:8px;right:10px;min-width:56px;min-height:40px}
+}
+</style></head>
 <body>
 
 
@@ -442,6 +456,13 @@ boot();
    if(wanted==='Dolby Atmos')return /dolby atmos/i.test(actual)||/atmos/i.test(actual);
    return actual.toLowerCase()===wanted.toLowerCase();
  }
+ function tagClass(name){return /imax/i.test(name)?'imax':/screenx/i.test(name)?'sx':/4dx|mx4d/i.test(name)?'motion':/dolby/i.test(name)?'dolby':'other'}
+ function formatTags(rows,source){
+   const names=[...new Set(rows.map(x=>String(x.format||'').trim()).filter(Boolean))];
+   if(!names.length)return '';
+   const tags=names.map(n=>'<span class="fmtTag '+tagClass(n)+'">'+esc(n==='SCREENX'?'ScreenX':n)+'</span>').join('');
+   return source?'<a class="fmtTags" target="_blank" rel="noopener noreferrer" aria-label="公式の設備情報を開く" href="'+esc(source)+'">'+tags+'</a>':'<span class="fmtTags">'+tags+'</span>';
+ }
  function rowHtml(t){
    const rows=Array.isArray(t._equipmentRows)?t._equipmentRows:window.strictTheaterFormatRows(t);
    const place=([t.prefecture,t.municipality,t.address].filter(Boolean).join(' ')||'所在地未確認')+(t._km!=null?'（約'+(t._km<10?t._km.toFixed(1):Math.round(t._km))+'km）':'');
@@ -455,7 +476,7 @@ boot();
    const links=showtimeButton+savingsLink+(t.website?'<a target="_blank" rel="noopener noreferrer" href="'+esc(t.website)+'">公式</a>':'')+'<a target="_blank" rel="noopener noreferrer" href="'+scheduleUrl(t)+'">'+((t.scheduleUrl||t.website)?'上映日程':'上映日程を検索')+'</a><a target="_blank" rel="noopener noreferrer" href="'+mapsUrl(t)+'">地図</a>';
    const fam=['imax','dolby','motion','screenx'].map(k=>familyRows(rows,k).length>0),noEquipment=!fam.some(Boolean)&&!screens.length&&!notes.length;
    const unk=ok=>ok?'':' class="isUnknown"';
-   return '<tr'+(noEquipment?' class="noEquipment"':'')+'><td data-label="映画館"><div class="theaterName">'+esc(t.name||'店舗未確認')+'</div></td><td class="areaCell" data-label="エリア">'+esc(place)+'</td><td data-label="IMAX"'+unk(fam[0])+'>'+cellFormats(rows,'imax')+'</td><td data-label="Dolby"'+unk(fam[1])+'>'+cellFormats(rows,'dolby')+'</td><td data-label="4DX / MX4D"'+unk(fam[2])+'>'+cellFormats(rows,'motion')+'</td><td data-label="ScreenX"'+unk(fam[3])+'>'+cellFormats(rows,'screenx')+'</td><td class="equipmentCell'+(screens.length||notes.length?'':' isUnknown')+'" data-label="スクリーン設備">'+equipment+(source?'<br><a class="equipmentSource" target="_blank" rel="noopener noreferrer" href="'+esc(source)+'">公式設備情報</a>':'')+'</td><td class="noEquipmentNote" aria-hidden="false">設備情報は未登録です</td><td data-label="リンク"><div class="tableLinks">'+links+'</div></td></tr>';
+   return '<tr'+(noEquipment?' class="noEquipment"':'')+'><td data-label="映画館"><div class="theaterName">'+esc(t.name||'店舗未確認')+'</div></td><td class="areaCell" data-label="エリア">'+esc(place)+'</td><td class="tagCell'+(rows.some(x=>x.format)?'':' isUnknown')+'">'+formatTags(rows,source)+(notes.length?'<div class="tagNote">'+notes.map(esc).join('<br>')+'</div>':'')+'</td><td data-label="IMAX"'+unk(fam[0])+'>'+cellFormats(rows,'imax')+'</td><td data-label="Dolby"'+unk(fam[1])+'>'+cellFormats(rows,'dolby')+'</td><td data-label="4DX / MX4D"'+unk(fam[2])+'>'+cellFormats(rows,'motion')+'</td><td data-label="ScreenX"'+unk(fam[3])+'>'+cellFormats(rows,'screenx')+'</td><td class="equipmentCell'+(screens.length||notes.length?'':' isUnknown')+'" data-label="スクリーン設備">'+equipment+(source?'<br><a class="equipmentSource" target="_blank" rel="noopener noreferrer" href="'+esc(source)+'">公式設備情報</a>':'')+'</td><td class="noEquipmentNote" aria-hidden="false">設備情報は未登録です</td><td data-label="リンク"><div class="tableLinks">'+links+'</div></td></tr>';
  }
  const PREFS=['北海道','青森県','岩手県','宮城県','秋田県','山形県','福島県','茨城県','栃木県','群馬県','埼玉県','千葉県','東京都','神奈川県','新潟県','富山県','石川県','福井県','山梨県','長野県','岐阜県','静岡県','愛知県','三重県','滋賀県','京都府','大阪府','兵庫県','奈良県','和歌山県','鳥取県','島根県','岡山県','広島県','山口県','徳島県','香川県','愛媛県','高知県','福岡県','佐賀県','長崎県','熊本県','大分県','宮崎県','鹿児島県','沖縄県'];
  const inferPrefecture=t=>{if(t.prefecture&&PREFS.includes(t.prefecture))return t.prefecture;const a=String(t.address||'');return PREFS.find(p=>a.startsWith(p)||a.includes(p))||''};
@@ -520,7 +541,7 @@ boot();
    }else directory=rankDirectory(directory,q);
    $("#meta").textContent=[(equipmentFilter?equipmentFilter+'（設備登録・休止中を含む）':''),(prefectureFilter||''),(nearMe&&userPosition?'現在地から近い順':'')].filter(Boolean).join(' · ');
    if(!directory.length){$("#grid").innerHTML='<div class="empty">条件に合う映画館がありません。</div>';return}
-   $("#grid").innerHTML='<div class="tableHint">表は左右にスワイプできます</div><div class="theaterTableWrap"><table class="theaterTable"><thead><tr><th>映画館</th><th>エリア</th><th>IMAX</th><th>Dolby</th><th>4DX / MX4D</th><th>ScreenX</th><th>スクリーン設備</th><th>リンク</th></tr></thead><tbody>'+directory.slice(0,visibleLimit).map(rowHtml).join('')+'</tbody></table></div>'+(directory.length>visibleLimit?'<button type="button" class="moreResults" id="moreResults">さらに表示（残り'+(directory.length-visibleLimit)+'件）</button>':'');
+   $("#grid").innerHTML='<div class="tableHint">表は左右にスワイプできます</div><div class="theaterTableWrap"><table class="theaterTable"><thead><tr><th>映画館</th><th>エリア</th><th class="tagCell">方式</th><th>IMAX</th><th>Dolby</th><th>4DX / MX4D</th><th>ScreenX</th><th>スクリーン設備</th><th>リンク</th></tr></thead><tbody>'+directory.slice(0,visibleLimit).map(rowHtml).join('')+'</tbody></table></div>'+(directory.length>visibleLimit?'<button type="button" class="moreResults" id="moreResults">さらに表示（残り'+(directory.length-visibleLimit)+'件）</button>':'');
  }
  let equipmentFilter=selectedFormat||'';
  let prefectureFilter=new URLSearchParams(location.search).get('prefecture')||'';

@@ -304,8 +304,9 @@
   function shortReason(row,rows,best,e){
     const imax=imaxFilmValue(e);
     if(row.key==='standard'){
-      if(row!==best)return '追加料金を抑えたい人向け';
-      return rows.some(r=>r.key!=='standard'&&r.released)?'コスパが最良':'特殊上映は公開未確認';
+      if(row!==best)return '特殊上映の方が高評価';
+      if(!rows.some(r=>r.key!=='standard'&&r.released))return '特殊上映は公開未確認';
+      return imax.has||e.dolby_vision_master===true||e.dolby_atmos_mix===true?'特殊上映との差は小さめ':'割増方式の大きな強みは\n見つけられず';
     }
     if(row.key==='imax'){
       if(imax.captured&&imax.expanded)return 'IMAX撮影で画角も広がる';

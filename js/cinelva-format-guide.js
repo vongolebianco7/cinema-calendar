@@ -125,11 +125,13 @@
   }
   async function shareRecommendation(btn) {
     const out = document.getElementById('formatResult'); if (!out) return;
+    const card = out.querySelector('.sfxCard.recommended'); if (!card) return;
+    const text = sel => (card.querySelector(sel) || {}).textContent || '';
     const data = {
-      title: (out.querySelector('.decisionNote b') || {}).textContent || '',
-      format: (out.querySelector('.formatBestHead b') || {}).textContent || '',
-      stars: (out.querySelector('.formatBestHead strong') || {}).textContent || '',
-      reason: (out.querySelector('.formatBestReason') || {}).textContent || '',
+      title: out.dataset.title || '',
+      format: text('.sfxHead b'),
+      stars: text('.sfxStars'),
+      reason: text('.sfxReason').replace(/^判定の理由/, '').replace(/\n/g, ''),
       poster: (document.querySelector('#formatSelectedMovie img') || {}).src || ''
     };
     btn.disabled = true; const label = btn.textContent; btn.textContent = '画像を作成中…';
@@ -147,18 +149,11 @@
     } finally { btn.disabled = false; btn.textContent = label; }
   }
   function enhanceResult(out) {
-    if (!out.querySelector('.formatBest') || out.querySelector('.fgShare')) return;
-    // 長い注釈は「判定のしくみ」にまとめ、本文と同じ大きさで読めるようにする。
-    const notes = [...out.querySelectorAll(':scope > .decisionNote')].filter(n => /^※/.test(n.textContent.trim()));
-    notes.forEach(n => {
-      const d = document.createElement('details'); d.className = 'fgHow';
-      d.innerHTML = '<summary>判定のしくみ</summary><p>星は、作品の特徴と上映方式の相性を示す目安です。公式に確認できた上映や仕様は「確認できた根拠」に分けて出しています。</p><p>IMAXは、IMAX向けの撮影か、上下に広がる画面を確認できた作品だけ採点します。通常の画面を大きく映すだけの拡大上映は点数なしです。</p><p>上映の有無や時間は劇場公式でご確認ください。</p>';
-      n.replaceWith(d);
-    });
-    const best = out.querySelector('.formatBest');
+    if (!out.querySelector('.sfx') || out.querySelector('.fgShare')) return;
+    if (!out.querySelector('.sfxCard.recommended')) return;
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'fgShare'; btn.textContent = 'この判定を画像で共有';
     btn.addEventListener('click', () => shareRecommendation(btn));
-    best.append(btn);
+    out.querySelector('.sfx').append(btn);
   }
 
   /* ---------- mount ---------- */

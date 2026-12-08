@@ -18,7 +18,8 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   let current=films.anime;
   await context.route('**/api/movies?*',r=>r.fulfill({json:{movies:[current],external:[]}}));
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>{if(!NAV_ABORTED_FETCH.test(e.message))errors.push(e.message)});
-  const pick=async film=>{current=film;await page.locator('#formatFilm').fill(film.title);await page.locator('[data-candidate-index="0"]').waitFor();await page.locator('[data-candidate-index="0"]').click();await page.locator('.formatBest').waitFor()};
+  const pick=async film=>{current=film;await page.locator('#formatFilm').fill(film.title);await page.locator('[data-candidate-index="0"]').waitFor();await page.locator('[data-candidate-index="0"]').click();await page.locator('#formatResult .sfx').waitFor()};
+  const card=key=>page.locator(`#formatResult .sfxCard[data-format-key="${key}"]`),best=page.locator('#formatResult .sfxCard.recommended');
   await page.goto(`http://127.0.0.1:${port}/experience.html`,{waitUntil:'domcontentloaded'});
   // 0) 初期表示から作品例を押して試せる。
   assert.equal(await page.locator('.formatTryChip').count(),3);
@@ -26,36 +27,32 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   assert.equal(await page.locator('#formatFilm').inputValue(),'インターステラー');
   await page.locator('[data-candidate-index="0"]').waitFor();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true,'no horizontal overflow with the try chips');
-  // 1) アニメは4DX/MX4Dが一押しにならず、結論カードが1つだけ出る。
+  // 1) 作品詳細と同じ図入りカードが全6方式出て、アニメは4DX/MX4Dが一押しにならない。
   await pick(films.anime);
-  assert.equal(await page.locator('.formatBest').count(),1);
-  assert.match(await page.locator('.formatBestLabel').innerText(),/いちばんのおすすめ/);
-  assert.doesNotMatch(await page.locator('.formatBestHead b').innerText(),/4DX|MX4D/);
-  const motionRow=page.locator('.formatOthers .formatScore',{hasText:/4DX|MX4D/});
-  assert.equal(await motionRow.count(),1);
-  assert.ok((await motionRow.locator('strong').innerText()).split('★').length-1<=2,'anime motion score must be capped at 2 stars');
-  // 1b) 公開を確認できていない方式は判定せず、名前だけを一行で示す。
-  assert.equal(await page.locator('.formatOthers .formatScore',{hasText:/IMAX|ScreenX|Dolby/}).count(),0);
-  assert.match(await page.locator('.formatUnconfirmed').innerText(),/IMAX、Dolby Cinema、ScreenX/);
-  // 2) 劇場公式スケジュールで確認できた方式は「確認できた根拠」に出る。
+  assert.equal(await page.locator('#formatResult .sfxCard[data-format-key]').count(),6);
+  assert.equal(await page.locator('#formatResult .sfxCard .sfxPair svg').first().isVisible(),true);
+  assert.equal(await best.count(),1);
+  assert.doesNotMatch(await best.locator('.sfxHead b').innerText(),/4DX|MX4D/);
+  assert.ok((await card('4dx').locator('.sfxStars').innerText()).split('★').length-1<=2,'anime motion score must be capped at 2 stars');
+  // 1b) 公開を確認できていない方式は判定せず、グレーのカードにする。
+  for(const key of ['imax','dolby_cinema','screenx'])assert.equal(await card(key).getAttribute('data-released'),'false');
+  // 2) 公開を確認できた方式は公式情報へのリンクが出る。
   await pick(films.imax);
-  const evidence=await page.locator('.formatBest .formatEvidence').innerText();assert.match(evidence,/確認できた根拠/);assert.match(evidence,/IMAX/);
-  assert.match(await page.locator('.formatBestHead b').innerText(),/IMAX/);
-  assert.ok(await page.locator('.formatBest a.screenLink[href*="theaters.html?format=IMAX"]').count()>=1);
-  // 2b) IMAXで上映されていても、撮影・拡張画角の根拠がなければ音響・大画面の分の★3にとどまり、一押しにならない。
+  assert.match(await best.locator('.sfxHead b').innerText(),/IMAX/);
+  assert.ok(await page.locator('#formatResult .sfxLinks a[href="https://www.imax.com/movie/test"]').count()===1);
+  // 2b) IMAXで上映されていても、撮影・拡張画角の根拠がなければ★3にとどまり、一押しにならない。
   await pick(films.dmr);
-  assert.doesNotMatch(await page.locator('.formatBestHead b').innerText(),/IMAX/);
-  const dmrRow=page.locator('.formatOthers .formatScore',{hasText:'IMAX'});
-  await page.locator('.formatOthers summary').click();
-  assert.match(await dmrRow.locator('strong').innerText(),/★★★☆☆/);
-  assert.match(await dmrRow.innerText(),/割増料金に見合うかは作品次第/);
+  assert.doesNotMatch(await best.locator('.sfxHead b').innerText(),/IMAX/);
+  assert.match(await card('imax').locator('.sfxStars').innerText(),/★★★☆☆/);
+  await card('imax').locator('.sfxMore').click();
+  assert.equal(await page.locator('#imax-upscale').evaluate(el=>el.open),true);
   await pick(films.imax);
   // 2c) 作品名を打ち替えた直後は、前の候補を残さない(フォーカスが戻っても古い候補を選べない)。
   await page.locator('#formatFilm').fill('別の作品');
   assert.equal(await page.evaluate(()=>{const i=document.getElementById('formatFilm');i.dispatchEvent(new Event('focus'));return document.querySelectorAll('[data-candidate-index]').length}),0);
   await pick(films.imax);
   // 3) 詳細タブへ遷移でき、?tab= のディープリンクが効く。
-  await page.locator('.formatBest [data-go-tab]').first().click();assert.equal(await page.locator('#aspect').isVisible(),true);
+  await page.locator('#formatResult .sfxLinks a[href="#aspect"]').click();assert.equal(await page.locator('#aspect').isVisible(),true);
   await page.goto(`http://127.0.0.1:${port}/experience.html?tab=special`,{waitUntil:'domcontentloaded'});assert.equal(await page.locator('#aspect').isVisible(),true);assert.equal(await page.locator('#ratioSliderName').innerText(),'4DX');assert.equal(await page.locator('#formatFinder').isVisible(),true);
   await page.goto(`http://127.0.0.1:${port}/experience.html?tab=unknown`,{waitUntil:'domcontentloaded'});assert.equal(await page.locator('#formatFinder').isVisible(),true);
   // 4) 390px幅でページ全体が横にはみ出さない。

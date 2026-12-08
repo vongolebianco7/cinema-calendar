@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-02T10:40:00.000Z",
+  "updated_at": "2026-12-08T00:30:00.000Z",
   "status": "in_progress",
   "issue": 239,
   "base_branch": "main",
-  "base_sha": "2b0710323164101920418e41fded125aeef2c00b",
+  "base_sha": "36aa359fc988941ece754592e1f860320a75c6d1",
   "branch": "claude/fix-dashboard-cls",
   "head_sha": "2b0710323164101920418e41fded125aeef2c00b",
   "pull_request": {
@@ -242,5 +242,6 @@
     "No scraping, paid service, billing action, user secret, alternate account, or Vercel deployment was used.",
     "Cinelva public production was verified through the Cloudflare-facing canonical domain; mobile visual CI passed in Chromium and WebKit."
   ],
-  "next_action": "複数チャットの並行作業を止め、このチャット(またはタスク1つずつ)に集約する。#1040/#1038 をCI緑でマージ→本番レシート再発行。#1028 は109規約の目視確認後にマージ。route audit WebKit のタイムアウトを監視。#1039 は作成元チャットに任せる。"
+  "next_action": "After exact-source CI on this PR head, add receipt-only commit to quality/production-proof.json, merge, then re-run blocked data refresh workflows.",
+  "last_action": "Merged #1220 (Christmas Bordeaux background/layout); renewing exact-source receipt for combined main tree after #1221."
 }

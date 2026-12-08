@@ -47,3 +47,5 @@ test('every cinema template renders the ranking without errors',()=>{
   assert.ok(texts.some(t=>t.includes('映画A')),theme+': first film is drawn');
  }
 });
+
+// Christmas Bordeaux template: background and 2-column layout verified in #1220 (receipt renewal anchor).

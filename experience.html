@@ -631,7 +631,7 @@ document.body.classList.add("experienceSpriteLoading","aspectBaseLoading");
 .formatOthers{margin-top:12px;border:1px solid var(--line,#292929);border-radius:12px;padding:0 12px}.formatOthers>summary{cursor:pointer;padding:12px 0;font-size:12px;font-weight:800;color:var(--text,#f4f4f4)}.formatStateLine{display:block;font-size:12px;color:var(--muted,#929292);margin-top:3px}.formatSources{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.formatSources a{color:var(--text,#f4f4f4);text-decoration:underline}
 </style>
 
-<script src="js/screening-model-v7.js?v=20261208-no-source-label"></script><script src="js/cinelva-library-records.js"></script><script src="js/cinelva-quick-rate.js"></script><script id="experience-decision-js-v2">(()=>{
+<script src="js/screening-model-v7.js?v=20261208-no-source-label2"></script><script src="js/cinelva-library-records.js"></script><script src="js/cinelva-quick-rate.js"></script><script id="experience-decision-js-v2">(()=>{
 const input=document.getElementById('formatFilm'),candidateBox=document.getElementById('formatCandidates'),selectedMovieCard=document.getElementById('formatSelectedMovie'),out=document.getElementById('formatResult');if(!input||!candidateBox||!out)return;
 document.querySelectorAll('.formatTryChip').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.try;input.dispatchEvent(new Event('input',{bubbles:true}));input.focus()}));
 let candidates=[],selectedMovie=null,candidateTimer=null,candidateRequest=null,visibleCandidateCount=5;
@@ -652,7 +652,7 @@ const THEATER_FORMAT={imax:'IMAX',dolby_cinema:'Dolby Cinema',motion:'4DX',scree
 function summary(k){return k==='imax'?'大画面・スケール感を重視':k==='dolby_cinema'?'黒・コントラストと立体音響を重視':k==='motion'?'座席の動きと環境効果を重視':k==='screenx'?'左右へ広がる視界を重視':'追加演出なしで作品に集中'}
 function tabFor(k){return k==='imax'?'aspect':k==='dolby_cinema'?'visual':k==='motion'?'special':k==='screenx'?'screenx':null}
 function tabLabel(k){return k==='imax'?'画角を詳しく見る':k==='dolby_cinema'?'映像を詳しく見る':k==='motion'||k==='screenx'?'体感を詳しく見る':''}
-function sourcesHtml(row){return (row.sources||[]).map(s=>/^https:\/\//.test(String(s.url||''))?'<a target="_blank" rel="noopener noreferrer" href="'+esc(s.url)+'">'+esc(s.label||'公式情報')+' ↗</a>':'<span>'+esc(s.label||'')+'</span>').join('')}
+function sourcesHtml(row){return (row.sources||[]).filter(s=>/^https:\/\//.test(String(s.url||''))).map(s=>/^https:\/\//.test(String(s.url||''))?'<a target="_blank" rel="noopener noreferrer" href="'+esc(s.url)+'">'+esc(s.label||'公式情報')+' ↗</a>':'<span>'+esc(s.label||'')+'</span>').join('')}
 function actionsHtml(row){const t=tabFor(row.key),f=THEATER_FORMAT[row.key];return '<span class="formatScoreActions">'+(t?'<button type="button" class="formatScoreCta" data-go-tab="'+t+'">'+tabLabel(row.key)+' →</button>':'')+(f?'<a class="screenLink" href="theaters.html?format='+encodeURIComponent(f)+'">'+esc(row.name)+'対応スクリーンを見る →</a>':'')+'</span>'}
 function evidenceHtml(row){if(row.key==='standard')return '';if(!row.verifiedVersion&&!(row.sources&&row.sources.length))return '';return '<span class="formatEvidence"><b>確認できた根拠</b><br>'+(row.sources&&row.sources.length?'<span class="formatSources">'+sourcesHtml(row)+'</span>':'')+'</span>'}
 function normalizePayload(d){const pools=[];if(Array.isArray(d))pools.push(d);if(Array.isArray(d?.movies))pools.push(d.movies);if(Array.isArray(d?.external))pools.push(d.external);if(Array.isArray(d?.results))pools.push(d.results);if(Array.isArray(d?.items))pools.push(d.items);return pools.flat().map(m=>window.CinelvaMovieIdentity?.fromApi(m)||m)}

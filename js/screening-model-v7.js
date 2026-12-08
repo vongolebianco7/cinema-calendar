@@ -96,7 +96,7 @@
     const merged=Object.assign({},def,(db.films||{})[id]||{},...candidates);
     const live=liveEvidence(m,db);
     if(live._liveSource){
-      merged.sources=[...(merged.sources||[]),live._liveSource];
+      
       delete live._liveSource;
       Object.assign(merged,live);
     }
@@ -276,7 +276,7 @@
   function detailSection(m,db){
     const rows=scoreMovie(m,db),best=pickBest(rows);
     const cards=rows.filter(x=>x.released!==false).map(x=>{
-      const src=(x.sources||[]).length?`<div class="small" style="margin-top:6px">${x.sources.map(a=>/^https?:\/\//.test(String(a.url||''))?`<a target="_blank" rel="noopener noreferrer" href="${escapeHtml(a.url)}">${escapeHtml(a.label||'公式情報')} ↗</a>`:`<span>${escapeHtml(a.label)}</span>`).join('　')}</div>`:'';
+      const linkedSrc=(x.sources||[]).filter(a=>/^https?:\/\//.test(String(a.url||'')));const src=linkedSrc.length?`<div class="small" style="margin-top:6px">${linkedSrc.map(a=>/^https?:\/\//.test(String(a.url||''))?`<a target="_blank" rel="noopener noreferrer" href="${escapeHtml(a.url)}">${escapeHtml(a.label||'公式情報')} ↗</a>`:`<span>${escapeHtml(a.label)}</span>`).join('　')}</div>`:'';
       const more=EXP_TAB[x.key]?`<a class="experienceFormatLink" href="experience.html?tab=${EXP_TAB[x.key]}">${escapeHtml(x.name)}の違いを見る →</a>`:'';
       return `<div class="experienceFitCard${Number(x.score)>=4?' best':''}${x===best?' recommended':''}" data-format-key="${x.key}"><span><b>${escapeHtml(x.name)}</b>${x===best?'<small class="formatCompactRecommended">おすすめ</small>':''}<em class="experienceStars" aria-label="${x.score>0?x.score+' / 5':'点数なし'}">${stars(x.score)}</em></span><small>${escapeHtml(x.reason)}</small>${src}${more}</div>`;
     }).join('');

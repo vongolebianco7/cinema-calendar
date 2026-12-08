@@ -32,7 +32,7 @@ const moviesLite=full=>({...full,movies:(full.movies||[]).map(({overview,...movi
 function availabilityLite(full){
  const movies={};
  for(const [id,entry] of Object.entries(full.movies||{})){
-  const {changes,poster_source,poster_checked_at,services,...slim}=entry;
+  const {changes,poster_source,poster_checked_at,details_checked_at,services,...slim}=entry;
   if(services!==undefined&&JSON.stringify(services)!==JSON.stringify(slim.flatrate))slim.services=services;
   movies[id]=slim;
  }

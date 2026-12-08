@@ -35,8 +35,10 @@ function posterFor(m,entry){
 function metaDate(movie, theatricalEntry){
  const raw=movie.jp_release_date||movie.release_date||theatricalEntry?.date||"";
  if(/^\d{4}-\d{2}-\d{2}$/.test(raw)){const d=new Date(raw+"T00:00:00Z");return d.getUTCFullYear()+"/"+(d.getUTCMonth()+1)+"/"+d.getUTCDate()+" 公開"}
- return "公開日未確認";
+ return /^\d{4}$/.test(movie.year||"")?movie.year+"年製作":"公開日未確認";
 }
+// Details filled in by scripts/enrich_movie_details.py; catalog values win when present.
+function withDetails(movie,entry){const out={...movie};for(const key of ["runtime","jp_release_date","year","score","votes"])if(!out[key]&&entry[key])out[key]=entry[key];return out}
 function verifiedAvailabilitySource(row,section){
  if(section!=="streaming"||!row?.entry?.source_url)return "";
  try{
@@ -64,7 +66,7 @@ function postersFirst(rows,compare){const has=new Map(rows.map(row=>[row,hasPost
 function filtered(section){
  const q="",service=$("service").value;
  if(section==="theatrical")return postersFirst(theatrical.filter(row=>!q||clean(row.movie.title).includes(q)),(a,b)=>(Number(b.movie.popularity||0)-Number(a.movie.popularity||0))||a.movie.title.localeCompare(b.movie.title,"ja"));
- return postersFirst(all.filter(row=>{const names=providerNames(row.entry),targets=names.map(findTarget).filter(Boolean);return names.length>0&&(!q||clean(row.entry.title||row.movie?.title).includes(q))&&(!service||targets.includes(service));}),(a,b)=>(Number(b.movie?.popularity||0)-Number(a.movie?.popularity||0))||(a.entry.title||"").localeCompare(b.entry.title||"","ja"));
+ return postersFirst(all.filter(row=>{const names=providerNames(row.entry),targets=names.map(findTarget).filter(Boolean);return names.length>0&&(!q||clean(row.entry.title||row.movie?.title).includes(q))&&(!service||targets.includes(service));}),(a,b)=>(Number(b.movie?.votes||0)-Number(a.movie?.votes||0))||(a.entry.title||"").localeCompare(b.entry.title||"","ja"));
 }
 function mountCards(grid,rows,section){for(const slot of grid.querySelectorAll("[data-review-id]")){const row=rows.find(item=>String(item.id)===slot.dataset.reviewId);if(row)window.CinelvaQuickRate?.mountInline(slot,{...row.movie,id:Number(row.id),tmdbId:String(row.id),title:row.movie.title||row.entry?.title});}for(const card of grid.querySelectorAll(".wnCard[data-movie-id]")){const row=rows.find(item=>String(item.id)===card.dataset.movieId);const image=card.querySelector(".poster img");if(row&&image)window.CinelvaMovieIdentity?.hydratePoster(image,{...row.movie,id:Number(row.id),tmdbId:String(row.id),title:row.movie.title||row.entry?.title,poster:image.getAttribute("src")});}}
 function render(section,reset=true){
@@ -90,7 +92,7 @@ async function load(){
   theatricalGenerated=playing.generated_at||"";const playingAge=Date.now()-Date.parse(theatricalGenerated);
   theatrical=playing.complete===true&&playing.region==="JP"&&Number.isFinite(playingAge)&&playingAge>=0&&playingAge<=3*86400000?(playing.movies||[]).map(item=>{const id=String(item.tmdbId||item.id||"");const source=byId.get(id)||{};return{id,movie:{...source,...item,id:Number(id),tmdbId:id,title:item.title||source.title||"タイトル未確認",jp_release_date:jpRelease.get(id)||""}}}).filter(row=>/^\d+$/.test(row.id)):[];
   for(const [id,movie] of byId){if(jpRelease.has(id))movie.jp_release_date=jpRelease.get(id);}
-  all=Object.entries(av.movies||{}).map(([id,entry])=>({id,entry,movie:byId.get(id)||{id:Number(id),tmdbId:id,title:entry.title}})).filter(row=>{const checked=Date.parse(row.entry.checked_at||"");const age=Date.now()-checked;const providers=[...(row.entry.flatrate||row.entry.services||[]),...(row.entry.free||[]),...(row.entry.ads||[]),...(row.entry.rent||[]),...(row.entry.buy||[])];return Number.isFinite(checked)&&age>=0&&age<=7*86400000&&providers.length>0;});
+  all=Object.entries(av.movies||{}).map(([id,entry])=>({id,entry,movie:withDetails(byId.get(id)||{id:Number(id),tmdbId:id,title:entry.title},entry)})).filter(row=>{const checked=Date.parse(row.entry.checked_at||"");const age=Date.now()-checked;const providers=[...(row.entry.flatrate||row.entry.services||[]),...(row.entry.free||[]),...(row.entry.ads||[]),...(row.entry.rent||[]),...(row.entry.buy||[])];return Number.isFinite(checked)&&age>=0&&age<=7*86400000&&providers.length>0;});
   const services=new Set(all.flatMap(row=>[...(row.entry.flatrate||row.entry.services||[]),...(row.entry.free||[]),...(row.entry.ads||[]),...(row.entry.rent||[]),...(row.entry.buy||[])].map(findTarget).filter(Boolean)));
   $("service").innerHTML='<option value="">すべてのサービス</option>'+TARGETS.map(s=>'<option value="'+s+'">'+s+(services.has(s)?"":"（直近データなし）")+'</option>').join("");
   note.textContent="";

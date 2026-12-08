@@ -66,6 +66,15 @@ class DiscoverCatalogTest(unittest.TestCase):
         self.assertEqual(calls, ["2", "3"])
         self.assertEqual([m.get("runtime") for m in movies], [97, 120, 120, None])
 
+    def test_feature_file_is_not_rewritten(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            features = Path(tmp) / "discover-features.json"
+            text = '{"features":{"xmas":[{"tmdbId":7}]}}'
+            features.write_text(text, encoding="utf-8")
+            with mock.patch.object(catalog, "FEATURES", features):
+                self.assertEqual(catalog.feature_runtimes({}, lambda _: {"runtime": 135}), {"7": 135})
+            self.assertEqual(features.read_text(encoding="utf-8"), text)
+
     def test_failure_keeps_existing_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "discover-catalog.json"

@@ -275,7 +275,7 @@ function isCurrentTheatrical(m){const raw=m.date||"";if(!raw)return false;const 
 function hasAny(text,words){return words.some(x=>text.includes(x))}
 let featureShelves={};
 function featureList(axis){return (featureShelves[axis]||[]).map(normalizeLocalMovie)}
-function loadFeatureShelves(){return fetch("data/discover-features.json").then(r=>r.ok?r.json():null).then(d=>{featureShelves=d?.features||{};if(featureShelves[preset])applyRecommendationAxis(preset)}).catch(()=>{})}
+function loadFeatureShelves(){const read=url=>fetch(url).then(r=>r.ok?r.json():null).catch(()=>null);return Promise.all([read("data/discover-features.json"),read("data/discover-catalog.json")]).then(([d,c])=>{featureShelves=d?.features||{};const runtimes=c?.featureRuntimes||{};Object.values(featureShelves).flat().forEach(m=>{m.runtime=m.runtime||runtimes[m.tmdbId]||null});if(featureShelves[preset])applyRecommendationAxis(preset)}).catch(()=>{})}
 function recMatch(m,axis){
  if(Array.isArray(featureShelves[axis]))return (featureShelves[axis]||[]).some(x=>String(x.tmdbId)===String(m.tmdbId||m.id));
  const score=Number(m.score||0),votes=Number(m.votes||0),runtime=Number(m.runtime||0),year=Number(m.year||0),now=new Date().getFullYear();

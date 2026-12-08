@@ -300,7 +300,8 @@
     return `<div class="sfxPair">${figure('揺れ方<br>'+MOTION_LABEL[key],ART.motion[key])}<div class="sfxFig sfxEffects" aria-label="演出">${icons}</div></div>`;
   }
   // One line about the format in general, shown apart from the verdict for this film.
-  const ABOUT={standard:'横長2.39:1が一般的',imax:'大画面 1.90〜1.43:1',dolby_cinema:'深い黒と立体音響',screenx:'左右の壁にも映像','4dx':'劇場全体で演出',mx4d:'座席まわりで演出'};
+  // Standard and IMAX have none: their framing diagram already carries the aspect ratio.
+  const ABOUT={dolby_cinema:'深い黒と立体音響',screenx:'左右の壁にも映像','4dx':'劇場全体で演出',mx4d:'座席まわりで演出'};
   // Reasons use only release, capture, framing, sound-mix, score and price facts; never the film's content.
   function shortReason(row,rows,best,e){
     const imax=imaxFilmValue(e);
@@ -352,7 +353,7 @@
       const reason=on?line('sfxReason','判定の理由',shortReason(r.source,rows,best,e)):'';
       // IMAX with no film-specific framing found: link to the guide's explanation of upscaled releases.
       const upscale=on&&r.format==='imax'&&!imaxFilmValue(e).has?'<a class="sfxMore" href="experience.html#imax-upscale">拡大上映とは？ →</a>':'';
-      const about=line('sfxAbout','方式の特徴',ABOUT[r.format]);
+      const about=ABOUT[r.format]?line('sfxAbout','方式の特徴',ABOUT[r.format]):'';
       return `<div class="sfxCard${r===pick?' recommended':''}${on?'':' unreleased'}" data-format-key="${r.format}" data-released="${on}"><div class="sfxHead"><b>${escapeHtml(r.name)}</b>${badge}</div>${verdict}<div class="sfxPrice">${PRICES[r.format]}</div>${reason}${upscale}${about}${traitsHtml(r.format)}</div>`;
     };
     const grid=list=>list.length?`<div class="sfxGrid">${list.map(card).join('')}</div>`:'';

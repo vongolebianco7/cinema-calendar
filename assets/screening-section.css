@@ -33,3 +33,4 @@ html[data-theme="light"] .sfx{--sfx-card:#fffefa;--sfx-off:#eeeae2;--sfx-text:#2
 .sfx .sfxCard.sfxRelease{margin-bottom:6px}
 .sfx .sfxRelease .sfxAbout{flex:none}
 .sfx .sfxLabels{display:flex;gap:4px}
+.sfx .sfxCard .sfxPair{margin-top:auto;padding-top:8px}

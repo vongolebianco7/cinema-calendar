@@ -74,7 +74,22 @@
 </style><script src="js/cinelva-movie-identity.js?v=20261208-speed"></script><style>.revival-detail{display:block;color:inherit;text-decoration:none}.revival-detail .title{padding:0 10px}.card{min-width:0}</style><style id="cls-guard">main{min-height:100vh}</style><style id="revival-mobile-cols">@media(max-width:560px){#grid.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.revival-source{color:var(--text,#222);display:block;text-align:center;line-height:1.3;padding:10px 8px;min-height:44px;font-size:13px}}</style>
 <style id="revival-review-align">#grid .card{display:flex;flex-direction:column;height:100%}#grid .card>.body{flex:1;display:flex;flex-direction:column;gap:4px}#grid .tag{align-self:flex-start;background:none;padding:0}#grid .revival-review{margin-top:auto;padding-top:6px}</style>
 <style id="hide-counts">#status{display:none!important}</style>
-</head><body><header class="gTop"><div class="wrap gNav">
+<style id="revival-timeline">
+#grid.grid{grid-template-columns:minmax(0,1fr)!important;gap:10px!important;max-width:720px}
+#grid .card{display:grid;grid-template-columns:70px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:10px;padding:10px;height:auto}
+#grid .revival-detail{display:contents}
+#grid .poster{grid-column:1;grid-row:1/3;align-self:start;border-radius:6px;overflow:hidden;font-size:10px}
+#grid .card .title{grid-column:2;grid-row:1;padding:0;margin:0 0 4px;font-size:14px;color:var(--text)}
+#grid .card>.body{grid-column:2;grid-row:2;padding:0;min-width:0}
+.rvStatus{font-size:13px;font-weight:800}.rvStatus.now{color:var(--accent)}.rvStatus.past{color:var(--muted)}
+.rvLine{position:relative;height:10px;border-radius:5px;background:rgba(128,128,128,.2);margin:3px 0}
+.rvLine i{position:absolute;top:0;height:10px;border-radius:5px;background:#a8792a}.rvLine i.now{background:var(--accent)}.rvLine i.past{background:#8a8a8a}
+.rvLine i.open{background:linear-gradient(90deg,#a8792a,transparent)}.rvLine u{position:absolute;top:-3px;width:2px;height:16px;background:var(--accent)}
+.rvAxis{max-width:720px;padding:0 11px 0 91px;height:34px}.rvAxis>div{position:relative;height:100%}
+.rvAxis span{position:absolute;bottom:2px;font-size:11px;color:var(--muted);white-space:nowrap}
+.rvAxis em{position:absolute;top:0;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:800;color:var(--accent)}
+#grid .card .revival-source{display:inline-block;border:0;background:none;padding:6px 0;min-height:32px;font-size:12px;text-decoration:underline}
+</style></head><body><header class="gTop"><div class="wrap gNav">
  <a class="gBrand" href="index.html" aria-label="Cinelva"><img class="gBrandImage" srcset="assets/cinelva-icon-128.png?v=20261201-icon 128w" sizes="36px" src="assets/cinelva-icon.png?v=20261201-icon" alt=""><span class="gBrandWord">Cinelva</span></a>
  <form class="gSearchForm" action="search.html" method="get">
   <input class="gSearch" name="search" type="search" placeholder="映画・監督・俳優" autocomplete="off" aria-label="作品・監督・キャストを検索">
@@ -94,7 +109,7 @@
  <a href="my-cinelva/">鑑賞記録</a>
  <a href="my-best10.html">My Best 10</a>
  <a href="feedback.html">ご意見・ご要望</a>
-</aside><main class="wrap"><section class="hero"><div class="eyebrow">劇場公開の特集</div><h1>再上映情報</h1><p>もう一度スクリーンで観られる再上映・周年上映の一部をまとめました。</p></section><div class="note">一部のみ掲載。日程・劇場は公式サイトでご確認ください。</div><div id="status" class="status">確認済み情報を読み込み中…</div><div id="grid" class="grid"></div></main><div class="foot">Cinelva</div><script src="js/cinelva-library-records.js"></script><script src="js/cinelva-quick-rate.js?v=20261208-speed"></script><script>
+</aside><main class="wrap"><section class="hero"><div class="eyebrow">劇場公開の特集</div><h1>再上映情報</h1><p>もう一度スクリーンで観られる再上映・周年上映の一部をまとめました。</p></section><div class="note">一部のみ掲載。日程・劇場は公式サイトでご確認ください。</div><div id="status" class="status">確認済み情報を読み込み中…</div><div class="rvAxis"><div id="axis"></div></div><div id="grid" class="grid"></div></main><div class="foot">Cinelva</div><script src="js/cinelva-library-records.js"></script><script src="js/cinelva-quick-rate.js?v=20261208-speed"></script><script>
 const E=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function run(){
  const status=document.getElementById('status'),grid=document.getElementById('grid'),identity=window.CinelvaMovieIdentity;
@@ -103,7 +118,17 @@ async function run(){
   const data=await response.json(),screenings=(data.screenings||[]).filter(m=>m.title&&m.date&&/^https:\/\//.test(m.source_url||''));
   const today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);const until=m=>m.end_date||(m.limited_weeks?new Date(Date.parse(m.date)+(m.limited_weeks*7+28)*864e5).toISOString().slice(0,10):m.date);const live=m=>until(m)>=today;screenings.sort((a,b)=>(live(b)-live(a))||(live(a)?String(a.date).localeCompare(String(b.date)):String(b.date).localeCompare(String(a.date))));
   status.textContent='';status.hidden=true;
-  grid.innerHTML=screenings.map((m,i)=>'<article class="card" data-revival-index="'+i+'"><a class="revival-detail" href="search.html?'+E(new URLSearchParams({...identity.id(m)?{id:identity.id(m)}:{},search:m.title}).toString())+'"><div class="poster"><span data-poster-fallback>ポスター未確認</span></div><div class="title">'+E(m.title)+'</div></a><div class="body"><div class="tag">公式情報で確認</div><div class="meta">'+'再上映 '+E(m.date)+(m.end_date?'〜'+E(m.end_date):' 開始')+' · '+E(m.venue||'劇場は公式案内で確認')+'</div><div class="meta"><a class="revival-source" href="'+E(m.source_url)+'" target="_blank" rel="noopener noreferrer">公式サイトで確認 →</a></div><div class="revival-review"></div></div></article>').join('')||'<div class="status">現在、確認済みの再上映情報はありません。</div>';
+  const DAY=864e5,time=s=>Date.parse(s+'T00:00:00Z'),md=t=>(new Date(t).getUTCMonth()+1)+'/'+new Date(t).getUTCDate();
+  const last=m=>m.end_date?time(m.end_date):m.limited_weeks?time(m.date)+(m.limited_weeks*7-1)*DAY:null,now=time(today);
+  const from=now-10*DAY,to=Math.max(now+70*DAY,...screenings.map(m=>(last(m)||time(m.date))+7*DAY));
+  const x=t=>Math.max(0,Math.min(100,(t-from)/(to-from)*100)).toFixed(1);
+  const phase=m=>time(m.date)>now?'soon':last(m)==null?'open':last(m)>=now?'now':'past';
+  const label=m=>({soon:md(time(m.date))+'から'+(m.limited_weeks?m.limited_weeks+'週間':''),now:'上映中　'+md(last(m)||now)+'まで',open:md(time(m.date))+'から',past:md(time(m.date))+'から'+(m.end_date?md(last(m))+'まで':m.limited_weeks+'週間')})[phase(m)];
+  const bar=m=>{const a=time(m.date),b=last(m);return '<div class="rvLine" aria-hidden="true"><i class="'+phase(m)+'" style="left:'+x(a)+'%;width:'+(x((b??Math.max(now,a)+14*DAY)+DAY)-x(a)).toFixed(1)+'%"></i><u style="left:'+x(now)+'%"></u></div>'};
+  const axis=document.getElementById('axis');
+  if(axis){const months=[];const d=new Date(from);d.setUTCDate(1);for(d.setUTCMonth(d.getUTCMonth()+1);d.getTime()<to;d.setUTCMonth(d.getUTCMonth()+1))months.push('<span style="left:'+x(d.getTime())+'%">'+(d.getUTCMonth()+1)+'月</span>');axis.innerHTML=months.join('')+'<em style="left:'+x(now)+'%">今日</em>';}
+  screenings.splice(0,screenings.length,...screenings.filter(m=>phase(m)!=='past'));
+  grid.innerHTML=screenings.map((m,i)=>'<article class="card" data-revival-index="'+i+'"><a class="revival-detail" href="search.html?'+E(new URLSearchParams({...identity.id(m)?{id:identity.id(m)}:{},search:m.title}).toString())+'"><div class="poster"><span data-poster-fallback>ポスター未確認</span></div><div class="title">'+E(m.title)+'</div></a><div class="body"><div class="rvStatus '+phase(m)+'">'+E(label(m))+'</div>'+bar(m)+'<div class="meta">'+E(String(m.venue||'劇場は公式案内で確認').replace(/・\d+週間限定$/,''))+'</div><div class="meta"><a class="revival-source" href="'+E(m.source_url)+'" target="_blank" rel="noopener noreferrer">公式サイトで確認 →</a></div><div class="revival-review"></div></div></article>').join('')||'<div class="status">現在、確認済みの再上映情報はありません。</div>';
   for(const card of grid.querySelectorAll('[data-revival-index]')){
    const movie=screenings[Number(card.dataset.revivalIndex)];identity.hydrateCard(card.querySelector('.poster'),movie);
    if(identity.id(movie))window.CinelvaQuickRate?.mountInline(card.querySelector('.revival-review'),movie);

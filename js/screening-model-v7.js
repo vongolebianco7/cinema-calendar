@@ -281,8 +281,9 @@
   const seats=[17,24,31].map(y=>[17,24.5,32,39.5].map(x=>`<path d="M${x-2.5} ${y+2}v-3q0-2 2.5-2t2.5 2v3z" fill="${G}"/>`).join('')).join('');
   const speakers=`<rect x="14" y="3" width="28" height="3" fill="${W}"/>`+seats+dots([[8,6],[48,6],[6,19],[50,19],[6,31],[50,31]],W);
   const chair=(transform,color=W)=>`<path transform="${transform}" d="M22 11V25H35M28 25V32M21 32H34" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round"/>`;
+  const ratio=text=>`<text x="28" y="23" text-anchor="middle" font-size="8" font-weight="700" fill="#2c2c2a">${text}</text>`;
   const ART={
-    picture:{standard:screen(9.5,21),imax:screen(7,26),
+    picture:{standard:screen(9.5,21)+ratio('2.39:1'),imax:screen(7,26)+ratio('1.90〜1.43:1'),
       dolby_cinema:`<rect x="3" y="9.5" width="50" height="21" fill="#000" stroke="${G}"/><circle cx="28" cy="20" r="5" fill="#fff"/>`,
       screenx:`<path d="M3 7L15 13V27L3 33ZM53 7L41 13V27L53 33Z" fill="#b4b2a9"/><rect x="15" y="13" width="26" height="14" fill="${W}"/>`},
     sound:{standard:speakers,imax:speakers+dots([[22,11],[34,11]],O),dolby_cinema:speakers+dots([[18,13],[28,11],[38,13],[20,37],[36,37]],O),screenx:speakers},
@@ -293,13 +294,16 @@
   const EFFECTS={'4dx':['水','風','香り','光','煙','雪'],mx4d:['水','風','香り','光']};
   const MOTION_LABEL={'4dx':'大きく<br>傾く',mx4d:'細かく<br>突き上げ'};
   const figure=(label,art)=>`<figure class="sfxFig"><svg viewBox="0 0 56 40" aria-hidden="true"><rect width="56" height="40" rx="3" fill="#2c2c2a"/>${art}</svg><figcaption>${label}</figcaption></figure>`;
+  // Typical channel layout shown under the sound diagram (Dolby Atmos is object based, so it has no channel count).
+  const CHANNELS={standard:'5.1/7.1ch',imax:'〜12ch',dolby_cinema:'Atmos',screenx:'5.1/7.1ch'};
   function traitsHtml(key){
-    if(!EFFECTS[key])return `<div class="sfxPair">${figure(key==='dolby_cinema'||key==='screenx'?'画角・映像':'画角',ART.picture[key])}${figure('音響',ART.sound[key])}</div>`;
+    if(!EFFECTS[key])return `<div class="sfxPair">${figure(key==='dolby_cinema'||key==='screenx'?'画角・映像':'画角',ART.picture[key])}${figure('音響 '+CHANNELS[key],ART.sound[key])}</div>`;
     const icons=EFFECTS[key].map(n=>`<span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${ICONS[n]}" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>${n}</span>`).join('');
     return `<div class="sfxPair">${figure('揺れ方<br>'+MOTION_LABEL[key],ART.motion[key])}<div class="sfxFig sfxEffects" aria-label="演出">${icons}</div></div>`;
   }
   // One line about the format in general, shown apart from the verdict for this film.
-  const ABOUT={standard:'横長2.39:1が一般的',imax:'大画面 1.90〜1.43:1',dolby_cinema:'深い黒と立体音響',screenx:'左右の壁にも映像','4dx':'劇場全体で演出',mx4d:'座席まわりで演出'};
+  // Standard and IMAX have none: their framing diagram already carries the aspect ratio.
+  const ABOUT={dolby_cinema:'深い黒と立体音響',screenx:'左右の壁にも映像','4dx':'劇場全体で演出',mx4d:'座席まわりで演出'};
   // Reasons use only release, capture, framing, sound-mix, score and price facts; never the film's content.
   function shortReason(row,rows,best,e){
     const imax=imaxFilmValue(e);
@@ -351,7 +355,7 @@
       const reason=on?line('sfxReason','判定の理由',shortReason(r.source,rows,best,e)):'';
       // IMAX with no film-specific framing found: link to the guide's explanation of upscaled releases.
       const upscale=on&&r.format==='imax'&&!imaxFilmValue(e).has?'<a class="sfxMore" href="experience.html#imax-upscale">拡大上映とは？ →</a>':'';
-      const about=line('sfxAbout','方式の特徴',ABOUT[r.format]);
+      const about=ABOUT[r.format]?line('sfxAbout','方式の特徴',ABOUT[r.format]):'';
       return `<div class="sfxCard${r===pick?' recommended':''}${on?'':' unreleased'}" data-format-key="${r.format}" data-released="${on}"><div class="sfxHead"><b>${escapeHtml(r.name)}</b>${badge}</div>${verdict}<div class="sfxPrice">${PRICES[r.format]}</div>${reason}${upscale}${about}${traitsHtml(r.format)}</div>`;
     };
     const grid=list=>list.length?`<div class="sfxGrid">${list.map(card).join('')}</div>`:'';

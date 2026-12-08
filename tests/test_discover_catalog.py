@@ -52,6 +52,20 @@ class DiscoverCatalogTest(unittest.TestCase):
         self.assertEqual(first["poster"], "https://image.tmdb.org/t/p/w342/p.jpg")
         self.assertEqual((first["year"], first["score"], first["votes"], first["catalog"]), ("1994", 8.1, 900, True))
 
+    def test_missing_runtimes_are_looked_up_once(self):
+        calls = []
+
+        def detail(movie_id):
+            calls.append(movie_id)
+            if movie_id == "3":
+                raise OSError("down")
+            return {"runtime": 120}
+
+        movies = [{"tmdbId": 1}, {"tmdbId": 2, "runtime": None}, {"tmdbId": 2}, {"tmdbId": 3}]
+        catalog.fill_runtimes(movies, {"1": 97}, detail)
+        self.assertEqual(calls, ["2", "3"])
+        self.assertEqual([m.get("runtime") for m in movies], [97, 120, 120, None])
+
     def test_failure_keeps_existing_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "discover-catalog.json"

@@ -326,17 +326,23 @@
       [['4dx','4DX','official_4dx'],['mx4d','MX4D','official_mx4d']].map(([format,name,flag])=>
         ({...r,format,name,source:r,released:e[flag]===true,unavailable:e[flag]===false})));
   }
-  // Release-wide notice that is not a screening format (e.g. a theatre certification with exclusive footage).
-  function noticeHtml(e){
+  // Release-wide pick that is not a screening format (a theatre certification with exclusive footage).
+  // When present it takes the single recommendation badge from the format cards.
+  function releasePick(e){
     const n=e.release_notice;
-    if(!n||!n.text||!/^https:\/\//.test(String(n.url||'')))return '';
-    return `<p class="sfxNotice"><b>${escapeHtml(n.text)}</b><a target="_blank" rel="noopener noreferrer" href="${escapeHtml(n.url)}">${escapeHtml(n.label||'公式情報')} ↗</a></p>`;
+    return n&&n.title&&n.reason&&/^https:\/\//.test(String(n.url||''))?n:null;
+  }
+  function releasePickHtml(n){
+    if(!n)return '';
+    const line=(cls,label,text)=>`<p class="${cls}"><span>${label}</span>${escapeHtml(text)}</p>`;
+    return `<div class="sfxCard recommended sfxRelease"><div class="sfxHead"><b>${escapeHtml(n.title)}</b><span class="sfxLabels"><span class="sfxBadge">特殊上映</span><span class="sfxBadge">おすすめ</span></span></div>${line('sfxReason','判定の理由',n.reason)}${line('sfxAbout','認定の内容',n.about||'')}<a class="sfxMore" target="_blank" rel="noopener noreferrer" href="${escapeHtml(n.url)}">${escapeHtml(n.label||'公式情報')} ↗</a></div>`;
   }
   function detailSection(m,db){
     const e=evidenceFor(m,db),rows=scoreMovie(m,db),best=pickBest(rows);
     const SHOW=['standard','imax','dolby_cinema','screenx','4dx','mx4d'];
     const all=displayRows(rows,e).sort((a,b)=>SHOW.indexOf(a.format)-SHOW.indexOf(b.format));
-    const pick=all.find(r=>r.source===best&&r.released!==false);
+    const release=releasePick(e);
+    const pick=release?null:all.find(r=>r.source===best&&r.released!==false);
     const card=r=>{
       const on=r.released!==false;
       const verdict=on?`<div class="sfxStars" aria-label="${r.score>0?r.score+' / 5':'点数なし'}">${stars(r.score)}</div>`:'';
@@ -354,7 +360,7 @@
     const links=all.filter(r=>r.released!==false).flatMap(r=>(r.sources||[]).filter(s=>/^https?:\/\//.test(String(s.url||''))).map(s=>[r.name,s.url]))
       .filter(([,url])=>!seen.has(url)&&seen.add(url))
       .map(([name,url])=>`<a target="_blank" rel="noopener noreferrer" href="${escapeHtml(url)}">${escapeHtml(name)}の公式情報 ↗</a>`).join('');
-    return `<section class="section detailSection sfx" data-screening-section><h3>劇場で観るなら、どの上映方式？</h3>${noticeHtml(e)}${grid(all.filter(r=>r.released!==false))}${group('公開未確認',all.filter(r=>r.released===false&&!r.unavailable))}${group('この方式での公開なし',all.filter(r=>r.released===false&&r.unavailable))}<p class="sfxNote">料金は割増の目安（2026年12月時点）</p><div class="sfxLinks">${links}<a href="experience.html">上映方式の違いを見る →</a></div></section>`;
+    return `<section class="section detailSection sfx" data-screening-section><h3>劇場で観るなら、どの上映方式？</h3>${releasePickHtml(release)}${grid(all.filter(r=>r.released!==false))}${group('公開未確認',all.filter(r=>r.released===false&&!r.unavailable))}${group('この方式での公開なし',all.filter(r=>r.released===false&&r.unavailable))}<p class="sfxNote">料金は割増の目安（2026年12月時点）</p><div class="sfxLinks">${links}<a href="experience.html">上映方式の違いを見る →</a></div></section>`;
   }
   return {detailSection,ORDER,LABELS,stars,normTitle,evidenceFor,extractedTraits,scoreMovie,pickBest,unconfirmedNote,affinityHints,renderReason};
 });

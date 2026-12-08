@@ -55,10 +55,11 @@ test('Doomsday shows the Atmos reason and the INFINITY VISION notice',()=>{
   const db=require('../data/screening_format_evidence.json');
   const html=model.detailSection({id:1003596,title:'アベンジャーズ／ドゥームズデイ',year:2026,genres:['Action','Science Fiction']},db);
   assert.match(html,/Dolby Atmos版あり/);
-  assert.match(html,/sfxNotice.*INFINITY VISION.*marvel\.disney\.co\.jp/);
+  assert.match(html,/sfxRelease.*INFINITY VISION.*おすすめ.*marvel\.disney\.co\.jp/);
+  assert.equal((html.match(/>おすすめ</g)||[]).length,1);
 });
 
 test('a Dolby Cinema release without film-specific data still says it is screened',()=>{
   const html=model.detailSection(movie,{default:{},films:{1:{dolby_cinema_release:true}}});
-  assert.match(html,/Dolby Cinema上映あり/);assert.doesNotMatch(html,/Dolby版の情報は|sfxNotice/);
+  assert.match(html,/Dolby Cinema上映あり/);assert.doesNotMatch(html,/Dolby版の情報は|sfxRelease/);
 });

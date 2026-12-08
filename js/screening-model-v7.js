@@ -332,12 +332,10 @@
     const n=e.release_notice;
     return n&&n.title&&n.reason&&/^https:\/\//.test(String(n.url||''))?n:null;
   }
-  // Film strip: the ordinary feature plus one lit extra frame.
-  const EXTRA_ART=`<svg class="sfxExtra" viewBox="0 0 176 44" role="img" aria-label="本編に特別映像が追加"><rect width="176" height="44" rx="4" fill="#000"/>${[6,38,70].map(x=>`<rect x="${x}" y="11" width="28" height="22" rx="2" fill="${G}"/>`).join('')}${line('M107 16V28M101 22H113',O,2.4)}<rect x="122" y="7" width="48" height="30" rx="3" fill="${O}"/><path d="M146 12l3 6.5 7 .8-5.2 4.8 1.4 7-6.2-3.6-6.2 3.6 1.4-7-5.2-4.8 7-.8z" fill="#fff"/></svg>`;
   function releasePickHtml(n){
     if(!n)return '';
     const line=(cls,label,text)=>`<p class="${cls}"><span>${label}</span>${escapeHtml(text)}</p>`;
-    return `<div class="sfxCard recommended sfxRelease"><div class="sfxHead"><b>${escapeHtml(n.title)}</b><span class="sfxBadge">おすすめ</span></div>${EXTRA_ART}${line('sfxReason','判定の理由',n.reason)}${line('sfxAbout','認定の内容',n.about||'')}<a class="sfxMore" target="_blank" rel="noopener noreferrer" href="${escapeHtml(n.url)}">${escapeHtml(n.label||'公式情報')} ↗</a></div>`;
+    return `<div class="sfxCard recommended sfxRelease"><div class="sfxHead"><b>${escapeHtml(n.title)}</b><span class="sfxLabels"><span class="sfxBadge">特殊上映</span><span class="sfxBadge">おすすめ</span></span></div>${line('sfxReason','判定の理由',n.reason)}${line('sfxAbout','認定の内容',n.about||'')}<a class="sfxMore" target="_blank" rel="noopener noreferrer" href="${escapeHtml(n.url)}">${escapeHtml(n.label||'公式情報')} ↗</a></div>`;
   }
   function detailSection(m,db){
     const e=evidenceFor(m,db),rows=scoreMovie(m,db),best=pickBest(rows);

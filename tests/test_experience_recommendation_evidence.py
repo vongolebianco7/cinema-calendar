@@ -7,10 +7,8 @@ class ExperienceRecommendationEvidenceTests(unittest.TestCase):
     def test_reasons_are_only_shown_with_concrete_evidence(self):
         for name in ('experience.html',):
             text = (ROOT / name).read_text(encoding='utf-8')
-            self.assertIn('function evidenceHtml(row)', text)
-            self.assertIn('確認できた根拠', text)
-            self.assertIn('row.verifiedVersion', text)
-            self.assertIn("if(row.key==='standard')return ''", text)
+            # Reasons and evidence links come from the shared card component.
+            self.assertIn('V7.detailSection(m,db)', text)
             self.assertNotIn('作品ジャンルとの相性を基準にした目安で、作品固有の上映仕様は未確認なら加点していません。', text)
 
     def test_page_uses_shared_screening_model_not_a_private_copy(self):

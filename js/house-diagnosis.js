@@ -1,39 +1,39 @@
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
-  if (root) root.VivantDiagnosis = api;
+  if (root) root.HouseDiagnosis = api;
 })(typeof window !== 'undefined' ? window : globalThis, function () {
   'use strict';
 
   const AXES = ['trust', 'nerve', 'empathy', 'curiosity', 'patience', 'mischief'];
   const questions = [
-    { prompt: '旅先で予定が空いたら、どう過ごしますか？', choices: [
-      ['a', '気になっていた喫茶店に入ってみる', { curiosity: 2, empathy: 1 }], ['b', '少し足を延ばして、景色のいい場所を探す', { nerve: 2, curiosity: 1 }], ['c', '宿の人に、この町のおすすめを聞く', { trust: 2, patience: 1 }], ['d', '近くを歩いて、面白そうな店をのぞく', { mischief: 1, empathy: 1, curiosity: 1 }]] },
-    { prompt: '待ち合わせより早く着いたら、どうしますか？', choices: [
-      ['a', '周りの様子を見ながら、のんびり待つ', { curiosity: 1, patience: 2 }], ['b', '先に店に入って、席を見ておく', { nerve: 1, trust: 1, patience: 1 }], ['c', '相手が来たときの話題を考える', { mischief: 2, empathy: 1 }], ['d', 'このあとの予定をもう一度確認する', { patience: 2, curiosity: 1 }]] },
-    { prompt: '食堂で最後の一皿が残っていたら？', choices: [
-      ['a', '一緒にいる人に、食べたいか聞く', { empathy: 2, trust: 1 }], ['b', '店の人に、どんな料理か尋ねる', { trust: 1, curiosity: 2 }], ['c', 'みんなの様子を見てから決める', { patience: 2, empathy: 1 }], ['d', '思い切って頼んでみる', { nerve: 2, mischief: 1 }]] },
-    { prompt: '知らない街を歩いていたら、急に雨が降ってきました。', choices: [
-      ['a', '近くの人に、雨宿りできる場所を聞く', { trust: 2, empathy: 1 }], ['b', '雨の中でも、そのまま歩いてみる', { nerve: 2, mischief: 1 }], ['c', '店先で雨が弱まるのを待つ', { patience: 2, curiosity: 1 }], ['d', '傘を買って、気になる店にも寄る', { curiosity: 2, empathy: 1 }]] },
-    { prompt: '引き出しの中から、見覚えのない鍵が出てきました。', choices: [
-      ['a', '誰の鍵か、家族や持ち主に聞く', { trust: 2, curiosity: 1 }], ['b', '形をよく見て、何に使う鍵か考える', { curiosity: 2, patience: 1 }], ['c', 'なくさないよう、決まった場所にしまう', { patience: 2, empathy: 1 }], ['d', '宝箱の鍵かもしれない、と想像してみる', { mischief: 2, curiosity: 1 }]] },
-    { prompt: '友人に「どこでもいいよ」と言われたら？', choices: [
-      ['a', '行き先の候補を二つ出して、選んでもらう', { empathy: 2, patience: 1 }], ['b', '自分が行きたい場所を提案する', { nerve: 2, trust: 1 }], ['c', '前に気に入っていた場所を思い出す', { empathy: 1, curiosity: 2 }], ['d', 'くじ引きで決めてみる', { mischief: 2, patience: 1 }]] },
-    { prompt: '旅行の荷物に、ひとつだけ足すなら？', choices: [
-      ['a', '旅先で気づいたことを書けるノート', { patience: 2, curiosity: 1 }], ['b', '一緒に行く人に渡すお菓子', { empathy: 2, trust: 1 }], ['c', '予定を決めずに動ける時間', { nerve: 1, curiosity: 2 }], ['d', '会話のきっかけになりそうな小物', { mischief: 2, empathy: 1 }]] },
-    { prompt: '帰り道、道に迷っている子どもを見かけたら？', choices: [
-      ['a', '目線を合わせて、困っていないか聞く', { empathy: 2, trust: 1 }], ['b', '近くの大人や店の人にも助けを求める', { trust: 2, patience: 1 }], ['c', '周りを見て、案内できる場所を探す', { curiosity: 2, patience: 1 }], ['d', 'まず安心してもらえるよう、明るく話しかける', { mischief: 1, empathy: 2 }]] },
-    { prompt: '初めて入ったお店で、メニューが決まらないときは？', choices: [
-      ['a', '店員さんに「おすすめは？」と聞いてみる', { trust: 2, curiosity: 1 }], ['b', '目をつぶって指さし、出会いに任せる', { nerve: 2, mischief: 1 }], ['c', 'メニューを端から読み比べて、じっくり選ぶ', { patience: 2, curiosity: 1 }], ['d', '一緒にいる人と違うものを頼み、分け合う', { empathy: 2, mischief: 1 }]
+    { prompt: '入学して最初の休日。どう過ごしますか？', choices: [
+      ['a', '気になっていた村の喫茶店に入ってみる', { curiosity: 2, empathy: 1 }], ['b', '少し足を延ばして、湖の向こうまで行ってみる', { nerve: 2, curiosity: 1 }], ['c', '上級生に、おすすめの場所を聞く', { trust: 2, patience: 1 }], ['d', '城の中を歩いて、面白そうな部屋をのぞく', { mischief: 1, empathy: 1, curiosity: 1 }]] },
+    { prompt: '授業の教室に早く着きました。どうしますか？', choices: [
+      ['a', '周りの様子を見ながら、のんびり待つ', { curiosity: 1, patience: 2 }], ['b', '先に入って、よく見える席を取っておく', { nerve: 1, trust: 1, patience: 1 }], ['c', '隣になった人に話しかける話題を考える', { mischief: 2, empathy: 1 }], ['d', '教科書の予習した所をもう一度確認する', { patience: 2, curiosity: 1 }]] },
+    { prompt: '大広間の夕食で、最後のデザートが残っていたら？', choices: [
+      ['a', '一緒にいる人に、食べたいか聞く', { empathy: 2, trust: 1 }], ['b', '詳しい人に、どんなお菓子か尋ねる', { trust: 1, curiosity: 2 }], ['c', 'みんなの様子を見てから決める', { patience: 2, empathy: 1 }], ['d', '思い切って手を伸ばす', { nerve: 2, mischief: 1 }]] },
+    { prompt: '城の外を歩いていたら、急に嵐になりました。', choices: [
+      ['a', '近くの人に、雨宿りできる場所を聞く', { trust: 2, empathy: 1 }], ['b', '雨の中でも、そのまま走ってみる', { nerve: 2, mischief: 1 }], ['c', '軒下で雨が弱まるのを待つ', { patience: 2, curiosity: 1 }], ['d', '雨よけの呪文を試して、寄り道もする', { curiosity: 2, empathy: 1 }]] },
+    { prompt: 'トランクの中から、見覚えのない鍵が出てきました。', choices: [
+      ['a', '誰の鍵か、家族や先生に聞く', { trust: 2, curiosity: 1 }], ['b', '形をよく見て、何に使う鍵か考える', { curiosity: 2, patience: 1 }], ['c', 'なくさないよう、決まった場所にしまう', { patience: 2, empathy: 1 }], ['d', '秘密の部屋の鍵かもしれない、と想像してみる', { mischief: 2, curiosity: 1 }]] },
+    { prompt: '友人に「放課後はどこでもいいよ」と言われたら？', choices: [
+      ['a', '行き先の候補を二つ出して、選んでもらう', { empathy: 2, patience: 1 }], ['b', '自分が行きたい場所を提案する', { nerve: 2, trust: 1 }], ['c', '前に友人が気に入っていた場所を思い出す', { empathy: 1, curiosity: 2 }], ['d', 'コインを投げて決めてみる', { mischief: 2, patience: 1 }]] },
+    { prompt: '寮に持っていく荷物に、ひとつだけ足すなら？', choices: [
+      ['a', '学校で気づいたことを書ける手帳', { patience: 2, curiosity: 1 }], ['b', '同じ部屋の人に配るお菓子', { empathy: 2, trust: 1 }], ['c', '予定を決めずに探検できる時間', { nerve: 1, curiosity: 2 }], ['d', '会話のきっかけになりそうな不思議な小物', { mischief: 2, empathy: 1 }]] },
+    { prompt: '廊下で、道に迷っている新入生を見かけたら？', choices: [
+      ['a', '目線を合わせて、困っていないか聞く', { empathy: 2, trust: 1 }], ['b', '近くの上級生や先生にも助けを求める', { trust: 2, patience: 1 }], ['c', '周りを見て、案内できる道を探す', { curiosity: 2, patience: 1 }], ['d', 'まず安心してもらえるよう、明るく話しかける', { mischief: 1, empathy: 2 }]] },
+    { prompt: '杖の店で、どれを試すか決まらないときは？', choices: [
+      ['a', '店の人に「おすすめは？」と聞いてみる', { trust: 2, curiosity: 1 }], ['b', '目をつぶって指さし、出会いに任せる', { nerve: 2, mischief: 1 }], ['c', '一本ずつ見比べて、じっくり選ぶ', { patience: 2, curiosity: 1 }], ['d', '一緒に来た人と違う種類を試して、感想を言い合う', { empathy: 2, mischief: 1 }]
     ] },
-    { prompt: '旅行の集合時間になっても、ひとりだけ来ていません。', choices: [
-      ['a', '出発の準備を進めながら、連絡を待つ', { patience: 2, trust: 1 }], ['b', 'すぐに電話をかけて、状況を確かめる', { nerve: 2, trust: 1 }], ['c', '「寝坊かな？」と言って、場の空気を和ませる', { mischief: 2, empathy: 1 }], ['d', '心配になって、様子を見に行く', { empathy: 2, nerve: 1 }]
+    { prompt: '出発の時間になっても、仲間がひとりだけ来ていません。', choices: [
+      ['a', '出発の準備を進めながら、知らせを待つ', { patience: 2, trust: 1 }], ['b', 'すぐに連絡して、状況を確かめる', { nerve: 2, trust: 1 }], ['c', '「寝坊かな？」と言って、場の空気を和ませる', { mischief: 2, empathy: 1 }], ['d', '心配になって、様子を見に行く', { empathy: 2, nerve: 1 }]
     ] },
-    { prompt: '新しい趣味を始めるなら、どうしますか？', choices: [
-      ['a', 'まず詳しい人に、始め方を聞いてみる', { trust: 2, curiosity: 1 }], ['b', '道具をそろえて、さっそく試してみる', { nerve: 2, curiosity: 1 }], ['c', '基本から順番に、少しずつ続ける', { patience: 2, trust: 1 }], ['d', '自分なりの変わったやり方を試してみる', { mischief: 2, nerve: 1 }]
+    { prompt: '新しい呪文を覚えるなら、どうしますか？', choices: [
+      ['a', 'まず得意な人に、コツを聞いてみる', { trust: 2, curiosity: 1 }], ['b', '杖を構えて、さっそく試してみる', { nerve: 2, curiosity: 1 }], ['c', '基本から順番に、少しずつ練習する', { patience: 2, trust: 1 }], ['d', '自分なりの変わったやり方を試してみる', { mischief: 2, nerve: 1 }]
     ] },
     { prompt: '友人が少し落ち込んでいる様子です。', choices: [
-      ['a', '何も聞かず、しばらくそばにいる', { empathy: 2, patience: 1 }], ['b', '何があったのか、まず話を聞く', { trust: 2, empathy: 1 }], ['c', '思い切って、外に連れ出してみる', { nerve: 2, empathy: 1 }], ['d', 'くだらない話をして、少し笑ってもらう', { mischief: 2, empathy: 1 }]
+      ['a', '何も聞かず、しばらくそばにいる', { empathy: 2, patience: 1 }], ['b', '何があったのか、まず話を聞く', { trust: 2, empathy: 1 }], ['c', '思い切って、中庭に連れ出してみる', { nerve: 2, empathy: 1 }], ['d', 'くだらない話をして、少し笑ってもらう', { mischief: 2, empathy: 1 }]
     ] }
   ].map((question, qIndex) => {
     // Rotate the display order per question so "always the top button" does not map to one personality axis.
@@ -42,27 +42,14 @@
     return { prompt: question.prompt, choices: rotated.map(([id, label, traits]) => ({ id, label, traits })) };
   });
 
+  // id, house, trait, three axes (weighted 3/2/1), reason, emblem character, colour. Emblems are original, not the official crests.
   const resultRows = [
-    ['r01','別班','現地対応員','nerve curiosity mischief','現地の変化を確認し、必要な場面では自分で判断して動く仕事です。'],
-    ['r02','公安','情報分析官','curiosity patience trust','複数の情報を照合し、見落としを減らして判断材料を整える仕事です。'],
-    ['r03','テント','交渉担当','trust empathy patience','相手の事情を聞き、信頼関係をつくりながら交渉を進める役割です。'],
-    ['r04','丸菱商事','海外事業開発','trust curiosity nerve','現地の人や市場を知り、その理解を事業の機会につなげる役割です。'],
-    ['r05','警視庁','捜査支援','patience curiosity nerve','小さな違和感を拾い、証拠を順に確かめて全体像を探る役割です。'],
-    ['r06','自衛隊','後方支援','patience empathy trust','仲間や現場の状況を見て、必要な物や支援を整える役割です。'],
-    ['r07','バルカ共和国','通訳・調整役','empathy trust curiosity','言葉や文化の違いをほどき、双方に伝わる説明をする役割です。'],
-    ['r08','日本大使館','文化交流担当','curiosity empathy mischief','相手の文化を知り、人と人が話しやすいきっかけをつくる役割です。'],
-    ['r09','バルカ警察','現場連絡係','nerve trust empathy','現場の人に声をかけ、必要な情報を関係者へ届ける仕事です。'],
-    ['r10','ノゴーン・ベキ一行','土地交渉の窓口','patience trust empathy','相手の考えを急がず聞き、合意できる条件を探す仕事です。'],
-    ['r11','丸菱商事','稟議書の守護神','patience mischief trust','手順や資料を整え、関係者が動きやすい状態をつくる役割です。'],
-    ['r12','公安','会議室・資料管理','patience curiosity empathy','会議の記録や資料を丁寧に扱い、判断に必要な情報を正しく保つ役割です。'],
-    ['r13','別班','出張手配の達人','trust patience nerve','人の予定や移動を見通し、無理のない行動計画を整える仕事です。'],
-    ['r14','テント','現地食堂の広報','mischief empathy nerve','食堂や地域で人の輪を広げ、親しみやすく情報を伝える役割です。'],
-    ['r15','バルカ観光局','迷子案内の名人','empathy curiosity patience','困っている人の話を聞き、周囲の情報から必要な案内を見つける役割です。'],
-    ['r16','警視庁','差し入れ担当','empathy patience mischief','仲間の様子を見て、場の負担を和らげる支え方をする役割です。'],
-    ['r17','丸菱商事','送別会幹事','mischief trust empathy','参加者の希望を集め、みんなが楽しめる段取りを組む仕事です。'],
-    ['r18','別班','作戦会議のホワイトボード係','mischief curiosity nerve','散らかった意見を整理し、見える形にして次の話し合いへつなぐ役割です。']
+    ['gryffindor','グリフィンドール','勇気で踏み出す人','nerve empathy trust','迷う場面でも一歩を踏み出し、仲間のために動ける人が集まる寮です。','勇','#8e2a2a'],
+    ['hufflepuff','ハッフルパフ','誠実に支える人','patience trust empathy','地道な積み重ねを大切にし、誰にでも公平に接する人が集まる寮です。','誠','#8a6d12'],
+    ['ravenclaw','レイブンクロー','知りたがりの探究者','curiosity patience mischief','気になることをとことん確かめ、独自の発想を楽しむ人が集まる寮です。','知','#274a7d'],
+    ['slytherin','スリザリン','機転で道を開く人','mischief nerve curiosity','目標に向けて知恵を使い、状況を読んで抜け目なく動ける人が集まる寮です。','志','#1f5c40']
   ];
-  const results = resultRows.map(([id, organization, role, axisText, reason]) => {
+  const results = resultRows.map(([id, house, trait, axisText, reason, emblem, color]) => {
     const axes = axisText.split(' ');
     const vector = Object.fromEntries(AXES.map(axis => [axis, axes.slice(0, 2).includes(axis) ? 2 : 0]));
     // Ordered 3-axis signature (weights 3/2/1), centered and unit-length so no result is favored by its axis mix.
@@ -71,7 +58,7 @@
     const centered = raw.map(value => value - mean);
     const norm = Math.hypot(...centered) || 1;
     const match = centered.map(value => value / norm);
-    return { id, organization, role, vector, match, reason };
+    return { id, house, trait, vector, match, reason, emblem, color };
   });
 
   const genreRows = [
@@ -167,7 +154,7 @@
       .sort((a, b) => b.score - a.score || a.index - b.index).slice(0, 2);
     return {
       ...selected,
-      reason: `回答では「${traitLabels[strongest[0].axis]}」傾向と「${traitLabels[strongest[1].axis]}」傾向が目立ちました。${selected.organization}の${selected.role}は、${selected.reason}`
+      reason: `回答では「${traitLabels[strongest[0].axis]}」傾向と「${traitLabels[strongest[1].axis]}」傾向が目立ちました。${selected.house}は、${selected.reason}`
     };
   }
   const favoritePosters = {
@@ -197,7 +184,7 @@
       const movie = movies.find(candidate => candidate.title === title);
       return movie ? { ...movie, ...artwork } : null;
     }).filter(Boolean);
-  /* Film pool (data/vivant-film-pool.json): recognisable favourites and recent films with TMDB posters.
+  /* Film pool (data/diagnosis-film-pool.json): recognisable favourites and recent films with TMDB posters.
      Without it, the built-in lists above are used. */
   const genreTraits = {
     'アクション': 'nerve curiosity', 'SF': 'curiosity patience', 'ドラマ': 'empathy patience', 'コメディ': 'mischief empathy',
@@ -289,7 +276,7 @@
       if (pickRelated) selected.push(pickRelated);
     }
     // 2. Hand-picked for the diagnosed role.
-    const rolePick = take(pool.roles[result.id] || [], movie => `${result.role}タイプに：${movie.reason}`);
+    const rolePick = take(pool.roles[result.id] || [], movie => `${result.house}のあなたに：${movie.reason}`);
     if (rolePick) selected.push(rolePick);
     // A second related film when there is no role list, or to complete the three.
     for (const entry of related) {
@@ -310,7 +297,7 @@
       const item = available[Math.floor(roll() * Math.min(20, available.length))];
       taken.add(keyOf(item.movie.title)); usedGenres.add(item.movie.genre);
       const shared = item.movie.genres.find(genre => favoriteGenres.has(genre));
-      selected.push({ ...item.movie, reason: shared ? `好きな作品と同じ${shared}で、あなたの回答の傾向にも合う` : `あなたの回答の傾向（${result.axisText || result.role}）に合う${item.movie.genre}` });
+      selected.push({ ...item.movie, reason: shared ? `好きな作品と同じ${shared}で、あなたの回答の傾向にも合う` : `あなたの回答の傾向（${result.trait}）に合う${item.movie.genre}` });
     }
     return selected;
   }

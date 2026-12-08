@@ -16,7 +16,7 @@ checks = {
     "format-data theater source": "equipmentTheaters",
     "active table renderer": "window.renderDirectory=renderTheaterTable",
     "table scoped scroll": "overflow-x:auto",
-    "page overflow guard": "html,body{overflow-x:hidden}",
+    "page overflow guard": "html,body{overflow-x:hidden;overflow-x:clip}",
 }
 missing = [name for name, marker in checks.items() if marker not in html]
 if missing:

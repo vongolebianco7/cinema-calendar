@@ -185,7 +185,7 @@ button.active *,.chip.active *,.dateBtn.active *{color:#111!important}.modeTab.a
 .posterMissing:after{content:"NO POSTER";font-size:12px;letter-spacing:.08em;color:#bbb;display:grid;place-items:center;min-height:110px}
 /* movie-detail-mobile-overflow-v1 */
 @media(max-width:760px){
-  html,body{max-width:100%;overflow-x:hidden}
+  html,body{max-width:100%;overflow-x:hidden;overflow-x:clip}
   .modal{max-width:100vw;overflow-x:hidden}
   .sheet{width:100%;max-width:100vw;min-width:0;overflow-x:hidden}
   #detail,#detail>*,.detailSection,.detailTop,.criticBody,.criticPanel,.relatedGroups,.traceGroup{min-width:0;max-width:100%}
@@ -1127,8 +1127,8 @@ window.addEventListener("load",applyHeaderSearchParam);
 <!-- Cinelva deployment v0.4.74; rating UI #309 -->
 <style>
 @media(max-width:760px){
- html{width:100%;max-width:100%;overflow-x:hidden!important;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}
- body{width:100%;max-width:100%;overflow-x:hidden!important;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}
+ html{width:100%;max-width:100%;overflow-x:hidden!important;overflow-x:clip!important;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}
+ body{width:100%;max-width:100%;overflow-x:hidden!important;overflow-x:clip!important;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}
  main,.wrap{min-width:0;max-width:100%}
  /* Restrict accidental sideways gestures on the page, but preserve explicitly scrollable strips. */
  .modeTabs,.filmography,.works,.criticMatrix,.filmRow,[data-horizontal-scroll]{touch-action:pan-x pan-y!important}

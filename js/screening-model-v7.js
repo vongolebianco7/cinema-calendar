@@ -294,8 +294,10 @@
   const EFFECTS={'4dx':['水','風','香り','光','煙','雪'],mx4d:['水','風','香り','光']};
   const MOTION_LABEL={'4dx':'大きく<br>傾く',mx4d:'細かく<br>突き上げ'};
   const figure=(label,art)=>`<figure class="sfxFig"><svg viewBox="0 0 56 40" aria-hidden="true"><rect width="56" height="40" rx="3" fill="#2c2c2a"/>${art}</svg><figcaption>${label}</figcaption></figure>`;
+  // Typical channel layout shown under the sound diagram (Dolby Atmos is object based, so it has no channel count).
+  const CHANNELS={standard:'5.1/7.1ch',imax:'〜12ch',dolby_cinema:'Atmos',screenx:'5.1/7.1ch'};
   function traitsHtml(key){
-    if(!EFFECTS[key])return `<div class="sfxPair">${figure(key==='dolby_cinema'||key==='screenx'?'画角・映像':'画角',ART.picture[key])}${figure('音響',ART.sound[key])}</div>`;
+    if(!EFFECTS[key])return `<div class="sfxPair">${figure(key==='dolby_cinema'||key==='screenx'?'画角・映像':'画角',ART.picture[key])}${figure('音響 '+CHANNELS[key],ART.sound[key])}</div>`;
     const icons=EFFECTS[key].map(n=>`<span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${ICONS[n]}" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>${n}</span>`).join('');
     return `<div class="sfxPair">${figure('揺れ方<br>'+MOTION_LABEL[key],ART.motion[key])}<div class="sfxFig sfxEffects" aria-label="演出">${icons}</div></div>`;
   }

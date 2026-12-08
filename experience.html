@@ -471,7 +471,7 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
 .gBrandImage{width:33px!important;height:33px!important;object-fit:contain!important;flex:none}
 .gBrandWord{color:#f2dfbb;font:600 21px/1 Georgia,"Times New Roman",serif;letter-spacing:-.045em;white-space:nowrap}
 @media(max-width:370px){.gBrandImage{width:29px!important;height:29px!important}.gBrandWord{font-size:18px}}
-</style><link rel="stylesheet" href="assets/theme.css?v=20261208-format-cards"><link rel="stylesheet" href="assets/format-guide.css?v=20261206-allprice">
+</style><link rel="stylesheet" href="assets/theme.css?v=20261208-format-lines"><link rel="stylesheet" href="assets/format-guide.css?v=20261206-allprice">
 <meta property="og:image" content="https://cinelva.app/assets/cinelva-og.png?v=20261201-icon"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://cinelva.app/assets/cinelva-og.png?v=20261201-icon">
 <script src="js/cinelva-movie-identity.js?v=20261205-perf6"></script><style id="exp-first-screen">@media(max-width:700px){main.wrap>.hero{padding:14px 0 6px!important}main.wrap>.hero .eyebrow{display:none}main.wrap>.hero h1{font-size:22px!important;line-height:1.3!important;margin:0 0 4px!important}main.wrap>.hero h1 br{display:none}main.wrap>.hero p{font-size:12px!important;line-height:1.5!important;margin:2px 0 0!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#formatFinder{margin-top:8px}#formatFinder>h2{font-size:17px!important;margin:0 0 4px}#formatFinder>p{display:none}}</style>
 </head>
@@ -631,7 +631,7 @@ document.body.classList.add("experienceSpriteLoading","aspectBaseLoading");
 .formatOthers{margin-top:12px;border:1px solid var(--line,#292929);border-radius:12px;padding:0 12px}.formatOthers>summary{cursor:pointer;padding:12px 0;font-size:12px;font-weight:800;color:var(--text,#f4f4f4)}.formatStateLine{display:block;font-size:12px;color:var(--muted,#929292);margin-top:3px}.formatSources{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.formatSources a{color:var(--text,#f4f4f4);text-decoration:underline}
 </style>
 
-<script src="js/screening-model-v7.js?v=20261208-format-cards"></script><script src="js/cinelva-library-records.js"></script><script src="js/cinelva-quick-rate.js"></script><script id="experience-decision-js-v2">(()=>{
+<script src="js/screening-model-v7.js?v=20261208-format-lines"></script><script src="js/cinelva-library-records.js"></script><script src="js/cinelva-quick-rate.js"></script><script id="experience-decision-js-v2">(()=>{
 const input=document.getElementById('formatFilm'),candidateBox=document.getElementById('formatCandidates'),selectedMovieCard=document.getElementById('formatSelectedMovie'),out=document.getElementById('formatResult');if(!input||!candidateBox||!out)return;
 document.querySelectorAll('.formatTryChip').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.try;input.dispatchEvent(new Event('input',{bubbles:true}));input.focus()}));
 let candidates=[],selectedMovie=null,candidateTimer=null,candidateRequest=null,visibleCandidateCount=5;

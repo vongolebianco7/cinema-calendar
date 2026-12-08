@@ -14,7 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data/discover-catalog.json"
-# Hand-picked theme shelves. Only the runtime field is filled in here.
+# Hand-picked theme shelves. Read only: the release check treats this file as
+# reviewed source, so generated values go into the catalog instead.
 FEATURES = ROOT / "data/discover-features.json"
 BASE = "https://api.themoviedb.org/3"
 # TMDB keyword "based on true story". The overview text rarely says so, so the
@@ -64,7 +65,9 @@ def runtime_index():
     index = {}
     # The previous outputs act as a cache, so each film is looked up only once.
     sources = [read_json(ROOT / "data" / name) for name in ("movies.json", "theatrical.json")]
-    sources += [read_json(OUT), {"movies": feature_movies(read_json(FEATURES))}]
+    previous = read_json(OUT) or {}
+    cached = [{"id": key, "runtime": value} for key, value in previous.get("featureRuntimes", {}).items()]
+    sources += [previous, {"movies": cached}]
     for data in sources:
         if data is None:
             continue
@@ -137,14 +140,11 @@ def fill_runtimes(movies, runtimes, detail_fetcher):
             m["runtime"] = runtimes[key]
 
 
-def update_features(runtimes, detail_fetcher):
-    data = read_json(FEATURES)
-    if data is None:
-        return
-    fill_runtimes(feature_movies(data), runtimes, detail_fetcher)
-    text = json.dumps(data, ensure_ascii=False, indent=1) + "\n"
-    if data != read_json(FEATURES):
-        FEATURES.write_text(text, encoding="utf-8")
+def feature_runtimes(runtimes, detail_fetcher):
+    """Runtimes of the hand-picked films, keyed by TMDB id."""
+    movies = [dict(m) for m in feature_movies(read_json(FEATURES))]
+    fill_runtimes(movies, runtimes, detail_fetcher)
+    return {str(m.get("tmdbId") or m.get("id")): m["runtime"] for m in movies if m.get("runtime")}
 
 
 def main():
@@ -163,11 +163,11 @@ def main():
         return 0
     detail = lambda movie_id: fetch({}, key, f"/movie/{movie_id}")
     fill_runtimes(movies, runtimes, detail)
-    update_features(runtimes, detail)
     OUT.write_text(json.dumps({
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "note": "TMDB discover snapshot for the discover page high-rated shelf. This product uses the TMDB API but is not endorsed or certified by TMDB.",
         "movies": movies,
+        "featureRuntimes": feature_runtimes(runtimes, detail),
     }, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"wrote {OUT.relative_to(ROOT)}: {len(movies)} movies")
     return 0

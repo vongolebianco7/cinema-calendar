@@ -75,7 +75,6 @@ const { waitForLocalServer } = require("./helpers/local-server.cjs");
     assert.match(await page.locator("#list img").getAttribute("src"), /seven-fixture\.png$/, "the verified Seven poster is recovered from the local catalog");
     await page.evaluate(()=>{const d=document.querySelector(".best10Find");if(d)d.open=true;});
     await page.locator("#q").fill("テスト作品");
-    await page.locator("#go").click();
     await page.waitForFunction(() => document.querySelectorAll("#results .result").length === 3, null, { timeout: 5000 }).catch(() => {});
     const candidateCount = await page.locator("#results .result").count();
     assert.equal(candidateCount, 3, `expected 3 matching candidates for "${await page.locator("#q").inputValue()}"; got ${candidateCount}: ${await page.locator("#results").innerText()}`);
@@ -88,13 +87,13 @@ const { waitForLocalServer } = require("./helpers/local-server.cjs");
       assert.equal(await page.locator("#results .result").count(), 3, "multiple candidates stay available");
       assert.equal(await page.locator("#results .result").nth(2).isVisible(), true, "the third candidate is visible and selectable");
     }
-    const firstResult = page.locator("#results .result").first();
-    assert.equal(await firstResult.getByRole('button', { name: '候補箱へ', exact: true }).isVisible(), false, 'the retired candidate box action is hidden with the removed edit area');
+    assert.equal(await page.locator("#go").count(), 0, 'there is no search button');
+    assert.equal(await page.locator("#results button button").count() + await page.getByRole('button', { name: 'ランキングに追加', exact: true }).count(), 0, 'there is no separate add button');
     assert.equal(await page.locator('.best10LegacyEditor').isVisible(), false, 'the middle edit area is gone; ranking is edited on the preview image');
-    const addButton = firstResult.getByRole("button", { name: "ランキングに追加", exact: true });
-    assert.equal(await addButton.count(), 1, "ranking add action exposes its visible accessible name");
-    await addButton.click({ timeout: 5000 });
+    await page.locator("#results .result").first().click({ timeout: 5000 });
     await page.waitForFunction(() => document.querySelector("#count")?.textContent === "2/10");
+    assert.equal(await page.locator("#q").inputValue(), "", 'the input is cleared after adding');
+    assert.equal(await page.locator("#results .result").count(), 0, 'suggestions close after adding');
     // The seasonal feature template comes first, then the three cinema templates; the rail opens at its left edge so they are visible.
     await page.waitForFunction(() => document.querySelectorAll('.styleDock .sdRail .sdChoice').length >= 5);
     assert.deepEqual(

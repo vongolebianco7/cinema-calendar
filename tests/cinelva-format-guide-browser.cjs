@@ -52,12 +52,11 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   const tops=await page.locator('.ratioPresets button').evaluateAll(b=>b.slice(2,5).map(x=>Math.round(x.getBoundingClientRect().top)));
   assert.equal(new Set(tops).size,1,'IMAX 3 buttons share one row ('+tops+')');
   await noOverflow('aspect');
-  // おすすめの判定結果: 注釈は「判定のしくみ」にまとめ、共有ボタンを出す。
+  // おすすめの判定結果: 作品詳細と同じカードに共有ボタンだけを足す。
   await page.goto(base,{waitUntil:'domcontentloaded'});
   await page.locator('#formatFilm').fill('テスト作品');await page.locator('[data-candidate-index="0"]').click();
-  await page.locator('.formatBest .fgShare').waitFor();
-  assert.equal(await page.locator('#formatResult .fgHow').count(),1);
-  assert.equal(await page.locator('#formatResult > .decisionNote',{hasText:'※'}).count(),0);
+  await page.locator('#formatResult .sfx .fgShare').waitFor();
+  assert.equal(await page.locator('#formatResult .fgHow, #formatResult .decisionNote').count(),0);
   await noOverflow('recommend');
   assert.deepEqual(errors,[]);await context.close();
   console.log('Format guide tabs: passed');

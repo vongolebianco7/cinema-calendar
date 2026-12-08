@@ -44,7 +44,7 @@ class RebrandReleaseTests(unittest.TestCase):
                 source = (ROOT / path).read_text()
                 urls = re.findall(r'''js/my-cinemap-(?:art|tools|art-direction|cinema-templates)\.js\?([^'"\s]+)''', source)
                 self.assertTrue(urls)
-                expected = 'v=20261208-speed'
+                expected = 'v=20261209-suggest'
                 self.assertTrue(all(url == expected for url in urls), urls)
 
     def test_legacy_namespaces_and_record_modules_are_preserved(self):

@@ -316,7 +316,7 @@
     }
     if(row.key==='dolby_cinema'){
       const has=[e.dolby_vision_master===true?'Vision':'',e.dolby_atmos_mix===true?'Atmos':''].filter(Boolean);
-      return has.length?'Dolby '+has.join('・')+'版あり':'Dolby版の情報は\n見つけられず';
+      return has.length?'Dolby '+has.join('・')+'版あり':'Dolby Cinema上映あり\n専用の制作情報は\n見つけられず';
     }
     return row.score>=4?'割増に見合う場面が多そう':row.score===3?'割増に見合う場面は一部':'割増に見合う場面は少なそう';
   }
@@ -325,6 +325,12 @@
     return rows.flatMap(r=>r.key!=='motion'?[{...r,format:r.key,source:r}]:
       [['4dx','4DX','official_4dx'],['mx4d','MX4D','official_mx4d']].map(([format,name,flag])=>
         ({...r,format,name,source:r,released:e[flag]===true,unavailable:e[flag]===false})));
+  }
+  // Release-wide notice that is not a screening format (e.g. a theatre certification with exclusive footage).
+  function noticeHtml(e){
+    const n=e.release_notice;
+    if(!n||!n.text||!/^https:\/\//.test(String(n.url||'')))return '';
+    return `<p class="sfxNotice"><b>${escapeHtml(n.text)}</b><a target="_blank" rel="noopener noreferrer" href="${escapeHtml(n.url)}">${escapeHtml(n.label||'公式情報')} ↗</a></p>`;
   }
   function detailSection(m,db){
     const e=evidenceFor(m,db),rows=scoreMovie(m,db),best=pickBest(rows);
@@ -348,7 +354,7 @@
     const links=all.filter(r=>r.released!==false).flatMap(r=>(r.sources||[]).filter(s=>/^https?:\/\//.test(String(s.url||''))).map(s=>[r.name,s.url]))
       .filter(([,url])=>!seen.has(url)&&seen.add(url))
       .map(([name,url])=>`<a target="_blank" rel="noopener noreferrer" href="${escapeHtml(url)}">${escapeHtml(name)}の公式情報 ↗</a>`).join('');
-    return `<section class="section detailSection sfx" data-screening-section><h3>劇場で観るなら、どの上映方式？</h3>${grid(all.filter(r=>r.released!==false))}${group('公開未確認',all.filter(r=>r.released===false&&!r.unavailable))}${group('この方式での公開なし',all.filter(r=>r.released===false&&r.unavailable))}<p class="sfxNote">料金は割増の目安（2026年12月時点）</p><div class="sfxLinks">${links}<a href="experience.html">上映方式の違いを見る →</a></div></section>`;
+    return `<section class="section detailSection sfx" data-screening-section><h3>劇場で観るなら、どの上映方式？</h3>${noticeHtml(e)}${grid(all.filter(r=>r.released!==false))}${group('公開未確認',all.filter(r=>r.released===false&&!r.unavailable))}${group('この方式での公開なし',all.filter(r=>r.released===false&&r.unavailable))}<p class="sfxNote">料金は割増の目安（2026年12月時点）</p><div class="sfxLinks">${links}<a href="experience.html">上映方式の違いを見る →</a></div></section>`;
   }
   return {detailSection,ORDER,LABELS,stars,normTitle,evidenceFor,extractedTraits,scoreMovie,pickBest,unconfirmedNote,affinityHints,renderReason};
 });

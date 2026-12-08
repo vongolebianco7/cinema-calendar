@@ -311,11 +311,11 @@
       if(imax.captured&&imax.expanded)return 'IMAX撮影で画角も広がる';
       if(imax.expanded)return 'IMAXで画角が広がる';
       if(imax.captured)return 'IMAXカメラで撮影';
-      return e.imax_dmr_only===true?'IMAX専用画角なし':'IMAX専用画角は未発表';
+      return e.imax_dmr_only===true?'IMAX専用画角なし':'IMAX専用画角は\n見つけられず';
     }
     if(row.key==='dolby_cinema'){
       const has=[e.dolby_vision_master===true?'Vision':'',e.dolby_atmos_mix===true?'Atmos':''].filter(Boolean);
-      return has.length?'Dolby '+has.join('・')+'版あり':'Dolby版の仕様は未発表';
+      return has.length?'Dolby '+has.join('・')+'版あり':'Dolby版の情報は\n見つけられず';
     }
     return row.score>=4?'割増に見合う場面が多そう':row.score===3?'割増に見合う場面は一部':'割増に見合う場面は少なそう';
   }
@@ -335,9 +335,11 @@
       const verdict=on?`<div class="sfxStars" aria-label="${r.score>0?r.score+' / 5':'点数なし'}">${stars(r.score)}</div>`:'';
       const badge=r===pick?'<span class="sfxBadge">おすすめ</span>':'';
       const line=(cls,label,text)=>`<p class="${cls}"><span>${label}</span>${escapeHtml(text)}</p>`;
-      const reason=on?line('sfxReason','今回の理由',shortReason(r.source,rows,best,e)):'';
+      const reason=on?line('sfxReason','判定の理由',shortReason(r.source,rows,best,e)):'';
+      // IMAX with no film-specific framing found: link to the guide's explanation of upscaled releases.
+      const upscale=on&&r.format==='imax'&&!imaxFilmValue(e).has?'<a class="sfxMore" href="experience.html#imax-upscale">拡大上映とは？ →</a>':'';
       const about=line('sfxAbout','方式の特徴',ABOUT[r.format]);
-      return `<div class="sfxCard${r===pick?' recommended':''}${on?'':' unreleased'}" data-format-key="${r.format}" data-released="${on}"><div class="sfxHead"><b>${escapeHtml(r.name)}</b>${badge}</div>${verdict}<div class="sfxPrice">${PRICES[r.format]}</div>${reason}${about}${traitsHtml(r.format)}</div>`;
+      return `<div class="sfxCard${r===pick?' recommended':''}${on?'':' unreleased'}" data-format-key="${r.format}" data-released="${on}"><div class="sfxHead"><b>${escapeHtml(r.name)}</b>${badge}</div>${verdict}<div class="sfxPrice">${PRICES[r.format]}</div>${reason}${upscale}${about}${traitsHtml(r.format)}</div>`;
     };
     const grid=list=>list.length?`<div class="sfxGrid">${list.map(card).join('')}</div>`:'';
     const group=(label,list)=>list.length?`<h4 class="sfxGroup">${label}</h4>${grid(list)}`:'';

@@ -13,7 +13,8 @@ html[data-theme="light"] .sfx{--sfx-card:#fffefa;--sfx-off:#eeeae2;--sfx-text:#2
 .sfx .sfxStars{font-size:13px;color:var(--sfx-gold)}
 .sfx .sfxPrice{font-size:12px}
 .sfx .sfxReason,.sfx .sfxAbout{margin:7px 0 0;font-size:13px;line-height:1.4;color:inherit}
-.sfx .sfxReason{font-weight:700}
+.sfx .sfxReason{font-weight:700;white-space:pre-line}
+.sfx .sfxReason span{white-space:normal}
 .sfx .sfxAbout{flex:1}
 .sfx .sfxReason span,.sfx .sfxAbout span{display:block;font-size:11px;font-weight:400;opacity:.7}
 .sfx .sfxPair{display:flex;gap:4px;margin-top:6px;align-items:flex-start}
@@ -27,3 +28,5 @@ html[data-theme="light"] .sfx{--sfx-card:#fffefa;--sfx-off:#eeeae2;--sfx-text:#2
 .sfx .sfxNote{margin:8px 0 0;font-size:12px;color:var(--sfx-sub)}
 .sfx .sfxLinks{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-top:2px}
 .sfx .sfxLinks a{display:inline-flex;align-items:center;min-height:40px;font-size:13px;color:var(--sfx-text);text-decoration:underline;text-underline-offset:3px}
+
+.sfx .sfxMore{display:inline-block;align-self:flex-start;margin-top:2px;padding:4px 0;font-size:12px;color:inherit;text-decoration:underline;text-underline-offset:3px}

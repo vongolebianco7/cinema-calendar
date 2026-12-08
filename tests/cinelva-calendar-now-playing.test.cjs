@@ -21,3 +21,10 @@ test('official finite screening periods include current revival and morning ten 
  assert.equal(api.matches({id:43,title:row.title},data,now),false);
  assert.equal(api.matches({id:42},{snapshot,screenings:[]},now),true);
 });
+test('a later run of a film playing today is not labelled until it starts',()=>{
+ const poster=runStart=>{const added=[];return{added,dataset:{nowFilmId:'42',runStart},querySelector:()=>null,append:x=>added.push(x)};};
+ const today=poster('2026-10-24'),later=poster('2026-10-25'),undated=poster(undefined);
+ const doc={querySelectorAll:q=>q==='[data-now-film-id]'?[today,later,undated]:[],querySelector:()=>null,createElement:()=>({}),location:{href:'https://cinelva.app/'}};
+ api.reconcile(doc,snapshot,now);
+ assert.deepEqual([today,later,undated].map(p=>p.added.length),[1,0,1]);
+});

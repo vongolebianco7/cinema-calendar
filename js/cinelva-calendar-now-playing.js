@@ -42,9 +42,9 @@
  }
  function reconcile(doc,data,now=Date.now()){
   annotate(doc);
-  const ids=activeIds(data,now);
+  const ids=activeIds(data,now),day=new Date(now+9*3600000).toISOString().slice(0,10);
   for(const poster of doc.querySelectorAll('[data-now-film-id]')){
-   const current=poster.querySelector(':scope > .cinelva-now-playing-label'),active=ids.has(poster.dataset.nowFilmId);
+   const current=poster.querySelector(':scope > .cinelva-now-playing-label'),active=ids.has(poster.dataset.nowFilmId)&&!(poster.dataset.runStart>day);
    if(!active){current?.remove();continue;}
    if(!current){const label=doc.createElement('span');label.className='cinelva-now-playing-label';label.textContent='上映中';label.title='現在の上映情報（TMDB・公式上映期間）';poster.append(label);}
   }

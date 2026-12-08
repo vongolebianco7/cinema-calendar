@@ -8,10 +8,10 @@ const { chromium, webkit } = require('playwright');
 
 const homeHtml = fs.readFileSync('index.html', 'utf8');
 const specialHtml = fs.readFileSync('specials.html', 'utf8');
-const diagnosisHtml = fs.readFileSync('vivant-diagnosis.html', 'utf8');
-assert.doesNotMatch(homeHtml, /href="vivant-diagnosis\.html" class="heroAction/);
+const diagnosisHtml = fs.readFileSync('house-diagnosis.html', 'utf8');
+assert.doesNotMatch(homeHtml, /href="house-diagnosis\.html" class="heroAction/);
 assert.match(homeHtml, /href="specials\.html">クイズ・診断<\/a>/);
-assert.match(specialHtml, /href="vivant-diagnosis\.html" class="specialAction"/);
+assert.match(specialHtml, /href="house-diagnosis\.html" class="specialAction"/);
 assert.match(specialHtml, /artFan/);
 assert.match(diagnosisHtml, /好きな映画を選んでください/);
 assert.doesNotMatch(diagnosisHtml, /鑑賞済みなら入れ替え/);
@@ -49,9 +49,9 @@ assert.match(diagnosisHtml, /class="gSearchForm"/);
     await page.goto(`http://127.0.0.1:${port}/specials.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('heading', { name: 'クイズ・診断' }).waitFor();
     await page.getByRole('link', { name: '診断する' }).click();
-    await page.getByRole('heading', { name: 'VIVANT診断' }).waitFor();
+    await page.getByRole('heading', { name: 'ハリー・ポッター寮診断' }).waitFor();
     await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
-    assert.equal(await page.evaluate(() => { const d = window.VivantDiagnosis; return d.recommendMovies(d.QUESTIONS.map(q => q.choices[0].id), [], d.FAVORITE_CHOICES.slice(0, 2).map(m => m.title)).length; }), 3, 'two favorite movies still produce three recommendations');
+    assert.equal(await page.evaluate(() => { const d = window.HouseDiagnosis; return d.recommendMovies(d.QUESTIONS.map(q => q.choices[0].id), [], d.FAVORITE_CHOICES.slice(0, 2).map(m => m.title)).length; }), 3, 'two favorite movies still produce three recommendations');
     assert.match(await page.locator('.fanNote').innerText(), /非公式ファン企画/);
     for (let question = 0; question < 12; question++) {
       assert.equal(await page.locator('.choice').count(), 4);
@@ -75,12 +75,12 @@ assert.match(diagnosisHtml, /class="gSearchForm"/);
     await page.getByRole('heading', { name: '診断結果' }).waitFor();
     assert.equal(await page.locator('.favoriteResult').count(), 0, 'selected favorite titles are not printed on the result screen');
     assert.deepEqual(errors, [], 'result rendering has no uncaught browser errors');
-    if (process.env.VIVANT_PAGE_SHOT) { await page.setViewportSize({ width: 390, height: 844 }); await page.locator('.resultActions').scrollIntoViewIfNeeded(); await page.screenshot({ path: process.env.VIVANT_PAGE_SHOT }); }
+    if (process.env.HOUSE_PAGE_SHOT) { await page.setViewportSize({ width: 390, height: 844 }); await page.locator('.resultActions').scrollIntoViewIfNeeded(); await page.screenshot({ path: process.env.HOUSE_PAGE_SHOT }); }
     assert.equal(await page.locator('.movie').count(), 3);
     assert.equal(await page.locator('.shareActions .shareButton').count(), 1, 'one general SNS share button opens the native share sheet');
     assert.equal(await page.locator('.identityBlock').count(), 2);
     const resultArt = await page.locator('.identityVisual').evaluate(el => ({ backgroundImage: getComputedStyle(el).backgroundImage, label: el.getAttribute('aria-label') }));
-    assert.match(resultArt.backgroundImage, /vivant-result-sprites\.webp/);
+    assert.match(resultArt.backgroundImage, /house-art-(gryffindor|hufflepuff|ravenclaw|slytherin)\.svg/);
     assert.match(resultArt.label, /[ぁ-んァ-ヶ一-龠]/);
     assert.ok(firstFavorite && secondFavorite && firstFavorite !== secondFavorite, 'both questions retain different selected films');
     assert.ok(!((await page.locator('.movie h3').allInnerTexts()).some(title => [firstFavorite, secondFavorite].includes(title))));
@@ -95,17 +95,17 @@ assert.match(diagnosisHtml, /class="gSearchForm"/);
       const payload = window.__sharedPayload;
       return { title: payload.title, text: payload.text, url: payload.url, files: payload.files.map(file => ({name:file.name, type:file.type, size:file.size})) };
     });
-    assert.match(shared.text, /VIVANT診断/);
+    assert.match(shared.text, /ハリー・ポッター寮診断/);
     assert.doesNotMatch(shared.text, /おすすめ映画/, 'the X post does not list the recommended films');
-    assert.match(shared.text, /https:\/\/cinelva\.app\/vivant-diagnosis/);
-    assert.equal(shared.url, 'https://cinelva.app/vivant-diagnosis');
+    assert.match(shared.text, /https:\/\/cinelva\.app\/house-diagnosis/);
+    assert.equal(shared.url, 'https://cinelva.app/house-diagnosis');
     assert.equal(shared.files.length, 1);
-    assert.equal(shared.files[0].name, 'vivant-diagnosis.png');
+    assert.equal(shared.files[0].name, 'house-diagnosis.png');
     assert.equal(shared.files[0].type, 'image/png');
     assert.ok(shared.files[0].size > 10000, 'share payload includes the generated result image');
     const imageDownload = page.waitForEvent('download');
     await page.locator('.saveCardButton').click();
-    assert.equal((await imageDownload).suggestedFilename(), 'vivant-diagnosis.png');
+    assert.equal((await imageDownload).suggestedFilename(), 'house-diagnosis.png');
     // With a share sheet, "写真に保存" opens it directly (no preview dialog).
     await page.evaluate(() => { window.__sharedPayload = null; Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true }); });
     await page.getByRole('button', { name: '写真に保存' }).click();
@@ -114,14 +114,14 @@ assert.match(diagnosisHtml, /class="gSearchForm"/);
     await page.evaluate(() => { window.__sharedPayload = null; });
     await page.getByRole('button', { name: 'Xに投稿' }).click();
     await page.waitForFunction(() => Boolean(window.__sharedPayload));
-    assert.match(await page.evaluate(() => window.__sharedPayload.text), /VIVANT診断/);
+    assert.match(await page.evaluate(() => window.__sharedPayload.text), /ハリー・ポッター寮診断/);
     assert.equal(await page.getByRole('button', { name: 'Instagramに投稿' }).count(), 1);
     // Without a share sheet, the image opens for a long-press save.
     await page.evaluate(() => { Object.defineProperty(navigator, 'share', { configurable: true, value: undefined }); Object.defineProperty(navigator, 'canShare', { configurable: true, value: undefined }); });
     await page.getByRole('button', { name: '写真に保存' }).click();
     await page.locator('.photoSaveDialog img').waitFor({ state: 'visible' });
     assert.match(await page.locator('.photoSaveDialog img').getAttribute('src'), /^blob:/, 'save-to-photos shows the image to long-press');
-    if (process.env.VIVANT_SHOT) { const data = await page.locator('.photoSaveDialog img').evaluate(async img => { const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext('2d').drawImage(img, 0, 0); return c.toDataURL('image/png'); }); require('fs').writeFileSync(process.env.VIVANT_SHOT, Buffer.from(data.split(',')[1], 'base64')); }
+    if (process.env.HOUSE_SHOT) { const data = await page.locator('.photoSaveDialog img').evaluate(async img => { const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext('2d').drawImage(img, 0, 0); return c.toDataURL('image/png'); }); require('fs').writeFileSync(process.env.HOUSE_SHOT, Buffer.from(data.split(',')[1], 'base64')); }
     await page.locator('.photoSaveClose').click();
     assert.equal(await page.locator('.movie .replace').count(), 0, 'watched replacement copy and controls are removed');
     const saved = await page.evaluate(() => Object.fromEntries(['cinelva-library-records-v2','cinemap-viewing-records-v1','cinelva-want-to-watch-v1'].map(key => [key, localStorage.getItem(key)])));
@@ -142,11 +142,11 @@ assert.match(diagnosisHtml, /class="gSearchForm"/);
       await page.setViewportSize({ width, height: 844 });
       await home.setViewportSize({ width, height: 844 });
       const dimensions = async target => target.evaluate(() => ['.gNav','.gBrandImage','.gBrandWord','.gSearchForm','.gMenuBtn'].map(selector => { const el=document.querySelector(selector),r=el.getBoundingClientRect(),s=getComputedStyle(el); return [selector,Math.round(r.width),Math.round(r.height),s.fontFamily]; }));
-      assert.deepEqual(await dimensions(page), await dimensions(home), `VIVANT header matches shared header at ${width}px`);
+      assert.deepEqual(await dimensions(page), await dimensions(home), `house header matches shared header at ${width}px`);
     }
     await home.close();
     assert.deepEqual(errors, [], 'no uncaught browser errors');
-    console.log(`VIVANT diagnosis ${process.env.CINELVA_BROWSER || 'chromium'} 320px/390px journey passed; shared header matched, twelve answer checks and two disjoint nine-film poster rounds were visible; three recommendation columns and saved data were preserved.`);
+    console.log(`house diagnosis ${process.env.CINELVA_BROWSER || 'chromium'} 320px/390px journey passed; shared header matched, twelve answer checks and two disjoint nine-film poster rounds were visible; three recommendation columns and saved data were preserved.`);
     await context.close();
   } finally {
     if (browser) await browser.close();

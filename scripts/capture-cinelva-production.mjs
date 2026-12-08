@@ -78,12 +78,12 @@ try {
   let response = null;
   let resultReady = false;
   let resultImages = [];
-  let resultPath = path.join(out, '12-vivant-diagnosis-result.png');
+  let resultPath = path.join(out, '12-house-diagnosis-result.png');
   let resultDimensions = null;
   let successfulAttempt = null;
   for (let attempt = 0; attempt < 8 && !resultReady; attempt++) {
     errors.length = 0;
-    response = await page.goto(base + '/vivant-diagnosis.html', { waitUntil: 'domcontentloaded', timeout: 45000 });
+    response = await page.goto(base + '/house-diagnosis.html', { waitUntil: 'domcontentloaded', timeout: 45000 });
     try { await page.waitForLoadState('networkidle', { timeout: 20000 }); } catch {}
     await page.evaluate(() => document.fonts?.ready);
     // Answer until the result appears, so the capture follows however many questions the page has.
@@ -119,8 +119,8 @@ try {
     }
   }
   const resultItem = {
-    name: '12-vivant-diagnosis-result',
-    route: '/vivant-diagnosis.html',
+    name: '12-house-diagnosis-result',
+    route: '/house-diagnosis.html',
     status: response?.status() ?? null,
     filename: resultPath,
     dimensions: resultDimensions,

@@ -4,7 +4,7 @@ const test = require('node:test');
 const fs = require('node:fs');
 const path = require('node:path');
 const quiz = require('../js/cinelva-poster-quiz.js');
-const diagnosis = require('../js/vivant-diagnosis.js');
+const diagnosis = require('../js/house-diagnosis.js');
 
 test('ポスタークイズは古い画面部品を再利用しないようHTMLを再検証し、実行部品とカタログを版指定する', () => {
   const html = fs.readFileSync(path.join(__dirname, '../poster-quiz.html'), 'utf8');

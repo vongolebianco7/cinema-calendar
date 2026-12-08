@@ -93,6 +93,10 @@ jobs:
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: python scripts/update_availability.py
+      - name: Complete film details for list screens
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: python scripts/enrich_movie_details.py
       - name: Audit per-title streaming observation freshness
         if: always()
         run: |

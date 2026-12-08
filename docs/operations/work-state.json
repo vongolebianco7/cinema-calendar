@@ -1,247 +1,55 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-08T00:30:00.000Z",
-  "status": "in_progress",
+  "updated_at": "2026-12-08T14:40:00.000Z",
+  "status": "merged",
   "issue": 239,
   "base_branch": "main",
-  "base_sha": "36aa359fc988941ece754592e1f860320a75c6d1",
-  "branch": "claude/fix-dashboard-cls",
-  "head_sha": "2b0710323164101920418e41fded125aeef2c00b",
-  "pull_request": {
-    "number": 1040,
-    "url": "https://github.com/vongolebianco7/cinema-calendar/pull/1040",
-    "state": "open"
-  },
-  "open_pull_requests": [
-    {
-      "number": 1040,
-      "title": "My Cinelva: ダッシュボードCLS修正",
-      "note": "main の Scored mobile basics 失敗(#1027起因、390px CLS 0.195)の修正。ローカルで4ケースCLS 0"
-    },
-    {
-      "number": 1039,
-      "title": "上映方式: IMAX根拠の追加と初期表示の改善",
-      "note": "別チャットで作業中。他のチャットは触らない"
-    },
-    {
-      "number": 1038,
-      "title": "映画を探す・映画館: 小さな注記を減らす",
-      "note": "取り消されたCIを再実行中。緑ならマージ可"
-    },
-    {
-      "number": 1028,
-      "title": "権利対応: TMDB帰属・商標・109 robots.txtガード",
-      "note": "CI再実行中。109シネマズのサイトポリシー本文はオーナーの目視確認待ち(HUMAN_REQUIRED)"
-    }
-  ],
+  "base_sha": "82edb01",
+  "branch": "claude/audit-fixes",
+  "open_pull_requests": [],
   "work_items": [
     {
-      "id": "P1-POSTER-QUIZ-300",
-      "title": "ポスタークイズの出題母数・円ヒント・スキップ改善",
-      "status": "production_verified",
-      "issue": 239,
-      "pr": 947,
-      "acceptance": "評価7.3以上・投票100件以上の既存ランキングから300作品を採用。知名度帯を混ぜ、10問をランダム出題。初期1円、ヒントごとに小円を追加して最大10円。10点/問で100点満点。スキップボタンを明瞭にし、Cloudflare配信の本番で300件カタログを確認。"
-    },
-    {
-      "id": "P0-593-POSTERS",
-      "title": "Cross-screen poster recovery",
-      "status": "production_verified",
-      "issue": 593,
-      "acceptance": "Issue #593 is closed after production evidence; do not reopen unless fresh failures are measured."
-    },
-    {
-      "id": "P0-244-DECEMBER-COVERAGE",
-      "title": "Publish verified December streaming additions",
-      "status": "deployment_pending",
-      "issue": 244,
-      "pr": 891,
-      "acceptance": "The merged 468-row source and nine December entries still require production confirmation; the matching Vercel deployment was canceled."
-    },
-    {
-      "id": "P0-244-RELEASE-DISCOVERY",
-      "title": "Automate permitted streaming premiere discovery",
-      "status": "blocked",
-      "issue": 244,
-      "acceptance": "Only permitted sources may auto-add dated titles; no licensed premiere feed has been identified for most providers, so keep unverified discovery disabled."
-    },
-    {
-      "id": "P0-243-QUALITY-MONITORING",
-      "title": "Complete cross-screen quality monitoring",
-      "status": "in_progress",
-      "issue": 243,
-      "acceptance": "Quality gate passes locally; full production route/data freshness and real-device Safari verification remain outstanding."
-    },
-    {
-      "id": "P1-242-USER-UI-REFINEMENTS",
-      "title": "Verify current user-requested UI fixes",
-      "status": "deployment_pending",
-      "issue": 242,
-      "acceptance": "Current main contains the calendar, search, streaming, cinema pricing, VIVANT, and feedback UI changes; public production acceptance is blocked."
-    },
-    {
-      "id": "P1-683-BEST10-USER-REFINEMENTS",
-      "title": "Verify My Best 10 fixes",
-      "status": "deployment_pending",
-      "issue": 683,
-      "acceptance": "Current main contains the year-aware Best 10 and image/save improvements; public iPhone Safari acceptance is blocked."
-    },
-    {
-      "id": "P1-585-FEEDBACK",
-      "title": "Verify feedback intake and analytics",
-      "status": "deployment_pending",
-      "issue": 585,
-      "acceptance": "Feedback form no longer asks for email; verify submission, admin triage, and analytics on the deployed service."
-    },
-    {
-      "id": "P0-952-STATIC-ETAG-AND-MOBILE-DETAIL",
-      "title": "Static JSON ETag revalidation and mobile movie-detail alignment",
-      "status": "merged",
-      "issue": 239,
-      "pr": 952,
-      "acceptance": "PR #952 merged as 1946472551bf82618d92b083f6f8d9fa5b486926 after exact-head required CI passed. Repeat availability.json request returned HTTP 304 with zero body bytes; this is not an initial-load timing claim."
-    },
-    {
-      "id": "P1-953-PRODUCTION-SCREENSHOTS",
-      "title": "Capture complete iPhone WebKit marketing screenshot set",
-      "status": "blocked",
-      "issue": 239,
-      "pr": 953,
-      "acceptance": "PR #953 merged as 1a05f9c5772f5e1a9abaf7006d757b09b7e83006 after exact-head checks passed. Post-merge run 46465080926 timed out waiting 45 seconds for all three VIVANT recommendation posters. Partial artifact ID 15400293382 contains 11 screen captures and a report; full VIVANT result capture remains incomplete."
-    },
-    {
-      "id": "P0-MAIN-CI-CLS-1027",
-      "title": "My Cinelva ダッシュボードのCLS回帰",
+      "id": "LIST-DETAILS",
+      "title": "配信中一覧とカレンダーの上映時間・公開日・並び順",
       "status": "pr_created",
-      "pr": 1040,
-      "acceptance": "tests/product/performance-score.mjs の 390/1280px × 0/1000件 がすべて pass。main の Scored mobile basics が緑。"
+      "acceptance": "データ更新後に件数を確認し、本番の画面で表示を確認する。"
     },
     {
-      "id": "P2-ROUTE-AUDIT-WEBKIT-TIMEOUT",
-      "title": "route audit shard3 WebKit の240sタイムアウト(critic.html 1280 dark)",
-      "status": "planned",
-      "acceptance": "main で連続3回 shard3 が成功、または原因特定"
+      "id": "IPHONE-ACCEPTANCE",
+      "title": "My Best 10 の画像保存を iPhone 実機で確認 (#683)",
+      "status": "blocked",
+      "acceptance": "所有者の実機確認が必要。"
+    },
+    {
+      "id": "FEEDBACK-LIVE",
+      "title": "ご意見フォームの本番保存確認",
+      "status": "blocked",
+      "acceptance": "本番への送信テストは所有者が行う。管理画面まわりは当面見送り (2026-12-07)。"
+    },
+    {
+      "id": "SHOWTIMES",
+      "title": "109シネマズの上映時刻",
+      "status": "blocked",
+      "acceptance": "掲載許可の返答があるまで停止 (2026-12-03)。"
+    },
+    {
+      "id": "THEATER-DIRECTORY",
+      "title": "映画館一覧 (OpenStreetMap) の更新",
+      "status": "blocked",
+      "acceptance": "全国一括の Overpass 取得は無人実行に広すぎるため停止中。取得を分割する方式の判断が必要。"
     }
   ],
   "verification": [
-    {
-      "check": "Poster quiz exact-head CI 2026-11-30",
-      "result": "Code head bb071179ce564956b1f25223305180289c74c984 passed Autonomous quality gate 46437057093, smoke 46437057080, Validate frontend 46437057064, and backend build 46437057152. Receipt-only final head a96b0fb8bdd336b4dcc6074938831f962c3aa82f passed Autonomous 46438450958, smoke 46438451079, Validate frontend 46438450845, and backend build 46438450941. PR #947 merged as 50f18c8691e6bc719cbef881f880581b149e0243."
-    },
-    {
-      "check": "Cloudflare production poster quiz 2026-11-30",
-      "result": "Cloudflare-facing https://cinelva.app/ served the merged quiz page and JavaScript. The live data/poster-quiz-catalog.json returned 300 unique questions; page copy reports 300 works, CSS exposes 5.5% circles, JS allows nine added hints. Current main a134fce8738fd2f1629b61d3b84e2b704b49150c has a successful pages build and deployment run 46439693273. Chromium and WebKit mobile smoke passed."
-    },
-    {
-      "check": "Live state 2026-11-23 02:16 JST",
-      "result": "main 49826243044a4df88ba9542fc86691edd29a7a91 after the normal now-playing and anime-TV generated-data writers; #239/#244 open; #593 closed; PR #888 merged."
-    },
-    {
-      "check": "Canonical public JSON",
-      "result": "boxoffice.json HTTP 200: 1,808 by-year + 100 all-time rows, poster gaps 0. streaming.json HTTP 200: 465 rows, poster gaps 0, six December 2026 rows. source-status.json HTTP 200, generated 2026-11-22T17:14:35.192Z."
-    },
-    {
-      "check": "Merged implementation",
-      "result": "PR #888 merged at 5301f58ea42d2c5cfe742a702a9778dd83fe0aa9. source_url and optional region_source_url now must match the selected service's reviewed_premiere_hosts; arbitrary HTTPS and cross-service hosts fail before atomic replacement."
-    },
-    {
-      "check": "Exact-head CI",
-      "result": "Source head e9b08ad7 passed Autonomous 45036702530, smoke 45036702463, frontend 45036702426, backend 45036702589 and Full Python 45036702472. Final tip dda9a75d passed Autonomous 45047596032, smoke 45047596112, frontend 45047596026, backend 45047596192, Full Python 45047596036, mobile 45047596028, scorecard 45047596050 and visual QA 45047596075."
-    },
-    {
-      "check": "Vercel production",
-      "result": "Exact merge SHA 5301f58ea42d2c5cfe742a702a9778dd83fe0aa9 reached READY as deployment dpl_CH7h1Hbyz9iJ5gqAvzWrhhaVGgpR. No manual deployment."
-    },
-    {
-      "check": "Ordinary official refresh",
-      "result": "Run 45048269309 accepted the current supplements and succeeded through validation, enrichment, import, poster/runtime backfill, official candidate discovery and source-status generation. Only final generated-data commit failed when concurrent now-playing commit 2b9a07a4 moved main and conflicted during safe rebase; no rerun was dispatched."
-    },
-    {
-      "check": "Live state 2026-11-23 03:13 JST",
-      "result": "main 14f555a2817e2d5e69ce6cae7d11ecb64df03068; #239/#244 open; #593 closed. Canonical boxoffice JSON HTTP 200 with 1,908 rows and zero poster gaps; streaming JSON HTTP 200 with 465 rows and zero poster gaps."
-    },
-    {
-      "check": "PR #890 exact source CI",
-      "result": "Source head 747b39261ab18e6f658ed5664255a7c744ad7c2f passed Autonomous 45052805004, smoke 45052804968, frontend 45052804983, backend 45052804990, Full Python 45052804982, mobile 45052804979, completeness 45052805009 and visual QA 45052804966. Executable digest bfe23e06e4e13054233d0c562225363d17113255c655116796fffdc2c7339e1d."
-    },
-    {
-      "check": "Generated-data writer serialization",
-      "result": "refresh-official-streaming now shares cinema-database-write with movie, now-playing and TV writers. cancel-in-progress remains false; bounded rebase/push retries and last-known-good publication behavior remain unchanged."
-    },
-    {
-      "check": "Live state 2026-11-23 before this change",
-      "result": "Main 4b783db37908ad027b3bddaf2661b7081202376e after ordinary official streaming candidate refresh; open PR #879 remains unrelated; #239/#244 open and #593 closed."
-    },
-    {
-      "check": "Pre-change public data",
-      "result": "Canonical streaming.json HTTP 200, 465 rows, no poster gaps, six December rows, all Netflix."
-    },
-    {
-      "check": "Focused implementation tests",
-      "result": "33 refresh/import/normalization tests passed, including January 2027 reviewed-fixture refresh and catalog import. Full quality gate passed before adding the final 2027 regression case; rerun required."
-    },
-    {
-      "check": "PR #891 source CI and mergeability",
-      "result": "PR head 847580c is mergeable. Initial check suite was triggered on prior draft commit b159db6; the canonical WOWOW URL was then corrected and exact-head checks are pending. Local full quality gate and focused 33-test suite pass."
-    },
-    {
-      "check": "December multi-service isolated publication simulation",
-      "result": "On latest observed main f0b56a7, refresh + approved poster enrichment + atomic import preserved 465 existing rows, appended 3, produced 468 total and 9 December service rows (Netflix 6, Prime Video 1, WOWOW 2) with zero missing December posters."
-    },
-    {
-      "check": "Local quality and future-month regression",
-      "result": "python scripts/quality_gate.py passed; 33 focused refresh/import/normalization tests passed, including a synthetic January 2027 release flowing to catalog with TMDB identity."
-    },
-    {
-      "check": "PR #891 exact-source required CI",
-      "result": "Head a37f34b10094c7212d45bce73e27b7c53a615e66: Autonomous quality gate run 45078862912 passed, including Chromium/WebKit iPhone-width smoke; CINELVA smoke 45078862839 passed; Validate frontend 45078862727 passed; Reproducible backend build 45078862719 passed. Executable digest f51a728e994700b05a50561cfea234626adf6e325915b18080d6855c86216ee9."
-    },
-    {
-      "check": "Official feed discovery observation",
-      "result": "Current candidate snapshot generated 2026-11-22T22:20:59.947430Z: 3 official RSS/Atom feeds checked, 26 candidates, one verified-catalog match. Candidate discovery does not independently establish release dates/movie IDs and did not auto-add titles."
-    },
-    {
-      "check": "2026-11-23 current-main audit and local quality gate",
-      "result": "GitHub main is 41fd1f8871c66bc255c9770fba9604162aa689c8. No open PRs found; PRs #891 and #879 are merged. Python scripts/quality_gate.py passed on this exact main: 608 Node tests passed, Python/compliance/data checks completed, final QUALITY GATE PASSED. Recent UI changes are already in main: #895 cinema pricing logos, #897/#898 calendar poster sizing, #879/#899 VIVANT poster choice and check/header, and commit 8f97782 applies the remaining user feedback. Vercel deployment remains blocked by HTTP 402."
-    },
-    {
-      "check": "Checkpoint documentation PR #900",
-      "result": "Two documentation files record the current main, tests, open issues and deployment block. Local state schema and git diff checks pass; PR checks are pending."
-    },
-    {
-      "check": "PR #952 and #953 CI plus post-merge capture — 2026-12-01 JST",
-      "result": "PR #952 head 67325803ca4dfb32e227da76590303cdb8ef4b04: Autonomous quality gate 46461514640, CINELVA smoke 46461514696, frontend 46461514769, backup safety 46461514710, isolated Pages stage 46461514904, Full Python contract 46461514899, brand identity 46461514627, backend build 46461514750 all succeeded; merged as 1946472551bf82618d92b083f6f8d9fa5b486926. PR #953 head 4842a0046a3c1df5a176556001de528e244fdb1a: smoke 46463930609, scorecard 46463930815, quality gate 46463930711, frontend 46463930629, backend build 46463930699 all succeeded; merged as 1a05f9c5772f5e1a9abaf7006d757b09b7e83006. Post-merge capture run 46465080926 failed at VIVANT poster readiness (45-second timeout); partial artifact 15400293382 was uploaded."
-    },
-    {
-      "check": "Cloudflare Worker production deploy and health probe — 2026-12-01 JST",
-      "result": "Root cause of reproducible /api/health HTTP 500 on the 2nd request: \"Cannot perform I/O on behalf of a different request\" (module-level Prisma/Neon WebSocket reused across requests), observed via wrangler tail. Fixed in #977 (neonConfig.poolQueryViaFetch=true). Deploy workflow run 46540940079 succeeded; probe returned 200 x5 with no exceptions. Also fixed: wrangler tail --sampling-rate 1 rejected by wrangler 4.169.0 (#961), pretty-printed tail JSON parsing (#972), redacted stderr/exception diagnostics (#959, #968), WebKit browser-test isolation (#954, #957). Production Pages publication succeeded after receipt renewals. Workers Logs persistence was NOT enabled (cost under the new Observability pricing from 2026-12-01 is unverified; free-only constraint)."
-    },
-    {
-      "check": "#244 December streaming coverage — 2026-12-01 JST",
-      "result": "data/streaming.json generated_at 2026-11-30T14:53:56Z has 112 entries dated 2026-12 (Netflix 29, Prime Video 42, Hulu 26, FOD 12, WOWOW 2, Disney+ 1), up from 6 on 2026-11-23. The four Netflix titles named in #244 (デイズド・アンド・クリスマス 12/2, ペルマフロスト 12/10, バッド・デイ 12/11, ギミ・サム・シュガ 12/16) are present with Netflix official sources and TMDB IDs. #244 stays open: reproducible discovery->verification->publication evidence and per-service coverage reporting are still required."
-    }
+    "scripts/quality_gate.py passed on 2026-12-08 for claude/audit-fixes"
   ],
   "blockers": [
-    "No licensed premiere-date or change/cancellation feeds were identified for most streaming providers; do not infer availability or cancellation.",
-    "Marketing screenshot artifact completeness (PR #953 follow-up) not yet verified after #955 retry fix; production screenshot workflow succeeded on 7964d30 but visual acceptance is unchecked."
+    "iPhone 実機確認",
+    "109シネマズの掲載許可"
   ],
   "deployment": {
-    "status": "production_verified",
-    "canonical_url": "https://cinelva.app/",
-    "production_verified": true,
-    "change_live": true,
-    "latest_main_sha": "41bbfbb419c065df95c127515d1e8e75f0cc2166",
-    "latest_ready_sha": "a134fce8738fd2f1629b61d3b84e2b704b49150c",
-    "latest_ready_url": "https://cinelva.app/",
-    "visual_acceptance_verified": false,
-    "asset_acceptance_verified": true,
-    "cloudflare_worker_production": "deploy workflow run 46540940079 succeeded on 2026-12-01 JST; /api/health probe 5/5 HTTP 200"
+    "status": "deployment_pending",
+    "note": "Cloudflare Pages。Vercel は使っていない。"
   },
-  "safety": [
-    "No viewing history, rating, review, bookmark, backup, or database rows changed.",
-    "No scraping, paid service, billing action, user secret, alternate account, or Vercel deployment was used.",
-    "Cinelva public production was verified through the Cloudflare-facing canonical domain; mobile visual CI passed in Chromium and WebKit."
-  ],
-  "next_action": "After exact-source CI on this PR head, add receipt-only commit to quality/production-proof.json, merge, then re-run blocked data refresh workflows.",
-  "last_action": "Merged #1220 (Christmas Bordeaux background/layout); renewing exact-source receipt for combined main tree after #1221."
+  "next_action": "claude/audit-fixes のCI確認後にマージし、Update movie data を実行して件数を確認する。",
+  "last_action": "2026-12-08 総点検の指摘への対応。"
 }

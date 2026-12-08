@@ -97,7 +97,7 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
     assert.equal(new URL(await netflix.getAttribute('href')).searchParams.get('q'),'短い作品');
     assert.equal(await netflix.evaluate(e=>e.getBoundingClientRect().height>=44),true);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-    assert.equal(await panel.locator('.watchProviderLink').count(),4);assert.equal(await panel.locator('.watchProviderLink img').count(),4);assert.equal(await panel.locator('.watchProviderGroup').count(),3);assert.equal(await panel.locator('.watchProviderColumns').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),3);
+    assert.equal(await panel.locator('.watchProviderLink').count(),4);assert.equal(await panel.locator('.watchProviderLink .svcTag').count(),4);assert.equal(await panel.locator('.watchProviderGroup').count(),3);assert.equal(await panel.locator('.watchProviderColumns').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),3);
     const popupPromise=page.waitForEvent('popup');await netflix.click();const popup=await popupPromise;await popup.waitForLoadState('domcontentloaded');assert.equal(new URL(popup.url()).hostname,'www.netflix.com');await popup.close();
     await page.screenshot({path:`artifacts/reported-audit/${process.env.CINELVA_BROWSER||'chromium'}-${theme}-${prefix?'prefix':'root'}-providers.png`});
     assert.deepEqual(errors,[]);

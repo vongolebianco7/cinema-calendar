@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const html=fs.readFileSync('search.html','utf8');
 const code=html.slice(html.indexOf('function watchProvidersHtml('),html.indexOf('function viewingTimelineHtml('));
 const context={URL,encodeURIComponent,E:s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))};
-vm.runInNewContext(code,context);
+vm.createContext(context);vm.runInContext(fs.readFileSync('js/cinelva-service-tags.js','utf8'),context);vm.runInContext(code,context);
 const render=(movie,av)=>{assert.equal(typeof context.watchProvidersHtml,'function','shared provider renderer exists');return context.watchProvidersHtml(movie,av)};
 test('separates subscriptions, free, rental and purchase and makes provider searches actionable',()=>{
  const out=render({id:157336,title:'インターステラー & 宇宙'},{flatrate:['Netflix','Netflix','Amazon Prime Video'],rent:['Amazon Video'],buy:['Apple TV Store'],free:['YouTube']});
@@ -26,4 +26,4 @@ test('provider controls are used by both shared detail routes before long work i
 
 test('U-NEXT uses the official freeword search route',()=>{const out=render({id:42,title:'短い作品'},{flatrate:['U-NEXT']});assert.ok(out.includes('https://video.unext.jp/freeword?query='));});
 
-test('compact three columns use validated service icons and retain free labels',()=>{const out=render({id:42,title:'作品'},{flatrate:['Netflix'],free:['YouTube'],rent:['Amazon Video'],logos:{Netflix:'/logo.png',YouTube:'https://evil.example/a.png'}});assert.match(out,/>視聴可能なサービス</);assert.equal((out.match(/class="watchProviderGroup"/g)||[]).length,3);assert.match(out,/https:\/\/image.tmdb.org\/t\/p\/w92\/logo.png/);assert.ok(!out.includes('evil.example'));assert.match(out,/<small>無料<\/small>/);assert.match(out,/aria-label="Netflixで検索"/);});
+test('compact three columns use the shared service tags and retain free labels',()=>{const out=render({id:42,title:'作品'},{flatrate:['Netflix'],free:['YouTube'],rent:['Amazon Video'],logos:{Netflix:'/logo.png',YouTube:'https://evil.example/a.png'}});assert.match(out,/>視聴可能なサービス</);assert.equal((out.match(/class="watchProviderGroup"/g)||[]).length,3);assert.match(out,/class="svcTag netflix">Netflix</);assert.ok(!out.includes('<img'));assert.ok(!out.includes('evil.example'));assert.match(out,/<small>無料<\/small>/);assert.match(out,/aria-label="Netflixで検索"/);});

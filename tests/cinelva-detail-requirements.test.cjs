@@ -42,7 +42,7 @@ test('light mode renders format cards legibly and marks one recommendation', () 
     assert.match(page, /assets\/screening-section\.css/);
   }
   assert.match(theme, /html\[data-theme="light"\] #detail \.formatCompact/);
-  assert.match(theme, /\.experienceFitCard\.recommended/);
+  assert.match(fs.readFileSync('assets/screening-section.css', 'utf8'), /\.sfxCard\.recommended/);
 });
 
 test('Godzilla Minus Zero recommends IMAX from its official format evidence', () => {

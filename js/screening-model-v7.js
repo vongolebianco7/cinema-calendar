@@ -271,16 +271,82 @@
     return `<div class="screeningReason">${row.reason}</div><div class="screeningEvidenceState">${row.availability}</div>${src}`;
   }
   // The one detail-screen presentation, shared by the calendar and work search so both read identically.
-  const EXP_TAB={imax:'aspect',dolby_cinema:'visual',motion:'special',screenx:'screenx'};
   const escapeHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  // Surcharge guide. Must match SURCHARGES in js/cinelva-format-guide.js.
+  const PRICES={standard:'追加なし',imax:'+500〜800円',dolby_cinema:'+600〜700円',screenx:'+600〜700円','4dx':'+1,000〜1,200円',mx4d:'+1,100〜1,300円'};
+  const O='#ef9f27',W='#f1efe8',G='#888780';
+  const dots=(list,color)=>list.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="${color}"/>`).join('');
+  const line=(d,color=O,width=1.8)=>`<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const screen=(y,h)=>`<rect x="3" y="${y}" width="50" height="${h}" fill="${W}"/>`;
+  const seats=[17,24,31].map(y=>[17,24.5,32,39.5].map(x=>`<path d="M${x-2.5} ${y+2}v-3q0-2 2.5-2t2.5 2v3z" fill="${G}"/>`).join('')).join('');
+  const speakers=`<rect x="14" y="3" width="28" height="3" fill="${W}"/>`+seats+dots([[8,6],[48,6],[6,19],[50,19],[6,31],[50,31]],W);
+  const chair=(transform,color=W)=>`<path transform="${transform}" d="M22 11V25H35M28 25V32M21 32H34" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round"/>`;
+  const ART={
+    picture:{standard:screen(9.5,21),imax:screen(7,26),
+      dolby_cinema:`<rect x="3" y="9.5" width="50" height="21" fill="#000" stroke="${G}"/><circle cx="28" cy="20" r="5" fill="#fff"/>`,
+      screenx:`<path d="M3 7L15 13V27L3 33ZM53 7L41 13V27L53 33Z" fill="#b4b2a9"/><rect x="15" y="13" width="26" height="14" fill="${W}"/>`},
+    sound:{standard:speakers,imax:speakers+dots([[22,11],[34,11]],O),dolby_cinema:speakers+dots([[18,13],[28,11],[38,13],[20,37],[36,37]],O),screenx:speakers},
+    motion:{'4dx':chair('rotate(-22 28 28)',G)+chair('rotate(22 28 28)')+line('M12 12Q28-2 44 12M12 6V12H18M44 6V12H38'),
+      mx4d:chair('')+line('M13 35V29M10 32L13 29L16 32M44 35V29M41 32L44 29L47 32M10 12l3 3-3 3 3 3M46 12l-3 3 3 3-3 3')}
+  };
+  const SPECS={standard:['2.39:1が一般的','5.1/7.1ch'],imax:['1.90:1・GT 1.43:1','12chの館も'],dolby_cinema:['深い黒と明暗','Dolby Atmos'],screenx:['左右にも映像','音は劇場しだい'],'4dx':['劇場全体で演出'],mx4d:['座席まわりが中心']};
+  const ICONS={'水':'M8 2C5 6 4 8 4 10a4 4 0 0 0 8 0c0-2-1-4-4-8z','風':'M1 6h8a2 2 0 1 0-2-2M1 10h11a2 2 0 1 1-2 2','香り':'M5 14c-3-3 3-5 0-8M11 14c-3-3 3-5 0-8M8 8c-2-2 2-4 0-6','光':'M9 1L3 9h4l-1 6 7-9H9z','煙':'M4 12a3 3 0 0 1 0-6 4 4 0 0 1 8 0 3 3 0 0 1 0 6z','雪':'M8 1v14M2 4.5l12 7M14 4.5l-12 7'};
+  const EFFECTS={'4dx':['水','風','香り','光','煙','雪'],mx4d:['水','風','香り','光']};
+  const MOTION_LABEL={'4dx':'大きく<br>傾く',mx4d:'細かく<br>突き上げ'};
+  const figure=(label,art)=>`<figure class="sfxFig"><svg viewBox="0 0 56 40" aria-hidden="true"><rect width="56" height="40" rx="3" fill="#2c2c2a"/>${art}</svg><figcaption>${label}</figcaption></figure>`;
+  function traitsHtml(key){
+    const note=`<p class="sfxSpec">${SPECS[key].join('<br>')}</p>`;
+    if(!EFFECTS[key])return `<div class="sfxPair">${figure(key==='dolby_cinema'||key==='screenx'?'画角・映像':'画角',ART.picture[key])}${figure('音響',ART.sound[key])}</div>${note}`;
+    const icons=EFFECTS[key].map(n=>`<span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${ICONS[n]}" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>${n}</span>`).join('');
+    return `<div class="sfxPair">${figure('揺れ方<br>'+MOTION_LABEL[key],ART.motion[key])}<div class="sfxFig sfxEffects" aria-label="演出">${icons}</div></div>${note}`;
+  }
+  // Reasons use only release, capture, framing, sound-mix and price facts; never the film's content.
+  function shortReason(row,rows,best,e){
+    const imax=imaxFilmValue(e);
+    if(row.key==='standard'){
+      const special=rows.filter(r=>r.key!=='standard'&&r.released);
+      if(row!==best)return '追加料金なしで観たい人向け';
+      if(!special.length)return '追加料金なし。特殊上映は公開未確認';
+      return imax.has||e.dolby_vision_master===true||e.dolby_atmos_mix===true?'追加料金なしで観られる':'コスパ最良。\n専用画角の案内なし';
+    }
+    if(row.key==='imax'){
+      if(imax.captured&&imax.expanded)return 'IMAXカメラ撮影で画角も広がる';
+      if(imax.expanded)return 'IMAXで画角が広がる';
+      if(imax.captured)return 'IMAXカメラで撮影';
+      return e.imax_dmr_only===true?'通常版の画面を拡大した上映':'割増は大画面と音の分';
+    }
+    if(row.key==='dolby_cinema'){
+      const has=[e.dolby_vision_master===true?'Vision':'',e.dolby_atmos_mix===true?'Atmos':''].filter(Boolean);
+      return has.length?'Dolby '+has.join('・')+'版あり':'割増は明暗と立体音響の分';
+    }
+    if(row.key==='screenx')return '割増は左右に広がる映像の分';
+    return row.score<=2?'割増に見合う場面は限られそう':'割増は座席の動きと演出の分';
+  }
+  // 4DX and MX4D share one score but are separate cards, each released only when confirmed.
+  function displayRows(rows,e){
+    return rows.flatMap(r=>r.key!=='motion'?[{...r,format:r.key,source:r}]:
+      [['4dx','4DX','official_4dx'],['mx4d','MX4D','official_mx4d']].map(([format,name,flag])=>
+        ({...r,format,name,source:r,released:e[flag]===true,unavailable:e[flag]===false})));
+  }
   function detailSection(m,db){
-    const rows=scoreMovie(m,db),best=pickBest(rows);
-    const cards=rows.filter(x=>x.released!==false).map(x=>{
-      const linkedSrc=(x.sources||[]).filter(a=>/^https?:\/\//.test(String(a.url||'')));const src=linkedSrc.length?`<div class="small" style="margin-top:6px">${linkedSrc.map(a=>/^https?:\/\//.test(String(a.url||''))?`<a target="_blank" rel="noopener noreferrer" href="${escapeHtml(a.url)}">${escapeHtml(a.label||'公式情報')} ↗</a>`:`<span>${escapeHtml(a.label)}</span>`).join('　')}</div>`:'';
-      const more=EXP_TAB[x.key]?`<a class="experienceFormatLink" href="experience.html?tab=${EXP_TAB[x.key]}">${escapeHtml(x.name)}の違いを見る →</a>`:'';
-      return `<div class="experienceFitCard${Number(x.score)>=4?' best':''}${x===best?' recommended':''}" data-format-key="${x.key}"><span><b>${escapeHtml(x.name)}</b>${x===best?'<small class="formatCompactRecommended">おすすめ</small>':''}<em class="experienceStars" aria-label="${x.score>0?x.score+' / 5':'点数なし'}">${stars(x.score)}</em></span><small>${escapeHtml(x.reason)}</small>${src}${more}</div>`;
-    }).join('');
-    return `<section class="section detailSection experienceFit" data-screening-section><h3>劇場で観るなら、どの上映方式？</h3><div class="experienceFitGrid">${cards}</div><p class="small" style="margin-top:9px">★は相性の目安です。上映の有無は劇場公式でご確認ください。</p><a class="experienceTheaterLink" href="experience.html">上映方式の違いを見る →</a></section>`;
+    const e=evidenceFor(m,db),rows=scoreMovie(m,db),best=pickBest(rows);
+    const SHOW=['standard','imax','dolby_cinema','screenx','4dx','mx4d'];
+    const all=displayRows(rows,e).sort((a,b)=>SHOW.indexOf(a.format)-SHOW.indexOf(b.format));
+    const pick=all.find(r=>r.source===best&&r.released!==false);
+    const card=r=>{
+      const on=r.released!==false;
+      const verdict=on?`<div class="sfxStars" aria-label="${r.score>0?r.score+' / 5':'点数なし'}">${stars(r.score)}</div>`:'';
+      const badge=r===pick?'<span class="sfxBadge">おすすめ</span>':'';
+      const reason=on?`<p class="sfxReason">${escapeHtml(shortReason(r.source,rows,best,e))}</p>`:'';
+      return `<div class="sfxCard${r===pick?' recommended':''}${on?'':' unreleased'}" data-format-key="${r.format}" data-released="${on}"><div class="sfxHead"><b>${escapeHtml(r.name)}</b>${badge}</div>${verdict}<div class="sfxPrice">${PRICES[r.format]}</div>${reason}${traitsHtml(r.format)}</div>`;
+    };
+    const grid=list=>list.length?`<div class="sfxGrid">${list.map(card).join('')}</div>`:'';
+    const group=(label,list)=>list.length?`<h4 class="sfxGroup">${label}</h4>${grid(list)}`:'';
+    const seen=new Set();
+    const links=all.filter(r=>r.released!==false).flatMap(r=>(r.sources||[]).filter(s=>/^https?:\/\//.test(String(s.url||''))).map(s=>[r.name,s.url]))
+      .filter(([,url])=>!seen.has(url)&&seen.add(url))
+      .map(([name,url])=>`<a target="_blank" rel="noopener noreferrer" href="${escapeHtml(url)}">${escapeHtml(name)}の公式情報 ↗</a>`).join('');
+    return `<section class="section detailSection sfx" data-screening-section><h3>劇場で観るなら、どの上映方式？</h3>${grid(all.filter(r=>r.released!==false))}${group('公開未確認',all.filter(r=>r.released===false&&!r.unavailable))}${group('この方式での公開なし',all.filter(r=>r.released===false&&r.unavailable))}<p class="sfxNote">料金は割増の目安（2026年12月時点）</p><div class="sfxLinks">${links}<a href="experience.html">上映方式の違いを見る →</a></div></section>`;
   }
   return {detailSection,ORDER,LABELS,stars,normTitle,evidenceFor,extractedTraits,scoreMovie,pickBest,unconfirmedNote,affinityHints,renderReason};
 });

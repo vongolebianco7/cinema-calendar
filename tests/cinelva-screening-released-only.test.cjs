@@ -26,7 +26,9 @@ test('a Dolby master alone does not count as a Dolby Cinema release',()=>{
 test('calendar and work search share one detail section with the same verdicts',()=>{
   const html=model.detailSection(movie,{default:{},films:{1:{official_imax_release:true}}});
   assert.match(html,/劇場で観るなら、どの上映方式？/);assert.match(html,/data-format-key="imax"/);
-  assert.doesNotMatch(html,/data-format-key="screenx"/);assert.equal((html.match(/>おすすめ</g)||[]).length,1);
+  assert.match(html,/data-format-key="screenx" data-released="false"/);assert.equal((html.match(/>おすすめ</g)||[]).length,1);
+  for(const key of ['standard','imax','dolby_cinema','screenx','4dx','mx4d'])assert.ok(html.includes(`data-format-key="${key}"`),key);
+  assert.doesNotMatch(html,/宇宙|戦闘|追跡/);
 });
 
 test('unconfirmed formats that suit the film appear only as hints, never as the pick',()=>{
@@ -38,4 +40,13 @@ test('unconfirmed formats that suit the film appear only as hints, never as the 
   assert.ok(hints.some(h=>h.key==='dolby_cinema'));
   const announcedNone=model.scoreMovie(musical,{default:{},films:{2:{dolby_cinema_release:false}}});
   assert.ok(!model.affinityHints(announcedNone,3).some(h=>h.key==='dolby_cinema'));
+});
+
+test('surcharges on the cards match the price guide',()=>{
+  const fs=require('node:fs');
+  const guide=fs.readFileSync('js/cinelva-format-guide.js','utf8'),html=model.detailSection(movie,{});
+  for(const key of ['imax','dolby_cinema','screenx','4dx','mx4d']){
+    const [,min,max]=guide.match(new RegExp(`key: '${key}'[^\n]*?min: (\\d+), max: (\\d+)`));
+    assert.ok(html.includes(`+${Number(min).toLocaleString('en-US')}〜${Number(max).toLocaleString('en-US')}円`),key);
+  }
 });

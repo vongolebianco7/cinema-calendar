@@ -5,11 +5,16 @@
   "source": {
     "id": "tmdb",
     "endpoint": "/movie/now_playing",
-    "url": "https://developer.themoviedb.org/reference/movie-now-playing-list"
+    "url": "https://developer.themoviedb.org/reference/movie-now-playing-list",
+    "retrieval_endpoint": "/discover/movie",
+    "upstream_window": {
+      "minimum": "2026-10-28",
+      "maximum": "2026-12-09"
+    }
   },
   "complete": true,
-  "generated_at": "2026-12-08T06:04:10.502620+00:00",
-  "upstream_total_results": 95,
+  "generated_at": "2026-12-08T09:24:01.249881+00:00",
+  "upstream_total_results": 96,
   "movies": [
     {
       "id": 1400940,
@@ -18,8 +23,8 @@
       "original_title": "Clayface",
       "year": 2026,
       "poster": "https://image.tmdb.org/t/p/w342/6ttcIVdQbS6esi5wPEUuVKQN8SX.jpg",
-      "score": 7.615,
-      "votes": 780,
+      "score": 7.658,
+      "votes": 798,
       "popularity": 225.7818,
       "overview": "ゴッサムの路地裏で育った少年から、ハリウッドの主演俳優へ。瞬く間にスターの座へ駆け上がったマット・ヘイゲンだったが、地元の犯罪組織のボスによって顔を無残に損なわれ、その輝かしいキャリアは突然、悲劇的な終わりを迎える。周囲のスタッフにも見捨てられ、すべてを失ったマットは、最先端の治療に最後の望みを託す。奇跡的に元の姿を取り戻した彼だったが、その治療は思いもよらぬ形で彼の現実感覚を蝕んでいく。やがてマットは、すべてを呑み込むほどの復讐心に駆られ、破滅への道を転がり落ちていく——。",
       "source_url": "https://www.themoviedb.org/movie/1400940",
@@ -32,8 +37,8 @@
       "original_title": "Hexed",
       "year": 2026,
       "poster": "https://image.tmdb.org/t/p/w342/5PiV9NozyoHQEfedlic1qIeXiMH.jpg",
-      "score": 6.48,
-      "votes": 99,
+      "score": 6.47,
+      "votes": 101,
       "popularity": 70.2748,
       "overview": "ディズニー長編アニメーション作品としては初となる、ディズニーヒロイン史上初の“現代の女子高校生”が主人公の＜ビリー＞による全く新しい魔法の物語。 型破りな性格で学校でも周囲になじめない高校生の少女・ビリーが魔法の力に目覚め、新たな世界での大冒険へと導かれていく―。",
       "source_url": "https://www.themoviedb.org/movie/1538497",
@@ -60,12 +65,26 @@
       "original_title": "Ebenezer",
       "year": 2026,
       "poster": "https://image.tmdb.org/t/p/w342/zy5CBj2ZHOqPWCW124oE4a74dZE.jpg",
-      "score": 7.46,
-      "votes": 285,
+      "score": 7.467,
+      "votes": 287,
       "popularity": 49.964,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1567605",
       "runtime": 115
+    },
+    {
+      "id": 1381071,
+      "tmdbId": 1381071,
+      "title": "ゴジラ-0.0",
+      "original_title": "ゴジラ-0.0",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w342/jAnvCNteeMqvgG3moyBF20fIdn1.jpg",
+      "score": 7.609,
+      "votes": 350,
+      "popularity": 46.5524,
+      "overview": "第96回アカデミー賞でアジア映画として初の視覚効果賞を受賞するなど、世界的に大きな話題を集めた「ゴジラ－1.0」の続編。山崎貴が引き続き監督・脚本・VFXを担い、前作から2年後の世界を舞台に、再び姿を現したゴジラとの新たな戦いを描き出す。  戦争によって「無（ゼロ）」となった日本を、ゴジラが「負（マイナス）」に叩き落としてから2年。もがき苦しみながらも復興を遂げ、ようやく取り戻したはずの日常に、再びゴジラが襲いかかる。人々はこの戦いを終わらせるべく、総力を結集して新たな作戦に乗り出す。  キャストは、前作でゴジラと壮絶な死闘を繰り広げた主人公・敷島浩一役の神木隆之介、ゴジラに襲われながらも奇跡的に一命をとりとめたヒロイン・敷島典子役の浜辺美波をはじめ、山田裕貴、佐々木蔵之介、安藤サクラ、吉岡秀隆ら前作の顔ぶれが再集結。さらに新たなメンバーとして、気象台から大型災害対策事務局に出向した天才気象予報官・青山真琴役で長澤まさみ、戦争で心に深い傷を負った生物学者・村上寛治役で田中泯、医師・緒方役で國村隼が出演。",
+      "source_url": "https://www.themoviedb.org/movie/1381071",
+      "runtime": 135
     },
     {
       "id": 940009,
@@ -80,20 +99,6 @@
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/940009",
       "runtime": 119
-    },
-    {
-      "id": 1381071,
-      "tmdbId": 1381071,
-      "title": "ゴジラ-0.0",
-      "original_title": "ゴジラ-0.0",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/jAnvCNteeMqvgG3moyBF20fIdn1.jpg",
-      "score": 7.607,
-      "votes": 349,
-      "popularity": 46.5524,
-      "overview": "第96回アカデミー賞でアジア映画として初の視覚効果賞を受賞するなど、世界的に大きな話題を集めた「ゴジラ－1.0」の続編。山崎貴が引き続き監督・脚本・VFXを担い、前作から2年後の世界を舞台に、再び姿を現したゴジラとの新たな戦いを描き出す。  戦争によって「無（ゼロ）」となった日本を、ゴジラが「負（マイナス）」に叩き落としてから2年。もがき苦しみながらも復興を遂げ、ようやく取り戻したはずの日常に、再びゴジラが襲いかかる。人々はこの戦いを終わらせるべく、総力を結集して新たな作戦に乗り出す。  キャストは、前作でゴジラと壮絶な死闘を繰り広げた主人公・敷島浩一役の神木隆之介、ゴジラに襲われながらも奇跡的に一命をとりとめたヒロイン・敷島典子役の浜辺美波をはじめ、山田裕貴、佐々木蔵之介、安藤サクラ、吉岡秀隆ら前作の顔ぶれが再集結。さらに新たなメンバーとして、気象台から大型災害対策事務局に出向した天才気象予報官・青山真琴役で長澤まさみ、戦争で心に深い傷を負った生物学者・村上寛治役で田中泯、医師・緒方役で國村隼が出演。",
-      "source_url": "https://www.themoviedb.org/movie/1381071",
-      "runtime": 135
     },
     {
       "id": 1283515,
@@ -116,8 +121,8 @@
       "original_title": "The Housemaid",
       "year": 2026,
       "poster": "https://image.tmdb.org/t/p/w342/1bhR7OMdCvBYiEmqvwesfcN5qKT.jpg",
-      "score": 7.22,
-      "votes": 3441,
+      "score": 7.221,
+      "votes": 3444,
       "popularity": 29.3752,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1368166",
@@ -144,7 +149,7 @@
       "original_title": "Practical Magic 2",
       "year": 2026,
       "poster": "https://image.tmdb.org/t/p/w342/ogwQOLbCfncjvBhFb5l0OmQH8KC.jpg",
-      "score": 7.1,
+      "score": 7.145,
       "votes": 434,
       "popularity": 19.5998,
       "overview": "",
@@ -228,8 +233,8 @@
       "original_title": "Lilo & Scratch",
       "year": 2026,
       "poster": "https://image.tmdb.org/t/p/w342/du0AkzAcRRQlacAfuQcBg2xPcJG.jpg",
-      "score": 6.8,
-      "votes": 12,
+      "score": 6.923,
+      "votes": 13,
       "popularity": 5.1589,
       "overview": "リロが用事で出かけている間、スクラッチの世話を任されたスティッチ。しかしスクラッチは行く先々で騒動を巻き起こし、スティッチは振り回されることに…。一見キュートな見た目に反してハチャメチャなスクラッチという最大のライバルの登場に、果たしてスティッチの運命は!?",
       "source_url": "https://www.themoviedb.org/movie/1720486",
@@ -446,20 +451,6 @@
       "runtime": 60
     },
     {
-      "id": 1560309,
-      "tmdbId": 1560309,
-      "title": "すべて真夜中の恋人たち",
-      "original_title": "すべて真夜中の恋人たち",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/hu59kewfoT7Brzimj8KOliuh5Ih.jpg",
-      "score": 6.0,
-      "votes": 2,
-      "popularity": 1.7077,
-      "overview": "人との関わりを拒み孤独に生きてきた主人公の冬子が、年上の男性三束と出会い、自らの孤独や感情と向き合う物語。",
-      "source_url": "https://www.themoviedb.org/movie/1560309",
-      "runtime": 139
-    },
-    {
       "id": 1433339,
       "tmdbId": 1433339,
       "title": "ムクドリと人生とレモンパスタ",
@@ -486,6 +477,20 @@
       "overview": "アストラギウス銀河を二分するギルガメスとバララント。 この二つの勢力は、原因すら定かではない戦争を100年近く続けていた。  “百年戦争”末期――アスガルズ星系第二惑星ヴァルキュリアⅡの前線基地に、一人の女性士官マキ・シュタウフェンベルクが赴任する。 彼女は、寄せ集めの兵士で構成された懲罰部隊にあって、どんな過酷な作戦でもただ一人生還することから“魔女”と呼ばれる兵士、アッシュ・ヴァンプスを調査する任務を密かに受けていた。  戦場の真実は、戦場でしか知ることはできない。  アッシュの部隊に命じられた敵陣への強行降下作戦に、AT（アーマードトルーパー）のパイロットとしてマキは参加を決意する。  生還不可能にも見える作戦の中、戦況は刻一刻と絶望へ向かう。 戦火の中でアッシュを追うマキは、やがて彼女に秘められた真実へと近づいていく――。",
       "source_url": "https://www.themoviedb.org/movie/1694711",
       "runtime": 100
+    },
+    {
+      "id": 1560309,
+      "tmdbId": 1560309,
+      "title": "すべて真夜中の恋人たち",
+      "original_title": "すべて真夜中の恋人たち",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w342/hu59kewfoT7Brzimj8KOliuh5Ih.jpg",
+      "score": 6.0,
+      "votes": 2,
+      "popularity": 1.7077,
+      "overview": "人との関わりを拒み孤独に生きてきた主人公の冬子が、年上の男性三束と出会い、自らの孤独や感情と向き合う物語。",
+      "source_url": "https://www.themoviedb.org/movie/1560309",
+      "runtime": 139
     },
     {
       "id": 1236857,
@@ -1278,6 +1283,20 @@
       "overview": "現存する日本最古の映画館、高田世界館。1911年、かつて軍の駐屯地であった北陸の町・高田に誕生し、一世紀を超える歴史を歩んできた。1970年代、テレビの普及によって全国の映画館が経営危機に陥る中、高田世界館も倒産の危機に立たされる。生き残りをかけて、成人映画館へと路線を変更した。その後、人口減少と郊外のニュータウン開発が進み、木造の町屋が並ぶ旧市街から若者たちの姿は消えていく。まちは次第に活気を失い、ゴーストタウンのようになっていった。2004年、新潟県中越地震がこの地を襲い、映画館は再び存続の危機に立たされる。それを救ったのが、僧侶であり映画愛好家でもある増村さんだった。彼は50年近くにわたり、この映画館を拠点とする上映会を見守り続けてきた。上映会のメンバーは70代、中には90代の方も。それでも彼らの映画への情熱は少しも衰えることなく、冬の終わりを祝う新たな上映会の準備を進めている。そして今、まちを離れていた若い世代も、少しずつ戻り始めている。",
       "source_url": "https://www.themoviedb.org/movie/1828903",
       "runtime": 52
+    },
+    {
+      "id": 1765171,
+      "tmdbId": 1765171,
+      "title": "Директор",
+      "original_title": "Директор",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w342/lWC44CCasMafgL3jqsiDqSIj9zt.jpg",
+      "score": 0,
+      "votes": 0,
+      "popularity": 0.146,
+      "overview": "",
+      "source_url": "https://www.themoviedb.org/movie/1765171",
+      "runtime": 94
     },
     {
       "id": 1369767,

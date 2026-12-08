@@ -24,7 +24,7 @@ jobs:
         run: |
           mkdir -p public
           cp *.html *.png *.svg *.webmanifest _headers _redirects public/
-          cp -R assets js data preview my-cinelva public/
+          cp -R assets js data my-cinelva public/
           test -f public/_headers
           test -f public/_redirects
           test -f public/index.html

@@ -39,11 +39,14 @@ def norm(title: str) -> str:
 def build_title_index(ranked: dict[str, dict]) -> dict[str, dict]:
     """Normalised title -> best known film (poster, year, votes, genres) across rankings, best10 candidates and movies.json."""
     idx: dict[str, dict] = {}
+    # Re-release listings carry the re-release year; the earliest year seen for a TMDB id is the original one.
+    first_year: dict[str, int] = {}
 
     def add(title, year, poster, votes, id_, genres) -> None:
         poster, year = str(poster or ""), str(year or "")[:4]
         if not title or not POSTER_RE.match(poster) or not year.isdigit():
             return
+        first_year[str(id_)] = min(int(year), first_year.get(str(id_), int(year)))
         key = norm(title)
         if key and (key not in idx or votes > idx[key]["votes"]):
             idx[key] = {"id": str(id_), "title": str(title), "year": int(year), "poster": poster, "votes": votes, "genres": genres}
@@ -57,6 +60,8 @@ def build_title_index(ranked: dict[str, dict]) -> dict[str, dict]:
     if movies_path.exists():
         for f in json.loads(movies_path.read_text(encoding="utf-8")).get("movies", []):
             add(f.get("title"), str(f.get("date", ""))[:4], f.get("poster"), int(float(f.get("votes") or 0)), f.get("id"), [])
+    for film in idx.values():
+        film["year"] = first_year[film["id"]]
     return idx
 
 

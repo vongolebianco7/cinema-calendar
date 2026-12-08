@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261201-fullbleed">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a0c0f">
+<script src="js/cinelva-service-tags.js?v=20261209"></script>
 <script src="js/cinelva-film-medium.js?v=20261204-director-features"></script><script src="js/theme.js?v=20261206-staff"></script>
 <style>
 :root{--bg:#0a0a0a;--panel:#111;--panel2:#171717;--text:#f2f2f2;--muted:#888;--accent:#ef3f3f;--line:#262626}
@@ -810,7 +811,7 @@ function movieTimelineHtml(m){
  }
  items.sort((a,b)=>a.date.localeCompare(b.date)||a.type.localeCompare(b.type));
  const flat=CinelvaDataQuality.availabilityIsFresh(av)?(av.flatrate||av.services||[]):[],rent=CinelvaDataQuality.availabilityIsFresh(av)?(av.rent||[]):[],buy=CinelvaDataQuality.availabilityIsFresh(av)?(av.buy||[]):[];
- const nowRows=[flat.length?'<b>見放題</b> '+flat.join(" / "):"",rent.length?'<b>レンタル</b> '+rent.join(" / "):"",buy.length?'<b>購入</b> '+buy.join(" / "):""].filter(Boolean);
+ const nowRows=[flat.length?'<b>見放題</b> '+CinelvaServiceTags.list(flat):"",rent.length?'<b>レンタル</b> '+CinelvaServiceTags.list(rent):"",buy.length?'<b>購入</b> '+CinelvaServiceTags.list(buy):""].filter(Boolean);
  const upcoming=related(m).filter(x=>x.event==="tv"&&x.date>=new Date().toLocaleDateString("sv-SE")).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
  const nowHtml='<div class="timelineNow"><div><strong>配信先の観測情報</strong><span>'+(nowRows.length?nowRows.join('<br>'):'配信先を確認できていません')+'</span></div><div><strong>次のTV放映</strong><span>'+(upcoming.length?upcoming.map(x=>(x.program||x.service)+' '+x.date+(x.time?' '+x.time:'')).join('<br>'):'放映予定を確認できていません')+'</span></div></div>';
  if(!items.length)return '<section class="detailSection history timelineSection"><div class="timelineHead"><div><p class="eyebrow">NOW / HISTORY</p><h3>公開・配信・放送の履歴</h3></div></div>'+nowHtml+'<div class="small" style="margin-top:10px">出典または観測記録を確認できる履歴がまだありません。</div></section>';
@@ -838,11 +839,11 @@ function availabilityHtml(m){
  if(!info||!info.checked_at)return announcement+'<div class="small">直近の配信状況は確認待ちです。</div>';
  if(!CinelvaDataQuality.availabilityIsFresh(info))return '<div class="small">配信情報は更新確認が必要です。最終観測：'+String(info.checked_at).slice(0,10)+' UTC。 <a target="_blank" rel="noopener noreferrer" href="https://www.themoviedb.org/movie/'+encodeURIComponent(String(m.id))+'/watch?locale=JP">配信元で確認</a></div>';
  let f=info.flatrate||info.services||[],r=info.rent||[],b=info.buy||[];
- let rows=(f.length?'<div><b>見放題：</b>'+f.join(" / ")+'</div>':'')+(r.length?'<div style="margin-top:5px"><b>レンタル：</b>'+r.join(" / ")+'</div>':'')+(b.length?'<div style="margin-top:5px"><b>購入：</b>'+b.join(" / ")+'</div>':'');
+ let rows=(f.length?'<div><b>見放題：</b>'+CinelvaServiceTags.list(f)+'</div>':'')+(r.length?'<div style="margin-top:5px"><b>レンタル：</b>'+CinelvaServiceTags.list(r)+'</div>':'')+(b.length?'<div style="margin-top:5px"><b>購入：</b>'+CinelvaServiceTags.list(b)+'</div>':'');
  if(!rows)rows=announcement+'<div>日本向けの現在の配信先は確認待ちです</div>';
  let changes=(info.changes||[]).slice(-5).reverse().map(x=>{
   let ff=x.flatrate||x.services||[],rr=x.rent||[],bb=x.buy||[];
-  return '<div class="historyEntry"><small>'+x.observed_at.slice(0,10)+' UTCに観測</small><div>'+(ff.length?'見放題 '+ff.join(" / "):'見放題なし')+(rr.length?'<br>レンタル '+rr.join(" / "):'')+(bb.length?'<br>購入 '+bb.join(" / "):'')+'</div></div>'
+  return '<div class="historyEntry"><small>'+x.observed_at.slice(0,10)+' UTCに観測</small><div>'+(ff.length?'見放題 '+CinelvaServiceTags.list(ff):'見放題なし')+(rr.length?'<br>レンタル '+CinelvaServiceTags.list(rr):'')+(bb.length?'<br>購入 '+CinelvaServiceTags.list(bb):'')+'</div></div>'
  }).join("");
  return '<div style="margin-top:8px">'+rows+'<div class="small">最終観測：'+info.checked_at.slice(0,10)+' UTC。初観測日＝配信開始日ではありません。価格は提供元で確認してください。 <a href="'+info.source_url+'" target="_blank" rel="noopener noreferrer">提供元で確認</a></div></div>'+(changes?'<details style="margin-top:9px"><summary class="small">配信状況の観測履歴</summary><div class="historyList">'+changes+'</div></details>':'')
 }
@@ -933,7 +934,7 @@ function openMovie(m){
  let releaseText=window.CinelvaMovieIdentity?.formatMovieDate(window.CinelvaMovieIdentity?.movieReleaseDate(m)||'')||'未確認';
  let info='<section class="detailSection info"><h3>作品情報</h3><div class="small">日本公開日：'+esc(releaseText)+'<br>'+(m.director?'監督：'+esc(m.director)+'<br>':'')+(m.countries&&m.countries.length?'製作国：'+m.countries.map(esc).join(" / ")+'<br>':'')+(m.genres&&m.genres.length?'ジャンル：'+m.genres.map(esc).join(" / ")+'<br>':'')+'上映時間：'+esc(runtimeLabel)+'</div></section>';
  let streamStart=streams.length?streams.map(x=>'<b>'+x.service+'</b> '+x.date).join('<br>'):'確認できた配信開始情報なし';
- let nowStreaming=[flat.length?'見放題：'+flat.join(" / "):'',rent.length?'レンタル：'+rent.join(" / "):'',buy.length?'購入：'+buy.join(" / "):''].filter(Boolean).join('<br>')||'現在の配信先を確認できていません';
+ let nowStreaming=[flat.length?'見放題：'+CinelvaServiceTags.list(flat):'',rent.length?'レンタル：'+CinelvaServiceTags.list(rent):'',buy.length?'購入：'+CinelvaServiceTags.list(buy):''].filter(Boolean).join('<br>')||'現在の配信先を確認できていません';
  let tvNext=tvUpcoming.length?tvUpcoming.slice(0,3).map(x=>(x.program||x.service)+' '+x.date+(x.time?' '+x.time:'')).join('<br>'):'放映予定を確認できていません';
  let timeline='<details class="detailSection history"><summary style="font-size:14px;font-weight:800;cursor:pointer">公開・配信・放送の履歴と出典を確認する</summary>'+movieTimelineHtml(m)+'</details>';
  let watch='<section class="detailSection streaming"><h3>配信・放送の確認先</h3><div class="watchSummaryGrid">'+

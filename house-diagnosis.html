@@ -74,6 +74,10 @@
 .movies>.movie .genre{font-size:12px!important}
 .movieReason{margin:5px 0 0;font-size:12px;line-height:1.45;color:#c9b27a;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
 @media(min-width:640px){.movies{max-width:520px}}
+/* Light theme: gold text is hard to read on white, so text uses ink colours. */
+html[data-theme="light"] .movieReason{color:#30312d}
+html[data-theme="light"] .moviePoster,html[data-theme="light"] .favoritePoster{color:#3f403b}
+html[data-theme="light"] .movies>.movie .movieNum,html[data-theme="light"] .eyebrow,html[data-theme="light"] #result .shareActions .shareHead{color:#3f403b}
 </style></head>
 <body>
 <header class="gTop"><div class="wrap gNav">

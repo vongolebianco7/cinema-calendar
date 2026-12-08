@@ -1,6 +1,6 @@
 {
   "version": 5,
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "source_policy": "official-first; unknown when unverified",
   "trait_policy": "cinematic traits are descriptive metadata, not manual format scores",
   "default": {
@@ -213,8 +213,14 @@
       "title": "Avengers: Doomsday",
       "official_imax_release": false,
       "dolby_cinema_release": true,
+      "dolby_atmos_mix": true,
       "official_4dx": true,
       "official_screenx": true,
+      "release_notice": {
+        "text": "特別映像を観るならINFINITY VISION版の上映回を",
+        "url": "https://marvel.disney.co.jp/infinity-vision",
+        "label": "公式の説明を見る"
+      },
       "availability_note": "日本はINFINITY VISION・Dolby Cinema・4DX・SCREENXで公開。同日公開『デューン PART3』がIMAXを確保しIMAX上映の告知なし（2026-11-29時点）。MX4Dは未確認。",
       "sources": [
         {
@@ -232,6 +238,13 @@
             "dolby_cinema",
             "motion",
             "screenx"
+          ]
+        },
+        {
+          "label": "THE RIVER — 前夜祭はドルビーアトモス版・ドルビーシネマ版を上映",
+          "url": "https://theriver.jp/doomsday-eve/",
+          "formats": [
+            "dolby_cinema"
           ]
         }
       ]

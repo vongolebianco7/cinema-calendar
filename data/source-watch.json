@@ -1,34 +1,34 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-03T16:30:05Z",
+  "generated_at": "2026-12-08T07:07:53Z",
   "checked": 4,
   "changed": [],
   "entries": {
     "https://www.hibiya.tokyo-midtown.com/hibiya-cinema-festival/": {
       "host": "www.hibiya.tokyo-midtown.com",
       "status": "ok",
-      "checked_at": "2026-12-03T16:30:05Z",
+      "checked_at": "2026-12-08T07:07:53Z",
       "sha256": "79b24e639fbff7bb2eac2953715b657d1407fe5ca2a9ec7d0ec7b47e7faf4b0a",
       "first_seen": "2026-12-03T16:30:05Z"
     },
     "https://www.hibiya.tokyo-midtown.com/hibiya-cinema-festival/line-up/": {
       "host": "www.hibiya.tokyo-midtown.com",
       "status": "ok",
-      "checked_at": "2026-12-03T16:30:05Z",
+      "checked_at": "2026-12-08T07:07:53Z",
       "sha256": "00aaae4f677f79b5a8c49acc4a90a08bb7b516932e3c13e690dd5bdf096ea5e0",
       "first_seen": "2026-12-03T16:30:05Z"
     },
     "https://www.ttcg.jp/compliment/": {
       "host": "www.ttcg.jp",
-      "status": "ok",
-      "checked_at": "2026-12-03T16:30:05Z",
+      "status": "robots_blocked",
+      "checked_at": "2026-12-08T07:07:53Z",
       "sha256": "b6ba6d4ee89b7b44e3770209341b53c8b09ac7029aeccfd5e94c582af4558767",
       "first_seen": "2026-12-03T16:30:05Z"
     },
     "https://www.ttcg.jp/human_shibuya/topics/2026/09161417_37398.html": {
       "host": "www.ttcg.jp",
-      "status": "http_404",
-      "checked_at": "2026-12-03T16:30:05Z"
+      "status": "robots_blocked",
+      "checked_at": "2026-12-08T07:07:53Z"
     }
   }
 }

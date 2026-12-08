@@ -5,15 +5,10 @@
   "source": {
     "id": "tmdb",
     "endpoint": "/movie/now_playing",
-    "url": "https://developer.themoviedb.org/reference/movie-now-playing-list",
-    "retrieval_endpoint": "/discover/movie",
-    "upstream_window": {
-      "minimum": "2026-10-28",
-      "maximum": "2026-12-09"
-    }
+    "url": "https://developer.themoviedb.org/reference/movie-now-playing-list"
   },
   "complete": true,
-  "generated_at": "2026-12-08T10:48:43.059077+00:00",
+  "generated_at": "2026-12-08T14:46:08.830279+00:00",
   "upstream_total_results": 96,
   "movies": [
     {
@@ -79,8 +74,8 @@
       "original_title": "ゴジラ-0.0",
       "year": 2026,
       "poster": "https://image.tmdb.org/t/p/w342/jAnvCNteeMqvgG3moyBF20fIdn1.jpg",
-      "score": 7.609,
-      "votes": 350,
+      "score": 7.6,
+      "votes": 349,
       "popularity": 46.5524,
       "overview": "第96回アカデミー賞でアジア映画として初の視覚効果賞を受賞するなど、世界的に大きな話題を集めた「ゴジラ－1.0」の続編。山崎貴が引き続き監督・脚本・VFXを担い、前作から2年後の世界を舞台に、再び姿を現したゴジラとの新たな戦いを描き出す。  戦争によって「無（ゼロ）」となった日本を、ゴジラが「負（マイナス）」に叩き落としてから2年。もがき苦しみながらも復興を遂げ、ようやく取り戻したはずの日常に、再びゴジラが襲いかかる。人々はこの戦いを終わらせるべく、総力を結集して新たな作戦に乗り出す。  キャストは、前作でゴジラと壮絶な死闘を繰り広げた主人公・敷島浩一役の神木隆之介、ゴジラに襲われながらも奇跡的に一命をとりとめたヒロイン・敷島典子役の浜辺美波をはじめ、山田裕貴、佐々木蔵之介、安藤サクラ、吉岡秀隆ら前作の顔ぶれが再集結。さらに新たなメンバーとして、気象台から大型災害対策事務局に出向した天才気象予報官・青山真琴役で長澤まさみ、戦争で心に深い傷を負った生物学者・村上寛治役で田中泯、医師・緒方役で國村隼が出演。",
       "source_url": "https://www.themoviedb.org/movie/1381071",
@@ -122,7 +117,7 @@
       "year": 2026,
       "poster": "https://image.tmdb.org/t/p/w342/1bhR7OMdCvBYiEmqvwesfcN5qKT.jpg",
       "score": 7.221,
-      "votes": 3444,
+      "votes": 3443,
       "popularity": 29.3752,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1368166",

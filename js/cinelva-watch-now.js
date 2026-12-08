@@ -22,7 +22,9 @@ let all=[],theatrical=[],kind="flatrate",shown={theatrical:0,streaming:0};const 
 const clean=s=>String(s||"").normalize("NFKC").toLocaleLowerCase("ja").trim();
 const providerNames=m=>kind==="free_ads"?[...(m?.free||[]),...(m?.ads||[])]:Array.isArray(m?.[kind])?m[kind]:kind==="flatrate"?(m?.services||[]):[];
 const matchesTarget=(name,target)=>aliases[target](name);
-const findTarget=name=>TARGETS.find(target=>matchesTarget(name,target));
+// Thousands of titles share a few dozen provider names; match each name once.
+const targetByName=new Map();
+const findTarget=name=>{if(!targetByName.has(name))targetByName.set(name,TARGETS.find(target=>matchesTarget(name,target)));return targetByName.get(name)};
 function posterFor(m,entry){
  const helper=window.CinelvaMovieIdentity;
  let url=helper?.posterFor?.(m)||m.poster||m.poster_url||entry?.poster||null;
@@ -55,7 +57,8 @@ function cardHtml(row,section){
  return '<article class="wnCard" data-movie-id="'+escapeHtml(id)+'"><a class="cardMain" href="search.html?'+new URLSearchParams({id,search:title}).toString()+'" aria-label="'+escapeHtml(title)+'の作品詳細"><div class="poster" data-popular-id="'+escapeHtml(id)+'" data-fallback="ポスター未確認">'+(img?'<img loading="lazy" decoding="async" src="'+img.replace('/t/p/w500/','/t/p/w342/').replaceAll('"',"&quot;")+'" alt="'+escapeHtml(title)+'のポスター">':'ポスター未確認')+'</div><div class="wnBody"><div class="wnTitle">'+escapeHtml(title)+'</div><div class="wnMeta"><span>'+escapeHtml(runtime)+'</span><span>'+escapeHtml(date)+'</span></div>'+extra+'</div></a>'+verifiedAvailabilitySource(row,section)+'<div class="cinelva-review-slot" data-review-id="'+escapeHtml(id)+'"></div></article>';
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function hasPoster(row){try{return posterFor(row.movie||{},row.entry)?1:0}catch(e){return 0}}
+// Any stored artwork field already makes posterFor truthy; only rows without one need the shared lookup.
+function hasPoster(row){try{const m=row.movie||{},e=row.entry;return (m.poster||m.poster_url||m.poster_path||e?.poster||e?.poster_path||posterFor(m,e))?1:0}catch(e){return 0}}
 // Poster lookup is comparatively costly; look it up once per row, never inside the comparator.
 function postersFirst(rows,compare){const has=new Map(rows.map(row=>[row,hasPoster(row)]));return rows.sort((a,b)=>(has.get(b)-has.get(a))||compare(a,b))}
 function filtered(section){

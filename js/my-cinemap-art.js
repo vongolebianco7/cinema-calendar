@@ -200,7 +200,9 @@ const missingPosterRecoveryAttempts=new Set();
 function artworkImage(url,movie=null){
   if(!url){if(movie)recoverPoster(movie,'');return null;}
   if(artworkImages.has(url))return artworkImages.get(url);
-  const image=new Image();image.crossOrigin='anonymous';
+  const image=new Image();
+  /* Bundled template art is same-origin: matching the stylesheet's request mode reuses its download. */
+  if(!url.startsWith('assets/best10-templates/'))image.crossOrigin='anonymous';
   artworkImages.set(url,image);
   let deadline;
   const finish=()=>{if(image.artworkSettled)return;image.artworkSettled=true;clearTimeout(deadline);drawArtwork(artworkMovies)};
@@ -398,9 +400,9 @@ async function openImageForSaving(){if(!artworkReady()){document.getElementById(
 async function shareArtwork(){const msg=document.getElementById('msg'),file=artworkFile;if(!file){msg.textContent='画像を準備中です。少し待ってからお試しください。';return}try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:artValue('title'),text:best10ShortShareText()+'\n'+CINELVA_BEST10_URL});msg.textContent='共有しました。'}else{downloadArtwork(file);msg.textContent='画像の共有に対応していないため、PNGを保存しました。'}}catch(e){if(e.name!=='AbortError')msg.textContent='共有できませんでした。「PNGを保存」をお試しください。'}}
 window.addEventListener('DOMContentLoaded',()=>{
   const s=document.createElement('script');
-  s.src='js/my-cinemap-tools.js?v=20261205-sans';
+  s.src='js/my-cinemap-tools.js?v=20261208-speed';
   s.defer=true;
-  s.onload=()=>{const a=document.createElement('script');a.src='js/my-cinemap-art-direction.js?v=20261205-sans';a.defer=true;document.body.appendChild(a)};
+  s.onload=()=>{const a=document.createElement('script');a.src='js/my-cinemap-art-direction.js?v=20261208-speed';a.defer=true;document.body.appendChild(a)};
   document.body.appendChild(s)
 });
 window.addEventListener('pagehide',()=>{if(artworkURL)URL.revokeObjectURL(artworkURL)});

@@ -52,7 +52,9 @@ function resolveCommunityRating(movie,done){
 function pumpTmdb(){while(tmdbActive<2&&tmdbQueue.length){tmdbActive++;tmdbQueue.shift()().finally(()=>{tmdbActive--;pumpTmdb()});}}
 const reviewIcon='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>';
 const style=document.createElement('style');
-style.textContent=`\n.cinelva-rating-pair{display:flex;flex:1 1 auto;flex-wrap:wrap;gap:3px 9px;min-width:0;font-size:10px;line-height:1.4;color:#c9cbd0}.cinelva-rating-pair span{white-space:nowrap}.cinelva-rating-controls-no-gauge{justify-content:flex-end!important;gap:8px!important}.cinelva-rating-controls-no-gauge>.cinelva-rate-button{margin:0!important}\n
+// Collected here and assigned once: appending to an attached <style> re-parses the whole sheet every time.
+let css='';
+css=`\n.cinelva-rating-pair{display:flex;flex:1 1 auto;flex-wrap:wrap;gap:3px 9px;min-width:0;font-size:10px;line-height:1.4;color:#c9cbd0}.cinelva-rating-pair span{white-space:nowrap}.cinelva-rating-controls-no-gauge{justify-content:flex-end!important;gap:8px!important}.cinelva-rating-controls-no-gauge>.cinelva-rate-button{margin:0!important}\n
 .cinelva-rate-dialog{width:min(94vw,390px);max-height:85dvh;overflow:auto}.cinelva-rate-inner{padding:14px;gap:9px}.cinelva-review-header{display:flex;align-items:center;justify-content:space-between;gap:10px}.cinelva-review-header strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cinelva-review-header button{background:transparent;border:0;color:inherit;font-size:27px;width:36px;height:36px;cursor:pointer}.cinelva-review-score{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}.cinelva-review-score output{font-size:30px;font-weight:750}.cinelva-review-score input{flex-basis:100%}.cinelva-review-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cinelva-rate-inner label[hidden]{display:none}.cinelva-rate-inner textarea{min-height:52px}
 
 .cinelva-rate-button{min-height:38px;border:1px solid #a78a50;border-radius:6px;background:#25211a;color:#f9e8c8;padding:7px 12px;margin:8px 0;font:600 13px system-ui;cursor:pointer}
@@ -60,14 +62,14 @@ style.textContent=`\n.cinelva-rating-pair{display:flex;flex:1 1 auto;flex-wrap:w
 .cinelva-rate-dialog::backdrop{background:#0009}.cinelva-rate-inner{padding:20px;display:grid;gap:12px}.cinelva-rate-inner label{display:grid;gap:5px;font:13px system-ui}.cinelva-rate-inner input,.cinelva-rate-inner textarea,.cinelva-rate-inner select{width:100%;padding:10px;border:1px solid #68635a;background:#121212;color:#fff;border-radius:5px;box-sizing:border-box}
 .cinelva-rate-inner textarea{min-height:78px;resize:vertical}.cinelva-rate-actions{display:flex;gap:10px;justify-content:space-between}.cinelva-rate-actions button{min-height:44px;flex:1;border-radius:6px;border:1px solid #a78a50;background:#f3e3c4;color:#211c15;font-weight:700}.cinelva-rate-actions button:first-child{background:#343434;color:#fff}.cinelva-rate-actions button{font-size:12px;padding:7px 4px}
 `;
-style.textContent+=`\n/* Compact overrides must follow the base dialog declarations. */\n.cinelva-rate-dialog{width:min(94vw,390px);max-height:85dvh;overflow:auto}\n.cinelva-rate-inner{padding:14px;gap:9px}\n.cinelva-rate-inner textarea{min-height:52px}\n`;
-style.textContent+=`\n.cinelva-inline-score.is-editing{border-color:#e7b944!important;box-shadow:0 0 0 1px #e7b94455}.cinelva-inline-score.is-editing .cinelva-score-track{touch-action:none}\n.cinelva-score-track{position:relative;display:flex;align-items:center;flex:1;min-width:0;height:32px}.cinelva-score-track::before{content:'';pointer-events:none;position:absolute;left:8px;right:8px;top:50%;transform:translateY(-50%);height:13px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 1px),#ffffff65 calc(10% - 1px),#ffffff65 10%);opacity:.8}.cinelva-score-track input{position:relative;z-index:1}.cinelva-inline-score input::-webkit-slider-thumb{width:22px;height:22px;margin-top:-8.5px;border:3px solid #1b1b1b;box-shadow:0 0 0 2px #f1c95a,0 2px 8px #0009}.cinelva-inline-score input::-moz-range-thumb{width:20px;height:20px;border:3px solid #1b1b1b;box-shadow:0 0 0 2px #f1c95a,0 2px 8px #0009}\n`;style.textContent+=`\n.cinelva-rate-button{display:inline-grid;place-items:center;min-width:40px;width:40px;height:40px;padding:0;border-radius:50%;font-size:21px;background:#ffffff0d;color:#eae4d6;border-color:#ffffff38;transition:all .18s}.cinelva-rate-button:hover,.cinelva-rate-button:focus-visible{background:#e7b94420;border-color:#e7b944}.cinelva-rate-button.is-watched{color:#f3c84e;border-color:#e7b94488}.cinelva-rate-wrap>.cinelva-rate-button{display:inline-grid;width:40px;margin:6px 8px}.cinelva-rate-dialog{background:#161719;border:1px solid #ffffff24;border-radius:18px;box-shadow:0 20px 70px #000b}.cinelva-rate-inner input,.cinelva-rate-inner textarea,.cinelva-rate-inner select{border-radius:10px;background:#232427;border-color:#ffffff28}.cinelva-rate-actions button{border-radius:999px}.cinelva-review-score output{color:#f3c84e}.cinelva-review-header button{border-radius:50%}.cinelva-review-header button:hover{background:#ffffff16}\n`;
-style.textContent+="\n/* Shared review dialog: larger slider hit target without enlarging the visible rail. */\n.cinelva-rate-dialog .cinelva-review-score{align-items:center}\n.cinelva-rate-dialog #cinelvaRateScore{height:48px;min-height:48px;box-sizing:border-box;padding:0;margin:0;cursor:pointer;touch-action:pan-x;accent-color:#e4bd70;background:transparent;border:0;appearance:none;-webkit-appearance:none}\n.cinelva-rate-dialog #cinelvaRateScore::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:#85878e}\n.cinelva-rate-dialog #cinelvaRateScore::-moz-range-track{height:6px;border-radius:999px;background:#85878e}\n.cinelva-rate-dialog #cinelvaRateScore::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;margin-top:-8px;background:#fff;border:2px solid #e4bd70;border-radius:6px}\n.cinelva-rate-dialog #cinelvaRateScore::-moz-range-thumb{width:22px;height:22px;background:#fff;border:2px solid #e4bd70;border-radius:6px}\n.cinelva-rate-dialog #cinelvaRateX{display:grid!important;place-items:center!important;flex:0 0 44px;width:44px!important;height:44px!important;line-height:1!important;padding:0!important;margin:0!important;border-radius:50%!important;box-sizing:border-box;text-align:center}\n.cinelva-rate-dialog .cinelva-spoiler-toggle{display:flex;align-items:center;gap:10px;width:max-content;cursor:pointer}\n.cinelva-rate-dialog .cinelva-spoiler-toggle input{width:20px;height:20px;min-width:20px;margin:0;accent-color:#e4bd70}\n.cinelva-rate-dialog .cinelva-spoiler-toggle span{font-size:13px}\n";
-style.textContent+="\n/* One-line spoiler warning; red is reserved for a meaningful spoiler state. */\n.cinelva-rate-dialog .cinelva-spoiler-toggle{display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;white-space:nowrap!important;max-width:100%;width:max-content!important;padding:7px 10px;border:1px solid #a44747;border-radius:9px;background:#431b1b4d;color:#ffb8b8;cursor:pointer}\n.cinelva-rate-dialog .cinelva-spoiler-toggle input{flex:0 0 18px!important;width:18px!important;height:18px!important;min-width:18px!important;padding:0!important;margin:0!important;accent-color:#d94b4b!important}\n.cinelva-rate-dialog .cinelva-spoiler-toggle .cinelva-spoiler-alert{display:inline-grid;place-items:center;flex:0 0 18px;width:18px;height:18px;border:1.5px solid #f06b6b;border-radius:50%;font-size:12px;line-height:1;font-weight:800;color:#ff8181}\n.cinelva-rate-dialog .cinelva-spoiler-toggle>span:last-child{white-space:nowrap!important;font-size:13px!important}\n.cinelva-rate-dialog .cinelva-spoiler-toggle:has(input:checked){background:#8e25254d;border-color:#f06b6b;color:#fff}\n";
-style.textContent+="\n/* Shared review modal: readable mobile typography with safe, bounded sizing. */\n.cinelva-rate-dialog{box-sizing:border-box;max-width:calc(100vw - 20px)!important;overflow-x:hidden!important}\n.cinelva-rate-dialog .cinelva-rate-inner{box-sizing:border-box;min-width:0;width:100%;gap:clamp(10px,2.5vw,14px);padding:clamp(14px,4vw,20px)}\n.cinelva-rate-dialog .cinelva-rate-inner>*{min-width:0;max-width:100%;box-sizing:border-box}\n.cinelva-rate-dialog .cinelva-review-header strong{min-width:0;max-width:calc(100% - 56px);font-size:clamp(17px,4.4vw,20px);line-height:1.4}\n.cinelva-rate-dialog .cinelva-review-score output{font-size:clamp(34px,9vw,42px);line-height:1.2;font-variant-numeric:tabular-nums}\n.cinelva-rate-dialog .cinelva-review-score>span{font-size:clamp(16px,4vw,19px);line-height:1.3}\n.cinelva-rate-dialog .cinelva-rate-inner label{font-size:clamp(14px,3.8vw,16px);line-height:1.5}\n.cinelva-rate-dialog .cinelva-rate-inner input:not([type=range]):not([type=checkbox]):not([type=hidden]),\n.cinelva-rate-dialog .cinelva-rate-inner select,\n.cinelva-rate-dialog .cinelva-rate-inner textarea{font-size:16px!important;line-height:1.45;max-width:100%;min-width:0}\n.cinelva-rate-dialog .cinelva-rate-inner textarea{min-height:76px}\n.cinelva-rate-dialog #cinelvaDateTrigger{font-size:clamp(15px,4vw,17px)}\n.cinelva-rate-dialog .cinelva-rate-actions{min-width:0;max-width:100%;gap:8px}\n.cinelva-rate-dialog .cinelva-rate-actions button{min-width:0;font-size:clamp(14px,3.8vw,16px);line-height:1.35;overflow-wrap:anywhere}\n.cinelva-rate-dialog .cinelva-spoiler-toggle{max-width:100%!important;min-width:0!important}\n.cinelva-rate-dialog .cinelva-spoiler-toggle>span:last-child{font-size:clamp(14px,3.7vw,16px)!important}\n.cinelva-rate-dialog #cinelvaRateMessage{font-size:14px!important;overflow-wrap:anywhere}\n@media(max-width:350px){.cinelva-rate-dialog .cinelva-rate-inner{padding:12px}.cinelva-rate-dialog .cinelva-rate-actions{gap:6px}}\n";
-style.textContent+="\n/* Shared compact review controls: legible at three columns without overflow. */\n.cinelva-rating-controls.cinelva-rating-controls-no-gauge{\n grid-template-columns:minmax(0,1fr) 22px!important;\n grid-template-rows:42px!important;height:50px!important;min-height:50px!important;max-height:50px!important;\n padding:4px 5px!important;column-gap:3px!important;box-sizing:border-box!important;overflow:hidden!important\n}\n.cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-pair{\n min-width:0!important;grid-template-rows:20px 20px!important;height:42px!important;min-height:42px!important;max-height:42px!important;gap:2px!important\n}\n.cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-pair>.cinelva-rating-line{\n grid-template-columns:minmax(0,1fr) auto!important;height:20px!important;min-height:20px!important;max-height:20px!important;line-height:20px!important;min-width:0!important;gap:2px!important;font-size:11px!important\n}\n.cinelva-rating-controls-no-gauge .rating-caption{\n font-size:clamp(9px,2.6vw,11px)!important;letter-spacing:-.35px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;min-width:0!important\n}\n.cinelva-rating-controls-no-gauge .rating-value{\n font-size:clamp(10px,2.9vw,12px)!important;line-height:20px!important;min-width:0!important;font-variant-numeric:tabular-nums!important\n}\n.cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-actions{\n grid-template-columns:21px!important;grid-template-rows:21px 21px!important;\n width:21px!important;min-width:21px!important;max-width:21px!important;\n height:44px!important;min-height:44px!important;max-height:44px!important;gap:2px!important\n}\n.cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-actions>button{\n width:21px!important;min-width:21px!important;max-width:21px!important;\n height:21px!important;min-height:21px!important;max-height:21px!important;flex:0 0 21px!important\n}\n.cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-actions>button svg{\n width:16px!important;min-width:16px!important;max-width:16px!important;\n height:16px!important;min-height:16px!important;max-height:16px!important;flex:0 0 16px!important\n}\n";
-style.textContent+="\n/* Larger review controls, without allowing horizontal overflow. */\n.cinelva-rate-dialog .cinelva-review-header strong{font-size:clamp(18px,4.7vw,22px)!important}\n.cinelva-rate-dialog .cinelva-review-score output{font-size:clamp(38px,10vw,46px)!important}\n.cinelva-rate-dialog .cinelva-review-score>span{font-size:clamp(17px,4.5vw,20px)!important}\n.cinelva-rate-dialog .cinelva-rate-inner label{font-size:clamp(15px,4vw,17px)!important}\n.cinelva-rate-dialog .cinelva-rate-actions button{font-size:clamp(15px,4vw,17px)!important}\n.cinelva-rate-dialog #cinelvaRateX{font-size:30px!important;line-height:1!important}\n.cinelva-rate-dialog .cinelva-spoiler-toggle>span:last-child{font-size:clamp(15px,4vw,17px)!important}\n.cinelva-rate-dialog .cinelva-spoiler-alert{font-size:14px!important;flex-basis:20px!important;width:20px!important;height:20px!important}\n.cinelva-rate-dialog .cinelva-rate-inner{overflow-wrap:anywhere}\n";
-style.textContent+="\n/* Review-specific spoiler toggle belongs beside its comment label, not below the field. */\n.cinelva-rate-dialog .cinelva-comment-field{display:grid;gap:7px;min-width:0;max-width:100%;width:100%;box-sizing:border-box}\n.cinelva-rate-dialog .cinelva-comment-heading{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;min-width:0;width:100%}\n.cinelva-rate-dialog .cinelva-comment-heading>label{display:block!important;flex:1 1 auto;min-width:0;width:auto!important;margin:0;font-size:clamp(14px,3.8vw,16px)!important;white-space:nowrap}\n.cinelva-rate-dialog .cinelva-spoiler-button{display:inline-flex!important;align-items:center;justify-content:center;flex:0 1 auto;gap:5px;min-width:0;max-width:54%;padding:6px 9px!important;border:1px solid #777f8c!important;border-radius:8px!important;background:rgba(115,125,140,.09)!important;color:#929ba8!important;white-space:nowrap!important;line-height:1.2!important;font-size:clamp(11px,3.2vw,13px)!important;cursor:pointer;box-sizing:border-box}\n.cinelva-rate-dialog .cinelva-spoiler-button .cinelva-spoiler-alert{display:grid;place-items:center;flex:0 0 15px;width:15px;height:15px;border:1.5px solid currentColor;border-radius:50%;font-size:12px;font-weight:800;line-height:1}\n.cinelva-rate-dialog .cinelva-spoiler-button[aria-pressed=\"true\"]{background:#9c2828!important;border-color:#ff7474!important;color:#fff!important}\n.cinelva-rate-dialog .cinelva-comment-field textarea{display:block;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}\n@media(max-width:350px){.cinelva-rate-dialog .cinelva-spoiler-button{padding:5px 6px!important;gap:3px!important;font-size:12px!important}}\n";
+css+=`\n/* Compact overrides must follow the base dialog declarations. */\n.cinelva-rate-dialog{width:min(94vw,390px);max-height:85dvh;overflow:auto}\n.cinelva-rate-inner{padding:14px;gap:9px}\n.cinelva-rate-inner textarea{min-height:52px}\n`;
+css+=`\n.cinelva-inline-score.is-editing{border-color:#e7b944!important;box-shadow:0 0 0 1px #e7b94455}.cinelva-inline-score.is-editing .cinelva-score-track{touch-action:none}\n.cinelva-score-track{position:relative;display:flex;align-items:center;flex:1;min-width:0;height:32px}.cinelva-score-track::before{content:'';pointer-events:none;position:absolute;left:8px;right:8px;top:50%;transform:translateY(-50%);height:13px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 1px),#ffffff65 calc(10% - 1px),#ffffff65 10%);opacity:.8}.cinelva-score-track input{position:relative;z-index:1}.cinelva-inline-score input::-webkit-slider-thumb{width:22px;height:22px;margin-top:-8.5px;border:3px solid #1b1b1b;box-shadow:0 0 0 2px #f1c95a,0 2px 8px #0009}.cinelva-inline-score input::-moz-range-thumb{width:20px;height:20px;border:3px solid #1b1b1b;box-shadow:0 0 0 2px #f1c95a,0 2px 8px #0009}\n`;css+=`\n.cinelva-rate-button{display:inline-grid;place-items:center;min-width:40px;width:40px;height:40px;padding:0;border-radius:50%;font-size:21px;background:#ffffff0d;color:#eae4d6;border-color:#ffffff38;transition:all .18s}.cinelva-rate-button:hover,.cinelva-rate-button:focus-visible{background:#e7b94420;border-color:#e7b944}.cinelva-rate-button.is-watched{color:#f3c84e;border-color:#e7b94488}.cinelva-rate-wrap>.cinelva-rate-button{display:inline-grid;width:40px;margin:6px 8px}.cinelva-rate-dialog{background:#161719;border:1px solid #ffffff24;border-radius:18px;box-shadow:0 20px 70px #000b}.cinelva-rate-inner input,.cinelva-rate-inner textarea,.cinelva-rate-inner select{border-radius:10px;background:#232427;border-color:#ffffff28}.cinelva-rate-actions button{border-radius:999px}.cinelva-review-score output{color:#f3c84e}.cinelva-review-header button{border-radius:50%}.cinelva-review-header button:hover{background:#ffffff16}\n`;
+css+="\n/* Shared review dialog: larger slider hit target without enlarging the visible rail. */\n.cinelva-rate-dialog .cinelva-review-score{align-items:center}\n.cinelva-rate-dialog #cinelvaRateScore{height:48px;min-height:48px;box-sizing:border-box;padding:0;margin:0;cursor:pointer;touch-action:pan-x;accent-color:#e4bd70;background:transparent;border:0;appearance:none;-webkit-appearance:none}\n.cinelva-rate-dialog #cinelvaRateScore::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:#85878e}\n.cinelva-rate-dialog #cinelvaRateScore::-moz-range-track{height:6px;border-radius:999px;background:#85878e}\n.cinelva-rate-dialog #cinelvaRateScore::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;margin-top:-8px;background:#fff;border:2px solid #e4bd70;border-radius:6px}\n.cinelva-rate-dialog #cinelvaRateScore::-moz-range-thumb{width:22px;height:22px;background:#fff;border:2px solid #e4bd70;border-radius:6px}\n.cinelva-rate-dialog #cinelvaRateX{display:grid!important;place-items:center!important;flex:0 0 44px;width:44px!important;height:44px!important;line-height:1!important;padding:0!important;margin:0!important;border-radius:50%!important;box-sizing:border-box;text-align:center}\n.cinelva-rate-dialog .cinelva-spoiler-toggle{display:flex;align-items:center;gap:10px;width:max-content;cursor:pointer}\n.cinelva-rate-dialog .cinelva-spoiler-toggle input{width:20px;height:20px;min-width:20px;margin:0;accent-color:#e4bd70}\n.cinelva-rate-dialog .cinelva-spoiler-toggle span{font-size:13px}\n";
+css+="\n/* One-line spoiler warning; red is reserved for a meaningful spoiler state. */\n.cinelva-rate-dialog .cinelva-spoiler-toggle{display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;white-space:nowrap!important;max-width:100%;width:max-content!important;padding:7px 10px;border:1px solid #a44747;border-radius:9px;background:#431b1b4d;color:#ffb8b8;cursor:pointer}\n.cinelva-rate-dialog .cinelva-spoiler-toggle input{flex:0 0 18px!important;width:18px!important;height:18px!important;min-width:18px!important;padding:0!important;margin:0!important;accent-color:#d94b4b!important}\n.cinelva-rate-dialog .cinelva-spoiler-toggle .cinelva-spoiler-alert{display:inline-grid;place-items:center;flex:0 0 18px;width:18px;height:18px;border:1.5px solid #f06b6b;border-radius:50%;font-size:12px;line-height:1;font-weight:800;color:#ff8181}\n.cinelva-rate-dialog .cinelva-spoiler-toggle>span:last-child{white-space:nowrap!important;font-size:13px!important}\n.cinelva-rate-dialog .cinelva-spoiler-toggle:has(input:checked){background:#8e25254d;border-color:#f06b6b;color:#fff}\n";
+css+="\n/* Shared review modal: readable mobile typography with safe, bounded sizing. */\n.cinelva-rate-dialog{box-sizing:border-box;max-width:calc(100vw - 20px)!important;overflow-x:hidden!important}\n.cinelva-rate-dialog .cinelva-rate-inner{box-sizing:border-box;min-width:0;width:100%;gap:clamp(10px,2.5vw,14px);padding:clamp(14px,4vw,20px)}\n.cinelva-rate-dialog .cinelva-rate-inner>*{min-width:0;max-width:100%;box-sizing:border-box}\n.cinelva-rate-dialog .cinelva-review-header strong{min-width:0;max-width:calc(100% - 56px);font-size:clamp(17px,4.4vw,20px);line-height:1.4}\n.cinelva-rate-dialog .cinelva-review-score output{font-size:clamp(34px,9vw,42px);line-height:1.2;font-variant-numeric:tabular-nums}\n.cinelva-rate-dialog .cinelva-review-score>span{font-size:clamp(16px,4vw,19px);line-height:1.3}\n.cinelva-rate-dialog .cinelva-rate-inner label{font-size:clamp(14px,3.8vw,16px);line-height:1.5}\n.cinelva-rate-dialog .cinelva-rate-inner input:not([type=range]):not([type=checkbox]):not([type=hidden]),\n.cinelva-rate-dialog .cinelva-rate-inner select,\n.cinelva-rate-dialog .cinelva-rate-inner textarea{font-size:16px!important;line-height:1.45;max-width:100%;min-width:0}\n.cinelva-rate-dialog .cinelva-rate-inner textarea{min-height:76px}\n.cinelva-rate-dialog #cinelvaDateTrigger{font-size:clamp(15px,4vw,17px)}\n.cinelva-rate-dialog .cinelva-rate-actions{min-width:0;max-width:100%;gap:8px}\n.cinelva-rate-dialog .cinelva-rate-actions button{min-width:0;font-size:clamp(14px,3.8vw,16px);line-height:1.35;overflow-wrap:anywhere}\n.cinelva-rate-dialog .cinelva-spoiler-toggle{max-width:100%!important;min-width:0!important}\n.cinelva-rate-dialog .cinelva-spoiler-toggle>span:last-child{font-size:clamp(14px,3.7vw,16px)!important}\n.cinelva-rate-dialog #cinelvaRateMessage{font-size:14px!important;overflow-wrap:anywhere}\n@media(max-width:350px){.cinelva-rate-dialog .cinelva-rate-inner{padding:12px}.cinelva-rate-dialog .cinelva-rate-actions{gap:6px}}\n";
+css+="\n/* Shared compact review controls: legible at three columns without overflow. */\n.cinelva-rating-controls.cinelva-rating-controls-no-gauge{\n grid-template-columns:minmax(0,1fr) 22px!important;\n grid-template-rows:42px!important;height:50px!important;min-height:50px!important;max-height:50px!important;\n padding:4px 5px!important;column-gap:3px!important;box-sizing:border-box!important;overflow:hidden!important\n}\n.cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-pair{\n min-width:0!important;grid-template-rows:20px 20px!important;height:42px!important;min-height:42px!important;max-height:42px!important;gap:2px!important\n}\n.cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-pair>.cinelva-rating-line{\n grid-template-columns:minmax(0,1fr) auto!important;height:20px!important;min-height:20px!important;max-height:20px!important;line-height:20px!important;min-width:0!important;gap:2px!important;font-size:11px!important\n}\n.cinelva-rating-controls-no-gauge .rating-caption{\n font-size:clamp(9px,2.6vw,11px)!important;letter-spacing:-.35px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;min-width:0!important\n}\n.cinelva-rating-controls-no-gauge .rating-value{\n font-size:clamp(10px,2.9vw,12px)!important;line-height:20px!important;min-width:0!important;font-variant-numeric:tabular-nums!important\n}\n.cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-actions{\n grid-template-columns:21px!important;grid-template-rows:21px 21px!important;\n width:21px!important;min-width:21px!important;max-width:21px!important;\n height:44px!important;min-height:44px!important;max-height:44px!important;gap:2px!important\n}\n.cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-actions>button{\n width:21px!important;min-width:21px!important;max-width:21px!important;\n height:21px!important;min-height:21px!important;max-height:21px!important;flex:0 0 21px!important\n}\n.cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-actions>button svg{\n width:16px!important;min-width:16px!important;max-width:16px!important;\n height:16px!important;min-height:16px!important;max-height:16px!important;flex:0 0 16px!important\n}\n";
+css+="\n/* Larger review controls, without allowing horizontal overflow. */\n.cinelva-rate-dialog .cinelva-review-header strong{font-size:clamp(18px,4.7vw,22px)!important}\n.cinelva-rate-dialog .cinelva-review-score output{font-size:clamp(38px,10vw,46px)!important}\n.cinelva-rate-dialog .cinelva-review-score>span{font-size:clamp(17px,4.5vw,20px)!important}\n.cinelva-rate-dialog .cinelva-rate-inner label{font-size:clamp(15px,4vw,17px)!important}\n.cinelva-rate-dialog .cinelva-rate-actions button{font-size:clamp(15px,4vw,17px)!important}\n.cinelva-rate-dialog #cinelvaRateX{font-size:30px!important;line-height:1!important}\n.cinelva-rate-dialog .cinelva-spoiler-toggle>span:last-child{font-size:clamp(15px,4vw,17px)!important}\n.cinelva-rate-dialog .cinelva-spoiler-alert{font-size:14px!important;flex-basis:20px!important;width:20px!important;height:20px!important}\n.cinelva-rate-dialog .cinelva-rate-inner{overflow-wrap:anywhere}\n";
+css+="\n/* Review-specific spoiler toggle belongs beside its comment label, not below the field. */\n.cinelva-rate-dialog .cinelva-comment-field{display:grid;gap:7px;min-width:0;max-width:100%;width:100%;box-sizing:border-box}\n.cinelva-rate-dialog .cinelva-comment-heading{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;min-width:0;width:100%}\n.cinelva-rate-dialog .cinelva-comment-heading>label{display:block!important;flex:1 1 auto;min-width:0;width:auto!important;margin:0;font-size:clamp(14px,3.8vw,16px)!important;white-space:nowrap}\n.cinelva-rate-dialog .cinelva-spoiler-button{display:inline-flex!important;align-items:center;justify-content:center;flex:0 1 auto;gap:5px;min-width:0;max-width:54%;padding:6px 9px!important;border:1px solid #777f8c!important;border-radius:8px!important;background:rgba(115,125,140,.09)!important;color:#929ba8!important;white-space:nowrap!important;line-height:1.2!important;font-size:clamp(11px,3.2vw,13px)!important;cursor:pointer;box-sizing:border-box}\n.cinelva-rate-dialog .cinelva-spoiler-button .cinelva-spoiler-alert{display:grid;place-items:center;flex:0 0 15px;width:15px;height:15px;border:1.5px solid currentColor;border-radius:50%;font-size:12px;font-weight:800;line-height:1}\n.cinelva-rate-dialog .cinelva-spoiler-button[aria-pressed=\"true\"]{background:#9c2828!important;border-color:#ff7474!important;color:#fff!important}\n.cinelva-rate-dialog .cinelva-comment-field textarea{display:block;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}\n@media(max-width:350px){.cinelva-rate-dialog .cinelva-spoiler-button{padding:5px 6px!important;gap:3px!important;font-size:12px!important}}\n";
 document.head.append(style);
 const dialog=document.createElement('dialog');dialog.className='cinelva-rate-dialog';
 dialog.innerHTML=`<form class="cinelva-rate-inner" method="dialog"><div class="cinelva-review-header"><strong id="cinelvaRateTitle">レビュー</strong><button type="button" id="cinelvaRateX" aria-label="閉じる">×</button></div><div class="cinelva-review-score"><output id="cinelvaRateValue">0.0</output><span>/ 5.0</span><input aria-label="点数" id="cinelvaRateScore" type="range" min="0" max="5" step="0.1" value="0"></div><div class="cinelva-review-date"><label>鑑賞日<input id="cinelvaRateDate" type="hidden"><button type="button" id="cinelvaDateTrigger" aria-label="鑑賞日を選択" aria-expanded="false"></button></label><div id="cinelvaDatePicker" class="cinelva-date-picker" hidden><div class="cinelva-date-nav"><button type="button" id="cinelvaDatePrev" aria-label="前月">‹</button><strong id="cinelvaDateMonth"></strong><button type="button" id="cinelvaDateNext" aria-label="翌月">›</button></div><div id="cinelvaDateGrid" class="cinelva-date-grid"></div></div></div><div class="cinelva-review-method"><label>鑑賞方法<select id="cinelvaRatePlace"><option value="">未指定</option><option value="映画館">映画館</option><option value="配信・サブスク">配信・サブスク</option><option value="TV">TV</option><option value="DVD・Blu-ray">DVD／ブルーレイ</option><option value="その他">その他</option></select></label><label id="cinelvaRateVenueWrap" hidden><span id="cinelvaRateVenueLabel">方式</span><select id="cinelvaRateVenue"></select></label></div><div class="cinelva-comment-field"><div class="cinelva-comment-heading"><label for="cinelvaRateComment">感想（任意）</label><button type="button" class="cinelva-spoiler-button" id="cinelvaRateSpoiler" aria-pressed="false"><span class="cinelva-spoiler-alert" aria-hidden="true">!</span><span>ネタバレあり</span></button></div><textarea id="cinelvaRateComment" maxlength="2000" rows="3"></textarea></div><p id="cinelvaRateMessage" role="status" style="margin:0;font-size:12px"></p><button type="button" id="cinelvaRateDelete" hidden>鑑賞記録を削除</button><div class="cinelva-rate-actions"><button type="button" id="cinelvaRateClose">閉じる</button><button type="button" id="cinelvaRateSave">保存</button></div></form>`;
@@ -273,7 +275,7 @@ function enhanceGrid(grid,kind){
  observer.observe(grid,{childList:true,subtree:false});
  decorate();
 }
-style.textContent+=`
+css+=`
 .cinelva-inline-score{display:flex;align-items:center;gap:9px;margin:4px 8px 10px;padding:7px 10px;border:1px solid #ffffff20;border-radius:999px;background:#ffffff08;transition:background .2s,border-color .2s}.cinelva-inline-score input{width:100%;min-width:0;flex:1;height:26px;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer;touch-action:pan-y}.cinelva-inline-score input::-webkit-slider-runnable-track{height:5px;border-radius:99px;background:linear-gradient(90deg,#e7b944 var(--score-progress),#ffffff30 var(--score-progress))}.cinelva-inline-score input::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;margin-top:-6px;border:2px solid #161616;border-radius:50%;background:#e7b944;box-shadow:0 0 0 2px #e7b94444}.cinelva-inline-score input::-moz-range-track{height:5px;border-radius:99px;background:#ffffff30}.cinelva-inline-score input::-moz-range-progress{height:5px;border-radius:99px;background:#e7b944}.cinelva-inline-score input::-moz-range-thumb{width:15px;height:15px;border:2px solid #161616;border-radius:50%;background:#e7b944}.cinelva-inline-value{min-width:2.7em;text-align:right;color:#b6b6b6;font:700 14px system-ui;font-variant-numeric:tabular-nums}.cinelva-inline-score.is-watched{border-color:#e7b94470;background:#e7b94418}.cinelva-inline-score.is-watched .cinelva-inline-value{color:#f3c84e}
 
 .cinelva-rate-wrap{min-width:0;position:relative}
@@ -354,7 +356,7 @@ function enhanceCalendar(grid){
  observer.observe(grid,{childList:true,subtree:true});
  decorate();
 }
-style.textContent+=`
+css+=`
 /* Streaming and theatrical movie tiles share one compact, aligned review area. */
 .streamingWeekMovies>.streamMovie{display:flex!important;flex-direction:column!important;min-width:0}
 .streamingWeekMovies>.streamMovie>.streamMovieTitle{flex:1 1 auto!important}
@@ -522,7 +524,7 @@ enhanceCalendar(document.querySelector('#dates'));
 root.addEventListener('cinelva-record-updated',refreshRatingLabels);
 root.addEventListener('storage',refreshRatingLabels);
 refreshRatingLabels();
-style.textContent+=`
+css+=`
 /* Minimal review icon and substantial, accessible rating tracks. */
 .cinelva-rate-button{border:1px solid #ffffff26;background:transparent;color:#e6e7e9;box-shadow:none}
 .cinelva-rate-button svg{display:block;width:19px;height:19px;pointer-events:none}
@@ -542,7 +544,7 @@ style.textContent+=`
 .cinelva-review-score input[type=range]::-moz-range-track{height:12px;border-radius:999px;background:#e7b944}
 .cinelva-review-score input[type=range]::-moz-range-thumb{width:22px;height:22px;border:3px solid #171819;border-radius:50%;background:#fff}
 `;
-style.textContent+=`
+css+=`
 /* Compact single-line card controls: icon and score share one row. */
 .cinelva-rate-button,.cinelva-rate-wrap>.cinelva-rate-button{
  width:32px;min-width:32px;height:36px;min-height:36px;margin:2px 0 2px 4px;
@@ -584,7 +586,7 @@ style.textContent+=`
  width:5px;height:22px;border:0;border-radius:1px;background:#fff;
 }
 `;
-style.textContent+=`
+css+=`
 /* Structural flex row: prevent card CSS from wrapping note and rating onto separate lines. */
 .cinelva-rating-controls{display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;width:100%;max-width:100%;min-width:0;gap:3px;margin:2px 0 3px}
 .cinelva-rating-controls>.cinelva-rate-button{flex:0 0 32px;display:grid!important;place-items:center;margin:0;padding:0}
@@ -592,7 +594,7 @@ style.textContent+=`
 .cinelva-rating-controls .cinelva-score-track{flex:1 1 auto;min-width:0}
 .cinelva-rating-controls .cinelva-inline-value{flex:0 0 auto}
 `;
-style.textContent+=`
+css+=`
 /* Neutral while sliding; yellow after releasing and successfully saving. */
 .cinelva-inline-score:not(.is-watched) input::-webkit-slider-runnable-track{background:linear-gradient(90deg,#9da3ac var(--score-progress),#ffffff40 var(--score-progress))}
 .cinelva-inline-score:not(.is-watched) input::-webkit-slider-thumb{background:#c7cbd1}
@@ -601,7 +603,7 @@ style.textContent+=`
 .cinelva-inline-value{min-width:3.6em;font-size:12px;white-space:nowrap}
 .cinelva-inline-score:not(.is-watched) .cinelva-inline-value{color:#b9b9b9}
 `;
-style.textContent+=`
+css+=`
 /* Subtle blue-charcoal rating surface: distinct from the movie card without a pill border. */
 .cinelva-rating-controls{
  background:#292d35!important;border:0!important;border-radius:6px!important;
@@ -614,7 +616,7 @@ style.textContent+=`
 .cinelva-rating-controls .cinelva-inline-score.is-watched .cinelva-inline-value{color:#f1c44e}
 .cinelva-rating-controls .cinelva-rate-button.is-watched{color:#f1c44e}
 `;
-style.textContent+=`
+css+=`
 /* Mobile fix: the native range must own measurable horizontal space. */
 .cinelva-rating-controls{display:flex!important;align-items:center!important;gap:5px!important;padding:4px 7px!important}
 .cinelva-rating-controls>.cinelva-rate-button{flex:0 0 25px!important;width:25px!important;min-width:25px!important;height:32px!important}
@@ -650,7 +652,7 @@ style.textContent+=`
 }
 .cinelva-rating-controls .cinelva-inline-score:not(.is-watched) input[type="range"]::-webkit-slider-thumb{background:#c7cbd1!important}
 `;
-style.textContent+=`
+css+=`
 /* Mobile 3-column cards: reserve width for a real horizontal rating track. */
 .cinelva-rating-controls{width:100%!important;min-width:0!important;display:grid!important;grid-template-columns:20px minmax(0,1fr)!important;column-gap:5px!important;padding:5px!important;overflow:hidden!important}
 .cinelva-rating-controls>.cinelva-rate-button{width:20px!important;min-width:20px!important;height:28px!important;min-height:28px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
@@ -672,7 +674,7 @@ dialog.cinelva-rate-dialog{box-sizing:border-box!important;position:fixed!import
 .cinelva-rate-dialog .cinelva-rate-actions button{width:100%!important;min-width:0!important;min-height:38px!important;margin:0!important;padding:6px 3px!important;font-size:12px!important}
 @media(max-width:370px){.cinelva-rate-dialog .cinelva-review-row{grid-template-columns:minmax(0,1fr)!important}}
 `;
-style.textContent+=`
+css+=`
 /* Two-row rating: full-width touch slider, eye + status above. */
 .cinelva-rating-controls{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:22px 34px!important;gap:0!important;padding:5px 8px 4px!important;overflow:visible!important;touch-action:pan-y}
 .cinelva-rating-controls>.cinelva-rate-button{grid-column:1!important;grid-row:1!important;justify-self:start!important;width:23px!important;height:22px!important;min-height:22px!important;min-width:23px!important;margin:0!important;z-index:1!important}
@@ -683,12 +685,12 @@ style.textContent+=`
 .cinelva-rating-controls .cinelva-score-track input[type=range]::-webkit-slider-runnable-track{height:6px!important;border-radius:2px!important}
 .cinelva-rating-controls .cinelva-score-track input[type=range]::-webkit-slider-thumb{width:12px!important;height:22px!important;margin-top:-8px!important;border-radius:3px!important;box-shadow:none!important}
 `;
-style.textContent+=`
+css+=`
 .cinelva-rating-controls .cinelva-score-track{touch-action:none!important;pointer-events:auto!important;cursor:pointer!important}
 .cinelva-rating-controls .cinelva-score-track input[type=range]{pointer-events:none!important;touch-action:none!important}
 .cinelva-rating-controls>.cinelva-inline-score{pointer-events:auto!important}
 `;
-style.textContent+=`
+css+=`
 /* Restore native iOS range dragging; previous pointer interception disabled it. */
 .cinelva-rating-controls .cinelva-score-track{pointer-events:auto!important;touch-action:pan-y!important}
 .cinelva-rating-controls .cinelva-score-track input[type=range]{
@@ -706,7 +708,7 @@ style.textContent+=`
  margin-top:-10px!important;border-radius:5px!important;
 }
 `;
-style.textContent+=`
+css+=`
 /* Wide, responsive native slider and unobtrusive explicit clear action. */
 .cinelva-rating-controls{position:relative!important;grid-template-rows:28px 44px!important;min-height:78px!important}
 .cinelva-rating-controls>.cinelva-inline-score{grid-template-rows:28px 44px!important}
@@ -717,7 +719,7 @@ style.textContent+=`
 .cinelva-rating-controls .cinelva-inline-value{margin-right:34px!important}
 .cinelva-rating-controls .cinelva-rating-clear:focus-visible{outline:2px solid #e7c477!important}
 `;
-style.textContent+=`
+css+=`
 /* Compact two-line quick rating; slim vertical handle and responsive direct-touch track. */
 .cinelva-rating-controls{grid-template-rows:22px 26px!important;min-height:0!important;height:56px!important;padding:3px 6px 4px!important;gap:0!important}
 .cinelva-rating-controls>.cinelva-inline-score{grid-template-rows:22px 26px!important}
@@ -729,7 +731,7 @@ style.textContent+=`
 .cinelva-rating-controls .cinelva-score-track input[type=range]::-webkit-slider-thumb{-webkit-appearance:none!important;width:4px!important;height:19px!important;margin-top:-7px!important;border-radius:2px!important;box-shadow:none!important}
 .cinelva-rating-controls>.cinelva-rating-clear{top:2px!important;min-height:22px!important}
 `;
-style.textContent+=`
+css+=`
 /* Render a continuous thumb position independently of 0.1-point rounding. */
 .cinelva-rating-controls .cinelva-score-track{position:relative!important;--smooth-progress:var(--score-progress,0%)}
 .cinelva-rating-controls .cinelva-score-track::after{
@@ -741,7 +743,7 @@ style.textContent+=`
 }
 .cinelva-rating-controls .cinelva-score-track input[type=range]::-webkit-slider-thumb{opacity:0!important;background:transparent!important;box-shadow:none!important}
 `;
-style.textContent+=`
+css+=`
 /* Make the live score visible during drag regardless of watched/saved state. */
 .cinelva-rating-controls .cinelva-inline-value{
  display:block!important;visibility:visible!important;opacity:1!important;
@@ -749,7 +751,7 @@ style.textContent+=`
  font-variant-numeric:tabular-nums!important;
 }
 `;
-style.textContent+=`
+css+=`
 /* Live fill follows the same continuous finger position as the thumb. */
 .cinelva-rating-controls .cinelva-score-track::before{
  content:""!important;display:block!important;position:absolute!important;
@@ -762,7 +764,7 @@ style.textContent+=`
  background:transparent!important;
 }
 `;
-style.textContent+=`
+css+=`
 /* Review form: readable iPhone layout, no date/select overlap. */
 .cinelva-rate-dialog .cinelva-review-row{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
 .cinelva-rate-dialog .cinelva-review-row label{display:flex!important;flex-direction:column!important;gap:7px!important;min-width:0!important;width:100%!important}
@@ -771,7 +773,7 @@ style.textContent+=`
 .cinelva-rate-dialog .cinelva-rate-actions{display:grid!important;grid-template-columns:1fr 2fr!important;gap:10px!important}
 .cinelva-rate-dialog .cinelva-rate-actions button{min-height:44px!important}
 `;
-style.textContent+=`
+css+=`
 /* Compact date; dependent method + venue selectors in one row. */
 .cinelva-rate-dialog .cinelva-review-date{max-width:190px!important;min-width:0!important}
 .cinelva-rate-dialog .cinelva-review-date label{min-width:0!important}
@@ -782,7 +784,7 @@ style.textContent+=`
 .cinelva-rate-dialog .cinelva-review-method select{width:100%!important;min-width:0!important;max-width:100%!important;height:42px!important;box-sizing:border-box!important;font-size:14px!important;padding:7px 24px 7px 8px!important}
 .cinelva-rate-dialog #cinelvaRateComment{display:block!important;min-height:94px!important;height:94px!important;line-height:1.5!important;resize:vertical!important}
 `;
-style.textContent+=`
+css+=`
 /* iPhone: keep the date picker compact, with no oversized inherited input width. */
 .cinelva-rate-dialog .cinelva-review-date{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important}
 .cinelva-rate-dialog .cinelva-review-date label{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;min-width:0!important}
@@ -799,7 +801,7 @@ style.textContent+=`
 .cinelva-rate-dialog .cinelva-review-score input[type=range]::-moz-range-track{background:#777b83!important}
 .cinelva-rate-dialog .cinelva-review-score input[type=range]::-moz-range-progress{background:#e7b944!important}
 `;
-style.textContent+=`
+css+=`
 /* iOS Safari zooms focused textareas when the computed font size is under 16px. */
 .cinelva-rate-dialog #cinelvaRateComment{
  font-size:16px!important;
@@ -807,7 +809,7 @@ style.textContent+=`
  -webkit-text-size-adjust:100%;
 }
 `;
-style.textContent+=`
+css+=`
 /* Review textarea stays three lines tall and scrolls internally for long reviews. */
 .cinelva-rate-dialog #cinelvaRateComment{
  height:96px!important;min-height:96px!important;max-height:96px!important;
@@ -822,14 +824,14 @@ style.textContent+=`
 }
 .cinelva-rate-dialog::backdrop{background:rgba(0,0,0,.65)!important}
 `;
-style.textContent+=`
+css+=`
 /* Inline movie-card rating: lower the score/unwatched label below the action icons. */
 .cinelva-rating-controls .cinelva-inline-value{
  position:relative!important;
  top:7px!important;
 }
 `;
-style.textContent+=`
+css+=`
 /* Make the clear action visually identifiable without changing its hit target. */
 .cinelva-rating-controls>.cinelva-rating-clear{
  border:1px solid #aeb5c07a!important;
@@ -857,7 +859,7 @@ style.textContent+=`
  pointer-events:none!important;
 }
 `;
-style.textContent+=`
+css+=`
 /* Center the native modal: override older translate(-50%,-50%) positioning. */
 dialog.cinelva-rate-dialog[open]{
  position:fixed!important;
@@ -870,7 +872,7 @@ dialog.cinelva-rate-dialog[open]{
  max-height:85dvh!important;
 }
 `;
-style.textContent+=`
+css+=`
 /* Final narrow-card layout. Explicit fixed tracks avoid inherited grid min-size overflow. */
 .cinelva-rating-controls{
  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
@@ -942,7 +944,7 @@ style.textContent+=`
  margin:0!important;padding:0!important;
 }
 `;
-style.textContent+=`
+css+=`
 /* Review order: score, slider, date. Keep the score denominator beside its value. */
 .cinelva-rate-dialog .cinelva-review-score{
  display:grid!important;
@@ -979,7 +981,7 @@ style.textContent+=`
  height:36px!important;font-size:14px!important;
 }
 `;
-style.textContent+=`
+css+=`
 /* Trademark-safe text chips: no third-party logo assets or implied endorsement. */
 .cinelva-rate-dialog .cinelva-venue-chips{
  display:flex!important;flex-wrap:wrap!important;gap:6px!important;
@@ -997,7 +999,7 @@ style.textContent+=`
  border-color:#e7b944!important;background:#e7b94426!important;color:#f5d17c!important;
 }
 `;
-style.textContent+=`
+css+=`
 /* Compact list-card review: two rows only, no スコア label. */
 .cinelva-rating-controls{
  grid-template-rows:24px 26px!important;
@@ -1032,7 +1034,7 @@ style.textContent+=`
  height:26px!important;min-height:26px!important;max-height:26px!important;
 }
 `;
-style.textContent+=`
+css+=`
 .cinelva-rating-controls{display:grid!important;grid-template-columns:29px minmax(0,1fr) 49px!important;grid-template-rows:24px 26px!important;column-gap:0!important;height:54px!important;min-height:54px!important;max-height:54px!important;padding:2px 5px!important;box-sizing:border-box!important}
 .cinelva-rating-controls>.cinelva-inline-score{display:grid!important;grid-template-columns:29px minmax(0,1fr) 49px!important;grid-template-rows:24px 26px!important;grid-column:1/-1!important;grid-row:1/3!important;width:100%!important;min-width:0!important;height:50px!important;max-height:50px!important}
 .cinelva-rating-controls>.cinelva-rate-button{grid-column:1!important;grid-row:1!important;justify-self:start!important;align-self:center!important;width:27px!important;min-width:27px!important;z-index:5!important}
@@ -1040,7 +1042,7 @@ style.textContent+=`
 .cinelva-rating-controls .cinelva-inline-value{grid-column:2!important;grid-row:1!important;justify-self:center!important;align-self:center!important;position:static!important;width:100%!important;max-width:100%!important;min-width:0!important;text-align:center!important;font:600 10px/20px system-ui!important;overflow:hidden!important;white-space:nowrap!important}
 .cinelva-rating-controls .cinelva-score-track{grid-column:1/-1!important;grid-row:2!important;width:100%!important;min-width:0!important}
 `;
-style.textContent+=`
+css+=`
 /* Consistent review baseline in three-column cards, including one-line titles. */
 .streamMovieTitle{min-height:2.6em!important;max-height:2.6em!important;line-height:1.3!important;-webkit-line-clamp:2!important}
 .streamMovie{display:flex!important;flex-direction:column!important;min-width:0!important}
@@ -1057,7 +1059,7 @@ style.textContent+=`
 .cinelva-rating-controls{grid-template-columns:29px minmax(0,1fr) 42px!important}
 .cinelva-rating-controls>.cinelva-inline-score{grid-template-columns:29px minmax(0,1fr) 42px!important}
 `;
-style.textContent+=`
+css+=`
 /* Two-row quick rating without redundant clear control. */
 .cinelva-rating-controls,.cinelva-rating-controls>.cinelva-inline-score{
  grid-template-columns:29px minmax(0,1fr) 29px!important;
@@ -1066,7 +1068,7 @@ style.textContent+=`
 .cinelva-rate-dialog .cinelva-venue-chips{display:none!important}
 .cinelva-rate-dialog .cinelva-review-method{margin-bottom:7px!important}
 `;
-style.textContent+=`
+css+=`
 .cinelva-rate-dialog .cinelva-review-date{position:relative!important}
 .cinelva-rate-dialog .cinelva-review-date label{display:flex!important;align-items:center!important;gap:10px!important}
 .cinelva-rate-dialog #cinelvaDateTrigger{
@@ -1094,7 +1096,7 @@ style.textContent+=`
 }
 .cinelva-rate-dialog .cinelva-date-day[aria-current="date"]{background:#e7b944;color:#181818;font-weight:700}
 `;
-style.textContent+=`
+css+=`
 /* Calendar three-column cards: consistent content rhythm and tight review placement. */
 @media(max-width:760px){
  .tvWeekMovies{align-items:stretch!important}
@@ -1120,7 +1122,7 @@ style.textContent+=`
  }
 }
 `;
-style.textContent+=`
+css+=`
 /* Compact eye / score / bookmark row above the rating track. */
 .cinelva-rating-controls{
  grid-template-columns:27px minmax(0,1fr) 27px!important;
@@ -1156,13 +1158,13 @@ style.textContent+=`
  .tvMovie>.cinelva-rating-controls{flex:0 0 46px!important;margin-top:5px!important}
 }
 `;
-style.textContent+=`
+css+=`
 .cinelva-rating-controls:has(.cinelva-rating-date-prompt:not([hidden])){height:auto!important;max-height:none!important;grid-template-rows:20px 22px auto!important}
 .cinelva-rating-date-prompt{grid-column:1/-1!important;grid-row:3!important;width:100%!important;padding:3px 0!important;margin:0!important;border:0!important;background:transparent!important;color:#e7b944!important;font-size:10px!important;text-align:center!important}
 .cinelva-rating-date-prompt[hidden]{display:none!important}
 @media(max-width:760px){.tvMovie>.cinelva-rating-controls:has(.cinelva-rating-date-prompt:not([hidden])){flex:0 0 auto!important}}
 `;
-style.textContent+=`
+css+=`
 .cinelva-rate-dialog .cinelva-date-nav{gap:5px!important}
 .cinelva-rate-dialog #cinelvaDateYear,.cinelva-rate-dialog #cinelvaDateMonthSelect{
  min-width:0!important;max-width:100%!important;min-height:32px!important;
@@ -1174,7 +1176,7 @@ style.textContent+=`
 .cinelva-rate-dialog #cinelvaDateMonthSelect{flex:0 1 74px!important}
 .cinelva-rate-dialog .cinelva-date-nav>button{flex:0 0 30px!important;width:30px!important}
 `;
-style.textContent+=`
+css+=`
 /* Small, two-line rating summary on three-column mobile movie cards. */
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge{display:flex!important;align-items:center!important;gap:4px!important;padding:3px 4px!important;min-height:32px!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rate-button{flex:0 0 21px!important;width:21px!important;min-width:21px!important;height:25px!important;padding:0!important}
@@ -1184,20 +1186,20 @@ style.textContent+=`
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair{display:flex!important;flex:1 1 0!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important;min-width:0!important;max-width:none!important;overflow:hidden!important;font:500 9px/1.25 system-ui,sans-serif!important;letter-spacing:0!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair span{display:block!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;font-size:9px!important;line-height:1.25!important;font-weight:500!important}
 `;
-style.textContent+=`
+css+=`
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair{gap:2px!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair>span{display:flex!important;width:100%!important;align-items:center!important;justify-content:space-between!important;gap:3px!important;font-size:12px!important;line-height:1.25!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair .rating-label{flex:0 1 auto!important;min-width:0!important;font-size:8px!important;white-space:nowrap!important;letter-spacing:-.03em!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair .rating-number{flex:0 0 auto!important;font-size:9px!important;font-variant-numeric:tabular-nums!important;text-align:right!important}
 `;
-style.textContent+=`
+css+=`
 /* Equal-width label column prevents MY/TMDB label length from shifting scores. */
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:1px!important;min-width:0!important;flex:1 1 0!important;width:0!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair>span{display:grid!important;grid-template-columns:minmax(0,1fr) 25px!important;align-items:baseline!important;column-gap:2px!important;min-width:0!important;max-width:100%!important;width:100%!important;overflow:hidden!important;white-space:nowrap!important;font-size:12px!important;line-height:1.25!important}
 .cinelva-rating-controls-no-gauge .rating-label{display:block!important;overflow:hidden!important;text-overflow:clip!important;white-space:nowrap!important;min-width:0!important;font-size:8px!important;font-weight:500!important;letter-spacing:-.15px!important}
 .cinelva-rating-controls-no-gauge .rating-number{display:block!important;width:25px!important;text-align:right!important;white-space:nowrap!important;font-size:9px!important;font-variant-numeric:tabular-nums!important;font-weight:650!important}
 `;
-style.textContent+=`
+css+=`
 /* Mobile: show RATING once, with two fully readable aligned rows. */
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair::before{content:"RATING";display:block!important;grid-column:1!important;color:#aeb5c5;font:600 8px/1.1 system-ui,sans-serif!important;letter-spacing:.6px!important;margin-bottom:1px!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair{gap:0!important;align-content:center!important}
@@ -1206,7 +1208,7 @@ style.textContent+=`
 .cinelva-rating-controls-no-gauge .rating-number{width:23px!important}
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge{min-height:39px!important}
 `;
-style.textContent+=`
+css+=`
 /* Full-width rating rows, with eye/bookmark in a separate action row. */
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:3px!important;width:100%!important;min-width:0!important;padding:5px 4px!important;box-sizing:border-box!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair{display:grid!important;grid-template-columns:minmax(0,1fr)!important;flex:none!important;width:100%!important;min-width:0!important;gap:2px!important;overflow:visible!important}
@@ -1218,13 +1220,13 @@ style.textContent+=`
 .cinelva-rating-controls-no-gauge>.cinelva-rating-actions>button{position:relative!important;margin:0!important;flex:0 0 24px!important;width:24px!important;min-width:24px!important;height:24px!important;padding:2px!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-actions>button svg{width:17px!important;height:17px!important}
 `;
-style.textContent+=`
+css+=`
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair .rating-label{font-size:9px!important;letter-spacing:-.3px!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair>span:first-child .rating-label,.cinelva-rating-controls-no-gauge>.cinelva-rating-pair>span:first-child .rating-number{color:#e4bd70!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair>span:nth-child(2) .rating-label,.cinelva-rating-controls-no-gauge>.cinelva-rating-pair>span:nth-child(2) .rating-number{color:#b8c6d9!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair>span{grid-template-columns:minmax(0,1fr) 24px!important}
 `;
-style.textContent+=`
+css+=`
 /* Explicit visible text lines: prevent old nested-span rules from hiding the ratings. */
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:4px!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair{display:flex!important;flex-direction:column!important;visibility:visible!important;opacity:1!important;width:100%!important;min-width:0!important;flex:0 0 auto!important;height:auto!important;overflow:visible!important;gap:2px!important}
@@ -1233,7 +1235,7 @@ style.textContent+=`
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair>.cinelva-rating-audience{color:#b8c6d9!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-actions{display:flex!important;justify-content:space-between!important;width:100%!important}
 `;
-style.textContent+=`
+css+=`
 /* ROOT FIX: legacy inline-gauge CSS fixes all controls to 46-64px, clipping ratings. */
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge{
  display:flex!important;flex-direction:column!important;grid-template-columns:none!important;grid-template-rows:none!important;
@@ -1250,23 +1252,23 @@ style.textContent+=`
  align-items:center!important;justify-content:space-between!important;
 }
 `;
-style.textContent+=`
+css+=`
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair>.cinelva-rating-personal.is-unwatched{color:#aab0bb!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair>.cinelva-rating-audience.is-unrated{color:#9da8b8!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair>.cinelva-rating-line{font-size:10px!important;line-height:1.5!important}
 `;
-style.textContent+=`
+css+=`
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto!important;align-items:center!important;gap:4px!important;padding:5px 6px!important}
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-pair{grid-column:1!important;grid-row:1!important;min-height:0!important;gap:1px!important}
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-actions{grid-column:2!important;grid-row:1!important;width:auto!important;height:auto!important;min-height:0!important;display:flex!important;gap:3px!important;align-items:center!important}
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge .cinelva-rating-line{font-size:9px!important;line-height:13px!important;height:13px!important;min-height:13px!important}
 `;
-style.textContent+=`
+css+=`
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-actions{flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:2px!important}
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-actions>button{width:22px!important;min-width:22px!important;height:22px!important;flex:0 0 22px!important;padding:2px!important}
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-pair{align-self:center!important}
 `;
-style.textContent+=`
+css+=`
 /* Uniform rating tiles across calendar, search and rankings. */
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge{
  display:grid!important;grid-template-columns:minmax(0,1fr) 24px!important;grid-template-rows:44px!important;
@@ -1293,7 +1295,7 @@ style.textContent+=`
 }
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-actions>button svg{width:16px!important;height:16px!important}
 `;
-style.textContent+=`
+css+=`
 /* Consistent value column and matching action button frames. */
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge>.cinelva-rating-pair>.cinelva-rating-line{
  display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;column-gap:3px!important;
@@ -1311,7 +1313,7 @@ style.textContent+=`
  display:block!important;width:16px!important;height:16px!important;flex:0 0 16px!important;
 }
 `;
-style.textContent+=`
+css+=`
 /* Two legible rows: reserve space for right-aligned values before icon column. */
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge{
  display:grid!important;grid-template-columns:minmax(0,1fr) 18px!important;
@@ -1349,7 +1351,7 @@ style.textContent+=`
  width:14px!important;height:14px!important;min-width:14px!important;min-height:14px!important;flex:0 0 14px!important;
 }
 `;
-style.textContent+=`
+css+=`
 /* Match the eye and bookmark exactly, including the clickable frame. */
 .cinelva-rating-controls-no-gauge>.cinelva-rating-actions{
  display:grid!important;grid-template-columns:20px!important;grid-template-rows:20px 20px!important;
@@ -1374,7 +1376,7 @@ style.textContent+=`
  grid-template-columns:minmax(0,1fr) 20px!important;column-gap:3px!important;
 }
 `;
-style.textContent+=`
+css+=`
 .cinelva-rating-controls-no-gauge>.cinelva-rating-pair>.cinelva-rating-personal .rating-value{
  font-weight:800!important;font-variant-numeric:tabular-nums!important;
 }
@@ -1392,7 +1394,7 @@ style.textContent+=`
  fill:none!important;
 }
 `;
-style.textContent+=`
+css+=`
 /* Final compact dimensions override all earlier legacy tile rules. */
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge{
  grid-template-columns:minmax(0,1fr) 17px!important;grid-template-rows:35px!important;
@@ -1419,7 +1421,7 @@ style.textContent+=`
  height:12px!important;min-height:12px!important;max-height:12px!important;flex:none!important;
 }
 `;
-style.textContent+=`
+css+=`
 .cinelva-rating-controls-no-gauge>.cinelva-rating-actions>.cinelva-bookmark-button.is-bookmarked{color:#329cff!important}
 .cinelva-rating-controls-no-gauge>.cinelva-rating-actions>.cinelva-bookmark-button.is-bookmarked svg{fill:#329cff!important;stroke:#329cff!important}
 #cinelva-bookmark-toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);opacity:0;pointer-events:none;z-index:2147483647;background:#272e3b;color:#fff;border:1px solid #50617a;border-radius:20px;padding:9px 16px;font:600 13px system-ui;box-shadow:0 5px 24px #0009;transition:opacity .2s,transform .2s;white-space:nowrap}
@@ -1429,7 +1431,7 @@ style.textContent+=`
 .cinelva-review-method select{width:100%;max-width:100%}
 .cinelva-review-method label[hidden]{display:none!important}
 `;
-style.textContent+=`
+css+=`
 /* Light-theme review dialog: readable neutral surfaces independent of dark theme. */
 html[data-theme="light"] .cinelva-rate-dialog{--cinelva-dialog-unwatched:#242521;--cinelva-dialog-rated:#765413;background:#fffefa!important;color:#242521!important;border:1px solid #d2cbc0!important;box-shadow:0 16px 46px #0004!important}
 html[data-theme="light"] .cinelva-rate-inner{color:#242521!important}
@@ -1442,6 +1444,7 @@ html[data-theme="light"] .cinelva-rate-actions button{background:#292a27!importa
 html[data-theme="light"] .cinelva-rate-actions button:first-child{background:#f2eee6!important;color:#242521!important;border:1px solid #bcb4a8!important}
 html[data-theme="light"] .cinelva-rate-dialog .cinelva-rate-inner .cinelva-review-method{background:transparent!important}
 `;
+style.textContent=css;
 root.CinelvaQuickRate={open,normalize,primeRecords:primeRecordSnapshot,mountInline(target,movie){if(!target||target.dataset.gaugeMounted||!validId(canonicalId(movie)))return false;target.dataset.gaugeMounted='true';target.textContent='';const button=document.createElement('button');button.type='button';button.className='cinelva-rate-button';button.innerHTML=reviewIcon;button.setAttribute('aria-label','レビューを編集');button.onclick=e=>{e.preventDefault();e.stopPropagation();open(movie);};target.append(button);attachInlineScore(button,movie);return true;}};
 function mountRecordReviews(scope=document){const nodes=[...(scope.matches?.('.record-common-review')?[scope]:[]),...(scope.querySelectorAll?.('.record-common-review')||[])];if(!nodes.length)return;const records=allRecords();for(const slot of nodes){if(slot.dataset.gaugeMounted)continue;const movie=records.find(r=>String(r.id)===slot.dataset.recordId);if(movie)root.CinelvaQuickRate.mountInline(slot,{...movie,tmdbId:root.CinelvaMovieIdentity?.id(movie)||root.CinelvaMovieIdentity?.id(root.CinelvaMovieIdentity?.resolve(movie))||undefined,_localRecord:!(root.CinelvaMovieIdentity?.id(movie)||root.CinelvaMovieIdentity?.id(root.CinelvaMovieIdentity?.resolve(movie)))});}}
 if(typeof MutationObserver!=='undefined'){const start=()=>{mountRecordReviews();new MutationObserver(rows=>{for(const row of rows)for(const node of row.addedNodes)if(node.nodeType===1)mountRecordReviews(node)}).observe(document.body,{childList:true,subtree:true})};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();}

@@ -84,21 +84,28 @@
     clearTimeout(thumbTimer);
     thumbTimer=setTimeout(()=>{
       const sig=thumbSignature();
-      const missing=[...rail.querySelectorAll('canvas.sdThumb')].some(c=>!c.dataset.drawn);
+      const missing=visibleThumbs().some(c=>!c.dataset.drawn);
       if(sig===thumbSig&&!missing)return;
       renderThumbs(sig);
     },250);
   }
+  /* Each thumbnail is a full-size render, so draw only those on screen (plus one card ahead); scrolling draws the rest. */
+  function visibleThumbs(){
+    const box=rail.getBoundingClientRect();
+    return [...rail.querySelectorAll('canvas.sdThumb')].filter(c=>{const r=c.getBoundingClientRect();return r.right>box.left-r.width&&r.left<box.right+r.width});
+  }
   function renderThumbs(sig){
     if(tab!=='template'||typeof window.drawArtwork!=='function'||typeof picks==='undefined')return;
-    const seq=++thumbSeq,thumbs=[...rail.querySelectorAll('canvas.sdThumb')],real=$('artCanvas'),themeInput=$('theme');
+    if(sig!==thumbSig)for(const c of thumbCache.values())delete c.dataset.drawn;
+    thumbSig=sig;
+    const seq=++thumbSeq,thumbs=visibleThumbs().filter(c=>!c.dataset.drawn),real=$('artCanvas'),themeInput=$('theme');
     if(!real||!themeInput||!thumbs.length)return;
     const original=themeInput.value,keep={cells:window.artworkCells,header:window.artworkHeaderBottom};
     const work=document.createElement('canvas');work.width=1600;work.height=2000;work.style.display='none';
     let i=0;
     const step=()=>{
       if(seq!==thumbSeq||tab!=='template'){restore();return}
-      if(i>=thumbs.length){thumbSig=sig;restore();return}
+      if(i>=thumbs.length){restore();return}
       const thumb=thumbs[i++];
       real.id='artCanvasReal';work.id='artCanvas';document.body.append(work);
       try{themeInput.value=thumb.dataset.theme;window.drawArtwork(picks);thumb.getContext('2d').drawImage(work,0,0,thumb.width,thumb.height);thumb.dataset.drawn='1'}catch{}
@@ -109,6 +116,7 @@
     function restore(){if(restored)return;restored=true;window.artworkCells=keep.cells;window.artworkHeaderBottom=keep.header;try{window.drawArtwork(picks)}catch{}}
     requestAnimationFrame(step);
   }
+  rail.addEventListener('scroll',()=>{if(tab==='template')scheduleThumbs()},{passive:true});
   dock.querySelector('.sdTabs').addEventListener('click',e=>{const t=e.target.closest('.sdTab');if(!t)return;tab=t.dataset.tab;paint()});
   /* Refresh thumbnails when the ranking changes (the hidden list re-renders on every change). */
   const list=$('list');if(list&&window.MutationObserver)new MutationObserver(()=>{if(tab==='template')scheduleThumbs()}).observe(list,{childList:true});

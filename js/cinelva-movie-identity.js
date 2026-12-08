@@ -83,7 +83,18 @@
       (m?.vote_average !== undefined || m?.vote_count !== undefined);
     return positive(explicit ?? (tmdbShaped ? m?.id : 0));
   }
+  // Pure string rewrite that runs several times per title across large catalogs.
+  const posterUrls = new Map();
   function normalizePoster(value) {
+    if (typeof value !== "string") return "";
+    let out = posterUrls.get(value);
+    if (out === undefined) {
+      if (posterUrls.size >= 20000) posterUrls.clear();
+      posterUrls.set(value, (out = cleanPoster(value)));
+    }
+    return out;
+  }
+  function cleanPoster(value) {
     let v = typeof value === "string" ? value.trim() : "";
     if (!v || /[<>"'\s]/.test(v)) return "";
     if (v.startsWith("//")) v = "https:" + v;

@@ -200,7 +200,9 @@ const missingPosterRecoveryAttempts=new Set();
 function artworkImage(url,movie=null){
   if(!url){if(movie)recoverPoster(movie,'');return null;}
   if(artworkImages.has(url))return artworkImages.get(url);
-  const image=new Image();image.crossOrigin='anonymous';
+  const image=new Image();
+  /* Bundled template art is same-origin: matching the stylesheet's request mode reuses its download. */
+  if(!url.startsWith('assets/best10-templates/'))image.crossOrigin='anonymous';
   artworkImages.set(url,image);
   let deadline;
   const finish=()=>{if(image.artworkSettled)return;image.artworkSettled=true;clearTimeout(deadline);drawArtwork(artworkMovies)};

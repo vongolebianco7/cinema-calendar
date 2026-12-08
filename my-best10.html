@@ -214,7 +214,23 @@ async function hydrateBest10Posters(){
  if(updated)render();
 }
 window.hydrateBest10Posters=hydrateBest10Posters;
-let best10SuggestTimer;
+let best10SuggestTimer,best10TitlesPromise;
+/* Ignore separators, kana type, voiced marks and long vowels: ダイハード finds ダイ・ハード. */
+const best10Fold=value=>best10Normalize(String(value||"").normalize("NFKC").replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96))).normalize("NFD").replace(/[\u3099\u309A]/g,"").normalize("NFC").replace(/ー/g,"");
+/* The per-year picker lists hold many older titles that the recent catalog lacks. */
+function best10Titles(){
+ const get=url=>fetch(url).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()});
+ if(!best10TitlesPromise)best10TitlesPromise=get("data/best10-candidates.json").then(index=>Promise.all((index.years||[]).map(y=>get("data/best10-candidates/"+y.year+".json").then(d=>d.films||[]).catch(()=>[])))).then(lists=>lists.flat()).catch(()=>{best10TitlesPromise=null;return[];});
+ return best10TitlesPromise;
+}
+function best10LocalMatches(movies,needle){
+ const hits=[];
+ for(const m of movies){
+  const names=[m.title,m.original_title,m.originalTitle,...(Array.isArray(m.aliases)?m.aliases:[])].map(best10Fold);
+  if(names.some(n=>n.includes(needle)))hits.push({m,rank:names.includes(needle)?0:names.some(n=>n.startsWith(needle))?1:2});
+ }
+ return hits.sort((a,b)=>a.rank-b.rank||String(a.m.year||"9999").localeCompare(String(b.m.year||"9999"))).slice(0,30).map(h=>h.m);
+}
 async function search(){
  const term=q.value.trim(),box=document.getElementById("results"),seq=++best10SearchSeq,needle=best10Normalize(term);
  box.replaceChildren();
@@ -222,7 +238,8 @@ async function search(){
  best10Status("候補を探しています…");
  const unique=new Map();let successes=0;
  const collect=movies=>{if(seq!==best10SearchSeq)return;(movies||[]).forEach(m=>{if(!m||!m.title)return;const k=best10Key(m);if(!unique.has(k))unique.set(k,{...m,director:m.director||m.directors?.[0]||""});});if(unique.size){best10Status("");best10RenderMatches(box,[...unique.values()]);}};
- const localTask=best10Catalog().then(movies=>{successes++;collect(movies.filter(m=>[m.title,m.original_title,m.originalTitle,...(Array.isArray(m.aliases)?m.aliases:[])].some(v=>best10Normalize(v).includes(needle))).slice(0,30));}).catch(()=>{});
+ const folded=best10Fold(term);
+ const localTask=Promise.all([best10Titles(),best10Catalog().then(movies=>{successes++;return movies;}).catch(()=>[])]).then(([titles,movies])=>{if(folded)collect(best10LocalMatches([...titles,...movies],folded));});
  const remoteTask=(async()=>{const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),15000);try{const response=await fetch(API+"/api/movies?q="+encodeURIComponent(term)+"&limit=100",{signal:ctrl.signal,cache:"no-store"});if(!response.ok)throw Error("Remote movie search HTTP "+response.status);const data=await response.json();successes++;collect([...(Array.isArray(data.movies)?data.movies:[]),...(Array.isArray(data.external)?data.external:[])]);}catch{}finally{clearTimeout(timer);}})();
  await Promise.all([localTask,remoteTask]);
  if(seq===best10SearchSeq&&!unique.size)best10Status(successes?"該当する映画が見つかりませんでした。別の表記でもお試しください。":"検索サーバーに接続できませんでした。時間をおいてお試しください。");

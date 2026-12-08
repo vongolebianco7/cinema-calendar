@@ -1,66 +1,43 @@
 'use strict';
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const diagnosis = require('../js/vivant-diagnosis.js');
+const diagnosis = require('../js/house-diagnosis.js');
 
-test('診断は12問と約18種類の結果を持ち、6つの軸すべてを2問以上で測る', () => {
+test('診断は12問と4つの寮を持ち、6つの軸すべてを2問以上で測る', () => {
   assert.equal(diagnosis.QUESTIONS.length, 12);
   for (const axis of diagnosis.AXES) {
     const asked = diagnosis.QUESTIONS.filter(q => q.choices.some(choice => choice.traits[axis] === 2)).length;
     assert.ok(asked >= 2, `${axis} is a main trait in ${asked} questions`);
   }
-  assert.ok(diagnosis.RESULTS.length >= 16 && diagnosis.RESULTS.length <= 20);
+  assert.deepEqual(diagnosis.RESULTS.map(result => result.id).sort(), ['gryffindor', 'hufflepuff', 'ravenclaw', 'slytherin']);
   assert.ok(diagnosis.QUESTIONS.every(q => q.choices.length >= 3));
 });
 
-test('回答から結果と短い理由を安定して返す', () => {
+test('回答から寮と短い理由を安定して返す', () => {
   const answers = diagnosis.QUESTIONS.map(q => q.choices[0].id);
   const first = diagnosis.getResult(answers);
   assert.equal(diagnosis.getResult(answers).id, first.id);
-  assert.ok(first.organization && first.role && first.reason);
+  assert.ok(first.house && first.trait && first.reason);
 });
 
-test('18種類すべてに到達でき、結果が一部に偏らない', () => {
-  // Seeded uniform random answers; guards against a few results absorbing most people.
-  let seed = 20261202;
+test('4寮すべてに偏りなく到達し、同じ位置のボタンばかりでも1寮に集中しない', () => {
+  let seed = 20261209;
   const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
-  const counts = {};
-  const total = 30000;
-  for (let run = 0; run < total; run++) {
-    const answers = diagnosis.QUESTIONS.map(question => question.choices[Math.floor(random() * question.choices.length)].id);
-    const id = diagnosis.getResult(answers).id;
-    counts[id] = (counts[id] || 0) + 1;
-  }
-  assert.equal(Object.keys(counts).length, diagnosis.RESULTS.length, 'every result is reachable');
-  for (const [id, count] of Object.entries(counts)) {
-    const share = count / total;
-    assert.ok(share >= 0.01 && share <= 0.15, `${id} share ${(share * 100).toFixed(1)}% stays within 1-15%`);
-  }
-});
-
-test('ボタンの位置に偏った回答(いつも上から1番目など)でも、結果が1つに集中しない', () => {
-  let seed = 11;
-  const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
-  for (let favorite = 0; favorite < 4; favorite++) {
+  for (const favorite of [null, 0, 1, 2, 3]) {
     const counts = {};
-    const total = 6000;
+    const total = 20000;
     for (let run = 0; run < total; run++) {
-      const answers = diagnosis.QUESTIONS.map(question => {
-        const index = random() < 0.55 ? favorite : Math.floor(random() * 4);
-        return question.choices[index].id;
-      });
+      const answers = diagnosis.QUESTIONS.map(question => question.choices[favorite !== null && random() < 0.55 ? favorite : Math.floor(random() * 4)].id);
       const id = diagnosis.getResult(answers).id;
       counts[id] = (counts[id] || 0) + 1;
     }
-    const top = Math.max(...Object.values(counts)) / total;
-    assert.ok(Object.keys(counts).length >= 12, `position ${favorite} reaches ${Object.keys(counts).length} results`);
-    assert.ok(top <= 0.35, `position ${favorite} top share ${(top * 100).toFixed(0)}% stays at or below 35%`);
+    assert.equal(Object.keys(counts).length, 4, `position ${favorite} reaches every house`);
+    for (const [id, count] of Object.entries(counts)) {
+      const share = count / total;
+      if (favorite === null) assert.ok(share >= 0.18 && share <= 0.32, `${id} share ${(share * 100).toFixed(1)}%`);
+      else assert.ok(share <= 0.55, `position ${favorite} ${id} share ${(share * 100).toFixed(0)}%`);
+    }
   }
-});
-
-test('結果ごとに軸の組み合わせが重複しない', () => {
-  const keys = diagnosis.RESULTS.map(result => result.match.map(value => value.toFixed(3)).join(','));
-  assert.equal(new Set(keys).size, diagnosis.RESULTS.length);
 });
 
 test('追加した受賞・評価作を診断傾向から推薦し、知名度の高い定番作を避ける', () => {
@@ -101,11 +78,11 @@ test('鑑賞済み指定作品を除外し、同じ3本を繰り返さない', (
 
 test('film pool gives 1990+, varied recommendations with TMDB posters and fresh favourite choices', () => {
   const fs = require('node:fs');
-  const pool = JSON.parse(fs.readFileSync('data/vivant-film-pool.json', 'utf8'));
+  const pool = JSON.parse(fs.readFileSync('data/diagnosis-film-pool.json', 'utf8'));
   const fresh = require('node:vm');
   const sandbox = { module: { exports: {} } }; sandbox.exports = sandbox.module.exports;
-  fresh.runInNewContext(fs.readFileSync('js/vivant-diagnosis.js', 'utf8'), sandbox);
-  const d = sandbox.module.exports.VivantDiagnosis || sandbox.module.exports;
+  fresh.runInNewContext(fs.readFileSync('js/house-diagnosis.js', 'utf8'), sandbox);
+  const d = sandbox.module.exports.HouseDiagnosis || sandbox.module.exports;
   assert.equal(d.setFilmPool(pool), true);
   const answers = d.QUESTIONS.map(question => question.choices[0].id);
   const seen = new Set();
@@ -133,10 +110,10 @@ test('film pool gives 1990+, varied recommendations with TMDB posters and fresh 
 test('recommendations follow logic: related to the chosen favourite, curated for the role, each with a reason', () => {
   const fs = require('node:fs');
   const vm = require('node:vm');
-  const pool = JSON.parse(fs.readFileSync('data/vivant-film-pool.json', 'utf8'));
+  const pool = JSON.parse(fs.readFileSync('data/diagnosis-film-pool.json', 'utf8'));
   const sandbox = { module: { exports: {} } }; sandbox.exports = sandbox.module.exports;
-  vm.runInNewContext(fs.readFileSync('js/vivant-diagnosis.js', 'utf8'), sandbox);
-  const d = sandbox.module.exports.VivantDiagnosis || sandbox.module.exports;
+  vm.runInNewContext(fs.readFileSync('js/house-diagnosis.js', 'utf8'), sandbox);
+  const d = sandbox.module.exports.HouseDiagnosis || sandbox.module.exports;
   assert.equal(d.setFilmPool(pool), true);
   const answers = d.QUESTIONS.map(question => question.choices[0].id);
   const relatedTitles = new Set(pool.curated.related['インターステラー'].map(film => film.title));
@@ -144,7 +121,7 @@ test('recommendations follow logic: related to the chosen favourite, curated for
     const picks = d.recommendMovies(answers, [], ['インターステラー']);
     const related = picks.filter(movie => movie.reason.startsWith('『インターステラー』が好きなあなたへ'));
     assert.ok(related.length >= 1 && related.every(movie => relatedTitles.has(movie.title)), 'a pick is related to the favourite');
-    assert.ok(picks.some(movie => /タイプに：/.test(movie.reason)), 'a pick is curated for the diagnosed role');
+    assert.ok(picks.some(movie => /のあなたに：/.test(movie.reason)), 'a pick is curated for the diagnosed role');
   }
   for (const [role, films] of Object.entries(pool.curated.roles)) assert.ok(films.length >= 3, `${role} has curated films`);
   for (const [title, films] of Object.entries(pool.curated.related)) assert.ok(films.length >= 2 && films.every(film => film.year >= 1990 && film.poster), `${title} related films`);
@@ -156,10 +133,10 @@ test('recommendations follow logic: related to the chosen favourite, curated for
 test('two favourites each get a related film, plus a role pick', () => {
   const fs = require('node:fs');
   const vm = require('node:vm');
-  const pool = JSON.parse(fs.readFileSync('data/vivant-film-pool.json', 'utf8'));
+  const pool = JSON.parse(fs.readFileSync('data/diagnosis-film-pool.json', 'utf8'));
   const sandbox = { module: { exports: {} } }; sandbox.exports = sandbox.module.exports;
-  vm.runInNewContext(fs.readFileSync('js/vivant-diagnosis.js', 'utf8'), sandbox);
-  const d = sandbox.module.exports.VivantDiagnosis || sandbox.module.exports;
+  vm.runInNewContext(fs.readFileSync('js/house-diagnosis.js', 'utf8'), sandbox);
+  const d = sandbox.module.exports.HouseDiagnosis || sandbox.module.exports;
   assert.equal(d.setFilmPool(pool), true);
   const pairs = [['借りぐらしのアリエッティ', '君の膵臓をたべたい'], ['インターステラー', 'ラ・ラ・ランド'], ['ゴジラ-1.0', '花束みたいな恋をした']];
   for (const pair of pairs) {
@@ -178,7 +155,7 @@ test('two favourites each get a related film, plus a role pick', () => {
 
 test('curated related films cover 80+ favourites', () => {
   const fs = require('node:fs');
-  const pool = JSON.parse(fs.readFileSync('data/vivant-film-pool.json', 'utf8'));
+  const pool = JSON.parse(fs.readFileSync('data/diagnosis-film-pool.json', 'utf8'));
   assert.ok(Object.keys(pool.curated.related).length >= 80);
   const favoriteTitles = new Set(pool.favorites.map(film => film.title));
   for (const title of Object.keys(pool.curated.related)) assert.ok(favoriteTitles.has(title), `${title} is offered as a favourite choice`);

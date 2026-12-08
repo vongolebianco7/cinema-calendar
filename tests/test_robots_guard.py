@@ -58,7 +58,7 @@ class RobotsGuardTests(unittest.TestCase):
     def test_public_pages_carry_attribution_and_trademark_notice(self):
         pages = ["agent", "critic", "events", "experience", "my-best10", "my-cinemap",
                  "poster-quiz", "rankings", "revivals", "search", "specials",
-                 "streaming", "vivant-diagnosis", "index"]
+                 "streaming", "house-diagnosis", "index"]
         for page in pages:
             html = (ROOT / f"{page}.html").read_text(encoding="utf-8")
             assert "not endorsed or certified by TMDB" in html, page

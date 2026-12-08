@@ -112,8 +112,8 @@ jobs:
           if-no-files-found: warn
       - name: Build My Best 10 candidate list
         run: python scripts/build_best10_candidates.py
-      - name: Build VIVANT diagnosis film pool
-        run: python scripts/build_vivant_film_pool.py
+      - name: Build house diagnosis film pool
+        run: python scripts/build_diagnosis_film_pool.py
       - name: Archive sourced publication history
         run: python scripts/update_history.py
 

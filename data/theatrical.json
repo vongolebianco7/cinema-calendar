@@ -1,61 +1,17 @@
 {
-  "generated_at": "2026-12-07T23:25:59.758747+00:00",
+  "generated_at": "2026-12-08T01:10:20.399782+00:00",
   "refresh_policy": {
     "near_term": [
-      "2026-11-07",
-      "2027-04-06"
+      "2026-11-08",
+      "2027-04-07"
     ],
     "background_slice": [
-      "2027-07-30",
-      "2027-09-27"
+      "2027-09-29",
+      "2027-11-27"
     ],
     "max_detail_requests": 40
   },
   "movies": [
-    {
-      "id": 1624810,
-      "title": "UNVOICED",
-      "original_title": "UNVOICED",
-      "date": "2025-12-07",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/ukwSLCYZGK7kRDQI3v9kgPaj0qw.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "本作は、2024年5月に武漢で密かに行われた8人の市民へのインタビュー映像を中心に構成されている。現在の中国では、新型コロナウイルスのパンデミック期に起きた出来事について、たとえ純粋に個人的な体験談であっても、公に語ることが許されない。カメラに背を向け、または姿を映さない人もいたが、2020年のロックダウン下で経験した苦しみと喪失の記憶を語った、勇気ある武漢市民の声に耳を傾けよう。",
-      "tmdb": "https://www.themoviedb.org/movie/1624810",
-      "director": "北鹿",
-      "director_id": 5969895,
-      "cast": [],
-      "countries": [],
-      "runtime": 86,
-      "genres": []
-    },
-    {
-      "id": 1663253,
-      "title": "シャイニングな女たち",
-      "original_title": "シャイニングな女たち",
-      "date": "2025-12-07",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/tY5kEobsk5N3EkJJCkQMVgySWZ0.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "金田海（吉高由里子）は、社会人として働くかたわら、他人のお別れの会に紛れ込み、ビュッフェを食べて帰るという行為を繰り返していた。ある日、入り込んだ会場で金田は偶然見覚えのある顔たちに出会う。それはかつて自分がキャプテンを務めていた大学時代の女子フットサル部の仲間たち。親友の山形圭子（さとうほなみ）、そして敵視していた顧問の川越瑞希（山口紗弥加）の姿まであった。遺影には同じピッチに立っていた後輩、白澤喜美（桜井日奈子）の姿。  『私はなぜ呼ばれていないのか？』――現在と輝いていた大学時代が交錯していく。その輝きは本当の輝きだったのか！？",
-      "tmdb": "https://www.themoviedb.org/movie/1663253",
-      "director": "蓬莱竜太",
-      "director_id": 1039437,
-      "cast": [
-        "吉高由里子",
-        "さとうほなみ",
-        "桜井日奈子",
-        "小野寺ずる"
-      ],
-      "countries": [],
-      "runtime": 150,
-      "genres": [],
-      "checked_at": "2026-10-07T18:34:19.421700+00:00"
-    },
     {
       "id": 1603909,
       "title": "晩夏ノ蝉",
@@ -27204,6 +27160,42 @@
       "genres": [],
       "keywords": [],
       "checked_at": "2026-12-07T00:12:23.697671+00:00"
+    },
+    {
+      "id": 1847724,
+      "title": "腹をくくって",
+      "original_title": "腹をくくって",
+      "date": "2027-11-19",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/e38S2BicwJQZMseiNlAwvPEHnGO.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1847724",
+      "director": "木村大作",
+      "director_id": 33130,
+      "cast": [
+        "山﨑賢人",
+        "松山ケンイチ",
+        "松田龍平",
+        "古川琴音"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 0,
+      "genres": [
+        "ドラマ"
+      ],
+      "keywords": [
+        "samurai",
+        "historical fiction",
+        "based on short story",
+        "edo period",
+        "toyama, japan"
+      ],
+      "checked_at": "2026-12-08T01:10:20.399782+00:00"
     }
   ]
 }

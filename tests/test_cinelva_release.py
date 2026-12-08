@@ -59,7 +59,6 @@ class RebrandReleaseTests(unittest.TestCase):
 
     def test_display_copy_has_no_old_brand(self):
         paths = list(ROOT.glob('*.html')) + list((ROOT / 'cinelva').glob('*.html'))
-        paths += list((ROOT / 'preview/ocean').glob('*.html'))
         for path in paths:
             with self.subTest(path=str(path.relative_to(ROOT))):
                 parser = DisplayCopy()

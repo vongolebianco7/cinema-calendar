@@ -9,18 +9,18 @@
   const questions = [
     { prompt: '入学して最初の休日。どう過ごしますか？', choices: [
       ['a', '気になっていた村の喫茶店に入ってみる', { curiosity: 2, empathy: 1 }], ['b', '少し足を延ばして、湖の向こうまで行ってみる', { nerve: 2, curiosity: 1 }], ['c', '上級生に、おすすめの場所を聞く', { trust: 2, patience: 1 }], ['d', '城の中を歩いて、面白そうな部屋をのぞく', { mischief: 1, empathy: 1, curiosity: 1 }]] },
-    { prompt: '授業の教室に早く着きました。どうしますか？', choices: [
-      ['a', '周りの様子を見ながら、のんびり待つ', { curiosity: 1, patience: 2 }], ['b', '先に入って、よく見える席を取っておく', { nerve: 1, trust: 1, patience: 1 }], ['c', '隣になった人に話しかける話題を考える', { mischief: 2, empathy: 1 }], ['d', '教科書の予習した所をもう一度確認する', { patience: 2, curiosity: 1 }]] },
+    { prompt: '授業の教室に早めに着きました。どうしますか？', choices: [
+      ['a', '周りの様子を見ながら、のんびり待つ', { curiosity: 1, patience: 2 }], ['b', '先に入って、よく見える席を取っておく', { nerve: 1, trust: 1, patience: 1 }], ['c', '隣になった人に話しかける話題を考える', { mischief: 2, empathy: 1 }], ['d', '予習したところを教科書で見直す', { patience: 2, curiosity: 1 }]] },
     { prompt: '大広間の夕食で、最後のデザートが残っていたら？', choices: [
       ['a', '一緒にいる人に、食べたいか聞く', { empathy: 2, trust: 1 }], ['b', '詳しい人に、どんなお菓子か尋ねる', { trust: 1, curiosity: 2 }], ['c', 'みんなの様子を見てから決める', { patience: 2, empathy: 1 }], ['d', '思い切って手を伸ばす', { nerve: 2, mischief: 1 }]] },
     { prompt: '城の外を歩いていたら、急に嵐になりました。', choices: [
-      ['a', '近くの人に、雨宿りできる場所を聞く', { trust: 2, empathy: 1 }], ['b', '雨の中でも、そのまま走ってみる', { nerve: 2, mischief: 1 }], ['c', '軒下で雨が弱まるのを待つ', { patience: 2, curiosity: 1 }], ['d', '雨よけの呪文を試して、寄り道もする', { curiosity: 2, empathy: 1 }]] },
+      ['a', '近くの人に、雨宿りできる場所を聞く', { trust: 2, empathy: 1 }], ['b', '雨の中でも、そのまま走ってみる', { nerve: 2, mischief: 1 }], ['c', '軒下で雨が弱まるのを待つ', { patience: 2, curiosity: 1 }], ['d', '雨よけの呪文を試して、ついでに寄り道する', { curiosity: 2, empathy: 1 }]] },
     { prompt: 'トランクの中から、見覚えのない鍵が出てきました。', choices: [
       ['a', '誰の鍵か、家族や先生に聞く', { trust: 2, curiosity: 1 }], ['b', '形をよく見て、何に使う鍵か考える', { curiosity: 2, patience: 1 }], ['c', 'なくさないよう、決まった場所にしまう', { patience: 2, empathy: 1 }], ['d', '秘密の部屋の鍵かもしれない、と想像してみる', { mischief: 2, curiosity: 1 }]] },
     { prompt: '友人に「放課後はどこでもいいよ」と言われたら？', choices: [
       ['a', '行き先の候補を二つ出して、選んでもらう', { empathy: 2, patience: 1 }], ['b', '自分が行きたい場所を提案する', { nerve: 2, trust: 1 }], ['c', '前に友人が気に入っていた場所を思い出す', { empathy: 1, curiosity: 2 }], ['d', 'コインを投げて決めてみる', { mischief: 2, patience: 1 }]] },
     { prompt: '寮に持っていく荷物に、ひとつだけ足すなら？', choices: [
-      ['a', '学校で気づいたことを書ける手帳', { patience: 2, curiosity: 1 }], ['b', '同じ部屋の人に配るお菓子', { empathy: 2, trust: 1 }], ['c', '予定を決めずに探検できる時間', { nerve: 1, curiosity: 2 }], ['d', '会話のきっかけになりそうな不思議な小物', { mischief: 2, empathy: 1 }]] },
+      ['a', '学校で気づいたことを書きとめる手帳', { patience: 2, curiosity: 1 }], ['b', '同じ部屋の人に配るお菓子', { empathy: 2, trust: 1 }], ['c', '城を探検するための歩きやすい靴', { nerve: 1, curiosity: 2 }], ['d', '会話のきっかけになりそうな不思議な小物', { mischief: 2, empathy: 1 }]] },
     { prompt: '廊下で、道に迷っている新入生を見かけたら？', choices: [
       ['a', '目線を合わせて、困っていないか聞く', { empathy: 2, trust: 1 }], ['b', '近くの上級生や先生にも助けを求める', { trust: 2, patience: 1 }], ['c', '周りを見て、案内できる道を探す', { curiosity: 2, patience: 1 }], ['d', 'まず安心してもらえるよう、明るく話しかける', { mischief: 1, empathy: 2 }]] },
     { prompt: '杖の店で、どれを試すか決まらないときは？', choices: [
@@ -119,12 +119,12 @@
     return AXES.reduce((total, axis) => total + left[axis] * right[axis], 0);
   }
   const traitLabels = {
-    trust: '人の話を聞いてから動く',
-    nerve: '必要な場面でまず行動する',
+    trust: '人の話をよく聞く',
+    nerve: '思い切って行動する',
     empathy: '相手の気持ちを考える',
     curiosity: '気になることを確かめる',
-    patience: '急がず順番に進める',
-    mischief: '発想を切り替えて場を和ませる'
+    patience: '落ち着いて順番に進める',
+    mischief: 'ひらめきで場を和ませる'
   };
   // Per-axis mean/spread of raw scores under uniformly random answers, so a person who
   // leans on one axis (e.g. always the kind option) is compared by *relative* strength.
@@ -154,7 +154,7 @@
       .sort((a, b) => b.score - a.score || a.index - b.index).slice(0, 2);
     return {
       ...selected,
-      reason: `回答では「${traitLabels[strongest[0].axis]}」傾向と「${traitLabels[strongest[1].axis]}」傾向が目立ちました。${selected.house}は、${selected.reason}`
+      reason: `あなたの回答には、「${traitLabels[strongest[0].axis]}」「${traitLabels[strongest[1].axis]}」という特徴がよく表れていました。${selected.house}は、${selected.reason}`
     };
   }
   const favoritePosters = {
@@ -297,7 +297,7 @@
       const item = available[Math.floor(roll() * Math.min(20, available.length))];
       taken.add(keyOf(item.movie.title)); usedGenres.add(item.movie.genre);
       const shared = item.movie.genres.find(genre => favoriteGenres.has(genre));
-      selected.push({ ...item.movie, reason: shared ? `好きな作品と同じ${shared}で、あなたの回答の傾向にも合う` : `あなたの回答の傾向（${result.trait}）に合う${item.movie.genre}` });
+      selected.push({ ...item.movie, reason: shared ? `好きな作品と同じ${shared}で、回答の雰囲気にも合いそう` : `「${result.trait}」のあなたに合いそうな${item.movie.genre}映画` });
     }
     return selected;
   }

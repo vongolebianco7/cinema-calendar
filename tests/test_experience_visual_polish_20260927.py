@@ -21,7 +21,7 @@ class ExperienceVisualPolishTests(unittest.TestCase):
 
     def test_special_format_images_are_preloaded(self):
         self.assertIn('<link rel="preload" as="image" href="assets/8897F0A1-FC35-4609-A239-1C800BF9EAE9.webp?v=0424">', self.text)
-        self.assertIn('<link rel="preload" as="image" href="assets/887F3A99-0D56-4E3F-9754-859B5C27E764.webp?v=0432">', self.text)
+        self.assertIn('<link rel="preload" as="image" href="assets/887F3A99-0D56-4E3F-9754-859B5C27E764.webp?v=0433">', self.text)
         self.assertIn('<link rel="preload" as="image" href="assets/cinemap-experience.webp?v=0420">', self.text)
 
     def test_special_effects_have_stronger_motion_cues(self):

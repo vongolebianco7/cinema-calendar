@@ -631,7 +631,7 @@ document.body.classList.add("experienceSpriteLoading","aspectBaseLoading");
 .formatOthers{margin-top:12px;border:1px solid var(--line,#292929);border-radius:12px;padding:0 12px}.formatOthers>summary{cursor:pointer;padding:12px 0;font-size:12px;font-weight:800;color:var(--text,#f4f4f4)}.formatStateLine{display:block;font-size:12px;color:var(--muted,#929292);margin-top:3px}.formatSources{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.formatSources a{color:var(--text,#f4f4f4);text-decoration:underline}
 </style>
 
-<script src="js/screening-model-v7.js?v=20261208-infinity-vision"></script><script src="js/cinelva-library-records.js"></script><script src="js/cinelva-quick-rate.js"></script><script id="experience-decision-js-v2">(()=>{
+<script src="js/screening-model-v7.js?v=20261208-iv-pick"></script><script src="js/cinelva-library-records.js"></script><script src="js/cinelva-quick-rate.js"></script><script id="experience-decision-js-v2">(()=>{
 const input=document.getElementById('formatFilm'),candidateBox=document.getElementById('formatCandidates'),selectedMovieCard=document.getElementById('formatSelectedMovie'),out=document.getElementById('formatResult');if(!input||!candidateBox||!out)return;
 document.querySelectorAll('.formatTryChip').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.try;input.dispatchEvent(new Event('input',{bubbles:true}));input.focus()}));
 let candidates=[],selectedMovie=null,candidateTimer=null,candidateRequest=null,visibleCandidateCount=5;

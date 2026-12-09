@@ -34,3 +34,4 @@ html[data-theme="light"] .sfx{--sfx-card:#fffefa;--sfx-off:#eeeae2;--sfx-text:#2
 .sfx .sfxRelease .sfxAbout{flex:none}
 .sfx .sfxLabels{display:flex;gap:4px}
 .sfx .sfxCard .sfxPair{margin-top:auto;padding-top:8px}
+.sfx .sfxGuide{display:flex;align-items:center;justify-content:center;min-height:40px;margin-top:6px;border-top:1px solid var(--sfx-line);font-size:13px;color:var(--sfx-text);text-decoration:none}

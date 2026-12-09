@@ -24,7 +24,7 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   // 0) 初期表示から作品例を押して試せる。
   assert.equal(await page.locator('.formatTryChip').count(),3);
   await page.locator('.formatTryChip').first().click();
-  assert.equal(await page.locator('#formatFilm').inputValue(),'インターステラー');
+  assert.equal(await page.locator('#formatFilm').inputValue(),'デューン 砂の惑星PART3');
   await page.locator('[data-candidate-index="0"]').waitFor();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true,'no horizontal overflow with the try chips');
   // 1) 作品詳細と同じ図入りカードが全6方式出て、アニメは4DX/MX4Dが一押しにならない。

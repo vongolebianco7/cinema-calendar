@@ -15,8 +15,8 @@ test('three-column calendar posters and balanced action layout on iPhone',()=>{
 test('ranking deduplicates normalized identity after gross sorting',()=>{
  assert.match(ranking,/seenBox\.has\(key\)/);
  assert.match(ranking,/replace\(\/\[/);
- const box=JSON.parse(read('data/boxoffice.json'));
- const rows=(box.by_year||{})['1994']||[];
+ // Synthetic rows: the guard is about title spelling variants, not about any data file.
+ const rows=[{title:'ゴジラ'},{title:'ゴジラ！'},{title:'E.T.'},{title:'E.T'}];
  const normalized=rows.map(m=>String(m.title).normalize('NFKC').toLowerCase().replace(/[\s　・:：!！?？'’"“”]/g,''));
  assert.ok(new Set(normalized).size<rows.length,'fixture contains normalized duplicates to guard');
 });

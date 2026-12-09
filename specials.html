@@ -52,6 +52,14 @@ html[data-theme="light"] .specialCard{background:#fffefa;color:#242521;border-co
 @media(max-width:620px){main{padding:24px 14px max(42px,env(safe-area-inset-bottom))}.specialGrid{grid-template-columns:1fr;gap:12px}.specialArt{height:168px}}
 </style>
 <style id="specials-art-fallback">.specialArt{background:linear-gradient(135deg,#ece8de,#d9d3c3)}.specialArt img{background:#d9d3c3}.specialArt img.imgFailed{visibility:hidden}</style>
+<style id="specials-refine">
+.specialGrid{grid-template-columns:1fr;max-width:560px;gap:28px}.hero{max-width:560px}.hero h1{margin:0;font-size:28px;letter-spacing:0}
+.specialCard,html[data-theme="light"] .specialCard{border:0;border-radius:0;background:transparent;overflow:visible}
+.specialArt,html[data-theme="light"] .specialArt{border-radius:12px;height:168px}
+.specialArt.artHouses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:0;height:auto;overflow:hidden;background:none}.artHouses img{display:block;width:100%;aspect-ratio:3/5;object-fit:cover}
+.specialBody{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 14px;padding:12px 2px 0}.specialCard h2{font-size:17px}.specialCard p{grid-column:1;margin:0;font-size:13px;line-height:1.6}
+.specialAction,html[data-theme="light"] .specialAction{grid-column:2;grid-row:1/span 2;min-height:44px;margin:0;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--text);font-size:14px;font-weight:700;white-space:nowrap}
+</style>
 </head>
 <body>
 <header class="gTop"><div class="wrap gNav">
@@ -76,16 +84,15 @@ html[data-theme="light"] .specialCard{background:#fffefa;color:#242521;border-co
  <a href="feedback.html">ご意見・ご要望</a>
 </aside>
 <main>
-<section class="hero" aria-labelledby="pageTitle"><span class="eyebrow">Cinelva / SPECIAL</span><h1 id="pageTitle">クイズ・診断</h1></section>
+<section class="hero" aria-labelledby="pageTitle"><h1 id="pageTitle">クイズ・診断</h1></section>
 <section class="specialGrid" aria-label="Cinelvaの特集と診断">
 <article class="specialCard">
-<div class="specialArt artFan" aria-hidden="true"><img src="https://image.tmdb.org/t/p/w342/xOvSmS1oMZUBUTqNU8slwRIokaZ.jpg" alt="" loading="lazy" decoding="async"><img src="https://image.tmdb.org/t/p/w342/b71GL7ZKlPlDCbou4k4XbaHQzZ3.jpg" alt="" loading="lazy" decoding="async"><img src="https://image.tmdb.org/t/p/w342/8TEs6twIANAc2qiU8m17JO8Ujcx.jpg" alt="" loading="lazy" decoding="async"></div>
-<div class="specialBody"><span class="tag">診断</span><h2>ハリー・ポッター寮診断</h2><p>12の質問で、あなたの寮がわかる。好きな映画から、次の3本も。</p><a href="house-diagnosis.html" class="specialAction">診断する</a></div></article>
-<article class="specialCard">
 <div class="specialArt artHint" aria-hidden="true"><span class="hintPoster"><img src="https://image.tmdb.org/t/p/w342/2HuqsYY2GA90Fvhe5dFFCNxCF3R.jpg" alt="" loading="lazy" decoding="async"><img class="sharp" src="https://image.tmdb.org/t/p/w342/2HuqsYY2GA90Fvhe5dFFCNxCF3R.jpg" alt="" loading="lazy" decoding="async"></span></div>
-<div class="specialBody"><span class="tag">ゲーム</span><h2>ポスタークイズ</h2><p>ポスターの一部から映画を当てる全10問。</p><a href="poster-quiz.html" class="specialAction">挑戦する</a></div></article>
+<div class="specialBody"><h2>ポスタークイズ</h2><p>ポスターの一部から映画を当てる全10問。</p><a href="poster-quiz.html" class="specialAction">挑戦する</a></div></article>
+<article class="specialCard">
+<div class="specialArt artHouses" aria-hidden="true"><img src="assets/house-art-gryffindor.svg?v=20261209" alt=""><img src="assets/house-art-hufflepuff.svg?v=20261209" alt=""><img src="assets/house-art-ravenclaw.svg?v=20261209" alt=""><img src="assets/house-art-slytherin.svg?v=20261209" alt=""></div>
+<div class="specialBody"><h2>ハリー・ポッター寮診断</h2><p>12問と好きな映画2本で、寮とおすすめ映画。</p><a href="house-diagnosis.html" class="specialAction">診断する</a></div></article>
 </section>
-<footer class="footer">Cinelva</footer>
 </main>
 <script>
 (()=>{const b=document.getElementById("gMenuBtn"),d=document.getElementById("gDrawer"),m=document.getElementById("gDrawerMask"),x=document.getElementById("gDrawerClose");if(!b||!d||!m)return;const open=()=>{d.classList.add("show");m.classList.add("show")},close=()=>{d.classList.remove("show");m.classList.remove("show")};b.addEventListener("click",open);m.addEventListener("click",close);x&&x.addEventListener("click",close);document.addEventListener("keydown",e=>{if(e.key==="Escape")close()})})();

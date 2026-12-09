@@ -118,14 +118,6 @@
   function similarity(left, right) {
     return AXES.reduce((total, axis) => total + left[axis] * right[axis], 0);
   }
-  const traitLabels = {
-    trust: '人の話をよく聞く',
-    nerve: '思い切って行動する',
-    empathy: '相手の気持ちを考える',
-    curiosity: '気になることを確かめる',
-    patience: '落ち着いて順番に進める',
-    mischief: 'ひらめきで場を和ませる'
-  };
   // Per-axis mean/spread of raw scores under uniformly random answers, so a person who
   // leans on one axis (e.g. always the kind option) is compared by *relative* strength.
   const axisStats = (() => {
@@ -150,12 +142,7 @@
     const scores = scoreAnswers(answerIds);
     const selected = results.map((result, index) => ({ result, index, score: matchScore(scores, result) }))
       .sort((a, b) => b.score - a.score || (hash(`${(answerIds || []).join('|')}:${a.result.id}`) - hash(`${(answerIds || []).join('|')}:${b.result.id}`)))[0].result;
-    const strongest = AXES.map((axis, index) => ({ axis, index, score: scores[axis] }))
-      .sort((a, b) => b.score - a.score || a.index - b.index).slice(0, 2);
-    return {
-      ...selected,
-      reason: `あなたの回答には、「${traitLabels[strongest[0].axis]}」「${traitLabels[strongest[1].axis]}」という特徴がよく表れていました。${selected.house}は、${selected.reason}`
-    };
+    return { ...selected };
   }
   const favoritePosters = {
     'ショーシャンクの空に': { tmdbId: 278, poster: 'https://image.tmdb.org/t/p/w342/xQY1yhixcSSfKRhdlhzwN8Mra6q.jpg' },

@@ -5,31 +5,12 @@
   "source": {
     "id": "tmdb",
     "endpoint": "/movie/now_playing",
-    "url": "https://developer.themoviedb.org/reference/movie-now-playing-list",
-    "retrieval_endpoint": "/discover/movie",
-    "upstream_window": {
-      "minimum": "2026-10-28",
-      "maximum": "2026-12-09"
-    }
+    "url": "https://developer.themoviedb.org/reference/movie-now-playing-list"
   },
   "complete": true,
-  "generated_at": "2026-12-09T03:40:35.094988+00:00",
-  "upstream_total_results": 97,
+  "generated_at": "2026-12-09T09:18:45.761669+00:00",
+  "upstream_total_results": 92,
   "movies": [
-    {
-      "id": 1400940,
-      "tmdbId": 1400940,
-      "title": "クレイフェイス",
-      "original_title": "Clayface",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/6ttcIVdQbS6esi5wPEUuVKQN8SX.jpg",
-      "score": 7.681,
-      "votes": 838,
-      "popularity": 220.1036,
-      "overview": "ゴッサムの路地裏で育った少年から、ハリウッドの主演俳優へ。瞬く間にスターの座へ駆け上がったマット・ヘイゲンだったが、地元の犯罪組織のボスによって顔を無残に損なわれ、その輝かしいキャリアは突然、悲劇的な終わりを迎える。周囲のスタッフにも見捨てられ、すべてを失ったマットは、最先端の治療に最後の望みを託す。奇跡的に元の姿を取り戻した彼だったが、その治療は思いもよらぬ形で彼の現実感覚を蝕んでいく。やがてマットは、すべてを呑み込むほどの復讐心に駆られ、破滅への道を転がり落ちていく——。",
-      "source_url": "https://www.themoviedb.org/movie/1400940",
-      "runtime": 109
-    },
     {
       "id": 1538497,
       "tmdbId": 1538497,
@@ -51,7 +32,7 @@
       "original_title": "Other Mommy",
       "year": 2026,
       "poster": "https://image.tmdb.org/t/p/w342/qs0kHXbRadmtDIH5EmIoiqV0rX1.jpg",
-      "score": 6.594,
+      "score": 6.599,
       "votes": 756,
       "popularity": 51.7909,
       "overview": "同じ顔。同じ声。でも、ママじゃない。 “それ”は、最も大切な人の姿で現れる―― 　 あなたはもう、自分の家族を信じられない アカデミー賞®受賞俳優 ジェシカ・チャステイン主演　鬼才ジェームズ・ワンが仕掛ける日常侵蝕ホラー 　夫婦関係に問題を抱える家庭で過ごす7歳の少女、ベラ。 ある日、彼女は自分の部屋のクローゼットから出てきた母親と全く同じ見た目の“何か”と出会う。ベラが「アザ―・マミー」と呼ぶその存在は、ある質問を繰り返し問いかけ、次第に彼女や家族を脅かす存在となってゆく―――。",
@@ -65,26 +46,12 @@
       "original_title": "Ebenezer",
       "year": 2026,
       "poster": "https://image.tmdb.org/t/p/w342/zy5CBj2ZHOqPWCW124oE4a74dZE.jpg",
-      "score": 7.464,
-      "votes": 294,
+      "score": 7.48,
+      "votes": 293,
       "popularity": 49.8846,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1567605",
       "runtime": 115
-    },
-    {
-      "id": 1381071,
-      "tmdbId": 1381071,
-      "title": "ゴジラ-0.0",
-      "original_title": "ゴジラ-0.0",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/jAnvCNteeMqvgG3moyBF20fIdn1.jpg",
-      "score": 7.6,
-      "votes": 352,
-      "popularity": 46.2376,
-      "overview": "第96回アカデミー賞でアジア映画として初の視覚効果賞を受賞するなど、世界的に大きな話題を集めた「ゴジラ－1.0」の続編。山崎貴が引き続き監督・脚本・VFXを担い、前作から2年後の世界を舞台に、再び姿を現したゴジラとの新たな戦いを描き出す。  戦争によって「無（ゼロ）」となった日本を、ゴジラが「負（マイナス）」に叩き落としてから2年。もがき苦しみながらも復興を遂げ、ようやく取り戻したはずの日常に、再びゴジラが襲いかかる。人々はこの戦いを終わらせるべく、総力を結集して新たな作戦に乗り出す。  キャストは、前作でゴジラと壮絶な死闘を繰り広げた主人公・敷島浩一役の神木隆之介、ゴジラに襲われながらも奇跡的に一命をとりとめたヒロイン・敷島典子役の浜辺美波をはじめ、山田裕貴、佐々木蔵之介、安藤サクラ、吉岡秀隆ら前作の顔ぶれが再集結。さらに新たなメンバーとして、気象台から大型災害対策事務局に出向した天才気象予報官・青山真琴役で長澤まさみ、戦争で心に深い傷を負った生物学者・村上寛治役で田中泯、医師・緒方役で國村隼が出演。",
-      "source_url": "https://www.themoviedb.org/movie/1381071",
-      "runtime": 135
     },
     {
       "id": 1457866,
@@ -107,10 +74,10 @@
       "original_title": "Ray Gunn",
       "year": 2026,
       "poster": "https://image.tmdb.org/t/p/w342/15UtuuALdJ2Oo2Y7Ke2xwu78QJu.jpg",
-      "score": 9.1,
+      "score": 8.722,
       "votes": 9,
       "popularity": 41.0555,
-      "overview": "",
+      "overview": "1939年から分岐したレトロフューチャーな未来都市メトロピアを舞台に、人間と宇宙人が共存する世界で、最後の人間探偵レイモンド・ガンが人気スターのヴィーナス・ノヴァの素行調査を依頼され、殺人事件や企業汚職、異星人社会の緊張など複雑な問題に巻き込まれていく。",
       "source_url": "https://www.themoviedb.org/movie/940009",
       "runtime": 119
     },
@@ -121,10 +88,10 @@
       "original_title": "The Housemaid",
       "year": 2026,
       "poster": "https://image.tmdb.org/t/p/w342/1bhR7OMdCvBYiEmqvwesfcN5qKT.jpg",
-      "score": 7.221,
+      "score": 7.2,
       "votes": 3447,
       "popularity": 30.7647,
-      "overview": "",
+      "overview": "裕福なウィンチェスター家の住み込み家政婦として雇われたミリーは、理想の仕事に就いたと思っていたが、邸内にはどこか不穏な空気が漂っていた。妻のニーナから理不尽な要求を突きつけられ、生意気な娘のセシリアや寡黙な庭師のエンツォからも冷たい視線を向けられるなか、夫のアンドリューだけが彼女に優しく接してくれていた。やがて、ミリーが感じていた違和感はある秘密につながっていく。",
       "source_url": "https://www.themoviedb.org/movie/1368166",
       "runtime": 131
     },
@@ -163,10 +130,10 @@
       "original_title": "Practical Magic 2",
       "year": 2026,
       "poster": "https://image.tmdb.org/t/p/w342/ogwQOLbCfncjvBhFb5l0OmQH8KC.jpg",
-      "score": 7.14,
-      "votes": 436,
+      "score": 7.2,
+      "votes": 435,
       "popularity": 20.0975,
-      "overview": "",
+      "overview": "魔女の家系であるオーウェンズ家の姉妹サリーとジリアンは、一族に代々受け継がれる「恋した相手が必ず死んでしまう」という呪いのせいで、波乱万丈な人生を歩んできた。サリーは娘のカイリーとアントニアには“普通”の生活を送らせようと、魔法や呪いの存在を知らせないまま育ててきた。そんな彼女たちに、家族の運命を揺るがす最大の危機が訪れる。",
       "source_url": "https://www.themoviedb.org/movie/1302904",
       "runtime": 130
     },
@@ -177,10 +144,10 @@
       "original_title": "Good Boy",
       "year": 2026,
       "poster": "https://image.tmdb.org/t/p/w342/d3EhDr1vCtXD67Yc3I5Ln1JBSbz.jpg",
-      "score": 7.191,
-      "votes": 419,
+      "score": 7.199,
+      "votes": 418,
       "popularity": 9.2184,
-      "overview": "",
+      "overview": "ドラッグや暴力に明け暮れる19歳の青年トミーは、ある夜、仲間たちと別れた直後に誘拐され、人里離れた屋敷の地下室で目を覚ます。首輪と鎖でつながれたトミーは、家族のような夫婦と息子に囲まれ、再教育を受けることになるが、その真の目的とは？",
       "source_url": "https://www.themoviedb.org/movie/1381027",
       "runtime": 110
     },
@@ -213,18 +180,18 @@
       "runtime": 131
     },
     {
-      "id": 11299,
-      "tmdbId": 11299,
-      "title": "カウボーイビバップ 天国の扉",
-      "original_title": "カウボーイビバップ 天国の扉",
-      "year": 2001,
-      "poster": "https://image.tmdb.org/t/p/w342/4iwcFGxdnsMWrvoqsgmU2TQfL6K.jpg",
-      "score": 7.714,
-      "votes": 1123,
-      "popularity": 5.2511,
-      "overview": "2071年、火星。高速道路でタンクローリーが爆発事故を起こし、タンクから漏れだした物質で500人以上が死傷する大惨事となる。正体不明のバイオ兵器を使用したテロの可能性があることから、火星政府は犯人に史上最高の懸賞金をかけると発表。貧困に喘ぐビバップ号クルーたちが眼の色を変えたのは当然だった……。",
-      "source_url": "https://www.themoviedb.org/movie/11299",
-      "runtime": 115
+      "id": 1287141,
+      "tmdbId": 1287141,
+      "title": "ピリオン",
+      "original_title": "Pillion",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w342/13nQH3LSqpBfebD2tPOWFToqgmS.jpg",
+      "score": 6.5,
+      "votes": 371,
+      "popularity": 5.3388,
+      "overview": "",
+      "source_url": "https://www.themoviedb.org/movie/1287141",
+      "runtime": 107
     },
     {
       "id": 1159206,
@@ -253,20 +220,6 @@
       "overview": "リロが用事で出かけている間、スクラッチの世話を任されたスティッチ。しかしスクラッチは行く先々で騒動を巻き起こし、スティッチは振り回されることに…。一見キュートな見た目に反してハチャメチャなスクラッチという最大のライバルの登場に、果たしてスティッチの運命は!?",
       "source_url": "https://www.themoviedb.org/movie/1720486",
       "runtime": 6
-    },
-    {
-      "id": 1287141,
-      "tmdbId": 1287141,
-      "title": "ピリオン",
-      "original_title": "Pillion",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/13nQH3LSqpBfebD2tPOWFToqgmS.jpg",
-      "score": 6.5,
-      "votes": 371,
-      "popularity": 5.3388,
-      "overview": "",
-      "source_url": "https://www.themoviedb.org/movie/1287141",
-      "runtime": 107
     },
     {
       "id": 507244,
@@ -303,9 +256,9 @@
       "original_title": "魔法使いの夜",
       "year": 2026,
       "poster": "https://image.tmdb.org/t/p/w342/cCujIxpgUxGg0X1X2ItSXCso9ws.jpg",
-      "score": 5.0,
-      "votes": 2,
-      "popularity": 4.1804,
+      "score": 9.0,
+      "votes": 1,
+      "popularity": 4.5196,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/920167",
       "runtime": 130
@@ -319,7 +272,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/pLEenJ0I1XqySVezRdETf2n2w7H.jpg",
       "score": 6.803,
       "votes": 175,
-      "popularity": 3.9255,
+      "popularity": 4.1883,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1147710",
       "runtime": 100
@@ -333,7 +286,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/aASLRiO8p9xLIvG9EHXSyZ71sPl.jpg",
       "score": 7.333,
       "votes": 57,
-      "popularity": 3.8192,
+      "popularity": 3.5952,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1306816",
       "runtime": 114
@@ -345,9 +298,9 @@
       "original_title": "VIVANT",
       "year": 2026,
       "poster": "https://image.tmdb.org/t/p/w342/6OJ7DfMwC7FbibWO8zIniBwv6Ox.jpg",
-      "score": 5.5,
-      "votes": 2,
-      "popularity": 3.4561,
+      "score": 4.0,
+      "votes": 1,
+      "popularity": 3.984,
       "overview": "2023年7月より、TBS 日曜劇場枠にて放送されたテレビドラマ「VIVANT」。 平凡な商社マン・乃木憂助（堺雅人）が、日本国内に実在すると噂される自衛隊の極秘組織「別班」の疑いをかけられ、 国際テロ組織「テント」や公安警察の思惑が絡み合う壮大な戦いに身を投じていく物語は、多くの視聴者を魅了した。  そして2026年7月からは、待望の続編として異例の2クール連続という特大スケールで放送。 アゼルバイジャンでの大規模ロケなども敢行され、全てがグレードアップ。 視聴率や無料配信の再生数等、テレビドラマにおける前人未踏の記録を次々と打ち立て、日本中を再び熱狂の渦に巻き込んだ。  そんな多くの伝説を打ち立てた『VIVANT』は、2026年12月4日公開での映画化が決定。 全ての“謎”を解き明かす大冒険、オールスターキャスト勢ぞろいの競演。 敵か味方か、味方か敵か、正義か悪か、裏切りか愛か―― 。 世の中の話題を席巻し続け、「VIVANT」YEAR となった2026年のまさに“ラストピース”。 多くの視聴者に愛され、熱狂の渦に巻き込んだ『VIVANT』は、スクリーンで集大成を迎える―― 。",
       "source_url": "https://www.themoviedb.org/movie/1653140",
       "runtime": 148
@@ -361,7 +314,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/7ZsxOt6MnEf2Z67sEMJoEPKMPe4.jpg",
       "score": 5.5,
       "votes": 2,
-      "popularity": 3.2015,
+      "popularity": 3.767,
       "overview": "ある事件をきっかけに心を閉ざしてしまった孤独な女子高生・榊ユラは、同級生と一緒に立入禁止の旧校舎を掃除することになる。彼らはそこで、ボロボロになった1台のスマホを見つけるが、突如として画面が起動し不気味な動画が流れはじめる。その動画を目にしたことで呪いのスマホとつながってしまったユラたちは、それ以来「死の通知」を受け取るようになり、1人また1人と命を落としていく。やがてユラは呪いのスマホに隠された衝撃の真実にたどり着くが、それはさらなる恐怖の幕開けに過ぎなかった。",
       "source_url": "https://www.themoviedb.org/movie/1707955",
       "runtime": 102
@@ -375,24 +328,10 @@
       "poster": "https://image.tmdb.org/t/p/w342/qg0MKxZtg5CROXqfXBGVZmaxGbK.jpg",
       "score": 6.1,
       "votes": 17,
-      "popularity": 3.0961,
+      "popularity": 3.1047,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1411577",
       "runtime": 105
-    },
-    {
-      "id": 1575667,
-      "tmdbId": 1575667,
-      "title": "Lầu Chú Hỏa",
-      "original_title": "Lầu Chú Hỏa",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/2ipE4OEFzqKnhPjZg8yPFelId6N.jpg",
-      "score": 0,
-      "votes": 0,
-      "popularity": 3.0233,
-      "overview": "",
-      "source_url": "https://www.themoviedb.org/movie/1575667",
-      "runtime": 94
     },
     {
       "id": 1313587,
@@ -401,9 +340,9 @@
       "original_title": "GROTESQQQUE -グロテスク-",
       "year": 2026,
       "poster": "https://image.tmdb.org/t/p/w342/tLiCExCaevA5t2mXwsW6qUfimVE.jpg",
-      "score": 6.0,
-      "votes": 3,
-      "popularity": 2.9287,
+      "score": 8.0,
+      "votes": 2,
+      "popularity": 3.2972,
       "overview": "『エリィアンズ』 『夜露死駆★少女』 『ノクターン～このグロテスクな夜に～』  歪で、不揃いで、どこまでも美しい３つのエピソードがキメラのように溶けあい、 心揺さぶるオリジナル音楽とともに瑞々しく沸き立つ。 ポップでエッジィな映像と音が重なり、世界が脈打つ。 異星人、ギャル、ヴァンパイア。 錦織敦史が描く“グロテスク”な少女たちの物語が、いま動き出す────。",
       "source_url": "https://www.themoviedb.org/movie/1313587",
       "runtime": 104
@@ -417,7 +356,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/99vPuzrGf8cDIvpaLaTdyj0s9tF.jpg",
       "score": 7.082,
       "votes": 55,
-      "popularity": 2.4807,
+      "popularity": 2.6642,
       "overview": "西村は南極の昭和基地からも遠く離れた陸の孤島、南極ドームふじ基地に料理人として派遣される。妻と娘を置いての単身赴任生活で、彼は8人の男性南極越冬隊員たちの胃袋を満たすという大役を任される。基地では雪氷学者をはじめ、雪氷サポート隊員らが彼の料理を心待ちにしており……。",
       "source_url": "https://www.themoviedb.org/movie/106378",
       "runtime": 125
@@ -431,7 +370,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/dM9eKAo5g5XiQcgEynX02WxTWr4.jpg",
       "score": 8.0,
       "votes": 1,
-      "popularity": 2.413,
+      "popularity": 2.1895,
       "overview": "ハッピーを広めるため地球に降り立った ハッピー星人のタコピーは、 人間の女の子しずかと出会う。 ピンチを救ってもらったタコピーは、 しずかの笑顔を取り戻すため、 不思議な力を持つハッピー道具で奔走する。 しかし、しずかはおうちと学校で 何か事情を抱えているようで･･･。 これは、ぼくときみの 最高にハッピーな物語────",
       "source_url": "https://www.themoviedb.org/movie/1700953",
       "runtime": 153
@@ -445,7 +384,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/2EQ3JA0NT6bDg0xoZlYWGSBbzqO.jpg",
       "score": 9.5,
       "votes": 2,
-      "popularity": 2.1849,
+      "popularity": 2.9358,
       "overview": "アストラギウス銀河を二分するギルガメスとバララント。 この二つの勢力は、原因すら定かではない戦争を100年近く続けていた。  “百年戦争”末期――アスガルズ星系第二惑星ヴァルキュリアⅡの前線基地に、一人の女性士官マキ・シュタウフェンベルクが赴任する。 彼女は、寄せ集めの兵士で構成された懲罰部隊にあって、どんな過酷な作戦でもただ一人生還することから“魔女”と呼ばれる兵士、アッシュ・ヴァンプスを調査する任務を密かに受けていた。  戦場の真実は、戦場でしか知ることはできない。  アッシュの部隊に命じられた敵陣への強行降下作戦に、AT（アーマードトルーパー）のパイロットとしてマキは参加を決意する。  生還不可能にも見える作戦の中、戦況は刻一刻と絶望へ向かう。 戦火の中でアッシュを追うマキは、やがて彼女に秘められた真実へと近づいていく――。",
       "source_url": "https://www.themoviedb.org/movie/1694711",
       "runtime": 100
@@ -459,7 +398,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/8udWFUoL5NxqKR1xtYinhcxY3gn.jpg",
       "score": 0,
       "votes": 0,
-      "popularity": 2.0586,
+      "popularity": 2.1352,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1797226",
       "runtime": 60
@@ -473,24 +412,10 @@
       "poster": "https://image.tmdb.org/t/p/w342/5LBfnGFPXn5hUmywY7L4jDTEi9E.jpg",
       "score": 6.0,
       "votes": 2,
-      "popularity": 2.0017,
+      "popularity": 1.9942,
       "overview": "最強の仮面ライダー、ふたたび！  あの男たちが、20年の時を経て帰ってくる。そして伝説は未来へ……！  人間に擬態して地球侵略を進める宇宙生命体ワームに対抗するため、秘密組織ZECTが開発した「マスクドライダーシステム」。ワームとZECT、そしてマスクドライダー（仮面ライダー）たちの熾烈を極めた戦いは、人類の勝利に終わった、はずだったが……!?  多彩なキャラクターと、オリジナリティ溢れるストーリーの魅力で、現在も根強い人気を誇る『仮面ライダーカブト』。\r 20周年のアニバーサリーに、待望の完全新作が登場！\r 人類とワームが共存する世界で、再始動したZECTの目的は？出現する、新たなマスクドライダーたち。\r 果たして「天を継ぐもの」は誰なのだろうか……！",
       "source_url": "https://www.themoviedb.org/movie/1567149",
       "runtime": 61
-    },
-    {
-      "id": 1646897,
-      "tmdbId": 1646897,
-      "title": "RYUJI 竜二",
-      "original_title": "RYUJI 竜二",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/xPfcMiKjHvZfFGyjRVFa8PxKFc0.jpg",
-      "score": 0,
-      "votes": 0,
-      "popularity": 1.8286,
-      "overview": "",
-      "source_url": "https://www.themoviedb.org/movie/1646897",
-      "runtime": 91
     },
     {
       "id": 1115085,
@@ -501,7 +426,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/fK0vCpD0Jm0KqZVIG8WQ5aM6rUm.jpg",
       "score": 7.469,
       "votes": 16,
-      "popularity": 1.8091,
+      "popularity": 1.8405,
       "overview": "1973年に32歳の若さで急逝した伝説のアクションスター、ブルース・リー。彼の死後、香港をはじめ世界中の映画会社が“第2のブルース・リー”を求めて、無数のそっくりさん映画「ブルースプロイテーション」を量産した。本作は、生前の貴重な秘蔵映像と、ブルース・リィ、ブルース・リ、ドラゴン・リーといった当時のクローン俳優たちやサモ・ハン、倉田保昭ら香港映画界の関係者への6年間にわたるインタビューを通じ、熱狂と狂乱の映画史の裏側に迫るドキュメンタリー。",
       "source_url": "https://www.themoviedb.org/movie/1115085",
       "runtime": 94
@@ -515,7 +440,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/hu59kewfoT7Brzimj8KOliuh5Ih.jpg",
       "score": 6.0,
       "votes": 2,
-      "popularity": 1.7077,
+      "popularity": 1.9253,
       "overview": "人との関わりを拒み孤独に生きてきた主人公の冬子が、年上の男性三束と出会い、自らの孤独や感情と向き合う物語。",
       "source_url": "https://www.themoviedb.org/movie/1560309",
       "runtime": 139
@@ -529,7 +454,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/cg0VwQsusxRMPNbyJUlUb1JBVH8.jpg",
       "score": 5.0,
       "votes": 1,
-      "popularity": 1.6126,
+      "popularity": 1.5914,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1527427",
       "runtime": 105
@@ -543,7 +468,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/dJVt8OJLIzwiOcpJJiwHg88xrdb.jpg",
       "score": 7.105,
       "votes": 128,
-      "popularity": 1.6099,
+      "popularity": 1.7006,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1433339",
       "runtime": 122
@@ -557,7 +482,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/fP2IG82kQ8EEYGeRrCzMcHcRUBz.jpg",
       "score": 0,
       "votes": 0,
-      "popularity": 1.3433,
+      "popularity": 1.2816,
       "overview": "エリート医師の原田克彦は、大企業オーナーの娘である月子と入籍する。しかしお嬢様育ちの月子は克彦の性的な求愛を受け止めきれず、克彦は不満を募らせていた。克彦は一計を案じ、妻の留学先だったフランスでの休暇を提案する。しかし狙いはバカンスによって親密になることではなく、性的なレッスンを施すとされる謎の城に彼女を幽閉することだった。",
       "source_url": "https://www.themoviedb.org/movie/1767360",
       "runtime": 101
@@ -571,7 +496,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/cp9XcvYQgwFPQgfDi3Yjjq2I3dI.jpg",
       "score": 0,
       "votes": 0,
-      "popularity": 1.2846,
+      "popularity": 1.5294,
       "overview": "2014年に公開されたオリジナル劇場アニメ「楽園追放 ‐Expelled from Paradise‐」の続編となる完全新作劇場アニメ。『楽園追放 心のレゾナンス』2026年公開予定。",
       "source_url": "https://www.themoviedb.org/movie/1236857",
       "runtime": 128
@@ -633,20 +558,6 @@
       "runtime": 125
     },
     {
-      "id": 1814090,
-      "tmdbId": 1814090,
-      "title": "ヤマトよ永遠に REBEL3199 第七章 虹色の輪廻",
-      "original_title": "ヤマトよ永遠に REBEL3199 第七章 虹色の輪廻",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/rmPpzI7t8F4JpXfxCNSqifdAdzO.jpg",
-      "score": 0,
-      "votes": 0,
-      "popularity": 1.5407,
-      "overview": "名作アニメ「宇宙戦艦ヤマト」のリメイクシリーズの1作で、1980年公開の劇場映画第3作「ヤマトよ永遠（とわ）に」とテレビアニメ第3作「宇宙戦艦ヤマトIII」に新たな解釈を加えて再構成した「ヤマトよ永遠に REBEL3199」全7章（全26話）の最終章となる第7章。  これまで信じてきた現実が崩れ、自らの生きてきた証さえ見失ってしまったサーシャ。アルフォンもまた、己の存在への疑念の果てに、おそるべき結論にたどり着く。全人類を初期化する重核子爆弾・グランドリバースがもたらす破滅に抗うべく、縁に導かれるかのようにパルチザン艦隊が結集し、切り札である宇宙戦艦アリゾナが飛び立つ。森雪との約束を胸に宇宙戦艦ヤマトの艦長席に座った古代進は、数多の謎の答えと地球の未来を求め、ついにデザリアム本星へと突入する。",
-      "source_url": "https://www.themoviedb.org/movie/1814090",
-      "runtime": 103
-    },
-    {
       "id": 1160984,
       "tmdbId": 1160984,
       "title": "정보원",
@@ -661,20 +572,6 @@
       "runtime": 103
     },
     {
-      "id": 517815,
-      "tmdbId": 517815,
-      "title": "ガール・アンド・スパイダー",
-      "original_title": "Das Mädchen und die Spinne",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/juDYUbDjUh3KiuOQqUd3rbL5HOU.jpg",
-      "score": 6.0,
-      "votes": 45,
-      "popularity": 1.4169,
-      "overview": "",
-      "source_url": "https://www.themoviedb.org/movie/517815",
-      "runtime": 99
-    },
-    {
       "id": 1754757,
       "tmdbId": 1754757,
       "title": "はじまりのさよなら",
@@ -687,34 +584,6 @@
       "overview": "長沢樹太（大倉琉人）は、音楽教室を営む目の見えない母・花江（板谷由夏）のもとで、音楽とともに育った少年。美しい歌声を持つ樹太だったが、変声期を迎えたことで、自分の声だけでなく、これまで当たり前だった日常も少しずつ変わり始める。唯一心を許せる存在は、幼い頃からいつも一緒に過ごしてきた親友・大也（原田琥之佑）。近所で喫茶店を営むケン（笠原秀幸）の店で語り合う時間は、樹太にとって何より大切な居場所だった。しかし、樹太が胸の奥で抱いていた大也への淡い恋心は、大也が恋や将来へと歩み始めたことで行き場を失い、樹太は言葉にできない孤独と喪失感を募らせていく。",
       "source_url": "https://www.themoviedb.org/movie/1754757",
       "runtime": 93
-    },
-    {
-      "id": 1102390,
-      "tmdbId": 1102390,
-      "title": "煙突の中の雀",
-      "original_title": "Der Spatz im Kamin",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/yX4ZvG4ly26ePyfOkkx6dIHeVWN.jpg",
-      "score": 6.036,
-      "votes": 14,
-      "popularity": 1.439,
-      "overview": "",
-      "source_url": "https://www.themoviedb.org/movie/1102390",
-      "runtime": 117
-    },
-    {
-      "id": 1688795,
-      "tmdbId": 1688795,
-      "title": "투모로우바이투게더 월드 투어 ‘액트 : 투모로우'",
-      "original_title": "투모로우바이투게더 월드 투어 ‘액트 : 투모로우'",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/aRoPHxYzfQjCLxSp4H4sJANNmou.jpg",
-      "score": 0,
-      "votes": 0,
-      "popularity": 1.0999,
-      "overview": "",
-      "source_url": "https://www.themoviedb.org/movie/1688795",
-      "runtime": 97
     },
     {
       "id": 1660754,
@@ -865,7 +734,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/emWtTS0pwsbk9G0RjP89wgM7e9p.jpg",
       "score": 0,
       "votes": 0,
-      "popularity": 0.8085,
+      "popularity": 1.2673,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1827408",
       "runtime": 68
@@ -879,38 +748,10 @@
       "poster": "https://image.tmdb.org/t/p/w342/s1iTuVOdISld17f2i7vQiSgaSxx.jpg",
       "score": 0,
       "votes": 0,
-      "popularity": 0.8044,
+      "popularity": 1.0707,
       "overview": "不動産デベロッパーの社長を務める藤堂繁は、社員に慕われながら多忙な日々を過ごしていた。2019年、藤堂は3年前の学校土地の買収について、関西地検から事情聴取の呼び出しを受ける。検事の鈴鳴はフレンドリーに藤堂に接するが、48日後、彼は30億円の業務上横領の罪で逮捕されてしまう。すでに逮捕されている学校の理事長と、藤堂の部下・木下と共謀した容疑がかけられたのだ。拘置所に収監された藤堂は、自らが一代で築き上げた会社を守るため、社長を退任する。絶望する藤堂のもとに届いた恋人・美奈からの手紙には、彼を支える覚悟と「負けないで！」という言葉がつづられていた。冤罪を晴らすべく戦う覚悟を決めた彼は、元検事・元判事・刑事弁護の専門家・企業法務の専門家が集まった最強の弁護士チームと共に逆襲を開始する。",
       "source_url": "https://www.themoviedb.org/movie/1807459",
       "runtime": 130
-    },
-    {
-      "id": 1820858,
-      "tmdbId": 1820858,
-      "title": "いつかの走馬灯で",
-      "original_title": "いつかの走馬灯で",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/kKtfP7PJAdghhRUXtthBG1rTK5D.jpg",
-      "score": 0,
-      "votes": 0,
-      "popularity": 0.7374,
-      "overview": "3 つの異なる世界で、それぞれ別の人生を歩む女性「涼」\r 仕事の重圧、孤独な日常、守り続けたい小さな領域－\r 京都を舞台に繰り広げられる並行世界\r 並行世界として存在する彼女たちは、置かれた環境も抱える思いも異なりますが、日々の中でふと立ち止まり、自身の弱さや葛藤、そしてかすかな希望と向き合う瞬間を迎えます。それらが揺れ動く中で、各編は独立しながらも絡み合い、それぞれの「物語の出口」を探していきます。",
-      "source_url": "https://www.themoviedb.org/movie/1820858",
-      "runtime": 114
-    },
-    {
-      "id": 1555226,
-      "tmdbId": 1555226,
-      "title": "恒星の向こう側",
-      "original_title": "恒星の向こう側",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/2VEvO7Jw0CPCX3Jj1RZ2Ouvrl7V.jpg",
-      "score": 0,
-      "votes": 0,
-      "popularity": 0.6268,
-      "overview": "母と娘、そして夫婦の愛と葛藤。喪失と再生を経て受け継がれる愛のかたちを描く、中川龍太郎監督三部作の最終章。",
-      "source_url": "https://www.themoviedb.org/movie/1555226",
-      "runtime": 91
     },
     {
       "id": 1724371,
@@ -921,7 +762,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/ijOsHTIae0dYcRUSvGrCrAeTIJ6.jpg",
       "score": 0,
       "votes": 0,
-      "popularity": 0.6258,
+      "popularity": 0.6591,
       "overview": "高校生の染矢影子は、すべてにおいて“普通”で個性のない自分にコンプレックスを抱えている。同じクラスの鈴木真昼は人気急上昇中のアイドルグループ「CHROME（クロム）」のメンバーとして活躍しており、勉強も性格も完璧の“特別”な存在だ。自分とは生きる世界の違う真昼に引け目を感じてしまう影子だったが、一緒に図書委員になったことをきっかけに、彼が誰にも打ち明けてこなかった過去を知る。",
       "source_url": "https://www.themoviedb.org/movie/1724371",
       "runtime": 106
@@ -935,7 +776,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/23etmkRm3rTUdE0iq6ZHPnb1GTW.jpg",
       "score": 6.0,
       "votes": 1,
-      "popularity": 0.6,
+      "popularity": 0.4207,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1069537",
       "runtime": 99
@@ -949,7 +790,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/4GD7hvB2OaIi5xLL6cv4adsHxZx.jpg",
       "score": 0,
       "votes": 0,
-      "popularity": 0.5975,
+      "popularity": 1.0228,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1823861",
       "runtime": 94
@@ -963,7 +804,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/p3SW5xiKdUJ0zIY3hMyyCQ6tcru.jpg",
       "score": 0,
       "votes": 0,
-      "popularity": 0.5967,
+      "popularity": 0.5596,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1797200",
       "runtime": 103
@@ -977,23 +818,10 @@
       "poster": "https://image.tmdb.org/t/p/w342/9CfYPVwuhQSOysvcy8vYWOIBz8t.jpg",
       "score": 8.2,
       "votes": 5,
-      "popularity": 0.5961,
+      "popularity": 0.4658,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1552998",
       "runtime": 90
-    },
-    {
-      "id": 1748514,
-      "tmdbId": 1748514,
-      "title": "見上げてごらん",
-      "original_title": "見上げてごらん",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/qjuzeBRrqHAyGJIJLyJBGuCy5oY.jpg",
-      "score": 0,
-      "votes": 0,
-      "popularity": 0.5372,
-      "overview": "",
-      "source_url": "https://www.themoviedb.org/movie/1748514"
     },
     {
       "id": 1759179,
@@ -1004,24 +832,10 @@
       "poster": "https://image.tmdb.org/t/p/w342/jOGlxJo4nr1SohOOgN87sIhnZFn.jpg",
       "score": 0,
       "votes": 0,
-      "popularity": 0.5333,
+      "popularity": 0.5984,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1759179",
       "runtime": 97
-    },
-    {
-      "id": 1807431,
-      "tmdbId": 1807431,
-      "title": "月影のゴールデン街",
-      "original_title": "月影のゴールデン街",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/57Cvx1ePJl4jJJ9CNVyRWSPtvfs.jpg",
-      "score": 0,
-      "votes": 0,
-      "popularity": 0.5171,
-      "overview": "戦後の混乱期から昭和、平成、令和へと姿を変えながら、夢を追う者、夢にやぶれた者、それでも今を生きる者たちが夜ごと集まってきた新宿ゴールデン街。映画監督を目指して大阪から上京してきた青年・ギンジは、ゴールデン街の小さなスナック「スイカズラ」に迷い込み、マスターの青木や個性豊かな常連客たちと出会う。そこから始まる35年の物語は、ひとりの青年の成長のみならず、街に生きる人々の時間を記録していく。",
-      "source_url": "https://www.themoviedb.org/movie/1807431",
-      "runtime": 103
     },
     {
       "id": 1807509,
@@ -1032,7 +846,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/aaqZDqgV6BUUJPhjd1JErd2hqyG.jpg",
       "score": 0,
       "votes": 0,
-      "popularity": 0.4809,
+      "popularity": 0.6341,
       "overview": "2025年10月、デビュー15周年を記念して幕を開けた、三代目 J SOUL BROTHERS初の単独スタジアムライブ『三代目 J SOUL BROTHERS 15TH ANNIVERSARY STADIUM LIVE “JSB FOREVER 〜ONE〜”』。2026年4月11日・12日に東京・味の素スタジアムで開催された公演を、全45曲余すことなくライブフィルムとして映画化。15周年YEARの締めくくりに、三代目 J SOUL BROTHERSが刻んできた15年の軌跡と、今この瞬間の熱狂を、映画館の大スクリーンに映し出す。2026年4月11日・12日に東京・味の素スタジアムで開催された公演を、全45曲余すことなくライブフィルムとして映画化。15周年YEARの締めくくりに、三代目 J SOUL BROTHERSが刻んできた15年の軌跡と、今この瞬間の熱狂を、映画館の大スクリーンに映し出す。さらに、3面スクリーンで圧倒的な映像体験を楽しめるSCREENX、モーションチェアや水・風などの特殊効果でライブの臨場感を全身で味わえる4DX、そしてSCREENXと4DXを融合したULTRA 4DXでも上映。",
       "source_url": "https://www.themoviedb.org/movie/1807509",
       "runtime": 148
@@ -1046,7 +860,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/tJ37nfj8hx775m7hOHKY9G37JlG.jpg",
       "score": 0,
       "votes": 0,
-      "popularity": 0.4651,
+      "popularity": 0.4074,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1774734"
     },
@@ -1059,7 +873,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/lzZZj7ag0SPqw80ESpXuonbiGYF.jpg",
       "score": 0,
       "votes": 0,
-      "popularity": 0.4608,
+      "popularity": 0.6332,
       "overview": "代わり映えのしない日々を送る釧路在住のゲームオタクの巌は、中学時代に友達と熱中した世界的ヒットゲーム「G.G.O.」の次回作の舞台候補地として、上海、釜山と並び、地元の釧路が挙がっていることを知る。市場で店を開く母と2人暮らしの巌は、ゲームの世界を通じて釧路の魅力を世界に発信することで観光客を増やそうと考え、東京から戻ってきた燈をはじめとする幼なじみたちとゲームのロケ誘致を目指して奮闘する。",
       "source_url": "https://www.themoviedb.org/movie/1807470",
       "runtime": 86
@@ -1073,7 +887,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/yh5e5UERGyO6MqdBxRRi4HlSqNy.jpg",
       "score": 0,
       "votes": 0,
-      "popularity": 0.4496,
+      "popularity": 0.4098,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1820214"
     },
@@ -1086,7 +900,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/cH5dp1LCjG7Flmc9ueCr24H0CIU.jpg",
       "score": 0,
       "votes": 0,
-      "popularity": 0.4473,
+      "popularity": 0.3525,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1755423",
       "runtime": 72
@@ -1100,7 +914,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/1vrFlKqrQAsZqze5Z4pXMKkPVJB.jpg",
       "score": 0,
       "votes": 0,
-      "popularity": 0.4294,
+      "popularity": 0.6585,
       "overview": "人生に迷走している歴史教師・野田柚季は、車を運転中に隕石に直撃されそうになったところを、教え子の村木蒼によって救われる。柚季は廃校が決まった高校で、単位の足りない3年生2人の補習講義を担当しており、そのうちの1人が蒼だった。蒼は未来を予知できる超能力者で、彼の父親も時間を止める能力をもっている。教師の仕事にうんざりしていた柚季は、蒼の予知能力を使って人生を逆転させようと考える。一方、孤独を抱える蒼は、どこかズレているが真っ直ぐに自分と向き合ってくれる柚季に恋心を抱きはじめる。しかし柚季の未来には、ある重大な秘密が隠されていた。",
       "source_url": "https://www.themoviedb.org/movie/1807445",
       "runtime": 66
@@ -1114,7 +928,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/ed7tWMU4Wz39X7NWmIjBzrx1ydl.jpg",
       "score": 0,
       "votes": 0,
-      "popularity": 0.3929,
+      "popularity": 0.3808,
       "overview": "1942年、日本はオランダ領東インド、現在のインドネシアを占領した。現地の人々は過酷な労働と支配を強いられ、飢餓や病で多くの命が失われた。日本が敗戦すると、インドネシアを占領した日本兵のうち1000人が軍を脱走。彼らはインドネシア独立戦争に身を投じ、半数以上が命を落とし、生き延びた者たちはこの地で静かに生きていくことを選んだ。2023年7月、若き日系インドネシア人たちがジャカルタ郊外に「残留日本兵歴史資料館」を設立する。その活動に関わるマリオ黒岩の祖父・黒岩通は、日本占領下のスマトラ島のアチェで、特別警察隊長として抗日スパイを摘発していた。日本の敗戦後、インドネシアの独立を認めない連合軍が再び侵攻を始めると、黒岩は自ら部隊を率いて独立戦争の指揮をとる。彼はアチェに暮らす女性と結婚し子どもたちにも恵まれるが、インドネシアが独立を果たしてからわずか6年後の1955年、家族を残して日本に帰国してしまう。マリオの父ヘンドリは父に棄てられた心の傷を抱えながら、現在もアチェに暮らしている。歴史の狭間に埋もれた家族の記憶を辿るとともに、マリオは自身のルーツに向き合う旅に出る。",
       "source_url": "https://www.themoviedb.org/movie/1790612",
       "runtime": 83
@@ -1128,7 +942,7 @@
       "poster": "https://image.tmdb.org/t/p/w342/wiArziJ4S5L7cXWkYqvUtZe0Ipy.jpg",
       "score": 0,
       "votes": 0,
-      "popularity": 0.3868,
+      "popularity": 0.5661,
       "overview": "「初恋の人はお姉ちゃんの彼氏でした―」誰にも言えない“好き”の気持ちと、切なさが止まらない究極のピュアラブストーリー",
       "source_url": "https://www.themoviedb.org/movie/1743286",
       "runtime": 114
@@ -1173,20 +987,6 @@
       "popularity": 0.298,
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1730207"
-    },
-    {
-      "id": 164328,
-      "tmdbId": 164328,
-      "title": "ストレンジ・リトル・キャット",
-      "original_title": "Das merkwürdige Kätzchen",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/cTOis8vPhu1XZxJVgDMDrpZFXE3.jpg",
-      "score": 0,
-      "votes": 0,
-      "popularity": 0.4123,
-      "overview": "",
-      "source_url": "https://www.themoviedb.org/movie/164328",
-      "runtime": 72
     },
     {
       "id": 1802704,
@@ -1244,34 +1044,6 @@
       "runtime": 100
     },
     {
-      "id": 1807401,
-      "tmdbId": 1807401,
-      "title": "京都ALS患者嘱託殺人事件",
-      "original_title": "京都ALS患者嘱託殺人事件",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/sQ8zvmDBuiNcPQrAwCSIf7YPlpy.jpg",
-      "score": 0,
-      "votes": 0,
-      "popularity": 0.2102,
-      "overview": "2020年7月、ALS（筋萎縮性側索硬化症）を患う女性からの依頼で薬物を投与し殺害したとして、2人の医師が逮捕された。ひとり暮らしの彼女は事件当時は眼球しか動かせず、24時間の介護を必要としていた。主犯の大久保愉一は、女性が“安楽死”を望む言葉を投稿していたSNSで彼女と出会っており、事前に130万円の報酬を受け取り、初対面からわずか15分ほどで殺害を実行した。捜査により過去の殺人事件への関与も浮上するなか、メディアは大久保の過去のブログなどから、彼の生命軽視の姿勢を大々的に報じた。そして2025年、嘱託殺人罪などで懲役18年の刑が確定。救命が第一義とされるはずの医師が、なぜ一線を越えて彼女を手にかけたのか。",
-      "source_url": "https://www.themoviedb.org/movie/1807401",
-      "runtime": 98
-    },
-    {
-      "id": 1369767,
-      "tmdbId": 1369767,
-      "title": "鳥を導く",
-      "original_title": "鳥を導く",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/rLoYc3cPgoNPBZfBkvsEaVlHr7f.jpg",
-      "score": 0,
-      "votes": 0,
-      "popularity": 0.1978,
-      "overview": "",
-      "source_url": "https://www.themoviedb.org/movie/1369767",
-      "runtime": 78
-    },
-    {
       "id": 1828903,
       "tmdbId": 1828903,
       "title": "永遠の映画館━高田世界館━",
@@ -1314,33 +1086,6 @@
       "runtime": 94
     },
     {
-      "id": 1807421,
-      "tmdbId": 1807421,
-      "title": "私がまだ知らない沖縄",
-      "original_title": "私がまだ知らない沖縄",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/dMgeb6YgLAmYUFQyUK9q0KD4Zxw.jpg",
-      "score": 0,
-      "votes": 0,
-      "popularity": 0.0983,
-      "overview": "豊かな自然と温暖な気候に恵まれ、琉球王国時代から受け継がれてきた独自の文化・風習をもつ沖縄の島々。その一方で、戦争では20万人以上が犠牲となり、戦後も日本国内における米軍基地の約7割がこの地に集まり、県民所得は全国最下位で3人に1人の子どもが貧困状態にある。戦後81年、本土復帰54年を経た現在、沖縄では何が起こり、そこに暮らす人々は何を見つめ、どのような問題と向き合っているのか。10代から80代までの市井の人々の語りの集積から、沖縄の実像を重層的に浮かび上がらせていく。",
-      "source_url": "https://www.themoviedb.org/movie/1807421",
-      "runtime": 110
-    },
-    {
-      "id": 1849481,
-      "tmdbId": 1849481,
-      "title": "土俵際",
-      "original_title": "土俵際",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/mMIeuY6HcfQopKYa9wWhbhwUqsE.jpg",
-      "score": 0,
-      "votes": 0,
-      "popularity": 0.3188,
-      "overview": "",
-      "source_url": "https://www.themoviedb.org/movie/1849481"
-    },
-    {
       "id": 1807483,
       "tmdbId": 1807483,
       "title": "デフリンピック・ストーリーズ",
@@ -1353,19 +1098,6 @@
       "overview": "2005年に始動したデフサッカー女子日本代表は、4年後の台北デフリンピックでは世界の壁を前に無力感を味わった。その後サッカーとは別に立ち上げられたデフフットサル代表では選手たちの意識も覚醒し、2023年デフフットサルW杯でついに頂点へとのぼりつめる。4度目の挑戦となる東京デフリンピックでは、世界一を経験した監督と選手たちを中心に、サッカーでも悲願の優勝を目指す。一方、新たに立ち上げられたデフハンドボール男子日本代表には、初心者も数多く参加。彼らの挑戦はボールの投げ方から始まり、まずは初勝利を目指すことになる。",
       "source_url": "https://www.themoviedb.org/movie/1807483",
       "runtime": 124
-    },
-    {
-      "id": 1730910,
-      "tmdbId": 1730910,
-      "title": "Untitled",
-      "original_title": "Untitled",
-      "year": 2026,
-      "poster": null,
-      "score": 0,
-      "votes": 0,
-      "popularity": 0.043,
-      "overview": "",
-      "source_url": "https://www.themoviedb.org/movie/1730910"
     }
   ]
 }

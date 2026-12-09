@@ -595,7 +595,7 @@ function renderOutdoorCalendar(){
  document.querySelectorAll("[data-outdoor]").forEach(el=>el.onclick=()=>{const key=decodeURIComponent(el.dataset.outdoor);const group=all.find(g=>(g.event_id||g.name)===key);const target=[...document.querySelectorAll(".outdoorEventItem")].find(x=>x.querySelector("h3")?.textContent===group?.name);if(target)target.scrollIntoView({behavior:"smooth",block:"center"});else if(group?.service){const ev=festivalEvents.find(ev=>ev.title===group.name&&ev.date===group.first);if(ev)openMovie({...ev,start_date:ev.date,event:"festival"})}})
 }
 
-let nowPlayingFilms=null,nowFailed=false,theatricalView=(()=>{try{return localStorage.getItem("cinemaNow.theatricalView")}catch{return null}})()||"now";
+let nowPlayingFilms=null,nowFailed=false,theatricalView=(()=>{try{return localStorage.getItem("cinelva.theatricalView")}catch{return null}})()||"now";
 function renderCal(){{const h=document.querySelector(".calHead"),c=$("#chips");if(h)h.style.display="";if(c)c.style.display=mode==="theatrical"?"none":"";}if(mode==="festival"||mode==="events"){renderOutdoorCalendar();return;}
  let calendarPriorityBudget=12;
  function calendarThumbUrl(url){return String(url||"").replace(/\/(?:original|w780|w500|w342)\//,"/w185/")}
@@ -717,7 +717,7 @@ function renderCal(){{const h=document.querySelector(".calHead"),c=$("#chips");i
   let firstWeek=new Date(theatricalRangeStart),lastDay=monthPageEnd(view),weekCount=monthPageWeekCount(view),monthBounds=monthVisibleBounds(view);
   $("#month").textContent=view.getFullYear()+"年 "+(view.getMonth()+1)+"月 · "+(monthBounds.start.getMonth()+1)+"/"+monthBounds.start.getDate()+" 〜 "+(monthBounds.end.getMonth()+1)+"/"+monthBounds.end.getDate();
   const tv=theatricalView==="now"&&nowFailed?"all":theatricalView,seg=[["now","上映中"],["upcoming","公開予定"],["all","すべて"]],viewBar='<div class="viewSeg" role="group" aria-label="劇場公開の表示">'+seg.map(([k,l])=>'<button type="button" data-tview="'+k+'" aria-pressed="'+(k===tv)+'" class="'+(k===tv?'active':'')+'">'+l+'</button>').join("")+'</div>';
-  const bindSeg=()=>document.querySelectorAll("#dates [data-tview]").forEach(b=>b.onclick=()=>{theatricalView=b.dataset.tview;try{localStorage.setItem("cinemaNow.theatricalView",theatricalView)}catch{}render()});
+  const bindSeg=()=>document.querySelectorAll("#dates [data-tview]").forEach(b=>b.onclick=()=>{theatricalView=b.dataset.tview;try{localStorage.setItem("cinelva.theatricalView",theatricalView)}catch{}render()});
   if(tv==="now"){
    document.querySelector(".calHead").style.display="none";
    if(!nowPlayingFilms){$("#dates").innerHTML='<div class="streamingWeeks">'+viewBar+'<div class="empty">上映中の作品を読み込み中…</div></div>';bindSeg();return;}

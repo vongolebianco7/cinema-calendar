@@ -439,13 +439,31 @@
       "purpose": [
         "historical_boxoffice_backfill"
       ],
-      "basis": "Used once by the 2026-09 box-office backfill scripts; personal website with no stated reuse permission.",
+      "basis": "Used once in the 2026-09 box-office backfill (84 rows across 1980-1999, 2020 and 2021 still published). Personal website with no stated reuse permission; removal would leave those years below the 10-per-side policy, so the owner decides.",
       "terms_url": "https://nendai-ryuukou.com/",
       "requirements": [
-        "Do not re-run collection without permission"
+        "Do not re-run collection",
+        "Ask the site owner before keeping or reusing the figures"
       ],
       "commercial_use": "permission_required",
       "commercial_use_note": "Ask the site owner before keeping or reusing the backfilled figures."
+    },
+    {
+      "id": "eiren_statistics",
+      "name": "日本映画製作者連盟 興行収入統計",
+      "mode": "disabled",
+      "purpose": [
+        "historical_boxoffice"
+      ],
+      "basis": "Public yearly statistics pages and PDFs of the industry association. Fetched once in the 2026-09 backfill; the figures remain published. No written permission or terms review is on record yet.",
+      "terms_url": "https://www.eiren.org/toukei/data.html",
+      "requirements": [
+        "Do not re-run automated collection",
+        "Keep the source link beside every figure",
+        "Review the site terms and ask the association if needed"
+      ],
+      "commercial_use": "permission_required",
+      "commercial_use_note": "Terms review pending."
     },
     {
       "id": "official_event_page_change_watch",

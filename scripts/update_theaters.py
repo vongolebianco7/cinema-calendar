@@ -2,6 +2,13 @@ import json, datetime, re, time, urllib.request, urllib.error, sys, pathlib
 from zoneinfo import ZoneInfo
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from sync_live_formats import formats_of
+
+# Collection runs only while the source registry approves it (owner decision 2026-12-03).
+_registry=json.loads((pathlib.Path(__file__).resolve().parents[1]/"data/source_registry.json").read_text(encoding="utf-8"))
+_source=next((x for x in _registry.get("sources",[]) if x.get("id")=="109cinemas"),{})
+if _source.get("mode")!="approved":
+    print("109cinemas is not approved in data/source_registry.json; not collecting.")
+    sys.exit(0)
 from bs4 import BeautifulSoup
 
 # 109シネマズ公式サイトで現在案内されている全20劇場。

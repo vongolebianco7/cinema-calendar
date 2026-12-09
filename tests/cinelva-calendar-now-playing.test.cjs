@@ -28,3 +28,10 @@ test('a later run of a film playing today is not labelled until it starts',()=>{
  api.reconcile(doc,snapshot,now);
  assert.deepEqual([today,later,undated].map(p=>p.added.length),[1,0,1]);
 });
+test('revivals announced by weeks only are labelled during their run, not before or after',()=>{
+ const row={tmdbId:77,date:'2026-10-20',limited_weeks:2,source_url:'https://example.jp/revival'};
+ assert.equal(api.matches({tmdbId:77},{screenings:[row]},Date.parse('2026-10-24T00:00:00Z')),true);
+ assert.equal(api.matches({tmdbId:77},{screenings:[row]},Date.parse('2026-10-19T00:00:00Z')),false);
+ assert.equal(api.matches({tmdbId:77},{screenings:[row]},Date.parse('2026-11-04T00:00:00Z')),false);
+ assert.equal(api.matches({tmdbId:78},{screenings:[{...row,tmdbId:78,limited_weeks:undefined}]},Date.parse('2026-10-24T00:00:00Z')),false);
+});

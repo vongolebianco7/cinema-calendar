@@ -75,11 +75,11 @@
    const key=normalize(term);if(cache.has(key))return cache.get(key);
    let remote=null,local=[],people=[],peopleFailed=true;const seen=new Set();
    const result=()=>{seen.clear();const matching=local.filter(m=>[m.title,m.original_title,...(m.aliases||[])].some(t=>normalize(t).includes(key)));
-    const movies=[...matching,...(remote?.movies||[]),...(remote?.external||[])].filter(m=>{const id=m.tmdbId||m.id;if(!validId(id)||seen.has(Number(id)))return false;seen.add(Number(id));return true;}).slice(0,100).map(m=>({...m,id:Number(m.tmdbId||m.id),name:m.title,kind:'movie'}));
+    const R=globalThis.CinelvaSearchRank,found=[...matching,...(R?R.matches(term):[]),...(remote?.movies||[]),...(remote?.external||[])].filter(m=>{const id=m.tmdbId||m.id;if(!validId(id)||seen.has(Number(id)))return false;seen.add(Number(id));return true;});const movies=(R?R.sort(found,term):found).slice(0,100).map(m=>({...m,id:Number(m.tmdbId||m.id),name:m.title,kind:'movie'}));
     return {movies,people,failed:!remote&&peopleFailed};};
    const emit=()=>{if(!signal?.aborted)partial?.({...result(),pending:true});};
    const updatePeople=d=>{people=d.people;peopleFailed=d.failed;emit();};
-   await Promise.allSettled([apiGet('/api/movies?q='+encodeURIComponent(term)+'&limit=100',signal,15000).then(d=>{remote=d;emit();}),personMatches(term,signal,updatePeople).then(updatePeople),catalog().then(d=>{local=d;emit();})]);
+   await Promise.allSettled([apiGet('/api/movies?q='+encodeURIComponent(term)+'&limit=100',signal,15000).then(d=>{remote=d;emit();}),personMatches(term,signal,updatePeople).then(updatePeople),Promise.all([catalog(),globalThis.CinelvaSearchRank?.load()]).then(([d])=>{local=d;emit();})]);
    if(signal?.aborted)throw Error('cancelled');
    const d=result();if(remote&&!peopleFailed){if(cache.size>=32)cache.delete(cache.keys().next().value);cache.set(key,d);}return d;
   }

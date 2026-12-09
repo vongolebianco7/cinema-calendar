@@ -21,6 +21,9 @@ const { chromium } = require("playwright"),
       viewport: { width: 375, height: 844 },
     });
     await page.route("**/api/movies?*", () => {});
+    // The shared local index also reads these; keep this test's catalogue to its fixtures.
+    for (const data of ['discover-catalog', 'now_playing'])
+      await page.route(`**/data/${data}.json*`, r => r.fulfill({ json: { movies: [] } }));
     await page.route("**/data/movies.json*", (r) =>
       r.fulfill({
         json: {

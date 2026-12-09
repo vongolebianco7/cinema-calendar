@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a0c0f">
 <script src="js/cinelva-service-tags.js?v=20261209"></script>
-<script src="js/cinelva-film-medium.js?v=20261204-director-features"></script><script src="js/theme.js?v=20261206-staff"></script>
+<script src="js/cinelva-film-medium.js?v=20261204-director-features"></script><script src="js/theme.js?v=20261206-staff"></script><script src="js/cinelva-search-rank.js?v=20261209"></script>
 <style>
 :root{--bg:#0a0a0a;--panel:#111;--panel2:#171717;--text:#f2f2f2;--muted:#888;--accent:#ef3f3f;--line:#262626}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-size:14px;letter-spacing:0}
@@ -361,6 +361,7 @@ function searchMovieResults(){
   if(seen.has(k))continue;seen.add(k);rows.push(m)
  }
  rows.sort((a,b)=>q?((normTitle(a.title)===q?0:1)-(normTitle(b.title)===q?0:1)||Number(b.votes||0)-Number(a.votes||0)||a.title.localeCompare(b.title,"ja")):(Number(b.score||0)-Number(a.score||0)||Number(b.votes||0)-Number(a.votes||0)));
+ if(q&&window.CinelvaSearchRank)rows=window.CinelvaSearchRank.sort(rows,$("#q").value);
  return rows.slice(0,q?16:24)
 }
 function searchTheaterResults(){
@@ -395,7 +396,9 @@ function renderSearchResults(fromRemote=false){
  if(!q&&!hasRuntime){box.classList.remove("show");return}
  if(!fromRemote){clearTimeout(remoteSearchTimer);if(q.length>=2)remoteSearchTimer=setTimeout(()=>fetchRemoteMovieResults(q),280);else remoteMovieResults=[]}
  const keys=new Set(rows.map(m=>String(m.tmdbId||m.tmdb_id||m.id||normTitle(m.title))));
- const remote=remoteMovieResults.filter(m=>!keys.has(String(m.tmdbId||m.tmdb_id||m.id||normTitle(m.title)))).slice(0,100);
+ let remote=remoteMovieResults.filter(m=>!keys.has(String(m.tmdbId||m.tmdb_id||m.id||normTitle(m.title))));
+ if(q&&window.CinelvaSearchRank)remote=window.CinelvaSearchRank.sort(remote,q);
+ remote=remote.slice(0,100);
  let movieHtml=rows.map(m=>'<div class="searchResult" data-mi="'+movies.indexOf(m)+'">'+(m.poster?'<img src="'+m.poster+'" alt="" loading="lazy">':'<div class="searchThumb"></div>')+'<div><b>'+esc(m.title)+'</b><span>'+(m.director?"監督 "+esc(m.director)+" · ":"")+(m.event==="theatrical"?"劇場公開":m.event==="tv"?"TV":m.service||"配信")+(m.date?" · "+m.date:"")+'</span></div></div>').join("");
  let remoteHtml=remote.map((m,i)=>'<div class="searchResult" data-ri="'+i+'">'+(m.poster?'<img src="'+m.poster+'" alt="" loading="lazy">':'<div class="searchThumb"></div>')+'<div><b>'+esc(m.title)+'</b><span>作品カタログ'+((m.year||m.date)?' · '+esc(m.year||String(m.date).slice(0,4)):'')+'</span></div></div>').join("");
  let theaterHtml=theaters.length?'<div class="searchEmpty" style="padding-bottom:5px;color:#bbb;font-weight:800">映画館</div>'+theaters.map(t=>'<a class="searchResult" href="theaters.html?search='+encodeURIComponent(t.name)+'" style="text-decoration:none;color:inherit"><div class="searchThumb" style="aspect-ratio:1;display:grid;place-items:center">▣</div><div><b>'+esc(t.name)+'</b><span>'+esc([t.prefecture,t.municipality].filter(Boolean).join(" "))+'</span></div></a>').join(""):"";

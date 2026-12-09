@@ -12,7 +12,7 @@ class ExperienceMovieCandidateSelectionTests(unittest.TestCase):
         self.assertIn('data-candidate-index', text)
         self.assertIn('selectedMovie=candidates[i]', text)
         self.assertIn('renderSelectedMovie();renderRecommendation()', text)
-        self.assertIn('setTimeout(loadCandidates,250)', text)
+        self.assertIn('setTimeout(loadCandidates,200)', text)
         self.assertIn("input.addEventListener('input'", text)
         self.assertIn('candidateBox.hidden=false', text)
         self.assertNotIn('id="formatJudge"', text)

@@ -29,6 +29,39 @@
   if(!positive(identity))return null;
   try{const data=await readSnapshot(),state=snapshotState(data);if(state==='unavailable')return null;return data.movies.find(m=>String(m.id)===String(identity))||null;}catch{return null;}
  }
+ function buildCard(doc,movie,parent){
+  root.CinelvaMovieIdentity?.ingest(movie);
+  const wrap=doc.createElement('div');wrap.className='cinelva-discover-review-wrap';
+  const card=doc.createElement('a');card.className='presetCard';card.dataset.nowPlayingId=String(movie.id);
+  card.href='search.html?'+new URLSearchParams({id:String(movie.id),search:movie.title});
+  const poster=doc.createElement('div');poster.className='presetCardPoster';
+  const body=doc.createElement('div');body.className='presetCardBody';
+  const title=doc.createElement('div');title.className='presetCardTitle';title.textContent=movie.title;body.append(title);
+  const year=doc.createElement('div');year.className='presetCardMeta';year.textContent=[movie.year||'公開年未確認',Number(movie.runtime)>0?`${Number(movie.runtime)}分`:'上映時間未確認'].join(' · ');body.append(year);
+  card.append(poster,body);wrap.append(card);
+  const review=doc.createElement('div');review.className='cinelva-discover-review';wrap.append(review);
+  root.CinelvaQuickRate?.mountInline(review,movie);
+  parent.append(wrap);
+  const artwork=root.CinelvaMovieIdentity?.posterFor(movie)||movie.poster;
+  if(artwork)root.CinelvaMovieIdentity?.hydrateCard(poster,{...movie,poster:artwork});
+  else{const missing=doc.createElement('span');missing.textContent='画像未提供';poster.append(missing);}
+  return wrap;
+ }
+ // Fresh nationwide list for the calendar rail; null when the snapshot is stale, empty or unusable.
+ let currentCache=null,currentAt=0;
+ function loadCurrent(){
+  if(currentCache&&Date.now()-currentAt<300000)return currentCache;
+  currentAt=Date.now();
+  currentCache=readSnapshot().then(data=>snapshotState(data)==='fresh'?selectMovies(data.movies):null).catch(()=>{currentCache=null;return null;});
+  return currentCache;
+ }
+ // Horizontal rail that appends further cards as the reader nears its right end, so a long list stays light.
+ function renderRail(rail,movies,batch=18){
+  const doc=rail.ownerDocument;let next=0;
+  const more=()=>{for(const movie of movies.slice(next,next+batch))buildCard(doc,movie,rail).classList.add('nowRailItem');next+=batch;};
+  more();
+  rail.addEventListener('scroll',()=>{if(next<movies.length&&rail.scrollLeft+rail.clientWidth>rail.scrollWidth-480)more();},{passive:true});
+ }
  async function mount(section){
   const doc=section.ownerDocument,status=section.querySelector('[data-now-status]'),grid=section.querySelector('[data-now-grid]'),controls=section.querySelector('[data-now-controls]'),search=section.querySelector('[data-now-search]'),sort=section.querySelector('[data-now-sort]'),more=section.querySelector('[data-now-more]');
   let data,expanded=false;
@@ -43,27 +76,11 @@
     const all=selectMovies(data.movies,search.value,sort.value),shown=expanded?all:all.slice(0,12);
     grid.replaceChildren();status.textContent='';
     if(!all.length){const empty=doc.createElement('p');empty.className='empty';empty.textContent='条件に合う上映中作品はありません。';grid.append(empty);}
-    for(const movie of shown){
-     root.CinelvaMovieIdentity?.ingest(movie);
-     const wrap=doc.createElement('div');wrap.className='cinelva-discover-review-wrap';
-     const card=doc.createElement('a');card.className='presetCard';card.dataset.nowPlayingId=String(movie.id);
-     card.href='search.html?'+new URLSearchParams({id:String(movie.id),search:movie.title});
-     const poster=doc.createElement('div');poster.className='presetCardPoster';
-     const body=doc.createElement('div');body.className='presetCardBody';
-     const title=doc.createElement('div');title.className='presetCardTitle';title.textContent=movie.title;body.append(title);
-     const year=doc.createElement('div');year.className='presetCardMeta';year.textContent=[movie.year||'公開年未確認',Number(movie.runtime)>0?`${Number(movie.runtime)}分`:'上映時間未確認'].join(' · ');body.append(year);
-     card.append(poster,body);wrap.append(card);
-     const review=doc.createElement('div');review.className='cinelva-discover-review';wrap.append(review);
-     root.CinelvaQuickRate?.mountInline(review,movie);
-     grid.append(wrap);
-     const artwork=root.CinelvaMovieIdentity?.posterFor(movie)||movie.poster;
-     if(artwork)root.CinelvaMovieIdentity?.hydrateCard(poster,{...movie,poster:artwork});
-     else{const missing=doc.createElement('span');missing.textContent='画像未提供';poster.append(missing);}
-    }
+    for(const movie of shown)buildCard(doc,movie,grid);
     more.hidden=all.length<=12;more.textContent=expanded?'閉じる':'すべて表示';more.setAttribute('aria-expanded',String(expanded));
    };
    search.addEventListener('input',()=>{expanded=false;render();});sort.addEventListener('change',render);more.addEventListener('click',()=>{expanded=!expanded;render();});render();
   }catch{unavailable('上映情報を取得できません');}
  }
- return {snapshotState,selectMovies,detailFallback,isCurrentlyPlaying,mount};
+ return {snapshotState,selectMovies,detailFallback,isCurrentlyPlaying,mount,loadCurrent,renderRail};
 });

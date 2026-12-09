@@ -356,7 +356,7 @@
       // IMAX with no film-specific framing found: link to the guide's explanation of upscaled releases.
       const upscale=on&&r.format==='imax'&&!imaxFilmValue(e).has?'<a class="sfxMore" href="experience.html#imax-upscale">拡大上映とは？ →</a>':'';
       const about=ABOUT[r.format]?line('sfxAbout','方式の特徴',ABOUT[r.format]):'';
-      return `<div class="sfxCard${r===pick?' recommended':''}${on?'':' unreleased'}" data-format-key="${r.format}" data-released="${on}"><div class="sfxHead"><b>${escapeHtml(r.name)}</b>${badge}</div>${verdict}<div class="sfxPrice">${PRICES[r.format]}</div>${reason}${upscale}${about}${traitsHtml(r.format)}</div>`;
+      return `<div class="sfxCard${r===pick?' recommended':''}${on?'':' unreleased'}" data-format-key="${r.format}" data-released="${on}"><div class="sfxHead"><b>${escapeHtml(r.name)}</b>${badge}</div>${verdict}<div class="sfxPrice">${PRICES[r.format]}</div>${reason}${upscale}${about}${traitsHtml(r.format)}<a class="sfxGuide" href="experience.html?format=${r.format}#aspect" aria-label="${escapeHtml(r.name)}をガイドで見る">ガイドで見る →</a></div>`;
     };
     const grid=list=>list.length?`<div class="sfxGrid">${list.map(card).join('')}</div>`:'';
     const group=(label,list)=>list.length?`<h4 class="sfxGroup">${label}</h4>${grid(list)}`:'';

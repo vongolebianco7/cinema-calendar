@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>映画館を探す | Cinelva</title>
-<script src="js/theme.js?v=20261206-staff"></script>
+<script src="js/theme.js?v=20261206-staff"></script><script src="js/cinelva-search-rank.js?v=20261209b"></script>
 <style>
 :root{--bg:#090909;--panel:#111;--panel2:#181818;--text:#f2f2f2;--muted:#929292;--line:#292929;--accent:#ef3f3f}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Yu Gothic",sans-serif}.wrap{max-width:1080px;margin:auto;padding:0 18px}a{color:inherit;text-decoration:none}
@@ -149,7 +149,7 @@ html[data-theme="light"] .theaterTable .verifiedCell{color:#79561e!important}
 html[data-theme="light"] .theaterTable .tableLinks a,html[data-theme="light"] .theaterTable .equipmentSource{color:#4e3a1b!important}
 </style>
 <style id="cinemap-theater-table-v1">
-html,body{overflow-x:hidden}
+html,body{overflow-x:hidden;overflow-x:clip}
 .quickPrefectures{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}.quickPrefectures .formatFilter{min-height:40px;padding:9px 14px;font-size:13px}.moreResults{display:block;width:100%;margin:16px 0 4px;min-height:46px;border:1px solid #444;background:#151515;color:#eee;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer}.moreResults:focus-visible,.formatFilter:focus-visible{outline:2px solid #9dc8ff;outline-offset:2px}
 /* Phones: each theater becomes a card instead of an 8-column table that needs sideways swiping. */
 @media(max-width:600px){

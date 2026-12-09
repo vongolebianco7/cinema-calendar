@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261201-fullbleed">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="assets/theme.css?v=20261206-drawer-sub">
-  <script src="js/theme.js?v=20261206-staff"></script>
+  <script src="js/theme.js?v=20261206-staff"></script><script src="js/cinelva-search-rank.js?v=20261209b"></script>
   <style>
     :root{color-scheme:dark;--bg:#090909;--panel:#111;--panel2:#171717;--text:#f4f4f4;--muted:#999;--line:#292929;--blue:#38a9ff;--gold:#e5b64d;--green:#37d08b}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}.wrap{max-width:900px;margin:auto;padding:0 18px}
@@ -78,6 +78,23 @@
 html[data-theme="light"] .movieReason{color:#30312d}
 html[data-theme="light"] .moviePoster,html[data-theme="light"] .favoritePoster{color:#3f403b}
 html[data-theme="light"] .movies>.movie .movieNum,html[data-theme="light"] .eyebrow,html[data-theme="light"] #result .shareActions .shareHead{color:#3f403b}
+</style><style id="diagnosis-refine">
+:root{--cta:#f4f4f4;--cta-text:#111}html[data-theme="light"]{--cta:#242521;--cta-text:#fff}
+.hero{padding:24px 0 16px}.hero h1{margin:0 0 6px;font-size:26px;letter-spacing:0}.fanNote,html[data-theme="light"] .fanNote{margin-top:4px;border:0;padding:0;font-size:12px}
+.quiz,html[data-theme="light"] .quiz{border:0;border-radius:0;background:transparent;padding:0;min-height:0}.progress{margin:8px 0 22px}.progress span{background:var(--cta)}.question{font-size:20px}
+.choices:not(.favoriteChoices){grid-template-columns:1fr}.choice[aria-pressed="true"],html[data-theme="light"] .choice[aria-pressed="true"]{border-color:var(--cta);background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px var(--cta)}
+.choiceCheck,html[data-theme="light"] .choiceCheck{background:var(--cta);color:var(--cta-text)}.stepHint{visibility:hidden}
+.favoriteChoices .favoriteChoice[aria-pressed="true"],html[data-theme="light"] .favoriteChoices .favoriteChoice[aria-pressed="true"]{border-color:var(--cta);background:transparent;color:var(--text);box-shadow:0 0 0 1px var(--cta)}
+html body .action.primary:not(:disabled),html[data-theme="light"] body .action.primary:not(:disabled){background:var(--cta)!important;color:var(--cta-text)!important;border-color:var(--cta)!important}.choice .choiceCheck{margin-right:10px;vertical-align:middle}.action{border-radius:999px;min-width:92px}
+.result{margin-top:8px}.resultHead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.identity,html[data-theme="light"] .identity{border:0;border-radius:0;background:transparent;padding:0}
+.identityGrid{grid-template-columns:132px minmax(0,1fr)!important;gap:16px!important;align-items:center}.identityVisual,html[data-theme="light"] .identityVisual{grid-column:1!important;grid-row:1!important;width:132px!important;max-width:132px;border:0;border-radius:12px}
+.identityCopy{grid-column:2;grid-row:1;gap:6px}.identityBlock strong{font-size:clamp(18px,5.4vw,28px)}.identityBlock+.identityBlock span{display:none}.identityBlock+.identityBlock strong{font-size:14px;font-weight:600}
+.identityReason,html[data-theme="light"] .identityReason{margin:12px 0 0;border:0;padding:0;font-size:14px;line-height:1.7}
+.movieHead{margin:24px 0 10px}.movieHead h2{font-size:16px}
+.movies>.movie,html[data-theme="light"] .movie{border:0!important;background:transparent!important;padding:0!important}.movies>.movie .movieNum{display:none}.movieReason,html[data-theme="light"] .movieReason{color:var(--muted)}
+#result .resultActions{margin-top:24px}#result .shareActions .shareButton{order:-1;min-height:48px;border-radius:999px;background:var(--cta)!important;color:var(--cta-text)!important}
+#result .shareActions button:not(.shareButton),#result .shareActions button.saveCardButton{min-height:40px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--text);font-size:13px}
 </style></head>
 <body>
 <header class="gTop"><div class="wrap gNav">
@@ -103,9 +120,8 @@ html[data-theme="light"] .movies>.movie .movieNum,html[data-theme="light"] .eyeb
 </aside>
 <main class="wrap">
   <section class="hero" aria-labelledby="pageTitle">
-    <span class="eyebrow">MOVIE DNA / SPECIAL</span>
     <h1 id="pageTitle">ハリー・ポッター寮診断</h1>
-    <p>12問と映画2作品で、あなたの寮とおすすめ映画を診断します。</p>
+    <p>12問と好きな映画2本で、あなたの寮を診断します。</p>
     <div class="fanNote">非公式ファン企画です。ワーナー・ブラザースや原作の権利者とは関係ありません。</div>
   </section>
   <section id="quiz" class="quiz" aria-label="ハリー・ポッター寮診断">
@@ -117,7 +133,7 @@ html[data-theme="light"] .movies>.movie .movieNum,html[data-theme="light"] .eyeb
   <section id="result" class="result hidden" aria-live="polite"></section>
   <footer class="siteFooter">回答は保存されません。</footer>
 </main>
-<script src="js/house-diagnosis.js?v=20261209-copy"></script><script>(()=>{const b=document.getElementById('gMenuBtn'),d=document.getElementById('gDrawer'),m=document.getElementById('gDrawerMask'),x=document.getElementById('gDrawerClose');if(!b||!d||!m)return;const open=()=>{d.classList.add('show');m.classList.add('show')},close=()=>{d.classList.remove('show');m.classList.remove('show')};b.onclick=open;m.onclick=close;x?.addEventListener('click',close)})();</script>
+<script src="js/house-diagnosis.js?v=20261209-ui"></script><script>(()=>{const b=document.getElementById('gMenuBtn'),d=document.getElementById('gDrawer'),m=document.getElementById('gDrawerMask'),x=document.getElementById('gDrawerClose');if(!b||!d||!m)return;const open=()=>{d.classList.add('show');m.classList.add('show')},close=()=>{d.classList.remove('show');m.classList.remove('show')};b.onclick=open;m.onclick=close;x?.addEventListener('click',close)})();</script>
 <script>
 (() => {
   const data = window.HouseDiagnosis;
@@ -230,15 +246,11 @@ html[data-theme="light"] .movies>.movie .movieNum,html[data-theme="light"] .eyeb
     const head = document.createElement('div'); head.className = 'resultHead';
     head.innerHTML = '<h2>診断結果</h2>'; result.append(head);
     const identity = document.createElement('section'); identity.className = 'identity';
-    identity.innerHTML = `<div class="identityGrid"><div class="identityCopy"><div class="identityBlock"><span>あなたの寮</span><strong>${escapeHtml(profile.house)}</strong></div><div class="identityBlock"><span>タイプ</span><strong>${escapeHtml(profile.trait)}</strong></div><p class="identityReason"><b>この結果になった理由</b>${escapeHtml(profile.reason)}</p></div><div class="identityVisual" role="img" aria-label="${escapeHtml(profile.house)}のイラスト"></div></div>`;
+    identity.innerHTML = `<div class="identityGrid"><div class="identityCopy"><div class="identityBlock"><span>あなたの寮</span><strong>${escapeHtml(profile.house)}</strong></div><div class="identityBlock"><span>タイプ</span><strong>${escapeHtml(profile.trait)}</strong></div></div><div class="identityVisual" role="img" aria-label="${escapeHtml(profile.house)}のイラスト"></div></div><p class="identityReason">${escapeHtml(profile.reason)}</p>`;
     const resultArt = identity.querySelector('.identityVisual');
     const artUrl = `assets/house-art-${profile.id}.svg?v=20261209`;
     resultArt.style.backgroundImage = `url("${artUrl}")`;
-    const axisNames = {trust:'信頼',nerve:'行動力',empathy:'共感',curiosity:'好奇心',patience:'慎重さ',mischief:'機転'};
-    const axes = data.scoreAnswers(answers); const maxAxis = Math.max(1, ...Object.values(axes));
-    const trace = document.createElement('div'); trace.className = 'fieldTrace';
-    trace.innerHTML = '<div class="fieldTraceTitle">回答に表れた傾向</div>' + data.AXES.map(axis => `<div class="fieldTraceRow"><span>${axisNames[axis]}</span><span class="fieldTraceBar"><i style="width:${Math.round(axes[axis] / maxAxis * 100)}%"></i></span><span>${axes[axis]}</span></div>`).join('');
-    identity.append(trace); result.append(identity);
+    result.append(identity);
     const movieHead = document.createElement('div'); movieHead.className = 'movieHead'; movieHead.innerHTML = '<h2>おすすめ映画</h2>'; result.append(movieHead);
     const cards = document.createElement('div'); cards.className = 'movies'; cards.setAttribute('aria-label', 'おすすめ映画');
     picks.forEach((movie, movieIndex) => {
@@ -279,9 +291,6 @@ html[data-theme="light"] .movies>.movie .movieNum,html[data-theme="light"] .eyeb
         return null;
       }
     });
-    const sharePrompt = document.createElement('div'); sharePrompt.className = 'sharePrompt';
-    sharePrompt.innerHTML = '<div><strong>あなたはどの寮？</strong><br><span>診断結果を画像とリンクでSNSに共有。</span></div>';
-    result.append(sharePrompt);
     const actions = document.createElement('div'); actions.className = 'resultActions';
     actions.innerHTML = '';
     const status = document.createElement('span'); status.className = 'shareStatus'; status.setAttribute('aria-live', 'polite');
@@ -316,7 +325,7 @@ html[data-theme="light"] .movies>.movie .movieNum,html[data-theme="light"] .eyeb
       ctx.fillStyle = '#aaa69a'; ctx.font = '27px system-ui, sans-serif'; ctx.fillText('タイプ', 80, Math.max(285, orgBottom + 14));
       ctx.fillStyle = '#fff'; ctx.font = '700 40px system-ui, sans-serif';
       const roleBottom = drawWrapped(profile.trait, 80, Math.max(324, orgBottom + 50), 620, 50, 2);
-      ctx.fillStyle = '#dfbd70'; ctx.font = '700 27px system-ui, sans-serif'; ctx.fillText('この結果になった理由', 80, Math.max(425, roleBottom + 28));
+      ctx.fillStyle = '#dfbd70'; ctx.font = '700 27px system-ui, sans-serif'; ctx.fillText('この寮の特徴', 80, Math.max(425, roleBottom + 28));
       ctx.fillStyle = '#f4f1e8'; ctx.font = '24px system-ui, sans-serif';
       const reasonBottom = drawWrapped(profile.reason, 80, Math.max(464, roleBottom + 68), 920, 36, 4);
       const recY = Math.max(625, reasonBottom + 25);
@@ -401,8 +410,7 @@ html[data-theme="light"] .movies>.movie .movieNum,html[data-theme="light"] .eyeb
     const shareButtons = [shareButton, savePhoto, saveCard, postX, postInsta]; shareButtons.forEach(button => { button.disabled = true; });
     status.textContent = '結果画像とポスターを準備しています。';
     shareFilePromise.then(() => { shareButtons.forEach(button => { button.disabled = false; }); status.textContent = ''; }).catch(() => { shareButtons.forEach(button => { button.disabled = false; }); status.textContent = '共有画像を準備できませんでした。'; });
-    const shareHead = text => { const el = document.createElement('p'); el.className = 'shareHead'; el.textContent = text; return el; };
-    shareActions.append(shareHead('画像を残す'), saveCard, savePhoto, shareHead('SNSに投稿'), postX, postInsta, shareButton); actions.append(shareActions, status);
+    shareActions.append(saveCard, savePhoto, postX, postInsta, shareButton); actions.append(shareActions, status);
     const restart = document.createElement('button'); restart.type = 'button'; restart.className = 'action'; restart.textContent = 'もう一度診断する';
     restart.addEventListener('click', () => { answers.fill(null); watched.clear(); favoriteTitles.fill(null); favoriteRounds = data.createFavoriteRounds(); favoriteRounds.flat().forEach(movie => { const warm = new Image(); warm.crossOrigin = 'anonymous'; warm.src = movie.poster; }); index = 0; result.classList.add('hidden'); drawQuestion(); document.getElementById('quiz').scrollIntoView({behavior:'smooth',block:'start'}); });
     actions.append(restart); result.append(actions);

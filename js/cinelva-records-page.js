@@ -1301,7 +1301,9 @@
     try { const response=await fetch(`https://cinelva-api.vongole-bianco-7.workers.dev/api/movies?q=${encodeURIComponent(query)}&limit=100`,{signal:AbortSignal.timeout(15000)}); if(response.ok){const data=await response.json();rows=[...(data.movies||[]),...(data.external||[])];} } catch (_) { /* Local catalog fallback follows. */ }
     if(!rows.length) { const norm=value=>String(value||'').normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}]+/gu,''); const needle=norm(query); rows=state.movies.filter(movie=>[movie.title,movie.original_title,...(movie.aliases||[])].some(value=>norm(value).includes(needle))).slice(0,100); }
     if(token!==state.searchToken)return;
-    const seen=new Set(); rows=rows.filter(movie=>{const id=String(movie.id||movie.tmdbId||'');if(!id||seen.has(id))return false;seen.add(id);return true;}).slice(0,100);
+    const seen=new Set(); rows=rows.filter(movie=>{const id=String(movie.id||movie.tmdbId||'');if(!id||seen.has(id))return false;seen.add(id);return true;});
+    if(globalThis.CinelvaSearchRank){await globalThis.CinelvaSearchRank.load();if(token!==state.searchToken)return;rows=globalThis.CinelvaSearchRank.sort(rows,query);}
+    rows=rows.slice(0,100);
     box.innerHTML=rows.length?rows.map(movie=>{const metadata=metadataFor(movie.id||movie.tmdbId),date=String(movie.release_date||movie.releaseDate||movie.date||metadata.release_date||metadata.releaseDate||'').slice(0,10),release=/^\d{4}-\d{2}-\d{2}$/.test(date)?date.replaceAll('-','/'):String(metadata.year||movie.year||'');const facts=[Number(movie.runtime||metadata.runtime)>0?Number(movie.runtime||metadata.runtime)+'分':'',release,movie.director||movie.directors?.[0]||''].filter(Boolean).join(' · ');return `<button type="button" class="search-result" data-choose-movie="${escapeHTML(movie.id||movie.tmdbId)}"><img src="${escapeHTML(poster(movie))}" alt="" onerror="this.hidden=true"><span>${escapeHTML(movie.title||movie.name)}<small>${escapeHTML(facts)}</small></span></button>`}).join(''):'<p class="hint">作品が見つかりません。作品名を変えて検索してください。</p>';
     box._movies=rows;
   }

@@ -44,7 +44,7 @@ for required in ["条件から探す", "AIで探す", 'id="conciergeMode"', "/ap
         errors.append(f"Discover concierge integration missing: {required}")
 for required in [
     'id="providerChecks"', 'providers.join("|")', "flex-wrap:wrap",
-    "scroll-snap-type:x proximity", 'class="presetCard"',
+    "overflow-x:auto", 'class="presetCard"',
     'id="conditionResults"', '#grid .card',
     'id="theatricalPopularGrid"', 'id="catalogPopularGrid"',
     'data-availability="all"', 'data-availability="available"',

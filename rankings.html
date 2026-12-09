@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ランキング | Cinelva</title>
-<script src="js/theme.js?v=20261206-staff"></script>
+<script src="js/theme.js?v=20261206-staff"></script><script src="js/cinelva-search-rank.js?v=20261209b"></script>
 <style>
 :root{--bg:#0b0c10;--panel:#15171d;--panel2:#1d2028;--text:#f5f1e8;--muted:#9ca3af;--accent:#ef3f3f;--line:#2a2e37}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-size:14px}button,input{font:inherit}h1,h2,h3,.brand{font-family:inherit}
@@ -37,7 +37,7 @@ body{background:#090909}.rankCard{background:transparent!important;box-shadow:no
 .rankGrid .empty{grid-column:1/-1;width:auto!important}
 .awardGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
 @media(max-width:760px){
-  html,body{max-width:100%;overflow-x:hidden}
+  html,body{max-width:100%;overflow-x:hidden;overflow-x:clip}
   .wrap,.rankGrid,.awardGrid{min-width:0;max-width:100%}
   .rankGrid,.awardGrid{gap:6px!important}
   .rankCard .body{padding:7px}
@@ -196,7 +196,7 @@ body{background:#090909}.rankCard{background:transparent!important;box-shadow:no
 #grid.boxBars>.rankReviewWrap{flex-direction:row!important;align-items:center!important;gap:4px;border-bottom:1px solid var(--line,#8885)}
 #grid.boxBars .rankCard{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;flex:1 1 auto!important;width:auto!important;min-width:0;padding:5px 0!important;border:0!important;background:none!important;box-shadow:none!important}
 #grid.boxBars .rankCard>.cinelva-label-poster,#grid.boxBars .rankCard>img,#grid.boxBars .rankCard>.rankPosterPlaceholder,#grid.boxBars .rankCard>.boxPosterSet{display:block;width:32px!important;height:48px!important;min-height:0!important;flex:none;overflow:hidden;font-size:0}
-#grid.boxBars .rankCard>.cinelva-label-poster>*{width:32px!important;height:48px!important;min-height:0!important;aspect-ratio:2/3!important;font-size:0}
+#grid.boxBars .rankCard>.cinelva-label-poster>*:not(.cinelva-now-playing-label){width:32px!important;height:48px!important;min-height:0!important;aspect-ratio:2/3!important;font-size:0}
 #grid.boxBars .rankCard [hidden]{display:none!important}
 #grid.boxBars .rankCard .body{display:grid!important;grid-template-columns:30px minmax(0,1fr) 70px;column-gap:6px;row-gap:3px;align-items:center;flex:1;min-width:0;padding:0!important}
 #grid.boxBars .body>*{grid-column:1/-1;margin:0!important;min-height:0!important}
@@ -209,7 +209,9 @@ body{background:#090909}.rankCard{background:transparent!important;box-shadow:no
 #grid.boxBars .body>.boxGross.boxWorld{grid-column:2/4;text-align:left}#grid.boxBars .body>.boxBar:has(+.boxWorld){grid-column:2/4}
 #grid.boxBars .boxBar i.jp{background:#a3343f}#grid.boxBars .boxBar i.us{background:#4a6f9c}
 #grid.boxBars .body>.boxGross{grid-column:3;font-size:12px;font-weight:800;color:var(--ink,inherit);text-align:right;white-space:nowrap}
-#grid.boxBars>.rankReviewWrap>[data-rank-review]{width:84px!important;flex:none!important;margin:0!important}
+#grid.boxBars>.rankReviewWrap>[data-rank-review]{width:84px!important;flex:none!important;margin:0 0 0 10px!important}
+#grid.boxBars>.rankReviewWrap{padding-right:5px!important}#grid.boxBars>.rankReviewWrap>[data-rank-review]>.cinelva-rating-controls{border:1px solid var(--line,#8885)!important;border-radius:8px!important}
+#grid.boxBars .rankCard>.cinelva-label-poster>.cinelva-now-playing-label{top:0;right:0;padding:1px;font-size:10px;line-height:1.2}
 </style></head>
 <body>
 <header class="gTop"><div class="wrap gNav">

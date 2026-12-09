@@ -24,7 +24,7 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   // 0) 初期表示から作品例を押して試せる。
   assert.equal(await page.locator('.formatTryChip').count(),3);
   await page.locator('.formatTryChip').first().click();
-  assert.equal(await page.locator('#formatFilm').inputValue(),'インターステラー');
+  assert.equal(await page.locator('#formatFilm').inputValue(),'デューン 砂の惑星PART3');
   await page.locator('[data-candidate-index="0"]').waitFor();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true,'no horizontal overflow with the try chips');
   // 1) 作品詳細と同じ図入りカードが全6方式出て、アニメは4DX/MX4Dが一押しにならない。
@@ -44,6 +44,10 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   await pick(films.dmr);
   assert.doesNotMatch(await best.locator('.sfxHead b').innerText(),/IMAX/);
   assert.match(await card('imax').locator('.sfxStars').innerText(),/★★★☆☆/);
+  // 各カードのリンクで、その方式を選んだ状態の比較位置へ移動する。
+  assert.equal(await page.locator('#formatResult a.sfxGuide').count(),6);
+  await card('screenx').locator('.sfxGuide').click();
+  assert.equal(await page.locator('#ratioSliderName').innerText(),'ScreenX');
   await card('imax').locator('.sfxMore').click();
   assert.equal(await page.locator('#imax-upscale').evaluate(el=>el.open),true);
   await pick(films.imax);
@@ -54,6 +58,7 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   // 3) 詳細タブへ遷移でき、?tab= のディープリンクが効く。
   await page.locator('#formatResult .sfxLinks a[href="#aspect"]').click();assert.equal(await page.locator('#aspect').isVisible(),true);
   await page.goto(`http://127.0.0.1:${port}/experience.html?tab=special`,{waitUntil:'domcontentloaded'});assert.equal(await page.locator('#aspect').isVisible(),true);assert.equal(await page.locator('#ratioSliderName').innerText(),'4DX');assert.equal(await page.locator('#formatFinder').isVisible(),true);
+  await page.goto(`http://127.0.0.1:${port}/experience.html?format=mx4d#aspect`,{waitUntil:'domcontentloaded'});assert.equal(await page.locator('#ratioSliderName').innerText(),'MX4D');
   await page.goto(`http://127.0.0.1:${port}/experience.html?tab=unknown`,{waitUntil:'domcontentloaded'});assert.equal(await page.locator('#formatFinder').isVisible(),true);
   // 4) 390px幅でページ全体が横にはみ出さない。
   await pick(films.imax);

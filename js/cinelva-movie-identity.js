@@ -478,7 +478,7 @@
       image.dispatchEvent(new Event("error"));
   }
   function decorateMovieMetadata(card, m) {
-    if (!card) return;
+    if (!card || card.closest?.("[data-own-meta]")) return;
     if (card.matches?.(".streamMovie,.tvMovie")) {
       card.querySelector(".cinelvaMovieMetadata")?.remove();
       return;

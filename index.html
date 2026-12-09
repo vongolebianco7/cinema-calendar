@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a0c0f">
 <script src="js/cinelva-service-tags.js?v=20261209"></script>
-<script src="js/cinelva-film-medium.js?v=20261204-director-features"></script><script src="js/theme.js?v=20261206-staff"></script>
+<script src="js/cinelva-film-medium.js?v=20261204-director-features"></script><script src="js/theme.js?v=20261206-staff"></script><script src="js/cinelva-search-rank.js?v=20261209b"></script>
 <style>
 :root{--bg:#0a0a0a;--panel:#111;--panel2:#171717;--text:#f2f2f2;--muted:#888;--accent:#ef3f3f;--line:#262626}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-size:14px;letter-spacing:0}
@@ -181,12 +181,12 @@ button.active *,.chip.active *,.dateBtn.active *{color:#111!important}.modeTab.a
  .heroAction{min-width:0!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;text-align:center!important;padding:10px 6px!important;font-size:12px!important;white-space:normal!important;overflow:visible!important}
  .heroAction:after{position:static!important;flex:0 0 auto;font-size:14px!important;line-height:1}
 }
-</style><script src="js/screening-model-v7.js?v=20261208-sound-ch"></script>
+</style><script src="js/screening-model-v7.js?v=20261209-guide"></script>
 <style>
 .posterMissing:after{content:"NO POSTER";font-size:12px;letter-spacing:.08em;color:#bbb;display:grid;place-items:center;min-height:110px}
 /* movie-detail-mobile-overflow-v1 */
 @media(max-width:760px){
-  html,body{max-width:100%;overflow-x:hidden}
+  html,body{max-width:100%;overflow-x:hidden;overflow-x:clip}
   .modal{max-width:100vw;overflow-x:hidden}
   .sheet{width:100%;max-width:100vw;min-width:0;overflow-x:hidden}
   #detail,#detail>*,.detailSection,.detailTop,.criticBody,.criticPanel,.relatedGroups,.traceGroup{min-width:0;max-width:100%}
@@ -250,7 +250,7 @@ button.active *,.chip.active *,.dateBtn.active *{color:#111!important}.modeTab.a
 .gBrandImage{width:33px!important;height:33px!important;object-fit:contain!important;flex:none}
 .gBrandWord{color:#f2dfbb;font:600 21px/1 Georgia,"Times New Roman",serif;letter-spacing:-.045em;white-space:nowrap}
 @media(max-width:370px){.gBrandImage{width:29px!important;height:29px!important}.gBrandWord{font-size:18px}}
-</style><link rel="stylesheet" href="assets/screening-section.css?v=20261208-frame-ratio"><link rel="stylesheet" href="assets/theme.css?v=20261208-format-standard">
+</style><link rel="stylesheet" href="assets/screening-section.css?v=20261209-guide"><link rel="stylesheet" href="assets/theme.css?v=20261208-format-standard">
 <link rel="canonical" href="https://cinelva.app/">
 <style id="cinelva-modal-compact-20261017">
 
@@ -361,6 +361,7 @@ function searchMovieResults(){
   if(seen.has(k))continue;seen.add(k);rows.push(m)
  }
  rows.sort((a,b)=>q?((normTitle(a.title)===q?0:1)-(normTitle(b.title)===q?0:1)||Number(b.votes||0)-Number(a.votes||0)||a.title.localeCompare(b.title,"ja")):(Number(b.score||0)-Number(a.score||0)||Number(b.votes||0)-Number(a.votes||0)));
+ if(q&&window.CinelvaSearchRank)rows=window.CinelvaSearchRank.sort(rows,$("#q").value);
  return rows.slice(0,q?16:24)
 }
 function searchTheaterResults(){
@@ -395,7 +396,9 @@ function renderSearchResults(fromRemote=false){
  if(!q&&!hasRuntime){box.classList.remove("show");return}
  if(!fromRemote){clearTimeout(remoteSearchTimer);if(q.length>=2)remoteSearchTimer=setTimeout(()=>fetchRemoteMovieResults(q),280);else remoteMovieResults=[]}
  const keys=new Set(rows.map(m=>String(m.tmdbId||m.tmdb_id||m.id||normTitle(m.title))));
- const remote=remoteMovieResults.filter(m=>!keys.has(String(m.tmdbId||m.tmdb_id||m.id||normTitle(m.title)))).slice(0,100);
+ let remote=remoteMovieResults.filter(m=>!keys.has(String(m.tmdbId||m.tmdb_id||m.id||normTitle(m.title))));
+ if(q&&window.CinelvaSearchRank)remote=window.CinelvaSearchRank.sort(remote,q);
+ remote=remote.slice(0,100);
  let movieHtml=rows.map(m=>'<div class="searchResult" data-mi="'+movies.indexOf(m)+'">'+(m.poster?'<img src="'+m.poster+'" alt="" loading="lazy">':'<div class="searchThumb"></div>')+'<div><b>'+esc(m.title)+'</b><span>'+(m.director?"監督 "+esc(m.director)+" · ":"")+(m.event==="theatrical"?"劇場公開":m.event==="tv"?"TV":m.service||"配信")+(m.date?" · "+m.date:"")+'</span></div></div>').join("");
  let remoteHtml=remote.map((m,i)=>'<div class="searchResult" data-ri="'+i+'">'+(m.poster?'<img src="'+m.poster+'" alt="" loading="lazy">':'<div class="searchThumb"></div>')+'<div><b>'+esc(m.title)+'</b><span>作品カタログ'+((m.year||m.date)?' · '+esc(m.year||String(m.date).slice(0,4)):'')+'</span></div></div>').join("");
  let theaterHtml=theaters.length?'<div class="searchEmpty" style="padding-bottom:5px;color:#bbb;font-weight:800">映画館</div>'+theaters.map(t=>'<a class="searchResult" href="theaters.html?search='+encodeURIComponent(t.name)+'" style="text-decoration:none;color:inherit"><div class="searchThumb" style="aspect-ratio:1;display:grid;place-items:center">▣</div><div><b>'+esc(t.name)+'</b><span>'+esc([t.prefecture,t.municipality].filter(Boolean).join(" "))+'</span></div></a>').join(""):"";
@@ -1128,8 +1131,8 @@ window.addEventListener("load",applyHeaderSearchParam);
 <!-- Cinelva deployment v0.4.74; rating UI #309 -->
 <style>
 @media(max-width:760px){
- html{width:100%;max-width:100%;overflow-x:hidden!important;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}
- body{width:100%;max-width:100%;overflow-x:hidden!important;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}
+ html{width:100%;max-width:100%;overflow-x:hidden!important;overflow-x:clip!important;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}
+ body{width:100%;max-width:100%;overflow-x:hidden!important;overflow-x:clip!important;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}
  main,.wrap{min-width:0;max-width:100%}
  /* Restrict accidental sideways gestures on the page, but preserve explicitly scrollable strips. */
  .modeTabs,.filmography,.works,.criticMatrix,.filmRow,[data-horizontal-scroll]{touch-action:pan-x pan-y!important}
@@ -1149,4 +1152,5 @@ window.addEventListener("load",applyHeaderSearchParam);
 </style>
 <!-- frontend-deploy-trigger: discover-recommendations-v1 -->
 <script src="js/movie-grid-sort.js?v=20261209-order" defer></script><script src="js/cinelva-library-records.js?v=20261018-safe-film-edits"></script><script>window.CinelvaRatingResolve=(i)=>movies[Number(i)];</script><script src="js/cinelva-quick-rate.js?v=20261208-speed"></script><script src="js/cinelva-link-policy.js?v=20261202" defer></script>
-<link rel="stylesheet" href="assets/desktop-layout.css?v=20261206-detail-columns"></body></html>
+<link rel="stylesheet" href="assets/desktop-layout.css?v=20261206-detail-columns"><script src="js/cinelva-rail-reset.js?v=20261209" defer></script>
+</body></html>

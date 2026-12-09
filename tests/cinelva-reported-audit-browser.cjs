@@ -25,10 +25,9 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
    const freshPage=async()=>{assert.deepEqual(errors,[]);page.removeAllListeners('pageerror');await page.close();page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));};
    await page.goto(`http://127.0.0.1:${port}/index.html`,{waitUntil:'domcontentloaded'});
    await page.locator('.modeTab[data-mode="theatrical"]').click();
-   // Past weeks of the current month are folded under "先週までの公開"; open it to reach the 10/02 screening.
-   await page.locator('.pastWeeks>summary').first().waitFor();await page.locator('.pastWeeks>summary').first().click();await page.locator('.streamMovieTitle').filter({hasText:'用心棒'}).waitFor();
-   assert.equal(await page.locator('.streamMovieTitle').filter({hasText:'用心棒'}).count(),1,'one poster per finite period in displayed month');
-   assert.match(await page.locator('.streamMovie').filter({has:page.locator('.streamMovieTitle').filter({hasText:'用心棒'})}).locator('.streamMovieDate.isPeriod').innerText(),/10\/02.*10\/15/);
+   // 午前十時・リバイバルは再上映ページに移したので、劇場公開カレンダーには出ない。
+   await page.locator('[data-tview="all"]').click();await page.locator('.streamingWeeks').waitFor();
+   assert.equal(await page.locator('.streamMovieTitle').filter({hasText:'用心棒'}).count(),0,'午前十時の作品は劇場公開カレンダーに出さない');
    const tab=await page.locator('.modeTab.active').evaluate(e=>({background:getComputedStyle(e).backgroundColor,shadow:getComputedStyle(e).boxShadow}));assert.equal(tab.background,'rgba(0, 0, 0, 0)');assert(!tab.shadow.includes('239, 63, 63'));
    await page.locator('.modeTab[data-mode="streaming"]').click();await page.evaluate(()=>document.querySelectorAll('.pastWeeks').forEach(d=>{d.open=true}));await page.locator('.streamMovie .cinelva-rating-controls').first().waitFor();
    const sharedRelease=page.locator('.streamMovie').filter({has:page.getByText('短い作品',{exact:true})});
@@ -111,8 +110,8 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
    await page.waitForFunction(()=>typeof groupedMovieCards==='function');
    const streamingOrder=await page.evaluate(()=>{movies=[{id:101,title:'Later Netflix',date:'2026-10-04',service:'Netflix',event:'streaming'},{id:102,title:'Early Prime',date:'2026-10-01',service:'Prime Video',event:'streaming'},{id:103,title:'Early Netflix',date:'2026-10-01',service:'Netflix',event:'streaming'},{id:104,title:'Early FOD',date:'2026-10-01',service:'FOD',event:'streaming'}];mode='streaming';active='すべて';view=new Date(2026,9,1);streamRangeStart=null;render();return {titles:[...document.querySelectorAll('.streamMovieTitle')].map(e=>e.textContent),tags:[...document.querySelectorAll('.streamMovieService')].map(e=>({name:e.textContent,color:getComputedStyle(e).backgroundColor,legend:getComputedStyle([...document.querySelectorAll('#chips .chip')].find(x=>x.textContent===e.textContent).querySelector('.chipDot')).backgroundColor}))};});
    assert.deepEqual(streamingOrder.titles,['Early Netflix','Early Prime','Early FOD','Later Netflix']);assert.equal(streamingOrder.tags.length,4);for(const tag of streamingOrder.tags)assert.equal(tag.color,tag.legend,tag.name);
-   const theatricalOrder=await page.evaluate(()=>{movies=[{id:101,title:'Later Regular',date:'2026-10-05',service:'劇場公開',event:'theatrical'},{id:102,title:'Early Morning',date:'2026-10-01',end_date:'2026-10-02',service:'午前十時の映画祭',special_screening:'asa10',event:'theatrical'},{id:103,title:'Middle Revival',date:'2026-10-03',service:'リバイバル上映',event:'theatrical'}];mode='theatrical';active='すべて';theatricalRangeStart=null;render();return [...document.querySelectorAll('.streamMovieTitle')].map(e=>e.textContent);});
-   assert.deepEqual(theatricalOrder,['Early Morning','Middle Revival','Later Regular']);
+   const theatricalOrder=await page.evaluate(()=>{movies=[{id:101,title:'Later Regular',date:'2026-10-05',service:'劇場公開',event:'theatrical'},{id:102,title:'Early Morning',date:'2026-10-01',end_date:'2026-10-02',service:'午前十時の映画祭',special_screening:'asa10',event:'theatrical'},{id:103,title:'Middle Revival',date:'2026-10-03',service:'リバイバル上映',event:'theatrical'}];mode='theatrical';active='すべて';theatricalView='all';theatricalRangeStart=null;render();return [...document.querySelectorAll('.streamMovieTitle')].map(e=>e.textContent);});
+   assert.deepEqual(theatricalOrder,['Later Regular'],'劇場公開は通常公開のみ（午前十時・リバイバルは再上映）');
    const godzillaPosterSizes=[];
    for(const width of [320,390,430]){
     await page.setViewportSize({width,height:844});

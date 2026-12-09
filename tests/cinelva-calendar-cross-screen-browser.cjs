@@ -21,7 +21,7 @@ const engine=process.env.CINELVA_BROWSER||'chromium';
  await page.clock.install({time:new Date('2026-10-18T03:00:00Z')});
  for(const route of ['index.html','rankings.html','revivals.html','events.html']){
  await page.goto('http://127.0.0.1:8768/'+route,{waitUntil:'domcontentloaded'});
- await page.locator('.cinelva-rating-actions .cinelva-rate-button').first().waitFor();
+ await page.locator('.cinelva-rating-actions .cinelva-rate-button:visible').first().waitFor();
  const measured=await assertTextContrast(page,['.cinelva-rating-actions .cinelva-rate-button','.cinelva-rating-controls .rating-value'],`${engine} ${theme} ${route}`);
  assert.ok(measured.some(x=>x.selector.includes('rate-button')),'real rendered eye controls required');
  await page.screenshot({path:`artifacts/calendar-cross-screen/${engine}-${theme}-${route}.png`,fullPage:true});

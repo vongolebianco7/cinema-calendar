@@ -16,3 +16,14 @@
 .nowRail .presetCardPoster img{display:block;width:100%;height:100%;object-fit:cover}
 .nowRail .presetCardTitle{min-height:2.7em;overflow:hidden;font-size:13px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .nowRail .presetCardMeta{font-size:12px;color:var(--muted)}
+
+/* 劇場公開タブの「上映中」: 全作品を3列で隙間なく並べる */
+.viewSeg{display:flex;gap:6px;margin:0 0 12px}
+.viewSeg>button{flex:1;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font:700 13px/1 inherit;cursor:pointer}
+.viewSeg>button.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+.nowRail.nowGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px;overflow:visible;padding:0}
+.nowGrid>.nowRailItem{flex:none;width:auto}
+.nowGrid .presetCardTitle{font-size:12px}
+body .viewSeg>button{background:transparent;color:var(--muted);border:1px solid var(--line)}
+body .viewSeg>button.active,body .viewSeg>button[aria-pressed="true"]{background:var(--text)!important;color:var(--bg)!important;border-color:var(--text)!important}
+.nowGrid .cinelva-now-playing-label{display:none}

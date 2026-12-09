@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the film pool for ハリー・ポッター寮診断 (favorites to pick from + recommendations).
+"""Build the film pool for 組分け帽子診断 (favorites to pick from + recommendations).
 
 Source: data/rankings/<region>-<tmdbGenreId>-<decade>.json (TMDB popularity rankings, already
 approved, posters included). No network access. Output: data/diagnosis-film-pool.json

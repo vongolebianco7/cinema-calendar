@@ -272,7 +272,7 @@ button.active *,.chip.active *,.dateBtn.active *{color:#111!important}.modeTab.a
 .presetShelfGrid img,.cinelva-discover-review-wrap .poster img,#grid .cinelva-rate-wrap .poster img{display:block;width:100%;height:100%;object-fit:cover}
 .cinelva-discover-review,.rankReviewWrap>[data-rank-review],.awardCard [data-rank-review]{margin-top:auto!important;width:100%!important;min-width:0!important;flex:0 0 auto!important}
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge{box-sizing:border-box!important;width:100%!important;min-width:0!important;margin:0!important}
-</style><style id="outdoor-film-common-review">.outdoorFilmGrid>.outdoorFilmEntry{min-width:0;display:flex;flex-direction:column}.outdoorFilmEntry>.outdoorFilmItem{flex:1}.outdoorFilmReview{margin-top:auto;min-width:0}.outdoorScreeningTime{font-weight:700;color:#b9cde4}</style><style id="festival-details-list">.cinelvaFestivalDetails{display:grid;gap:12px;margin:20px 0}.cinelvaFestivalDetail{border:1px solid #34373c;background:#14171b;border-radius:10px;padding:14px}.cinelvaFestivalDetail h3{margin:7px 0}.cinelvaFestivalDetail p{margin:7px 0;line-height:1.6;color:#c5c9d0}.cinelvaFestivalDetail a{color:#8bc7ff}</style><script src="js/cinelva-movie-identity.js?v=20261208-speed"></script><link rel="stylesheet" href="assets/calendar-now-playing.css?v=20261209-now-rail"><script src="js/cinelva-now-playing.js?v=20261209-now-rail"></script><script src="js/cinelva-calendar-now-playing.js?v=20261209-now-rail"></script><script src="js/cinelva-official-offers.js?v=20261024-evidence"></script><style id="cinelva-experience-light-readable">
+</style><style id="outdoor-film-common-review">.outdoorFilmGrid>.outdoorFilmEntry{min-width:0;display:flex;flex-direction:column}.outdoorFilmEntry>.outdoorFilmItem{flex:1}.outdoorFilmReview{margin-top:auto;min-width:0}.outdoorScreeningTime{font-weight:700;color:#b9cde4}</style><style id="festival-details-list">.cinelvaFestivalDetails{display:grid;gap:12px;margin:20px 0}.cinelvaFestivalDetail{border:1px solid #34373c;background:#14171b;border-radius:10px;padding:14px}.cinelvaFestivalDetail h3{margin:7px 0}.cinelvaFestivalDetail p{margin:7px 0;line-height:1.6;color:#c5c9d0}.cinelvaFestivalDetail a{color:#8bc7ff}</style><script src="js/cinelva-movie-identity.js?v=20261208-speed"></script><link rel="stylesheet" href="assets/calendar-now-playing.css?v=20261210-now-grid2"><script src="js/cinelva-now-playing.js?v=20261210-now-grid"></script><script src="js/cinelva-calendar-now-playing.js?v=20261210-now-grid"></script><script src="js/cinelva-official-offers.js?v=20261024-evidence"></script><style id="cinelva-experience-light-readable">
 
 
 
@@ -334,7 +334,7 @@ function hideModal(){document.body.classList.remove("modalOpen");document.body.s
 function runtimeOk(m){if(!runtimeMin&&!runtimeMax)return true;let r=Number(m.runtime||0);if(!r)return false;return (!runtimeMin||r>=runtimeMin)&&(!runtimeMax||r<=runtimeMax)}
 function onlineOnlyTvChannel(value){const channel=String(value||"").replace(/\s+/g,"").toLowerCase();return /youtube|abema|アニメlive|tver|ネット配信/.test(channel)}
 function theatricalCategory(m){return m.special_screening==="asa10"?"午前十時":m.service==="リバイバル上映"?"リバイバル":"通常"}
-function filtered(){return movies.filter(m=>{let ok=mode==="streaming"?m.event==="streaming":mode==="theatrical"?(m.event==="theatrical"||m.service==="劇場公開"):mode==="tv"?m.event==="tv":m.event==="festival";let serviceOk=mode==="theatrical"?(active==="すべて"||theatricalCategory(m)===active):(active==="すべて"||m.service===active||(active==="WOWOWオンデマンド"&&m.service==="WOWOW"));return ok&&serviceOk})}
+function filtered(){return movies.filter(m=>{let ok=mode==="streaming"?m.event==="streaming":mode==="theatrical"?(m.event==="theatrical"||m.service==="劇場公開"):mode==="tv"?m.event==="tv":m.event==="festival";let serviceOk=mode==="theatrical"?theatricalCategory(m)==="通常":(active==="すべて"||m.service===active||(active==="WOWOWオンデマンド"&&m.service==="WOWOW"));return ok&&serviceOk})}
 function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function safeCalendarUrl(value){try{const url=new URL(String(value||""));return url.protocol==="https:"&&!url.username&&!url.password?url.href:""}catch{return ""}}
 function streamingReleaseServices(){
@@ -595,8 +595,8 @@ function renderOutdoorCalendar(){
  document.querySelectorAll("[data-outdoor]").forEach(el=>el.onclick=()=>{const key=decodeURIComponent(el.dataset.outdoor);const group=all.find(g=>(g.event_id||g.name)===key);const target=[...document.querySelectorAll(".outdoorEventItem")].find(x=>x.querySelector("h3")?.textContent===group?.name);if(target)target.scrollIntoView({behavior:"smooth",block:"center"});else if(group?.service){const ev=festivalEvents.find(ev=>ev.title===group.name&&ev.date===group.first);if(ev)openMovie({...ev,start_date:ev.date,event:"festival"})}})
 }
 
-let nowPlayingFilms=null;
-function renderCal(){if(mode==="festival"||mode==="events"){renderOutdoorCalendar();return;}
+let nowPlayingFilms=null,nowFailed=false,theatricalView=(()=>{try{return localStorage.getItem("cinemaNow.theatricalView")}catch{return null}})()||"now";
+function renderCal(){{const h=document.querySelector(".calHead"),c=$("#chips");if(h)h.style.display="";if(c)c.style.display=mode==="theatrical"?"none":"";}if(mode==="festival"||mode==="events"){renderOutdoorCalendar();return;}
  let calendarPriorityBudget=12;
  function calendarThumbUrl(url){return String(url||"").replace(/\/(?:original|w780|w500|w342)\//,"/w185/")}
  function calendarImg(url){let priority=calendarPriorityBudget>0;calendarPriorityBudget--;return '<img src="'+calendarThumbUrl(url)+'" alt="" loading="'+(priority?'eager':'lazy')+'" decoding="async"'+(priority?' fetchpriority="high"':'')+'>'}
@@ -716,7 +716,15 @@ function renderCal(){if(mode==="festival"||mode==="events"){renderOutdoorCalenda
   if(!theatricalRangeStart)theatricalRangeStart=monthPageStart(view)
   let firstWeek=new Date(theatricalRangeStart),lastDay=monthPageEnd(view),weekCount=monthPageWeekCount(view),monthBounds=monthVisibleBounds(view);
   $("#month").textContent=view.getFullYear()+"年 "+(view.getMonth()+1)+"月 · "+(monthBounds.start.getMonth()+1)+"/"+monthBounds.start.getDate()+" 〜 "+(monthBounds.end.getMonth()+1)+"/"+monthBounds.end.getDate();
-  const todayIso=isoOf(new Date()),showNowRail=!!(nowPlayingFilms&&todayIso>=isoOf(monthBounds.start)&&todayIso<=isoOf(monthBounds.end)),nowRailIds=showNowRail?new Set(nowPlayingFilms.map(m=>String(m.id))):null;
+  const tv=theatricalView==="now"&&nowFailed?"all":theatricalView,seg=[["now","上映中"],["upcoming","公開予定"],["all","すべて"]],viewBar='<div class="viewSeg" role="group" aria-label="劇場公開の表示">'+seg.map(([k,l])=>'<button type="button" data-tview="'+k+'" aria-pressed="'+(k===tv)+'" class="'+(k===tv?'active':'')+'">'+l+'</button>').join("")+'</div>';
+  const bindSeg=()=>document.querySelectorAll("#dates [data-tview]").forEach(b=>b.onclick=()=>{theatricalView=b.dataset.tview;try{localStorage.setItem("cinemaNow.theatricalView",theatricalView)}catch{}render()});
+  if(tv==="now"){
+   document.querySelector(".calHead").style.display="none";
+   if(!nowPlayingFilms){$("#dates").innerHTML='<div class="streamingWeeks">'+viewBar+'<div class="empty">上映中の作品を読み込み中…</div></div>';bindSeg();return;}
+   $("#dates").innerHTML='<div class="streamingWeeks">'+viewBar+'<div class="nowRail nowGrid" data-now-rail></div></div>';
+   CinelvaNowPlaying.renderRail(document.querySelector("#dates [data-now-rail]"),nowPlayingFilms,100000);bindSeg();return;
+  }
+  const todayIso=isoOf(new Date()),showNowRail=false,nowRailIds=null;
   let out='<div class="streamingWeeks">',blocks=[],nowShowing='';
   for(let w=0;w<weekCount;w++){
    let ws=new Date(firstWeek);ws.setDate(firstWeek.getDate()+w*7);
@@ -728,13 +736,14 @@ function renderCal(){if(mode==="festival"||mode==="events"){renderOutdoorCalenda
    weekMovies=dedupeMorningTenWeek(weekMovies).sort((a,b)=>a.date.localeCompare(b.date)||popularitySort(a,b));
    // Screenings that opened before this month are shown once, in their own "上映中" row, instead of under the first week.
    const monthStartIso=isoOf(monthBounds.start),carriedAll=weekMovies.filter(m=>m.date<monthStartIso);
-   if(carriedAll.length){weekMovies=weekMovies.filter(m=>m.date>=monthStartIso);const carried=nowRailIds?carriedAll.filter(m=>!nowRailIds.has(String(globalThis.CinelvaMovieIdentity?.id?.(m)||m.tmdbId||m.tmdb_id||m.id||""))):carriedAll;if(carried.length)nowShowing+='<section class="streamingWeekBlock nowShowingBlock"><div class="streamingWeekLabel">上映中 · 先月までに公開</div><div class="streamingWeekFrame"><div class="weekGroups">'+groupedMovieCards(carried,"theatrical")+'</div></div></section>';}
+   if(carriedAll.length){weekMovies=weekMovies.filter(m=>m.date>=monthStartIso);const carried=nowRailIds?carriedAll.filter(m=>!nowRailIds.has(String(globalThis.CinelvaMovieIdentity?.id?.(m)||m.tmdbId||m.tmdb_id||m.id||""))):carriedAll;if(carried.length&&tv!=="upcoming")nowShowing+='<section class="streamingWeekBlock nowShowingBlock"><div class="streamingWeekLabel">上映中 · 先月までに公開</div><div class="streamingWeekFrame"><div class="weekGroups">'+groupedMovieCards(carried,"theatrical")+'</div></div></section>';}
+   if(tv==="upcoming"&&we<currentWeekStart())continue;
    let groups=groupedMovieCards(weekMovies,"theatrical"),isCurrent=sameDay(ws,currentWeekStart());
    blocks.push({past:we<currentWeekStart(),count:weekMovies.length,html:'<section class="streamingWeekBlock '+(isCurrent?'isCurrentWeek':'')+'"><div class="streamingWeekLabel">'+(visibleStart.getMonth()+1)+'/'+visibleStart.getDate()+' 〜 '+(visibleEnd.getMonth()+1)+'/'+visibleEnd.getDate()+'</div><div class="streamingWeekFrame">'+(groups?'<div class="weekGroups">'+groups+'</div>':'<div class="small">この週の劇場公開作品はありません</div>')+'</div></section>'})
   }
-  out+=(showNowRail?'<section class="streamingWeekBlock nowPlayingBlock"><div class="streamingWeekLabel">上映中 · '+nowPlayingFilms.length+'作品</div><div class="streamingWeekFrame"><div class="nowRail" data-now-rail></div></div></section>':'')+nowShowing+calendarWeekSections(blocks)+'</div>';
+  out=out.replace('<div class="streamingWeeks">','<div class="streamingWeeks">'+viewBar);out+=(showNowRail?'<section class="streamingWeekBlock nowPlayingBlock"><div class="streamingWeekLabel">上映中 · '+nowPlayingFilms.length+'作品</div><div class="streamingWeekFrame"><div class="nowRail" data-now-rail></div></div></section>':'')+nowShowing+calendarWeekSections(blocks)+'</div>';
   $("#dates").innerHTML=out;
-  {const rail=document.querySelector("#dates [data-now-rail]");if(rail&&nowPlayingFilms)CinelvaNowPlaying.renderRail(rail,nowPlayingFilms)}
+  bindSeg();
   document.querySelectorAll(".streamMovie").forEach(x=>x.onclick=()=>openMovie(movies[+x.dataset.mi]))
   return;
  }
@@ -994,7 +1003,7 @@ function renderLegend(){if(mode!=="tv"){$("#legend").innerHTML="";return;}if(mod
 }
 function setMode(next){if(next==="events")next="festival";if(next==="festival"&&!outdoorEvents.length)loadOutdoorEvents();streamRangeStart=null;theatricalRangeStart=null;mode=next;active="すべて";localStorage.setItem("cinemaNow.mode",mode);localStorage.setItem("cinemaNow.active",active);render()}
 function render(){globalThis.CinelvaOfficialOffers?.setFilter({mode,service:active});renderLegend();document.querySelectorAll(".revivalEditorialLink").forEach(a=>{a.hidden=mode!=="theatrical"});document.querySelectorAll(".modeTab").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));renderChips();renderCal();document.querySelectorAll('.streamMovie[data-mi] .streamMoviePoster img').forEach(image=>{const movie=movies[Number(image.closest('.streamMovie')?.dataset.mi)];if(movie)globalThis.CinelvaMovieIdentity?.hydratePoster(image,movie)});hydrateMissingCalendarPosters().catch(console.warn)}
-globalThis.CinelvaNowPlaying?.loadCurrent?.().then(list=>{if(list&&list.length){nowPlayingFilms=list;if(mode==="theatrical")render()}});
+globalThis.CinelvaNowPlaying?.loadCurrent?.().then(list=>{if(list&&list.length)nowPlayingFilms=list;else nowFailed=true;if(mode==="theatrical")render()});
 async function hydrateMissingCalendarPosters(){if(location.hostname!=='cinelva.app')return;const identity=globalThis.CinelvaMovieIdentity;if(!identity?.fetchOne)return;const cards=[...document.querySelectorAll('.streamMovie[data-mi],.tvMovie[data-mi]')].filter(card=>{const movie=movies[Number(card.dataset.mi)],poster=card.querySelector('.streamMoviePoster,.tvMoviePoster');return movie&&poster&&(!poster.querySelector('img')||!(Number(movie.runtime??movie.runtime_minutes??movie.duration)>0))&&!movie.__calendarMetadataAttempted}).slice(0,8);for(const card of cards){const movie=movies[Number(card.dataset.mi)],poster=card.querySelector('.streamMoviePoster,.tvMoviePoster');if(!movie||!poster)continue;movie.__calendarMetadataAttempted=true;try{let hit=null;const movieId=identity.id(movie);if(movieId){const cfg=await getBackendConfig();if(cfg?.enabled&&cfg.base_url){const response=await fetch(String(cfg.base_url).replace(/\/$/,'')+'/api/movie-detail?'+new URLSearchParams({id:String(movieId),view:'poster'}),{cache:'no-store'});if(response.ok){const payload=await response.json();hit=payload.movie||null}}}if(!hit&&!movie.poster)hit=await identity.fetchOne({title:movie.title,original_title:movie.original_title,year:movie.release_year||movie.original_release_year||movie.year});if(!card.isConnected)continue;const url=hit?.poster||hit?.poster_path;if(url&&!poster.querySelector('img')){movie.poster=url;poster.innerHTML='<img src="'+esc(url)+'" alt="'+esc(movie.title)+'のポスター" loading="lazy">';const image=poster.querySelector('img');if(image&&card.matches('.streamMovie'))identity.hydratePoster(image,movie)}const runtime=Number(hit?.runtime??movie.runtime??movie.runtime_minutes??movie.duration);if(Number.isFinite(runtime)&&runtime>0){movie.runtime=runtime;let runtimeEl=card.querySelector('.streamMovieRuntime,.tvMovieRuntime');if(!runtimeEl&&card.matches('.tvMovie')){runtimeEl=document.createElement('div');runtimeEl.className='tvMovieRuntime';card.querySelector('.tvMovieBody')?.append(runtimeEl)}if(runtimeEl)runtimeEl.textContent=runtime+'分'}}catch(error){console.warn('Calendar metadata enrichment failed',movie.title,error)}}}
 let backendConfigPromise=null;
 async function getBackendConfig(){

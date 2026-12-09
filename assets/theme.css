@@ -426,3 +426,7 @@ html body .feedbackBrand{
 
 /* The best-fit badge sits on pale gold in every theme, so card-level `small` colors must not lighten its text. */
 html body .formatCompactRecommended{color:#3d321a!important;-webkit-text-fill-color:#3d321a!important}
+
+html body .gDrawerGroup{margin:20px 0 4px;padding:0 4px;font-size:12px;font-weight:700;letter-spacing:.08em;color:#a9afb8}
+html body .gDrawerHead+.gDrawerGroup{margin-top:10px}
+html[data-theme="light"] body .gDrawerGroup{color:#5c5e57}

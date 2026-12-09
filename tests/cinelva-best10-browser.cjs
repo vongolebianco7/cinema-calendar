@@ -97,7 +97,7 @@ const { waitForLocalServer } = require("./helpers/local-server.cjs");
     await page.locator("#q").fill("ダイハード");
     await page.waitForFunction(() => [...document.querySelectorAll("#results .result b")].some(e => e.firstChild?.textContent === "ダイ・ハード"), null, { timeout: 15000 });
     // One series stays together, newest numbering first.
-    assert.deepEqual((await page.locator("#results .result b").allInnerTexts()).map(t => t.split("\n")[0]), ["ダイ・ハード/ラスト・デイ", "ダイハード4.0", "ダイハード3", "ダイハード2", "ダイ・ハード"]);
+    assert.deepEqual(await page.locator("#results .result b").evaluateAll(els => els.map(e => e.firstChild?.textContent)), ["ダイ・ハード/ラスト・デイ", "ダイハード4.0", "ダイハード3", "ダイハード2", "ダイ・ハード"]);
     await page.locator("#q").fill("");
     // The seasonal feature template comes first, then the three cinema templates; the rail opens at its left edge so they are visible.
     await page.waitForFunction(() => document.querySelectorAll('.styleDock .sdRail .sdChoice').length >= 5);

@@ -26,4 +26,13 @@
 .nowGrid .presetCardTitle{font-size:12px}
 body .viewSeg>button{background:transparent;color:var(--muted);border:1px solid var(--line)}
 body .viewSeg>button.active,body .viewSeg>button[aria-pressed="true"]{background:var(--text)!important;color:var(--bg)!important;border-color:var(--text)!important}
-.nowGrid .cinelva-now-playing-label{display:none}
+
+.nowGrid .cinelva-now-playing-label{top:5px;right:5px}
+.nowDateTag{position:absolute;left:5px;top:5px;z-index:2;border-radius:3px;padding:3px 6px;background:rgba(0,0,0,.78);color:#fff;font:800 12px/1.3 system-ui,sans-serif}
+/* 配信公開: 日付ごとの見出しをやめ、全作品を3列で隙間なく並べる。日付は各ポスターのタグで示す */
+.calendar.streamFlat .streamingWeeks,.calendar.streamFlat .pastWeeks .weekGroups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px;align-items:start}
+.calendar.streamFlat .pastWeeks{grid-column:1/-1}
+.calendar.streamFlat .streamingWeekBlock,.calendar.streamFlat .streamingWeekFrame,.calendar.streamFlat .weekGroups,.calendar.streamFlat .weekGroup,.calendar.streamFlat .streamingWeekMovies{display:contents}
+.calendar.streamFlat .pastWeeks .weekGroups{display:grid}
+.calendar.streamFlat .streamingWeekLabel,.calendar.streamFlat .weekGroupHead,.calendar.streamFlat .streamingWeekFrame>.small{display:none}
+.calendar.streamFlat .streamMovieDate.isSameAsGroup{display:block}

@@ -272,7 +272,7 @@ button.active *,.chip.active *,.dateBtn.active *{color:#111!important}.modeTab.a
 .presetShelfGrid img,.cinelva-discover-review-wrap .poster img,#grid .cinelva-rate-wrap .poster img{display:block;width:100%;height:100%;object-fit:cover}
 .cinelva-discover-review,.rankReviewWrap>[data-rank-review],.awardCard [data-rank-review]{margin-top:auto!important;width:100%!important;min-width:0!important;flex:0 0 auto!important}
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge{box-sizing:border-box!important;width:100%!important;min-width:0!important;margin:0!important}
-</style><style id="outdoor-film-common-review">.outdoorFilmGrid>.outdoorFilmEntry{min-width:0;display:flex;flex-direction:column}.outdoorFilmEntry>.outdoorFilmItem{flex:1}.outdoorFilmReview{margin-top:auto;min-width:0}.outdoorScreeningTime{font-weight:700;color:#b9cde4}</style><style id="festival-details-list">.cinelvaFestivalDetails{display:grid;gap:12px;margin:20px 0}.cinelvaFestivalDetail{border:1px solid #34373c;background:#14171b;border-radius:10px;padding:14px}.cinelvaFestivalDetail h3{margin:7px 0}.cinelvaFestivalDetail p{margin:7px 0;line-height:1.6;color:#c5c9d0}.cinelvaFestivalDetail a{color:#8bc7ff}</style><script src="js/cinelva-movie-identity.js?v=20261208-speed"></script><link rel="stylesheet" href="assets/calendar-now-playing.css?v=20261210-now-grid2"><script src="js/cinelva-now-playing.js?v=20261210-now-grid"></script><script src="js/cinelva-calendar-now-playing.js?v=20261210-now-grid"></script><script src="js/cinelva-official-offers.js?v=20261024-evidence"></script><style id="cinelva-experience-light-readable">
+</style><style id="outdoor-film-common-review">.outdoorFilmGrid>.outdoorFilmEntry{min-width:0;display:flex;flex-direction:column}.outdoorFilmEntry>.outdoorFilmItem{flex:1}.outdoorFilmReview{margin-top:auto;min-width:0}.outdoorScreeningTime{font-weight:700;color:#b9cde4}</style><style id="festival-details-list">.cinelvaFestivalDetails{display:grid;gap:12px;margin:20px 0}.cinelvaFestivalDetail{border:1px solid #34373c;background:#14171b;border-radius:10px;padding:14px}.cinelvaFestivalDetail h3{margin:7px 0}.cinelvaFestivalDetail p{margin:7px 0;line-height:1.6;color:#c5c9d0}.cinelvaFestivalDetail a{color:#8bc7ff}</style><script src="js/cinelva-movie-identity.js?v=20261208-speed"></script><link rel="stylesheet" href="assets/calendar-now-playing.css?v=20261210-now-grid3"><script src="js/cinelva-now-playing.js?v=20261210-now-grid"></script><script src="js/cinelva-calendar-now-playing.js?v=20261210-now-grid"></script><script src="js/cinelva-official-offers.js?v=20261024-evidence"></script><style id="cinelva-experience-light-readable">
 
 
 
@@ -596,7 +596,7 @@ function renderOutdoorCalendar(){
 }
 
 let nowPlayingFilms=null,nowFailed=false,theatricalView=(()=>{try{return localStorage.getItem("cinelva.theatricalView")}catch{return null}})()||"now";
-function renderCal(){{const h=document.querySelector(".calHead"),c=$("#chips");if(h)h.style.display="";if(c)c.style.display=mode==="theatrical"?"none":"";}if(mode==="festival"||mode==="events"){renderOutdoorCalendar();return;}
+function renderCal(){{document.querySelector(".calendar")?.classList.remove("streamFlat");const h=document.querySelector(".calHead"),c=$("#chips");if(h)h.style.display="";if(c)c.style.display=mode==="theatrical"?"none":"";}if(mode==="festival"||mode==="events"){renderOutdoorCalendar();return;}
  let calendarPriorityBudget=12;
  function calendarThumbUrl(url){return String(url||"").replace(/\/(?:original|w780|w500|w342)\//,"/w185/")}
  function calendarImg(url){let priority=calendarPriorityBudget>0;calendarPriorityBudget--;return '<img src="'+calendarThumbUrl(url)+'" alt="" loading="'+(priority?'eager':'lazy')+'" decoding="async"'+(priority?' fetchpriority="high"':'')+'>'}
@@ -616,7 +616,7 @@ function renderCal(){{const h=document.querySelector(".calHead"),c=$("#chips");i
   }).join("")
  }
  if(mode==="streaming"){
-  cal.classList.remove("theatricalCompact");cal.classList.remove("festivalMode");cal.classList.remove("streamingWeekMode");cal.classList.add("streamingWeekMode");
+  cal.classList.remove("theatricalCompact");cal.classList.remove("festivalMode");cal.classList.remove("streamingWeekMode");cal.classList.add("streamingWeekMode","streamFlat");
   $("#weekdays").innerHTML="";
   if(!streamRangeStart)streamRangeStart=monthPageStart(view);let firstWeek=new Date(streamRangeStart),lastDay=monthPageEnd(view),weekCount=monthPageWeekCount(view);
   $("#month").textContent=view.getFullYear()+"年 "+(view.getMonth()+1)+"月 · "+(firstWeek.getMonth()+1)+"/"+firstWeek.getDate()+" 〜 "+(lastDay.getMonth()+1)+"/"+lastDay.getDate();
@@ -722,7 +722,14 @@ function renderCal(){{const h=document.querySelector(".calHead"),c=$("#chips");i
    document.querySelector(".calHead").style.display="none";
    if(!nowPlayingFilms){$("#dates").innerHTML='<div class="streamingWeeks">'+viewBar+'<div class="empty">上映中の作品を読み込み中…</div></div>';bindSeg();return;}
    $("#dates").innerHTML='<div class="streamingWeeks">'+viewBar+'<div class="nowRail nowGrid" data-now-rail></div></div>';
-   CinelvaNowPlaying.renderRail(document.querySelector("#dates [data-now-rail]"),nowPlayingFilms,100000);bindSeg();return;
+   {const dateOf=new Map();for(const m of movies){if(m.event!=="theatrical"||m.service!=="劇場公開"||!m.date)continue;for(const k of [m.id,m.tmdbId]){if(k==null)continue;const key=String(k),old=dateOf.get(key);if(!old||m.date<old)dateOf.set(key,m.date)}}
+   const list=nowPlayingFilms.map(f=>({...f,_date:dateOf.get(String(f.id))||dateOf.get(String(f.tmdbId))||""})).sort((a,b)=>(b._date||"").localeCompare(a._date||"")||(Number(b.popularity)||0)-(Number(a.popularity)||0)),byId=new Map(list.map(f=>[String(f.id),f])),grid=document.querySelector("#dates [data-now-rail]");
+   CinelvaNowPlaying.renderRail(grid,list,100000);
+   grid.querySelectorAll("[data-now-playing-id]").forEach(card=>{const f=byId.get(card.dataset.nowPlayingId),poster=card.querySelector(".presetCardPoster"),meta=card.querySelector(".presetCardMeta");if(!f||!poster)return;
+    const live=document.createElement("span");live.className="cinelva-now-playing-label";live.textContent="上映中";poster.append(live);
+    if(f._date){const d=document.createElement("span");d.className="nowDateTag";d.textContent=Number(f._date.slice(5,7))+"/"+Number(f._date.slice(8,10));poster.append(d)}
+    if(meta)meta.textContent=Number(f.runtime)>0?f.runtime+"分":"上映時間未確認"})}
+   bindSeg();return;
   }
   const todayIso=isoOf(new Date()),showNowRail=false,nowRailIds=null;
   let out='<div class="streamingWeeks">',blocks=[],nowShowing='';

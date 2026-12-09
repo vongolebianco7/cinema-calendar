@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-09T11:43:28.548Z",
+  "generated_at": "2026-12-09T12:58:30.586Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -41,7 +41,7 @@
       "status": "automated",
       "source": "Netflix・Amazon Japan・Apple TV Pressの公式RSS/Atom",
       "source_url": null,
-      "source_observed_at": "2026-12-08T11:56:49.180Z",
+      "source_observed_at": "2026-12-09T12:58:30.379Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/refresh-official-streaming.yml",

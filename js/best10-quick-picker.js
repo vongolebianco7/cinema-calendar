@@ -17,9 +17,9 @@
     const {votes,...movie}=film;list.push(movie);persist();message('「'+film.title+'」を'+list.length+'位に追加しました。');
   }
   function visible(){const q=norm(filter.value);return q?films.filter(f=>norm(f.title).includes(q)||norm(f.original_title).includes(q)||norm(f.director).includes(q)):films}
-  function paint(){
-    const list=visible();grid.replaceChildren();
-    list.slice(0,shown).forEach(film=>{
+  function paint(from=0){
+    const list=visible();if(!from)grid.replaceChildren();
+    list.slice(from,shown).forEach(film=>{
       const b=document.createElement('button');b.type='button';b.className='qpItem';
       const r=rankOf(film);if(r>=0){b.classList.add('on');b.dataset.rank=String(r+1)}
       b.setAttribute('aria-pressed',r>=0?'true':'false');b.setAttribute('aria-label',film.title+(r>=0?'（'+(r+1)+'位・タップで外す）':'（タップで追加）'));
@@ -35,9 +35,9 @@
   const jump=root.querySelector('.qpJump');
   if(jump)jump.addEventListener('click',()=>{const art=document.getElementById('art');if(art)art.scrollIntoView({behavior:'smooth',block:'center'})});
   filter.addEventListener('input',()=>{shown=PAGE;paint();grid.scrollLeft=0});
-  more.addEventListener('click',()=>{shown+=PAGE;paint()});
+  more.addEventListener('click',()=>{const from=shown;shown+=PAGE;paint(from)});
   /* The rail scrolls sideways; load the next batch as the user nears its end, never lengthening the page. */
-  grid.addEventListener('scroll',()=>{if(grid.scrollLeft+grid.clientWidth>=grid.scrollWidth-240&&shown<visible().length){const x=grid.scrollLeft;shown+=PAGE;paint();grid.scrollLeft=x}},{passive:true});
+  grid.addEventListener('scroll',()=>{if(grid.scrollLeft+grid.clientWidth>=grid.scrollWidth-240&&shown<visible().length){const from=shown;shown+=PAGE;paint(from)}},{passive:true});
   const list=document.getElementById('list');
   if(list&&window.MutationObserver)new MutationObserver(()=>films.length&&paint()).observe(list,{childList:true});
   const yearSelect=root.querySelector('.qpYear');let loadSeq=0;

@@ -138,7 +138,7 @@
 .gBrandImage{width:33px!important;height:33px!important;object-fit:contain!important;flex:none}
 .gBrandWord{color:#f2dfbb;font:600 21px/1 Georgia,"Times New Roman",serif;letter-spacing:-.045em;white-space:nowrap}
 @media(max-width:370px){.gBrandImage{width:29px!important;height:29px!important}.gBrandWord{font-size:18px}}
-</style><link rel="stylesheet" href="assets/screening-section.css?v=20261209-guide"><link rel="stylesheet" href="assets/theme.css?v=20261208-format-standard">
+</style><link rel="stylesheet" href="assets/screening-section.css?v=20261209-guide"><link rel="stylesheet" href="assets/theme.css?v=20261210-drawer-groups">
 <meta property="og:image" content="https://cinelva.app/assets/cinelva-og.png?v=20261201-icon"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://cinelva.app/assets/cinelva-og.png?v=20261201-icon">
 <style>/* Shared calendar review controls: keep movie posters and actions aligned */#grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}#grid>.cinelva-rate-wrap{min-width:0;display:flex;flex-direction:column;gap:3px}#grid>.cinelva-rate-wrap>.card{flex:1 1 auto;min-width:0}#grid .poster{aspect-ratio:2/3}#grid .poster img{display:block;width:100%;height:100%;object-fit:cover}#grid .cinelva-rating-controls{width:100%!important;margin:0!important}@media(max-width:600px){#grid .body{padding:6px}#grid .title{font-size:12px}}</style><style id="cinelva-movie-row-alignment">
 /* CINELVA shared movie-row alignment: equal columns, card heights and actions. */
@@ -188,14 +188,17 @@ main:has(#grid:empty) .movieGridSort{display:none!important}
 <div class="gDrawerMask" id="gDrawerMask"></div>
 <aside class="gDrawer" id="gDrawer">
  <div class="gDrawerHead"><a class="gBrand" href="index.html" aria-label="Cinelva"><img class="gBrandImage" srcset="assets/cinelva-icon-128.png?v=20261201-icon 128w" sizes="36px" src="assets/cinelva-icon.png?v=20261201-icon" alt=""><span class="gBrandWord">Cinelva</span></a><button class="gDrawerClose" id="gDrawerClose" aria-label="閉じる">×</button></div>
- <a href="index.html">カレンダー</a>
+  <div class="gDrawerGroup">見つける</div>
  <a href="discover.html">映画作品を探す</a>
+ <a href="index.html">カレンダー</a>
  <a href="theaters.html">映画館を探す</a>
  <a href="experience.html">上映方式ガイド</a>
  <a href="rankings.html">ランキング</a>
- <a href="specials.html">クイズ・診断</a>
+ <div class="gDrawerGroup">記録する</div>
  <a href="my-cinelva/">鑑賞記録</a>
  <a href="my-best10.html">My Best 10</a>
+ <div class="gDrawerGroup">楽しむ</div>
+ <a href="specials.html">クイズ・診断</a>
  <a href="feedback.html">ご意見・ご要望</a>
 </aside><main class="wrap"><div class="hero"><h1>作品・監督・キャスト検索</h1><p>作品名・監督名・キャスト名から探せます。</p><form id="pageSearchForm" class="pageSearchForm" role="search"><input id="pageQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="例：ゴジラ、是枝裕和、オードリー・ヘプバーン" aria-label="作品・監督・キャストを検索"><button type="submit">検索</button></form></div><div id="searchHome" class="searchHome" hidden></div><div id="searchFilters" class="searchFilters" role="group" aria-label="検索結果の絞り込み" hidden></div><div id="status" class="status"></div><div id="grid" class="grid"></div><button type="button" id="searchMore" class="searchMore" hidden></button></main><div id="modal" class="modal"><div class="sheet"><button id="close" class="close">×</button><div id="detail"></div></div></div><link rel="stylesheet" href="assets/people-strip.css?v=20261206"><script src="js/cinelva-people-strip.js?v=20261206"></script><script src="js/calendar-context.js"></script><script>const criticVideoCache=new Map(),API="https://cinelva-api.vongole-bianco-7.workers.dev",E=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),q=document.querySelector(".gSearch"),grid=document.getElementById("grid"),status=document.getElementById("status"),modal=document.getElementById("modal"),detail=document.getElementById("detail");let results=[];
 function movieReleaseYear(m){

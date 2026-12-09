@@ -18,7 +18,7 @@ const aliases={
  "TELASA":n=>/^TELASA$/i.test(n)
 };
 const $=id=>document.getElementById(id);
-let all=[],theatrical=[],kind="flatrate",shown={theatrical:0,streaming:0};const PAGE=12;
+let all=[],kind="flatrate",shown={streaming:0};const PAGE=12;
 const clean=s=>String(s||"").normalize("NFKC").toLocaleLowerCase("ja").trim();
 const providerNames=m=>kind==="free_ads"?[...(m?.free||[]),...(m?.ads||[])]:Array.isArray(m?.[kind])?m[kind]:kind==="flatrate"?(m?.services||[]):[];
 const matchesTarget=(name,target)=>aliases[target](name);
@@ -63,7 +63,7 @@ function cardHtml(row,section){
  const providers=section==="streaming"?[...new Set(providerNames(row.entry).map(findTarget).filter(Boolean))]:[];
  const img=posterFor(m,row.entry);
  const runtime=Number(m.runtime)>0?Number(m.runtime)+"分":"上映時間未確認";
- const date=metaDate(m,section==="theatrical"?row.entry:null);
+ const date=metaDate(m,null);
  const movie={...m,id:Number(id),tmdbId:String(id),title};
  return '<article class="wnCard" data-movie-id="'+escapeHtml(id)+'"><a class="cardMain" href="search.html?'+new URLSearchParams({id,search:title}).toString()+'" aria-label="'+escapeHtml(title)+'の作品詳細"><div class="poster" data-popular-id="'+escapeHtml(id)+'" data-fallback="ポスター未確認">'+(img?'<img loading="lazy" decoding="async" src="'+img.replace('/t/p/w500/','/t/p/w342/').replaceAll('"',"&quot;")+'" alt="'+escapeHtml(title)+'のポスター">':'ポスター未確認')+'</div><div class="wnBody"><div class="wnTitle">'+escapeHtml(title)+'</div><div class="wnMeta"><span>'+escapeHtml(runtime)+'</span><span>'+escapeHtml(date)+'</span></div></div></a>'+serviceChips(row,section,providers)+'<div class="cinelva-review-slot" data-review-id="'+escapeHtml(id)+'"></div></article>';
 }
@@ -74,55 +74,46 @@ function hasPoster(row){try{const m=row.movie||{},e=row.entry;return (m.poster||
 function postersFirst(rows,compare){const has=new Map(rows.map(row=>[row,hasPoster(row)]));return rows.sort((a,b)=>(has.get(b)-has.get(a))||compare(a,b))}
 function filtered(section){
  const q="",service=$("service").value;
- if(section==="theatrical")return postersFirst(theatrical.filter(row=>!q||clean(row.movie.title).includes(q)),(a,b)=>(Number(b.movie.popularity||0)-Number(a.movie.popularity||0))||a.movie.title.localeCompare(b.movie.title,"ja"));
  return postersFirst(all.filter(row=>{const names=providerNames(row.entry),targets=names.map(findTarget).filter(Boolean);return names.length>0&&(!q||clean(row.entry.title||row.movie?.title).includes(q))&&(!service||targets.includes(service));}),(a,b)=>(Number(b.movie?.votes||0)-Number(a.movie?.votes||0))||(a.entry.title||"").localeCompare(b.entry.title||"","ja"));
 }
 function mountCards(grid,rows,section){for(const slot of grid.querySelectorAll("[data-review-id]")){const row=rows.find(item=>String(item.id)===slot.dataset.reviewId);if(row)window.CinelvaQuickRate?.mountInline(slot,{...row.movie,id:Number(row.id),tmdbId:String(row.id),title:row.movie.title||row.entry?.title});}for(const card of grid.querySelectorAll(".wnCard[data-movie-id]")){const row=rows.find(item=>String(item.id)===card.dataset.movieId);const image=card.querySelector(".poster img");if(row&&image)window.CinelvaMovieIdentity?.hydratePoster(image,{...row.movie,id:Number(row.id),tmdbId:String(row.id),title:row.movie.title||row.entry?.title,poster:image.getAttribute("src")});}}
 function render(section,reset=true){
- const isTheatrical=section==="theatrical",list=filtered(section),grid=$(isTheatrical?"theatricalGrid":"streamingGrid"),count=$(isTheatrical?"theatricalCount":"streamingCount"),status=$(isTheatrical?"theatricalStatus":"streamingStatus"),more=$(isTheatrical?"theatricalMore":"streamingMore");
+ const list=filtered(section),grid=$("streamingGrid"),count=$("streamingCount"),status=$("streamingStatus"),more=$("streamingMore");
  if(reset)shown[section]=0;const from=shown[section],visible=list.slice(0,from+PAGE);shown[section]=visible.length;
- if(reset){grid.innerHTML=visible.map(row=>cardHtml(row,section)).join("")||'<div class="wnEmpty">'+(isTheatrical?"現在表示できる劇場公開作品はありません。":"条件に合う作品はありません。")+'</div>';grid.scrollLeft=0;mountCards(grid,visible,section);}
+ if(reset){grid.innerHTML=visible.map(row=>cardHtml(row,section)).join("")||'<div class="wnEmpty">条件に合う作品はありません。</div>';grid.scrollLeft=0;mountCards(grid,visible,section);}
  else{const added=visible.slice(from),box=document.createElement("div");box.innerHTML=added.map(row=>cardHtml(row,section)).join("");mountCards(box,added,section);grid.append(...box.children);}count.textContent=list.length.toLocaleString("ja-JP")+"作品";
- if(isTheatrical)status.textContent="";
- else{const coverage=TARGETS.map(target=>{const n=list.filter(row=>providerNames(row.entry).some(name=>findTarget(name)===target)).length;return n?target+" "+n:null;}).filter(Boolean).join("・");status.textContent=list.length.toLocaleString("ja-JP")+"作品 · "+({flatrate:"見放題",free_ads:"無料・広告つき",rent:"レンタル",buy:"購入"}[kind])+" · "+(coverage||"該当なし");}
- if(!isTheatrical){const days=visible.map(row=>Date.parse(row.entry.checked_at||"")).filter(Number.isFinite),md=t=>new Date(t).toLocaleDateString("ja-JP",{month:"numeric",day:"numeric"}),source=$("streamingSource");
+ {const coverage=TARGETS.map(target=>{const n=list.filter(row=>providerNames(row.entry).some(name=>findTarget(name)===target)).length;return n?target+" "+n:null;}).filter(Boolean).join("・");status.textContent=list.length.toLocaleString("ja-JP")+"作品 · "+({flatrate:"見放題",free_ads:"無料・広告つき",rent:"レンタル",buy:"購入"}[kind])+" · "+(coverage||"該当なし");}
+ {const days=visible.map(row=>Date.parse(row.entry.checked_at||"")).filter(Number.isFinite),md=t=>new Date(t).toLocaleDateString("ja-JP",{month:"numeric",day:"numeric"}),source=$("streamingSource");
   if(source){const a=days.length?md(Math.min(...days)):"",b=days.length?md(Math.max(...days)):"";source.textContent=days.length?"配信情報：TMDB／JustWatch（"+(a===b?a:a+"〜"+b)+"確認）":"";}}
  more.hidden=shown[section]>=list.length;more.textContent="さらに表示 ("+shown[section].toLocaleString("ja-JP")+" / "+list.length.toLocaleString("ja-JP")+")";
 }
-let theatricalGenerated="";
 async function load(){
  const note=$("dataNote");
  try{
   // Shared loader: discover.html reads the same files; download/parse each once.
   const loadJson=window.cinelvaSharedJson||(url=>fetch(url).then(r=>r.ok?r.json():null));
-  const [av,moviesJson,playing,theatricalJson]=await Promise.all([window.cinelvaAvailability?window.cinelvaAvailability():loadJson("data/availability.json"),...["data/movies.json","data/now_playing.json","data/theatrical.json"].map(loadJson)]);
-  if(!av||!moviesJson||!playing||!theatricalJson)throw Error("data");
+  const [av,moviesJson,theatricalJson]=await Promise.all([window.cinelvaAvailability?window.cinelvaAvailability():loadJson("data/availability.json"),...["data/movies.json","data/theatrical.json"].map(loadJson)]);
+  if(!av||!moviesJson||!theatricalJson)throw Error("data");
   // Copy records: the parsed JSON is shared with other scripts and must stay read-only.
   const movies=Array.isArray(moviesJson)?moviesJson:(moviesJson.movies||[]),byId=new Map(movies.map(m=>[String(m.tmdbId||m.tmdb_id||m.id||""),{...m}]));
   const jpRelease=new Map((theatricalJson.movies||[]).filter(item=>item.event==="theatrical"&&/^\d{4}-\d{2}-\d{2}$/.test(item.date||"")).map(item=>[String(item.tmdbId||item.tmdb_id||item.id||""),item.date]));
-  theatricalGenerated=playing.generated_at||"";const playingAge=Date.now()-Date.parse(theatricalGenerated);
-  theatrical=playing.complete===true&&playing.region==="JP"&&Number.isFinite(playingAge)&&playingAge>=0&&playingAge<=3*86400000?(playing.movies||[]).map(item=>{const id=String(item.tmdbId||item.id||"");const source=byId.get(id)||{};return{id,movie:{...source,...item,id:Number(id),tmdbId:id,title:item.title||source.title||"タイトル未確認",jp_release_date:jpRelease.get(id)||""}}}).filter(row=>/^\d+$/.test(row.id)):[];
   for(const [id,movie] of byId){if(jpRelease.has(id))movie.jp_release_date=jpRelease.get(id);}
   all=Object.entries(av.movies||{}).map(([id,entry])=>({id,entry,movie:withDetails(byId.get(id)||{id:Number(id),tmdbId:id,title:entry.title},entry)})).filter(row=>{const checked=Date.parse(row.entry.checked_at||"");const age=Date.now()-checked;const providers=[...(row.entry.flatrate||row.entry.services||[]),...(row.entry.free||[]),...(row.entry.ads||[]),...(row.entry.rent||[]),...(row.entry.buy||[])];return Number.isFinite(checked)&&age>=0&&age<=7*86400000&&providers.length>0;});
   const services=new Set(all.flatMap(row=>[...(row.entry.flatrate||row.entry.services||[]),...(row.entry.free||[]),...(row.entry.ads||[]),...(row.entry.rent||[]),...(row.entry.buy||[])].map(findTarget).filter(Boolean)));
   $("service").innerHTML='<option value="">すべてのサービス</option>'+TARGETS.map(s=>'<option value="'+s+'">'+s+(services.has(s)?"":"（直近データなし）")+'</option>').join("");
   note.textContent="";
-  render("theatrical");render("streaming");
+  render("streaming");
  }catch{
   note.textContent="作品情報を読み込めませんでした。時間をおいて再度お試しください。";
-  $("theatricalStatus").textContent="データ取得に失敗しました。";$("streamingStatus").textContent="データ取得に失敗しました。";$("theatricalGrid").innerHTML="";$("streamingGrid").innerHTML="";
+  $("streamingStatus").textContent="データ取得に失敗しました。";$("streamingGrid").innerHTML="";
  }
 }
 $("service").addEventListener("change",()=>render("streaming"));
-function setView(view){const theater=view==="theatrical";$("theatricalPanel").hidden=!theater;$("streamingPanel").hidden=theater;document.querySelectorAll(".streamingFilters").forEach(el=>el.hidden=theater);[["theatricalTab",theater],["streamingTab",!theater]].forEach(([id,active])=>{const b=$(id);b.setAttribute("aria-selected",String(active));b.setAttribute("aria-pressed",String(active));});}
-$("theatricalTab").addEventListener("click",()=>setView("theatrical"));$("streamingTab").addEventListener("click",()=>setView("streaming"));
 document.querySelectorAll("[data-kind]").forEach(button=>button.addEventListener("click",()=>{
  kind=button.dataset.kind;document.querySelectorAll("[data-kind]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));render("streaming");
 }));
-{const params=new URLSearchParams(location.search);setView(params.get("view")==="streaming"||location.hash==="#streaming"?"streaming":"theatrical");}
-$("theatricalMore").addEventListener("click",()=>render("theatrical",false));
 // Cards scroll sideways so the page height stays fixed; the next batch loads near the end of the row.
-for(const section of ["theatrical","streaming"]){const grid=$(section+"Grid");grid.addEventListener("scroll",()=>{if(!$(section+"More").hidden&&grid.scrollLeft+grid.clientWidth*2>=grid.scrollWidth)render(section,false);},{passive:true});}
+{const grid=$("streamingGrid");grid.addEventListener("scroll",()=>{if(!$("streamingMore").hidden&&grid.scrollLeft+grid.clientWidth*2>=grid.scrollWidth)render("streaming",false);},{passive:true});}
 $("streamingMore").addEventListener("click",()=>render("streaming",false));
 load();
 })();

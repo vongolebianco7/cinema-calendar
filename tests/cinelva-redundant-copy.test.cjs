@@ -20,7 +20,7 @@ test('circled explanatory copy is removed while page titles and actions remain',
   assert.doesNotMatch(html,/TMDBが日本向けに掲載している上映中作品/);
   assert.doesNotMatch(html,/情報提供：TMDB|data-now-observed/);
   // Live status for the now-showing list: the old #nowPlaying status, or いま観られる's polite status regions.
-  assert.match(html,file==='discover.html'?/id="theatricalStatus" class="wnStatus" role="status" aria-live="polite"/:/data-now-status role="status" aria-live="polite"/);
+  assert.match(html,file==='discover.html'?/id="streamingStatus" class="wnStatus" role="status" aria-live="polite"/:/data-now-status role="status" aria-live="polite"/);
  }
  const theaters=read('theaters.html');
  assert.match(theaters,/<h1>映画館を探す<\/h1>/);

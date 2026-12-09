@@ -83,7 +83,7 @@ const {chromium,webkit}=require('playwright'),{spawn}=require('child_process'),n
   await page.locator('[data-mode="theatrical"]').click();
   assert.equal(await page.locator('#calendarCoverage').count(),0);
   await page.locator('[data-mode="festival"]').click();
-  assert.equal(await page.locator('.modeTab').count(),4);
+  assert.equal(await page.locator('.modeTab').count(),5);
   assert.equal(await page.locator('[data-mode="events"]').count(),0);
   await page.getByRole('button',{name:'屋外上映',exact:true}).click();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);

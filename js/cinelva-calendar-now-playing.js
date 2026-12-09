@@ -20,6 +20,7 @@
  function annotate(doc){
   const mark=(holder,key)=>{if(holder&&key&&!holder.dataset.nowFilmId)holder.dataset.nowFilmId=key;};
   for(const link of doc.querySelectorAll('a[href*="search.html"],a[href*="themoviedb.org/movie/"]')){
+   if(link.closest('[data-now-rail]'))continue; // the rail is the 上映中 list itself; a label on every poster would be noise
    const url=new URL(link.href),key=id({id:url.searchParams.get('id')||url.pathname.match(/\/movie\/(\d+)/)?.[1]});
    if(!key)continue;
    const image=link.querySelector('img');
@@ -27,6 +28,7 @@
    if(holder)mark(holder,key);else if(image)mark(wrap(image),key);
   }
   for(const button of doc.querySelectorAll('.cinelva-bookmark-button[data-bookmark-id]')){
+   if(button.closest('[data-now-rail]'))continue;
    const card=button.closest('.director-film-tile,.cinelva-unified-record-card,.cs-film,.award-film-unit,.cinelva-rate-wrap,.cinelva-discover-review-wrap,.detailRelatedCard,.rankCard,.card,[data-record-card]');
    const holder=card?.querySelector('.poster,.awardPoster,.streamMoviePoster,.tvMoviePoster,.presetCardPoster,.cs-film-art,.cinelva-label-poster');
    if(holder)mark(holder,id({id:button.dataset.bookmarkId}));

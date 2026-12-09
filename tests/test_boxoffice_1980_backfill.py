@@ -29,9 +29,6 @@ class BoxOffice1980BackfillTests(unittest.TestCase):
             "天平の甍": (365455, "天平の甍", "1980-01-26"),
             "マッドマックス": (9659, "Mad Max", "1979-04-12"),
             "動乱": (392498, "動乱", "1980-01-15"),
-            "青い珊瑚礁": (5689, "The Blue Lagoon", "1980-07-05"),
-            "バトルクリーク・ブロー": (19267, "The Big Brawl", "1980-08-18"),
-            "カリギュラ": (9453, "Caligola", "1980-10-18"),
         }
         for title, (tmdb_id, original_title, release_date) in expected.items():
             row = rows[title]

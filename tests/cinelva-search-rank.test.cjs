@@ -16,3 +16,10 @@ test('title matches stay above unrelated rows',()=>{
 test('exact voicing ranks above a voicing-insensitive match',()=>{
  assert.deepEqual(R.sort([film(1,'バック・トゥ・ザ・フューチャー','1985-01-01',9999),film(2,'ドゥームズデイ','2026-12-18',0)],'ドゥ').map(m=>m.id),[2,1]);
 });
+
+require('node:test')('a re-release date does not reorder a series', () => {
+  const R = require('../js/cinelva-search-rank.js');
+  R.setData({ local: [{ id: 1, title: 'DUNE/デューン 砂の惑星', release_date: '2021-10-15' }, { id: 2, title: 'デューン 砂の惑星PART2', release_date: '2024-03-08' }] });
+  const rows = [{ id: 1, title: 'DUNE/デューン 砂の惑星', date: '2026-11-02' }, { id: 2, title: 'デューン 砂の惑星PART2', date: '2024-03-15' }];
+  require('node:assert/strict').deepEqual(R.sort(rows, 'デューン').map(m => m.id), [2, 1]);
+});

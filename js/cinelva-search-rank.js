@@ -14,7 +14,7 @@
   t=t.replace(/^[a-z0-9 ]+\/(?=.*[ぁ-んァ-ヶ一-龠])/,'').replace(/^(劇場版|映画)\s*/,'').replace(/[「」『』]/g,' ').trim();
   const head=t.split(/\s*[:\/~〜\-–—―]\s*|\s+(?=part\b|パート)/)[0];
   if(head.length>=3)t=head;
-  t=t.replace(/\s*(?:part|パート|vol\.?|chapter)\s*(?:\d{1,2}|[ivx]{1,4}|one|two|three|four)$/,'').replace(/(?<=[^\d\s])\s*(?:\d{1,2}|\s[ivx]{1,4})$/,'');
+  t=t.replace(/\s*(?:part|パート|vol\.?|chapter)\s*(?:\d{1,2}|[ivx]{1,4}|one|two|three|four)$/,'').replace(/(?<=[^\d\s])\s*(?:\d{1,2}(?:\.\d)?|\s[ivx]{1,4})$/,'');
   return fold(t);
  }
  const script=root.document?.currentScript?.src||(root.location?new URL('js/cinelva-search-rank.js',root.location.href).href:'');
@@ -40,9 +40,10 @@
  function matches(term,limit){const key=fold(term);if(!key)return[];return sort(local.filter(m=>titles(m).some(t=>fold(t).includes(key))),term).slice(0,limit||100);}
  function sort(list,term){
   const key=fold(term),exact=strict(term),known=new Map(local.map(m=>[idOf(m),m]));
+  // Prefer the original release date, so a revival screening does not reorder a series.
   const rows=(list||[]).map((m,i)=>{
    const k=known.get(idOf(m))||{},votes=Math.max(Number(m.votes??m.vote_count)||0,Number(k.votes)||0);
-   return {m,i,hit:!key||titles(m).some(t=>strict(t).includes(exact))?2:titles(m).some(t=>fold(t).includes(key))?1:0,now:isNowShowing(m)?1:0,pop:nowShowing.get(idOf(m))||0,votes,date:dateOf(m)||dateOf(k),series:seriesKey(m.title||m.name)};
+   return {m,i,hit:!key||titles(m).some(t=>strict(t).includes(exact))?2:titles(m).some(t=>fold(t).includes(key))?1:0,now:isNowShowing(m)?1:0,pop:nowShowing.get(idOf(m))||0,votes,date:String(k.release_date||m.release_date||'').slice(0,10)||dateOf(m)||dateOf(k),series:seriesKey(m.title||m.name)};
   });
   const better=(a,b)=>b.hit-a.hit||b.now-a.now||b.pop-a.pop||b.votes-a.votes||a.i-b.i;
   const groups=new Map();

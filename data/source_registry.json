@@ -439,14 +439,13 @@
       "purpose": [
         "historical_boxoffice_backfill"
       ],
-      "basis": "Used once in the 2026-09 box-office backfill (84 rows across 1980-1999, 2020 and 2021 still published). Personal website with no stated reuse permission; removal would leave those years below the 10-per-side policy, so the owner decides.",
+      "basis": "Used once in the 2026-09 box-office backfill. Its rows were removed from data/boxoffice.json on 2026-12-09 because no reuse permission is held.",
       "terms_url": "https://nendai-ryuukou.com/",
       "requirements": [
         "Do not re-run collection",
-        "Ask the site owner before keeping or reusing the figures"
+        "Do not republish figures from this site without permission"
       ],
-      "commercial_use": "permission_required",
-      "commercial_use_note": "Ask the site owner before keeping or reusing the backfilled figures."
+      "commercial_use": "permission_required"
     },
     {
       "id": "eiren_statistics",

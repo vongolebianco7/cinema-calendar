@@ -12825,11 +12825,13 @@
       "score": 0,
       "votes": 0,
       "overview": "",
-      "poster": null,
+      "poster": "https://image.tmdb.org/t/p/w500/noujgznyJIaurEinZhcSVzTmkLo.jpg",
       "source": "U-NEXT 2026年12月新着配信ラインナップ",
       "source_url": "https://www.unext.co.jp/ja/press-room/2026-12-unext-lineup",
       "checked_at": "2026-12-02T15:24:59.956005+00:00",
-      "source_published_at": "2026-11-30"
+      "source_published_at": "2026-11-30",
+      "poster_match_status": "fuzzy_search_fallback",
+      "poster_match_query": "Primitive War"
     },
     {
       "title": "左利きの少女",
@@ -13108,11 +13110,15 @@
       "score": 0,
       "votes": 0,
       "overview": "",
-      "poster": null,
+      "poster": "https://image.tmdb.org/t/p/w342/asbkuOB0Ji2Z0M4MZaJm66QbkaU.jpg",
       "source": "U-NEXT 2026年12月新着配信ラインナップ",
       "source_url": "https://www.unext.co.jp/ja/press-room/2026-12-unext-lineup",
       "checked_at": "2026-12-02T15:24:59.956083+00:00",
-      "source_published_at": "2026-11-30"
+      "source_published_at": "2026-11-30",
+      "id": 1659702,
+      "tmdb": "https://www.themoviedb.org/movie/1659702",
+      "release_year": 2026,
+      "runtime": 33
     }
   ],
   "poster_enrichment": {

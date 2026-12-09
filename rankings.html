@@ -37,7 +37,7 @@ body{background:#090909}.rankCard{background:transparent!important;box-shadow:no
 .rankGrid .empty{grid-column:1/-1;width:auto!important}
 .awardGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
 @media(max-width:760px){
-  html,body{max-width:100%;overflow-x:hidden}
+  html,body{max-width:100%;overflow-x:hidden;overflow-x:clip}
   .wrap,.rankGrid,.awardGrid{min-width:0;max-width:100%}
   .rankGrid,.awardGrid{gap:6px!important}
   .rankCard .body{padding:7px}

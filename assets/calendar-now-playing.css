@@ -36,3 +36,5 @@ body .viewSeg>button.active,body .viewSeg>button[aria-pressed="true"]{background
 .calendar.streamFlat .pastWeeks .weekGroups{display:grid}
 .calendar.streamFlat .streamingWeekLabel,.calendar.streamFlat .weekGroupHead,.calendar.streamFlat .streamingWeekFrame>.small{display:none}
 .calendar.streamFlat .streamMovieDate.isSameAsGroup{display:block}
+
+.nowKindTag{position:absolute;left:5px;bottom:5px;z-index:2;border-radius:3px;padding:3px 6px;color:#fff;font:800 11px/1.3 system-ui,sans-serif}

@@ -36,6 +36,8 @@ POSTER_SEARCH_ALIASES = {
     "トレンケ・ラウケン Part1": "Trenque Lauquen",
     "トレンケ・ラウケン Part2": "Trenque Lauquen",
     "ガーディング・スター": "Guarding Stars",
+    "ヌーヴェルヴァーグ": "Nouvelle Vague",
+    "プリミティブ・ウォー　恐竜戦争": "Primitive War",
 }
 
 OFFICIAL_IDENTITY_ALIASES = {
@@ -53,6 +55,8 @@ LOCAL_TITLE_ALIASES = {
     # title MADDEN. The reviewed local TMDB catalog stores that title in
     # English, while the streaming row uses the Japanese transcription.
     "マッデン": "Madden",
+    # U-NEXT adds the descriptive "映画" prefix here as well.
+    "映画　超宇宙刑事ギャバン　インフィニティ　太陽が泣いた日": "超宇宙刑事ギャバン インフィニティ 太陽が泣いた日",
 }
 
 

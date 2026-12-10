@@ -16,7 +16,7 @@
  const nowReady=root.fetch('data/now_playing.json').then(r=>r.ok?r.json():null).then(d=>{
   const movies=Array.isArray(d?.movies)?d.movies:[];
   nowIds=new Set(movies.map(m=>String(m.id)));
-  return movies;
+  return Promise.resolve(root.CinelvaNowPlaying?.recentBigRows?.()).then(rows=>{for(const m of rows||[])nowIds.add(String(m.id));return movies;},()=>movies);
  }).catch(()=>{nowIds=new Set();return [];});
  function loadStreaming(){
   if(!streamLoading)streamLoading=root.fetch('data/availability-lite.json').then(r=>r.ok?r:root.fetch('data/availability.json')).catch(()=>root.fetch('data/availability.json')).then(r=>r.ok?r.json():null).then(d=>{
@@ -83,7 +83,7 @@
   const params=new URLSearchParams(root.location.search);input.value=params.get('search')||'';
   form.addEventListener('submit',e=>{e.preventDefault();const v=input.value.trim();if(v)runSearch(v);else input.focus();});
  }
- nowReady.then(()=>{if(term)repaint?.();});
+ nowReady.then(()=>{repaint?.();});
  root.CinelvaSearchPage={remember,begin,filter:apply,subline,after,readRecent};
  if(doc){const start=()=>{wireForm();renderHome();};if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',start,{once:true});else start();}
 })(typeof globalThis==='object'?globalThis:this);

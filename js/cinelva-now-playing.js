@@ -27,6 +27,14 @@
   return recentBigRelease(identity);
  }
  // TMDB's now_playing window drops big releases after about a month, so a recent wide release with many votes still counts as showing.
+ // Same rule as above, as a list: recent wide releases that TMDB's now_playing window has already dropped.
+ async function recentBigRows(){
+  try{
+   const r=await root.fetch('data/theatrical.json',{signal:AbortSignal.timeout(8000)});if(!r.ok)return [];
+   const d=await r.json(),rows=Array.isArray(d)?d:d.movies||[],today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10),since=new Date(Date.now()+9*3600e3-56*864e5).toISOString().slice(0,10);
+   return rows.filter(m=>positive(m.id)&&m.service==='劇場公開'&&Number(m.votes||0)>=300&&m.date>=since&&m.date<=today).map(m=>({...m,popularity:Math.min(Number(m.votes||0)/10,40),year:m.year||String(m.date).slice(0,4)}));
+  }catch{return [];}
+ }
  async function recentBigRelease(identity){
   try{
    const r=await root.fetch('data/theatrical.json',{signal:AbortSignal.timeout(8000)});if(!r.ok)return false;
@@ -77,6 +85,7 @@
   const unavailable=(message)=>{status.textContent=message;grid.replaceChildren();controls.hidden=true;more.hidden=true;};
   try{
    data=await readSnapshot();const state=snapshotState(data);
+   if(state==='fresh'){const have=new Set(data.movies.map(m=>String(m.id))),extra=(await recentBigRows()).filter(m=>!have.has(String(m.id)));if(extra.length)data={...data,movies:[...data.movies,...extra]};}
    if(state==='stale'){unavailable('上映情報はありません');return;}
    if(state==='unavailable'){unavailable('上映情報を取得できません');return;}
    if(state==='empty'){unavailable('上映中の作品はありません');return;}
@@ -91,5 +100,5 @@
    search.addEventListener('input',()=>{expanded=false;render();});sort.addEventListener('change',render);more.addEventListener('click',()=>{expanded=!expanded;render();});render();
   }catch{unavailable('上映情報を取得できません');}
  }
- return {snapshotState,selectMovies,detailFallback,isCurrentlyPlaying,mount,loadCurrent,renderRail};
+ return {snapshotState,selectMovies,detailFallback,isCurrentlyPlaying,recentBigRows,mount,loadCurrent,renderRail};
 });

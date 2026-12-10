@@ -7,8 +7,10 @@
  const scriptURL=root.document?.currentScript?.src;
  const base=scriptURL?new URL('../',scriptURL).href:null;
  const id=movie=>{const value=movie?.tmdbId??movie?.tmdb_id??movie?.id;return /^\d+$/.test(String(value))&&Number.isSafeInteger(Number(value))&&Number(value)>0?String(Number(value)):'';};
+ // Films the 上映中 list adds from the site's own catalog (same rule as the list) so their posters carry the label too.
  function activeIds(data,now=Date.now()){
   const snapshot=data?.snapshot??data,ids=new Set(source?.snapshotState(snapshot,now)==='fresh'?snapshot.movies.map(row=>String(Number(row.id))):[]);
+  for(const extra of api.extraIds||[])ids.add(String(extra));
   const day=new Date(now+9*3600000).toISOString().slice(0,10);
   for(const row of data?.screenings||[]){
    const validDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(String(value))&&Number.isFinite(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value;
@@ -65,5 +67,6 @@
   root.addEventListener('pagehide',()=>{observer.disconnect();root.clearTimeout(timer);});
   root.addEventListener('pageshow',update);
  }
- return {id,matches,activeIds,annotate,reconcile,mount};
+ const api={id,matches,activeIds,annotate,reconcile,mount,extraIds:new Set()};
+ return api;
 });

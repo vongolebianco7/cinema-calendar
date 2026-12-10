@@ -39,7 +39,7 @@ test('discover page shares large data files and prefers the static catalog',()=>
  assert.doesNotMatch(html,/fetch\("data\/(availability|movies)\.json"\)/);
  assert.doesNotMatch(html,/fetch\("data\/movies\.json"/,'discover downloads movies.json only through the shared loader');
  assert.doesNotMatch(watchNow,/fetch\("data\/(availability|movies)\.json"\)/);
- assert.match(html,/fetch\("data\/discover-catalog\.json"\)/);
+ assert.match(html,/cinelvaSharedJson\("data\/discover-catalog\.json"\)/,"the static catalog is read through the shared loader");
  const historical=html.slice(html.indexOf('async function loadHistoricalCatalog'));
  assert.ok(historical.indexOf('loadStaticCatalog()')<historical.indexOf('/api/discover'),'static snapshot must be tried before the API fallback');
 });

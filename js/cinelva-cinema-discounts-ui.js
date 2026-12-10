@@ -287,8 +287,7 @@
  async function load(){
   data=null;results.innerHTML='';summary.textContent='料金を読み込んでいます…';
   try{
-   const r=await fetch('data/cinema_discounts.json?v=20261030-calendar-top3',{cache:'no-cache'});if(!r.ok)throw Error('unavailable');
-   const next=await r.json();if(!valid(next))throw Error('invalid');data=next;
+   const next=await (typeof globalThis.cinelvaSharedJson==='function'?globalThis.cinelvaSharedJson('data/cinema_discounts.json'):fetch('data/cinema_discounts.json?v=20261030-calendar-top3',{cache:'no-cache'}).then(r=>r.ok?r.json():null));if(!next)throw Error('unavailable');if(!valid(next))throw Error('invalid');data=next;
    if(!prefectures.includes(requestedPrefecture)&&named){const norm=s=>s.normalize('NFKC').replace(/[\s・･ー−–—-]/g,'').toLowerCase();const r=data.regionalCoverage.find(r=>r.theaters.some(t=>norm(t)===norm(named)));requestedPrefecture=r?.prefecture||'';}
    if(!selectedPrefs.length&&prefectures.includes(requestedPrefecture))selectedPrefs=[requestedPrefecture];prefInput.value=selectedPrefs[0]||'';render();
   }catch(_){data=null;results.innerHTML='';summary.innerHTML='<div class="discountError">料金を読み込めませんでした。<button type="button" id="discountRetry">再読み込み</button></div>';}

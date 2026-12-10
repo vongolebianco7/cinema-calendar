@@ -86,7 +86,8 @@
   const select=x=>{location.href=candidateUrl(x,searchUrl);};
   function mount(){
    if(document.documentElement.dataset.globalSearchMounted)return;document.documentElement.dataset.globalSearchMounted='true';
-   const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('../assets/global-search.css?v=20261206-split-suggestions',script).href;document.head.append(css);
+   // Pages preload this stylesheet in <head>; injecting it here after first paint moves the layout.
+   if(!document.querySelector('link[href*="global-search.css"]')){const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('../assets/global-search.css?v=20261206-split-suggestions',script).href;document.head.append(css);}
    document.querySelectorAll('.gSearchForm').forEach((form,index)=>{
     const input=form.querySelector('.gSearch');if(!input)return;
     input.placeholder='映画・監督・俳優';input.setAttribute('aria-label','作品・監督・キャストを検索');input.autocomplete='off';input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-expanded','false');

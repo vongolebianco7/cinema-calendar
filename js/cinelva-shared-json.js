@@ -20,7 +20,7 @@
    const options={cache:"no-cache"};
    const pending=(root?.cinelvaEarly?.take(key,options)||fetch(key,options)).then(response=>response.ok?response.json():null);
    // Do not keep failures: a later caller may retry.
-   pending.catch(()=>cache.delete(key));
+   pending.then(value=>{if(value==null&&cache.get(key)===pending)cache.delete(key)},()=>cache.delete(key));
    cache.set(key,pending);
   }
   return cache.get(key);

@@ -25,6 +25,14 @@ for e in get().get("elements",[]):
  if k:seen.add(k)
  rows.append({"name":n,"prefecture":v(t,"addr:province","addr:state"),"municipality":v(t,"addr:city","addr:town","addr:village"),"address":v(t,"addr:full"),"lat":lat,"lon":lon,"website":v(t,"website","contact:website"),"operator":v(t,"operator"),"source":"OpenStreetMap","osm_type":e.get("type"),"osm_id":e.get("id")})
 rows.sort(key=lambda x:(x["prefecture"],x["municipality"],x["name"]))
+# OSM often lacks addr:province; fill it from coordinates using the committed lookup (data/theater_prefecture_overrides.json).
+try:overrides=json.load(open("data/theater_prefecture_overrides.json",encoding="utf-8")).get("prefectures",{})
+except (OSError,ValueError):overrides={}
+for r in rows:
+    if not r["prefecture"]:
+        guess=overrides.get(str(r["osm_type"])+"/"+str(r["osm_id"]))
+        if guess:r["prefecture"]=guess;r["prefecture_source"]="coordinates"
+rows.sort(key=lambda x:(x["prefecture"],x["municipality"],x["name"]))
 if len(rows)<300:raise RuntimeError("OSM cinema coverage unexpectedly low: "+str(len(rows)))
 with open("data/theaters_osm.json","w",encoding="utf-8") as f:json.dump({"generated_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),"source":"OpenStreetMap contributors","license":"ODbL 1.0","theaters":rows},f,ensure_ascii=False,indent=2)
 print("OSM cinemas:",len(rows))

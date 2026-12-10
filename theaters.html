@@ -542,7 +542,7 @@ boot();
      const withDistance=directory.map(t=>{const c=coords(t);return [c?km(userPosition,c):Infinity,t]}).sort((a,b)=>a[0]-b[0]);
      directory=withDistance.map(([d,t])=>d===Infinity?t:{...t,_km:d});
    }else directory=rankDirectory(directory,q);
-   $("#meta").textContent=[(equipmentFilter?equipmentFilter+'（設備登録・休止中を含む）':''),(prefectureFilter||''),(nearMe&&userPosition?'現在地から近い順':'')].filter(Boolean).join(' · ');
+   $("#meta").textContent=[directory.length+'館',(equipmentFilter?equipmentFilter+'（設備登録・休止中を含む）':''),(prefectureFilter||''),(nearMe&&userPosition?'現在地から近い順':'')].filter(Boolean).join(' · ');
    if(!directory.length){$("#grid").innerHTML='<div class="empty">条件に合う映画館がありません。</div>';return}
    $("#grid").innerHTML='<div class="tableHint">表は左右にスワイプできます</div><div class="theaterTableWrap"><table class="theaterTable"><thead><tr><th>映画館</th><th>エリア</th><th class="tagCell">方式</th><th>IMAX</th><th>Dolby</th><th>4DX / MX4D</th><th>ScreenX</th><th>スクリーン設備</th><th>リンク</th></tr></thead><tbody>'+directory.slice(0,visibleLimit).map(rowHtml).join('')+'</tbody></table></div>'+(directory.length>visibleLimit?'<button type="button" class="moreResults" id="moreResults">さらに表示（残り'+(directory.length-visibleLimit)+'件）</button>':'');
  }

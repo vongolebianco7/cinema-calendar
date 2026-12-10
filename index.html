@@ -355,7 +355,7 @@ function renderChips(){
  const chipColor=s=>s==="すべて"?"":mode==="theatrical"?"":mode==="streaming"?(typeof streamServiceColor==="function"?streamServiceColor(s):""):mode==="tv"?(typeof tvChannelColor==="function"?tvChannelColor(s):""):mode==="festival"?({"国内映画祭":"#7b61d1","海外映画祭":"#c65a8a","国内イベント":"#b07a2d"})[s]||"":"";
  $("#chips").innerHTML=ss.map(s=>{const c=chipColor(s);return '<button class="chip '+(s===active?'active':'')+'" data-s="'+esc(s)+'">'+(c?'<i class="chipDot" aria-hidden="true" style="background:'+c+'"></i>':'')+esc(s)+'</button>'}).join("");
  document.querySelectorAll(".chip:not(.kchip)").forEach(b=>b.onclick=()=>{active=b.dataset.s;localStorage.setItem("cinemaNow.active",active);render()});
- {let k=$("#kindChips");if(!k){k=document.createElement("div");k.id="kindChips";k.className="chips";$("#chips").after(k)}
+ if(typeof document.createElement==="function"){let k=document.getElementById("kindChips");if(!k){k=document.createElement("div");k.id="kindChips";k.className="chips";$("#chips").after(k)}
   if(mode!=="theatrical"){k.innerHTML="";k.style.display="none"}else{k.style.display="";const kinds=["すべて","リバイバル","午前十時"],col={"リバイバル":"#7d5aa8","午前十時":"#c69232"};if(!kinds.includes(kindFilter))kindFilter="すべて";
    k.innerHTML=kinds.map(x=>'<button class="chip kchip '+(x===kindFilter?'active':'')+'" data-k="'+x+'">'+(col[x]?'<i class="chipDot" aria-hidden="true" style="background:'+col[x]+'"></i>':'')+x+'</button>').join("");
    k.querySelectorAll("button").forEach(b=>b.onclick=()=>{kindFilter=b.dataset.k;try{localStorage.setItem("cinelva.theatricalKind",kindFilter)}catch{}render()})}}

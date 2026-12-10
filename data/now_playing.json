@@ -5,15 +5,10 @@
   "source": {
     "id": "tmdb",
     "endpoint": "/movie/now_playing",
-    "url": "https://developer.themoviedb.org/reference/movie-now-playing-list",
-    "retrieval_endpoint": "/discover/movie",
-    "upstream_window": {
-      "minimum": "2026-11-04",
-      "maximum": "2026-12-16"
-    }
+    "url": "https://developer.themoviedb.org/reference/movie-now-playing-list"
   },
   "complete": true,
-  "generated_at": "2026-12-10T11:49:49.291159+00:00",
+  "generated_at": "2026-12-10T15:06:44.965219+00:00",
   "upstream_total_results": 91,
   "movies": [
     {
@@ -29,6 +24,20 @@
       "overview": "ディズニー長編アニメーション作品としては初となる、ディズニーヒロイン史上初の“現代の女子高校生”が主人公の＜ビリー＞による全く新しい魔法の物語。 型破りな性格で学校でも周囲になじめない高校生の少女・ビリーが魔法の力に目覚め、新たな世界での大冒険へと導かれていく―。",
       "source_url": "https://www.themoviedb.org/movie/1538497",
       "runtime": 103
+    },
+    {
+      "id": 1078446,
+      "tmdbId": 1078446,
+      "title": "バイオレント・ナイト2",
+      "original_title": "Violent Night 2",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w342/bew9Mt8o1jgijcG5TptQOWMfz0g.jpg",
+      "score": 6.597,
+      "votes": 62,
+      "popularity": 48.5717,
+      "overview": "クリスマスの本当の意味を見失ったサンタクロースが、魔法の力を失い、ただのおじさんとしてショッピングモールを支配するギャングに立ち向かう。",
+      "source_url": "https://www.themoviedb.org/movie/1078446",
+      "runtime": 110
     },
     {
       "id": 1400837,
@@ -143,6 +152,20 @@
       "runtime": 130
     },
     {
+      "id": 1242332,
+      "tmdbId": 1242332,
+      "title": "NORMAL／ノーマル",
+      "original_title": "Normal",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w342/bIwQxcZl2CdyhVRNDtQl36YCZVr.jpg",
+      "score": 7.172,
+      "votes": 848,
+      "popularity": 9.6545,
+      "overview": "ミネソタ州の雪深い田舎町ノーマルに臨時保安官として赴任したユリシーズは、住民たちの温かさに触れ、穏やかな日々を送っていた。ある日、銀行強盗が発生し、現場に駆けつけたユリシーズは町の重大な秘密を知ってしまう。直後、町民たちの態度が一変し、全町民が彼に襲いかかる。絶体絶命の状況で、ユリシーズは秘められた戦闘能力を解き放ち、壮絶な戦いに挑む。",
+      "source_url": "https://www.themoviedb.org/movie/1242332",
+      "runtime": 91
+    },
+    {
       "id": 1381027,
       "tmdbId": 1381027,
       "title": "HEEL／ヒール",
@@ -211,6 +234,19 @@
       "overview": "",
       "source_url": "https://www.themoviedb.org/movie/1287141",
       "runtime": 107
+    },
+    {
+      "id": 1566920,
+      "tmdbId": 1566920,
+      "title": "劇場版 薬屋のひとりごと 亡妃の秘宝",
+      "original_title": "劇場版 薬屋のひとりごと 亡妃の秘宝",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w342/jGj3GcsFCG9vCEQMk3K1NVz6bgX.jpg",
+      "score": 0,
+      "votes": 0,
+      "popularity": 5.1624,
+      "overview": "水上都市に隠された秘宝を巡り、新たなミステリーの幕が上がる  帝から壬氏にとある命が下された。 それは、5年前に後宮で命を落とした妃の“故郷へ帰りたい”という最期の願いを叶えること。  彼女を家族の元へと返すため、遺体を確認すると、 まるで生きているかのように美しい姿のまま眠っていた。 遺体の謎を解き明かすため、猫猫は壬氏に連れられ、 未の一族が治める南の地・未南州へと旅に出る。  辿り着いたのは、活気あふれる水上都市。 見たことのない薬や植物に心躍らせる猫猫だったが、 その地では前頭領が隠した財宝を巡り水賊が暴れまわり、不穏な空気が漂っていた。  「何も起こらないといいが―」  壬氏の嫌な予感は的中し、妃の葬儀当日に起きた大事件をきっかけに、 想像を超える事態へと発展していくー",
+      "source_url": "https://www.themoviedb.org/movie/1566920"
     },
     {
       "id": 1720486,
@@ -297,6 +333,20 @@
       "runtime": 148
     },
     {
+      "id": 1306816,
+      "tmdbId": 1306816,
+      "title": "世界で最後の愛しい娘！",
+      "original_title": "좀비딸",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w342/aASLRiO8p9xLIvG9EHXSyZ71sPl.jpg",
+      "score": 7.333,
+      "votes": 57,
+      "popularity": 3.4292,
+      "overview": "",
+      "source_url": "https://www.themoviedb.org/movie/1306816",
+      "runtime": 114
+    },
+    {
       "id": 1707955,
       "tmdbId": 1707955,
       "title": "呪いのスマホ",
@@ -311,18 +361,18 @@
       "runtime": 102
     },
     {
-      "id": 1306816,
-      "tmdbId": 1306816,
-      "title": "世界で最後の愛しい娘！",
-      "original_title": "좀비딸",
+      "id": 478798,
+      "tmdbId": 478798,
+      "title": "風林火山",
+      "original_title": "風林火山",
       "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/aASLRiO8p9xLIvG9EHXSyZ71sPl.jpg",
-      "score": 7.333,
-      "votes": 57,
-      "popularity": 3.4292,
-      "overview": "",
-      "source_url": "https://www.themoviedb.org/movie/1306816",
-      "runtime": 114
+      "poster": "https://image.tmdb.org/t/p/w342/DGcFoTyyHNftOMufyLo5PoWnB4.jpg",
+      "score": 5.424,
+      "votes": 33,
+      "popularity": 3.3098,
+      "overview": "銀世界の香港。突如として激しい銃撃戦が勃発、さらには爆破テロまで起こり街は混乱に包まれる。その犠牲者の中に、李珀山（レイ・パクサン）という男がいた。彼はさまざまな産業にまたがる帝国を築き上げてきた実業家だったが、実は彼こそが巨大麻薬組織を裏で支配する黒幕だったのだ。対立する勢力が覇権を争う中、李珀山の息子･李霧童（レイ・モウトン）は一族が受け継いできた犯罪の歴史に終止符を打つべく争いの渦中へと身を投じていくが、逃亡中の兄、亡き家長に忠誠を誓う側近たちなど大きな障壁が立ちはだかる。彼が後継者としての運命を背負い一族へ導くのは、希望か、それとも破滅か――。",
+      "source_url": "https://www.themoviedb.org/movie/478798",
+      "runtime": 125
     },
     {
       "id": 1313587,
@@ -379,6 +429,20 @@
       "overview": "西村は南極の昭和基地からも遠く離れた陸の孤島、南極ドームふじ基地に料理人として派遣される。妻と娘を置いての単身赴任生活で、彼は8人の男性南極越冬隊員たちの胃袋を満たすという大役を任される。基地では雪氷学者をはじめ、雪氷サポート隊員らが彼の料理を心待ちにしており……。",
       "source_url": "https://www.themoviedb.org/movie/106378",
       "runtime": 125
+    },
+    {
+      "id": 1317512,
+      "tmdbId": 1317512,
+      "title": "ジュインはリンゴが嫌い",
+      "original_title": "세계의 주인",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w342/A3yTrZi1hSGTYcAEqEPXd3FO2sG.jpg",
+      "score": 7.5,
+      "votes": 47,
+      "popularity": 2.364,
+      "overview": "快活で物怖じしない17歳の女子高生ジュインが主人公。怒りと勢いに任せて口にした言葉がきっかけで校内に騒動を巻き起こし、匿名の手紙が届き始めたことから、彼女の平穏な日常が崩れていく。",
+      "source_url": "https://www.themoviedb.org/movie/1317512",
+      "runtime": 119
     },
     {
       "id": 1700953,
@@ -507,6 +571,34 @@
       "runtime": 128
     },
     {
+      "id": 1767360,
+      "tmdbId": 1767360,
+      "title": "月がみている",
+      "original_title": "月がみている",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w342/fP2IG82kQ8EEYGeRrCzMcHcRUBz.jpg",
+      "score": 0,
+      "votes": 0,
+      "popularity": 1.3924,
+      "overview": "エリート医師の原田克彦は、大企業オーナーの娘である月子と入籍する。しかしお嬢様育ちの月子は克彦の性的な求愛を受け止めきれず、克彦は不満を募らせていた。克彦は一計を案じ、妻の留学先だったフランスでの休暇を提案する。しかし狙いはバカンスによって親密になることではなく、性的なレッスンを施すとされる謎の城に彼女を幽閉することだった。",
+      "source_url": "https://www.themoviedb.org/movie/1767360",
+      "runtime": 101
+    },
+    {
+      "id": 1160984,
+      "tmdbId": 1160984,
+      "title": "정보원",
+      "original_title": "정보원",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w342/vY1eAlMBfng26chmN5PvHV6Wn8z.jpg",
+      "score": 5.6,
+      "votes": 11,
+      "popularity": 1.2837,
+      "overview": "",
+      "source_url": "https://www.themoviedb.org/movie/1160984",
+      "runtime": 103
+    },
+    {
       "id": 1718930,
       "tmdbId": 1718930,
       "title": "ワンダンス",
@@ -519,6 +611,34 @@
       "overview": "「普通」でいようとすることで息が詰まりそうな日々を送っていたカボが、心から楽しそうに踊るワンダと出会い、運命が動き出すー。ワンダへの憧れ、その才能への嫉妬、なりたい自分への迷い・・・葛藤を繰り返しながら、誰にも真似できない自分だけのダンスを目指すカボたちの挑戦が始まる！",
       "source_url": "https://www.themoviedb.org/movie/1718930",
       "runtime": 126
+    },
+    {
+      "id": 1823861,
+      "tmdbId": 1823861,
+      "title": "刺青",
+      "original_title": "刺青",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w342/4GD7hvB2OaIi5xLL6cv4adsHxZx.jpg",
+      "score": 0,
+      "votes": 0,
+      "popularity": 1.2395,
+      "overview": "",
+      "source_url": "https://www.themoviedb.org/movie/1823861",
+      "runtime": 94
+    },
+    {
+      "id": 1822524,
+      "tmdbId": 1822524,
+      "title": "劇場先行版 風を継ぐもの -はじまり-",
+      "original_title": "劇場先行版 風を継ぐもの -はじまり-",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w342/zo376iUKWzBG0M1MIpNW3o1tXzJ.jpg",
+      "score": 0,
+      "votes": 0,
+      "popularity": 1.1209,
+      "overview": "2027年1月のテレビ放送に先行し、2週間限定で映画館で先行上映。  文久3年6月。京都・壬生浪士組屯所に、記憶を失った1人の隊員が運び込まれる。彼に手差し伸べたのは壬生浪士組の助勤・沖田総司です。「君の名前は立川迅助です」そこから始まる記憶喪失の迅助の、隊士としての日々。幕末の混迷の中、壬生浪士組――新選組はその存在感を強め、迅助たちは激動の波に飲み込んでいく。そして、すべての記憶が速やかに蘇ると、世界は大きな変貌を遂げます――――。",
+      "source_url": "https://www.themoviedb.org/movie/1822524",
+      "runtime": 90
     },
     {
       "id": 1707282,
@@ -549,18 +669,18 @@
       "runtime": 105
     },
     {
-      "id": 1767360,
-      "tmdbId": 1767360,
-      "title": "月がみている",
-      "original_title": "月がみている",
+      "id": 1782930,
+      "tmdbId": 1782930,
+      "title": "超塑性変形",
+      "original_title": "超塑性変形",
       "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/fP2IG82kQ8EEYGeRrCzMcHcRUBz.jpg",
+      "poster": "https://image.tmdb.org/t/p/w342/z7rIXho9Ts5zrOgYnwcHlxDVrHX.jpg",
       "score": 0,
       "votes": 0,
-      "popularity": 1.3924,
-      "overview": "エリート医師の原田克彦は、大企業オーナーの娘である月子と入籍する。しかしお嬢様育ちの月子は克彦の性的な求愛を受け止めきれず、克彦は不満を募らせていた。克彦は一計を案じ、妻の留学先だったフランスでの休暇を提案する。しかし狙いはバカンスによって親密になることではなく、性的なレッスンを施すとされる謎の城に彼女を幽閉することだった。",
-      "source_url": "https://www.themoviedb.org/movie/1767360",
-      "runtime": 101
+      "popularity": 1.0768,
+      "overview": "",
+      "source_url": "https://www.themoviedb.org/movie/1782930",
+      "runtime": 125
     },
     {
       "id": 1827408,
@@ -577,6 +697,20 @@
       "runtime": 68
     },
     {
+      "id": 1807541,
+      "tmdbId": 1807541,
+      "title": "恋傷",
+      "original_title": "恋傷",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w342/sfoqIttN2z8YXAneT0xfQPzfhw4.jpg",
+      "score": 0,
+      "votes": 0,
+      "popularity": 1.0543,
+      "overview": "秋華と久志は穏やかな新婚生活を送っていたが、久志が会社の同僚・涼子を気にかけるようになったことで、2人の間に亀裂が生じはじめる。秋華は隣室に暮らす大学生・譲治との出会いをきっかけに、自らの孤独と向き合っていく。一方、久志の兄・啓太の妻である夏美は、学生時代から憧れの存在だった啓太と結婚し家庭を築いたが、その胸の奥には拭いきれない寂しさがあった。ある夜、その寂しさは久志を巻き込み、2人は許されない一線を越えてしまう。離婚によって傷ついた涼子。夫のいる女性への想いに揺れる譲治。親友を見守り続ける真冬。人の孤独に寄り添う風俗嬢のベル。それぞれが抱える孤独や欲望、後悔、罪悪感は、やがて互いの人生を結びつけていく。",
+      "source_url": "https://www.themoviedb.org/movie/1807541",
+      "runtime": 116
+    },
+    {
       "id": 1660754,
       "tmdbId": 1660754,
       "title": "このごにおよんで愛など",
@@ -591,116 +725,18 @@
       "runtime": 128
     },
     {
-      "id": 1160984,
-      "tmdbId": 1160984,
-      "title": "정보원",
-      "original_title": "정보원",
+      "id": 1746633,
+      "tmdbId": 1746633,
+      "title": "日曜のあと",
+      "original_title": "日曜のあと",
       "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/vY1eAlMBfng26chmN5PvHV6Wn8z.jpg",
-      "score": 5.6,
-      "votes": 11,
-      "popularity": 1.2837,
-      "overview": "",
-      "source_url": "https://www.themoviedb.org/movie/1160984",
-      "runtime": 103
-    },
-    {
-      "id": 1754757,
-      "tmdbId": 1754757,
-      "title": "はじまりのさよなら",
-      "original_title": "はじまりのさよなら",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/7gF6z6pCFHcuw17yhTtepJ42tEP.jpg",
-      "score": 0,
-      "votes": 0,
-      "popularity": 1.0002,
-      "overview": "長沢樹太（大倉琉人）は、音楽教室を営む目の見えない母・花江（板谷由夏）のもとで、音楽とともに育った少年。美しい歌声を持つ樹太だったが、変声期を迎えたことで、自分の声だけでなく、これまで当たり前だった日常も少しずつ変わり始める。唯一心を許せる存在は、幼い頃からいつも一緒に過ごしてきた親友・大也（原田琥之佑）。近所で喫茶店を営むケン（笠原秀幸）の店で語り合う時間は、樹太にとって何より大切な居場所だった。しかし、樹太が胸の奥で抱いていた大也への淡い恋心は、大也が恋や将来へと歩み始めたことで行き場を失い、樹太は言葉にできない孤独と喪失感を募らせていく。",
-      "source_url": "https://www.themoviedb.org/movie/1754757",
-      "runtime": 93
-    },
-    {
-      "id": 1782930,
-      "tmdbId": 1782930,
-      "title": "超塑性変形",
-      "original_title": "超塑性変形",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/z7rIXho9Ts5zrOgYnwcHlxDVrHX.jpg",
-      "score": 0,
-      "votes": 0,
-      "popularity": 1.0768,
-      "overview": "",
-      "source_url": "https://www.themoviedb.org/movie/1782930",
-      "runtime": 125
-    },
-    {
-      "id": 1807459,
-      "tmdbId": 1807459,
-      "title": "負けへんで",
-      "original_title": "負けへんで",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/s1iTuVOdISld17f2i7vQiSgaSxx.jpg",
-      "score": 0,
-      "votes": 0,
-      "popularity": 1.0155,
-      "overview": "不動産デベロッパーの社長を務める藤堂繁は、社員に慕われながら多忙な日々を過ごしていた。2019年、藤堂は3年前の学校土地の買収について、関西地検から事情聴取の呼び出しを受ける。検事の鈴鳴はフレンドリーに藤堂に接するが、48日後、彼は30億円の業務上横領の罪で逮捕されてしまう。すでに逮捕されている学校の理事長と、藤堂の部下・木下と共謀した容疑がかけられたのだ。拘置所に収監された藤堂は、自らが一代で築き上げた会社を守るため、社長を退任する。絶望する藤堂のもとに届いた恋人・美奈からの手紙には、彼を支える覚悟と「負けないで！」という言葉がつづられていた。冤罪を晴らすべく戦う覚悟を決めた彼は、元検事・元判事・刑事弁護の専門家・企業法務の専門家が集まった最強の弁護士チームと共に逆襲を開始する。",
-      "source_url": "https://www.themoviedb.org/movie/1807459",
-      "runtime": 130
-    },
-    {
-      "id": 1822524,
-      "tmdbId": 1822524,
-      "title": "劇場先行版 風を継ぐもの -はじまり-",
-      "original_title": "劇場先行版 風を継ぐもの -はじまり-",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/zo376iUKWzBG0M1MIpNW3o1tXzJ.jpg",
-      "score": 0,
-      "votes": 0,
-      "popularity": 1.1209,
-      "overview": "2027年1月のテレビ放送に先行し、2週間限定で映画館で先行上映。  文久3年6月。京都・壬生浪士組屯所に、記憶を失った1人の隊員が運び込まれる。彼に手差し伸べたのは壬生浪士組の助勤・沖田総司です。「君の名前は立川迅助です」そこから始まる記憶喪失の迅助の、隊士としての日々。幕末の混迷の中、壬生浪士組――新選組はその存在感を強め、迅助たちは激動の波に飲み込んでいく。そして、すべての記憶が速やかに蘇ると、世界は大きな変貌を遂げます――――。",
-      "source_url": "https://www.themoviedb.org/movie/1822524",
-      "runtime": 90
-    },
-    {
-      "id": 1823861,
-      "tmdbId": 1823861,
-      "title": "刺青",
-      "original_title": "刺青",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/4GD7hvB2OaIi5xLL6cv4adsHxZx.jpg",
-      "score": 0,
-      "votes": 0,
-      "popularity": 1.2395,
-      "overview": "",
-      "source_url": "https://www.themoviedb.org/movie/1823861",
-      "runtime": 94
-    },
-    {
-      "id": 1088140,
-      "tmdbId": 1088140,
-      "title": "那張照片裡的我們",
-      "original_title": "那張照片裡的我們",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/3QIRaf4yHONrvIwaLwWOOizEnst.jpg",
-      "score": 5.0,
+      "poster": "https://image.tmdb.org/t/p/w342/m2pk8MqzzfpVdWzxwqhV9ZMJ7dQ.jpg",
+      "score": 4.0,
       "votes": 1,
-      "popularity": 0.9654,
-      "overview": "",
-      "source_url": "https://www.themoviedb.org/movie/1088140",
-      "runtime": 126
-    },
-    {
-      "id": 1807541,
-      "tmdbId": 1807541,
-      "title": "恋傷",
-      "original_title": "恋傷",
-      "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/sfoqIttN2z8YXAneT0xfQPzfhw4.jpg",
-      "score": 0,
-      "votes": 0,
-      "popularity": 1.0543,
-      "overview": "秋華と久志は穏やかな新婚生活を送っていたが、久志が会社の同僚・涼子を気にかけるようになったことで、2人の間に亀裂が生じはじめる。秋華は隣室に暮らす大学生・譲治との出会いをきっかけに、自らの孤独と向き合っていく。一方、久志の兄・啓太の妻である夏美は、学生時代から憧れの存在だった啓太と結婚し家庭を築いたが、その胸の奥には拭いきれない寂しさがあった。ある夜、その寂しさは久志を巻き込み、2人は許されない一線を越えてしまう。離婚によって傷ついた涼子。夫のいる女性への想いに揺れる譲治。親友を見守り続ける真冬。人の孤独に寄り添う風俗嬢のベル。それぞれが抱える孤独や欲望、後悔、罪悪感は、やがて互いの人生を結びつけていく。",
-      "source_url": "https://www.themoviedb.org/movie/1807541",
-      "runtime": 116
+      "popularity": 1.0242,
+      "overview": "日曜のあと\r 2026年製作／日本\r 配給：ラビットハウス\r 劇場公開日：2026年11月20日",
+      "source_url": "https://www.themoviedb.org/movie/1746633",
+      "runtime": 82
     },
     {
       "id": 1795736,
@@ -717,18 +753,46 @@
       "runtime": 108
     },
     {
-      "id": 1739765,
-      "tmdbId": 1739765,
-      "title": "君の話",
-      "original_title": "君の話",
+      "id": 1807459,
+      "tmdbId": 1807459,
+      "title": "負けへんで",
+      "original_title": "負けへんで",
       "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/8H0YN4J0iuPyC4SjtU5fdooLciH.jpg",
+      "poster": "https://image.tmdb.org/t/p/w342/s1iTuVOdISld17f2i7vQiSgaSxx.jpg",
       "score": 0,
       "votes": 0,
-      "popularity": 0.8713,
-      "overview": "孤独に生きる大学生・千尋（北村匠海）は、不幸な過去を忘れるため、記憶を消す治療を受ける。しかし目覚めると、記憶は消えず、会ったこともない幼馴染・灯花（出口夏希）との初恋の思い出が残されていた。作られた記憶の中にしか存在しないはずの彼女。その存在は、いつしか千尋の心を離れなくなっていく。だがある日、その灯花が現実世界に現れる。彼女は一体、誰なのか。そして、二人をつなぐ記憶は、本物なのか、それとも嘘なのか。",
-      "source_url": "https://www.themoviedb.org/movie/1739765",
-      "runtime": 120
+      "popularity": 1.0155,
+      "overview": "不動産デベロッパーの社長を務める藤堂繁は、社員に慕われながら多忙な日々を過ごしていた。2019年、藤堂は3年前の学校土地の買収について、関西地検から事情聴取の呼び出しを受ける。検事の鈴鳴はフレンドリーに藤堂に接するが、48日後、彼は30億円の業務上横領の罪で逮捕されてしまう。すでに逮捕されている学校の理事長と、藤堂の部下・木下と共謀した容疑がかけられたのだ。拘置所に収監された藤堂は、自らが一代で築き上げた会社を守るため、社長を退任する。絶望する藤堂のもとに届いた恋人・美奈からの手紙には、彼を支える覚悟と「負けないで！」という言葉がつづられていた。冤罪を晴らすべく戦う覚悟を決めた彼は、元検事・元判事・刑事弁護の専門家・企業法務の専門家が集まった最強の弁護士チームと共に逆襲を開始する。",
+      "source_url": "https://www.themoviedb.org/movie/1807459",
+      "runtime": 130
+    },
+    {
+      "id": 1754757,
+      "tmdbId": 1754757,
+      "title": "はじまりのさよなら",
+      "original_title": "はじまりのさよなら",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w342/7gF6z6pCFHcuw17yhTtepJ42tEP.jpg",
+      "score": 0,
+      "votes": 0,
+      "popularity": 1.0002,
+      "overview": "長沢樹太（大倉琉人）は、音楽教室を営む目の見えない母・花江（板谷由夏）のもとで、音楽とともに育った少年。美しい歌声を持つ樹太だったが、変声期を迎えたことで、自分の声だけでなく、これまで当たり前だった日常も少しずつ変わり始める。唯一心を許せる存在は、幼い頃からいつも一緒に過ごしてきた親友・大也（原田琥之佑）。近所で喫茶店を営むケン（笠原秀幸）の店で語り合う時間は、樹太にとって何より大切な居場所だった。しかし、樹太が胸の奥で抱いていた大也への淡い恋心は、大也が恋や将来へと歩み始めたことで行き場を失い、樹太は言葉にできない孤独と喪失感を募らせていく。",
+      "source_url": "https://www.themoviedb.org/movie/1754757",
+      "runtime": 93
+    },
+    {
+      "id": 1088140,
+      "tmdbId": 1088140,
+      "title": "那張照片裡的我們",
+      "original_title": "那張照片裡的我們",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w342/3QIRaf4yHONrvIwaLwWOOizEnst.jpg",
+      "score": 5.0,
+      "votes": 1,
+      "popularity": 0.9654,
+      "overview": "",
+      "source_url": "https://www.themoviedb.org/movie/1088140",
+      "runtime": 126
     },
     {
       "id": 1773014,
@@ -745,18 +809,32 @@
       "runtime": 126
     },
     {
-      "id": 1746633,
-      "tmdbId": 1746633,
-      "title": "日曜のあと",
-      "original_title": "日曜のあと",
+      "id": 1739765,
+      "tmdbId": 1739765,
+      "title": "君の話",
+      "original_title": "君の話",
       "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/m2pk8MqzzfpVdWzxwqhV9ZMJ7dQ.jpg",
-      "score": 4.0,
-      "votes": 1,
-      "popularity": 1.0242,
-      "overview": "日曜のあと\r 2026年製作／日本\r 配給：ラビットハウス\r 劇場公開日：2026年11月20日",
-      "source_url": "https://www.themoviedb.org/movie/1746633",
-      "runtime": 82
+      "poster": "https://image.tmdb.org/t/p/w342/8H0YN4J0iuPyC4SjtU5fdooLciH.jpg",
+      "score": 0,
+      "votes": 0,
+      "popularity": 0.8713,
+      "overview": "孤独に生きる大学生・千尋（北村匠海）は、不幸な過去を忘れるため、記憶を消す治療を受ける。しかし目覚めると、記憶は消えず、会ったこともない幼馴染・灯花（出口夏希）との初恋の思い出が残されていた。作られた記憶の中にしか存在しないはずの彼女。その存在は、いつしか千尋の心を離れなくなっていく。だがある日、その灯花が現実世界に現れる。彼女は一体、誰なのか。そして、二人をつなぐ記憶は、本物なのか、それとも嘘なのか。",
+      "source_url": "https://www.themoviedb.org/movie/1739765",
+      "runtime": 120
+    },
+    {
+      "id": 1552998,
+      "tmdbId": 1552998,
+      "title": "インサイド・ガザ 封鎖の内側から",
+      "original_title": "Inside Gaza",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w342/9CfYPVwuhQSOysvcy8vYWOIBz8t.jpg",
+      "score": 8.2,
+      "votes": 5,
+      "popularity": 0.8589,
+      "overview": "",
+      "source_url": "https://www.themoviedb.org/movie/1552998",
+      "runtime": 90
     },
     {
       "id": 1740230,
@@ -871,18 +949,18 @@
       "runtime": 103
     },
     {
-      "id": 1552998,
-      "tmdbId": 1552998,
-      "title": "インサイド・ガザ 封鎖の内側から",
-      "original_title": "Inside Gaza",
+      "id": 1785714,
+      "tmdbId": 1785714,
+      "title": "恋する地球人 -劇場特別版-",
+      "original_title": "恋する地球人 -劇場特別版-",
       "year": 2026,
-      "poster": "https://image.tmdb.org/t/p/w342/9CfYPVwuhQSOysvcy8vYWOIBz8t.jpg",
-      "score": 8.2,
-      "votes": 5,
-      "popularity": 0.8589,
+      "poster": "https://image.tmdb.org/t/p/w342/lC4YEgGjMy8PMS3z2zYI5JYIDRD.jpg",
+      "score": 0,
+      "votes": 0,
+      "popularity": 0.5783,
       "overview": "",
-      "source_url": "https://www.themoviedb.org/movie/1552998",
-      "runtime": 90
+      "source_url": "https://www.themoviedb.org/movie/1785714",
+      "runtime": 102
     },
     {
       "id": 1069537,
@@ -937,6 +1015,20 @@
       "overview": "クリーニング店で働くシングルマザーのさくらは、周囲の人々と言葉を交わさないまま日々を過ごしている。彼女が沈黙を続ける理由は、やがて彼女がつづった1通の手紙により明らかになる。",
       "source_url": "https://www.themoviedb.org/movie/1806317",
       "runtime": 38
+    },
+    {
+      "id": 1759822,
+      "tmdbId": 1759822,
+      "title": "薔薇の鎖",
+      "original_title": "薔薇の鎖",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w342/3GEEYed1H1QnrBwUE1olUQb4JaK.jpg",
+      "score": 0,
+      "votes": 0,
+      "popularity": 0.4433,
+      "overview": "",
+      "source_url": "https://www.themoviedb.org/movie/1759822",
+      "runtime": 83
     },
     {
       "id": 1790612,
@@ -994,6 +1086,19 @@
       "runtime": 72
     },
     {
+      "id": 1848569,
+      "tmdbId": 1848569,
+      "title": "劇場版 ブルーインパルスの空へ",
+      "original_title": "劇場版 ブルーインパルスの空へ",
+      "year": 2026,
+      "poster": null,
+      "score": 0,
+      "votes": 0,
+      "popularity": 0.3103,
+      "overview": "青空にアクロバット飛行を描く航空自衛隊の専門チーム「ブルーインパルス」。TBSドキュメンタリー映画祭2026で上映された『ブルーインパルスの空へ』が、新たな取材・撮影と再編集を経て、劇場版としてスクリーンに登場する。  見どころの一つは、機内に設置した360度カメラが捉えた映像だ。各機から見える景色を全方位にわたって検証し、操縦中のパイロット自身ですら見ることのできない角度まで、渡部将伍監督が一つひとつ選び抜いた。映画館の大きなスクリーンに、これまでに見たことのない飛行の景色が広がる。  そして、空を飛ぶ一瞬の向こうには、隊員たちの日々がある。映画祭版で中心に描かれた松浦隊員は、劇場版では初めての弟子を持ち、後輩への指導に向き合う。先輩から教わった方法が、そのまま後輩に合うとは限らない。悩みながら技を伝える姿にも、変わらない真っ直ぐさと実直さが表れる。  隊員が3年で交代していく中で受け継がれる技、命を預け合う仲間との関係、そして別れ。パイロットだけでなく、整備士や総括スタッフ、家族たちの姿を通じて、ブルーインパルスを支える人々を見つめていく。  「語り」を務めるのは、俳優・アーティストの森崎ウィン。登場人物たちの思いを代弁しながら、観客を作品へと引き込む。当事者として、そして第三者として。隣の席で一緒に映画を観ているような語りが、空と地上の物語をつないでいく。",
+      "source_url": "https://www.themoviedb.org/movie/1848569"
+    },
+    {
       "id": 1765171,
       "tmdbId": 1765171,
       "title": "Директор",
@@ -1033,6 +1138,20 @@
       "overview": "借金取りに追われ、寂れた地方都市に逃げ込んできた元ヤクザの隆二。その町で閉店間際のスーパーに勤めながら、病弱な母と暮らす純子。世の中から取り残されたように生きる二人が出会い、やがて犯罪に手を染めていく。",
       "source_url": "https://www.themoviedb.org/movie/1820865",
       "runtime": 75
+    },
+    {
+      "id": 1841655,
+      "tmdbId": 1841655,
+      "title": "雷電",
+      "original_title": "雷電",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w342/teZDCOnHBRpxNDrHQtqNQA2FBMT.jpg",
+      "score": 0,
+      "votes": 0,
+      "popularity": 0.2691,
+      "overview": "",
+      "source_url": "https://www.themoviedb.org/movie/1841655",
+      "runtime": 96
     },
     {
       "id": 1816698,

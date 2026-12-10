@@ -38,4 +38,8 @@ body .viewSeg>button.active,body .viewSeg>button[aria-pressed="true"]{background
 .calendar.streamFlat .streamMovieDate.isSameAsGroup{display:block}
 
 .nowKindTag{position:absolute;left:5px;bottom:5px;z-index:2;border-radius:3px;padding:3px 6px;color:#fff;font:800 11px/1.3 system-ui,sans-serif}
-.viewSeg.sortSeg{margin-top:-4px}.viewSeg.sortSeg>button{min-height:32px;font-size:12px}
+/* Sort row: quieter than the 上映中/公開予定/すべて pills so the two levels read as parent and child. */
+body .viewSeg.sortSeg{align-items:center;gap:14px;margin:-2px 0 12px;padding-left:2px}
+.sortSeg .sortLabel{font:700 11px/1 inherit;color:var(--muted);letter-spacing:.04em}
+body .viewSeg.sortSeg>button{flex:0 0 auto;min-height:28px;padding:0 1px;border:0!important;border-bottom:2px solid transparent!important;border-radius:0;background:transparent!important;color:var(--muted)!important;font:600 12px/1 inherit}
+body .viewSeg.sortSeg>button.active,body .viewSeg.sortSeg>button[aria-pressed="true"]{background:transparent!important;color:var(--text)!important;border-bottom-color:var(--accent)!important;font-weight:800}

@@ -249,7 +249,7 @@ body .modeTabs .modeTab:focus-visible{outline:2px solid #b18e60;outline-offset:2
 /* Equal grid-row card heights keep every shared review region on the baseline. */
 body .streamingWeekMovies>.streamMovie,body .tvWeekMovies>.tvMovie{display:flex!important;flex-direction:column;min-width:0;height:100%;box-sizing:border-box}
 body .streamMovieTitle{line-height:1.4;min-height:2.8em;max-height:2.8em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-body .streamMovieAvail{min-height:2.6em;max-height:none;line-height:1.3;overflow:visible;flex:0 0 auto}
+body .streamMovieAvail{min-height:1.9em;max-height:none;line-height:1.3;overflow:visible;flex:0 0 auto}
 body .streamingWeekMovies>.streamMovie>.cinelva-rating-controls,body .tvWeekMovies>.tvMovie>.cinelva-rating-controls{margin-top:auto!important;flex-shrink:0}
 /* Cards whose work has no resolved id get no rating bar; reserve the same slot so rows stay aligned (replaced automatically once the bar is injected). */
 body .tvWeekMovies>.tvMovie:not(:has(>.cinelva-rating-controls))::after,body .streamingWeekMovies>.streamMovie:not(:has(>.cinelva-rating-controls))::after{content:"評価データなし";display:flex;align-items:center;justify-content:center;margin-top:auto;flex:0 0 auto;min-height:60px;box-sizing:border-box;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:12px;line-height:1.3;text-align:center}

@@ -48,7 +48,7 @@ html body #chips.chips,html body #kindChips.chips{padding:0 0 8px;gap:6px}
 html body #chips .chip,html body #kindChips .chip{min-height:32px;padding:0 12px;font-size:12px}
 html body .modeTabs{margin:6px 0 10px}html body .modeTab{padding:9px 4px}
 html body .viewSeg:not(.sortSeg){margin:0 0 8px}html body .viewSeg:not(.sortSeg)>button{min-height:34px;font-size:12px}
-html body #kindChips+.section{padding-top:2px}
+html body .modeTabs~.section{padding-top:2px}
 html body .viewSeg.sortSeg{margin:0 0 8px}
 /* One look per layer: tabs = underline, 区分 = square chips, 種別 = soft pills, 期間 = one segmented track, 並び順 = caption + underline. */
 html body #kindChips .chip{min-height:28px;padding:0 11px;border:0;border-radius:999px;background:rgba(128,128,128,.16);color:var(--muted);font-size:12px}

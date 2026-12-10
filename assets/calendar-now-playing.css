@@ -43,3 +43,16 @@ body .viewSeg.sortSeg{align-items:center;gap:14px;margin:-2px 0 12px;padding-lef
 .sortSeg .sortLabel{flex:none;display:inline-block;padding:0 12px 0 0;margin-right:-2px;border-right:1px solid var(--line);font-size:11px;font-weight:500;line-height:1.6;letter-spacing:.08em;color:var(--muted);opacity:.75;cursor:default;pointer-events:none;user-select:none;-webkit-user-select:none}
 body .viewSeg.sortSeg>button{flex:0 0 auto;min-height:28px;padding:0 1px;border:0!important;border-bottom:2px solid transparent!important;border-radius:0;background:transparent!important;color:var(--muted)!important;font:600 12px/1 inherit}
 body .viewSeg.sortSeg>button.active,body .viewSeg.sortSeg>button[aria-pressed="true"]{background:transparent!important;color:var(--text)!important;border-bottom-color:var(--accent)!important;font-weight:800}
+/* Calendar controls: shorter rows so the first screen shows content, not buttons. */
+html body #chips.chips,html body #kindChips.chips{padding:0 0 8px;gap:6px}
+html body #chips .chip,html body #kindChips .chip{min-height:32px;padding:0 12px;font-size:12px}
+html body .modeTabs{margin:6px 0 10px}html body .modeTab{padding:9px 4px}
+html body .viewSeg:not(.sortSeg){margin:0 0 8px}html body .viewSeg:not(.sortSeg)>button{min-height:34px;font-size:12px}
+html body #kindChips+.section{padding-top:2px}
+html body .viewSeg.sortSeg{margin:0 0 8px}
+/* One look per layer: tabs = underline, 区分 = square chips, 種別 = soft pills, 期間 = one segmented track, 並び順 = caption + underline. */
+html body #kindChips .chip{min-height:28px;padding:0 11px;border:0;border-radius:999px;background:rgba(128,128,128,.16);color:var(--muted);font-size:12px}
+html body #kindChips .chip.active{background:color-mix(in srgb,var(--accent) 22%,transparent)!important;color:var(--text)!important;box-shadow:inset 0 0 0 1px var(--accent);font-weight:800}
+html body .viewSeg:not(.sortSeg){gap:0;padding:3px;border-radius:12px;background:rgba(128,128,128,.16)}
+html body .viewSeg:not(.sortSeg)>button{min-height:32px;border:0!important;border-radius:9px;background:transparent!important;color:var(--muted)!important}
+html body .viewSeg:not(.sortSeg)>button.active,html body .viewSeg:not(.sortSeg)>button[aria-pressed="true"]{background:var(--text)!important;color:var(--bg)!important;font-weight:800}

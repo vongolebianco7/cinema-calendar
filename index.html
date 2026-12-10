@@ -296,8 +296,8 @@ button.active *,.chip.active *,.dateBtn.active *{color:#111!important}.modeTab.a
 <aside class="gDrawer" id="gDrawer">
  <div class="gDrawerHead"><a class="gBrand" href="index.html" aria-label="Cinelva"><img class="gBrandImage" srcset="assets/cinelva-icon-128.png?v=20261201-icon 128w" sizes="36px" src="assets/cinelva-icon.png?v=20261201-icon" alt=""><span class="gBrandWord">Cinelva</span></a><button class="gDrawerClose" id="gDrawerClose" aria-label="閉じる">×</button></div>
   <div class="gDrawerGroup">見つける</div>
- <a href="discover.html">映画作品を探す</a>
  <a href="index.html">カレンダー</a>
+ <a href="discover.html">映画作品を探す</a>
  <a href="theaters.html">映画館を探す</a>
  <a href="experience.html">上映方式ガイド</a>
  <a href="rankings.html">ランキング</a>
@@ -338,7 +338,7 @@ function theatricalOrigin(m){const c=Array.isArray(m.countries)?m.countries:[];i
 function theatricalKind(m){return m.special_screening==="asa10"?"午前十時":m.service==="リバイバル上映"?"リバイバル":"新作"}
 function theatricalCategory(m){const k=theatricalKind(m);return k==="新作"?theatricalOrigin(m):k}
 let kindFilter=(()=>{try{return localStorage.getItem("cinelva.theatricalKind")}catch{return null}})()||"すべて";
-function filtered(){return movies.filter(m=>{let ok=mode==="streaming"?m.event==="streaming":mode==="theatrical"?(m.event==="theatrical"||m.service==="劇場公開"):mode==="tv"?m.event==="tv":m.event==="festival";let serviceOk=mode==="theatrical"?((active==="すべて"||theatricalOrigin(m)===active)&&(kindFilter==="すべて"||theatricalKind(m)===kindFilter)):(active==="すべて"||m.service===active||(active==="WOWOWオンデマンド"&&m.service==="WOWOW"));return ok&&serviceOk})}
+function filtered(){return movies.filter(m=>{let ok=mode==="streaming"?m.event==="streaming":mode==="theatrical"?(m.event==="theatrical"||m.service==="劇場公開"):mode==="tv"?m.event==="tv":m.event==="festival";let serviceOk=mode==="theatrical"?((active==="すべて"||theatricalOrigin(m)===active)&&(kindFilter==="すべて"||theatricalKind(m)!=="新作")):(active==="すべて"||m.service===active||(active==="WOWOWオンデマンド"&&m.service==="WOWOW"));return ok&&serviceOk})}
 function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function safeCalendarUrl(value){try{const url=new URL(String(value||""));return url.protocol==="https:"&&!url.username&&!url.password?url.href:""}catch{return ""}}
 function streamingReleaseServices(){
@@ -356,7 +356,7 @@ function renderChips(){
  $("#chips").innerHTML=ss.map(s=>{const c=chipColor(s);return '<button class="chip '+(s===active?'active':'')+'" data-s="'+esc(s)+'">'+(c?'<i class="chipDot" aria-hidden="true" style="background:'+c+'"></i>':'')+esc(s)+'</button>'}).join("");
  document.querySelectorAll(".chip:not(.kchip)").forEach(b=>b.onclick=()=>{active=b.dataset.s;localStorage.setItem("cinemaNow.active",active);render()});
  if(typeof document.createElement==="function"){let k=document.getElementById("kindChips");if(!k){k=document.createElement("div");k.id="kindChips";k.className="chips";$("#chips").after(k)}
-  if(mode!=="theatrical"){k.innerHTML="";k.style.display="none"}else{k.style.display="";const kinds=["すべて","リバイバル","午前十時"],col={"リバイバル":"#7d5aa8","午前十時":"#c69232"};if(!kinds.includes(kindFilter))kindFilter="すべて";
+  if(mode!=="theatrical"){k.innerHTML="";k.style.display="none"}else{k.style.display="";const kinds=["すべて","リバイバル・午前十時"],col={"リバイバル・午前十時":"#7d5aa8"};if(!kinds.includes(kindFilter))kindFilter="すべて";
    k.innerHTML=kinds.map(x=>'<button class="chip kchip '+(x===kindFilter?'active':'')+'" data-k="'+x+'">'+(col[x]?'<i class="chipDot" aria-hidden="true" style="background:'+col[x]+'"></i>':'')+x+'</button>').join("");
    k.querySelectorAll("button").forEach(b=>b.onclick=()=>{kindFilter=b.dataset.k;try{localStorage.setItem("cinelva.theatricalKind",kindFilter)}catch{}render()})}}
 }
@@ -738,7 +738,7 @@ function renderCal(){{document.querySelector(".calendar")?.classList.remove("str
    CinelvaNowPlaying.renderRail(grid,list,100000);
    grid.querySelectorAll("[data-now-playing-id]").forEach(card=>{const f=byId.get(card.dataset.nowPlayingId),poster=card.querySelector(".presetCardPoster"),meta=card.querySelector(".presetCardMeta");if(!f||!poster)return;
     const live=document.createElement("span");live.className="cinelva-now-playing-label";live.textContent="上映中";poster.append(live);
-    if(f._kind){const k=document.createElement("span");k.className="nowKindTag";k.textContent=f._kind;k.style.background=f._kind==="午前十時"?"#c69232":"#7d5aa8";poster.append(k)}
+    if(f._kind){const k=document.createElement("span");k.className="nowKindTag";k.textContent=f._kind;k.style.background="#7d5aa8";poster.append(k)}
     if(f._date){const d=document.createElement("span");d.className="nowDateTag";d.textContent=Number(f._date.slice(5,7))+"/"+Number(f._date.slice(8,10));poster.append(d)}
     if(meta)meta.textContent=Number(f.runtime)>0?f.runtime+"分":"上映時間未確認"})}
    bindSeg();return;

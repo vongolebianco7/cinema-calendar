@@ -19,7 +19,7 @@
   return movies;
  }).catch(()=>{nowIds=new Set();return [];});
  function loadStreaming(){
-  if(!streamLoading)streamLoading=root.fetch('data/availability.json').then(r=>r.ok?r.json():null).then(d=>{
+  if(!streamLoading)streamLoading=root.fetch('data/availability-lite.json').then(r=>r.ok?r:root.fetch('data/availability.json')).catch(()=>root.fetch('data/availability.json')).then(r=>r.ok?r.json():null).then(d=>{
    streamIds=new Set(Object.entries(d?.movies||{}).filter(([,v])=>Array.isArray(v?.flatrate)&&v.flatrate.length).map(([k])=>String(k)));
   }).catch(()=>{streamIds=new Set();}).then(()=>repaint?.());
   return streamLoading;

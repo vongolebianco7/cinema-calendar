@@ -22,7 +22,7 @@
  function load(){
   if(loading)return loading;
   if(typeof root.fetch!=='function'||!root.document)return loading=Promise.resolve();
-  const read=name=>root.fetch(new URL('../data/'+name,script).href).then(r=>r.ok?r.json():null).catch(()=>null);
+  const read=name=>(typeof root.cinelvaSharedJson==='function'?root.cinelvaSharedJson('data/'+name):root.fetch(new URL('../data/'+name,script).href).then(r=>r.ok?r.json():null)).catch(()=>null);
   return loading=Promise.all([read('now_playing.json'),read('movies.json'),read('discover-catalog.json')]).then(([now,movies,popular])=>{
    // A snapshot older than three days no longer says what is in theatres.
    const fresh=now&&Date.now()-Date.parse(now.generated_at)<3*86400000;

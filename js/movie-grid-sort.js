@@ -47,6 +47,8 @@
       const cards=[...group.children].filter(n=>n.matches('.card,.rankCard,.rankReviewWrap,.awardCard,.tvMovie'));
       cards.forEach((node,i)=>{if(!node.hasAttribute('data-sort-order'))node.dataset.sortOrder=String(i)});
       if(cards.length>1)cards.sort((a,b)=>compare(a,b,select.value)).forEach(node=>group.append(node));
+      // A re-sorted rating list shows ranks in the order on screen, not the ranks of the default order.
+      if(page==='rankings.html'&&key()==='rating')cards.forEach((node,i)=>{const no=node.querySelector('.no');if(no&&/^#\d+$/.test(no.textContent.trim()))no.textContent='#'+(i+1)});
     });
     observer.observe(root,{childList:true,subtree:page==='index.html'});busy=false;
   }

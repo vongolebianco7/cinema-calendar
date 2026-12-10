@@ -111,7 +111,7 @@
     const rows=majorAwards((await (savedAwards||(savedAwards=get(dataUrl('awards.json')).catch(error=>{savedAwards=null;throw error;}))))?.awards,films,role);
     if(!rows.length||!slot.isConnected)return;
     const link=new URL('rankings.html?axis=awards',base);
-    slot.innerHTML='<h3>'+(role==='director'?'監督作の主な受賞':'出演作の主な受賞')+'</h3><ul>'+rows.map(r=>'<li>'+E(r.year)+'年 '+E(r.organization)+' <strong>'+E(r.category)+'</strong><br><a href="'+E(candidateUrl({kind:'movie',id:r.tmdb_id,name:r.title},base))+'">'+E(r.title)+'</a></li>').join('')+'</ul><a href="'+E(link.href)+'">受賞作ランキングを見る →</a>';
+    slot.innerHTML='<h3>'+(role==='director'?'監督作の主な受賞':'出演作の主な受賞')+'</h3><ul>'+rows.map(r=>'<li>'+E(r.year)+'年 '+E(r.organization)+' <strong>'+E(r.category)+'</strong><br><a href="'+E(candidateUrl({kind:'movie',id:r.tmdb_id,name:r.title},base))+'">'+E(r.title)+'</a></li>').join('')+'</ul><p class="personAwardsMore" style="margin:12px 0 26px"><a href="'+E(link.href)+'">受賞作ランキングを見る →</a></p>';
     slot.hidden=false;
    }catch{}
   }

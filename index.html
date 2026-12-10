@@ -1198,4 +1198,8 @@ window.addEventListener("load",applyHeaderSearchParam);
 <!-- frontend-deploy-trigger: discover-recommendations-v1 -->
 <script src="js/movie-grid-sort.js?v=20261211-rank-number" defer></script><script src="js/cinelva-library-records.js?v=20261018-safe-film-edits"></script><script>window.CinelvaRatingResolve=(i)=>movies[Number(i)];</script><script src="js/cinelva-quick-rate.js?v=20261210-ext-links"></script><script src="js/cinelva-link-policy.js?v=20261202" defer></script>
 <link rel="stylesheet" href="assets/desktop-layout.css?v=20261206-detail-columns"><script src="js/cinelva-rail-reset.js?v=20261209" defer></script>
+<script>
+/* The month switcher belongs under the 上映中/公開予定/すべて control it depends on, not above it. */
+{const baseRenderCal=renderCal;renderCal=function(){const cal=document.querySelector(".calendar"),head=document.querySelector(".calHead");if(cal&&head&&head.parentElement!==cal)cal.prepend(head);baseRenderCal.apply(this,arguments);if(mode==="theatrical"&&head&&head.style.display!=="none"){const seg=document.querySelector("#dates .viewSeg");if(seg)seg.after(head)}}}
+</script>
 </body></html>

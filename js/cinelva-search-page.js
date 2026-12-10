@@ -9,6 +9,7 @@
  const idOf=m=>String(root.movieTmdbId?.(m)||m?.tmdbId||m?.tmdb_id||String(m?.tmdb||'').match(/themoviedb\.org\/movie\/(\d+)/)?.[1]||((m?.catalog||m?.source==='tmdb')?m?.id:'')||'');
  let filter='all',expanded=false,term='',repaint=null;
  let nowIds=null,streamIds=null,streamLoading=null;
+ let lastAll=null,lastNowCount=0;
 
  function readRecent(){try{const v=JSON.parse(root.localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v.filter(x=>typeof x==='string').slice(0,8):[];}catch{return [];}}
  function remember(value){const v=String(value||'').trim();if(!v)return;try{root.localStorage.setItem(KEY,JSON.stringify([v,...readRecent().filter(x=>x!==v)].slice(0,8)));}catch{}}
@@ -16,7 +17,7 @@
  const nowReady=root.fetch('data/now_playing.json').then(r=>r.ok?r.json():null).then(d=>{
   const movies=Array.isArray(d?.movies)?d.movies:[];
   nowIds=new Set(movies.map(m=>String(m.id)));
-  return movies;
+  return Promise.resolve(root.CinelvaNowPlaying?.recentBigRows?.()).then(rows=>{for(const m of rows||[])nowIds.add(String(m.id));return movies;},()=>movies);
  }).catch(()=>{nowIds=new Set();return [];});
  function loadStreaming(){
   if(!streamLoading)streamLoading=root.fetch('data/availability-lite.json').then(r=>r.ok?r:root.fetch('data/availability.json')).catch(()=>root.fetch('data/availability.json')).then(r=>r.ok?r.json():null).then(d=>{
@@ -51,7 +52,7 @@
   if(!filters||!grid||!more)return;
   filters.hidden=!all.length;
   const count=(name,fn)=>'<button type="button" data-filter="'+name+'" aria-pressed="'+(filter===name)+'">'+fn+'</button>';
-  const nowCount=all.filter(isNow).length,streamLabel=streamIds?'（'+all.filter(isStreaming).length+'）':'';
+  lastAll=all;const nowCount=lastNowCount=all.filter(isNow).length,streamLabel=streamIds?'（'+all.filter(isStreaming).length+'）':'';
   filters.innerHTML=count('all','すべて（'+all.length+'）')+count('now','上映中（'+nowCount+'）')+count('streaming','見放題配信'+streamLabel);
   filters.querySelectorAll('button').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;expanded=false;if(filter==='streaming'&&!streamIds){loadStreaming();}repaint?.();});
   if(filter==='streaming'&&!streamIds){doc.getElementById('status').textContent='配信情報を読み込み中…';}
@@ -83,7 +84,7 @@
   const params=new URLSearchParams(root.location.search);input.value=params.get('search')||'';
   form.addEventListener('submit',e=>{e.preventDefault();const v=input.value.trim();if(v)runSearch(v);else input.focus();});
  }
- nowReady.then(()=>{if(term)repaint?.();});
+ nowReady.then(()=>{if(repaint&&lastAll&&lastAll.filter(isNow).length!==lastNowCount)repaint();});
  root.CinelvaSearchPage={remember,begin,filter:apply,subline,after,readRecent};
  if(doc){const start=()=>{wireForm();renderHome();};if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',start,{once:true});else start();}
 })(typeof globalThis==='object'?globalThis:this);

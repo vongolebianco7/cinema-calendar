@@ -66,7 +66,7 @@ assert.equal(await chain(p).count(),8);assert.equal(await p.locator('.discountTa
    assert.match(await p.locator('.discountBasisNote').innerText(),/あなたの会員・カード/,'basis switches to the visitor\'s own benefits');
    await p.locator('[data-own="tohoone"]').uncheck({force:true});
    await p.locator('button.heatCell').first().click();assert.equal(await p.locator('#discountDetailDialog[open]').count(),1,'tapping a price cell opens its breakdown');await p.keyboard.press('Escape');
-   assert.equal(await p.locator('#discountShare').count(),1,'a share button is offered');
+   assert.equal(await p.locator('#discountShare').count(),0,'the share-link button was removed');
    assert.equal(await p.locator('#prefectureFilter').inputValue(),'神奈川県','the directory filter follows the calendar prefecture');
    await p.evaluate(()=>window.dispatchEvent(new CustomEvent('cinelva:near-prefecture',{detail:{prefecture:'大阪府'}})));
    assert.match(await p.locator('#discountPrefSummary').innerText(),/大阪府/,'near-me points the calendar at the nearest prefecture');

@@ -250,7 +250,7 @@ button.active *,.chip.active *,.dateBtn.active *{color:#111!important}.modeTab.a
 .gBrandImage{width:33px!important;height:33px!important;object-fit:contain!important;flex:none}
 .gBrandWord{color:#f2dfbb;font:600 21px/1 Georgia,"Times New Roman",serif;letter-spacing:-.045em;white-space:nowrap}
 @media(max-width:370px){.gBrandImage{width:29px!important;height:29px!important}.gBrandWord{font-size:18px}}
-</style><link rel="stylesheet" href="assets/screening-section.css?v=20261209-guide"><link rel="stylesheet" href="assets/theme.css?v=20261210-page-tabs">
+</style><link rel="stylesheet" href="assets/screening-section.css?v=20261209-guide"><link rel="stylesheet" href="assets/theme.css?v=20261211-phrase">
 <link rel="canonical" href="https://cinelva.app/">
 <style id="cinelva-modal-compact-20261017">
 
@@ -1208,4 +1208,4 @@ window.addEventListener("load",applyHeaderSearchParam);
 /* The month switcher belongs under the 上映中/公開予定/すべて control it depends on, not above it. */
 {const baseRenderCal=renderCal;renderCal=function(){const cal=document.querySelector(".calendar"),head=document.querySelector(".calHead");if(cal&&head&&head.parentElement!==cal)cal.prepend(head);baseRenderCal.apply(this,arguments);if(mode==="theatrical"&&head&&head.style.display!=="none"){const seg=document.querySelector("#dates .viewSeg");if(seg)seg.after(head)}}}
 </script>
-</body></html>
+<script src="js/cinelva-phrase-break.js?v=20261211"></script></body></html>

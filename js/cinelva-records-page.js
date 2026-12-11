@@ -524,6 +524,7 @@
     if (tab === 'genres') renderGenres();
     if (tab === 'awards') renderAwards();
     if (tab === 'directors') renderDirectors();
+    if (tab === 'wrapped') globalThis.CinelvaWrapped?.mount($('wrappedView'), recordMovies().map(enriched), { genresOf: record => Insights.classifyGenres(record.genres).genres });
   }
   // Dashboard shortcuts use the same tab transition as the main navigation.
   document.getElementById('summaryView')?.addEventListener('click',event=>{

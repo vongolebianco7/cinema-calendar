@@ -1496,15 +1496,15 @@
     }
     state.movies=movieData.movies||[];state.awards=awardData.awards||[];state.awardCoverage=awardData.coverage||{};state.directors=directorData.directors||{};for(const director of Object.values(state.directors))for(const work of director.works||[]){if(!isDirectorCredit(work,director.name))continue;byId.set(String(work.id),{...work,director:work.director||director.name});}for(const movie of [...(awardData.catalog||[]),...state.movies]){const old=byId.get(String(movie.id))||{};byId.set(String(movie.id),{...globalThis.CinelvaGlobalSearch.filmMedium.mergeFilmMetadata(old,movie),poster:movie.poster||old.poster||'',year:movie.year||old.year||Number(String(movie.date||'').slice(0,4))||null});}state.movies=[...byId.values()];
     const extras=directorData.deferred?loadDirectorExtras():null;
-    let savedView='';try{savedView=sessionStorage.getItem(TAB_STORAGE_KEY)||'';}catch(_){}
+    let savedView='';
     // Wait only when the first screen needs artwork that the extras carry, so nothing visibly swaps.
     if(extras&&(savedView==='awards'||savedView==='watchlist'||/[?&]tab=/.test(location.search)||state.records.some(record=>{const id=String(record.tmdbId??record.tmdb_id??record.id);return !record.poster&&directorData.artwork.has(id)&&!byId.get(id)?.poster;})))await extras;
     populateYears();bindEvents();drawYearCalendar();
     extras?.then(()=>{if(savedView!=='awards')renderAwards();});
     // Restore the selected tab after a refresh, without affecting record deep links.
     try {
-      const savedTab = sessionStorage.getItem(TAB_STORAGE_KEY);
-      setTab(savedTab==='genres'||savedTab==='world'?'summary':(savedTab||'summary'));
+      try{sessionStorage.removeItem(TAB_STORAGE_KEY);}catch(_){}
+      setTab('summary');
     } catch (_) { /* Private browsing can disable storage. */ }
     const params=new URLSearchParams(location.search),requestedId=params.get('record'),requestedTitle=params.get('title');
     if(!requestedId&&!requestedTitle&&params.get('tab')==='watchlist')setTab('watchlist');

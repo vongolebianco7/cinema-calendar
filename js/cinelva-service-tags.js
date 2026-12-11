@@ -2,9 +2,9 @@
 (()=>{
  const MAIN={"Netflix":["Netflix","netflix"],"Prime Video":["Prime","prime"],"Amazon Prime Video":["Prime","prime"],"U-NEXT":["U-NEXT","unext"],"Hulu":["Hulu","hulu"],"Disney+":["Disney+","disney"],"Disney Plus":["Disney+","disney"]};
  const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
- const chip=name=>{const main=MAIN[name];return '<span class="svcTag '+(main?main[1]:"other")+'">'+esc(main?main[0]:name)+'</span>'};
- const list=names=>'<span class="svcTags">'+[...new Set(names||[])].map(chip).join("")+'</span>';
- globalThis.CinelvaServiceTags={chip,list};
+ const norm=name=>String(name??"").replace(/\s+(Standard\s+)?with Ads$/i,"");const chip=name=>{name=norm(name);const main=MAIN[name];return '<span class="svcTag '+(main?main[1]:"other")+'">'+esc(main?main[0]:name)+'</span>'};
+ const list=names=>'<span class="svcTags">'+[...new Set((names||[]).map(x=>{const n=norm(x),m=MAIN[n];return m?m[0]:n}))].map(chip).join("")+'</span>';
+ const isMain=name=>!!MAIN[norm(name)];globalThis.CinelvaServiceTags={chip,list,isMain};
  if(globalThis.document?.head){
   const style=document.createElement("style");
   style.textContent=".svcTags{display:inline-flex;flex-wrap:wrap;gap:4px;vertical-align:middle;margin:2px 0}.svcTag{display:inline-block;font-size:12px;font-weight:700;line-height:1.5;color:#fff!important;background:#666;border-radius:4px;padding:1px 7px}.svcTag.netflix{background:#b20710}.svcTag.prime{background:#1a6fb5}.svcTag.unext{background:#222;border:1px solid #666}.svcTag.hulu{background:#1c7c54}.svcTag.disney{background:#123a7a}";

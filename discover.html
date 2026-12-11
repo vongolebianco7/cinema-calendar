@@ -182,9 +182,9 @@
 #watchNow .wnStatus:empty,.wnNotice:empty{display:none}.wnBody{padding:8px;flex:1}
 #watchNow .wnTitle{font-weight:750;line-height:1.35;font-size:13px;min-height:2.7em;overflow-wrap:anywhere}
 #watchNow .wnMeta{display:flex;gap:4px 7px;flex-wrap:wrap;margin-top:7px;color:var(--muted);font-size:12px;line-height:1.4}
-#watchNow .wnServices{display:flex;flex-wrap:wrap;gap:3px;align-content:flex-start;padding:2px 7px 8px;min-height:50px;text-decoration:none}
-#watchNow .wnChip{font-size:11px;font-weight:700;line-height:1.5;color:#fff;background:#666;border-radius:4px;padding:1px 5px}
-#watchNow .wnChip.netflix{background:#b20710}#watchNow .wnChip.prime{background:#1a6fb5}#watchNow .wnChip.unext{background:#222;border:1px solid #666}#watchNow .wnChip.hulu{background:#1c7c54}#watchNow .wnChip.disney{background:#123a7a}
+#watchNow .wnServices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;align-content:start;padding:2px 6px 6px;min-height:22px;text-decoration:none}
+#watchNow .wnChip{display:block;min-width:0;font-size:10px;font-weight:700;line-height:1.5;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:clip;color:#fff;background:#666;border-radius:4px;padding:1px 2px}
+#watchNow .wnChip.other{grid-column:1/-1;text-overflow:ellipsis}#watchNow .wnChip.netflix{background:#b20710}#watchNow .wnChip.prime{background:#1a6fb5}#watchNow .wnChip.unext{background:#222;border:1px solid #666}#watchNow .wnChip.hulu{background:#1c7c54}#watchNow .wnChip.disney{background:#123a7a}
 #watchNow .wnSource{color:var(--muted);font-size:12px;text-align:right;margin:6px 0 0}
 #watchNow .cardMain{display:block;min-width:0;color:inherit;text-decoration:none}
 #watchNow .cinelva-review-slot{margin-top:auto;min-width:0}
@@ -192,7 +192,7 @@
 #watchNow .wnFoot{color:var(--muted);font-size:12px;line-height:1.6;margin:6px 0 0}
 @media(max-width:760px){#watchNow .wnHead h2{font-size:18px;margin:2px 0}#watchNow .wnNotice{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:2px 0 6px}#watchNow .viewTabs{margin:2px 0 6px}#watchNow .viewTab{min-height:40px}#watchNow .wnControls{gap:6px}#watchNow .wnSelect{height:40px}#watchNow .wnKind{min-height:40px;padding:8px 10px;flex:0 0 auto}#watchNow .wnKinds{padding-bottom:2px;scrollbar-width:none}}
 @media(max-width:760px){#watchNow .wnControls{grid-template-columns:1fr}#watchNow .wnKind{flex:1}#watchNow .wnGrid{gap:7px}#watchNow .wnBody{padding:6px}#watchNow .wnTitle{font-size:12.5px}}
-@media(max-width:370px){#watchNow .wnGrid{gap:6px}#watchNow .wnChip{font-size:10px}}
+@media(max-width:370px){#watchNow .wnGrid{gap:6px}#watchNow .wnChip{font-size:9.5px;letter-spacing:-.2px}}
 </style>
 <style id="cls-guard">@media(max-width:600px){.popularShelves{min-height:calc(100vw*1.1)}}#watchNow .wnMore[hidden]{display:none!important}#watchNow .wnGrid:empty{min-height:320px}#watchNow #streamingGrid,#watchNow #theatricalGrid{min-height:390px}#watchNow .wnSection[hidden]{display:none}</style>
 <style id="hide-counts">#theatricalCount,#streamingCount,#theatricalPopularStatus,#catalogPopularStatus{display:none!important}#streamingStatus{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}</style>

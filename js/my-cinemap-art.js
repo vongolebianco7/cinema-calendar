@@ -253,7 +253,7 @@ function posterArtworkUrl(movie){
 function artworkMovieTitle(movie){const original=String(movie?.original_title||movie?.originalTitle||movie?.original_name||'').trim();return artValue('artworkTitleMode')==='original'&&original?original:String(movie?.title||'')}
 function drawRankingMovie(ctx,m,x,y,width,height,columns,shape,font,fontScale,p){
   const rankWidth=columns===2?98:94;
-  const posterHeight=Math.min(height-16,columns===2?246:132),posterWidth=posterHeight*2/3;
+  const fill=!!(p&&p.posterFill),posterHeight=Math.min(height-(fill?8:16),columns===2?(fill?300:246):(fill?172:132)),posterWidth=posterHeight*2/3;
   const posterX=x+rankWidth,posterY=y+(height-posterHeight)/2;
   const image=artworkImage(posterArtworkUrl(m),m);
   if(image?.complete&&image.naturalWidth)ctx.drawImage(image,posterX,posterY,posterWidth,posterHeight);
@@ -413,9 +413,9 @@ async function openImageForSaving(){if(!artworkReady()){document.getElementById(
 async function shareArtwork(){const msg=document.getElementById('msg'),file=artworkFile;if(!file){msg.textContent='画像を準備中です。少し待ってからお試しください。';return}try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:artValue('title'),text:best10ShortShareText()+'\n'+CINELVA_BEST10_URL});countExport('share');msg.textContent='共有しました。'}else{downloadArtwork(file);msg.textContent='画像の共有に対応していないため、PNGを保存しました。'}}catch(e){if(e.name!=='AbortError')msg.textContent='共有できませんでした。「PNGを保存」をお試しください。'}}
 window.addEventListener('DOMContentLoaded',()=>{
   const s=document.createElement('script');
-  s.src='js/my-cinemap-tools.js?v=20261211-calm';
+  s.src='js/my-cinemap-tools.js?v=20261211-xmaspost';
   s.defer=true;
-  s.onload=()=>{const a=document.createElement('script');a.src='js/my-cinemap-art-direction.js?v=20261211-calm';a.defer=true;document.body.appendChild(a)};
+  s.onload=()=>{const a=document.createElement('script');a.src='js/my-cinemap-art-direction.js?v=20261211-xmaspost';a.defer=true;document.body.appendChild(a)};
   document.body.appendChild(s)
 });
 window.addEventListener('pagehide',()=>{if(artworkURL)URL.revokeObjectURL(artworkURL)});

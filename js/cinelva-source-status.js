@@ -4,6 +4,7 @@
  try{
   const response=await fetch('data/source-status.json',{cache:'no-store'});if(!response.ok)throw Error('status unavailable');
   const data=await response.json();if(!Array.isArray(data.sources)||!data.sources.length)throw Error('status empty');
+<<<<<<< HEAD
   const ja={
    'streaming-availability':{source:'TMDB（JustWatch提供）の配信情報',coverage:'日本向けの配信状況。作品ごとの確認日から7日を過ぎた情報は古いものとして扱います。全サービス・全作品の網羅ではありません。'},
    'streaming-premieres':{source:'各配信サービスの公式発表',coverage:'出典付きの配信開始予定のみ。現在の配信状況ではありません。'},
@@ -14,6 +15,10 @@
   };
   const isHidden=row=>/^disabled|^unavailable/.test(row.status||'')||/^theater-/.test(row.id||'');
   const nodes=data.sources.filter(row=>!isHidden(row)).map(base=>{const row={...base,...(ja[base.id]||{})};if(row.source)row.source=row.source.replace(/各記録のsource_url/g,'各記録に出典URLを保持');
+=======
+  const hidden=new Set(['theater-showtimes','theater-directory']);
+  const nodes=data.sources.filter(row=>!hidden.has(row.id)).map(row=>{
+>>>>>>> origin/main
    const article=document.createElement('article');article.className='source-status-item';article.dataset.sourceCategory=row.id;
    const title=document.createElement('h3');title.textContent=row.name||'情報源';article.append(title);
    const text=value=>{const p=document.createElement('p');p.textContent=value;article.append(p);};

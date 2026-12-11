@@ -52,7 +52,11 @@ const {chromium,webkit}=require('playwright'),{spawn}=require('child_process'),n
   assert.match(await link.getAttribute('href'),/\/credits.html#data-status$/);
   await link.click();await page.waitForURL('**/credits.html#data-status');
   await page.locator('[data-source-category="editorial-features"]').waitFor();
+<<<<<<< HEAD
   const expectedSourceCount=require('../quality/external-data-registry.json').categories.filter(c=>!['theater-schedules','theater-directory','映画館マスター'].includes(c.category)).length;
+=======
+  const expectedSourceCount=require('../quality/external-data-registry.json').categories.filter(c=>!['theater-schedules','theater-directory'].includes(c.category)).length;
+>>>>>>> origin/main
   assert.equal(await page.locator('.source-status-item').count(),expectedSourceCount);
   assert.equal(await page.locator('[data-source-category="theater-directory"],[data-source-category="theater-showtimes"]').count(),0);
   const tvStatus=await page.locator('[data-source-category="television-schedules"]').innerText();

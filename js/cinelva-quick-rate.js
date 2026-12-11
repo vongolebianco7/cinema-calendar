@@ -490,13 +490,17 @@ function attachInlineScore(button,movie) {
  // The controls start hidden (they keep their space) and show once the real card width is known, so a card never paints in the wrong layout first.
  const showControls=()=>{controls.__cinelvaShown=true;controls.style.removeProperty('visibility')};controls.__cinelvaReveal=showControls;
  const measureActions=()=>{const width=controls.getBoundingClientRect().width;if(!width)return null;const wide=width>=125;return controls.dataset.actionLayout!==(wide?'wide':'stacked')?()=>applyActionGeometry(wide):null};
- applyActionGeometry(true);controls.style.setProperty('visibility','hidden','important');
+ // On phones the cards are narrow, so start in that layout instead of building the wide one and rebuilding it a moment later.
+ applyActionGeometry(!(typeof window!=='undefined'&&window.innerWidth<640));controls.style.setProperty('visibility','hidden','important');
  // Late CSS can still change a card's width right after it is mounted; reveal once the width has stayed the same for three frames (or after 1.5s).
  {const pending=window.__cinelvaSettle||(window.__cinelvaSettle=new Map());pending.set(controls,{width:-1,same:0,frames:0});
   if(pending.size===1){const tick=()=>{const entries=[...pending.entries()].map(([el,st])=>[el,st,el.getBoundingClientRect().width]);
+   // Read every card first and write afterwards, so the browser lays out once per frame instead of once per card.
+   const writes=[];
    for(const [el,st,width] of entries){st.frames++;if(width&&width===st.width)st.same++;else st.same=0;st.width=width;
-    if(width&&el.__cinelvaMeasureActions){const write=el.__cinelvaMeasureActions();if(write&&write!==el.__cinelvaReveal)write()}
-    if(st.same>=3||st.frames>90){pending.delete(el);el.__cinelvaReveal&&el.__cinelvaReveal()}}
+    if(width&&el.__cinelvaMeasureActions){const write=el.__cinelvaMeasureActions();if(write&&write!==el.__cinelvaReveal)writes.push(write)}}
+   for(const write of writes)write();
+   for(const [el,st] of entries){if(st.same>=3||st.frames>90){pending.delete(el);el.__cinelvaReveal&&el.__cinelvaReveal()}}
    if(pending.size)requestAnimationFrame(tick)};requestAnimationFrame(tick)}}
  // Measure every card mounted in this pass before writing any, so layout runs once instead of once per card.
  const queue=window.__cinelvaFitQueue||(window.__cinelvaFitQueue=[]);

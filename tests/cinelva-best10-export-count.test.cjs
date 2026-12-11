@@ -28,7 +28,7 @@ test('the kind cannot inject anything into the path', () => {
 });
 
 test('every successful export route is counted', () => {
-  for (const call of ["countExport('download')", "countExport(isX?'share-x':'share-ig')", "countExport('share')", "countExport('share-sheet')"]) {
+  for (const call of ["countExport('download')", "countExport(isX?'share-x':'share-ig')", "countExport('share')", "countExport('share-sheet')", "countExport('dialog')"]) {
     assert.ok(source.includes(call), call);
   }
 });

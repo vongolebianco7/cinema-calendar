@@ -18,7 +18,7 @@ test('the font choices stay distinct and the retired serif renders as the sans',
 });
 test('My Best 10 cache-busts the updated typography renderer',()=>{
  const html=fs.readFileSync('my-best10.html','utf8');
- assert.match(html,/js\/my-cinemap-art\.js\?v=20261212-posters2/);
+ assert.match(html,/js\/my-cinemap-art\.js\?v=20261212-layouts/);
 });
 test('cinema ranking uses larger numbers, clipped star shapes, and the original black emblem',()=>{
  const art=fs.readFileSync('js/my-cinemap-art.js','utf8'),templates=fs.readFileSync('js/my-cinemap-cinema-templates.js','utf8');
@@ -95,7 +95,7 @@ test('My Best 10 candidate cards fit a horizontal mobile scroller',()=>{
  assert.match(css,/@media\(max-width:600px\)/);
  assert.match(css,/\.results\{max-height:min\(62vh,560px\)\}/);
 });
-for(const theme of ['minimal','noir','burgundy','cinema-projector','cinema-theater','cinema-archive'])test(`${theme}: posters and official emblem; no year/director, including saved records`,()=>{
+for(const theme of ['minimal','noir','cinema-projector','cinema-theater','cinema-archive'])test(`${theme}: posters and official emblem; no year/director, including saved records`,()=>{
  const r=renderer();r.elements.theme.value=theme;
  const movies=[{title:'Film One',year:2024,director:'Director One',poster:'https://image.tmdb.org/t/p/w342/poster.jpg'}];r.context.picks=movies;
  r.context.drawArtwork(movies);r.load();r.calls.text=[];r.calls.draws=[];r.context.drawArtwork(movies);

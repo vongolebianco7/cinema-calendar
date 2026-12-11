@@ -21,9 +21,7 @@
   const cinemaThemes=[
     {id:'cinema-projector',label:'Cinema Projector',desc:'映写機とフィルムのクラシックシネマ',asset:'assets/105DE5C4-9F65-41AF-A72F-0731A88CA8E6.png'},
     {id:'cinema-theater',label:'Theater Curtain',desc:'赤い幕と客席の劇場スタイル',asset:'assets/309A0142-0B8A-4070-A341-63A2446D0CBE.png'},
-    {id:'cinema-archive',label:'Film Archive',desc:'フィルムリールと映写室のアーカイブ',asset:'assets/99AFA977-5A97-4544-A7AD-60E16A93F874.png'},
-    {id:'poster-mosaic',label:'Poster Mosaic',desc:'10本を同じ大きさで敷き詰め、題名一覧つき',asset:''},
-    {id:'poster-tiers',label:'Poster Tiers',desc:'1〜3位を大きく、段ごとに小さく',asset:''}
+    {id:'cinema-archive',label:'Film Archive',desc:'フィルムリールと映写室のアーカイブ',asset:'assets/99AFA977-5A97-4544-A7AD-60E16A93F874.png'}
   ];
 
   localStorage.removeItem('cinemap-my-cinema-background');
@@ -46,8 +44,6 @@
     .cinemaTemplatePreview{padding:0!important;border-color:#8d744d!important;background-size:cover!important;background-position:center!important}
     .cinemaTemplatePreview[data-preview-theme="cinema-projector"]{background:linear-gradient(145deg,#f0e6d3 0%,#c7a879 52%,#6d5135 100%)!important}
     .cinemaTemplatePreview[data-preview-theme="cinema-theater"]{background:linear-gradient(90deg,#6a171b 0 20%,#08131e 34% 66%,#6a171b 80% 100%)!important;box-shadow:inset 0 0 0 2px #b89254!important}
-    .cinemaTemplatePreview[data-preview-theme="poster-mosaic"]{background:linear-gradient(#e0b86e,#e0b86e) 8% 12%/20% 24% no-repeat,linear-gradient(#5b6370,#5b6370) 30% 12%/20% 24% no-repeat,linear-gradient(#5b6370,#5b6370) 52% 12%/20% 24% no-repeat,linear-gradient(#5b6370,#5b6370) 74% 12%/20% 24% no-repeat,linear-gradient(#5b6370,#5b6370) 8% 38%/20% 24% no-repeat,linear-gradient(#5b6370,#5b6370) 30% 38%/20% 24% no-repeat,linear-gradient(#5b6370,#5b6370) 52% 38%/20% 24% no-repeat,linear-gradient(#5b6370,#5b6370) 74% 38%/20% 24% no-repeat,linear-gradient(#5b6370,#5b6370) 8% 64%/20% 24% no-repeat,linear-gradient(#5b6370,#5b6370) 30% 64%/20% 24% no-repeat,#0d1014!important}
-    .cinemaTemplatePreview[data-preview-theme="poster-tiers"]{background:linear-gradient(#e0b86e,#e0b86e) 10% 10%/26% 30% no-repeat,linear-gradient(#5b6370,#5b6370) 38% 10%/26% 30% no-repeat,linear-gradient(#5b6370,#5b6370) 66% 10%/26% 30% no-repeat,linear-gradient(#5b6370,#5b6370) 10.0% 43%/19% 24% no-repeat,linear-gradient(#5b6370,#5b6370) 30.5% 43%/19% 24% no-repeat,linear-gradient(#5b6370,#5b6370) 51.0% 43%/19% 24% no-repeat,linear-gradient(#5b6370,#5b6370) 71.5% 43%/19% 24% no-repeat,linear-gradient(#5b6370,#5b6370) 10.0% 70%/19% 24% no-repeat,linear-gradient(#5b6370,#5b6370) 30.5% 70%/19% 24% no-repeat,linear-gradient(#5b6370,#5b6370) 51.0% 70%/19% 24% no-repeat,#0d1014!important}
     .cinemaTemplatePreview[data-preview-theme="cinema-archive"]{background:radial-gradient(circle at 20% 24%,transparent 0 9px,#9e7b4f 10px 12px,transparent 13px),linear-gradient(145deg,#2a241d,#0f1115)!important}
     .cinemaTemplateCard{border-color:#5a4a35!important}.cinemaTemplateCard small{color:#c7b79e}
 
@@ -182,7 +178,7 @@
     });
     const saved=localStorage.getItem(CINEMA_THEME_KEY);
     if(cinemaThemes.some(item=>item.id===saved)){theme.value=saved;syncThemeChoices();scheduleArtworkRender(0)}
-    const hint=document.querySelector('.templateHint');if(hint)hint.textContent='Editorial 3種 + Cinema 5種';
+    const hint=document.querySelector('.templateHint');if(hint)hint.textContent='Editorial 3種 + Cinema 3種';
   }
 
   async function fillDirector(movie){
@@ -221,7 +217,7 @@
   }
 
   const renderer=document.createElement('script');
-  renderer.src='js/my-cinemap-cinema-templates.js?v=20261212-posters2';
+  renderer.src='js/my-cinemap-cinema-templates.js?v=20261212-layouts';
   renderer.defer=true;renderer.onload=mount;renderer.onerror=mount;document.body.appendChild(renderer);
   window.CinemapArtDirection={hydrateMissingDirectors,scheduleDirectorHydration,mountFontPicker,mountCinemaTemplates,removeDeprecatedTemplates,markEditorRanking,bindExportControlsToEnhancedRender,bindLightweightTextInputs,scheduleArtworkRender,strengthenArtworkTypography,removePosterExplanationCopy};
 })();

@@ -1,26 +1,26 @@
-/* My Best 10 poster templates (posters are never cropped to a taller frame; 2:3 cells):
-   poster-mosaic = 4x3 grid + index, poster-tiers = tiers + index. */
+/* My Best 10 poster layouts (selected under "レイアウト"; the chosen template only supplies the background and colors).
+   posters are never cropped to a taller frame (2:3 cells): mosaic = 4x3 grid + index, tiers = size tiers + index. */
 (()=>{
-  const THEMES=['poster-mosaic','poster-tiers'];
+  const LAYOUT_KEYS=['mosaic','tiers'];
   const GAP=14,CW=1600;
-  const palette={bg:'#0d1014',fg:'#fffdf8',muted:'#eee2cf',line:'#c5a46e',accent:'#e0b86e',border:'#c5a46e',dark:true};
+  let pal={dark:true,fg:'#fffdf8',muted:'#eee2cf',line:'#c5a46e',accent:'#e0b86e'};
   function roundRect(ctx,x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)}
   function drawPoster(ctx,m,x,y,w,h){
-    ctx.save();roundRect(ctx,x,y,w,h,14);ctx.clip();ctx.fillStyle='#1c2128';ctx.fillRect(x,y,w,h);
+    ctx.save();roundRect(ctx,x,y,w,h,14);ctx.clip();ctx.fillStyle=pal.dark?'#1c2128':'#ddd3c2';ctx.fillRect(x,y,w,h);
     const img=artworkImage(posterArtworkUrl(m),m);
     if(img?.complete&&img.naturalWidth){const s=Math.max(w/img.naturalWidth,h/img.naturalHeight),sw=w/s,sh=h/s;ctx.drawImage(img,(img.naturalWidth-sw)/2,(img.naturalHeight-sh)/2,sw,sh,x,y,w,h)}
-    if(!(img?.complete&&img.naturalWidth)){const t=artworkMovieTitle(m);ctx.fillStyle='#fffdf8';ctx.textAlign='center';ctx.textBaseline='middle';const fit=fittedLines(ctx,t,w-40,4,w>400?54:34,22,artSans,700);writeLines(ctx,t,x+w/2,y+h/2-fit.lines.length*fit.size*.55,w-40,4,w>400?54:34,22,artSans,700,1.12)}
+    if(!(img?.complete&&img.naturalWidth)){const t=artworkMovieTitle(m);ctx.fillStyle=pal.fg;ctx.textAlign='center';ctx.textBaseline='middle';const fit=fittedLines(ctx,t,w-40,4,w>400?54:34,22,artSans,700);writeLines(ctx,t,x+w/2,y+h/2-fit.lines.length*fit.size*.55,w-40,4,w>400?54:34,22,artSans,700,1.12)}
     ctx.restore();
   }
   function badge(ctx,slot,rank,size){const x=slot.x,y=slot.y;
     /* Refined rank mark: a small dark tab on the poster's top-left corner with a serif numeral and a thin gold rule. */
     const big=size>40,fs=big?76:52,tw=big?(rank>9?112:84):(rank>9?96:66),th=big?104:78;
     ctx.save();roundRect(ctx,slot.x,slot.y,slot.w,slot.h,slot.r);ctx.clip();
-    const g=ctx.createLinearGradient(x,y,x,y+th);g.addColorStop(0,'rgba(10,12,15,.94)');g.addColorStop(1,'rgba(10,12,15,.78)');
+    const g=ctx.createLinearGradient(x,y,x,y+th);if(pal.dark){g.addColorStop(0,'rgba(10,12,15,.94)');g.addColorStop(1,'rgba(10,12,15,.78)')}else{g.addColorStop(0,'rgba(250,244,234,.96)');g.addColorStop(1,'rgba(250,244,234,.82)')}
     ctx.fillStyle=g;ctx.fillRect(x,y,tw,th);
-    const gold=rank<=3?'#e6c27a':'rgba(255,253,248,.7)';
+    const gold=rank<=3?pal.accent:pal.line;
     ctx.fillStyle=gold;ctx.fillRect(x,y+th-3,tw,3);
-    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=rank<=3?'#e6c27a':'#fffdf8';
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=rank<=3?pal.accent:pal.fg;
     ctx.font=`500 ${fs}px ${artSerif}`;
     ctx.fillText(String(rank),x+tw/2,y+th/2-2);
     ctx.restore();
@@ -28,40 +28,54 @@
   const slot=(x,y,w,r)=>({x,y,w,h:w*1.5,r:r||15});
   const LAYOUTS={
     /* 4 columns x 3 rows, 10 posters, index in the last two cells. */
-    'poster-mosaic':()=>{const w=324,x0=(CW-(4*w+3*GAP))/2,h=w*1.5,slots=[];
+    mosaic:()=>{const w=324,x0=(CW-(4*w+3*GAP))/2,h=w*1.5,slots=[];
       for(let k=0;k<10;k++){const r=Math.floor(k/4),c=k%4;slots.push(slot(x0+c*(w+GAP),r*(h+GAP),w,k?15:18))}
       return{slots,idx:{x:x0+2*(w+GAP),y:2*(h+GAP),w:2*w+GAP,h},height:3*h+2*GAP}},
     /* Tier 1: 3 large; tier 2: 4 posters spanning the same width; tier 3: 3 posters flush left + index at the right. */
-    'poster-tiers':()=>{const w1=390,rowW=3*w1+2*GAP,x0=(CW-rowW)/2,w2=(rowW-3*GAP)/4,h1=w1*1.5,h2=w2*1.5,slots=[];
+    tiers:()=>{const w1=390,rowW=3*w1+2*GAP,x0=(CW-rowW)/2,w2=(rowW-3*GAP)/4,h1=w1*1.5,h2=w2*1.5,slots=[];
       for(let i=0;i<3;i++)slots.push(slot(x0+i*(w1+GAP),0,w1,i?15:18));
       for(let i=0;i<4;i++)slots.push(slot(x0+i*(w2+GAP),h1+GAP,w2));
       const y3=h1+h2+2*GAP;for(let i=0;i<3;i++)slots.push(slot(x0+i*(w2+GAP),y3,w2));
       return{slots,idx:{x:x0+3*(w2+GAP),y:y3,w:w2,h:h2},height:y3+h2}}
   };
-  function render(movies,THEME){
+  /* Background comes from the selected template: its image (cinema/christmas) or its editorial background. */
+  function drawTemplateBackground(ctx,w,h,theme){
+    const api=window.CinemapCinemaTemplates||{};
+    if(api.cinemaTemplates&&api.cinemaTemplates[theme]){
+      const p=api.paletteForTheme(theme);artPalettes[theme]=p;
+      const img=artworkImage(api.cinemaTemplates[theme]);
+      if(img.complete&&img.naturalWidth)api.drawImageCover(ctx,img,w,h);else{ctx.fillStyle='#111318';ctx.fillRect(0,0,w,h)}
+      return{p,image:true};
+    }
+    const p=artPalettes[theme]||artPalettes.minimal;
+    ({minimal:drawMinimal,noir:drawNoir,bluegray:drawBlueGray}[theme]||drawMinimal)(ctx,w,h,p);
+    const cb=artValue('cinemaBackground')||'none';drawCinemaBackground(ctx,w,h,cb);if(cb==='none')drawThemeIllustration(ctx,w,h,theme,p);
+    return{p,image:false};
+  }
+  function render(movies,LAYOUT,THEME){
     const c=document.getElementById('artCanvas'),ctx=c.getContext('2d');
     const fontKey=artValue('fontStyle')||'modern',font=artFonts[fontKey]||artFonts.modern;
     c.width=1600;c.height=2000;const w=1600,h=2000;
-    artPalettes[THEME]=palette;
-    ctx.fillStyle=palette.bg;ctx.fillRect(0,0,w,h);
-    const g=ctx.createRadialGradient(w/2,0,100,w/2,0,1300);g.addColorStop(0,'rgba(224,184,110,.16)');g.addColorStop(1,'rgba(224,184,110,0)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-    ctx.textBaseline='top';ctx.textAlign='center';ctx.fillStyle=palette.fg;
+    const bg=drawTemplateBackground(ctx,w,h,THEME),palette=bg.p;pal=palette;
+    ctx.textBaseline='top';ctx.textAlign='center';ctx.fillStyle=palette.fg;ctx.globalAlpha=bg.image?0:1;
     const title=artValue('title').trim()||'私の2026年ベスト10';
     const th=writeLines(ctx,title,w/2,150,1300,2,112,52,font.title,font.titleWeight,1.04,true);
     const note=artValue('sub').trim();let top=150+th+70;
     if(note){ctx.fillStyle=palette.muted;const nh=writeLines(ctx,note,w/2,top-30,1200,2,48,34,artSans,600);top+=nh;ctx.fillStyle=palette.fg}
-    const items=(movies||[]).slice(0,10),L=LAYOUTS[THEME](),gridH=L.height;
+    ctx.globalAlpha=1;
+    const items=(movies||[]).slice(0,10),L=LAYOUTS[LAYOUT](),gridH=L.height;
     const footerY=h-120,titleBottom=top-70;
     top=Math.max(titleBottom+60,titleBottom+(footerY-20-titleBottom-gridH)/2);
+    if(bg.image){ctx.save();const sy=54,sb=Math.min(h-60,top+gridH+46);ctx.fillStyle=palette.dark?'rgba(4,6,8,.62)':'rgba(249,244,234,.80)';roundRect(ctx,28,sy,w-56,sb-sy,24);ctx.fill();ctx.restore();ctx.fillStyle=palette.fg;ctx.textBaseline='top';ctx.textAlign='center';writeLines(ctx,title,w/2,150,1300,2,112,52,font.title,font.titleWeight,1.04,true);if(note){ctx.fillStyle=palette.muted;writeLines(ctx,note,w/2,150+th+40,1200,2,48,34,artSans,600)}}
     const slots=L.slots.map(q=>({...q,y:q.y+top})),idx={...L.idx,y:L.idx.y+top};
     window.artworkCells=[];
-    if(!items.length){slots.forEach(q=>{roundRect(ctx,q.x,q.y,q.w,q.h,q.r);ctx.fillStyle='rgba(255,253,248,.05)';ctx.fill()});ctx.fillStyle=palette.muted;ctx.textAlign='center';ctx.font=`600 40px ${artSans}`;ctx.fillText('映画を追加すると、ここに表示されます',w/2,top+gridH/2)}
+    if(!items.length){slots.forEach(q=>{roundRect(ctx,q.x,q.y,q.w,q.h,q.r);ctx.fillStyle=palette.dark?'rgba(255,253,248,.05)':'rgba(0,0,0,.05)';ctx.fill()});ctx.fillStyle=palette.muted;ctx.textAlign='center';ctx.font=`600 40px ${artSans}`;ctx.fillText('映画を追加すると、ここに表示されます',w/2,top+gridH/2)}
     items.forEach((m,i)=>{const q=slots[i];window.artworkCells.push({x:q.x,y:q.y,w:q.w,h:q.h});drawPoster(ctx,m,q.x,q.y,q.w,q.h);badge(ctx,q,i+1,i===0?44:32)});
     // Title index: every title shrinks to fit its line instead of being cut off.
     const iw=idx.w,ih=idx.h,numW=Math.round(Math.min(74,iw*.2));
-    ctx.save();roundRect(ctx,idx.x,idx.y,iw,ih,15);ctx.fillStyle='rgba(255,253,248,.06)';ctx.fill();ctx.strokeStyle='rgba(197,164,110,.55)';ctx.lineWidth=2;ctx.stroke();ctx.clip();
+    ctx.save();roundRect(ctx,idx.x,idx.y,iw,ih,15);ctx.fillStyle=palette.dark?'rgba(255,253,248,.06)':'rgba(255,255,255,.55)';ctx.fill();ctx.strokeStyle=palette.line;ctx.lineWidth=2;ctx.stroke();ctx.clip();
     ctx.textAlign='left';ctx.textBaseline='middle';const line=ih/10.6,pd=Math.round(Math.min(22,iw*.05));
-    items.forEach((m,i)=>{const y=idx.y+line*(i+.8);ctx.fillStyle=i<3?'#e0b86e':palette.muted;ctx.font=`500 ${Math.round(Math.min(line*.66,iw*.12))}px ${artSerif}`;ctx.fillText(String(i+1),idx.x+pd,y);ctx.fillStyle=palette.fg;
+    items.forEach((m,i)=>{const y=idx.y+line*(i+.8);ctx.fillStyle=i<3?palette.accent:palette.muted;ctx.font=`500 ${Math.round(Math.min(line*.66,iw*.12))}px ${artSerif}`;ctx.fillText(String(i+1),idx.x+pd,y);ctx.fillStyle=palette.fg;
       const t=artworkMovieTitle(m),maxW=iw-numW-pd-pd;let fs=Math.round(Math.min(line*.56,40));const setF=()=>{ctx.font=`${font.movieWeight||600} ${fs}px ${font.movie}`};setF();
       while(fs>15&&ctx.measureText(t).width>maxW){fs--;setF()}
       let u=t;while(u.length>2&&ctx.measureText(u).width>maxW)u=u.slice(0,-1);if(u!==t)u=u.replace(/.$/,'…');ctx.fillText(u,idx.x+pd+numW,y)});
@@ -70,13 +84,17 @@
     c.setAttribute('aria-label',title+'。'+items.map((m,i)=>(i+1)+'位 '+artworkMovieTitle(m)).join('、'));
     if(window.CinemapCinemaTemplates?.scheduleArtworkBlob)window.CinemapCinemaTemplates.scheduleArtworkBlob(c);
   }
+  let tries=0;
   function install(){
-    if(!window.CinemapCinemaTemplates){setTimeout(install,40);return}
-    const previous=drawArtwork;
-    drawArtwork=function(movies){
-      const THEME=artValue('theme')||'';if(!THEMES.includes(THEME))return previous(movies);
+    /* Wrap last (outermost): wait for the template and art-direction wrappers, which also replace drawArtwork. */
+    const ready=window.CinemapCinemaTemplates&&/baseFillText/.test(String(window.drawArtwork));
+    if(!ready&&tries++<80){setTimeout(install,60);return}
+    if(!window.CinemapCinemaTemplates)return;
+    const previous=window.drawArtwork;
+    window.drawArtwork=drawArtwork=function(movies){
+      const LAYOUT=artValue('layout')||'';if(!LAYOUT_KEYS.includes(LAYOUT))return previous(movies);const THEME=artValue('theme')||'minimal';
       artworkMovies=(movies||[]).slice(0,10);artworkRatingLookup=buildArtworkRatingLookup(artworkMovies);
-      render(movies,THEME);
+      render(movies,LAYOUT,THEME);
     };
   }
   install();

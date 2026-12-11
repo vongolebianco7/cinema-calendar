@@ -439,7 +439,7 @@
         fallback.textContent = "ポスター未確認";
         parent.append(fallback);
       }
-      if (fallback){fallback.hidden = false;fallback.style.removeProperty('display');}
+      if (fallback){fallback.hidden = false;if ('posterAwaiting' in fallback.dataset){fallback.style.setProperty('display','flex');delete fallback.dataset.posterAwaiting;}else fallback.style.removeProperty('display');}
     };
     image.addEventListener("load", show);
     image.addEventListener("error", async () => {
@@ -512,10 +512,13 @@
       fallback = document.createElement("span");
       fallback.dataset.posterFallback = "";
       fallback.textContent = "ポスター未確認";
-      fallback.style.cssText = "display:flex;align-items:center;justify-content:center;min-height:100%;padding:8px;color:#aaa;font-size:12px;text-align:center";
+      // With a known poster URL the label stays out of sight until the image actually fails, so cards don't flash "ポスター未確認" while it loads.
+      const awaiting = Boolean(posterFor(m));
+      if (awaiting) fallback.dataset.posterAwaiting = "";
+      fallback.style.cssText = (awaiting ? "display:none;" : "display:flex;") + "align-items:center;justify-content:center;min-height:100%;padding:8px;color:#aaa;font-size:12px;text-align:center";
       container.appendChild(fallback);
     }
-    fallback.hidden = false;
+    if (!("posterAwaiting" in fallback.dataset)) fallback.hidden = false;
     if(id(m))container.dataset.nowFilmId=id(m);
     const apply = (url) => {
       if (!url || !container.isConnected) return;

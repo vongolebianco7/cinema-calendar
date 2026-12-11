@@ -1,0 +1,127 @@
+'use strict';
+// Generates one static, crawlable page per work (/movie/<tmdb id>/), plus sitemap.xml and robots.txt.
+// Pages carry only factual metadata already shipped in data/ (no synopsis, no poster, no ratings),
+// so they respect COMPLIANCE.md. The interactive detail view stays in search.html?id=<id>.
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ORIGIN = 'https://cinelva.app';
+const OG_IMAGE = `${ORIGIN}/assets/cinelva-og.png?v=20261201-icon`;
+const STATIC_ROUTES = ['/', '/discover', '/experience', '/theaters', '/rankings', '/specials', '/revivals', '/my-best10', '/poster-quiz'];
+
+const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const readJson = (root, name) => {
+  try { return JSON.parse(fs.readFileSync(path.join(root, 'data', name), 'utf8')); } catch { return null; }
+};
+const toId = value => {
+  const n = Number(value);
+  return Number.isSafeInteger(n) && n > 0 && n < 1e8 ? String(n) : '';
+};
+const year = value => (String(value || '').match(/^(\d{4})/) || [])[1] || '';
+const list = value => (Array.isArray(value) ? value : []).map(v => String(v || '').trim()).filter(Boolean);
+
+function collectWorks(root) {
+  const byId = new Map();
+  const add = (movie, extra = {}) => {
+    const id = toId(movie?.tmdbId ?? movie?.tmdb_id ?? movie?.id);
+    const title = String(movie?.title || '').trim();
+    if (!id || !title) return;
+    const prev = byId.get(id) || {};
+    byId.set(id, {
+      id,
+      title: prev.title || title,
+      originalTitle: prev.originalTitle || String(movie.original_title || '').trim(),
+      year: prev.year || year(movie.date || movie.release_date || movie.year || movie.release_year),
+      director: prev.director || String(movie.director || '').trim(),
+      cast: prev.cast?.length ? prev.cast : list(movie.cast).slice(0, 4),
+      runtime: prev.runtime || (Number(movie.runtime) > 0 ? Number(movie.runtime) : 0),
+      genres: prev.genres?.length ? prev.genres : list(movie.genres).slice(0, 4),
+      ...extra,
+    });
+  };
+  for (const movie of readJson(root, 'movies.json')?.movies || []) add(movie);
+  for (const movie of readJson(root, 'now_playing.json')?.movies || []) add(movie, { nowPlaying: true });
+  for (const movie of readJson(root, 'discover-catalog.json')?.movies || []) add(movie);
+  const availability = readJson(root, 'availability.json') || {};
+  const watch = availability.movies || {};
+  for (const work of byId.values()) {
+    const entry = watch[work.id];
+    if (!entry) continue;
+    work.flatrate = list(entry.flatrate);
+    work.rent = list(entry.rent);
+    work.checkedAt = String(entry.checked_at || '').slice(0, 10);
+    work.year = work.year || year(entry.jp_release_date || entry.year);
+    work.runtime = work.runtime || (Number(entry.runtime) > 0 ? Number(entry.runtime) : 0);
+  }
+  return { works: [...byId.values()], generatedAt: String(availability.generated_at || '').slice(0, 10) };
+}
+
+// A page needs something beyond a bare title to be worth indexing.
+const hasSubstance = work => Boolean(work.director || work.cast.length || work.flatrate?.length || work.rent?.length);
+
+function renderPage(work) {
+  const label = work.year ? `${work.title}（${work.year}）` : work.title;
+  const pageTitle = `${label}｜上映・配信情報 | Cinelva`;
+  const facts = [];
+  if (work.director) facts.push(`監督：${work.director}`);
+  if (work.cast.length) facts.push(`出演：${work.cast.join('、')}`);
+  if (work.runtime) facts.push(`上映時間：${work.runtime}分`);
+  if (work.genres.length) facts.push(`ジャンル：${work.genres.join('、')}`);
+  const watch = [];
+  if (work.flatrate?.length) watch.push(`見放題：${work.flatrate.join('、')}`);
+  if (work.rent?.length) watch.push(`レンタル：${work.rent.join('、')}`);
+  const description = [`${label}の上映・配信情報。`, work.director ? `監督：${work.director}。` : '', watch[0] ? `${watch[0]}。` : '', '上映方式のおすすめはCinelvaで確認。'].join('');
+  const url = `${ORIGIN}/movie/${work.id}/`;
+  const jsonLd = {
+    '@context': 'https://schema.org', '@type': 'Movie', name: work.title, url,
+    ...(work.originalTitle && work.originalTitle !== work.title ? { alternateName: work.originalTitle } : {}),
+    ...(work.year ? { datePublished: work.year } : {}),
+    ...(work.director ? { director: { '@type': 'Person', name: work.director } } : {}),
+    ...(work.cast.length ? { actor: work.cast.map(name => ({ '@type': 'Person', name })) } : {}),
+  };
+  const detail = `/search.html?id=${work.id}`;
+  return `<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${esc(pageTitle)}</title>
+<meta name="description" content="${esc(description)}">
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Cinelva">
+<meta property="og:title" content="${esc(pageTitle)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}">
+<meta property="og:image" content="${OG_IMAGE}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${OG_IMAGE}">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>
+<style>:root{color-scheme:dark light}body{margin:0;background:#0a0a0a;color:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Yu Gothic",sans-serif;line-height:1.7}main{max-width:720px;margin:auto;padding:28px 18px 60px}a{color:inherit}h1{font-size:26px;line-height:1.35;margin:0 0 4px}.orig{color:#999;margin:0 0 18px}ul{padding:0;margin:0 0 22px;list-style:none}li{padding:8px 0;border-top:1px solid #292929}.cta{display:block;text-align:center;background:#f5f5f5;color:#0a0a0a;border-radius:12px;padding:14px;font-weight:800;text-decoration:none;margin:22px 0 10px}.sub{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:#aaa}.note{font-size:12px;color:#777;margin-top:26px}@media(prefers-color-scheme:light){body{background:#f8f6f1;color:#242521}.orig,.sub,.note{color:#64645d}li{border-color:#d4d0c7}.cta{background:#242521;color:#f8f6f1}}</style>
+</head><body><main>
+<p class="sub"><a href="/">Cinelva</a></p>
+<h1>${esc(label)}</h1>
+${work.originalTitle && work.originalTitle !== work.title ? `<p class="orig">${esc(work.originalTitle)}</p>` : '<p class="orig"></p>'}
+<ul>${[...facts, ...watch].map(line => `<li>${esc(line)}</li>`).join('')}</ul>
+<a class="cta" href="${detail}">Cinelvaで上映方式・配信の詳細を見る</a>
+<div class="sub"><a href="/experience">上映方式ガイド</a><a href="/discover">映画作品を探す</a><a href="/">カレンダー</a></div>
+<p class="note">${work.checkedAt ? `配信状況の確認日：${esc(work.checkedAt)}。` : ''}情報は変更される場合があります。This product uses the TMDB API but is not endorsed or certified by TMDB. <a href="/credits.html">クレジット</a></p>
+</main></body></html>
+`;
+}
+
+function renderSitemap(works, lastmod) {
+  const mod = lastmod ? `<lastmod>${lastmod}</lastmod>` : '';
+  const urls = [...STATIC_ROUTES.map(route => `${ORIGIN}${route}`), ...works.map(work => `${ORIGIN}/movie/${work.id}/`)];
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${esc(u)}</loc>${mod}</url>`).join('\n')}\n</urlset>\n`;
+}
+
+const ROBOTS = `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`;
+
+function writeMoviePages(root, output) {
+  const { works: all, generatedAt } = collectWorks(root);
+  const works = all.filter(hasSubstance).sort((a, b) => Number(a.id) - Number(b.id));
+  for (const work of works) {
+    const dir = path.join(output, 'movie', work.id);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'index.html'), renderPage(work));
+  }
+  fs.writeFileSync(path.join(output, 'sitemap.xml'), renderSitemap(works, generatedAt));
+  fs.writeFileSync(path.join(output, 'robots.txt'), ROBOTS);
+  return { pages: works.length, skipped: all.length - works.length };
+}
+
+module.exports = { collectWorks, hasSubstance, renderPage, renderSitemap, writeMoviePages, ROBOTS };

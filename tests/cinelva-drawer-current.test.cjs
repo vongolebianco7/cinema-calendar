@@ -9,3 +9,8 @@ test('drawer marks the current page for both .html and Cloudflare pretty URLs, a
   assert.doesNotMatch(src,/gDrawerGroup\{[^}]*border-top:2px/);
   assert.match(src,/gDrawerGroup\{[^}]*background:rgba\(184,147,79,\.2\)/);
 });
+test('the current drawer item is marked with a quiet dot, not a band or label',()=>{
+  assert.match(src,/a\[aria-current="page"\]::after\{content:"";[^}]*border-radius:50%/);
+  assert.doesNotMatch(src,/content:"表示中"/);
+  assert.doesNotMatch(src,/a\[aria-current="page"\]\{[^}]*background:/);
+});

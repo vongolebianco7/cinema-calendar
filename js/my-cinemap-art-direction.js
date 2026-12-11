@@ -1,7 +1,7 @@
 /* My Cinelva art-direction controls: compact editor, fonts, uploaded cinema templates, and director hydration. */
 (() => {
   const FONT_KEY='cinemap-my-font-style';
-  const FONT_VALUES=['modern','clean','classic','marquee'];
+  const FONT_VALUES=['modern','clean','classic','dela','reggae','stick'];
   // 'modern' stays readable from older saves and backups.
   const currentFont=value=>value==='modern'?'clean':value;
   const CINEMA_THEME_KEY='cinemap-my-cinema-theme';
@@ -151,17 +151,19 @@
     if(!options)return;
     const label=document.createElement('label');
     label.className='fontStyleField';
-    label.innerHTML='フォント<select id="fontStyle"><option value="clean" selected>Clean Sans</option><option value="classic">Cinema Rounded</option><option value="marquee">Marquee Caps</option></select>';
+    label.innerHTML='フォント<select id="fontStyle"><option value="clean" selected>Clean Sans</option><option value="classic">Cinema Rounded</option><option value="dela">Poster Black</option><option value="reggae">Reggae Pop</option><option value="stick">Stick Block</option></select>';
     options.appendChild(label);
-    try{if(window.FontFace&&document.fonts){const face=new FontFace('Bebas Neue','url(assets/fonts/bebas-neue-latin-400.woff2) format("woff2")',{weight:'400 700',style:'normal'});face.load().then(f=>{document.fonts.add(f);if(document.getElementById('fontStyle')?.value==='marquee')scheduleArtworkRender(0)}).catch(()=>{})}}catch{}
+    const POSTER_FONTS={dela:['Dela Gothic One','assets/fonts/dela-gothic-one-jis-400.woff2'],reggae:['Reggae One','assets/fonts/reggae-one-jis-400.woff2'],stick:['Stick','assets/fonts/stick-jis-400.woff2']};
+    const posterFontLoads={};
+    const loadPosterFont=key=>{const def=POSTER_FONTS[key];if(!def||!window.FontFace||!document.fonts)return;if(!posterFontLoads[key])posterFontLoads[key]=new FontFace(def[0],'url('+def[1]+') format("woff2")',{style:'normal'}).load().then(face=>{document.fonts.add(face)}).catch(()=>{});posterFontLoads[key].then(()=>{if(document.getElementById('fontStyle')?.value===key)scheduleArtworkRender(0)})};
     const fontStyle=label.querySelector('#fontStyle');
     const savedValue=localStorage.getItem(FONT_KEY);
     if(FONT_VALUES.includes(savedValue))fontStyle.value=currentFont(savedValue);else localStorage.setItem(FONT_KEY,'clean');
-    fontStyle.onchange=()=>{localStorage.setItem(FONT_KEY,fontStyle.value);scheduleArtworkRender(0)};
+    fontStyle.onchange=()=>{localStorage.setItem(FONT_KEY,fontStyle.value);loadPosterFont(fontStyle.value);scheduleArtworkRender(0)};loadPosterFont(fontStyle.value);
     const saveBtn=document.getElementById('saveList');
     if(saveBtn){const originalSave=saveBtn.onclick;saveBtn.onclick=()=>{originalSave?.();try{const saved=JSON.parse(localStorage.getItem('cinemap-my-saved-list')||'null');if(saved){saved.font=fontStyle.value;localStorage.setItem('cinemap-my-saved-list',JSON.stringify(saved))}}catch{}}}
     const loadBtn=document.getElementById('loadList');
-    if(loadBtn){const originalLoad=loadBtn.onclick;loadBtn.onclick=()=>{originalLoad?.();try{const saved=JSON.parse(localStorage.getItem('cinemap-my-saved-list')||'null');if(saved&&FONT_VALUES.includes(saved.font)){fontStyle.value=currentFont(saved.font);localStorage.setItem(FONT_KEY,fontStyle.value);scheduleArtworkRender(0)}}catch{}scheduleDirectorHydration()}}
+    if(loadBtn){const originalLoad=loadBtn.onclick;loadBtn.onclick=()=>{originalLoad?.();try{const saved=JSON.parse(localStorage.getItem('cinemap-my-saved-list')||'null');if(saved&&FONT_VALUES.includes(saved.font)){fontStyle.value=currentFont(saved.font);localStorage.setItem(FONT_KEY,fontStyle.value);loadPosterFont(fontStyle.value);scheduleArtworkRender(0)}}catch{}scheduleDirectorHydration()}}
   }
 
   function mountCinemaTemplates(){
@@ -215,7 +217,7 @@
   }
 
   const renderer=document.createElement('script');
-  renderer.src='js/my-cinemap-cinema-templates.js?v=20261211-marquee';
+  renderer.src='js/my-cinemap-cinema-templates.js?v=20261211-posterfonts';
   renderer.defer=true;renderer.onload=mount;renderer.onerror=mount;document.body.appendChild(renderer);
   window.CinemapArtDirection={hydrateMissingDirectors,scheduleDirectorHydration,mountFontPicker,mountCinemaTemplates,removeDeprecatedTemplates,markEditorRanking,bindExportControlsToEnhancedRender,bindLightweightTextInputs,scheduleArtworkRender,strengthenArtworkTypography,removePosterExplanationCopy};
 })();

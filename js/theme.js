@@ -35,10 +35,10 @@
     if (!document.getElementById('cinelvaDrawerCurrentStyle')) {
       const style = document.createElement('style');
       style.id = 'cinelvaDrawerCurrentStyle';
-      style.textContent = '.gDrawer{overflow-y:auto;overscroll-behavior:contain}.gDrawer .gDrawerGroup{margin:22px 0 4px;padding:14px 4px 0;border-top:2px solid var(--line,#3a3d44);font-size:12px;font-weight:800;letter-spacing:.08em}.gDrawer .gDrawerHead+.gDrawerGroup{margin-top:0;padding-top:0;border-top:0}.gDrawer a[aria-current="page"]{position:relative;margin:2px 0;padding-left:16px;border-radius:8px;background:rgba(190,150,80,.18);box-shadow:inset 4px 0 0 #b8934f}.gDrawer a[aria-current="page"]::after{content:"表示中";float:right;font-size:11px;font-weight:800;opacity:.75;line-height:1.9}';
+      style.textContent = '.gDrawer{overflow-y:auto;overscroll-behavior:contain}.gDrawer .gDrawerGroup{display:table;margin:22px 0 2px;padding:3px 12px;border:0;border-radius:999px;background:rgba(184,147,79,.2);color:#6b4d0c;font-size:12px;font-weight:800;letter-spacing:.08em}html[data-theme="dark"] .gDrawer .gDrawerGroup{background:rgba(215,173,62,.2);color:#e8cd7a}.gDrawer .gDrawerHead+.gDrawerGroup{margin-top:0}.gDrawer a[aria-current="page"]{position:relative;margin:2px 0;padding-left:16px;border-radius:8px;background:rgba(190,150,80,.18);box-shadow:inset 4px 0 0 #b8934f}.gDrawer a[aria-current="page"]::after{content:"表示中";float:right;font-size:11px;font-weight:800;opacity:.75;line-height:1.9}';
       document.head.appendChild(style);
     }
-    const norm = path => path.replace(/index\.html$/, '').replace(/\/+$/, '/');
+    const norm = path => path.replace(/\.html$/, '').replace(/\/index$/, '').replace(/\/+$/, '');
     const here = norm(location.pathname);
     host.querySelectorAll('a[href]:not(.gBrand)').forEach(link => {
       let url; try { url = new URL(link.href); } catch (_) { return; }

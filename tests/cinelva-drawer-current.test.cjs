@@ -1,0 +1,11 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+const src=fs.readFileSync('js/theme.js','utf8');
+test('drawer marks the current page for both .html and Cloudflare pretty URLs, and groups use color, not rules',()=>{
+  const m=src.match(/const norm = (path => [^\n]+);/);assert.ok(m);const norm=eval(m[1]);
+  assert.equal(norm('/rankings.html'),norm('/rankings'));
+  assert.equal(norm('/index.html'),norm('/'));
+  assert.equal(norm('/my-cinelva/'),norm('/my-cinelva'));
+  assert.notEqual(norm('/rankings'),norm('/discover'));
+  assert.doesNotMatch(src,/gDrawerGroup\{[^}]*border-top:2px/);
+  assert.match(src,/gDrawerGroup\{[^}]*background:rgba\(184,147,79,\.2\)/);
+});

@@ -48,7 +48,7 @@ export async function GET(req:Request){const limited=rateLimited(req,90);if(limi
    const staffRows=d.movie_credits.crew.filter((x:any)=>x.job!=="Director"&&x.job!=="Thanks"&&!isDocumentaryOrShort(x)&&!shorts.has(Number(x.id)));
    const jobs=new Map<number,Set<string>>();for(const x of staffRows){const set=jobs.get(Number(x.id))||new Set<string>();set.add(JOBS[x.job]||String(x.job||""));jobs.set(Number(x.id),set);}
    const staff=films(staffRows).map(x=>({...x,jobs:[...(jobs.get(Number(x.id))||[])].filter(Boolean)}));
-   return json({person:{id:d.id,name:d.name,profile_path:d.profile_path||null,birthday:d.birthday||null,place_of_birth:d.place_of_birth||null,biography_ja:d.biography||"",source_url:`https://www.themoviedb.org/person/${id}`},credits:{director:films(d.movie_credits.crew,true),cast:films(d.movie_credits.cast.filter(x=>isAppearance(x)&&!isDocumentaryOrShort(x)&&!shorts.has(Number(x.id)))),staff},coverage:{source:"tmdb_movie_credits",truncated:false}});
+   return json({person:{id:d.id,name:d.name,profile_path:d.profile_path||null,birthday:d.birthday||null,place_of_birth:d.place_of_birth||null,biography_ja:d.biography||"",source_url:`https://www.themoviedb.org/person/${id}`},credits:{director:films(d.movie_credits.crew,true),cast:films(d.movie_credits.cast.filter((x:any)=>isAppearance(x)&&!isDocumentaryOrShort(x)&&!shorts.has(Number(x.id)))),staff},coverage:{source:"tmdb_movie_credits",truncated:false}});
   }catch{return json({error:"person unavailable"},{status:502})}
  }
  if(params.get("role")==="director"){

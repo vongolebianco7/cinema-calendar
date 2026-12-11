@@ -283,3 +283,12 @@ html[data-theme="light"] #discounts .heatRow button.heatName{background:var(--bg
 
 .discountOwn>summary{gap:10px;justify-content:space-between}.ownSummaryText{min-width:0}.ownIcons{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}.ownIcon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border-radius:50%;color:#fff;font-size:12px;font-weight:800;line-height:1}.ownCard .ownIcon{float:right;margin:0 0 4px 8px;width:30px;height:30px;font-size:14px}
 .discountOwnActions{display:flex;gap:8px;flex-wrap:wrap}.discountOwnActions #discountOwnClose{background:var(--ink,#111);color:var(--page,#fff);border-color:var(--ink,#111)}
+/* 最安バッジ: 表内のsmall(色=muted)に負けて黄色地に薄い文字になっていたのを濃い文字に固定 */
+#discounts .discountTable .discountPriceBadge{display:inline-block;color:#17130a;background:#d7ad3e;font-weight:800}
+/* 会員・カード選択は2列でコンパクトに */
+.discountOwnCards{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.ownCardBody{padding:8px 8px 8px 30px;gap:1px;font-size:11px;line-height:1.35;border-radius:10px}
+.ownCardBody::before{left:8px;top:9px;width:15px;height:15px;border-radius:4px}
+.ownCardBody strong{font-size:12px;overflow-wrap:anywhere}.ownCardBody small{font-size:10px}
+.ownCard .ownIcon{width:22px;height:22px;font-size:11px;margin:0 0 2px 4px}
+@media(min-width:760px){.discountOwnCards{grid-template-columns:repeat(3,minmax(0,1fr))}}

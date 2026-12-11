@@ -18,6 +18,8 @@ const artFonts={
   // and the clean geometric sans option.
   classic:{title:'"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Yu Gothic","Hiragino Sans",Meiryo,sans-serif',movie:'"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Yu Gothic","Hiragino Sans",Meiryo,sans-serif',titleWeight:400,movieWeight:400}
 };
+// Poster-style condensed caps for Latin text (Bebas Neue, OFL, bundled); Japanese falls back to a heavy gothic.
+artFonts.marquee={title:'"Bebas Neue","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif',movie:'"Bebas Neue","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif',titleWeight:700,movieWeight:700};
 // The former serif choice was retired; saved lists and backups that name it use the sans.
 artFonts.modern=artFonts.clean;
 const portraitTitleSize=84;
@@ -402,7 +404,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   const s=document.createElement('script');
   s.src='js/my-cinemap-tools.js?v=20261209-suggest';
   s.defer=true;
-  s.onload=()=>{const a=document.createElement('script');a.src='js/my-cinemap-art-direction.js?v=20261209-suggest';a.defer=true;document.body.appendChild(a)};
+  s.onload=()=>{const a=document.createElement('script');a.src='js/my-cinemap-art-direction.js?v=20261211-marquee';a.defer=true;document.body.appendChild(a)};
   document.body.appendChild(s)
 });
 window.addEventListener('pagehide',()=>{if(artworkURL)URL.revokeObjectURL(artworkURL)});

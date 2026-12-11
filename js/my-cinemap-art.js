@@ -307,6 +307,14 @@ function best10ShareText(){
   const lines=(artworkMovies||[]).map((m,i)=>(i+1)+'. '+artworkMovieTitle(m));
   return title+'\n'+lines.join('\n')+'\n\n#映画ベスト10 #Cinelva';
 }
+/* Counts a successful export in Cloudflare's own request analytics: one same-origin HEAD to a path that
+   serves nothing (/_m/...). Nothing about the person, list or image is sent; skipped on Do Not Track and previews. */
+function countExport(kind){
+  try{
+    if(navigator.doNotTrack==='1'||location.hostname!=='cinelva.app')return;
+    fetch('/_m/best10-export-'+String(kind).replace(/[^a-z-]/g,''),{method:'HEAD',cache:'no-store',keepalive:true,credentials:'omit'}).catch(()=>{});
+  }catch{}
+}
 function best10ShortShareText(){
   // The post announces the list; the image carries the ranking. The headline follows the title field.
   const title=(artValue('title')||'').trim(),year=(title.match(/(\d{4})\s*年/)||title.match(/\b((?:19|20)\d{2})\b/)||[])[1];
@@ -331,6 +339,7 @@ async function shareToSocial(target){
   if(navigator.canShare?.(payload)&&navigator.share){
     try{
       await navigator.share(payload);
+      countExport(isX?'share-x':'share-ig');
       msg.textContent=isX?'Xを選ぶと、画像付きで投稿できます。':(await copied?'キャプションをコピーしました。Instagramの投稿画面で貼り付けてください。':'Instagramを選んで投稿してください。');
     }catch(e){if(e?.name!=='AbortError')msg.textContent='共有できませんでした。「写真に保存」から保存して投稿してください。'}
     return;
@@ -398,10 +407,10 @@ function drawArtwork(movies){
   const revision=++artworkRevision;
   c.toBlob(blob=>{if(!blob||revision!==artworkRevision||!artworkReady())return;artworkFile=new File([blob],'my-cinelva.png',{type:'image/png'});document.getElementById('share').disabled=false},'image/png');
 }
-function downloadArtwork(file){if(artworkURL)URL.revokeObjectURL(artworkURL);artworkURL=URL.createObjectURL(file);const a=document.createElement('a');a.href=artworkURL;a.download='my-cinelva.png';document.body.append(a);a.click();a.remove()}
+function downloadArtwork(file){if(artworkURL)URL.revokeObjectURL(artworkURL);artworkURL=URL.createObjectURL(file);const a=document.createElement('a');a.href=artworkURL;a.download='my-cinelva.png';document.body.append(a);a.click();a.remove();countExport('download')}
 async function saveArtwork(){if(!artworkReady()){document.getElementById('msg').textContent='画像を準備中です。少し待ってからお試しください。';return}const msg=document.getElementById('msg');try{const file=artworkFile||await new Promise((resolve,reject)=>document.getElementById('artCanvas').toBlob(b=>b?resolve(new File([b],'my-cinelva.png',{type:'image/png'})):reject(new Error('encode')),'image/png'));downloadArtwork(file);msg.textContent='PNGをダウンロードしました。iPhoneでは「写真に保存」から画像を長押ししてください。'}catch{msg.textContent='画像を保存できませんでした。もう一度お試しください。'}}
-async function openImageForSaving(){if(!artworkReady()){document.getElementById('msg').textContent='画像を準備中です。少し待ってからお試しください。';return}const msg=document.getElementById('msg');try{const file=artworkFile||await new Promise((resolve,reject)=>document.getElementById('artCanvas').toBlob(b=>b?resolve(new File([b],'my-cinelva.png',{type:'image/png'})):reject(new Error('encode')),'image/png'));if(navigator.canShare?.({files:[file]})&&navigator.share){await navigator.share({files:[file],title:artValue('title')});msg.textContent='共有メニューから「写真に保存」を選べます。';return}}catch(e){if(e.name==='AbortError')return}const dialog=document.getElementById('saveImageDialog'),image=document.getElementById('saveImagePreview');image.src=document.getElementById('artCanvas').toDataURL('image/png');if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','')}
-async function shareArtwork(){const msg=document.getElementById('msg'),file=artworkFile;if(!file){msg.textContent='画像を準備中です。少し待ってからお試しください。';return}try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:artValue('title'),text:best10ShortShareText()+'\n'+CINELVA_BEST10_URL});msg.textContent='共有しました。'}else{downloadArtwork(file);msg.textContent='画像の共有に対応していないため、PNGを保存しました。'}}catch(e){if(e.name!=='AbortError')msg.textContent='共有できませんでした。「PNGを保存」をお試しください。'}}
+async function openImageForSaving(){if(!artworkReady()){document.getElementById('msg').textContent='画像を準備中です。少し待ってからお試しください。';return}const msg=document.getElementById('msg');try{const file=artworkFile||await new Promise((resolve,reject)=>document.getElementById('artCanvas').toBlob(b=>b?resolve(new File([b],'my-cinelva.png',{type:'image/png'})):reject(new Error('encode')),'image/png'));if(navigator.canShare?.({files:[file]})&&navigator.share){await navigator.share({files:[file],title:artValue('title')});countExport('share-sheet');msg.textContent='共有メニューから「写真に保存」を選べます。';return}}catch(e){if(e.name==='AbortError')return}const dialog=document.getElementById('saveImageDialog'),image=document.getElementById('saveImagePreview');image.src=document.getElementById('artCanvas').toDataURL('image/png');if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','')}
+async function shareArtwork(){const msg=document.getElementById('msg'),file=artworkFile;if(!file){msg.textContent='画像を準備中です。少し待ってからお試しください。';return}try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:artValue('title'),text:best10ShortShareText()+'\n'+CINELVA_BEST10_URL});countExport('share');msg.textContent='共有しました。'}else{downloadArtwork(file);msg.textContent='画像の共有に対応していないため、PNGを保存しました。'}}catch(e){if(e.name!=='AbortError')msg.textContent='共有できませんでした。「PNGを保存」をお試しください。'}}
 window.addEventListener('DOMContentLoaded',()=>{
   const s=document.createElement('script');
   s.src='js/my-cinemap-tools.js?v=20261211-posterfonts';

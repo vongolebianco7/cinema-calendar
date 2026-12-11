@@ -65,7 +65,7 @@ class RobotsGuardTests(unittest.TestCase):
             assert "各社の商標または登録商標" in html, page
             assert 'href="credits.html"' in html, page
         credits = (ROOT / "credits.html").read_text(encoding="utf-8")
-        assert 'id="trademarks"' in credits and 'id="theater-showtimes"' in credits
+        assert 'id="trademarks"' in credits and 'id="theater-showtimes"' not in credits
 
 
 if __name__ == "__main__":

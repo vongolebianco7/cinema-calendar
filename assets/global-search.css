@@ -11,7 +11,6 @@ body[data-person-search="true"] #grid,body[data-person-search="true"] #status{di
 .cinelva-person-tabs{gap:6px;margin:14px 0 8px}
 html body .cinelva-person-tabs button{min-height:40px;padding:6px 14px;font-size:14px;border:1px solid var(--line,#444);background:transparent;color:var(--muted,inherit);font-weight:500}
 html body #globalPersonProfile .cinelva-person-tabs button[aria-pressed=true]{background:#2a2622!important;color:#fff!important;border-color:#2a2622!important;font-weight:700}
-html body .cinelva-person-tabs button[aria-pressed=true]::before{content:"✓ "}
 .personCount{font-size:12px;color:var(--muted,#999);margin:4px 0 10px}
 [data-person-awards] h3{font-size:14px;margin:14px 0 8px}
 .personAwardGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;align-items:start}

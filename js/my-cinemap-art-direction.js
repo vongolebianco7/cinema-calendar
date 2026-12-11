@@ -1,7 +1,7 @@
 /* My Cinelva art-direction controls: compact editor, fonts, uploaded cinema templates, and director hydration. */
 (() => {
   const FONT_KEY='cinemap-my-font-style';
-  const FONT_VALUES=['modern','clean','classic','marquee'];
+  const FONT_VALUES=['modern','clean','classic'];
   // 'modern' stays readable from older saves and backups.
   const currentFont=value=>value==='modern'?'clean':value;
   const CINEMA_THEME_KEY='cinemap-my-cinema-theme';
@@ -151,9 +151,8 @@
     if(!options)return;
     const label=document.createElement('label');
     label.className='fontStyleField';
-    label.innerHTML='フォント<select id="fontStyle"><option value="clean" selected>Clean Sans</option><option value="classic">Cinema Rounded</option><option value="marquee">Marquee Caps</option></select>';
+    label.innerHTML='フォント<select id="fontStyle"><option value="clean" selected>Clean Sans</option><option value="classic">Cinema Rounded</option></select>';
     options.appendChild(label);
-    try{if(window.FontFace&&document.fonts){const face=new FontFace('Bebas Neue','url(assets/fonts/bebas-neue-latin-400.woff2) format("woff2")',{weight:'400 700',style:'normal'});face.load().then(f=>{document.fonts.add(f);if(document.getElementById('fontStyle')?.value==='marquee')scheduleArtworkRender(0)}).catch(()=>{})}}catch{}
     const fontStyle=label.querySelector('#fontStyle');
     const savedValue=localStorage.getItem(FONT_KEY);
     if(FONT_VALUES.includes(savedValue))fontStyle.value=currentFont(savedValue);else localStorage.setItem(FONT_KEY,'clean');
@@ -215,7 +214,7 @@
   }
 
   const renderer=document.createElement('script');
-  renderer.src='js/my-cinemap-cinema-templates.js?v=20261211-marquee';
+  renderer.src='js/my-cinemap-cinema-templates.js?v=20261209-suggest';
   renderer.defer=true;renderer.onload=mount;renderer.onerror=mount;document.body.appendChild(renderer);
   window.CinemapArtDirection={hydrateMissingDirectors,scheduleDirectorHydration,mountFontPicker,mountCinemaTemplates,removeDeprecatedTemplates,markEditorRanking,bindExportControlsToEnhancedRender,bindLightweightTextInputs,scheduleArtworkRender,strengthenArtworkTypography,removePosterExplanationCopy};
 })();

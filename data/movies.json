@@ -1,28 +1,7 @@
 {
-  "generated_at": "2026-12-10T23:46:23.744677+00:00",
+  "generated_at": "2026-12-11T00:09:12.578238+00:00",
   "note": "Calendar events only: verified Japan theatrical releases plus separately curated official streaming premiere dates. Current-availability snapshots are excluded.",
   "movies": [
-    {
-      "id": 1603909,
-      "title": "晩夏ノ蝉",
-      "original_title": "晩夏ノ蝉",
-      "date": "2025-12-10",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/eiPbDAUBkbelAX8g1YH8jKp4JUT.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1603909",
-      "director": "Deng Maorong",
-      "director_id": 5897724,
-      "cast": [],
-      "countries": [],
-      "runtime": 68,
-      "genres": [
-        "ドキュメンタリー"
-      ]
-    },
     {
       "id": 1597976,
       "title": "Goethe（ゲーテ）!",
@@ -6551,6 +6530,29 @@
       ]
     },
     {
+      "id": 1830882,
+      "title": "歩み／Silent Step",
+      "original_title": "歩み／Silent Step",
+      "date": "2026-03-28",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/iUM1JLPWlAVqRwv7BrdsOlWpmro.jpg",
+      "score": 10.0,
+      "votes": 1,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1830882",
+      "director": null,
+      "director_id": null,
+      "cast": [
+        "関根ささら"
+      ],
+      "countries": [],
+      "runtime": 2,
+      "genres": [],
+      "keywords": [],
+      "checked_at": "2026-12-11T00:08:09.527710+00:00"
+    },
+    {
       "id": 1662957,
       "title": "TRUE KYOHEI SAKAGUCHI SHOW 坂口恭平生活",
       "original_title": "TRUE KYOHEI SAKAGUCHI SHOW 坂口恭平生活",
@@ -7071,6 +7073,34 @@
         "コメディ",
         "犯罪"
       ]
+    },
+    {
+      "id": 1833987,
+      "title": "炎かがよへ",
+      "original_title": "炎かがよへ",
+      "date": "2026-04-03",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/50lt075wwsO765zkaW8HN9gpKBG.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "現在の福島県会津地方を中心に、鎌倉時代から400年続いた蘆名家の第18代当主として、織田信長からも一目置かれながらも、わずか24年で生涯を閉じた戦国武将・蘆名盛隆（あしなもりたか）を描いた時代劇。",
+      "tmdb": "https://www.themoviedb.org/movie/1833987",
+      "director": "松田圭太",
+      "director_id": 2274435,
+      "cast": [
+        "荒木飛羽",
+        "元之介",
+        "樋口日奈",
+        "ゆうたろう"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 112,
+      "genres": [],
+      "keywords": [],
+      "checked_at": "2026-12-11T00:08:09.527710+00:00"
     },
     {
       "id": 1681718,
@@ -29338,8 +29368,8 @@
     {
       "original_title": "泣くな赤鬼",
       "overview": "城南工業野球部監督・小渕隆（堤 真一）。陽に焼けた赤い顔と、鬼のような熱血指導でかつては「赤鬼」と呼ばれていた。その厳しさで、甲子園出場一歩手前までいきながらも、その夢は一度として叶わぬまま、10年の月日が流れた。今では、野球への情熱は随分と衰え、身体のあちこちにガタもきている50代の疲れた中年になっていた。ある日、診察を受けた病院でかつての教え子、斎藤智之＜愛称ゴルゴ＞（柳楽優弥）と偶然再会する。ゴルゴは非凡な野球センスがありながら、堪え性のない性格ゆえに努力もせず、途中で挫折し、高校を中退した生徒である。今では、20代半ばを越え、妻・雪乃（川栄李奈）と息子・集と幸せな家庭を築き、立派な大人に変貌していた。そのゴルゴが末期がんで余命半年であることを知らされる。赤鬼はゴルゴのために、かつて彼が挑むはずだった甲子園出場を賭けた決勝戦の再現試合を企画する。10年という歳月を経て、それぞれの秘めた思いを胸に、ゴルゴにとって最後の試合が行われるのであった―。",
-      "poster": "https://image.tmdb.org/t/p/w500/dtzQqiVWWUZOObINawFxj7oPNSZ.jpg",
-      "score": 8.0,
+      "poster": "https://image.tmdb.org/t/p/w342/dtzQqiVWWUZOObINawFxj7oPNSZ.jpg",
+      "score": 8,
       "votes": 1,
       "title": "泣くな赤鬼",
       "release_year": 2019,
@@ -29354,31 +29384,16 @@
       "event": "streaming",
       "tmdb": "https://www.themoviedb.org/movie/593562",
       "checked_at": "2026-10-26T08:48:50.008240+00:00",
-      "runtime": 111,
-      "director": "兼重淳",
-      "director_id": 224409,
-      "cast": [
-        "堤真一",
-        "柳楽優弥",
-        "川栄李奈",
-        "キムラ緑子"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "genres": [
-        "ドラマ",
-        "ファミリー"
-      ]
+      "runtime": 111
     },
     {
       "title": "トイ・ストーリー５",
       "date": "2026-10-28",
       "event": "streaming",
       "service": "Disney+",
-      "score": 8.221,
-      "votes": 2982,
-      "overview": "​想像力豊かで内気な少女・ボニーの成長を、そばで見守ってきたカウガール人形のジェシー。しかし、タブレット〈リリーパッド〉の登場で日常は大きく変わる。「みんなの時間がタブレットに支配されている」─他の子どもと同じように画面に夢中になり、このままでは遊びの中で輝いていたボニーの笑顔が失われていく…その一大事にジェシーは、ウッディに助けを求める。再びタッグを組んだウッディとバズと共に、ジェシーはボニーの心を取り戻すため立ち上がるが…。旅の途中で “ハイテクおもちゃ”のスマーティー・パンツたちと出会い、思いがけない協力によって物語は新たな方向へ──。",
+      "score": 8.27,
+      "votes": 2702,
+      "overview": "",
       "poster": "https://image.tmdb.org/t/p/w500/dEoN5k2ulqk9mhEwVrapciKJm8s.jpg",
       "source": "配信元・制作元公式発表",
       "source_url": "https://www.disneyplus.com/ja-jp/explore/articles/new-to-disney-plus",
@@ -29391,24 +29406,7 @@
       "identity_verified_at": "2026-10-25",
       "id": 1084244,
       "tmdb": "https://www.themoviedb.org/movie/1084244",
-      "runtime": 102,
-      "director": "アンドリュー・スタントン",
-      "director_id": 7,
-      "cast": [
-        "ジョーン・キューザック",
-        "トム・ハンクス",
-        "ティム・アレン",
-        "コナン・オブライエン"
-      ],
-      "countries": [
-        "United States"
-      ],
-      "genres": [
-        "アニメーション",
-        "ファミリー",
-        "コメディ",
-        "アドベンチャー"
-      ]
+      "runtime": 102
     },
     {
       "title": "アギトー超能力戦争ー",

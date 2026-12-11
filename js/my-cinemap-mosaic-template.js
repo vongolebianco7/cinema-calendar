@@ -1,6 +1,8 @@
-/* My Best 10 "Poster Mosaic": the ranking as a wall of posters (#1 large), with a compact title index. */
+/* My Best 10 poster templates (posters are never cropped to a taller frame; 2:3 cells):
+   poster-mosaic = 4x3 grid + index, poster-tiers = size tiers + index, poster-hero = big #1 left + 3x3 right + index. */
 (()=>{
-  const THEME='poster-mosaic';
+  const THEMES=['poster-mosaic','poster-tiers','poster-hero'];
+  const GAP=14,CW=1600;
   const palette={bg:'#0d1014',fg:'#fffdf8',muted:'#eee2cf',line:'#c5a46e',accent:'#e0b86e',border:'#c5a46e',dark:true};
   function roundRect(ctx,x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)}
   function drawPoster(ctx,m,x,y,w,h){
@@ -23,7 +25,25 @@
     ctx.fillText(String(rank),x+tw/2,y+th/2-2);
     ctx.restore();
   }
-  function render(movies){
+  const slot=(x,y,w,r)=>({x,y,w,h:w*1.5,r:r||15});
+  const LAYOUTS={
+    /* 4 columns x 3 rows, 10 posters, index in the last two cells. */
+    'poster-mosaic':()=>{const w=324,x0=(CW-(4*w+3*GAP))/2,h=w*1.5,slots=[];
+      for(let k=0;k<10;k++){const r=Math.floor(k/4),c=k%4;slots.push(slot(x0+c*(w+GAP),r*(h+GAP),w,k?15:18))}
+      return{slots,idx:{x:x0+2*(w+GAP),y:2*(h+GAP),w:2*w+GAP,h},height:3*h+2*GAP}},
+    /* Tier 1: 3 large; tier 2: 4 posters spanning the same width; tier 3: 3 posters flush left + index at the right. */
+    'poster-tiers':()=>{const w1=390,rowW=3*w1+2*GAP,x0=(CW-rowW)/2,w2=(rowW-3*GAP)/4,h1=w1*1.5,h2=w2*1.5,slots=[];
+      for(let i=0;i<3;i++)slots.push(slot(x0+i*(w1+GAP),0,w1,i?15:18));
+      for(let i=0;i<4;i++)slots.push(slot(x0+i*(w2+GAP),h1+GAP,w2));
+      const y3=h1+h2+2*GAP;for(let i=0;i<3;i++)slots.push(slot(x0+i*(w2+GAP),y3,w2));
+      return{slots,idx:{x:x0+3*(w2+GAP),y:y3,w:w2,h:h2},height:y3+h2}},
+    /* Big #1 at the left, 3x3 on the right, index under #1. */
+    'poster-hero':()=>{const bw=600,w=282,x0=56,slots=[slot(x0,0,bw,20)],h=w*1.5;
+      for(let k=0;k<9;k++){const r=Math.floor(k/3),c=k%3;slots.push(slot(x0+bw+GAP+c*(w+GAP),r*(h+GAP),w))}
+      const by=bw*1.5+GAP,height=3*h+2*GAP;
+      return{slots,idx:{x:x0,y:by,w:bw,h:height-by},height}}
+  };
+  function render(movies,THEME){
     const c=document.getElementById('artCanvas'),ctx=c.getContext('2d');
     const fontKey=artValue('fontStyle')||'modern',font=artFonts[fontKey]||artFonts.modern;
     c.width=1600;c.height=2000;const w=1600,h=2000;
@@ -35,22 +55,21 @@
     const th=writeLines(ctx,title,w/2,150,1300,2,112,52,font.title,font.titleWeight,1.04,true);
     const note=artValue('sub').trim();let top=150+th+70;
     if(note){ctx.fillStyle=palette.muted;const nh=writeLines(ctx,note,w/2,top-30,1200,2,48,34,artSans,600);top+=nh;ctx.fillStyle=palette.fg}
-    const items=(movies||[]).slice(0,10),pad=56,gap=14,cols=5,cw=(w-pad*2-gap*(cols-1))/cols,ch=cw*1.68,gridH=ch*3+gap*2;
+    const items=(movies||[]).slice(0,10),L=LAYOUTS[THEME](),gridH=L.height;
     const footerY=h-120,titleBottom=top-70;
     top=Math.max(titleBottom+60,titleBottom+(footerY-20-titleBottom-gridH)/2);
-    const cell=(col,row)=>({x:pad+col*(cw+gap),y:top+row*(ch+gap)});
+    const slots=L.slots.map(q=>({...q,y:q.y+top})),idx={...L.idx,y:L.idx.y+top};
     window.artworkCells=[];
-    const big=cell(0,0),bw=cw*2+gap,bh=ch*2+gap;
-    const slots=[{x:big.x,y:big.y,w:bw,h:bh,r:20}];
-    for(const [col,row] of [[2,0],[3,0],[4,0],[2,1],[3,1],[4,1],[0,2],[1,2],[2,2]]){const p=cell(col,row);slots.push({x:p.x,y:p.y,w:cw,h:ch,r:15})}
-    if(!items.length){slots.forEach(s=>{roundRect(ctx,s.x,s.y,s.w,s.h,s.r);ctx.fillStyle='rgba(255,253,248,.05)';ctx.fill()});ctx.fillStyle=palette.muted;ctx.textAlign='center';ctx.font=`600 40px ${artSans}`;ctx.fillText('映画を追加すると、ここに表示されます',w/2,top+bh+gap+ch*.45)}
-    items.forEach((m,i)=>{const s=slots[i];window.artworkCells.push({x:s.x,y:s.y,w:s.w,h:s.h});drawPoster(ctx,m,s.x,s.y,s.w,s.h);badge(ctx,s,i+1,i===0?44:32)});
-    // Title index in the last two cells of the bottom row.
-    const idx=cell(3,2),iw=cw*2+gap,ih=ch;
+    if(!items.length){slots.forEach(q=>{roundRect(ctx,q.x,q.y,q.w,q.h,q.r);ctx.fillStyle='rgba(255,253,248,.05)';ctx.fill()});ctx.fillStyle=palette.muted;ctx.textAlign='center';ctx.font=`600 40px ${artSans}`;ctx.fillText('映画を追加すると、ここに表示されます',w/2,top+gridH/2)}
+    items.forEach((m,i)=>{const q=slots[i];window.artworkCells.push({x:q.x,y:q.y,w:q.w,h:q.h});drawPoster(ctx,m,q.x,q.y,q.w,q.h);badge(ctx,q,i+1,i===0?44:32)});
+    // Title index: every title shrinks to fit its line instead of being cut off.
+    const iw=idx.w,ih=idx.h,numW=Math.round(Math.min(74,iw*.2));
     ctx.save();roundRect(ctx,idx.x,idx.y,iw,ih,15);ctx.fillStyle='rgba(255,253,248,.06)';ctx.fill();ctx.strokeStyle='rgba(197,164,110,.55)';ctx.lineWidth=2;ctx.stroke();ctx.clip();
-    ctx.textAlign='left';ctx.textBaseline='middle';const line=ih/10.6;
-    items.forEach((m,i)=>{const y=idx.y+line*(i+.8);ctx.fillStyle=i<3?'#e0b86e':palette.muted;ctx.font=`500 ${Math.round(line*.66)}px ${artSerif}`;ctx.fillText(String(i+1),idx.x+22,y);ctx.fillStyle=palette.fg;ctx.font=`${font.movieWeight||600} ${Math.round(line*.56)}px ${font.movie}`;
-      let t=artworkMovieTitle(m);const maxW=iw-96;while(t.length>2&&ctx.measureText(t).width>maxW)t=t.slice(0,-1);if(t!==artworkMovieTitle(m))t=t.replace(/.$/,'…');ctx.fillText(t,idx.x+74,y)});
+    ctx.textAlign='left';ctx.textBaseline='middle';const line=ih/10.6,pd=Math.round(Math.min(22,iw*.05));
+    items.forEach((m,i)=>{const y=idx.y+line*(i+.8);ctx.fillStyle=i<3?'#e0b86e':palette.muted;ctx.font=`500 ${Math.round(Math.min(line*.66,iw*.12))}px ${artSerif}`;ctx.fillText(String(i+1),idx.x+pd,y);ctx.fillStyle=palette.fg;
+      const t=artworkMovieTitle(m),maxW=iw-numW-pd-pd;let fs=Math.round(Math.min(line*.56,40));const setF=()=>{ctx.font=`${font.movieWeight||600} ${fs}px ${font.movie}`};setF();
+      while(fs>15&&ctx.measureText(t).width>maxW){fs--;setF()}
+      let u=t;while(u.length>2&&ctx.measureText(u).width>maxW)u=u.slice(0,-1);if(u!==t)u=u.replace(/.$/,'…');ctx.fillText(u,idx.x+pd+numW,y)});
     ctx.restore();
     drawBrand(ctx,w,h,THEME,footerY);drawShareFooter(ctx,w,h,palette);
     c.setAttribute('aria-label',title+'。'+items.map((m,i)=>(i+1)+'位 '+artworkMovieTitle(m)).join('、'));
@@ -60,9 +79,9 @@
     if(!window.CinemapCinemaTemplates){setTimeout(install,40);return}
     const previous=drawArtwork;
     drawArtwork=function(movies){
-      if((artValue('theme')||'')!==THEME)return previous(movies);
+      const THEME=artValue('theme')||'';if(!THEMES.includes(THEME))return previous(movies);
       artworkMovies=(movies||[]).slice(0,10);artworkRatingLookup=buildArtworkRatingLookup(artworkMovies);
-      render(movies);
+      render(movies,THEME);
     };
   }
   install();

@@ -1,38 +1,17 @@
 {
-  "generated_at": "2026-12-10T23:45:18.229581+00:00",
+  "generated_at": "2026-12-11T00:08:09.527710+00:00",
   "refresh_policy": {
     "near_term": [
-      "2026-11-10",
-      "2027-04-09"
+      "2026-11-11",
+      "2027-04-10"
     ],
     "background_slice": [
-      "2025-12-10",
-      "2026-02-07"
+      "2026-02-09",
+      "2026-04-09"
     ],
     "max_detail_requests": 40
   },
   "movies": [
-    {
-      "id": 1603909,
-      "title": "晩夏ノ蝉",
-      "original_title": "晩夏ノ蝉",
-      "date": "2025-12-10",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/eiPbDAUBkbelAX8g1YH8jKp4JUT.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1603909",
-      "director": "Deng Maorong",
-      "director_id": 5897724,
-      "cast": [],
-      "countries": [],
-      "runtime": 68,
-      "genres": [
-        "ドキュメンタリー"
-      ]
-    },
     {
       "id": 1597976,
       "title": "Goethe（ゲーテ）!",
@@ -6561,6 +6540,29 @@
       ]
     },
     {
+      "id": 1830882,
+      "title": "歩み／Silent Step",
+      "original_title": "歩み／Silent Step",
+      "date": "2026-03-28",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/iUM1JLPWlAVqRwv7BrdsOlWpmro.jpg",
+      "score": 10.0,
+      "votes": 1,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1830882",
+      "director": null,
+      "director_id": null,
+      "cast": [
+        "関根ささら"
+      ],
+      "countries": [],
+      "runtime": 2,
+      "genres": [],
+      "keywords": [],
+      "checked_at": "2026-12-11T00:08:09.527710+00:00"
+    },
+    {
       "id": 1662957,
       "title": "TRUE KYOHEI SAKAGUCHI SHOW 坂口恭平生活",
       "original_title": "TRUE KYOHEI SAKAGUCHI SHOW 坂口恭平生活",
@@ -7081,6 +7083,34 @@
         "コメディ",
         "犯罪"
       ]
+    },
+    {
+      "id": 1833987,
+      "title": "炎かがよへ",
+      "original_title": "炎かがよへ",
+      "date": "2026-04-03",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/50lt075wwsO765zkaW8HN9gpKBG.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "現在の福島県会津地方を中心に、鎌倉時代から400年続いた蘆名家の第18代当主として、織田信長からも一目置かれながらも、わずか24年で生涯を閉じた戦国武将・蘆名盛隆（あしなもりたか）を描いた時代劇。",
+      "tmdb": "https://www.themoviedb.org/movie/1833987",
+      "director": "松田圭太",
+      "director_id": 2274435,
+      "cast": [
+        "荒木飛羽",
+        "元之介",
+        "樋口日奈",
+        "ゆうたろう"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 112,
+      "genres": [],
+      "keywords": [],
+      "checked_at": "2026-12-11T00:08:09.527710+00:00"
     },
     {
       "id": 1681718,

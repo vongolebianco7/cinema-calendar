@@ -2,7 +2,7 @@ import FilmMedium from "../../../../js/cinelva-film-medium.js";
 const { isFilmMedium, isDocumentaryOrShort, filmMediumMetadata } = FilmMedium;
 import { json, rateLimited, options } from "../../../lib/http";
 // Uncredited cameos and archive footage are not appearances a filmography should list.
-const isAppearance=(x:any)=>!/uncredited|archive footage|ノンクレジット/i.test(String(x.character||""));
+const isAppearance=(x:any)=>!/uncredited|archive footage|ノンクレジット/i.test(String(x.character||""))&&!/^\s*(self|himself|herself|themselves)\b|本人/i.test(String(x.character||""));
 const JOBS:Record<string,string>={"Screenplay":"脚本","Writer":"脚本","Story":"原案","Novel":"原作","Characters":"キャラクター原案","Producer":"製作","Executive Producer":"製作総指揮","Co-Producer":"共同製作","Director of Photography":"撮影","Cinematography":"撮影","Original Music Composer":"音楽","Music":"音楽","Editor":"編集","Production Design":"美術","Visual Effects Supervisor":"視覚効果監修","Costume Design":"衣装","Second Unit Director":"第二班監督"};
 // Lenient Japanese-name matching: ignores separators, dakuten/handakuten,
 // long-vowel marks and hiragana/katakana differences, so "ブラットピット" can
@@ -48,7 +48,7 @@ export async function GET(req:Request){const limited=rateLimited(req,90);if(limi
    const staffRows=d.movie_credits.crew.filter((x:any)=>x.job!=="Director"&&x.job!=="Thanks"&&!isDocumentaryOrShort(x)&&!shorts.has(Number(x.id)));
    const jobs=new Map<number,Set<string>>();for(const x of staffRows){const set=jobs.get(Number(x.id))||new Set<string>();set.add(JOBS[x.job]||String(x.job||""));jobs.set(Number(x.id),set);}
    const staff=films(staffRows).map(x=>({...x,jobs:[...(jobs.get(Number(x.id))||[])].filter(Boolean)}));
-   return json({person:{id:d.id,name:d.name,profile_path:d.profile_path||null,birthday:d.birthday||null,place_of_birth:d.place_of_birth||null,biography_ja:d.biography||"",source_url:`https://www.themoviedb.org/person/${id}`},credits:{director:films(d.movie_credits.crew,true),cast:films(d.movie_credits.cast.filter(isAppearance)),staff},coverage:{source:"tmdb_movie_credits",truncated:false}});
+   return json({person:{id:d.id,name:d.name,profile_path:d.profile_path||null,birthday:d.birthday||null,place_of_birth:d.place_of_birth||null,biography_ja:d.biography||"",source_url:`https://www.themoviedb.org/person/${id}`},credits:{director:films(d.movie_credits.crew,true),cast:films(d.movie_credits.cast.filter(x=>isAppearance(x)&&!isDocumentaryOrShort(x)&&!shorts.has(Number(x.id)))),staff},coverage:{source:"tmdb_movie_credits",truncated:false}});
   }catch{return json({error:"person unavailable"},{status:502})}
  }
  if(params.get("role")==="director"){

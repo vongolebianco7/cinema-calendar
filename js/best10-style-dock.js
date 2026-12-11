@@ -32,10 +32,10 @@
   restoreSettings();
   const fire=el=>{el.dispatchEvent(new Event('change',{bubbles:true}));window.render?.()};
   function themeButtons(){return [...document.querySelectorAll('#themeChoices button[data-theme]')].filter(b=>getComputedStyle(b).display!=='none')}
-  function choice(label,active,onPick,extra){
+  function choice(label,active,onPick,extra,single){
     const b=document.createElement('button');b.type='button';b.className='sdChoice'+(active?' on':'');b.setAttribute('aria-pressed',active?'true':'false');
     if(extra)b.append(extra);const t=document.createElement('span');t.className='sdLabel';t.textContent=label;b.append(t);
-    b.onclick=()=>{onPick();saveSettings();paint()};return b;
+    b.onclick=()=>{onPick();saveSettings();if(single){rail.querySelectorAll('.sdChoice').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false')})}else paint()};return b;
   }
   const scrollByTab={};
   function paint(){
@@ -47,7 +47,7 @@
       themeButtons().forEach(btn=>{
         let thumb=thumbCache.get(btn.dataset.theme);if(!thumb){thumb=document.createElement('canvas');thumb.className='sdThumb';thumb.width=160;thumb.height=200;thumb.dataset.theme=btn.dataset.theme;thumbCache.set(btn.dataset.theme,thumb)}
         const name=[...btn.querySelectorAll('b')].map(b=>b.textContent.trim()).find(t=>t.length>2)||btn.dataset.theme;
-        const card=choice(name,btn.dataset.theme===current,()=>btn.click(),thumb);if(btn.dataset.badge){const badge=document.createElement('span');badge.className='sdBadge';badge.textContent=btn.dataset.badge;card.append(badge)}rail.append(card);
+        const card=choice(name,btn.dataset.theme===current,()=>btn.click(),thumb,true);if(btn.dataset.badge){const badge=document.createElement('span');badge.className='sdBadge';badge.textContent=btn.dataset.badge;card.append(badge)}rail.append(card);
       });
       scheduleThumbs();
     }else if(tab==='font'){
@@ -56,13 +56,13 @@
       [...select.options].forEach(o=>{
         const sample=document.createElement('span');sample.className='sdFontSample';sample.textContent='Aa 映画';
         const f=fonts[o.value];if(f){sample.style.fontFamily=f.title;sample.style.fontWeight=String(f.titleWeight||500)}
-        rail.append(choice(o.textContent,select.value===o.value,()=>{select.value=o.value;fire(select)},sample));
+        rail.append(choice(o.textContent,select.value===o.value,()=>{select.value=o.value;fire(select)},sample,true));
       });
     }else if(tab==='layout'){
       const select=$('layout');if(!select)return;
       [...select.options].forEach(o=>{
         const icon=document.createElement('span');icon.className='sdLayoutIcon '+(o.value==='double'?'two':'one');icon.innerHTML='<i></i><i></i><i></i><i></i>';
-        rail.append(choice(o.textContent,select.value===o.value,()=>{select.value=o.value;fire(select)},icon));
+        rail.append(choice(o.textContent,select.value===o.value,()=>{select.value=o.value;fire(select)},icon,true));
       });
     }else{
       const mode=$('artworkTitleMode'),rating=$('showMyRating');
@@ -108,8 +108,8 @@
       if(i>=thumbs.length){restore();return}
       const thumb=thumbs[i++];
       real.id='artCanvasReal';work.id='artCanvas';document.body.append(work);
-      try{themeInput.value=thumb.dataset.theme;window.drawArtwork(picks);thumb.getContext('2d').drawImage(work,0,0,thumb.width,thumb.height);thumb.dataset.drawn='1'}catch{}
-      finally{work.remove();work.id='';real.id='artCanvas';themeInput.value=original}
+      try{themeInput.value=thumb.dataset.theme;window.__artThumbDraw=true;window.drawArtwork(picks);thumb.getContext('2d').drawImage(work,0,0,thumb.width,thumb.height);thumb.dataset.drawn='1'}catch{}
+      finally{work.remove();work.id='';real.id='artCanvas';themeInput.value=original;window.__artThumbDraw=false}
       requestAnimationFrame(step);
     };
     let restored=false;
@@ -121,6 +121,8 @@
   /* Refresh thumbnails when the ranking changes (the hidden list re-renders on every change). */
   const list=$('list');if(list&&window.MutationObserver)new MutationObserver(()=>{if(tab==='template')scheduleThumbs()}).observe(list,{childList:true});
   /* Theme buttons for cinema templates are added by another script; paint once they exist. */
-  setTimeout(paint,0);setTimeout(paint,800);
-  window.addEventListener('load',()=>setTimeout(paint,100));
+  const paintKey=()=>[tab,themeButtons().map(b=>b.dataset.theme).join(','),$('theme')?.value,$('fontStyle')?.value,$('layout')?.value].join('|');
+  let lastKey='';const paintIfChanged=()=>{const k=paintKey();if(k===lastKey&&rail.childElementCount)return;lastKey=k;paint()};
+  setTimeout(paintIfChanged,0);setTimeout(paintIfChanged,800);
+  window.addEventListener('load',()=>setTimeout(paintIfChanged,100));
 })();

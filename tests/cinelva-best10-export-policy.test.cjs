@@ -12,13 +12,13 @@ function renderer(){
 test('the font choices stay distinct and the retired serif renders as the sans',()=>{
  const r=renderer(),movie={title:'千と千尋の神隠し'};
  const fonts=new Map();
- for(const choice of ['modern','clean','classic','dela','reggae','stick']){r.elements.fontStyle.value=choice;r.calls.fonts=[];r.context.drawArtwork([movie]);assert.ok(r.calls.fonts.length>0,`${choice} font must render`);fonts.set(choice,r.calls.fonts.join('\n'))}
+ for(const choice of ['modern','clean','classic','reggae','stick']){r.elements.fontStyle.value=choice;r.calls.fonts=[];r.context.drawArtwork([movie]);assert.ok(r.calls.fonts.length>0,`${choice} font must render`);fonts.set(choice,r.calls.fonts.join('\n'))}
  assert.equal(fonts.get('modern'),fonts.get('clean'),'older saves naming the retired serif use the sans');
  assert.doesNotMatch(fonts.get('modern'),/Baskerville/);assert.match(fonts.get('clean'),/Avenir Next/);assert.match(fonts.get('classic'),/Hiragino Maru Gothic ProN/);assert.notEqual(fonts.get('clean'),fonts.get('classic'));
 });
 test('My Best 10 cache-busts the updated typography renderer',()=>{
  const html=fs.readFileSync('my-best10.html','utf8');
- assert.match(html,/js\/my-cinemap-art\.js\?v=20261211-posterfonts/);
+ assert.match(html,/js\/my-cinemap-art\.js\?v=20261211-calm/);
 });
 test('cinema ranking uses larger numbers, clipped star shapes, and the original black emblem',()=>{
  const art=fs.readFileSync('js/my-cinemap-art.js','utf8'),templates=fs.readFileSync('js/my-cinemap-cinema-templates.js','utf8');

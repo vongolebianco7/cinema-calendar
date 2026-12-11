@@ -151,14 +151,21 @@
     unsaved = false,
     queued = false;
   // Coalesce every change made in one synchronous pass into a single write.
+  // The cache is rewritten at most once per quiet second (and on page hide), not after every poster that resolves.
   function save() {
-    if (typeof queueMicrotask !== "function") return write();
     if (queued) return;
     queued = true;
-    queueMicrotask(() => {
+    const flush = () => {
       queued = false;
       write();
-    });
+    };
+    if (typeof setTimeout === "function") setTimeout(flush, 1000);
+    else if (typeof queueMicrotask === "function") queueMicrotask(flush);
+    else flush();
+  }
+  if (typeof addEventListener === "function") {
+    addEventListener("pagehide", () => { if (queued) write(); });
+    addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && queued) write(); });
   }
   function write() {
     try {

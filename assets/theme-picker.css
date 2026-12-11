@@ -1,0 +1,28 @@
+/* theme thumbnails */
+#presetSheet .preset{display:flex;align-items:center;justify-content:flex-start;gap:10px;text-align:left;padding:8px 10px;min-height:72px;white-space:normal;min-width:0;overflow-wrap:anywhere}
+#presetSheet .preset::before{content:"";flex:0 0 38px;height:56px;border-radius:5px;background:var(--panel2,#e4e0d8) center/cover no-repeat;box-shadow:0 1px 3px #0003}
+#presetSheet .preset[data-p="twist"]::before{background-image:url(https://image.tmdb.org/t/p/w185/qzb0slJerd5bQgJxteJ5oAmfp09.jpg)}
+#presetSheet .preset[data-p="cry"]::before{background-image:url(https://image.tmdb.org/t/p/w185/ofhCnW6i7mQIiLSSucBHqZQ7XT7.jpg)}
+#presetSheet .preset[data-p="binge"]::before{background-image:url(https://image.tmdb.org/t/p/w185/9H6kyppkOJ1xkVN1s3LIFcPQKPO.jpg)}
+#presetSheet .preset[data-p="visual"]::before{background-image:url(https://image.tmdb.org/t/p/w185/8dPdQus8I1e9TBdAy0lDMT2hazr.jpg)}
+#presetSheet .preset[data-p="night"]::before{background-image:url(https://image.tmdb.org/t/p/w185/aBK9D7lloClEQ8UdJ3A0CupYXgc.jpg)}
+#presetSheet .preset[data-p="crime"]::before{background-image:url(https://image.tmdb.org/t/p/w185/hJ1oIGxEoskl4YfNpQ4AFUO5uub.jpg)}
+#presetSheet .preset[data-p="animeAdult"]::before{background-image:url(https://image.tmdb.org/t/p/w185/hJaodNynKzjPyPWIXBL7mJpXvn3.jpg)}
+#presetSheet .preset[data-p="jpanime"]::before{background-image:url(https://image.tmdb.org/t/p/w185/yLglTwyFOUZt5fNKm0PWL1PK5gm.jpg)}
+#presetSheet .preset[data-p="ghibli"]::before{background-image:url(https://image.tmdb.org/t/p/w185/mVdz3vlmioKWZaHTGfu99zIuayZ.jpg)}
+#presetSheet .preset[data-p="pixar"]::before{background-image:url(https://image.tmdb.org/t/p/w185/x2IIcfugHGgJsleFbe3w3ZLFmdI.jpg)}
+#presetSheet .preset[data-p="korea"]::before{background-image:url(https://image.tmdb.org/t/p/w185/xOvSmS1oMZUBUTqNU8slwRIokaZ.jpg)}
+#presetSheet .preset[data-p="france"]::before{background-image:url(https://image.tmdb.org/t/p/w185/xntKaehZnwqta2ghyLQPdnxwfMC.jpg)}
+#presetSheet .preset[data-p="history"]::before{background-image:url(https://image.tmdb.org/t/p/w185/dWVnnqInKFHmNie1fyThdlDbGnG.jpg)}
+#presetSheet .preset[data-p="short"]::before{background-image:url(https://image.tmdb.org/t/p/w185/oZheqlzWYyo1uinAN5CSXilX5Wb.jpg)}
+#presetSheet .preset[data-p="classic"]::before{background-image:url(https://image.tmdb.org/t/p/w185/r3iGakXud3yjP0waEqJwpDIPWI4.jpg)}
+#presetSheet .preset[data-p="recentbest"]::before{background-image:url(https://image.tmdb.org/t/p/w185/gMDbgY0vYaCrJcbv2gPlffIHUDS.jpg)}
+#presetSheet .preset[data-p="seventies"]::before{background-image:url(https://image.tmdb.org/t/p/w185/yS66Q86Nfxs279o3kVZV29DEJ2Z.jpg)}
+#presetSheet .preset[data-p="eighties"]::before{background-image:url(https://image.tmdb.org/t/p/w185/dZFaLrpdH2roAt5ZCjAye6DynT1.jpg)}
+#presetSheet .preset[data-p="nineties"]::before{background-image:url(https://image.tmdb.org/t/p/w185/8IT4wjo8EH1DlgSfgXuyqz36z8Z.jpg)}
+#presetSheet .preset[data-p="twoThousands"]::before{background-image:url(https://image.tmdb.org/t/p/w185/nftQJb9550PtYFXhmTs7XiN0QhR.jpg)}
+#presetSheet .preset[data-p="twenty10s"]::before{background-image:url(https://image.tmdb.org/t/p/w185/auQjFBfCWSL6DpQhWVCZ6wFtDm6.jpg)}
+#presetSheet .preset[data-p="twenty20s"]::before{background-image:url(https://image.tmdb.org/t/p/w185/stEuHtfsjd7MYJcVzuAjVyvsXcj.jpg)}
+#presetSheet .preset[data-p="a24"]::before{background-image:url(https://image.tmdb.org/t/p/w185/raziaximLmyODyTxGE4BpvVB7Xi.jpg)}
+#presetSheet .preset[data-p="xmas"]::before{background-image:url(https://image.tmdb.org/t/p/w500/zy5CBj2ZHOqPWCW124oE4a74dZE.jpg)}
+#presetSheet .preset{line-height:1.35}

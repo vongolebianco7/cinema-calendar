@@ -436,3 +436,4 @@ body .modeTabs .modeTab{flex:none;display:inline-block;font-size:13px;font-weigh
 
 /* Japanese text breaks between phrases (js/cinelva-phrase-break.js adds <wbr> at BudouX boundaries). */
 [data-phrase]{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
+html:has(.modal.show),html:has(.modal.show) body{overflow:hidden!important;overscroll-behavior:none}.modal{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}

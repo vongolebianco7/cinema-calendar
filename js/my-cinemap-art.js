@@ -18,8 +18,10 @@ const artFonts={
   // and the clean geometric sans option.
   classic:{title:'"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Yu Gothic","Hiragino Sans",Meiryo,sans-serif',movie:'"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Yu Gothic","Hiragino Sans",Meiryo,sans-serif',titleWeight:400,movieWeight:400}
 };
-// Poster-style condensed caps for Latin text (Bebas Neue, OFL, bundled); Japanese falls back to a heavy gothic.
-artFonts.marquee={title:'"Bebas Neue","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif',movie:'"Bebas Neue","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif',titleWeight:700,movieWeight:700};
+// Bundled OFL poster fonts (JIS X 0208 subsets in assets/fonts, loaded only when chosen); missing glyphs fall back to a heavy gothic.
+artFonts.dela={title:'"Dela Gothic One","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif',movie:'"Dela Gothic One","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif',titleWeight:400,movieWeight:400};
+artFonts.reggae={title:'"Reggae One","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif',movie:'"Reggae One","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif',titleWeight:400,movieWeight:400};
+artFonts.stick={title:'"Stick","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif',movie:'"Stick","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif',titleWeight:400,movieWeight:400};
 // The former serif choice was retired; saved lists and backups that name it use the sans.
 artFonts.modern=artFonts.clean;
 const portraitTitleSize=84;
@@ -402,9 +404,9 @@ async function openImageForSaving(){if(!artworkReady()){document.getElementById(
 async function shareArtwork(){const msg=document.getElementById('msg'),file=artworkFile;if(!file){msg.textContent='画像を準備中です。少し待ってからお試しください。';return}try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:artValue('title'),text:best10ShortShareText()+'\n'+CINELVA_BEST10_URL});msg.textContent='共有しました。'}else{downloadArtwork(file);msg.textContent='画像の共有に対応していないため、PNGを保存しました。'}}catch(e){if(e.name!=='AbortError')msg.textContent='共有できませんでした。「PNGを保存」をお試しください。'}}
 window.addEventListener('DOMContentLoaded',()=>{
   const s=document.createElement('script');
-  s.src='js/my-cinemap-tools.js?v=20261211-marquee';
+  s.src='js/my-cinemap-tools.js?v=20261211-posterfonts';
   s.defer=true;
-  s.onload=()=>{const a=document.createElement('script');a.src='js/my-cinemap-art-direction.js?v=20261211-marquee';a.defer=true;document.body.appendChild(a)};
+  s.onload=()=>{const a=document.createElement('script');a.src='js/my-cinemap-art-direction.js?v=20261211-posterfonts';a.defer=true;document.body.appendChild(a)};
   document.body.appendChild(s)
 });
 window.addEventListener('pagehide',()=>{if(artworkURL)URL.revokeObjectURL(artworkURL)});

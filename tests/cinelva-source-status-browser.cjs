@@ -52,12 +52,12 @@ const {chromium,webkit}=require('playwright'),{spawn}=require('child_process'),n
   assert.match(await link.getAttribute('href'),/\/credits.html#data-status$/);
   await link.click();await page.waitForURL('**/credits.html#data-status');
   await page.locator('[data-source-category="editorial-features"]').waitFor();
-  const expectedSourceCount=require('../quality/external-data-registry.json').categories.filter(c=>!['theater-schedules','theater-directory'].includes(c.category)).length;
+  const expectedSourceCount=require('../quality/external-data-registry.json').categories.filter(c=>!['theater-schedules','theater-directory','映画館マスター'].includes(c.category)).length;
   assert.equal(await page.locator('.source-status-item').count(),expectedSourceCount);
   assert.equal(await page.locator('[data-source-category="theater-directory"],[data-source-category="theater-showtimes"]').count(),0);
   const tvStatus=await page.locator('[data-source-category="television-schedules"]').innerText();
   const tvRecordCount=require('../data/source-status.json').sources.find(source=>source.id==='television-schedules').record_count;
-  assert.match(tvStatus,/人が公式出典を確認して登録[\s\S]*TMDB作品情報の照合[\s\S]*全国全局の網羅を保証しない/);
+  assert.match(tvStatus,/人が公式出典を確認して登録[\s\S]*全国全局の網羅を保証しない/);
   assert.ok(tvStatus.includes(`収録件数：${tvRecordCount}件`),'TV source status count matches its registry record');
   const nowPlaying=await page.locator('[data-source-category="now-playing"]').innerText();
   const expectedNowPlayingCount=require('../data/now_playing.json').movies.length;

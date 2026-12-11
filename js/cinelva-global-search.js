@@ -47,7 +47,7 @@
    .filter(e=>{const k=[e.tmdb_id,e.organization,e.category,e.year].join('|');if(seen.has(k))return false;seen.add(k);return true;})
    .slice(0,limit).map(e=>({year:e.year,organization:e.organization,category:e.category,tmdb_id:Number(e.tmdb_id),title:titles.get(Number(e.tmdb_id))}));
  }
- function creditFilms(rows,role,directorName,featureIds){const allowed=role==='director'&&Array.isArray(featureIds)?new Set(featureIds.map(Number)):null;const seen=new Set();return (Array.isArray(rows)?rows:[]).filter(x=>{if(!FilmMedium?.isFilmMedium(x)||!validId(x.id)||allowed&&!allowed.has(Number(x.id))||x.adult||role==='director'&&!isDirectorCredit(x,directorName||x.director||x.director_name||'')||seen.has(Number(x.id)))return false;seen.add(Number(x.id));return true;}).map(x=>({...x,id:Number(x.id),tmdbId:Number(x.id),title:x.title||x.original_title||'作品名未確認',year:(x.release_date||x.date||'').slice(0,4),poster:x.poster||imageUrl(x.poster_path,'w342'),source:'tmdb',catalog:true})).sort((a,b)=>(a.release_date||a.date||'9999').localeCompare(b.release_date||b.date||'9999')||a.title.localeCompare(b.title,'ja'));}
+ function creditFilms(rows,role,directorName,featureIds){const allowed=role==='director'&&Array.isArray(featureIds)?new Set(featureIds.map(Number)):null;const seen=new Set();return (Array.isArray(rows)?rows:[]).filter(x=>{if(!FilmMedium?.isFilmMedium(x)||!validId(x.id)||allowed&&!allowed.has(Number(x.id))||x.adult||role==='cast'&&/^\s*(self|himself|herself|themselves)\b|本人/i.test(String(x.character||''))||role==='director'&&!isDirectorCredit(x,directorName||x.director||x.director_name||'')||seen.has(Number(x.id)))return false;seen.add(Number(x.id));return true;}).map(x=>({...x,id:Number(x.id),tmdbId:Number(x.id),title:x.title||x.original_title||'作品名未確認',year:(x.release_date||x.date||'').slice(0,4),poster:x.poster||imageUrl(x.poster_path,'w342'),source:'tmdb',catalog:true})).sort((a,b)=>(a.release_date||a.date||'9999').localeCompare(b.release_date||b.date||'9999')||a.title.localeCompare(b.title,'ja'));}
  function boot(){let savedAwards;
   if(typeof document==='undefined'||document.documentElement.dataset.globalSearchMounted)return;
   const script=document.currentScript?.src||new URL('js/cinelva-global-search.js',location.href).href;
@@ -88,7 +88,7 @@
   function mount(){
    if(document.documentElement.dataset.globalSearchMounted)return;document.documentElement.dataset.globalSearchMounted='true';
    // Pages preload this stylesheet in <head>; injecting it here after first paint moves the layout.
-   if(!document.querySelector('link[href*="global-search.css"]')){const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('../assets/global-search.css?v=20261211-tabsel',script).href;document.head.append(css);}
+   if(!document.querySelector('link[href*="global-search.css"]')){const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('../assets/global-search.css?v=20261211-awardlines',script).href;document.head.append(css);}
    document.querySelectorAll('.gSearchForm').forEach((form,index)=>{
     const input=form.querySelector('.gSearch');if(!input)return;
     input.placeholder='映画・監督・俳優';input.setAttribute('aria-label','作品・監督・キャストを検索');input.autocomplete='off';input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-expanded','false');

@@ -30,5 +30,7 @@ if (cinelvaDemo.shouldIncludeDemo(process.env)) {
   console.log(`Built isolated My Cinelva demo with ${result.records} local sample records for this preview only.`);
 }
 require('./build-lite-data.cjs').writeLiteData(root, output);
+const moviePages = require('./build-movie-pages.cjs').writeMoviePages(root, output);
+console.log(`Built ${moviePages.pages} work pages, sitemap.xml and robots.txt (${moviePages.skipped} works skipped for lack of facts).`);
 fs.writeFileSync(path.join(output, 'data/source-status.json'), JSON.stringify(require('./source-status.cjs').fromRoot(root), null, 2) + '\n');
 console.log('Static site built.');

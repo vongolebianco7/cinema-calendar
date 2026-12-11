@@ -1,7 +1,7 @@
 /* My Best 10 poster templates (posters are never cropped to a taller frame; 2:3 cells):
-   poster-mosaic = 4x3 grid + index, poster-tiers = size tiers + index, poster-hero = big #1 left + 3x3 right + index. */
+   poster-mosaic = 4x3 grid + index, poster-tiers = tiers + index. */
 (()=>{
-  const THEMES=['poster-mosaic','poster-tiers','poster-hero'];
+  const THEMES=['poster-mosaic','poster-tiers'];
   const GAP=14,CW=1600;
   const palette={bg:'#0d1014',fg:'#fffdf8',muted:'#eee2cf',line:'#c5a46e',accent:'#e0b86e',border:'#c5a46e',dark:true};
   function roundRect(ctx,x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)}
@@ -36,12 +36,7 @@
       for(let i=0;i<3;i++)slots.push(slot(x0+i*(w1+GAP),0,w1,i?15:18));
       for(let i=0;i<4;i++)slots.push(slot(x0+i*(w2+GAP),h1+GAP,w2));
       const y3=h1+h2+2*GAP;for(let i=0;i<3;i++)slots.push(slot(x0+i*(w2+GAP),y3,w2));
-      return{slots,idx:{x:x0+3*(w2+GAP),y:y3,w:w2,h:h2},height:y3+h2}},
-    /* Big #1 at the left, 3x3 on the right, index under #1. */
-    'poster-hero':()=>{const bw=600,w=282,x0=56,slots=[slot(x0,0,bw,20)],h=w*1.5;
-      for(let k=0;k<9;k++){const r=Math.floor(k/3),c=k%3;slots.push(slot(x0+bw+GAP+c*(w+GAP),r*(h+GAP),w))}
-      const by=bw*1.5+GAP,height=3*h+2*GAP;
-      return{slots,idx:{x:x0,y:by,w:bw,h:height-by},height}}
+      return{slots,idx:{x:x0+3*(w2+GAP),y:y3,w:w2,h:h2},height:y3+h2}}
   };
   function render(movies,THEME){
     const c=document.getElementById('artCanvas'),ctx=c.getContext('2d');

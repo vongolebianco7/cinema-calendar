@@ -27,7 +27,7 @@ test('annual history keeps the agreed 3 by 4 blue calendar, and active tab', () 
   assert.match(records, /count>=4\?'deep-month'/);
   assert.doesNotMatch(records + html, /👑|習慣/);
   assert.match(records, /sessionStorage\.setItem\(TAB_STORAGE_KEY, tab\)/);
-  assert.match(records, /const savedTab = sessionStorage\.getItem\(TAB_STORAGE_KEY\)/);
+  assert.match(records, /sessionStorage\.removeItem\(TAB_STORAGE_KEY\)/);
 });
 
 test('award heatmap cells still show watched and unwatched films', () => {

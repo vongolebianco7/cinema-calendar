@@ -6,7 +6,7 @@ const PHOTO_TEMPLATES=[...CINEMA,'christmas'];
 test('My Best 10 lists the seasonal feature template first, then the three cinema templates before the plain ones',()=>{
  const block=html.slice(html.indexOf('id="themeChoices"'));
  const order=[...block.matchAll(/data-theme="([a-z-]+)"/g)].map(m=>m[1]).slice(0,8);
- assert.deepEqual(order,['christmas',...CINEMA,'minimal','noir','burgundy','bluegray']);
+ assert.deepEqual(order,['christmas',...CINEMA,'minimal','noir','bluegray']);
 });
 
 test('the cinema template renderer loads right after the art renderer and before anything wraps drawArtwork',()=>{

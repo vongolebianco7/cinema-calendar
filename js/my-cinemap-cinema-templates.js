@@ -147,5 +147,5 @@
     renderCinemaTemplate(movies,theme);
   };
 
-  window.CinemapCinemaTemplates={cinemaTemplates,drawImageCover,drawContentScrim,drawCinemaMedal,drawCinemaBrand,brandFooterTop,drawBrandSafeZone,scheduleArtworkBlob};
+  window.CinemapCinemaTemplates={cinemaTemplates,paletteForTheme,templateMode,drawImageCover,drawContentScrim,drawCinemaMedal,drawCinemaBrand,brandFooterTop,drawBrandSafeZone,scheduleArtworkBlob};
 })();

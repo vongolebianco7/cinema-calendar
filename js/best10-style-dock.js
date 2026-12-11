@@ -26,7 +26,7 @@
     if(layout&&[...layout.options].some(o=>o.value===s.layout))layout.value=s.layout;
     if(format)format.value='portrait';
     let cinemaSaved=false;try{cinemaSaved=!!localStorage.getItem('cinemap-my-cinema-theme')}catch{}
-    if(theme&&!cinemaSaved&&/^(minimal|noir|burgundy|christmas|cinema-projector|cinema-theater|cinema-archive|poster-mosaic)$/.test(String(s.theme||''))){theme.value=s.theme;if(typeof syncThemeChoices==='function')syncThemeChoices()}
+    if(theme&&!cinemaSaved&&/^(minimal|noir|christmas|cinema-projector|cinema-theater|cinema-archive)$/.test(String(s.theme||''))){theme.value=s.theme;if(typeof syncThemeChoices==='function')syncThemeChoices()}
     window.render?.();
   }
   restoreSettings();
@@ -61,7 +61,7 @@
     }else if(tab==='layout'){
       const select=$('layout');if(!select)return;
       [...select.options].forEach(o=>{
-        const icon=document.createElement('span');icon.className='sdLayoutIcon '+(o.value==='double'?'two':'one');icon.innerHTML='<i></i><i></i><i></i><i></i>';
+        const icon=document.createElement('span');icon.className='sdLayoutIcon '+({double:'two',mosaic:'mos',tiers:'tier'}[o.value]||'one');icon.innerHTML='<i></i><i></i><i></i><i></i>';
         rail.append(choice(o.textContent,select.value===o.value,()=>{select.value=o.value;fire(select)},icon,true));
       });
     }else{

@@ -42,9 +42,23 @@
    return rows.some(m=>String(m.id)===String(identity)&&m.service==='劇場公開'&&Number(m.votes||0)>=300&&m.date>=since&&m.date<=today);
   }catch{return false;}
  }
+ // When the detail API is slow or down, the site's own catalogs still know most films (title, poster, year, runtime, synopsis, score).
+ async function localCatalogRow(identity){
+  const read=async name=>{try{const r=await root.fetch('data/'+name,{signal:AbortSignal.timeout(8000)});if(!r.ok)return [];const d=await r.json();return Array.isArray(d)?d:d.movies||[];}catch{return [];}};
+  for(const name of ['discover-catalog.json','theatrical.json','movies.json']){
+   const row=(await read(name)).find(m=>String(m.tmdbId||m.id)===String(identity)||String(m.id)===String(identity));
+   if(row&&row.title)return {...row,id:Number(row.tmdbId||row.id)||row.id,tmdbId:Number(row.tmdbId||row.id)||row.id,_localFallback:true};
+  }
+  return null;
+ }
  async function detailFallback(identity){
   if(!positive(identity))return null;
   try{const data=await readSnapshot(),state=snapshotState(data);if(state==='unavailable')return null;return data.movies.find(m=>String(m.id)===String(identity))||null;}catch{return null;}
+ }
+ // Detail-page fallback: the TMDB now-playing row if there is one, otherwise the site's own catalog row.
+ async function localDetail(identity){
+  if(!positive(identity))return null;
+  return (await detailFallback(identity))||localCatalogRow(identity);
  }
  function buildCard(doc,movie,parent){
   root.CinelvaMovieIdentity?.ingest(movie);
@@ -100,5 +114,5 @@
    search.addEventListener('input',()=>{expanded=false;render();});sort.addEventListener('change',render);more.addEventListener('click',()=>{expanded=!expanded;render();});render();
   }catch{unavailable('上映情報を取得できません');}
  }
- return {snapshotState,selectMovies,detailFallback,isCurrentlyPlaying,recentBigRows,mount,loadCurrent,renderRail};
+ return {snapshotState,selectMovies,detailFallback,localDetail,isCurrentlyPlaying,recentBigRows,mount,loadCurrent,renderRail};
 });

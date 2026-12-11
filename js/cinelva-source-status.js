@@ -4,7 +4,8 @@
  try{
   const response=await fetch('data/source-status.json',{cache:'no-store'});if(!response.ok)throw Error('status unavailable');
   const data=await response.json();if(!Array.isArray(data.sources)||!data.sources.length)throw Error('status empty');
-  const nodes=data.sources.map(row=>{
+  const hidden=new Set(['theater-showtimes','theater-directory']);
+  const nodes=data.sources.filter(row=>!hidden.has(row.id)).map(row=>{
    const article=document.createElement('article');article.className='source-status-item';article.dataset.sourceCategory=row.id;
    const title=document.createElement('h3');title.textContent=row.name||'情報源';article.append(title);
    const text=value=>{const p=document.createElement('p');p.textContent=value;article.append(p);};

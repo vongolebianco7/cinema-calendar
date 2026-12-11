@@ -54,7 +54,7 @@ button.active *,.chip.active *,.dateBtn.active *,.modeTab.active *{color:#111!im
 .gLogo{display:block;height:31px;width:auto;max-width:180px;object-fit:contain}@media(max-width:600px){.gLogo{height:28px;max-width:150px}}
 .source-status-list{display:grid;gap:12px}.source-status-item{border-top:1px solid var(--line);padding-top:12px;min-width:0}.source-status-item h3{margin:0 0 7px;font-size:16px}.source-status-item p{font-size:13px;line-height:1.7;overflow-wrap:anywhere;margin:5px 0}.source-status-item a{overflow-wrap:anywhere}
 </style>
-<link rel="stylesheet" href="assets/theme.css?v=20261210-page-tabs">
+<link rel="stylesheet" href="assets/theme.css?v=20261211-phrase">
 <link rel="icon" href="assets/cinelva-icon.png?v=20261201-icon" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261201-fullbleed">
 <link rel="manifest" href="manifest.webmanifest">
@@ -90,7 +90,7 @@ button.active *,.chip.active *,.dateBtn.active *,.modeTab.active *{color:#111!im
 </aside><main class="wrap">
 <a class="back" href="index.html">← カレンダーへ戻る</a>
 <h1>Credits / Data Sources</h1>
-<p class="muted">Cinelvaは個人による非商用サイトです。利用条件が明確なAPI・オープンデータを優先して使用し、許諾が明確でない第三者サイトの評価・ランキング・レビューは自動取得しません。映画館の上映時刻は現在取得していません。</p>
+<p class="muted">Cinelvaは個人による非商用サイトです。利用条件が明確なAPI・オープンデータを優先して使用し、許諾が明確でない第三者サイトの評価・ランキング・レビューは自動取得しません。</p>
 
 <section class="card" id="data-status" aria-labelledby="dataStatusHeading">
 <h2 id="dataStatusHeading">情報源と収録日時</h2>
@@ -134,12 +134,6 @@ button.active *,.chip.active *,.dateBtn.active *,.modeTab.active *{color:#111!im
 <a href="https://www.pexels.com/photo/diver-and-coral-reef-10519044/" target="_blank" rel="noopener noreferrer">写真の出典</a>
 </section>
 
-<section class="card" id="theater-showtimes">
-<h2>109シネマズ 上映スケジュール</h2>
-<p class="muted">109シネマズの上映時刻は、掲載許可を確認中のため現在は自動取得・掲載をしていません。上映時刻は公式サイトでご確認ください。Cinelvaは109シネマズ（株式会社東急レクリエーション）と提携・承認関係にありません。</p>
-<a href="https://109cinemas.net/" target="_blank" rel="noopener noreferrer">109シネマズ公式サイト</a>
-</section>
-
 <section class="card" id="trademarks">
 <h2>商標について</h2>
 <p class="muted">IMAX®はIMAX Corporationの登録商標です。Dolby、Dolby Cinema、Dolby Atmos、Dolby VisionはDolby Laboratoriesの商標です。4DX、ScreenXはCJ 4DPLEXの商標です。その他、記載されている会社名・劇場名・作品名・サービス名は各社の商標または登録商標です。</p>
@@ -169,4 +163,4 @@ button.active *,.chip.active *,.dateBtn.active *,.modeTab.active *{color:#111!im
 </main><script src="js/cinelva-source-status.js"></script><script>
 (()=>{const b=document.getElementById("gMenuBtn"),d=document.getElementById("gDrawer"),m=document.getElementById("gDrawerMask"),x=document.getElementById("gDrawerClose");if(!b||!d||!m)return;const open=()=>{d.classList.add("show");m.classList.add("show")},close=()=>{d.classList.remove("show");m.classList.remove("show")};b.addEventListener("click",open);m.addEventListener("click",close);x&&x.addEventListener("click",close)})();
 </script>
-<div style="margin:28px auto 12px;text-align:center;color:#777;font-size:12px">Cinelva</div></body></html>
+<div style="margin:28px auto 12px;text-align:center;color:#777;font-size:12px">Cinelva</div><script src="js/cinelva-phrase-break.js?v=20261211"></script></body></html>

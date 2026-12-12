@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-12T09:55:13.533Z",
+  "generated_at": "2026-12-12T13:57:51.356Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -140,13 +140,13 @@
       "status": "manual",
       "source": "official award archives and Wikidata identifiers",
       "source_url": null,
-      "source_observed_at": "2026-10-17T00:00:00.000Z",
+      "source_observed_at": "2026-12-12T00:00:00.000Z",
       "max_age_hours": 8760,
       "freshness": "within_window",
       "workflow": ".github/workflows/import-awards-full-history.yml",
       "trigger": "manual and importer changes",
       "coverage": "documented organizations/categories in dataset; not every award worldwide",
-      "record_count": 705
+      "record_count": 728
     },
     {
       "id": "editorial-features",
@@ -167,13 +167,13 @@
       "status": "automated",
       "source": "TMDB API",
       "source_url": "https://developer.themoviedb.org/",
-      "source_observed_at": "2026-12-12T09:55:12.800Z",
+      "source_observed_at": "2026-12-12T13:57:50.918Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-now-playing.yml",
       "trigger": "毎日18:13 UTCと手動実行。",
       "coverage": "TMDBで公開中として返る作品。全劇場の上映時間や上映館別回数ではない。",
-      "record_count": 91
+      "record_count": 92
     },
     {
       "id": "film-events",

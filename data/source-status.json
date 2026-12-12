@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-11T23:54:03.133Z",
+  "generated_at": "2026-12-12T00:13:11.132Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -8,15 +8,15 @@
       "status": "automated",
       "source": "TMDB watch/providers (JustWatch)",
       "source_url": "https://developer.themoviedb.org/reference/movie-watch-providers",
-      "source_observed_at": "2026-12-11T22:56:24.088Z",
+      "source_observed_at": "2026-12-11T23:48:03.984Z",
       "max_age_hours": 168,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-movies.yml",
       "trigger": "daily 18:17 UTC and manual",
       "coverage": "Japan observations for configured providers; 7-day UI freshness is evaluated per movie checked_at. Successful observations become due after6days; daily capacity adapts from60 to200 with a hard cap and six-minute batch deadline, proportional to the eligible catalogue. API failures and overflow remain explicit; not a complete provider catalogue.",
       "observations": {
-        "total": 12234,
-        "fresh": 12229,
+        "total": 12282,
+        "fresh": 12277,
         "stale": 5,
         "unknown": 0
       }
@@ -86,7 +86,7 @@
       "source_url": null,
       "source_observed_at": "2026-12-05T00:00:00.000Z",
       "max_age_hours": 168,
-      "freshness": "within_window",
+      "freshness": "stale",
       "workflow": ".github/workflows/update-movies.yml",
       "trigger": "日次18:17 UTC: TMDB作品情報の照合。番組表の新規取得・放送予定の自動更新はなし。",
       "coverage": "現行ファイル内の放送予定だけ。全国全局の網羅を保証しない。",
@@ -126,7 +126,7 @@
       "status": "automated",
       "source": "TMDB API plus source-reviewed release records",
       "source_url": "https://developer.themoviedb.org/",
-      "source_observed_at": "2026-12-11T22:54:39.921Z",
+      "source_observed_at": "2026-12-11T23:46:28.311Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-movies.yml",
@@ -167,7 +167,7 @@
       "status": "automated",
       "source": "TMDB API",
       "source_url": "https://developer.themoviedb.org/",
-      "source_observed_at": "2026-12-11T23:54:02.549Z",
+      "source_observed_at": "2026-12-12T00:13:10.577Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-now-playing.yml",

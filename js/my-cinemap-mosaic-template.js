@@ -16,13 +16,13 @@
     /* Rank numeral at the poster's bottom-left over a soft dark fade: large for 1-3 (gold / silver / bronze), small for 4-10.
        Optional caption: the title (original or Japanese, per the display setting) beside the numeral. */
     const showRank=artShowRank();if(!showRank&&!caption)return;
-    const top3=rank<=3,fs=Math.round(slot.w*(top3?.5:.27)),pd=Math.round(slot.w*.055);
+    const top3=rank<=3,fs=Math.round(slot.w*(top3?.44:.24)),pd=Math.round(slot.w*.055);
     ctx.save();roundRect(ctx,slot.x,slot.y,slot.w,slot.h,slot.r);ctx.clip();
-    const fh=Math.round(fs*(top3?1.55:1.9)),y0=slot.y+slot.h-fh,g=ctx.createLinearGradient(0,y0,0,slot.y+slot.h);
-    g.addColorStop(0,'rgba(6,8,10,0)');g.addColorStop(1,'rgba(6,8,10,'+(top3?.84:.72)+')');ctx.fillStyle=g;ctx.fillRect(slot.x,y0,slot.w,fh);
+    const fh=Math.round(fs*(top3?1.3:1.6)),y0=slot.y+slot.h-fh,g=ctx.createLinearGradient(0,y0,0,slot.y+slot.h);
+    g.addColorStop(0,'rgba(6,8,10,0)');g.addColorStop(1,'rgba(6,8,10,'+(top3?.5:.42)+')');ctx.fillStyle=g;ctx.fillRect(slot.x,y0,slot.w,fh);
     ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font=`${top3?500:400} ${fs}px ${artSerif}`;
     ctx.fillStyle=top3?['#e6c27a','#d3d8de','#d39470'][rank-1]:'#fffdf8';
-    ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=Math.round(fs*.12);
+    ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=Math.round(fs*.05);
     const baseY=slot.y+slot.h-Math.round(fs*(top3?.12:.2));if(showRank)ctx.fillText(String(rank),slot.x+pd,baseY);
     if(caption){
       const nx=slot.x+pd+(showRank?ctx.measureText(String(rank)).width+Math.round(slot.w*.04):0),maxW=slot.x+slot.w-pd-nx;
@@ -48,7 +48,7 @@
       return{slots,idx:{x:x0+2*(w+GAP),y:2*(h+GAP),w:2*w+GAP,h},height:3*h+2*GAP}},
     /* Tier 1: 3 large. Below it a block of two tiers: 3 posters, then 4 smaller ones, with the title index in a
        narrow column on the right that spans both tiers (its right edge lines up with tier 1). */
-    tiers:av=>{const R=.74;
+    tiers:av=>{const R=.66;
       /* height(W)=1.5*(w1+w2+w3)+2*GAP with w1=(W-2G)/3, w2=(R*W-2G)/3, w3=(R*W-3G)/4: solve for the widest W that fits. */
       const k=1.5*(1/3+R/3+R/4),c=1.5*(2*GAP/3+2*GAP/3+3*GAP/4)-2*GAP,Wf=Math.min(CW-80,(av+c)/k),
         w1=(Wf-2*GAP)/3,Wr=R*Wf,w2=(Wr-2*GAP)/3,w3=(Wr-3*GAP)/4,h1=w1*1.5,h2=w2*1.5,h3=w3*1.5,x0=(CW-Wf)/2,slots=[];
@@ -92,9 +92,9 @@
     items.forEach((m,i)=>{const q=slots[i];window.artworkCells.push({x:q.x,y:q.y,w:q.w,h:q.h});drawPoster(ctx,m,q.x,q.y,q.w,q.h);badge(ctx,q,i+1,L.caption?artworkMovieTitle(m):'',font);ratingPill(ctx,q,m)});
     if(idx){
     // Title index: every title shrinks to fit its line instead of being cut off.
-    const iw=idx.w,ih=idx.h,showRank=artShowRank(),numW=showRank?Math.round(Math.min(74,iw*.2)):0;
+    const iw=idx.w,ih=idx.h,showRank=artShowRank(),numW=showRank?Math.round(Math.min(74,iw*.13)):0;
     ctx.save();roundRect(ctx,idx.x,idx.y,iw,ih,15);ctx.fillStyle=palette.dark?'rgba(8,6,10,.4)':'rgba(255,255,255,.55)';ctx.fill();ctx.strokeStyle=palette.line;ctx.lineWidth=2;ctx.stroke();ctx.clip();
-    ctx.textAlign='left';ctx.textBaseline='middle';const line=ih/10.6,pd=Math.round(Math.min(22,iw*.05));
+    ctx.textAlign='left';ctx.textBaseline='middle';const line=ih/10.6,pd=Math.round(Math.min(22,iw*.04));
     /* One shared size for every title; a title that does not fit on one line wraps onto a second line (never cut). */
     const maxW0=iw-numW-pd-pd,wrap=(t,fsz)=>{ctx.font=`${font.movieWeight||600} ${fsz}px ${font.movie}`;
       if(ctx.measureText(t).width<=maxW0)return[t];
@@ -102,13 +102,13 @@
       if(best<1)return null;
       let cut=best;const sp=Math.max(t.lastIndexOf(' ',best),t.lastIndexOf('\u3000',best)),dot=t.lastIndexOf('\u30fb',best-1)+1;if(sp>best*.4)cut=sp;else if(dot>best*.4)cut=dot;/* prefer a space or a middle dot */
       const a1=t.slice(0,cut).trim(),a2=t.slice(cut).trim();return ctx.measureText(a2).width<=maxW0?[a1,a2]:null};
-    let idxFs=Math.round(Math.min(line*.5,38));
-    const fitAll=()=>items.every(m=>wrap(artworkMovieTitle(m),idxFs)&&idxFs*1.2*(wrap(artworkMovieTitle(m),idxFs).length)<=line*.98);
+    let idxFs=Math.round(Math.min(line*.46,38));
+    const fitAll=()=>items.every(m=>wrap(artworkMovieTitle(m),idxFs)&&idxFs*1.16*(wrap(artworkMovieTitle(m),idxFs).length)<=line*1.0);
     while(idxFs>16&&!fitAll())idxFs--;
     items.forEach((m,i)=>{const y=idx.y+line*(i+.8);ctx.fillStyle=i<3?palette.accent:palette.muted;ctx.font=`500 ${Math.round(Math.min(line*.66,iw*.12))}px ${artSerif}`;if(showRank)ctx.fillText(String(i+1),idx.x+pd,y);ctx.fillStyle=palette.fg;
       const t=artworkMovieTitle(m);let lines=wrap(t,idxFs);
       if(!lines){ctx.font=`${font.movieWeight||600} ${idxFs}px ${font.movie}`;let u=t;while(u.length>2&&ctx.measureText(u).width>maxW0)u=u.slice(0,-1);lines=[u.replace(/.$/,'\u2026')]}
-      ctx.font=`${font.movieWeight||600} ${idxFs}px ${font.movie}`;const lh=idxFs*1.2;
+      ctx.font=`${font.movieWeight||600} ${idxFs}px ${font.movie}`;const lh=idxFs*1.16;
       lines.forEach((ln,k)=>ctx.fillText(ln,idx.x+pd+numW,y+(k-(lines.length-1)/2)*lh))});
     ctx.restore();
     }

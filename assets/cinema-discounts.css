@@ -292,3 +292,45 @@ html[data-theme="light"] #discounts .heatRow button.heatName{background:var(--bg
 .ownCardBody strong{font-size:12px;overflow-wrap:anywhere}.ownCardBody small{font-size:10px}
 .ownCard .ownIcon{width:22px;height:22px;font-size:11px;margin:0 0 2px 4px}
 @media(min-width:760px){.discountOwnCards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Price-first layout: the answer comes first, the ranking next, the day-by-day detail after. */
+#discounts{display:flex;flex-direction:column;min-width:0}
+#discounts>*{min-width:0}
+#discounts #discountHeat{display:contents}
+#discounts>h2{order:0}
+#discounts>.discountControls{order:1}
+#discounts>#discountTheater{order:2}
+#discounts .discountVerdict{order:3;margin:6px 0 12px}
+#discounts>#discountOwn{order:4}
+#discounts>#discountSummary{order:5}
+#discounts>#discountSortControl{order:6}
+#discounts>#discountResults{order:7}
+#discounts>.discountCalendarNav{order:8;margin-top:22px}
+#discounts .discountTrend{order:9}
+#discounts .heatTitle{order:10}
+#discounts .heatScroll{order:11}
+#discounts>#discountDayDetails{order:12}
+#discounts>#discountCoverage{order:13}
+#discounts>details:last-of-type{order:14}
+#discounts .discountVerdict b{font-size:26px}
+#discounts .discountVerdict small,#discounts .discountVerdict span{font-size:12px}
+#discounts .discountVerdictBest{background:linear-gradient(135deg,rgba(247,227,178,.55),rgba(230,194,122,.25))}
+#discounts .discountGap{display:inline-block;margin:0 0 0 6px;font-size:12px;font-weight:700;color:#8a5a00;white-space:nowrap}
+html:not([data-theme="light"]) #discounts .discountGap{color:#e6c27a}
+
+/* Chain ranking: one slim full-width row per chain, cheapest first. */
+@media(max-width:650px){
+ #discounts .discountTableScroll .discountTable tbody{grid-template-columns:1fr;gap:8px}
+ #discounts .discountTableScroll .discountTable tbody tr{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);align-items:start;gap:0 2px}
+ #discounts .discountTableScroll .discountTable tbody th{grid-column:1;grid-row:1;padding:10px 4px 6px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+ #discounts .discountTableScroll .discountTable tbody th h3{flex:1 1 100%;margin:0;font-size:15px;line-height:1.35}
+ #discounts .discountTableScroll .discountTable tbody th .discountTheaterOpen{min-height:44px;padding:2px 12px;font-size:13px;border-radius:22px}
+ #discounts .discountTableScroll .discountTable tbody th .discountPriceBadge{margin:0}
+ #discounts .discountTableScroll .discountTable tbody td:nth-of-type(1){grid-column:2;grid-row:1;padding:10px 2px 6px}
+ #discounts .discountTableScroll .discountTable tbody td:nth-of-type(2){grid-column:3;grid-row:1;padding:10px 8px 6px 2px}
+ #discounts .discountTableScroll .discountTable tbody td:last-child{grid-column:1/4;grid-row:2;padding:0 10px 10px;border-top:0}
+ #discounts .discountTableScroll .discountTable .discountPrice{font-size:17px}
+ #discounts .discountTableScroll .discountTable .discountPrice small{font-size:12px;margin-top:2px}
+ #discounts .discountTableScroll .discountTable tbody td:nth-of-type(1)::before,#discounts .discountTableScroll .discountTable tbody td:nth-of-type(2)::before{font-size:12px;margin-bottom:2px}
+ #discounts .discountTableScroll .discountTable .discountDetailButton{min-height:38px;font-size:13px;padding:6px 10px}
+}

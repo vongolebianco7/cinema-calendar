@@ -93,15 +93,23 @@
     if(idx){
     // Title index: every title shrinks to fit its line instead of being cut off.
     const iw=idx.w,ih=idx.h,showRank=artShowRank(),numW=showRank?Math.round(Math.min(74,iw*.2)):0;
-    ctx.save();roundRect(ctx,idx.x,idx.y,iw,ih,15);ctx.fillStyle=palette.dark?'rgba(255,253,248,.06)':'rgba(255,255,255,.55)';ctx.fill();ctx.strokeStyle=palette.line;ctx.lineWidth=2;ctx.stroke();ctx.clip();
+    ctx.save();roundRect(ctx,idx.x,idx.y,iw,ih,15);ctx.fillStyle=palette.dark?'rgba(8,6,10,.4)':'rgba(255,255,255,.55)';ctx.fill();ctx.strokeStyle=palette.line;ctx.lineWidth=2;ctx.stroke();ctx.clip();
     ctx.textAlign='left';ctx.textBaseline='middle';const line=ih/10.6,pd=Math.round(Math.min(22,iw*.05));
-    /* One shared size for every title (the longest one sets it) so the list reads evenly. */
-    const maxW0=iw-numW-pd-pd;let idxFs=Math.round(Math.min(line*.56,40));
-    const fitAll=()=>items.every(m=>{ctx.font=`${font.movieWeight||600} ${idxFs}px ${font.movie}`;return ctx.measureText(artworkMovieTitle(m)).width<=maxW0});
-    while(idxFs>20&&!fitAll())idxFs--;/* below 20px a long title is cut with … instead */
+    /* One shared size for every title; a title that does not fit on one line wraps onto a second line (never cut). */
+    const maxW0=iw-numW-pd-pd,wrap=(t,fsz)=>{ctx.font=`${font.movieWeight||600} ${fsz}px ${font.movie}`;
+      if(ctx.measureText(t).width<=maxW0)return[t];
+      let best=-1;for(let k=1;k<t.length;k++){if(ctx.measureText(t.slice(0,k)).width>maxW0)break;best=k}
+      if(best<1)return null;
+      let cut=best;const sp=Math.max(t.lastIndexOf(' ',best),t.lastIndexOf('\u3000',best)),dot=t.lastIndexOf('\u30fb',best-1)+1;if(sp>best*.4)cut=sp;else if(dot>best*.4)cut=dot;/* prefer a space or a middle dot */
+      const a1=t.slice(0,cut).trim(),a2=t.slice(cut).trim();return ctx.measureText(a2).width<=maxW0?[a1,a2]:null};
+    let idxFs=Math.round(Math.min(line*.5,38));
+    const fitAll=()=>items.every(m=>wrap(artworkMovieTitle(m),idxFs)&&idxFs*1.2*(wrap(artworkMovieTitle(m),idxFs).length)<=line*.98);
+    while(idxFs>16&&!fitAll())idxFs--;
     items.forEach((m,i)=>{const y=idx.y+line*(i+.8);ctx.fillStyle=i<3?palette.accent:palette.muted;ctx.font=`500 ${Math.round(Math.min(line*.66,iw*.12))}px ${artSerif}`;if(showRank)ctx.fillText(String(i+1),idx.x+pd,y);ctx.fillStyle=palette.fg;
-      const t=artworkMovieTitle(m),maxW=iw-numW-pd-pd;let fs=idxFs;const setF=()=>{ctx.font=`${font.movieWeight||600} ${fs}px ${font.movie}`};setF();
-      let u=t;while(u.length>2&&ctx.measureText(u).width>maxW)u=u.slice(0,-1);if(u!==t)u=u.replace(/.$/,'…');ctx.fillText(u,idx.x+pd+numW,y)});
+      const t=artworkMovieTitle(m);let lines=wrap(t,idxFs);
+      if(!lines){ctx.font=`${font.movieWeight||600} ${idxFs}px ${font.movie}`;let u=t;while(u.length>2&&ctx.measureText(u).width>maxW0)u=u.slice(0,-1);lines=[u.replace(/.$/,'\u2026')]}
+      ctx.font=`${font.movieWeight||600} ${idxFs}px ${font.movie}`;const lh=idxFs*1.2;
+      lines.forEach((ln,k)=>ctx.fillText(ln,idx.x+pd+numW,y+(k-(lines.length-1)/2)*lh))});
     ctx.restore();
     }
     drawBrand(ctx,w,h,THEME,footerY);drawShareFooter(ctx,w,h,palette);

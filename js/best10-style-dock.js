@@ -37,7 +37,7 @@
   function choice(label,active,onPick,extra,single){
     const b=document.createElement('button');b.type='button';b.className='sdChoice'+(active?' on':'');b.setAttribute('aria-pressed',active?'true':'false');
     if(extra)b.append(extra);const t=document.createElement('span');t.className='sdLabel';t.textContent=label;b.append(t);
-    b.onclick=()=>{onPick();saveSettings();if(single){rail.querySelectorAll('.sdChoice').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false')})}else paint()};return b;
+    b.onclick=()=>{onPick();saveSettings();if(single){(b.closest('.sdGroup')||rail).querySelectorAll('.sdChoice').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false')})}else paint()};return b;
   }
   const scrollByTab={};
   function paint(){

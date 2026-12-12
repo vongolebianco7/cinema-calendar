@@ -5,8 +5,8 @@
   function init(){
     const bar=doc.querySelector('.qpBar'),count=bar&&bar.querySelector('.qpCount');
     if(!count||doc.getElementById('best10ClearAll'))return !!doc.getElementById('best10ClearAll');
-    const button=doc.createElement('button');button.type='button';button.id='best10ClearAll';button.textContent='クリア';button.setAttribute('aria-label','選択をすべてクリア');
-    button.style.cssText='min-height:40px;margin:0 auto 0 -2px;padding:0 10px;border:0!important;border-radius:8px;background:transparent!important;color:#f5f0e8b3!important;box-shadow:none!important;font-size:13px;font-weight:700;cursor:pointer';
+    const button=doc.createElement('button');button.type='button';button.id='best10ClearAll';button.textContent='全件クリア';button.setAttribute('aria-label','選択した作品を全件クリア');
+    button.style.cssText='min-height:40px;margin:0 auto 0 0;padding:0 9px;border:1px solid #f5f0e880!important;border-radius:8px;background:transparent!important;color:#f5f0e8!important;box-shadow:none!important;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer';
     count.after(button);
     const dialog=doc.createElement('dialog');dialog.id='best10ClearDialog';
     dialog.style.cssText='max-width:min(92vw,360px);border:1px solid #c9bda4;border-radius:14px;padding:20px;background:#fffefa;color:#292a27';

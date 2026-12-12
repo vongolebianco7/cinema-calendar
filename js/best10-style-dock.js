@@ -63,7 +63,7 @@
     }else if(tab==='layout'){
       const select=$('layout');if(!select)return;
       [...select.options].forEach(o=>{
-        const icon=document.createElement('span');icon.className='sdLayoutIcon '+({double:'two',mosaic:'mos',tiers:'tier'}[o.value]||'one');icon.innerHTML='<i></i><i></i><i></i><i></i>';
+        const icon=document.createElement('span');icon.className='sdLayoutIcon '+({double:'two',mosaic:'mos',tiers:'tier'}[o.value]||'one');icon.innerHTML='<i></i>'.repeat(10)+(/mosaic|tiers/.test(o.value)?'<b></b>':'');
         rail.append(choice(o.textContent,select.value===o.value,()=>{select.value=o.value;fire(select)},icon,true));
       });
     }else{

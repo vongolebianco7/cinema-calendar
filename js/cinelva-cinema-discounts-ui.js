@@ -26,6 +26,9 @@
  const memoWrite=list=>{try{list.length?localStorage.setItem(MEMO,JSON.stringify(list)):localStorage.removeItem(MEMO)}catch(_){}};
  let selectedPrefs=[...new Set((params.get('discountPrefectures')||requestedPrefecture).split(',').filter(p=>prefectures.includes(p)))];
  if(!selectedPrefs.length&&!named)selectedPrefs=memoRead();
+ /* First visit: show Tokyo prices instead of an empty page. Not saved until the visitor changes the choice. */
+ let defaulted=false;
+ if(!selectedPrefs.length&&!named){selectedPrefs=['東京都'];defaulted=true;}
  const monday=date=>{const day=new Date(date+'T00:00:00Z').getUTCDay();return D.addDays(date,-(day+6)%7);};
  host.innerHTML=`<h2>映画料金カレンダー</h2>
  <div class="discountControls">
@@ -120,6 +123,7 @@
  timeInput.value=params.get('discountTime')==='evening'?'evening':'day';
  sortInput.value=params.get('discountSort')==='conditional'?'conditional':'public';
  function updateUrl(){
+  defaulted=false;
   const p=new URLSearchParams(location.search);p.delete('discountChain');
   if(selectedPrefs.length)p.set('discountPrefectures',selectedPrefs.join(','));else p.delete('discountPrefectures');
   if(selectedPrefs.length)p.set('discountPrefecture',selectedPrefs[0]);else p.delete('discountPrefecture');
@@ -217,7 +221,7 @@
   return verdict+trend+`<div class="heatTitle"><b>${esc(modeLabel)}（円）</b><span class="heatLegend"><i></i>安い<i class="hot"></i>高い<i class="none"></i>未確認</span></div>`+'<div class="heatScroll" tabindex="0" role="region" aria-label="系列×日付の料金表（横にスクロールできます）">'+weekHtml(days)+'</div>';
  }
  let announced=null;
- function announce(){const key=selectedPrefs.join(',');if(key===announced)return;const initial=announced===null;announced=key;window.dispatchEvent(new CustomEvent('cinelva:discount-prefectures',{detail:{prefectures:selectedPrefs.slice(),initial}}))}
+ function announce(){if(defaulted)return;/* the unsaved first-visit default must not filter the theater directory */const key=selectedPrefs.join(',');if(key===announced)return;const initial=announced===null;announced=key;window.dispatchEvent(new CustomEvent('cinelva:discount-prefectures',{detail:{prefectures:selectedPrefs.slice(),initial}}))}
  function render(){
   if(!data)return;
   if(!D.addDays(selectedDate,0)||selectedDate<today||selectedDate>lastDate){summary.textContent='今日以降の有効な鑑賞日を選択してください。';results.innerHTML='';return;}
@@ -277,7 +281,7 @@
   equalizeDiscountDays();
   const visiblePrices=rows.map(sortPrice).filter(Number.isFinite),lowest=visiblePrices.length?Math.min(...visiblePrices):undefined;
   summary.textContent=!selectedPrefs.length?'都道府県を選ぶと、選択地域の系列を横断して比較できます。':`${selectedPrefs.join('・')} · ${dayLabel(selectedDate)} · ${timeInput.value==='evening'?'夜間':'昼間'} · ${rows.length}系列`;
-  results.innerHTML=!selectedPrefs.length?'':rows.length?`<div class="discountTableScroll"><table class="discountTable"><caption class="discountVisuallyHidden">${esc(selectedPrefs.join('・'))} · ${dayLabel(selectedDate)}</caption><thead><tr><th scope="col">系列</th><th scope="col">登録不要</th><th scope="col">会員・カード等</th><th scope="col">割引の内訳・条件</th></tr></thead><tbody>${rows.map(c=>`<tr data-chain="${esc(c.id)}"${sortPrice(c)===lowest&&lowest!==undefined?' class="discountLowestPrice"':''}${Number.isFinite(sortPrice(c))?` data-price="${sortPrice(c)}"`:''}><th scope="row"><h3>${esc(c.name)}</h3>${sortPrice(c)===lowest&&lowest!==undefined?'<small class="discountPriceBadge">最安</small>':''}<button type="button" class="discountTheaterOpen" data-theater-chain="${esc(c.id)}">${c.theaters.length}館</button></th><td class="discountPrice">${tablePrice(c.publicBest)}${c.publicBest?`<small>${esc(c.publicBest.label)}</small>`:''}</td><td class="discountPrice">${tablePrice(c.conditionalBest)}${c.conditionalBest?`<small>${esc(c.conditionalBest.label)}</small>`:''}</td><td><button type="button" class="discountDetailButton" data-discount-chain="${esc(c.id)}" aria-label="${esc(c.name)}の割引の内訳・条件を開く">内訳・条件（${c.available.length}件）</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="discountError">この日の比較に使える所在地・割引情報は再確認待ちです。最新条件は公式情報をご確認ください。</p>';
+  results.innerHTML=!selectedPrefs.length?'':rows.length?`<div class="discountTableScroll"><table class="discountTable"><caption class="discountVisuallyHidden">${esc(selectedPrefs.join('・'))} · ${dayLabel(selectedDate)}</caption><thead><tr><th scope="col">系列</th><th scope="col">登録不要</th><th scope="col">会員・カード等</th><th scope="col">割引の内訳・条件</th></tr></thead><tbody>${rows.map(c=>`<tr data-chain="${esc(c.id)}"${sortPrice(c)===lowest&&lowest!==undefined?' class="discountLowestPrice"':''}${Number.isFinite(sortPrice(c))?` data-price="${sortPrice(c)}"`:''}><th scope="row"><h3>${esc(c.name)}</h3>${sortPrice(c)===lowest&&lowest!==undefined?'<small class="discountPriceBadge">最安</small>':''}${Number.isFinite(sortPrice(c))&&lowest!==undefined&&sortPrice(c)>lowest?`<small class="discountGap">最安より+${money(sortPrice(c)-lowest)}</small>`:''}<button type="button" class="discountTheaterOpen" data-theater-chain="${esc(c.id)}">${c.theaters.length}館</button></th><td class="discountPrice">${tablePrice(c.publicBest)}${c.publicBest?`<small>${esc(c.publicBest.label)}</small>`:''}</td><td class="discountPrice">${tablePrice(c.conditionalBest)}${c.conditionalBest?`<small>${esc(c.conditionalBest.label)}</small>`:''}</td><td><button type="button" class="discountDetailButton" data-discount-chain="${esc(c.id)}" aria-label="${esc(c.name)}の割引の内訳・条件を開く">内訳・条件（${c.available.length}件）</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="discountError">この日の比較に使える所在地・割引情報は再確認待ちです。最新条件は公式情報をご確認ください。</p>';
   host.querySelector('#discountCoverage').textContent=selectedPrefs.length?`${selectedPrefs.join('・')}の掲載${rows.length}系列・${rows.reduce((n,c)=>n+c.theaters.length,0)}館の所在地と、確認済みの割引を比較しています。未掲載・料金未確認の系列や映画館もあります。日付をタップすると系列ごとの内訳を確認できます。`:'';
  }
  function valid(next){

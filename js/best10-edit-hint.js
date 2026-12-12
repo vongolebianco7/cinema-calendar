@@ -1,15 +1,15 @@
 /* My Best 10: make the long-press reorder discoverable.
-   Draws a pulsing dashed frame over each film slot of the preview plus a small "編集" label.
+   Draws a blinking (on/off) thin dashed frame over each film slot of the preview plus a small "編集" label.
    Display-only DOM overlay (never part of the exported image); it stays visible; it is only hidden while a drag is in progress. */
 (function(){
   const canvas=document.getElementById('artCanvas'),wrap=document.getElementById('art');
   if(!canvas||!wrap)return;
   const style=document.createElement('style');
   style.textContent='.cvEditHint{position:absolute;inset:0;pointer-events:none;z-index:3}'
-   +'.cvEditHint i{position:absolute;box-sizing:border-box;border:2px dashed #b18e60;border-radius:8px;background:rgba(177,142,96,.06);animation:cvEditBlink 1.5s ease-in-out infinite}'
+   +'.cvEditHint i{position:absolute;box-sizing:border-box;border:1px dashed #b18e60;border-radius:8px;background:rgba(177,142,96,.06);animation:cvEditBlink 1.2s step-end infinite}'
    +'.cvEditHint b{position:absolute;transform:translate(-50%,-50%);padding:3px 10px;border-radius:999px;background:#1a1a1a;color:#fff;font:700 12px/1.4 system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 8px #0005}'
-   +'@keyframes cvEditBlink{0%,100%{opacity:.55}50%{opacity:1}}'
-   +'@media(prefers-reduced-motion:reduce){.cvEditHint i{animation:none;opacity:.8}}';
+   +'@keyframes cvEditBlink{0%{opacity:1}50%{opacity:0}}'
+   +'@media(prefers-reduced-motion:reduce){.cvEditHint i{animation:none;opacity:1}}';
   document.head.append(style);
   const layer=document.createElement('div');layer.className='cvEditHint';layer.setAttribute('aria-hidden','true');
   wrap.style.position='relative';wrap.append(layer);

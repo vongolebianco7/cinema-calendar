@@ -74,6 +74,7 @@
  const STYLE=`#weekendPick{position:relative;isolation:isolate;overflow:hidden;margin:18px 0 22px;padding:18px 16px 16px;border:1px solid rgba(255,255,255,.14);border-radius:18px;background:#131313;color:#f4f2ed;min-width:0}
 #weekendPick::before{content:"";position:absolute;inset:-30px;z-index:-2;background:var(--wp-bg,none) center/cover;filter:blur(34px) saturate(1.3);opacity:.5;transition:opacity .5s}
 #weekendPick::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(9,9,9,.35),rgba(9,9,9,.82))}
+@media (max-width:720px){#weekendPick{min-height:640px}}
 #weekendPick .wpKicker{font-size:11px;letter-spacing:.16em;color:#e6c27a;font-weight:700;margin:0 0 2px}
 #weekendPick h2{font-size:22px;margin:0 0 4px;line-height:1.25}
 #weekendPick .wpLead{font-size:13px;line-height:1.6;color:#cfd2d8;margin:0 0 14px}

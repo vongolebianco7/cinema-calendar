@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T23:32:07.858109+00:00",
+  "generated_at": "2026-12-12T23:57:51.743932+00:00",
   "source": "TMDB watch/providers (JustWatch)",
   "country": "JP",
   "note": "日本向け配信先の観測。配信開始日ではありません。更新日は作品ごとのchecked_atを参照。",
@@ -592483,10 +592483,1915 @@
       "votes": 261,
       "score": 5.3,
       "details_checked_at": "2026-12-12T23:32:19.120055+00:00"
+    },
+    "46415": {
+      "title": "Neal 'n' Nikki",
+      "flatrate": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [],
+      "buy": [],
+      "services": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/aCjfuhKLvnH4K1QaxB2GJkGicWY.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Netflix",
+            "Netflix Standard with Ads"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/46415-neal-n-nikki/watch?locale=JP",
+      "runtime": 122,
+      "year": "2005",
+      "votes": 21,
+      "score": 3.9,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "574076": {
+      "title": "ビジランテ",
+      "flatrate": [
+        "Hulu",
+        "Netflix",
+        "Netflix Standard with Ads",
+        "Toei On Demand Amazon Channel",
+        "U-NEXT"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store",
+        "FOD"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "services": [
+        "Hulu",
+        "Netflix",
+        "Netflix Standard with Ads",
+        "Toei On Demand Amazon Channel",
+        "U-NEXT"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/jD6hxxm5KAzGpDWCEjEHSOVh4bm.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Hulu",
+            "Netflix",
+            "Netflix Standard with Ads",
+            "Toei On Demand Amazon Channel",
+            "U-NEXT"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/574076-bijirante/watch?locale=JP",
+      "runtime": 125,
+      "jp_release_date": "2017-12-09",
+      "year": "2017",
+      "votes": 4,
+      "score": 6.5,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "729259": {
+      "title": "Super Monsters: The New Class",
+      "flatrate": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [],
+      "buy": [],
+      "services": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/3Dv6emhYCz6JVwUJZU5j8C4Jdi7.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Netflix",
+            "Netflix Standard with Ads"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/729259-super-monsters-the-new-class/watch?locale=JP",
+      "runtime": 24,
+      "year": "2020",
+      "votes": 10,
+      "score": 5.9,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "1162156": {
+      "title": "辰巳",
+      "flatrate": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store",
+        "FOD"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "services": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/xiyuQEBnv70vn0Qfc9LEzF4tp4a.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Netflix",
+            "Netflix Standard with Ads"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/1162156-chen-si/watch?locale=JP",
+      "runtime": 108,
+      "year": "2023",
+      "votes": 3,
+      "score": 6.7,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "1124863": {
+      "title": "Đất Rừng Phương Nam",
+      "flatrate": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [],
+      "buy": [],
+      "services": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/apFcKjQlxzFj2MY9d0rxdyT0ykv.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Netflix",
+            "Netflix Standard with Ads"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/1124863-d-t-r-ng-ph-ng-nam/watch?locale=JP",
+      "runtime": 110,
+      "year": "2023",
+      "votes": 7,
+      "score": 5.429,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "1391354": {
+      "title": "ロニー・チェンの嫌いだけど放っておけない!",
+      "flatrate": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [],
+      "buy": [],
+      "services": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/pGoB87zqMKedBsdaAHYzMq2cE7u.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Netflix",
+            "Netflix Standard with Ads"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/1391354-ronny-chieng-love-to-hate-it/watch?locale=JP",
+      "runtime": 65,
+      "year": "2024",
+      "votes": 27,
+      "score": 6.704,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "382258": {
+      "title": "ピンクとグレー",
+      "flatrate": [
+        "Netflix",
+        "Netflix Standard with Ads",
+        "U-NEXT"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "buy": [
+        "Amazon Video"
+      ],
+      "services": [
+        "Netflix",
+        "Netflix Standard with Ads",
+        "U-NEXT"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/gvEYbXctJji73vnMUaF2VvNiMR8.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Netflix",
+            "Netflix Standard with Ads",
+            "U-NEXT"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store"
+          ],
+          "buy": [
+            "Amazon Video"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/382258-pinkutogure/watch?locale=JP",
+      "runtime": 119,
+      "jp_release_date": "2016-01-09",
+      "year": "2016",
+      "votes": 12,
+      "score": 6.5,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "573106": {
+      "title": "Mata Batin 2",
+      "flatrate": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [],
+      "buy": [],
+      "services": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/lDhPdH4BPQYmbmOlcBEmFf3NDsh.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Netflix",
+            "Netflix Standard with Ads"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/573106-mata-batin-2/watch?locale=JP",
+      "runtime": 115,
+      "year": "2019",
+      "votes": 48,
+      "score": 5.8,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "456756": {
+      "title": "बैंक चोर",
+      "flatrate": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [],
+      "buy": [],
+      "services": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/tKrtqEs1gffyZNlHW9WduRRjKGA.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Netflix",
+            "Netflix Standard with Ads"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/456756-baimk-cor/watch?locale=JP",
+      "runtime": 129,
+      "year": "2017",
+      "votes": 25,
+      "score": 5.1,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "978026": {
+      "title": "映画 おそ松さん",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "Netflix",
+        "Netflix Standard with Ads",
+        "Prime Video"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video"
+      ],
+      "buy": [],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "Netflix",
+        "Netflix Standard with Ads",
+        "Prime Video"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/fax7RBrKnk7LC36rGQenQAZSA6D.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "Netflix",
+            "Netflix Standard with Ads",
+            "Prime Video"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video"
+          ],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/978026-ying-hua-oso-song-san/watch?locale=JP",
+      "runtime": 111,
+      "jp_release_date": "2022-03-25",
+      "year": "2022",
+      "votes": 1,
+      "score": 7.0,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "58333": {
+      "title": "तनु वेड्स मनु",
+      "flatrate": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [],
+      "buy": [],
+      "services": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/jSp16ilrwEyeBorFcBdFtYjhMUr.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Netflix",
+            "Netflix Standard with Ads"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/58333-tnu-veds-mnu/watch?locale=JP",
+      "runtime": 119,
+      "year": "2011",
+      "votes": 118,
+      "score": 6.75,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "1060269": {
+      "title": "كاملة",
+      "flatrate": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [],
+      "buy": [],
+      "services": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/pGiwg30vb0ir5yNhuZpVrEDXzo8.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Netflix",
+            "Netflix Standard with Ads"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/1060269-kmlh/watch?locale=JP",
+      "runtime": 90,
+      "year": "2022",
+      "votes": 1,
+      "score": 1.0,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "195386": {
+      "title": "Devil's Canyon",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video"
+      ],
+      "buy": [
+        "Amazon Video"
+      ],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/eKBC3V19n14mq3MYv5PAHRFLcVD.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "Prime Video"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video"
+          ],
+          "buy": [
+            "Amazon Video"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/195386-devil-s-canyon/watch?locale=JP",
+      "runtime": 92,
+      "year": "1953",
+      "votes": 13,
+      "score": 5.2,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "45213": {
+      "title": "フレンチ・カンカン",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [],
+      "buy": [],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/8Jc1yvinq9AVqJypBZlD9A8v0dF.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "Prime Video"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/45213-french-cancan/watch?locale=JP",
+      "runtime": 102,
+      "jp_release_date": "1955-08-26",
+      "year": "1955",
+      "votes": 114,
+      "score": 7.154,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "37870": {
+      "title": "국가대표",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "Channel K Amazon Channel",
+        "FOD",
+        "FOD Channel Amazon Channel",
+        "Prime Video"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [],
+      "buy": [],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "Channel K Amazon Channel",
+        "FOD",
+        "FOD Channel Amazon Channel",
+        "Prime Video"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/xEmM8h9Zn1rz8HQwD0e42dYSsrW.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "Channel K Amazon Channel",
+            "FOD",
+            "FOD Channel Amazon Channel",
+            "Prime Video"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/37870-guggadaepyo/watch?locale=JP",
+      "runtime": 139,
+      "year": "2009",
+      "votes": 33,
+      "score": 6.197,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "664601": {
+      "title": "Gunda",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "Prime Video",
+        "U-NEXT"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "FOD"
+      ],
+      "buy": [
+        "Amazon Video"
+      ],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "Prime Video",
+        "U-NEXT"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/v7qyEGkdBWt1b2bh570zjVxPdYx.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "Prime Video",
+            "U-NEXT"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/664601-gunda/watch?locale=JP",
+      "runtime": 93,
+      "year": "2021",
+      "votes": 61,
+      "score": 7.156,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "20638": {
+      "title": "Yellow Sky",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "FOD"
+      ],
+      "buy": [
+        "Amazon Video"
+      ],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/ahS9YKQSkckF5XSWkAJxpwLmuef.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "Prime Video"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/20638-yellow-sky/watch?locale=JP",
+      "runtime": 98,
+      "year": "1948",
+      "votes": 135,
+      "score": 7.0,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "29021": {
+      "title": "Road to Utopia",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "FOD",
+        "Prime Video"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video"
+      ],
+      "buy": [
+        "Amazon Video"
+      ],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "FOD",
+        "Prime Video"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/3N5YNjkwSJxppBCilUZZjMdCyI5.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "FOD",
+            "Prime Video"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video"
+          ],
+          "buy": [
+            "Amazon Video"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/29021-road-to-utopia/watch?locale=JP",
+      "runtime": 90,
+      "year": "1946",
+      "votes": 52,
+      "score": 6.788,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "49087": {
+      "title": "黒く濁る村",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video"
+      ],
+      "buy": [
+        "Amazon Video"
+      ],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/gSkpF7Kw5mjHX0DEpX0E5DAP5DT.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "Prime Video"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video"
+          ],
+          "buy": [
+            "Amazon Video"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/49087-ikki/watch?locale=JP",
+      "runtime": 161,
+      "year": "2010",
+      "votes": 100,
+      "score": 6.9,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "262866": {
+      "title": "イン・セキュリティ　危険な賭け",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video"
+      ],
+      "buy": [
+        "Amazon Video"
+      ],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/kn8xtTjqTR8CgvLjDAgp5z8Eifj.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "Prime Video"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video"
+          ],
+          "buy": [
+            "Amazon Video"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/262866-in-security/watch?locale=JP",
+      "runtime": 94,
+      "year": "2014",
+      "votes": 18,
+      "score": 5.0,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "18371": {
+      "title": "同い年の家庭教師",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [],
+      "buy": [],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/9MerPDkd32Xc8tw7pEhizPqSqzX.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "Prime Video"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/18371-donggabnaegi-gwaoehagi/watch?locale=JP",
+      "runtime": 110,
+      "year": "2003",
+      "votes": 60,
+      "score": 6.508,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "1665": {
+      "title": "ラストデイズ",
+      "flatrate": [
+        "HBO Max on U-Next",
+        "Hulu",
+        "U-NEXT"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [],
+      "buy": [],
+      "services": [
+        "HBO Max on U-Next",
+        "Hulu",
+        "U-NEXT"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/btbp47CHXgLhw30kyDoVfNFLB3g.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "HBO Max on U-Next",
+            "Hulu",
+            "U-NEXT"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/1665-last-days/watch?locale=JP",
+      "runtime": 97,
+      "year": "2005",
+      "votes": 439,
+      "score": 5.587,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "18867": {
+      "title": "カンニング・モンキー／天中拳",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "Prime Video",
+        "U-NEXT"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "FOD"
+      ],
+      "buy": [
+        "Amazon Video"
+      ],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "Prime Video",
+        "U-NEXT"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/5PQCTMzdpGLzmWKfYBLeGrIK7ee.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "Prime Video",
+            "U-NEXT"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/18867-yi-zhao-ban-shi-chuang-jiang-hu/watch?locale=JP",
+      "runtime": 97,
+      "jp_release_date": "1983-08-06",
+      "year": "1978",
+      "votes": 99,
+      "score": 6.1,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "509364": {
+      "title": "グレース・オブ・ゴッド 告発の時",
+      "flatrate": [
+        "U-NEXT",
+        "kino films+ Amazon Channel"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store",
+        "FOD"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "services": [
+        "U-NEXT",
+        "kino films+ Amazon Channel"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/fo2eFJOy68xAgUerdvam7oUsZmS.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "U-NEXT",
+            "kino films+ Amazon Channel"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/509364-grace-a-dieu/watch?locale=JP",
+      "runtime": 137,
+      "jp_release_date": "2020-07-17",
+      "year": "2019",
+      "votes": 610,
+      "score": 7.146,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "454650": {
+      "title": "フライト・リミット",
+      "flatrate": [
+        "U-NEXT"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Apple TV Store",
+        "FOD"
+      ],
+      "buy": [
+        "Apple TV Store"
+      ],
+      "services": [
+        "U-NEXT"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/uexWTafwBClTU1qJTEHT0T8TZHb.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "U-NEXT"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Apple TV Store",
+            "FOD"
+          ],
+          "buy": [
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/454650-beast-of-burden/watch?locale=JP",
+      "runtime": 90,
+      "year": "2018",
+      "votes": 138,
+      "score": 4.228,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "713825": {
+      "title": "タイタンフォール 巨神降臨",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "FOD",
+        "FOD Channel Amazon Channel",
+        "Hulu",
+        "Prime Video"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "FOD",
+        "FOD Channel Amazon Channel",
+        "Hulu",
+        "Prime Video"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/pXv4qbWyj6ycMaWkK2LzlizZQjf.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "FOD",
+            "FOD Channel Amazon Channel",
+            "Hulu",
+            "Prime Video"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/713825-robot-riot/watch?locale=JP",
+      "runtime": 85,
+      "year": "2020",
+      "votes": 110,
+      "score": 5.6,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "940678": {
+      "title": "ニッポン警視庁の恥といわれた二人組 刑事珍道中",
+      "flatrate": [
+        "Hulu",
+        "KADOKAWA channel Amazon Channel"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "FOD"
+      ],
+      "buy": [
+        "Amazon Video"
+      ],
+      "services": [
+        "Hulu",
+        "KADOKAWA channel Amazon Channel"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/gMI3NOykMvH41qaYmepXwQa5iIl.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Hulu",
+            "KADOKAWA channel Amazon Channel"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/940678-nitpon-jing-shi-ting-no-chi-toiwareta-er-ren-zu-xing-shi-zhen-dao-zhong/watch?locale=JP",
+      "runtime": 97,
+      "jp_release_date": "1980-10-04",
+      "year": "1980",
+      "votes": 1,
+      "score": 7.0,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "1169340": {
+      "title": "THE SIN 罪",
+      "flatrate": [
+        "FOD",
+        "Hulu"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "services": [
+        "FOD",
+        "Hulu"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/obLtZFje6Svsnd6uqGx19DW0l74.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "FOD",
+            "Hulu"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/1169340-ssin/watch?locale=JP",
+      "runtime": 102,
+      "jp_release_date": "2024-11-29",
+      "year": "2024",
+      "votes": 21,
+      "score": 6.5,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "113645": {
+      "title": "神の左手悪魔の右手",
+      "flatrate": [
+        "Hulu"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store",
+        "FOD"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "services": [
+        "Hulu"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/4CATmIUCIpLJHELZ3E54WVBVAUf.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Hulu"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/113645-shen-no-zuo-shou-e-mo-no-you-shou/watch?locale=JP",
+      "runtime": 94,
+      "jp_release_date": "2006-06-22",
+      "year": "2006",
+      "votes": 7,
+      "score": 5.1,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "722796": {
+      "title": "人数の町",
+      "flatrate": [
+        "Hulu",
+        "U-NEXT",
+        "kino films+ Amazon Channel"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store",
+        "FOD"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "services": [
+        "Hulu",
+        "U-NEXT",
+        "kino films+ Amazon Channel"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/jVTq2lItcd98DQVcVnphr9B8Ynv.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Hulu",
+            "U-NEXT",
+            "kino films+ Amazon Channel"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/722796-ren-shu-no-ting/watch?locale=JP",
+      "runtime": 111,
+      "jp_release_date": "2020-09-04",
+      "year": "2020",
+      "votes": 4,
+      "score": 6.8,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "828948": {
+      "title": "こちらあみ子",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "FOD",
+        "FOD Channel Amazon Channel",
+        "Hulu",
+        "Prime Video",
+        "U-NEXT"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "FOD",
+        "FOD Channel Amazon Channel",
+        "Hulu",
+        "Prime Video",
+        "U-NEXT"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/rlImE2rhrN5X2moPEdV98z1ja8k.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "FOD",
+            "FOD Channel Amazon Channel",
+            "Hulu",
+            "Prime Video",
+            "U-NEXT"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/828948-kochiraami-zi/watch?locale=JP",
+      "runtime": 104,
+      "jp_release_date": "2022-07-08",
+      "year": "2022",
+      "votes": 7,
+      "score": 7.429,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "655738": {
+      "title": "a-ha: The Movie",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "FOD",
+        "Hulu",
+        "Prime Video",
+        "U-NEXT"
+      ],
+      "free": [],
+      "ads": [
+        "Plex"
+      ],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "FOD",
+        "Hulu",
+        "Prime Video",
+        "U-NEXT"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/Ok8x1bnijW2Kha9mc5hhPiCmry.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "FOD",
+            "Hulu",
+            "Prime Video",
+            "U-NEXT"
+          ],
+          "free": [],
+          "ads": [
+            "Plex"
+          ],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/655738-a-ha-the-movie/watch?locale=JP",
+      "runtime": 109,
+      "year": "2021",
+      "votes": 48,
+      "score": 6.917,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "447973": {
+      "title": "ぼくのおじさん",
+      "flatrate": [
+        "Hulu"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store",
+        "Google Play Movies"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store",
+        "Google Play Movies"
+      ],
+      "services": [
+        "Hulu"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/dODHLJweHDW0c4pkIWJyyJKStdk.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Hulu"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store",
+            "Google Play Movies"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store",
+            "Google Play Movies"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/447973-bokunoojisan/watch?locale=JP",
+      "runtime": 110,
+      "jp_release_date": "2016-11-03",
+      "year": "2016",
+      "votes": 7,
+      "score": 6.286,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "230628": {
+      "title": "はやぶさ 遥かなる帰還",
+      "flatrate": [
+        "Hulu",
+        "Toei On Demand Amazon Channel",
+        "U-NEXT"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store",
+        "FOD"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "services": [
+        "Hulu",
+        "Toei On Demand Amazon Channel",
+        "U-NEXT"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/l2zGrnxPhqwnXEuPPrRszIg9054.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Hulu",
+            "Toei On Demand Amazon Channel",
+            "U-NEXT"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/230628-hayabusa-yao-kanaru-gui-hai/watch?locale=JP",
+      "runtime": 136,
+      "jp_release_date": "2012-02-11",
+      "year": "2012",
+      "votes": 5,
+      "score": 6.4,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "744697": {
+      "title": "愛のまなざしを",
+      "flatrate": [
+        "FOD",
+        "Hulu"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "services": [
+        "FOD",
+        "Hulu"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/1EyyMj8MdNipqxc96A6uHgEVHoV.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "FOD",
+            "Hulu"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/744697-ai-nomanazashio/watch?locale=JP",
+      "runtime": 102,
+      "jp_release_date": "2021-11-12",
+      "year": "2021",
+      "votes": 2,
+      "score": 7.0,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "329931": {
+      "title": "きみはいい子",
+      "flatrate": [
+        "FOD",
+        "Hulu",
+        "U-NEXT"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "services": [
+        "FOD",
+        "Hulu",
+        "U-NEXT"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/7OvIG4VD2aW2RhqgjGfqqejxQrn.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "FOD",
+            "Hulu",
+            "U-NEXT"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/329931-kimihaii-zi/watch?locale=JP",
+      "runtime": 121,
+      "jp_release_date": "2015-06-27",
+      "year": "2015",
+      "votes": 14,
+      "score": 7.6,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "6639": {
+      "title": "Love in the Time of Cholera",
+      "flatrate": [],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store",
+        "FOD"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "services": [],
+      "poster": "https://image.tmdb.org/t/p/w500/lU3uvWGQlWeySxrUlJpxNaHW2Ra.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/6639-love-in-the-time-of-cholera/watch?locale=JP",
+      "runtime": 139,
+      "year": "2007",
+      "votes": 434,
+      "score": 6.65,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "13633": {
+      "title": "Bad Boys",
+      "flatrate": [],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store",
+        "FOD"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "services": [],
+      "poster": "https://image.tmdb.org/t/p/w500/5nHZ3wflOifKJMUcTCw0isKhmCv.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/13633-bad-boys/watch?locale=JP",
+      "runtime": 123,
+      "jp_release_date": "1985-02-02",
+      "year": "1983",
+      "votes": 328,
+      "score": 6.982,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "7007": {
+      "title": "ライジング・サン",
+      "flatrate": [],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store",
+        "FOD"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "services": [],
+      "poster": "https://image.tmdb.org/t/p/w500/zX0vAkJYmcOAW7cm7lxeeus8NHR.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/7007-rising-sun/watch?locale=JP",
+      "runtime": 125,
+      "jp_release_date": "1993-11-06",
+      "year": "1993",
+      "votes": 893,
+      "score": 6.2,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "1127110": {
+      "title": "コンセクエンス　絶対包囲網",
+      "flatrate": [],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store",
+        "FOD"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "services": [],
+      "poster": "https://image.tmdb.org/t/p/w500/kmWRouTek8ZwaexaAiduSEsr5eS.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/1127110-diablo/watch?locale=JP",
+      "runtime": 91,
+      "year": "2025",
+      "votes": 279,
+      "score": 7.296,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
+    },
+    "12914": {
+      "title": "スターゲイト コンティニュアム",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "FOD"
+      ],
+      "buy": [
+        "Amazon Video"
+      ],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/1rQUvblJHU8766FatqTtCMiRhph.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-12T23:57:51.743932+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "Prime Video"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-12T23:57:51.743932+00:00",
+      "source_url": "https://www.themoviedb.org/movie/12914-stargate-continuum/watch?locale=JP",
+      "runtime": 98,
+      "year": "2008",
+      "votes": 645,
+      "score": 7.11,
+      "details_checked_at": "2026-12-12T23:58:05.492274+00:00"
     }
   },
   "provider_discovery": {
-    "provider_list_checked_at": "2026-12-12T23:32:08.101620+00:00",
+    "provider_list_checked_at": "2026-12-12T23:57:52.013768+00:00",
     "missing_services": [
       "ABEMA",
       "WOWOWオンデマンド",
@@ -592497,45 +594402,45 @@
     "service_pages": {
       "Netflix": {
         "provider_ids": "8|1796",
-        "next_page": 202,
+        "next_page": 203,
         "total_pages": 272,
-        "last_page_at": "2026-12-12T23:32:08.101620+00:00"
+        "last_page_at": "2026-12-12T23:57:52.013768+00:00"
       },
       "Prime Video": {
         "provider_ids": "9|2100",
-        "next_page": 202,
+        "next_page": 203,
         "total_pages": 502,
-        "last_page_at": "2026-12-12T23:32:08.101620+00:00"
+        "last_page_at": "2026-12-12T23:57:52.013768+00:00"
       },
       "U-NEXT": {
         "provider_ids": "84",
-        "next_page": 202,
+        "next_page": 203,
         "total_pages": 511,
-        "last_page_at": "2026-12-12T23:32:08.101620+00:00"
+        "last_page_at": "2026-12-12T23:57:52.013768+00:00"
       },
       "Disney+": {
         "provider_ids": "337",
-        "next_page": 6,
+        "next_page": 7,
         "total_pages": 98,
-        "last_page_at": "2026-12-12T23:32:08.101620+00:00"
+        "last_page_at": "2026-12-12T23:57:52.013768+00:00"
       },
       "Hulu": {
         "provider_ids": "15",
-        "next_page": 202,
+        "next_page": 203,
         "total_pages": 312,
-        "last_page_at": "2026-12-12T23:32:08.101620+00:00"
+        "last_page_at": "2026-12-12T23:57:52.013768+00:00"
       },
       "FOD": {
         "provider_ids": "2683",
-        "next_page": 202,
+        "next_page": 203,
         "total_pages": 1001,
-        "last_page_at": "2026-12-12T23:32:08.101620+00:00"
+        "last_page_at": "2026-12-12T23:57:52.013768+00:00"
       },
       "Apple TV+": {
         "provider_ids": "350",
-        "next_page": 7,
+        "next_page": 1,
         "total_pages": 7,
-        "last_page_at": "2026-12-12T23:32:08.101620+00:00"
+        "last_page_at": "2026-12-12T23:57:52.013768+00:00"
       }
     },
     "next_service_index": 0,

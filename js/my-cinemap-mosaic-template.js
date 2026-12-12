@@ -2,7 +2,7 @@
    posters are never cropped to a taller frame (2:3 cells): mosaic = 4x3 grid + index, tiers = size tiers + index. */
 (()=>{
   const LAYOUT_KEYS=['mosaic','tiers'];
-  const GAP=14,CW=1600;
+  const GAP=14,CW=1600,MX=78,MY=40;/* MX: side margin so the template background shows around the grid; MY: extra top+bottom room */
   let pal={dark:true,fg:'#fffdf8',muted:'#eee2cf',line:'#c5a46e',accent:'#e0b86e'};
   function roundRect(ctx,x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)}
   function drawPoster(ctx,m,x,y,w,h){
@@ -43,14 +43,14 @@
   const slot=(x,y,w,r)=>({x,y,w,h:w*1.5,r:r||15});
   const LAYOUTS={
     /* 4 columns x 3 rows, 10 posters, index in the last two cells. */
-    mosaic:av=>{const w=Math.min((CW-2*40-3*GAP)/4,(av-2*GAP)/4.5),x0=(CW-(4*w+3*GAP))/2,h=w*1.5,slots=[];
+    mosaic:av=>{const w=Math.min((CW-2*MX-3*GAP)/4,(av-2*GAP)/4.5),x0=(CW-(4*w+3*GAP))/2,h=w*1.5,slots=[];
       for(let k=0;k<10;k++){const r=Math.floor(k/4),c=k%4;slots.push(slot(x0+c*(w+GAP),r*(h+GAP),w,k?15:18))}
       return{slots,idx:{x:x0+2*(w+GAP),y:2*(h+GAP),w:2*w+GAP,h},height:3*h+2*GAP}},
     /* Tier 1: 3 large. Below it a block of two tiers: 3 posters, then 4 smaller ones, with the title index in a
        narrow column on the right that spans both tiers (its right edge lines up with tier 1). */
     tiers:av=>{const R=.66;
       /* height(W)=1.5*(w1+w2+w3)+2*GAP with w1=(W-2G)/3, w2=(R*W-2G)/3, w3=(R*W-3G)/4: solve for the widest W that fits. */
-      const k=1.5*(1/3+R/3+R/4),c=1.5*(2*GAP/3+2*GAP/3+3*GAP/4)-2*GAP,Wf=Math.min(CW-80,(av+c)/k),
+      const k=1.5*(1/3+R/3+R/4),c=1.5*(2*GAP/3+2*GAP/3+3*GAP/4)-2*GAP,Wf=Math.min(CW-2*MX,(av+c)/k),
         w1=(Wf-2*GAP)/3,Wr=R*Wf,w2=(Wr-2*GAP)/3,w3=(Wr-3*GAP)/4,h1=w1*1.5,h2=w2*1.5,h3=w3*1.5,x0=(CW-Wf)/2,slots=[];
       for(let i=0;i<3;i++)slots.push(slot(x0+i*(w1+GAP),0,w1,i?15:18));
       for(let i=0;i<3;i++)slots.push(slot(x0+i*(w2+GAP),h1+GAP,w2));
@@ -82,7 +82,7 @@
     const note=artValue('sub').trim();let top=56+th+40;
     if(note){ctx.fillStyle=palette.muted;const nh=writeLines(ctx,note,w/2,top-8,1300,2,42,30,artSans,600);top+=nh+16;ctx.fillStyle=palette.fg}
     ctx.globalAlpha=1;
-    const items=(movies||[]).slice(0,10),footerY=h-100,avail=footerY-24-top,L=LAYOUTS[LAYOUT](avail),gridH=L.height;
+    const items=(movies||[]).slice(0,10),footerY=h-100,avail=footerY-24-top,L=LAYOUTS[LAYOUT](avail-MY),gridH=L.height;
     top+=Math.max(0,(avail-gridH)/2);
     /* No backing panel: the template background stays visible; a soft shadow keeps the heading readable on images. */
     if(bg.image){ctx.save();ctx.fillStyle=palette.fg;ctx.textBaseline='top';ctx.textAlign='center';ctx.shadowColor=palette.dark?'rgba(0,0,0,.75)':'rgba(255,250,240,.9)';ctx.shadowBlur=18;writeLines(ctx,title,w/2,56,1400,2,92,44,font.title,font.titleWeight,1.04,true);if(note){ctx.fillStyle=palette.muted;writeLines(ctx,note,w/2,56+th+32,1300,2,42,30,artSans,600)}ctx.restore()}

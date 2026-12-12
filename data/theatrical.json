@@ -1,71 +1,17 @@
 {
-  "generated_at": "2026-12-11T23:45:15.577027+00:00",
+  "generated_at": "2026-12-12T00:13:48.589662+00:00",
   "refresh_policy": {
     "near_term": [
-      "2026-11-11",
-      "2027-04-10"
+      "2026-11-12",
+      "2027-04-11"
     ],
     "background_slice": [
-      "2026-02-09",
-      "2026-04-09"
+      "2026-04-11",
+      "2026-06-09"
     ],
     "max_detail_requests": 40
   },
   "movies": [
-    {
-      "id": 1597976,
-      "title": "Goethe（ゲーテ）!",
-      "original_title": "Goethe（ゲーテ）!",
-      "date": "2025-12-11",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/imrhItNqVteRo3m5UGO0dCGN6Wk.jpg",
-      "score": 9.0,
-      "votes": 1,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1597976",
-      "director": "植田景子",
-      "director_id": 3945070,
-      "cast": [
-        "永久輝せあ",
-        "星空美咲",
-        "Seino Asuka",
-        "Yuki Daiya"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 0,
-      "genres": []
-    },
-    {
-      "id": 1597117,
-      "title": "Dean",
-      "original_title": "Dean",
-      "date": "2025-12-11",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/nsflLa1WDhpoS9G08UHFscVogf.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1597117",
-      "director": "谷貴矢",
-      "director_id": 3135152,
-      "cast": [
-        "極美慎",
-        "美風舞良",
-        "紫門ゆりや",
-        "Rinno Shizuka"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 120,
-      "genres": [
-        "音楽"
-      ]
-    },
     {
       "id": 105,
       "title": "バック・トゥ・ザ・フューチャー",
@@ -8952,6 +8898,31 @@
       "checked_at": "2026-11-16T02:37:40.767649+00:00"
     },
     {
+      "id": 1858563,
+      "title": "透明な境界線",
+      "original_title": "透明な境界線",
+      "date": "2026-05-12",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/3EBha8fYrdH4TLUQboFJb4ezYY0.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1858563",
+      "director": null,
+      "director_id": null,
+      "cast": [
+        "純白彩永"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 110,
+      "genres": [],
+      "keywords": [],
+      "checked_at": "2026-12-12T00:13:48.589662+00:00"
+    },
+    {
       "id": 1716018,
       "title": "Identity V STAGE Episode 6 [The Abyss of Art]",
       "original_title": "Identity V STAGE Episode 6 [The Abyss of Art]",
@@ -10345,6 +10316,38 @@
       ]
     },
     {
+      "id": 17422,
+      "title": "天安門、恋人たち",
+      "original_title": "颐和园",
+      "date": "2026-06-04",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/f2blmDIasEDX5ku5SVzz7j2GtjV.jpg",
+      "score": 7.4,
+      "votes": 120,
+      "overview": "1987年の中国、東北部に住む少女、余紅（ユー・ホン）のもとに北京の「北清大学」から合格通知が届いた。余紅は故郷の恋人暁軍（シャオ・ジュン）と離れ離れになり、1人での大学生活を始める。自分のやり方を貫き、束縛を受けることを好まない性格から、いつしか学生たちの間でも注目される存在になっていた。  そんな中、余紅は友人の李緹（リー・ティ）たちを通じて周偉（チョウ・ウェイ）と出会った。2人はすぐに強烈な恋に落ちるが、強く結びつけば結びつくほど気持ちが近づいたり離れたりを繰り返してしまい、ついには李緹もこの複雑な関係に巻き込まれてしまうことに。  1989年夏、北京の大学生たちが参加していたデモを軍が鎮圧した。世に言う天安門事件であった。事件後、余紅は大学を中退して故郷に戻り、周偉は李緹と若古（ロー・グー）の助けを借りてベルリンに移った。2人はそれぞれ新しい生活を始め、長らく連絡を取ることはなかった。  数年後、周偉は中国に戻り、既に結婚していた余紅を見つけ出し、再会を果たす。離れ離れになってから片時も相手のことを忘れなかった2人だったが…。",
+      "tmdb": "https://www.themoviedb.org/movie/17422",
+      "director": "ロウ・イエ",
+      "director_id": 71056,
+      "cast": [
+        "郝蕾",
+        "郭晓东",
+        "Hu Ling",
+        "Zhang Xianmin"
+      ],
+      "countries": [
+        "China",
+        "France"
+      ],
+      "runtime": 135,
+      "genres": [
+        "ドラマ",
+        "ロマンス"
+      ],
+      "keywords": [],
+      "checked_at": "2026-12-12T00:13:48.589662+00:00"
+    },
+    {
       "id": 1379266,
       "title": "国宝",
       "original_title": "国宝",
@@ -10786,6 +10789,32 @@
         "音楽"
       ],
       "checked_at": "2026-11-17T01:51:35.947376+00:00"
+    },
+    {
+      "id": 1875132,
+      "title": "花より男子II －Shooting STAR－",
+      "original_title": "花より男子II －Shooting STAR－",
+      "date": "2026-06-09",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/4hQtngcjYv4jyWfRhRj5qTbp8TT.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1875132",
+      "director": "野口幸作",
+      "director_id": 3932868,
+      "cast": [
+        "暁千星",
+        "詩ちづる",
+        "Amato Kanon",
+        "Mitsurugi Kai"
+      ],
+      "countries": [],
+      "runtime": 150,
+      "genres": [],
+      "keywords": [],
+      "checked_at": "2026-12-12T00:13:48.589662+00:00"
     },
     {
       "id": 803796,

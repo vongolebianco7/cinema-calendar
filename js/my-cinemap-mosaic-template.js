@@ -94,7 +94,7 @@
     // Title index: every title shrinks to fit its line instead of being cut off.
     const iw=idx.w,ih=idx.h,showRank=artShowRank(),cols=idx.cols||1,per=Math.ceil(10/cols),cw=iw/cols,numW=showRank?Math.round(Math.min(74,cw*(cols>1?.17:.13))):0;
     ctx.save();roundRect(ctx,idx.x,idx.y,iw,ih,15);ctx.fillStyle=palette.dark?'rgba(8,6,10,.4)':'rgba(255,255,255,.55)';ctx.fill();ctx.strokeStyle=palette.line;ctx.lineWidth=2;ctx.stroke();ctx.clip();
-    ctx.textAlign='left';ctx.textBaseline='middle';const line=ih/(per+.6),pd=Math.round(Math.min(22,cw*.04));
+    ctx.textAlign='left';ctx.textBaseline='middle';const tight=cols>1,line=ih/(per+(tight?.2:.6)),pd=Math.round(Math.min(22,cw*.04));
     /* One shared size for every title; a title that does not fit on one line wraps onto a second line (never cut). */
     const maxW0=cw-numW-pd-pd,wrap=(t,fsz)=>{ctx.font=`${font.movieWeight||600} ${fsz}px ${font.movie}`;
       if(ctx.measureText(t).width<=maxW0)return[t];
@@ -102,13 +102,14 @@
       if(best<1)return null;
       let cut=best;const sp=Math.max(t.lastIndexOf(' ',best),t.lastIndexOf('\u3000',best)),dot=t.lastIndexOf('\u30fb',best-1)+1;if(sp>best*.4)cut=sp;else if(dot>best*.4)cut=dot;else cut=Math.min(best,Math.ceil(t.length/2));/* prefer a space or a middle dot; otherwise split evenly so no single character is left alone */
       const a1=t.slice(0,cut).trim(),a2=t.slice(cut).trim();return ctx.measureText(a1).width<=maxW0&&ctx.measureText(a2).width<=maxW0?[a1,a2]:null};
-    let idxFs=Math.round(Math.min(line*.46,cols>1?40:38));
-    const fitAll=()=>items.every(m=>wrap(artworkMovieTitle(m),idxFs)&&idxFs*1.16*(wrap(artworkMovieTitle(m),idxFs).length)<=line*1.0);
-    while(idxFs>16&&!fitAll())idxFs--;
-    items.forEach((m,i)=>{const col=Math.floor(i/per),x0=idx.x+col*cw,y=idx.y+line*(i%per+.8);ctx.fillStyle=i<3?palette.accent:palette.muted;ctx.font=`500 ${Math.round(Math.min(line*.66,cw*.12))}px ${artSerif}`;if(showRank)ctx.fillText(String(i+1),x0+pd,y);ctx.fillStyle=palette.fg;
-      const t=artworkMovieTitle(m);let lines=wrap(t,idxFs);
-      if(!lines){ctx.font=`${font.movieWeight||600} ${idxFs}px ${font.movie}`;let u=t;while(u.length>2&&ctx.measureText(u).width>maxW0)u=u.slice(0,-1);lines=[u.replace(/.$/,'\u2026')]}
-      ctx.font=`${font.movieWeight||600} ${idxFs}px ${font.movie}`;const lh=idxFs*1.16;
+    let idxFs=Math.round(Math.min(line*(tight?.5:.46),tight?40:38));
+    const fitAll=()=>items.every(m=>wrap(artworkMovieTitle(m),idxFs)&&idxFs*1.16*(wrap(artworkMovieTitle(m),idxFs).length)<=line*(tight?1.08:1.0));
+    if(!tight)while(idxFs>16&&!fitAll())idxFs--;/* mosaic: every title keeps the base size unless it needs to shrink to fit two lines */
+    const fitOne=t=>{/* a title that fits on one line at 75% of the base size stays on one line */for(let f=idxFs;f>=Math.round(idxFs*.75);f--){ctx.font=`${font.movieWeight||600} ${f}px ${font.movie}`;if(ctx.measureText(t).width<=maxW0)return f}let f=idxFs;while(f>18&&!(wrap(t,f)&&f*1.16*wrap(t,f).length<=line*1.08))f--;return f};
+    items.forEach((m,i)=>{const col=Math.floor(i/per),x0=idx.x+col*cw,y=idx.y+line*(i%per+(tight?.6:.8));ctx.fillStyle=i<3?palette.accent:palette.muted;ctx.font=`500 ${Math.round(Math.min(line*.66,cw*.12))}px ${artSerif}`;if(showRank)ctx.fillText(String(i+1),x0+pd,y);ctx.fillStyle=palette.fg;
+      const t=artworkMovieTitle(m),fsi=tight?fitOne(t):idxFs;let lines=wrap(t,fsi);
+      if(!lines){ctx.font=`${font.movieWeight||600} ${fsi}px ${font.movie}`;let u=t;while(u.length>2&&ctx.measureText(u).width>maxW0)u=u.slice(0,-1);lines=[u.replace(/.$/,'\u2026')]}
+      ctx.font=`${font.movieWeight||600} ${fsi}px ${font.movie}`;const lh=fsi*1.16;
       lines.forEach((ln,k)=>ctx.fillText(ln,x0+pd+numW,y+(k-(lines.length-1)/2)*lh))});
     ctx.restore();
     }

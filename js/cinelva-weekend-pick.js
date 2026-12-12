@@ -1,0 +1,156 @@
+/* 今週末これ観よう: three films that are showing in Japan now, chosen from the viewer's own ratings. Everything runs in the browser; nothing is sent anywhere. */
+(function(root,factory){
+ 'use strict';
+ const api=factory(root);
+ if(typeof module==='object'&&module.exports)module.exports=api;
+ root.CinelvaWeekendPick=api;
+ if(root.document){
+  const start=()=>{const el=root.document.getElementById('weekendPick');if(el)api.mount(el);};
+  if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+ }
+})(typeof globalThis==='object'?globalThis:this,function(root){
+ 'use strict';
+ const POSITIVE=4,NEGATIVE=2.5,SHOW=3;
+ const idOf=m=>String(m?.tmdbId??m?.id??'');
+ const list=v=>Array.isArray(v)?v.filter(x=>typeof x==='string'&&x):[];
+ /* What the viewer likes: genre and director weights from rated films (4+ counts for, 2.5 or lower against). */
+ function tasteProfile(records){
+  const genres=new Map(),directors=new Map();let rated=0;
+  const add=(map,key,w)=>{if(key)map.set(key,(map.get(key)||0)+w);};
+  for(const r of records||[]){
+   if(r.watched===false||typeof r.rating!=='number')continue;
+   const w=r.rating>=POSITIVE?r.rating-3:r.rating<=NEGATIVE?r.rating-3:0;
+   if(!w)continue;rated++;
+   for(const g of list(r.genres))add(genres,g,w);
+   add(directors,String(r.director||'').trim(),w*2);
+  }
+  return {genres,directors,rated};
+ }
+ function affinity(movie,profile){
+  const reasons=[];let score=0;
+  const dir=String(movie.director||'').trim(),dw=dir&&profile.directors.get(dir);
+  if(dw>0){score+=dw;reasons.push({kind:'director',label:dir,weight:dw});}
+  let best=null;
+  for(const g of list(movie.genres)){const w=profile.genres.get(g)||0;score+=w/Math.max(1,list(movie.genres).length);if(w>0&&(!best||w>best.weight))best={kind:'genre',label:g,weight:w};}
+  if(best)reasons.push(best);
+  return {score,reasons};
+ }
+ /* movies: now-playing rows already joined with catalog details. watchedIds: ids to leave out. */
+ function pick(movies,records,{watchedIds,count=SHOW,offset=0,maxRuntime=0}={}){
+  const watched=watchedIds||new Set((records||[]).filter(r=>r.watched!==false).map(idOf));
+  const profile=tasteProfile(records);
+  const seen=new Set(),pool=[];
+  for(const m of movies||[]){
+   const id=idOf(m);if(!id||seen.has(id)||watched.has(id)||!m.title)continue;seen.add(id);
+   if(maxRuntime&&Number(m.runtime)>maxRuntime)continue;
+   const votes=Number(m.votes)||0,quality=votes>=30?(Number(m.score)||0)/10:0.5*(Number(m.score)||0)/10;
+   const pop=Math.min(Number(m.popularity)||0,100)/100;
+   const aff=affinity(m,profile);
+   pool.push({movie:m,reasons:aff.reasons,total:(profile.rated?aff.score*1.2:0)+quality*2+pop*0.6});
+  }
+  pool.sort((a,b)=>b.total-a.total||String(a.movie.title).localeCompare(String(b.movie.title),'ja'));
+  const start=pool.length?(offset*count)%pool.length:0;
+  const rotated=[...pool.slice(start),...pool.slice(0,start)];
+  return {picks:rotated.slice(0,count),personal:profile.rated>0,poolSize:pool.length};
+ }
+ function reasonText(item,personal){
+  const r=item.reasons[0];
+  if(r?.kind==='director')return `高く評価した監督：${r.label}`;
+  if(r?.kind==='genre')return `${r.label}を高く評価しているあなたに`;
+  const m=item.movie,s=Number(m.score);
+  if(s>0&&Number(m.votes)>=30)return `評価 ${s.toFixed(1)}${personal?'':'・いま人気'}`;
+  return 'いま上映中';
+ }
+ async function loadJson(name){const r=await root.fetch('data/'+name,{signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error(name);return r.json();}
+ async function loadCandidates(){
+  const [np,theatrical]=await Promise.all([loadJson('now_playing.json'),loadJson('theatrical.json').catch(()=>({movies:[]}))]);
+  const state=root.CinelvaNowPlaying?.snapshotState?.(np);
+  if(state!=='fresh')return [];
+  const details=new Map();for(const row of theatrical.movies||[])if(row.id!=null)details.set(String(row.id),row);
+  return (np.movies||[]).map(m=>{const d=details.get(String(m.id))||{};return {...m,director:m.director||d.director||'',genres:list(m.genres).length?m.genres:list(d.genres),runtime:m.runtime||d.runtime||0};});
+ }
+ function readRecords(){try{return root.CinelvaLibraryRecords?.all?.()||[];}catch{return [];}}
+ function el(doc,tag,cls,text){const e=doc.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+ const STYLE=`#weekendPick{position:relative;isolation:isolate;overflow:hidden;margin:18px 0 22px;padding:18px 16px 16px;border:1px solid rgba(255,255,255,.14);border-radius:18px;background:#131313;color:#f4f2ed;min-width:0}
+#weekendPick::before{content:"";position:absolute;inset:-30px;z-index:-2;background:var(--wp-bg,none) center/cover;filter:blur(34px) saturate(1.3);opacity:.5;transition:opacity .5s}
+#weekendPick::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(9,9,9,.35),rgba(9,9,9,.82))}
+#weekendPick .wpKicker{font-size:11px;letter-spacing:.16em;color:#e6c27a;font-weight:700;margin:0 0 2px}
+#weekendPick h2{font-size:22px;margin:0 0 4px;line-height:1.25}
+#weekendPick .wpLead{font-size:13px;line-height:1.6;color:#cfd2d8;margin:0 0 14px}
+#weekendPick .wpHero{display:grid;grid-template-columns:38% minmax(0,1fr);gap:14px;align-items:end;margin:0 0 14px;animation:wpIn .45s cubic-bezier(.2,.8,.2,1) both}
+#weekendPick .wpHeroPoster{width:100%;aspect-ratio:2/3;border-radius:12px;object-fit:cover;display:block;background:#1c2128;box-shadow:0 14px 32px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08)}
+#weekendPick .wpBadge{display:inline-block;font-size:11px;font-weight:700;color:#1a1408;background:#e6c27a;border-radius:20px;padding:3px 10px;margin:0 0 8px}
+#weekendPick .wpHeroTitle{display:block;font-size:20px;line-height:1.3;font-weight:800;color:#fff;text-decoration:none;overflow-wrap:anywhere}
+#weekendPick .wpMeta{font-size:13px;color:#cfd2d8;margin:6px 0 0}
+#weekendPick .wpWhy{font-size:14px;line-height:1.55;margin:8px 0 0;color:#f4f2ed}
+#weekendPick .wpGo{display:inline-flex;align-items:center;gap:6px;margin-top:12px;min-height:44px;padding:0 18px;border-radius:24px;background:#f4f2ed;color:#111;font-weight:700;font-size:14px;text-decoration:none}
+#weekendPick .wpList{display:grid;gap:8px;margin:0 0 12px;padding:0;list-style:none}
+#weekendPick .wpItem{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px;border-radius:12px;background:rgba(255,255,255,.07);backdrop-filter:blur(6px);animation:wpIn .45s cubic-bezier(.2,.8,.2,1) both}
+#weekendPick .wpItem:nth-child(2){animation-delay:.08s}
+#weekendPick .wpPoster{width:56px;aspect-ratio:2/3;border-radius:6px;object-fit:cover;display:block;background:#1c2128}
+#weekendPick .wpTitle{display:block;font-size:15px;font-weight:700;line-height:1.35;color:inherit;text-decoration:none;overflow-wrap:anywhere}
+#weekendPick .wpItem .wpMeta{margin:2px 0 0;font-size:12px}#weekendPick .wpItem .wpWhy{font-size:12px;margin:2px 0 0;color:#cfd2d8}
+#weekendPick .wpChev{font-size:18px;color:#cfd2d8}
+#weekendPick .wpTools{display:flex;gap:8px;flex-wrap:wrap}
+#weekendPick button{font:inherit;font-size:14px;min-height:44px;padding:8px 16px;border-radius:24px;border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.3)!important;color:#f4f2ed!important;cursor:pointer}
+#weekendPick button[aria-pressed="true"]{border-color:#e6c27a;background:rgba(230,194,122,.18)!important}
+#weekendPick a:focus-visible,#weekendPick button:focus-visible{outline:2px solid #e6c27a;outline-offset:2px}
+@keyframes wpIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#weekendPick .wpHero,#weekendPick .wpItem{animation:none}#weekendPick::before{transition:none}}`;
+ function href(m){return 'search.html?'+new URLSearchParams({id:idOf(m),search:m.title});}
+ function posterOf(m){return root.CinelvaMovieIdentity?.posterFor?.(m)||m.poster||'';}
+ function metaOf(m){return [m.year||'',Number(m.runtime)>0?`${Number(m.runtime)}分`:''].filter(Boolean).join('・');}
+ function render(section,state){
+  const doc=section.ownerDocument;
+  section.replaceChildren();
+  section.append(el(doc,'p','wpKicker','THIS WEEKEND'),el(doc,'h2','','今週末これ観よう'));
+  const res=state.result;
+  if(!res||!res.picks.length){section.append(el(doc,'p','wpLead',state.loaded?'いま候補を出せる上映中の作品がありません。':'読み込み中…'));return;}
+  section.append(el(doc,'p','wpLead',res.personal?'上映中の作品から、あなたの評価をもとに選びました。':'上映中の高評価作品です。作品に評価を付けると、好みに合わせて選びます。'));
+  const [first,...rest]=res.picks,fm=first.movie,fp=posterOf(fm);
+  section.style.setProperty('--wp-bg',fp?`url("${String(fp).replace(/["\\\n]/g,'')}")`:'none');
+  const hero=el(doc,'div','wpHero');
+  const img=el(doc,'img','wpHeroPoster');img.alt='';img.decoding='async';img.width=160;img.height=240;if(fp)img.src=fp;
+  const info=el(doc,'div');
+  const a=el(doc,'a','wpHeroTitle',fm.title);a.href=href(fm);
+  info.append(el(doc,'span','wpBadge','いちばんのおすすめ'),a);
+  const hm=metaOf(fm);if(hm)info.append(el(doc,'div','wpMeta',hm));
+  info.append(el(doc,'p','wpWhy',reasonText(first,res.personal)));
+  const go=el(doc,'a','wpGo','詳しく見る →');go.href=href(fm);info.append(go);
+  hero.append(img,info);section.append(hero);
+  if(rest.length){
+   const ul=el(doc,'ol','wpList');
+   for(const item of rest){
+    const m=item.movie,li=el(doc,'li','wpItem'),box=el(doc,'div');
+    const p=el(doc,'img','wpPoster');p.alt='';p.loading='lazy';p.decoding='async';p.width=56;p.height=84;const u=posterOf(m);if(u)p.src=u;
+    const t=el(doc,'a','wpTitle',m.title);t.href=href(m);
+    box.append(t);const mm=metaOf(m);if(mm)box.append(el(doc,'div','wpMeta',mm));box.append(el(doc,'div','wpWhy',reasonText(item,res.personal)));
+    const chev=el(doc,'span','wpChev','›');chev.setAttribute('aria-hidden','true');
+    li.append(p,box,chev);ul.append(li);
+   }
+   section.append(ul);
+  }
+  const tools=el(doc,'div','wpTools');
+  const short=el(doc,'button','','2時間以内');short.type='button';short.setAttribute('aria-pressed',String(!!state.maxRuntime));
+  short.onclick=()=>{state.maxRuntime=state.maxRuntime?0:120;state.offset=0;update(section,state);};
+  const other=el(doc,'button','','別の候補を見る');other.type='button';other.hidden=res.poolSize<=SHOW;
+  other.onclick=()=>{state.offset++;update(section,state);};
+  tools.append(other,short);section.append(tools);
+ }
+ function update(section,state){
+  state.result=pick(state.movies,state.records,{offset:state.offset,maxRuntime:state.maxRuntime});
+  if(!state.result.picks.length&&state.maxRuntime){state.maxRuntime=0;state.offset=0;state.result=pick(state.movies,state.records,{});}
+  render(section,state);
+ }
+ async function mount(section){
+  const doc=section.ownerDocument;
+  if(!doc.getElementById('weekendPickStyle')){const s=doc.createElement('style');s.id='weekendPickStyle';s.textContent=STYLE;doc.head.append(s);}
+  const state={movies:[],records:readRecords(),offset:0,maxRuntime:0,loaded:false,result:null};
+  render(section,state);
+  try{state.movies=await loadCandidates();}catch{state.movies=[];}
+  state.loaded=true;
+  if(!state.movies.length){section.hidden=true;return;}
+  update(section,state);
+ }
+ return {tasteProfile,pick,reasonText,mount,loadCandidates};
+});

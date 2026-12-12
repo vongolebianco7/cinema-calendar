@@ -7,12 +7,12 @@
   const art=document.getElementById('art');
   if(!art)return;
   const dock=document.createElement('section');dock.className='styleDock';dock.setAttribute('aria-label','デザインを変える');
-  const TABS=[['template','テンプレート'],['font','フォント'],['layout','レイアウト'],['display','表示']];
+  const TABS=[['layout','レイアウト'],['template','テンプレート'],['display','表示'],['font','フォント']];
   dock.innerHTML='<div class="sdTabs" role="tablist">'+TABS.map(([k,l],i)=>'<button type="button" role="tab" class="sdTab'+(i?'':' on')+'" data-tab="'+k+'" aria-selected="'+(i?'false':'true')+'">'+l+'</button>').join('')+'</div><div class="sdRail" role="tabpanel"></div>';
   const hint=art.nextElementSibling&&art.nextElementSibling.classList.contains('cvHint')?art.nextElementSibling:art;
   /* Editing controls sit directly under the preview; save/share comes after them. */
   hint.after(dock);
-  const rail=dock.querySelector('.sdRail');let tab='template',thumbTimer=0,thumbSeq=0,thumbSig='';const thumbCache=new Map();/* theme -> canvas, reused so a repaint never blanks the thumbnails */
+  const rail=dock.querySelector('.sdRail');let tab='layout',thumbTimer=0,thumbSeq=0,thumbSig='';const thumbCache=new Map();/* theme -> canvas, reused so a repaint never blanks the thumbnails */
   const $=id=>document.getElementById(id);
   const SAVED='cinemap-my-saved-list';
   /* The save/load buttons left with the middle edit area, so design settings are saved on every change

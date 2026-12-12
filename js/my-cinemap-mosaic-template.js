@@ -2,7 +2,7 @@
    posters are never cropped to a taller frame (2:3 cells): mosaic = 4x3 grid + index, tiers = size tiers + index. */
 (()=>{
   const LAYOUT_KEYS=['mosaic','tiers'];
-  const GAP=14,CW=1600,MX=78,MY=40;/* MX: side margin so the template background shows around the grid; MY: extra top+bottom room */
+  const GAP=14,CW=1600,MX=90,MY=48;/* MX: side margin so the template background shows around the grid; MY: extra top+bottom room */
   let pal={dark:true,fg:'#fffdf8',muted:'#eee2cf',line:'#c5a46e',accent:'#e0b86e'};
   function roundRect(ctx,x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)}
   function drawPoster(ctx,m,x,y,w,h){

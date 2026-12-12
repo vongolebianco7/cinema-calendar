@@ -8,8 +8,11 @@
   const idOf=m=>{const v=Number(m?.tmdbId||m?.tmdb_id||m?.id);return Number.isSafeInteger(v)&&v>0?v:0};
   function stored(id){try{const o=JSON.parse(localStorage.getItem(KEY+id)||'null');if(o&&Date.now()-o.t<TTL)return o.p||''}catch{}return null}
   function save(id,p){try{localStorage.setItem(KEY+id,JSON.stringify({p:p||'',t:Date.now()}))}catch{}}
-  async function load(id){
+  function load(id){
     if(pending.has(id))return;pending.add(id);
+    const run=fetchOne(id);if(window.b10Hold)window.b10Hold(run);return run;
+  }
+  async function fetchOne(id){
     try{
       const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),6000);
       const r=await fetch(API+id,{signal:ctl.signal});clearTimeout(timer);

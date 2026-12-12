@@ -6,7 +6,7 @@
   if(!canvas||!wrap)return;
   const style=document.createElement('style');
   style.textContent='.cvEditHint{position:absolute;inset:0;pointer-events:none;z-index:3}'
-   +'.cvEditHint i{position:absolute;box-sizing:border-box;border:1px dashed #b18e60;border-radius:8px;background:rgba(177,142,96,.06);animation:cvEditBlink 1.2s step-end infinite}'
+   +'.cvEditHint i{position:absolute;box-sizing:border-box;border:1px dashed #b18e60;border-radius:8px;background:rgba(177,142,96,.06);animation:cvEditBlink 2.4s step-end infinite}'
    +'.cvEditHint b{position:absolute;transform:translate(-50%,-50%);padding:3px 10px;border-radius:999px;background:#1a1a1a;color:#fff;font:700 12px/1.4 system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 8px #0005}'
    +'@keyframes cvEditBlink{0%{opacity:1}50%{opacity:0}}'
    +'@media(prefers-reduced-motion:reduce){.cvEditHint i{animation:none;opacity:1}}';

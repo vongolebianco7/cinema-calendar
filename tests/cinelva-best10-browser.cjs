@@ -155,7 +155,7 @@ const { waitForLocalServer } = require("./helpers/local-server.cjs");
     });
     const starsBeforeRating = await ratingRegion();
     await page.locator('.styleDock .sdTab[data-tab="display"]').click();
-    await page.locator(".styleDock .sdChoice", { hasText: "MY Rating" }).click();
+    await page.locator(".styleDock .sdGroup", { hasText: "MY Rating" }).locator(".sdChoice").first().click();
     assert.equal(await page.locator("#showMyRating").isChecked(), true, "the style dock toggles MY Rating");
     const starsAfterRating = await ratingRegion();
     assert.ok(starsAfterRating > starsBeforeRating + 250, `MY Rating should draw visible stars (${starsBeforeRating} -> ${starsAfterRating} accent pixels)`);

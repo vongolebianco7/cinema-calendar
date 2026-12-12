@@ -8,7 +8,13 @@
   function drawPoster(ctx,m,x,y,w,h){
     ctx.save();roundRect(ctx,x,y,w,h,14);ctx.clip();ctx.fillStyle=pal.dark?'#1c2128':'#ddd3c2';ctx.fillRect(x,y,w,h);
     const img=artworkImage(posterArtworkUrl(m),m);
-    if(img?.complete&&img.naturalWidth){const s=Math.max(w/img.naturalWidth,h/img.naturalHeight),sw=w/s,sh=h/s;ctx.drawImage(img,(img.naturalWidth-sw)/2,(img.naturalHeight-sh)/2,sw,sh,x,y,w,h)}
+    if(img?.complete&&img.naturalWidth){
+      const iw=img.naturalWidth,ih=img.naturalHeight,ratio=(iw/ih)/(w/h);
+      if(Math.abs(ratio-1)<=.03){/* ~2:3 like most TMDB posters: a hairline trim is invisible */
+        const s=Math.max(w/iw,h/ih),sw=w/s,sh=h/s;ctx.drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,x,y,w,h)}
+      else{/* other shapes (e.g. B-series 1:1.414 posters): show the whole poster; the cell colour fills the thin leftover bars */
+        const s=Math.min(w/iw,h/ih),dw=iw*s,dh=ih*s;ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh)}
+    }
     if(!(img?.complete&&img.naturalWidth)){const t=artworkMovieTitle(m);ctx.fillStyle=pal.fg;ctx.textAlign='center';ctx.textBaseline='middle';const fit=fittedLines(ctx,t,w-40,4,w>400?54:34,22,artSans,700);writeLines(ctx,t,x+w/2,y+h/2-fit.lines.length*fit.size*.55,w-40,4,w>400?54:34,22,artSans,700,1.12)}
     ctx.restore();
   }

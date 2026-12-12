@@ -27,20 +27,20 @@ const {assertTextContrast}=require('./helpers/text-contrast.cjs');
      assert.equal(await page.locator('.exportAspectLabel').textContent(),'画像サイズ 縦長 · 4:5','only the agreed vertical image shape is offered');
      /* Design controls live in the style dock under the preview; the original selects are hidden. */
      const dockPick=async(tab,label)=>{await page.locator(`.styleDock .sdTab[data-tab="${tab}"]`).click();await page.locator('.styleDock .sdChoice',{hasText:label}).first().click();};
-     await dockPick('display','原題（英語）');
+     await dockPick('display','原題');
      await page.waitForFunction(()=>document.querySelector('#artCanvas')?.getAttribute('aria-label')?.includes('The Wolf of Wall Street'));
      assert.match(await page.locator('#artCanvas').getAttribute('aria-label'),/The Wolf of Wall Street/,'original title is rendered in the shareable image');
-     await dockPick('display','日本語タイトル');
+     await dockPick('display','邦題');
      await page.waitForFunction(()=>document.querySelector('#artCanvas')?.getAttribute('aria-label')?.includes('ウルフ・オブ・ウォールストリート'));
      assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('cinemap-my-saved-list')).artworkTitleMode),'japanese','title mode is saved automatically with the existing Best 10 image settings');
      await page.evaluate(()=>localStorage.setItem('cinemap-my-saved-list',JSON.stringify({...JSON.parse(localStorage.getItem('cinemap-my-saved-list')),format:'landscape'})));
-     await dockPick('display','原題（英語）');
+     await dockPick('display','原題');
      await page.evaluate(()=>localStorage.setItem('cinemap-my-saved-list',JSON.stringify({...JSON.parse(localStorage.getItem('cinemap-my-saved-list')),format:'landscape'})));
      await page.reload({waitUntil:'domcontentloaded'});
      await page.waitForFunction(()=>document.querySelector('#artCanvas')?.getAttribute('aria-label')?.includes('The Wolf of Wall Street'));
      assert.equal(await page.locator('#artworkTitleMode').inputValue(),'original','design settings are restored when the page is reopened');
      assert.equal(await page.locator('#format').inputValue(),'portrait','legacy saved shape settings are normalized without changing movie records');
-     await dockPick('display','日本語タイトル');
+     await dockPick('display','邦題');
      await page.waitForFunction(()=>document.querySelector('#list .item'));
      await assertTextContrast(page,['#list .item>b','#list .item a','#list .compactMovieMeta'],`${theme} best10`);
      for(const layout of ['single','double']){

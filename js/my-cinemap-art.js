@@ -7,6 +7,7 @@ const artPalettes = {
 };
 let artworkFile=null, artworkRevision=0, artworkURL=null, artworkRatingLookup=new Map();
 const artValue=id=>document.getElementById(id)?.value||'';
+const artShowRank=()=>document.getElementById('showRank')?.checked!==false;
 const artDisplay='"Bodoni 72",Didot,"Hoefler Text","Times New Roman",serif';
 const artBodySerif='"Iowan Old Style",Palatino,"Palatino Linotype","Yu Mincho",serif';
 const artNumber='"Avenir Next","Helvetica Neue",Arial,sans-serif';
@@ -253,7 +254,7 @@ function posterArtworkUrl(movie){
 }
 function artworkMovieTitle(movie){const original=String(movie?.original_title||movie?.originalTitle||movie?.original_name||'').trim();return artValue('artworkTitleMode')==='original'&&original?original:String(movie?.title||'')}
 function drawRankingMovie(ctx,m,x,y,width,height,columns,shape,font,fontScale,p){
-  const rankWidth=columns===2?98:94;
+  const rankWidth=artShowRank()?(columns===2?98:94):18;
   const fill=!!(p&&p.posterFill),posterHeight=Math.min(height-(fill?8:16),columns===2?(fill?300:246):(fill?172:132)),posterWidth=posterHeight*2/3;
   const posterX=x+rankWidth,posterY=y+(height-posterHeight)/2;
   const image=artworkImage(posterArtworkUrl(m),m);
@@ -266,9 +267,10 @@ function drawRankingMovie(ctx,m,x,y,width,height,columns,shape,font,fontScale,p)
   const title=artworkMovieTitle(m);
   const fit=fittedLines(ctx,title,tw,maxLines,size,size*.82,font.movie,font.movieWeight);
   ctx.fillStyle=p.fg;
-  writeLines(ctx,title,tx,y+(titleRegionHeight-fit.lines.length*fit.size*1.12)/2,tw,maxLines,size,size*.82,font.movie,font.movieWeight,1.12);
+  const starSize=columns===2?27:29,titleH=fit.lines.length*fit.size*1.12,groupH=titleH+(showRating?14+starSize:0),titleTop=y+(height-groupH)/2;
+  writeLines(ctx,title,tx,titleTop,tw,maxLines,size,size*.82,font.movie,font.movieWeight,1.12);
   if(showRating){
-    const starSize=columns===2?27:29,gap=5,starY=y+height-ratingHeight/2;
+    const gap=5,starY=titleTop+titleH+14+starSize/2;
     ctx.save();ctx.textAlign='left';ctx.textBaseline='middle';
     for(let index=0;index<5;index++){
       const fraction=Math.max(0,Math.min(1,rating-index)),cx=tx+starSize/2+index*(starSize+gap),cy=starY;
@@ -394,7 +396,8 @@ function drawArtwork(movies){
     window.artworkCells.push({x,y,w:cellW,h:rowH});
     rule(ctx,x,y,cellW,p.line,theme==='minimal'?.20:(p.dark?.27:.28));
     const medalScale=theme==='minimal'?minimalMedalScale:1;
-    if(i<3)drawMedal(ctx,numberX-6,y+rowH*.5,i+1,theme,medalScale);
+    if(!artShowRank()){}
+    else if(i<3)drawMedal(ctx,numberX-6,y+rowH*.5,i+1,theme,medalScale);
     else{ctx.save();ctx.font=`400 ${columns===2?30:32}px ${artNumber}`;ctx.fillStyle=p.muted;ctx.globalAlpha=theme==='minimal'?.78:1;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),numberX,y+rowH*.5);ctx.restore()}
     drawRankingMovie(ctx,m,x,y,cellW,rowH,columns,shape,font,fontScale,p);
   });
@@ -414,9 +417,9 @@ async function openImageForSaving(){if(!artworkReady()){document.getElementById(
 async function shareArtwork(){const msg=document.getElementById('msg'),file=artworkFile;if(!file){msg.textContent='画像を準備中です。少し待ってからお試しください。';return}try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:artValue('title'),text:best10ShortShareText()+'\n'+CINELVA_BEST10_URL});countExport('share');msg.textContent='共有しました。'}else{downloadArtwork(file);msg.textContent='画像の共有に対応していないため、PNGを保存しました。'}}catch(e){if(e.name!=='AbortError')msg.textContent='共有できませんでした。「PNGを保存」をお試しください。'}}
 window.addEventListener('DOMContentLoaded',()=>{
   const s=document.createElement('script');
-  s.src='js/my-cinemap-tools.js?v=20261212-plang2';
+  s.src='js/my-cinemap-tools.js?v=20261212-disp';
   s.defer=true;
-  s.onload=()=>{const a=document.createElement('script');a.src='js/my-cinemap-art-direction.js?v=20261212-plang2';a.defer=true;document.body.appendChild(a)};
+  s.onload=()=>{const a=document.createElement('script');a.src='js/my-cinemap-art-direction.js?v=20261212-disp';a.defer=true;document.body.appendChild(a)};
   document.body.appendChild(s)
 });
 window.addEventListener('pagehide',()=>{if(artworkURL)URL.revokeObjectURL(artworkURL)});

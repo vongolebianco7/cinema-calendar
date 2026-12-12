@@ -21,7 +21,8 @@
   function restoreSettings(){
     let s=null;try{s=JSON.parse(localStorage.getItem(SAVED)||'null')}catch{}
     if(!s||typeof s!=='object')return;
-    const mode=$('artworkTitleMode'),plang=$('artworkPosterLang'),layout=$('layout'),format=$('format'),theme=$('theme');
+    const mode=$('artworkTitleMode'),plang=$('artworkPosterLang'),rk=$('showRank'),layout=$('layout'),format=$('format'),theme=$('theme');
+    if(rk&&typeof s.showRank==='boolean')rk.checked=s.showRank;
     if(plang&&[...plang.options].some(o=>o.value===s.artworkPosterLang))plang.value=s.artworkPosterLang;
     if(mode&&[...mode.options].some(o=>o.value===s.artworkTitleMode))mode.value=s.artworkTitleMode;
     if(layout&&[...layout.options].some(o=>o.value===s.layout))layout.value=s.layout;
@@ -66,13 +67,18 @@
         rail.append(choice(o.textContent,select.value===o.value,()=>{select.value=o.value;fire(select)},icon,true));
       });
     }else{
-      const mode=$('artworkTitleMode'),rating=$('showMyRating');
-      /* Offer the original-title switch only when every work has one; a half-switched list looks broken. */
-      const canOriginal=typeof picks!=='undefined'&&picks.length>0&&picks.every(m=>String(m.original_title||m.originalTitle||m.original_name||'').trim());
-      if(mode&&(canOriginal||mode.value==='original'))[...mode.options].forEach(o=>rail.append(choice(o.textContent,mode.value===o.value,()=>{mode.value=o.value;fire(mode)})));
-      const plang=$('artworkPosterLang');
-      if(plang)[...plang.options].forEach(o=>rail.append(choice(o.textContent,plang.value===o.value,()=>{plang.value=o.value;fire(plang)})));
-      if(rating)rail.append(choice(rating.checked?'MY Rating 表示中':'MY Rating を表示',rating.checked,()=>{rating.checked=!rating.checked;fire(rating)}));
+      /* Display tab: every setting is a labelled two-way row, all visible at once (no sideways scrolling). */
+      const group=(label,opts)=>{
+        const row=document.createElement('div');row.className='sdGroup';
+        const t=document.createElement('span');t.className='sdGroupLabel';t.textContent=label;row.append(t);
+        opts.forEach(([text,on,pick])=>row.append(choice(text,on,pick,null,true)));rail.append(row);
+      };
+      const sel=(id,label,names)=>{const el=$(id);if(!el)return;group(label,[...el.options].map((o,i)=>[names[i]||o.textContent,el.value===o.value,()=>{el.value=o.value;fire(el)}]))};
+      const flag=(id,label)=>{const el=$(id);if(!el)return;group(label,[['表示',el.checked,()=>{el.checked=true;fire(el)}],['非表示',!el.checked,()=>{el.checked=false;fire(el)}]])};
+      sel('artworkTitleMode','タイトル',['邦題','原題']);
+      sel('artworkPosterLang','ポスター',['日本語版','英語版']);
+      flag('showRank','順位');
+      flag('showMyRating','MY Rating');
     }
     if(tab in scrollByTab)rail.scrollLeft=scrollByTab[tab];
     else if(tab!=='template'){const on=rail.querySelector('.sdChoice.on');if(on)rail.scrollLeft=Math.max(0,on.offsetLeft-rail.clientWidth/2+on.offsetWidth/2)}/* templates start at the left edge so the cinema templates come first */
@@ -81,7 +87,7 @@
      real canvas is swapped out for an off-screen one for each thumbnail, then the real image is redrawn. */
   /* Thumbnails depend on the ranking and the non-template settings, not on which template is selected. */
   function thumbSignature(){
-    try{return JSON.stringify([typeof picks!=='undefined'?picks:null,['layout','fontStyle','artworkTitleMode','artworkPosterLang','title'].map(id=>$(id)?.value),!!$('showMyRating')?.checked])}catch{return String(Math.random())}
+    try{return JSON.stringify([typeof picks!=='undefined'?picks:null,['layout','fontStyle','artworkTitleMode','artworkPosterLang','title'].map(id=>$(id)?.value),!!$('showMyRating')?.checked,!!$('showRank')?.checked])}catch{return String(Math.random())}
   }
   function scheduleThumbs(){
     clearTimeout(thumbTimer);

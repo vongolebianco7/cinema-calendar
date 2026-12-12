@@ -146,7 +146,7 @@ const { waitForLocalServer } = require("./helpers/local-server.cjs");
       `the dark logo tile must blend into the Minimal canvas, got ${emblemBackground.slice(0, 3).join(",")}`,
     );
     const ratingRegion = () => page.locator("#artCanvas").evaluate((canvas) => {
-      const { data } = canvas.getContext("2d").getImageData(370, 500, 200, 60);
+      const { data } = canvas.getContext("2d").getImageData(370, 380, 220, 260);
       let accentPixels = 0;
       for (let i = 0; i < data.length; i += 4) {
         if (data[i] > 150 && data[i] < 215 && data[i + 1] > 130 && data[i + 1] < 190 && data[i + 2] > 100 && data[i + 2] < 175) accentPixels++;
@@ -155,7 +155,7 @@ const { waitForLocalServer } = require("./helpers/local-server.cjs");
     });
     const starsBeforeRating = await ratingRegion();
     await page.locator('.styleDock .sdTab[data-tab="display"]').click();
-    await page.locator(".styleDock .sdChoice", { hasText: "MY Rating" }).click();
+    await page.locator(".styleDock .sdGroup", { hasText: "MY Rating" }).locator(".sdChoice").first().click();
     assert.equal(await page.locator("#showMyRating").isChecked(), true, "the style dock toggles MY Rating");
     const starsAfterRating = await ratingRegion();
     assert.ok(starsAfterRating > starsBeforeRating + 250, `MY Rating should draw visible stars (${starsBeforeRating} -> ${starsAfterRating} accent pixels)`);

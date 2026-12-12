@@ -10,6 +10,14 @@
   const norm=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[\s・:：\-－!！?？、。,.]/g,'');
   const keyOf=m=>String(m.tmdbId||m.tmdb_id||m.id||'')||norm(m.title)+'-'+String(m.year||'');
   const rankOf=m=>{const k=keyOf(m);return picks.findIndex(p=>keyOf(p)===k)};
+  /* The viewer's own ratings (viewing records on this device), shown on the poster so picks can follow them. */
+  let ratings=new Map();
+  function loadRatings(){
+    const next=new Map();
+    try{(window.CinelvaLibraryRecords?.all?.()||[]).forEach(r=>{const v=Number(r?.rating),id=String(r?.tmdbId||r?.tmdb_id||r?.id||'');if(id&&v>0)next.set(id,v)})}catch(e){}
+    ratings=next;
+  }
+  const myRating=m=>{const v=ratings.get(String(m.tmdbId||m.tmdb_id||m.id||''));return v>0?(Number.isInteger(v)?String(v):v.toFixed(1)):null};
   function message(text){const msg=document.getElementById('msg');if(msg)msg.textContent=text}
   function toggle(film){
     const list=picks,idx=rankOf(film);
@@ -19,17 +27,20 @@
   }
   function visible(){const q=norm(filter.value);return q?films.filter(f=>norm(f.title).includes(q)||norm(f.original_title).includes(q)||norm(f.director).includes(q)):films}
   function paint(from=0){
-    const list=visible();if(!from)grid.replaceChildren();
+    const list=visible();if(!from){grid.replaceChildren();loadRatings()}
     list.slice(from,shown).forEach(film=>{
       const b=document.createElement('button');b.type='button';b.className='qpItem';
       const r=rankOf(film);if(r>=0){b.classList.add('on');b.dataset.rank=String(r+1)}
       b.title=film.title;b.setAttribute('aria-pressed',r>=0?'true':'false');b.setAttribute('aria-label',film.title+(r>=0?'（'+(r+1)+'位・タップで外す）':'（タップで追加）'));
-      if(film.poster){const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.alt='';img.src=film.poster.replace('/w342/','/w185/');b.append(img)}
-      else{const ph=document.createElement('span');ph.className='qpNoPoster';ph.textContent=film.title;b.append(ph)}
+      const frame=document.createElement('span');frame.className='qpPoster';
+      if(film.poster){const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.alt='';img.src=film.poster.replace('/w342/','/w185/');frame.append(img)}
+      else{const ph=document.createElement('span');ph.className='qpNoPoster';ph.textContent=film.title;frame.append(ph)}
+      const score=myRating(film);if(score!==null){const pill=document.createElement('span');pill.className='qpRate';pill.textContent='★ '+score;frame.append(pill);b.setAttribute('aria-label',b.getAttribute('aria-label')+'、MY評価'+score)}
+      b.append(frame);
       const t=document.createElement('span');t.className='qpTitle';t.textContent=film.title;b.append(t);
       b.onclick=()=>toggle(film);grid.append(b);
     });
-    grid.classList.toggle('full',picks.length>=10);
+    grid.classList.toggle('full',picks.length>=10);grid.classList.toggle('has',picks.length>0);
     more.hidden=!(wide&&shown<list.length);
     if(bar){const n=picks.length,count=bar.querySelector('.qpCount');if(count)count.textContent=n+'/10 選択中';bar.classList.toggle('ready',n>=10);bar.hidden=!n}
     drawMini();status.textContent=list.length?'':'該当する作品がありません。上の検索から探せます。';

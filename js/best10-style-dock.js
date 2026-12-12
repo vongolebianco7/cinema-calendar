@@ -21,7 +21,8 @@
   function restoreSettings(){
     let s=null;try{s=JSON.parse(localStorage.getItem(SAVED)||'null')}catch{}
     if(!s||typeof s!=='object')return;
-    const mode=$('artworkTitleMode'),layout=$('layout'),format=$('format'),theme=$('theme');
+    const mode=$('artworkTitleMode'),plang=$('artworkPosterLang'),layout=$('layout'),format=$('format'),theme=$('theme');
+    if(plang&&[...plang.options].some(o=>o.value===s.artworkPosterLang))plang.value=s.artworkPosterLang;
     if(mode&&[...mode.options].some(o=>o.value===s.artworkTitleMode))mode.value=s.artworkTitleMode;
     if(layout&&[...layout.options].some(o=>o.value===s.layout))layout.value=s.layout;
     if(format)format.value='portrait';
@@ -69,6 +70,8 @@
       /* Offer the original-title switch only when every work has one; a half-switched list looks broken. */
       const canOriginal=typeof picks!=='undefined'&&picks.length>0&&picks.every(m=>String(m.original_title||m.originalTitle||m.original_name||'').trim());
       if(mode&&(canOriginal||mode.value==='original'))[...mode.options].forEach(o=>rail.append(choice(o.textContent,mode.value===o.value,()=>{mode.value=o.value;fire(mode)})));
+      const plang=$('artworkPosterLang');
+      if(plang)[...plang.options].forEach(o=>rail.append(choice(o.textContent,plang.value===o.value,()=>{plang.value=o.value;fire(plang)})));
       if(rating)rail.append(choice(rating.checked?'MY Rating 表示中':'MY Rating を表示',rating.checked,()=>{rating.checked=!rating.checked;fire(rating)}));
     }
     if(tab in scrollByTab)rail.scrollLeft=scrollByTab[tab];
@@ -78,7 +81,7 @@
      real canvas is swapped out for an off-screen one for each thumbnail, then the real image is redrawn. */
   /* Thumbnails depend on the ranking and the non-template settings, not on which template is selected. */
   function thumbSignature(){
-    try{return JSON.stringify([typeof picks!=='undefined'?picks:null,['layout','fontStyle','artworkTitleMode','title'].map(id=>$(id)?.value),!!$('showMyRating')?.checked])}catch{return String(Math.random())}
+    try{return JSON.stringify([typeof picks!=='undefined'?picks:null,['layout','fontStyle','artworkTitleMode','artworkPosterLang','title'].map(id=>$(id)?.value),!!$('showMyRating')?.checked])}catch{return String(Math.random())}
   }
   function scheduleThumbs(){
     clearTimeout(thumbTimer);

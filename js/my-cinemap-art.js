@@ -243,6 +243,7 @@ async function recoverPoster(movie,failedUrl){
   try{const response=await fetch('https://cinelva-api.vongole-bianco-7.workers.dev/api/movie-detail?id='+id);if(!response.ok)return;const data=await response.json(),poster=data?.movie?.poster;if(!poster||poster===movie.poster)return;movie.poster=poster;artworkImages.delete(failedUrl);drawArtwork(artworkMovies)}catch{}finally{posterRecoveryRequests.delete(id)}
 }
 function posterArtworkUrl(movie){
+  if(artValue('artworkPosterLang')==='english'){const en=window.CinelvaPosterLang?.get(movie);if(en)return 'https://image.tmdb.org/t/p/w342'+en}
   for(const value of [movie.poster,movie.posterUrl,movie.poster_path]){
     const raw=String(value||'').trim();
     const match=raw.match(/^(?:(?:https:)?\/\/image\.tmdb\.org\/t\/p\/(?:w\d+|original)|(?:w\d+|original))?\/([\w.-]+\.(?:jpg|jpeg|png|webp))(?:\?[^#\s]*)?$/i);
@@ -413,9 +414,9 @@ async function openImageForSaving(){if(!artworkReady()){document.getElementById(
 async function shareArtwork(){const msg=document.getElementById('msg'),file=artworkFile;if(!file){msg.textContent='画像を準備中です。少し待ってからお試しください。';return}try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:artValue('title'),text:best10ShortShareText()+'\n'+CINELVA_BEST10_URL});countExport('share');msg.textContent='共有しました。'}else{downloadArtwork(file);msg.textContent='画像の共有に対応していないため、PNGを保存しました。'}}catch(e){if(e.name!=='AbortError')msg.textContent='共有できませんでした。「PNGを保存」をお試しください。'}}
 window.addEventListener('DOMContentLoaded',()=>{
   const s=document.createElement('script');
-  s.src='js/my-cinemap-tools.js?v=20261212-fill';
+  s.src='js/my-cinemap-tools.js?v=20261212-plang2';
   s.defer=true;
-  s.onload=()=>{const a=document.createElement('script');a.src='js/my-cinemap-art-direction.js?v=20261212-fill';a.defer=true;document.body.appendChild(a)};
+  s.onload=()=>{const a=document.createElement('script');a.src='js/my-cinemap-art-direction.js?v=20261212-plang2';a.defer=true;document.body.appendChild(a)};
   document.body.appendChild(s)
 });
 window.addEventListener('pagehide',()=>{if(artworkURL)URL.revokeObjectURL(artworkURL)});

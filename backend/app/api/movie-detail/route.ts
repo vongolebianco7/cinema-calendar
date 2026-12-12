@@ -11,11 +11,15 @@ export async function GET(request:Request){const limited=rateLimited(request,60)
  const id=Number(params.get("id"));if(!Number.isSafeInteger(id)||id<1)return json({error:"invalid id"},{status:400});
  try{
   const url=new URL(BASE+`/movie/${id}`);url.searchParams.set("language","ja-JP");
-  const posterOnly=params.get("view")==="poster";
-  if(!posterOnly)url.searchParams.set("append_to_response","credits,videos,watch/providers,release_dates");
+  const posterOnly=params.get("view")==="poster",postersView=params.get("view")==="posters";
+  if(postersView){url.searchParams.set("append_to_response","images");url.searchParams.set("include_image_language","ja,en,null")}
+  else if(!posterOnly)url.searchParams.set("append_to_response","credits,videos,watch/providers,release_dates");
   const headers=auth(url);if(!headers)return json({error:"TMDB not configured"},{status:503});
   const r=await fetch(url,{headers,next:{revalidate:86400}});if(!r.ok)return json({error:"movie not found"},{status:r.status});
   const m:any=await r.json();
+  /* Language variants of the poster (Japanese / English release art), best-voted per language. */
+  if(postersView){const ps:any[]=m.images?.posters||[];const best=(lang:string)=>ps.filter((x:any)=>x.iso_639_1===lang&&x.file_path).sort((a:any,b:any)=>(b.vote_average||0)-(a.vote_average||0))[0]?.file_path||null;
+   return json({movie:{id:m.id,tmdbId:m.id,original_language:m.original_language||null,posters:{ja:best("ja"),en:best("en")}}})}
   if(posterOnly)return json({movie:{
    id:m.id,tmdbId:m.id,title:m.title,original_title:m.original_title,
    release_date:m.release_date,year:(m.release_date||"").slice(0,4),runtime:m.runtime||null,score:m.vote_average,votes:m.vote_count,

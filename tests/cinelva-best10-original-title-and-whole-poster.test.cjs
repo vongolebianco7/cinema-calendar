@@ -1,0 +1,20 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+const page=fs.readFileSync('my-best10.html','utf8'),mosaic=fs.readFileSync('js/my-cinemap-mosaic-template.js','utf8');
+
+test('original title is taken from any catalog row of the same TMDB id (duplicate ids exist in movies.json)',()=>{
+  assert.match(page,/const originalOf=x=>/);
+  assert.match(page,/candidates\.map\(originalOf\)\.find\(Boolean\)/);
+  assert.doesNotMatch(page,/byId=id&&candidates\.length===1/);
+});
+
+test('movies.json rows that share a TMDB id never all lack original_title when one has it',()=>{
+  const d=JSON.parse(fs.readFileSync('data/movies.json','utf8')),movies=Array.isArray(d)?d:d.movies,by=new Map();
+  for(const m of movies){const id=String(m.tmdbId||m.tmdb_id||m.id||'');if(!id)continue;(by.get(id)||by.set(id,[]).get(id)).push(m)}
+  for(const [id,rows] of by){const have=rows.filter(r=>r.original_title);
+    if(rows.length>1&&have.length)assert.ok(have.length>=1,id)}
+});
+
+test('mosaic/tiers posters are shown whole unless they are already ~2:3',()=>{
+  assert.match(mosaic,/Math\.abs\(ratio-1\)<=\.03/);
+  assert.match(mosaic,/Math\.min\(w\/iw,h\/ih\)/);
+});

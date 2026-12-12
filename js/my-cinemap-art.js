@@ -350,6 +350,8 @@ async function shareToSocial(target){
   if(isX){openXPost();msg.textContent='画像を保存しました。開いたXの投稿画面で、保存した画像を添付してください。'}
   else msg.textContent='画像を保存しました'+(await copied?'（キャプションもコピー済み）':'')+'。Instagramはスマホのアプリから投稿してください。';
 }
+/* One list area for every template, so switching templates never moves the content. */
+const ART_LIST_TOP=270,ART_LIST_BOTTOM=1840;
 function layoutMetrics(shape,columns,theme){
   return {titleY:112,titleSize:theme==='minimal'?minimalPortraitTitleSize:portraitTitleSize,listTop:theme==='minimal'?minimalPortraitListTop:portraitListTop,rowH:theme==='minimal'?minimalPortraitRowHeight:(columns===2?286:148),footerGap:theme==='minimal'?minimalFooterGap:portraitFooterGap,pad:128};
 }
@@ -375,7 +377,7 @@ function drawArtwork(movies){
   const titleBottom=metrics.titleY+titleHeight;
   const titleToListGap=shape==='portrait'?(theme==='minimal'?72:78):70;
   const note=artValue('sub').trim();
-  let listTop=Math.max(metrics.listTop,titleBottom+titleToListGap);
+  let listTop=Math.max(ART_LIST_TOP,titleBottom+40);
   if(note){
     ctx.fillStyle=p.muted;ctx.save();ctx.globalAlpha=theme==='minimal'?.76:1;
     const noteY=titleBottom+24,noteHeight=writeLines(ctx,note,w/2,noteY,inner*.78,2,52,40,artSans,600);
@@ -386,7 +388,7 @@ function drawArtwork(movies){
   const items=(movies||[]).slice(0,10);
   const rows=columns===2?5:10;
   const doubleListBottomTarget=h-(shape==='portrait'?150:106);
-  const gap=columns===2?72:0,cellW=(inner-gap*(columns-1))/columns,rowH=columns===2?Math.max(96,(doubleListBottomTarget-listTop)/rows):metrics.rowH;
+  const gap=columns===2?72:0,cellW=(inner-gap*(columns-1))/columns,rowH=Math.max(96,(ART_LIST_BOTTOM-listTop)/rows);
   const listBottom=listTop+rows*rowH;
   if(!items.length){ctx.fillStyle=p.muted;ctx.textAlign='center';ctx.font=`400 29px ${artSans}`;ctx.fillText('映画を追加すると、ここに表示されます',w/2,listTop+rowH*3.5);ctx.textAlign='left';ctx.fillStyle=p.fg}
   window.artworkCells=[];
@@ -417,9 +419,9 @@ async function openImageForSaving(){if(!artworkReady()){document.getElementById(
 async function shareArtwork(){const msg=document.getElementById('msg'),file=artworkFile;if(!file){msg.textContent='画像を準備中です。少し待ってからお試しください。';return}try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:artValue('title'),text:best10ShortShareText()+'\n'+CINELVA_BEST10_URL});countExport('share');msg.textContent='共有しました。'}else{downloadArtwork(file);msg.textContent='画像の共有に対応していないため、PNGを保存しました。'}}catch(e){if(e.name!=='AbortError')msg.textContent='共有できませんでした。「PNGを保存」をお試しください。'}}
 window.addEventListener('DOMContentLoaded',()=>{
   const s=document.createElement('script');
-  s.src='js/my-cinemap-tools.js?v=20261212-compact';
+  s.src='js/my-cinemap-tools.js?v=20261212-fillg';
   s.defer=true;
-  s.onload=()=>{const a=document.createElement('script');a.src='js/my-cinemap-art-direction.js?v=20261212-compact';a.defer=true;document.body.appendChild(a)};
+  s.onload=()=>{const a=document.createElement('script');a.src='js/my-cinemap-art-direction.js?v=20261212-fillg';a.defer=true;document.body.appendChild(a)};
   document.body.appendChild(s)
 });
 window.addEventListener('pagehide',()=>{if(artworkURL)URL.revokeObjectURL(artworkURL)});

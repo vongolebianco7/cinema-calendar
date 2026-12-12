@@ -17,7 +17,11 @@
   function paint(){
     /* Another script may rebuild #art; put the overlay back instead of silently losing it. */
     if(!layer.isConnected){wrap.append(layer);last=''}
-    const cells=(window.artworkCells||[]).slice(0,typeof picks!=='undefined'&&Array.isArray(picks)?picks.length:10),r=canvas.getBoundingClientRect(),w=wrap.getBoundingClientRect();
+    const count=typeof picks!=='undefined'&&Array.isArray(picks)?picks.length:10,guide=document.querySelector('.cvHint');
+    /* Nothing picked yet: no frames, no label, no usage text. */
+    if(guide)guide.hidden=!count;
+    if(!count){if(layer.firstChild)layer.replaceChildren();last='';return}
+    const cells=(window.artworkCells||[]).slice(0,count),r=canvas.getBoundingClientRect(),w=wrap.getBoundingClientRect();
     /* A transient empty state (canvas swapped for a thumbnail, hidden while empty) keeps the last frames. */
     if(!cells.length||!r.width)return;
     const sig=JSON.stringify([cells,Math.round(r.width),Math.round(r.left-w.left),Math.round(r.top-w.top)]);

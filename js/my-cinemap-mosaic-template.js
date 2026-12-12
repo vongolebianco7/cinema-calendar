@@ -16,7 +16,7 @@
     /* Rank numeral at the poster's bottom-left over a soft dark fade: large for 1-3 (gold / silver / bronze), small for 4-10.
        Optional caption: the title (original or Japanese, per the display setting) beside the numeral. */
     const showRank=artShowRank();if(!showRank&&!caption)return;
-    const top3=rank<=3,fs=Math.round(slot.w*(top3?.44:.24)),pd=Math.round(slot.w*.055);
+    const top3=rank<=3,fs=Math.round(slot.w*(top3?.37:.2)),pd=Math.round(slot.w*.055);
     ctx.save();roundRect(ctx,slot.x,slot.y,slot.w,slot.h,slot.r);ctx.clip();
     const fh=Math.round(fs*(top3?1.3:1.6)),y0=slot.y+slot.h-fh,g=ctx.createLinearGradient(0,y0,0,slot.y+slot.h);
     g.addColorStop(0,'rgba(6,8,10,0)');g.addColorStop(1,'rgba(6,8,10,'+(top3?.5:.42)+')');ctx.fillStyle=g;ctx.fillRect(slot.x,y0,slot.w,fh);
@@ -100,8 +100,8 @@
       if(ctx.measureText(t).width<=maxW0)return[t];
       let best=-1;for(let k=1;k<t.length;k++){if(ctx.measureText(t.slice(0,k)).width>maxW0)break;best=k}
       if(best<1)return null;
-      let cut=best;const sp=Math.max(t.lastIndexOf(' ',best),t.lastIndexOf('\u3000',best)),dot=t.lastIndexOf('\u30fb',best-1)+1;if(sp>best*.4)cut=sp;else if(dot>best*.4)cut=dot;/* prefer a space or a middle dot */
-      const a1=t.slice(0,cut).trim(),a2=t.slice(cut).trim();return ctx.measureText(a2).width<=maxW0?[a1,a2]:null};
+      let cut=best;const sp=Math.max(t.lastIndexOf(' ',best),t.lastIndexOf('\u3000',best)),dot=t.lastIndexOf('\u30fb',best-1)+1;if(sp>best*.4)cut=sp;else if(dot>best*.4)cut=dot;else cut=Math.min(best,Math.ceil(t.length/2));/* prefer a space or a middle dot; otherwise split evenly so no single character is left alone */
+      const a1=t.slice(0,cut).trim(),a2=t.slice(cut).trim();return ctx.measureText(a1).width<=maxW0&&ctx.measureText(a2).width<=maxW0?[a1,a2]:null};
     let idxFs=Math.round(Math.min(line*.46,cols>1?40:38));
     const fitAll=()=>items.every(m=>wrap(artworkMovieTitle(m),idxFs)&&idxFs*1.16*(wrap(artworkMovieTitle(m),idxFs).length)<=line*1.0);
     while(idxFs>16&&!fitAll())idxFs--;

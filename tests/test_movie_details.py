@@ -38,6 +38,28 @@ class MovieDetailsTest(unittest.TestCase):
             self.assertEqual((item["runtime"], item["votes"], item["title"]), (124, 50, "b"))
             self.assertEqual(module.due_availability({"2": item}, NOW), [])
 
+    def test_fills_missing_japanese_synopsis_and_rechecks_later(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rows = [{"tmdbId": 1, "runtime": 90}, {"tmdbId": 3, "runtime": 90},
+                    {"tmdbId": 4, "runtime": 90, "overview_checked_at": "2026-12-01T00:00:00+00:00"}]
+            (root / "movies.json").write_text(json.dumps({"movies": rows}))
+            (root / "availability.json").write_text(json.dumps({"movies": {"1": {"title": "a"}}}))
+            calls = []
+
+            def fetcher(movie_id):
+                calls.append(movie_id)
+                return {**MOVIE, "overview": "あらすじ" if movie_id == "1" else ""}
+
+            module.enrich(root, fetcher, NOW)
+            saved = json.loads((root / "movies.json").read_text())["movies"]
+            self.assertEqual(saved[0]["overview"], "あらすじ")
+            self.assertNotIn("overview_checked_at", saved[0])
+            self.assertEqual(saved[1]["overview_checked_at"], NOW.isoformat())
+            self.assertNotIn("4", calls)  # checked within the recheck window
+            cached = json.loads((root / "availability.json").read_text())["movies"]["1"]
+            self.assertNotIn("overview", cached)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -2,8 +2,10 @@
 """Fill film details that list screens need but their sources do not provide.
 
 Streaming observations only say where a film is listed, and some calendar rows
-have no runtime. Both are completed from TMDB movie details, matched strictly by
-TMDB id. Work is bounded by a time budget; what is left is picked up next run.
+have no runtime or no Japanese synopsis. These are completed from TMDB movie
+details, matched strictly by TMDB id. Work is bounded by a time budget; what is
+left is picked up next run. A synopsis that TMDB still lacks in Japanese is
+re-checked every OVERVIEW_RECHECK_DAYS, since translations arrive later.
 """
 import datetime, json, os, sys, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -18,6 +20,7 @@ CALENDAR_FILES = (("movies.json", "movies"), ("theatrical.json", "movies"), ("st
 MAIN_SERVICES = ("netflix", "prime video", "u-next", "disney+", "hulu", "abema", "wowow", "fod", "apple tv+",
                  "lemino", "dmm tv", "telasa")
 REFRESH_DAYS = 30
+OVERVIEW_RECHECK_DAYS = 14
 BUDGET_SECONDS = 420
 WORKERS = 8
 
@@ -46,6 +49,7 @@ def details(movie):
         "runtime": movie.get("runtime"), "jp_release_date": dates[0] if dates else None,
         "year": (movie.get("release_date") or "")[:4], "votes": movie.get("vote_count"),
         "score": movie.get("vote_average") if movie.get("vote_count") else None,
+        "overview": (movie.get("overview") or "").strip(),
     }
     return {key: value for key, value in found.items() if value}
 
@@ -90,24 +94,47 @@ def enrich(root, fetcher, now, budget=BUDGET_SECONDS):
     known = {m: item["runtime"] for m, item in cache.items() if item.get("runtime")}
     catalog = read_json(root / "discover-catalog.json") or {}
     known.update({str(m["id"]): m["runtime"] for m in catalog.get("movies", []) if m.get("runtime")})
-    rows = [row for _, key, data in files if data for row in data.get(key, [])
-            if not row.get("runtime") and tmdb_id(row)]
+    recheck = (now - datetime.timedelta(days=OVERVIEW_RECHECK_DAYS)).isoformat()
+    calendar = [row for _, key, data in files if data for row in data.get(key, []) if tmdb_id(row)]
+    synopses = {tmdb_id(r): r["overview"] for r in calendar if r.get("overview")}
+
+    def wants_overview(row):
+        return not row.get("overview") and (row.get("overview_checked_at") or "") < recheck
+
     # Calendar rows come first: there are few of them and they are seen most.
-    wanted = list(dict.fromkeys(tmdb_id(r) for r in rows if tmdb_id(r) not in known))
-    found = lookup(wanted, fetcher, deadline)
+    wanted = [tmdb_id(r) for r in calendar
+              if (not r.get("runtime") and tmdb_id(r) not in known)
+              or (wants_overview(r) and tmdb_id(r) not in synopses)]
+    found = lookup(list(dict.fromkeys(wanted)), fetcher, deadline)
     known.update({m: d["runtime"] for m, d in found.items() if d.get("runtime")})
+    synopses.update({m: d["overview"] for m, d in found.items() if d.get("overview")})
     for name, key, data in files:
-        changed = 0
+        runtimes = overviews = marked = 0
         for row in (data or {}).get(key, []):
-            if not row.get("runtime") and tmdb_id(row) in known:
-                row["runtime"] = known[tmdb_id(row)]
-                changed += 1
-        if changed:
+            movie_id = tmdb_id(row)
+            if not movie_id:
+                continue
+            if not row.get("runtime") and movie_id in known:
+                row["runtime"] = known[movie_id]
+                runtimes += 1
+            if wants_overview(row):
+                if movie_id in synopses:
+                    row["overview"] = synopses[movie_id]
+                    row.pop("overview_checked_at", None)
+                    overviews += 1
+                elif movie_id in found:
+                    row["overview_checked_at"] = now.isoformat()
+                    marked += 1
+            elif row.get("overview") and "overview_checked_at" in row:
+                row.pop("overview_checked_at")
+                marked += 1
+        if runtimes or overviews or marked:
             write_json_atomic(root / name, data)
-        print(f"{name}: runtimes added {changed}")
+        print(f"{name}: runtimes added {runtimes}; synopses added {overviews}")
     due = due_availability(cache, now)
     found = lookup(due, fetcher, deadline)
     for movie_id, values in found.items():
+        values.pop("overview", None)  # synopses stay out of the large availability cache
         cache[movie_id].update(values, details_checked_at=now.isoformat())
     if found:
         write_json_atomic(root / "availability.json", availability)

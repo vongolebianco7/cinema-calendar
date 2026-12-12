@@ -33,10 +33,10 @@
     ctx.restore();
   }
   function ratingPill(ctx,q,m){
-    /* MY Rating on mosaic/tiers posters: a small dark pill at the poster's top-left. */
+    /* MY Rating on mosaic/tiers posters: a small dark pill at the poster's bottom-right (rank numeral sits bottom-left). */
     const r=document.getElementById('showMyRating')?.checked?artworkRating(m):null;if(r===null||r===undefined)return;
     const fs=Math.round(Math.max(22,q.w*.1)),txt='\u2605 '+r.toFixed(1),pd=Math.round(fs*.45);
-    ctx.save();ctx.font=`700 ${fs}px ${artSans}`;const bw=ctx.measureText(txt).width+pd*2,bh=fs*1.5,bx=q.x+Math.round(q.w*.05),by=q.y+Math.round(q.w*.05);
+    ctx.save();ctx.font=`700 ${fs}px ${artSans}`;const bw=ctx.measureText(txt).width+pd*2,bh=fs*1.5,m5=Math.round(q.w*.05),bx=q.x+q.w-bw-m5,by=q.y+q.h-bh-m5;
     roundRect(ctx,bx,by,bw,bh,bh/2);ctx.fillStyle='rgba(6,8,10,.72)';ctx.fill();
     ctx.fillStyle='#e6c27a';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(txt,bx+pd,by+bh/2+1);ctx.restore();
   }

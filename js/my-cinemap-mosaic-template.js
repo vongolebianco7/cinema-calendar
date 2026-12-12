@@ -137,9 +137,11 @@
     while(idxFs>16&&!fitAll())idxFs--;/* one shared size for every title: the largest at which all of them break cleanly */
     if(idxFs<Math.round(base0*.5)){allowArb=true;idxFs=base0;while(idxFs>16&&!fitAll())idxFs--}
     items.forEach((m,i)=>{const col=Math.floor(i/per),x0=idx.x+col*cw,y=idx.y+line*(i%per+(tight?.6:.8));ctx.fillStyle=i<3?palette.accent:palette.muted;ctx.font=`500 ${Math.round(Math.min(line*.66,cw*.12))}px ${artSerif}`;if(showRank)ctx.fillText(String(i+1),x0+pd,y);ctx.fillStyle=palette.fg;
-      const t=artworkMovieTitle(m),fsi=idxFs;let lines=wrap(t,fsi);
+      const t=artworkMovieTitle(m);let fsi=idxFs,lines=wrap(t,fsi);
+      /* A title that needs 3 lines at the shared size would run into the rows above and below: shrink just that title until it fits its own row. */
+      while(lines&&fsi>14&&lines.length*fsi*1.12>line*.96){fsi--;lines=wrap(t,fsi)}
       if(!lines){ctx.font=`${font.movieWeight||600} ${fsi}px ${font.movie}`;let u=t;while(u.length>2&&ctx.measureText(u).width>maxW0)u=u.slice(0,-1);lines=[u.replace(/.$/,'\u2026')]}
-      ctx.font=`${font.movieWeight||600} ${fsi}px ${font.movie}`;const lh=fsi*1.16;
+      ctx.font=`${font.movieWeight||600} ${fsi}px ${font.movie}`;const lh=fsi*(lines.length>2?1.12:1.16);
       lines.forEach((ln,k)=>ctx.fillText(ln,x0+pd+numW,y+(k-(lines.length-1)/2)*lh))});
     ctx.restore();
     }

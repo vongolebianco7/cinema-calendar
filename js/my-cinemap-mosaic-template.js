@@ -48,7 +48,7 @@
       return{slots,idx:{x:x0+2*(w+GAP),y:2*(h+GAP),w:2*w+GAP,h,cols:2},height:3*h+2*GAP}},
     /* Tier 1: 3 large. Below it a block of two tiers: 3 posters, then 4 smaller ones, with the title index in a
        narrow column on the right that spans both tiers (its right edge lines up with tier 1). */
-    tiers:av=>{const R=.66;
+    tiers:av=>{const R=.62;
       /* height(W)=1.5*(w1+w2+w3)+2*GAP with w1=(W-2G)/3, w2=(R*W-2G)/3, w3=(R*W-3G)/4: solve for the widest W that fits. */
       const k=1.5*(1/3+R/3+R/4),c=1.5*(2*GAP/3+2*GAP/3+3*GAP/4)-2*GAP,Wf=Math.min(CW-2*MX,(av+c)/k),
         w1=(Wf-2*GAP)/3,Wr=R*Wf,w2=(Wr-2*GAP)/3,w3=(Wr-3*GAP)/4,h1=w1*1.5,h2=w2*1.5,h3=w3*1.5,x0=(CW-Wf)/2,slots=[];
@@ -92,9 +92,9 @@
     items.forEach((m,i)=>{const q=slots[i];window.artworkCells.push({x:q.x,y:q.y,w:q.w,h:q.h});drawPoster(ctx,m,q.x,q.y,q.w,q.h);badge(ctx,q,i+1,L.caption?artworkMovieTitle(m):'',font);ratingPill(ctx,q,m)});
     if(idx){
     // Title index: every title shrinks to fit its line instead of being cut off.
-    const iw=idx.w,ih=idx.h,showRank=artShowRank(),cols=idx.cols||1,per=Math.ceil(10/cols),cw=iw/cols,numW=showRank?Math.round(Math.min(74,cw*(cols>1?.15:.13))):0;
+    const iw=idx.w,ih=idx.h,showRank=artShowRank(),cols=idx.cols||1,per=Math.ceil(10/cols),cw=iw/cols,numW=showRank?Math.round(Math.min(74,cw*(cols>1?.13:.13))):0;
     ctx.save();roundRect(ctx,idx.x,idx.y,iw,ih,15);ctx.fillStyle=palette.dark?'rgba(8,6,10,.4)':'rgba(255,255,255,.55)';ctx.fill();ctx.strokeStyle=palette.line;ctx.lineWidth=2;ctx.stroke();ctx.clip();
-    ctx.textAlign='left';ctx.textBaseline='middle';const tight=cols>1,line=ih/(per+(tight?.2:.6)),pd=Math.round(Math.min(22,cw*(cols>1?.03:.04)));
+    ctx.textAlign='left';ctx.textBaseline='middle';const tight=cols>1,line=ih/(per+(tight?.2:.6)),pd=Math.round(Math.min(22,cw*(cols>1?.025:.04)));
     /* One shared size for every title; a title that does not fit on one line wraps onto a second line (never cut). */
     const maxW0=cw-numW-pd-pd;
     /* Line breaking for one title: a single line if it fits, otherwise the best two-line split. Natural separators
@@ -104,22 +104,29 @@
     const SEP=/[ 　・:：!！?？/／\-－、,，]/,NOSTART=/[ーぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ、。）」』!！?？・:：/／]/;
     const kind=c=>/[゠-ヿ]/.test(c)?'k':/[぀-ゟ]/.test(c)?'h':/[一-鿿]/.test(c)?'c':/[A-Za-z0-9]/.test(c)?'a':'o';
     let allowArb=false;/* first pass: never cut inside a word; only if that makes everything too small */
+    /* Up to three lines: the shared size can stay large when a long title takes a third line. */
     const wrap=(t,fsz)=>{ctx.font=`${font.movieWeight||600} ${fsz}px ${font.movie}`;
       const w=x=>ctx.measureText(x).width;
       if(w(t)<=maxW0)return[t];
-      let best=null,bestScore=1e9;
-      for(let k=2;k<=t.length-2;k++){
-        if(NOSTART.test(t[k]))continue;
-        const a=t.slice(0,k).trim(),b=t.slice(k).trim();if(a.length<2||b.length<2)continue;
-        const wa=w(a),wb=w(b);if(wa>maxW0||wb>maxW0)continue;
-        const natural=SEP.test(t[k-1])||SEP.test(t[k]),script=kind(t[k-1])!==kind(t[k]);
-        if(!natural&&!script&&!allowArb)continue;
-        const score=Math.max(wa,wb)/maxW0+(natural?0:script?.35:.9);
-        if(score<bestScore){bestScore=score;best=[a,b]}
-      }
-      return best};
-    let idxFs=Math.round(Math.min(line*(tight?.5:.46),tight?40:38));
-    const fitAll=()=>items.every(m=>{const l=wrap(artworkMovieTitle(m),idxFs);return l&&idxFs*1.16*l.length<=line*(tight?1.08:1.0)});
+      const pen=(s,k)=>{const natural=SEP.test(s[k-1])||SEP.test(s[k]),script=kind(s[k-1])!==kind(s[k]);
+        if(!natural&&!script&&!allowArb)return null;return natural?0:script?.35:.9};
+      const split=(s,n)=>{
+        if(w(s)<=maxW0)return{lines:[s],score:w(s)/maxW0};
+        if(n<2)return null;
+        let best=null;
+        for(let k=2;k<=s.length-2;k++){
+          if(NOSTART.test(s[k]))continue;
+          const a=s.slice(0,k).trim();if(a.length<2||w(a)>maxW0)continue;
+          const pn=pen(s,k);if(pn===null)continue;
+          const rest=split(s.slice(k).trim(),n-1);if(!rest||rest.lines[0].length<2&&rest.lines.length>1)continue;
+          if(rest.lines.length===1&&rest.lines[0].length<2)continue;
+          const score=Math.max(w(a)/maxW0,rest.score)+pn+.25*rest.lines.length;
+          if(!best||score<best.score)best={lines:[a,...rest.lines],score};
+        }
+        return best};
+      const r=split(t,3);return r&&r.lines};
+    let idxFs=Math.round(Math.min(line*(tight?.5:.46),tight?48:46));
+    const fitAll=()=>items.every(m=>{const l=wrap(artworkMovieTitle(m),idxFs);return l&&idxFs*1.16*l.length<=line*(tight?1.2:1.12)});
     const base0=idxFs;
     while(idxFs>16&&!fitAll())idxFs--;/* one shared size for every title: the largest at which all of them break cleanly */
     if(idxFs<Math.round(base0*.5)){allowArb=true;idxFs=base0;while(idxFs>16&&!fitAll())idxFs--}

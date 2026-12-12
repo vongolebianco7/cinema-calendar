@@ -15,6 +15,7 @@
   function badge(ctx,slot,rank,caption,font){
     /* Rank numeral at the poster's bottom-left over a soft dark fade: large for 1-3 (gold / silver / bronze), small for 4-10.
        Optional caption: the title (original or Japanese, per the display setting) beside the numeral. */
+    const showRank=artShowRank();if(!showRank&&!caption)return;
     const top3=rank<=3,fs=Math.round(slot.w*(top3?.5:.27)),pd=Math.round(slot.w*.055);
     ctx.save();roundRect(ctx,slot.x,slot.y,slot.w,slot.h,slot.r);ctx.clip();
     const fh=Math.round(fs*(top3?1.55:1.9)),y0=slot.y+slot.h-fh,g=ctx.createLinearGradient(0,y0,0,slot.y+slot.h);
@@ -22,14 +23,22 @@
     ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font=`${top3?500:400} ${fs}px ${artSerif}`;
     ctx.fillStyle=top3?['#e6c27a','#d3d8de','#d39470'][rank-1]:'#fffdf8';
     ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=Math.round(fs*.12);
-    const baseY=slot.y+slot.h-Math.round(fs*(top3?.12:.2));ctx.fillText(String(rank),slot.x+pd,baseY);
+    const baseY=slot.y+slot.h-Math.round(fs*(top3?.12:.2));if(showRank)ctx.fillText(String(rank),slot.x+pd,baseY);
     if(caption){
-      const nx=slot.x+pd+ctx.measureText(String(rank)).width+Math.round(slot.w*.04),maxW=slot.x+slot.w-pd-nx;
+      const nx=slot.x+pd+(showRank?ctx.measureText(String(rank)).width+Math.round(slot.w*.04):0),maxW=slot.x+slot.w-pd-nx;
       if(maxW>40){const fit=fittedLines(ctx,caption,maxW,2,Math.round(slot.w*(top3?.06:.075)),15,font.movie,font.movieWeight||600);
         ctx.shadowBlur=6;ctx.fillStyle='#fffdf8';ctx.font=`${font.movieWeight||600} ${fit.size}px ${font.movie}`;ctx.textBaseline='alphabetic';
         const lh=fit.size*1.2;fit.lines.forEach((ln,i)=>ctx.fillText(ln,nx,baseY-(fit.lines.length-1-i)*lh))}
     }
     ctx.restore();
+  }
+  function ratingPill(ctx,q,m){
+    /* MY Rating on mosaic/tiers posters: a small dark pill at the poster's top-left. */
+    const r=document.getElementById('showMyRating')?.checked?artworkRating(m):null;if(r===null||r===undefined)return;
+    const fs=Math.round(Math.max(22,q.w*.1)),txt='\u2605 '+r.toFixed(1),pd=Math.round(fs*.45);
+    ctx.save();ctx.font=`700 ${fs}px ${artSans}`;const bw=ctx.measureText(txt).width+pd*2,bh=fs*1.5,bx=q.x+Math.round(q.w*.05),by=q.y+Math.round(q.w*.05);
+    roundRect(ctx,bx,by,bw,bh,bh/2);ctx.fillStyle='rgba(6,8,10,.72)';ctx.fill();
+    ctx.fillStyle='#e6c27a';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(txt,bx+pd,by+bh/2+1);ctx.restore();
   }
   const slot=(x,y,w,r)=>({x,y,w,h:w*1.5,r:r||15});
   const LAYOUTS={
@@ -76,13 +85,13 @@
     const slots=L.slots.map(q=>({...q,y:q.y+top})),idx=L.idx&&{...L.idx,y:L.idx.y+top};
     window.artworkCells=[];
     if(!items.length){slots.forEach(q=>{roundRect(ctx,q.x,q.y,q.w,q.h,q.r);ctx.fillStyle=palette.dark?'rgba(255,253,248,.05)':'rgba(0,0,0,.05)';ctx.fill()});ctx.fillStyle=palette.muted;ctx.textAlign='center';ctx.font=`600 40px ${artSans}`;ctx.fillText('映画を追加すると、ここに表示されます',w/2,top+gridH/2)}
-    items.forEach((m,i)=>{const q=slots[i];window.artworkCells.push({x:q.x,y:q.y,w:q.w,h:q.h});drawPoster(ctx,m,q.x,q.y,q.w,q.h);badge(ctx,q,i+1,L.caption?artworkMovieTitle(m):'',font)});
+    items.forEach((m,i)=>{const q=slots[i];window.artworkCells.push({x:q.x,y:q.y,w:q.w,h:q.h});drawPoster(ctx,m,q.x,q.y,q.w,q.h);badge(ctx,q,i+1,L.caption?artworkMovieTitle(m):'',font);ratingPill(ctx,q,m)});
     if(idx){
     // Title index: every title shrinks to fit its line instead of being cut off.
-    const iw=idx.w,ih=idx.h,numW=Math.round(Math.min(74,iw*.2));
+    const iw=idx.w,ih=idx.h,showRank=artShowRank(),numW=showRank?Math.round(Math.min(74,iw*.2)):0;
     ctx.save();roundRect(ctx,idx.x,idx.y,iw,ih,15);ctx.fillStyle=palette.dark?'rgba(255,253,248,.06)':'rgba(255,255,255,.55)';ctx.fill();ctx.strokeStyle=palette.line;ctx.lineWidth=2;ctx.stroke();ctx.clip();
     ctx.textAlign='left';ctx.textBaseline='middle';const line=ih/10.6,pd=Math.round(Math.min(22,iw*.05));
-    items.forEach((m,i)=>{const y=idx.y+line*(i+.8);ctx.fillStyle=i<3?palette.accent:palette.muted;ctx.font=`500 ${Math.round(Math.min(line*.66,iw*.12))}px ${artSerif}`;ctx.fillText(String(i+1),idx.x+pd,y);ctx.fillStyle=palette.fg;
+    items.forEach((m,i)=>{const y=idx.y+line*(i+.8);ctx.fillStyle=i<3?palette.accent:palette.muted;ctx.font=`500 ${Math.round(Math.min(line*.66,iw*.12))}px ${artSerif}`;if(showRank)ctx.fillText(String(i+1),idx.x+pd,y);ctx.fillStyle=palette.fg;
       const t=artworkMovieTitle(m),maxW=iw-numW-pd-pd;let fs=Math.round(Math.min(line*.56,40));const setF=()=>{ctx.font=`${font.movieWeight||600} ${fs}px ${font.movie}`};setF();
       while(fs>15&&ctx.measureText(t).width>maxW){fs--;setF()}
       let u=t;while(u.length>2&&ctx.measureText(u).width>maxW)u=u.slice(0,-1);if(u!==t)u=u.replace(/.$/,'…');ctx.fillText(u,idx.x+pd+numW,y)});

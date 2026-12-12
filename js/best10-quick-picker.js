@@ -5,7 +5,8 @@
   const root=document.getElementById('quickPicker');
   if(!root)return;
   const bar=root.querySelector('.qpBar'),grid=root.querySelector('.qpGrid'),filter=root.querySelector('.qpFilter'),more=root.querySelector('.qpMore'),status=root.querySelector('.qpStatus');
-  let films=[],shown=PAGE;
+  const expand=root.querySelector('.qpExpand'),hintEl=root.querySelector('.qpHint'),mini=root.querySelector('.qpMini');
+  let films=[],shown=PAGE,wide=false;
   const norm=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[\s・:：\-－!！?？、。,.]/g,'');
   const keyOf=m=>String(m.tmdbId||m.tmdb_id||m.id||'')||norm(m.title)+'-'+String(m.year||'');
   const rankOf=m=>{const k=keyOf(m);return picks.findIndex(p=>keyOf(p)===k)};
@@ -22,16 +23,27 @@
     list.slice(from,shown).forEach(film=>{
       const b=document.createElement('button');b.type='button';b.className='qpItem';
       const r=rankOf(film);if(r>=0){b.classList.add('on');b.dataset.rank=String(r+1)}
-      b.setAttribute('aria-pressed',r>=0?'true':'false');b.setAttribute('aria-label',film.title+(r>=0?'（'+(r+1)+'位・タップで外す）':'（タップで追加）'));
+      b.title=film.title;b.setAttribute('aria-pressed',r>=0?'true':'false');b.setAttribute('aria-label',film.title+(r>=0?'（'+(r+1)+'位・タップで外す）':'（タップで追加）'));
       if(film.poster){const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.alt='';img.src=film.poster.replace('/w342/','/w185/');b.append(img)}
       else{const ph=document.createElement('span');ph.className='qpNoPoster';ph.textContent=film.title;b.append(ph)}
       const t=document.createElement('span');t.className='qpTitle';t.textContent=film.title;b.append(t);
       b.onclick=()=>toggle(film);grid.append(b);
     });
-    more.hidden=true;
+    grid.classList.toggle('full',picks.length>=10);
+    more.hidden=!(wide&&shown<list.length);
     if(bar){const n=picks.length,count=bar.querySelector('.qpCount');if(count)count.textContent=n+'/10 選択中';bar.classList.toggle('ready',n>=10);bar.hidden=!n}
-    status.textContent=list.length?'':'該当する作品がありません。上の検索から探せます。';
+    drawMini();status.textContent=list.length?'':'該当する作品がありません。上の検索から探せます。';
   }
+  function drawMini(){
+    const art=document.getElementById('artCanvas');
+    if(!mini||!art||!mini.getContext)return;
+    try{const c=mini.getContext('2d');c.clearRect(0,0,mini.width,mini.height);c.drawImage(art,0,0,mini.width,mini.height)}catch(e){}
+  }
+  if(mini){setInterval(()=>{if(bar&&!bar.hidden)drawMini()},700);mini.addEventListener('click',()=>{const j=root.querySelector('.qpJump');if(j)j.click()})}
+  if(expand)expand.addEventListener('click',()=>{
+    wide=!wide;grid.classList.toggle('wide',wide);expand.setAttribute('aria-expanded',String(wide));expand.textContent=wide?'たたむ':'一覧を広げる';
+    if(hintEl)hintEl.hidden=wide;grid.scrollLeft=0;shown=Math.max(shown,wide?PAGE*2:PAGE);paint();
+  });
   const jump=root.querySelector('.qpJump');
   if(jump)jump.addEventListener('click',()=>{const art=document.getElementById('art');if(art)art.scrollIntoView({behavior:'smooth',block:'center'})});
   filter.addEventListener('input',()=>{shown=PAGE;paint();grid.scrollLeft=0});

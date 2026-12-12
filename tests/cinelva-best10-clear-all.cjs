@@ -21,7 +21,7 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
   await page.locator('#best10ClearDialog [data-act=ok]').click();
   assert.equal(await page.evaluate(()=>picks.length),0,'confirm clears every pick');
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('cinemap-my-list')).length),0);
-  await page.waitForFunction(()=>document.getElementById('best10ClearRow').hidden,null,{timeout:3000});
+  await button.waitFor({state:'hidden',timeout:3000});
   console.log('一括クリア: 確認→削除OK');
   await browser.close();
  }finally{server.kill()}

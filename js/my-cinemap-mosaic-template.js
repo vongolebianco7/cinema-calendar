@@ -45,7 +45,7 @@
     /* 4 columns x 3 rows, 10 posters, index in the last two cells. */
     mosaic:av=>{const w=Math.min((CW-2*40-3*GAP)/4,(av-2*GAP)/4.5),x0=(CW-(4*w+3*GAP))/2,h=w*1.5,slots=[];
       for(let k=0;k<10;k++){const r=Math.floor(k/4),c=k%4;slots.push(slot(x0+c*(w+GAP),r*(h+GAP),w,k?15:18))}
-      return{slots,idx:{x:x0+2*(w+GAP),y:2*(h+GAP),w:2*w+GAP,h},height:3*h+2*GAP}},
+      return{slots,idx:{x:x0+2*(w+GAP),y:2*(h+GAP),w:2*w+GAP,h,cols:2},height:3*h+2*GAP}},
     /* Tier 1: 3 large. Below it a block of two tiers: 3 posters, then 4 smaller ones, with the title index in a
        narrow column on the right that spans both tiers (its right edge lines up with tier 1). */
     tiers:av=>{const R=.66;
@@ -92,24 +92,24 @@
     items.forEach((m,i)=>{const q=slots[i];window.artworkCells.push({x:q.x,y:q.y,w:q.w,h:q.h});drawPoster(ctx,m,q.x,q.y,q.w,q.h);badge(ctx,q,i+1,L.caption?artworkMovieTitle(m):'',font);ratingPill(ctx,q,m)});
     if(idx){
     // Title index: every title shrinks to fit its line instead of being cut off.
-    const iw=idx.w,ih=idx.h,showRank=artShowRank(),numW=showRank?Math.round(Math.min(74,iw*.13)):0;
+    const iw=idx.w,ih=idx.h,showRank=artShowRank(),cols=idx.cols||1,per=Math.ceil(10/cols),cw=iw/cols,numW=showRank?Math.round(Math.min(74,cw*(cols>1?.17:.13))):0;
     ctx.save();roundRect(ctx,idx.x,idx.y,iw,ih,15);ctx.fillStyle=palette.dark?'rgba(8,6,10,.4)':'rgba(255,255,255,.55)';ctx.fill();ctx.strokeStyle=palette.line;ctx.lineWidth=2;ctx.stroke();ctx.clip();
-    ctx.textAlign='left';ctx.textBaseline='middle';const line=ih/10.6,pd=Math.round(Math.min(22,iw*.04));
+    ctx.textAlign='left';ctx.textBaseline='middle';const line=ih/(per+.6),pd=Math.round(Math.min(22,cw*.04));
     /* One shared size for every title; a title that does not fit on one line wraps onto a second line (never cut). */
-    const maxW0=iw-numW-pd-pd,wrap=(t,fsz)=>{ctx.font=`${font.movieWeight||600} ${fsz}px ${font.movie}`;
+    const maxW0=cw-numW-pd-pd,wrap=(t,fsz)=>{ctx.font=`${font.movieWeight||600} ${fsz}px ${font.movie}`;
       if(ctx.measureText(t).width<=maxW0)return[t];
       let best=-1;for(let k=1;k<t.length;k++){if(ctx.measureText(t.slice(0,k)).width>maxW0)break;best=k}
       if(best<1)return null;
       let cut=best;const sp=Math.max(t.lastIndexOf(' ',best),t.lastIndexOf('\u3000',best)),dot=t.lastIndexOf('\u30fb',best-1)+1;if(sp>best*.4)cut=sp;else if(dot>best*.4)cut=dot;/* prefer a space or a middle dot */
       const a1=t.slice(0,cut).trim(),a2=t.slice(cut).trim();return ctx.measureText(a2).width<=maxW0?[a1,a2]:null};
-    let idxFs=Math.round(Math.min(line*.46,38));
+    let idxFs=Math.round(Math.min(line*.46,cols>1?40:38));
     const fitAll=()=>items.every(m=>wrap(artworkMovieTitle(m),idxFs)&&idxFs*1.16*(wrap(artworkMovieTitle(m),idxFs).length)<=line*1.0);
     while(idxFs>16&&!fitAll())idxFs--;
-    items.forEach((m,i)=>{const y=idx.y+line*(i+.8);ctx.fillStyle=i<3?palette.accent:palette.muted;ctx.font=`500 ${Math.round(Math.min(line*.66,iw*.12))}px ${artSerif}`;if(showRank)ctx.fillText(String(i+1),idx.x+pd,y);ctx.fillStyle=palette.fg;
+    items.forEach((m,i)=>{const col=Math.floor(i/per),x0=idx.x+col*cw,y=idx.y+line*(i%per+.8);ctx.fillStyle=i<3?palette.accent:palette.muted;ctx.font=`500 ${Math.round(Math.min(line*.66,cw*.12))}px ${artSerif}`;if(showRank)ctx.fillText(String(i+1),x0+pd,y);ctx.fillStyle=palette.fg;
       const t=artworkMovieTitle(m);let lines=wrap(t,idxFs);
       if(!lines){ctx.font=`${font.movieWeight||600} ${idxFs}px ${font.movie}`;let u=t;while(u.length>2&&ctx.measureText(u).width>maxW0)u=u.slice(0,-1);lines=[u.replace(/.$/,'\u2026')]}
       ctx.font=`${font.movieWeight||600} ${idxFs}px ${font.movie}`;const lh=idxFs*1.16;
-      lines.forEach((ln,k)=>ctx.fillText(ln,idx.x+pd+numW,y+(k-(lines.length-1)/2)*lh))});
+      lines.forEach((ln,k)=>ctx.fillText(ln,x0+pd+numW,y+(k-(lines.length-1)/2)*lh))});
     ctx.restore();
     }
     drawBrand(ctx,w,h,THEME,footerY);drawShareFooter(ctx,w,h,palette);

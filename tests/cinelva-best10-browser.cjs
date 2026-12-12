@@ -100,6 +100,7 @@ const { waitForLocalServer } = require("./helpers/local-server.cjs");
     assert.deepEqual(await page.locator("#results .result b").evaluateAll(els => els.slice(0, 5).map(e => e.firstChild?.textContent)), ["ダイ・ハード/ラスト・デイ", "ダイハード4.0", "ダイハード3", "ダイハード2", "ダイ・ハード"]);
     await page.locator("#q").fill("");
     // The seasonal feature template comes first, then the three cinema templates; the rail opens at its left edge so they are visible.
+    await page.locator('.styleDock .sdTab[data-tab="template"]').click();
     await page.waitForFunction(() => document.querySelectorAll('.styleDock .sdRail .sdChoice').length >= 5);
     assert.deepEqual(
       await page.locator('.styleDock .sdRail .sdChoice .sdLabel').allInnerTexts().then((names) => names.slice(0, 5)),

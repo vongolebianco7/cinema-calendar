@@ -18,7 +18,7 @@
       if(!posters||typeof posters!=='object'){cache.set(id,'');return}/* API without the posters view yet: do not remember a miss */
       const en=posters.en,p=okPath(en)?en:'';
       cache.set(id,p);save(id,p);
-      if((document.getElementById('artworkTitleMode')?.value||'')==='original')window.drawArtwork?.(typeof artworkMovies!=='undefined'?artworkMovies:[]);
+      if((document.getElementById('artworkPosterLang')?.value||'')==='english')window.drawArtwork?.(typeof artworkMovies!=='undefined'?artworkMovies:[]);
     }catch{cache.set(id,'')}/* offline or no API: keep the current poster, retry on the next visit */
     finally{pending.delete(id)}
   }

@@ -46,12 +46,16 @@
     mosaic:av=>{const w=Math.min((CW-2*40-3*GAP)/4,(av-2*GAP)/4.5),x0=(CW-(4*w+3*GAP))/2,h=w*1.5,slots=[];
       for(let k=0;k<10;k++){const r=Math.floor(k/4),c=k%4;slots.push(slot(x0+c*(w+GAP),r*(h+GAP),w,k?15:18))}
       return{slots,idx:{x:x0+2*(w+GAP),y:2*(h+GAP),w:2*w+GAP,h},height:3*h+2*GAP}},
-    /* Tier 1: 3 large; tier 2: 4 posters spanning the same width; tier 3: 3 posters centered (no index: titles are captions on the posters). */
-    tiers:av=>{const w1=Math.min((CW-2*40-2*GAP)/3,(av-1.25*GAP)/3.75),rowW=3*w1+2*GAP,x0=(CW-rowW)/2,w2=(rowW-3*GAP)/4,h1=w1*1.5,h2=w2*1.5,slots=[];
+    /* Tier 1: 3 large. Below it a block of two tiers: 3 posters, then 4 smaller ones, with the title index in a
+       narrow column on the right that spans both tiers (its right edge lines up with tier 1). */
+    tiers:av=>{const R=.74;
+      /* height(W)=1.5*(w1+w2+w3)+2*GAP with w1=(W-2G)/3, w2=(R*W-2G)/3, w3=(R*W-3G)/4: solve for the widest W that fits. */
+      const k=1.5*(1/3+R/3+R/4),c=1.5*(2*GAP/3+2*GAP/3+3*GAP/4)-2*GAP,Wf=Math.min(CW-80,(av+c)/k),
+        w1=(Wf-2*GAP)/3,Wr=R*Wf,w2=(Wr-2*GAP)/3,w3=(Wr-3*GAP)/4,h1=w1*1.5,h2=w2*1.5,h3=w3*1.5,x0=(CW-Wf)/2,slots=[];
       for(let i=0;i<3;i++)slots.push(slot(x0+i*(w1+GAP),0,w1,i?15:18));
-      for(let i=0;i<4;i++)slots.push(slot(x0+i*(w2+GAP),h1+GAP,w2));
-      const y3=h1+h2+2*GAP,x3=(CW-(3*w2+2*GAP))/2;for(let i=0;i<3;i++)slots.push(slot(x3+i*(w2+GAP),y3,w2));
-      return{slots,idx:null,caption:true,height:y3+h2}}
+      for(let i=0;i<3;i++)slots.push(slot(x0+i*(w2+GAP),h1+GAP,w2));
+      const y3=h1+h2+2*GAP;for(let i=0;i<4;i++)slots.push(slot(x0+i*(w3+GAP),y3,w3));
+      return{slots,idx:{x:x0+Wr+GAP,y:h1+GAP,w:Wf-Wr-GAP,h:h2+GAP+h3},caption:false,height:y3+h3}}
   };
   /* Background comes from the selected template: its image (cinema/christmas) or its editorial background. */
   function drawTemplateBackground(ctx,w,h,theme){
@@ -91,9 +95,12 @@
     const iw=idx.w,ih=idx.h,showRank=artShowRank(),numW=showRank?Math.round(Math.min(74,iw*.2)):0;
     ctx.save();roundRect(ctx,idx.x,idx.y,iw,ih,15);ctx.fillStyle=palette.dark?'rgba(255,253,248,.06)':'rgba(255,255,255,.55)';ctx.fill();ctx.strokeStyle=palette.line;ctx.lineWidth=2;ctx.stroke();ctx.clip();
     ctx.textAlign='left';ctx.textBaseline='middle';const line=ih/10.6,pd=Math.round(Math.min(22,iw*.05));
+    /* One shared size for every title (the longest one sets it) so the list reads evenly. */
+    const maxW0=iw-numW-pd-pd;let idxFs=Math.round(Math.min(line*.56,40));
+    const fitAll=()=>items.every(m=>{ctx.font=`${font.movieWeight||600} ${idxFs}px ${font.movie}`;return ctx.measureText(artworkMovieTitle(m)).width<=maxW0});
+    while(idxFs>20&&!fitAll())idxFs--;/* below 20px a long title is cut with … instead */
     items.forEach((m,i)=>{const y=idx.y+line*(i+.8);ctx.fillStyle=i<3?palette.accent:palette.muted;ctx.font=`500 ${Math.round(Math.min(line*.66,iw*.12))}px ${artSerif}`;if(showRank)ctx.fillText(String(i+1),idx.x+pd,y);ctx.fillStyle=palette.fg;
-      const t=artworkMovieTitle(m),maxW=iw-numW-pd-pd;let fs=Math.round(Math.min(line*.56,40));const setF=()=>{ctx.font=`${font.movieWeight||600} ${fs}px ${font.movie}`};setF();
-      while(fs>15&&ctx.measureText(t).width>maxW){fs--;setF()}
+      const t=artworkMovieTitle(m),maxW=iw-numW-pd-pd;let fs=idxFs;const setF=()=>{ctx.font=`${font.movieWeight||600} ${fs}px ${font.movie}`};setF();
       let u=t;while(u.length>2&&ctx.measureText(u).width>maxW)u=u.slice(0,-1);if(u!==t)u=u.replace(/.$/,'…');ctx.fillText(u,idx.x+pd+numW,y)});
     ctx.restore();
     }

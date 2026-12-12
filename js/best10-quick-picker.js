@@ -23,7 +23,7 @@
     const list=picks,idx=rankOf(film);
     if(idx>=0){list.splice(idx,1);persist();message('「'+film.title+'」を外しました。');return}
     if(list.length>=10){message('ランキングは10作品までです。外したい作品をタップしてください。');return}
-    const {votes,...movie}=film;list.push(movie);persist();message('「'+film.title+'」を'+list.length+'位に追加しました。');
+    const {votes,...movie}=film;list.push(movie);persist();window.hydrateBest10Posters?.();message('「'+film.title+'」を'+list.length+'位に追加しました。');
   }
   function visible(){const q=norm(filter.value);return q?films.filter(f=>norm(f.title).includes(q)||norm(f.original_title).includes(q)||norm(f.director).includes(q)):films}
   function paint(from=0){

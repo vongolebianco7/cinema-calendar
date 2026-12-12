@@ -18,3 +18,12 @@ test('mosaic/tiers posters are shown whole unless they are already ~2:3',()=>{
   assert.match(mosaic,/Math\.abs\(ratio-1\)<=\.03/);
   assert.match(mosaic,/Math\.min\(w\/iw,h\/ih\)/);
 });
+
+test('original titles are looked up when 原題 is chosen and when a pick is added',()=>{
+  assert.match(page,/getElementById\("artworkTitleMode"\)\.onchange=\(\)=>\{render\(\);if\(document\.getElementById\("artworkTitleMode"\)\.value==="original"\)hydrateBest10Posters\(\)\}/);
+  assert.match(fs.readFileSync('js/best10-quick-picker.js','utf8'),/list\.push\(movie\);persist\(\);window\.hydrateBest10Posters\?\.\(\)/);
+});
+
+test('mosaic index: a title that needs 3 lines shrinks to its own row instead of overlapping the next one',()=>{
+  assert.match(mosaic,/while\(lines&&fsi>14&&lines\.length\*fsi\*1\.12>line\*\.96\)\{fsi--;lines=wrap\(t,fsi\)\}/);
+});

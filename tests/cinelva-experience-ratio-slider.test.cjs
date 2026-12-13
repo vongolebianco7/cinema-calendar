@@ -19,8 +19,9 @@ test('切り替えはボタンのみで、IMAXの3方式は横一列に並ぶ', 
   assert.match(css, /\.ratioPresets\{display:grid;grid-template-columns:repeat\(6,/);
 });
 
-test('隠れる高さは1.43を基準に計算し、追加の外部通信を持たない', () => {
-  assert.ok(html.includes('(1-1.43/r)/2*100'));
+test('画角は3Dのスクリーンの形で表し、黒帯を使わず、追加の外部通信を持たない', () => {
+  assert.ok(!/barTop|ratioFrame/.test(html));
+  assert.ok(html.includes('js/cinelva-format-3d.js'));
   const block = html.slice(html.indexOf('id="ratioSlider"'), html.indexOf('class="fgHowTo"'));
   assert.ok(!/https?:\/\//.test(block));
 });

@@ -67,13 +67,20 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
    for(const i of [0,1,2])assert.ok(Math.abs(r[i].frame-2.39)<0.03,'yellow frame is 2.39:1 '+r[i].frame);}
   await page.goto(base,{waitUntil:'domcontentloaded'});
   await page.evaluate(()=>window.showFormat(1));
-  assert.equal(await page.locator('.fsBar').isHidden(),false,'sound motion button visible for Dolby');
-  await page.click('[data-fs=play]');await page.waitForTimeout(700);
-  assert.ok(await page.locator('#fmtRoom i.lit').count()>=1,'speaker lights while sound moves');
-  await page.click('[data-fs=play]');
-  assert.equal(await page.locator('.fsOrb').count(),0);
-  await page.evaluate(()=>window.showFormat(5));
-  assert.equal(await page.locator('.fsBar').isHidden(),true,'no sound motion for 4DX');
+  const stage3d=page.locator('.f3dBox');
+  await page.waitForFunction(()=>document.querySelector('.f3dBox').dataset.speakers==='23');
+  await page.click('.sndPlay');await page.waitForTimeout(700);
+  assert.equal(await stage3d.getAttribute('data-playing'),'1');
+  assert.ok(Number(await stage3d.getAttribute('data-lit'))>=1,'speaker lights while sound moves');
+  assert.match(await page.locator('.f3dNow').innerText(),/音は/);
+  await page.click('.sndPlay');
+  assert.equal(await stage3d.getAttribute('data-playing'),null);
+  await page.evaluate(()=>window.showFormat(0));
+  await page.waitForFunction(()=>document.querySelector('.f3dBox').dataset.speakers==='7');
+  await page.click('.sndAB');await page.waitForTimeout(400);
+  assert.match(await page.locator('.f3dNow').innerText(),/① 通常/);
+  await page.click('.sndPlay');
+  assert.equal(await page.locator('.ratioStage .barTop, .ratioFrame').count(),0,'黒帯や白枠で画角を表さない');
   await noOverflow('sound');
   assert.deepEqual(errors,[]);await context.close();
   console.log('Format guide tabs: passed');

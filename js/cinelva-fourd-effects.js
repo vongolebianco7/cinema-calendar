@@ -47,8 +47,8 @@
       for (let s = 0; s < 4; s++) for (const side of [-1, 1]) for (let i = -1; i <= 1; i++) {
         const cx = w * (.14 + s * .24) + side * w * .055, a = -Math.PI / 2 + side * (.75 + i * .32), r = h * (.012 + p * .1), len = h * .055;
         ctx.strokeStyle = 'rgba(215,245,255,' + (1 - p * p).toFixed(2) + ')'; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r, h * .62 + Math.sin(a) * r);
-        ctx.lineTo(cx + Math.cos(a) * (r + len), h * .62 + Math.sin(a) * (r + len)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r, h * .72 + Math.sin(a) * r);
+        ctx.lineTo(cx + Math.cos(a) * (r + len), h * .72 + Math.sin(a) * (r + len)); ctx.stroke();
       }
     }
   }

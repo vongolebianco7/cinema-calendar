@@ -72,7 +72,7 @@ const wideBtn = bar.querySelector('.f3dWide');
 const is4D = () => v === 5 || v === 6;
 const isWide = () => is4D() || !!wideChoice;
 /* 引きでも画面はほぼ横幅いっぱい。座席は画面の下に少し重ねる。ScreenXだけは左右の壁に広がる分をあける */
-const WIDE_SEATS = .37;
+const WIDE_SEATS = .49; /* 座席はスクリーンの下の枠にかからない位置(4D系が傾いても当たらない) */
 const wideFit = fmt => (fmt.sides ? { sw: .76, top: .09 } : { sw: .93, top: .085 });
 const wideHeight = fmt => wideFit(fmt).top + wideFit(fmt).sw / fmt.ratio + WIDE_SEATS; /* 横幅を1とした高さ */
 const viewRatio = idx => (isWide() ? 1 / wideHeight(F[idx]) : boxRatio(F[idx]));
@@ -206,8 +206,8 @@ function room(src, W, H, fmt) {
   } else shape([[x, y], [x + sw, y], [x + sw, y + sh], [x, y + sh]], '#12466e');
   frameScreen(x, y, sw, sh);
   const moving = is4D(), far = W * .095;
-  for (const cx of [W * .28, W * .72]) unit(cx, floor - W * .022, far, moving);
-  unit(W / 2, H - W * .282, W * .2, moving);
+  for (const cx of [W * .28, W * .72]) unit(cx, floor + W * .045, far, moving);
+  unit(W / 2, floor + W * .19, W * .2, moving);
 }
 
 /* ---------- 描画 ---------- */

@@ -1,0 +1,14 @@
+.fmtSense{flex-wrap:wrap}
+.fmtRoom{flex-basis:150px;height:136px}
+.fmtRoom i{transition:transform .25s,box-shadow .25s,background .25s}
+.fmtRoom i.lit{transform:scale(2);background:#ffd36b;box-shadow:0 0 14px 4px rgba(255,200,80,.75);animation:none}
+.fmtRoom i.add.lit{background:#c58bff;box-shadow:0 0 14px 4px rgba(188,112,255,.8)}
+.fmtRoom .fsOrb{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:#fff;box-shadow:0 0 16px 6px rgba(255,211,107,.8);pointer-events:none;left:50%;top:12%;opacity:0}
+.fmtRoom .fsOrb.on{opacity:1}
+.fmtRoom .fsOrb.up{box-shadow:0 0 18px 8px rgba(188,112,255,.85)}
+.fsBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;width:100%}
+.fsBar button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;font-size:14px;font-weight:700}
+.fsBar button[aria-pressed=true]{background:var(--text);color:var(--bg,#fff)}
+.fsBar small{font-size:12px;color:var(--fg-sub);flex:1 1 100%}
+.fsBar[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.fmtRoom i.lit{transform:none}}

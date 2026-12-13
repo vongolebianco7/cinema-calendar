@@ -6,14 +6,22 @@ const root = document.getElementById('ratioSlider');
 if (!root) return;
 const stage = root.querySelector('.ratioStage'), presets = root.querySelector('.ratioPresets');
 
-/* ---------- スピーカーと音の位置 (x: 左右, y: 高さ, z: 奥行き。-z がスクリーン) ---------- */
+/* ---------- スピーカーと音の位置 (x: 左右, y: 高さ, z: 奥行き。-z がスクリーン。4つ目は鳴り方の組) ---------- */
+/* 配置は方式の違いを見せる略図で、台数は劇場ごとに違う。チャンネル方式は同じ組がそろって鳴り、Atmosは1台ずつ鳴る */
 const EAR = [0, 2.4, 1.5];
-const mirror = list => list.flatMap(([x, y, z]) => (x ? [[-x, y, z], [x, y, z]] : [[x, y, z]]));
+const group = (ch, list) => list.map(p => [...p, ch]);
+const single = (from, list) => list.map((p, i) => [...p, from + i]);
 const LCR = [[-3.6, 3, -7.7], [0, 3, -7.7], [3.6, 3, -7.7]];
-const S71 = [...LCR, ...mirror([[6.8, 3.4, 1.5], [2.8, 3.4, 7.8]])];
-const ATMOS = [...LCR, ...mirror([[6.8, 3.6, -3], [6.8, 3.8, -.5], [6.8, 4, 2], [6.8, 4.2, 4.5], [1.6, 4, 7.8], [4.4, 4, 7.8], [3, 8.8, -4.5], [3, 8.8, -1.5], [3, 8.8, 1.5], [3, 8.8, 4.5]])];
-const S6 = [...LCR, [0, 7.4, -7.7], ...mirror([[3.8, 4.4, 7.8]])];
-const S12 = [...LCR, [0, 8, -7.7], ...mirror([[3.8, 4.4, 7.8], [6.8, 4.6, 2], [2.6, 8.8, -2], [2.6, 8.8, 3.5]])];
+const side = x => [[x, 3.5, -2.5], [x, 3.7, .8], [x, 3.9, 4.1]];
+const rear = k => [[k * 4.6, 4, 7.8], [k * 1.8, 4, 7.8]];
+const S71 = [...single(0, LCR), ...group(3, side(-6.8)), ...group(4, side(6.8)), ...group(5, rear(-1)), ...group(6, rear(1))];
+const S6 = [...single(0, [...LCR, [0, 7.4, -7.7]]), ...group(4, rear(-1)), ...group(5, rear(1))];
+const S12 = [...S6, ...single(6, [[-6.8, 4.4, 1], [6.8, 4.4, 1], [-2.8, 8.8, -2], [2.8, 8.8, -2], [-2.8, 8.8, 3.5], [2.8, 8.8, 3.5]])];
+const ATMOS = single(0, [...LCR,
+  ...[-6.8, 6.8].flatMap(x => [-3, -.5, 2, 4.5].map(z => [x, 3.8, z])),
+  ...[-4.4, -1.6, 1.6, 4.4].map(x => [x, 4, 7.8]),
+  ...[-3, 3].flatMap(x => [-4.5, -1.5, 1.5, 4.5].map(z => [x, 8.8, z]))]);
+const overheadOf = fmt => fmt.sp.some(s => s[1] > 8);
 /* 番号は画角ボタンの data-v と同じ。ratio はスクリーンの横÷縦。枠はこの形そのままで、黒い余白は作らない */
 const F = [
   { name: '通常上映', look: 'dim', ratio: 2.39, sp: S71, mode: 'channel' },
@@ -21,21 +29,25 @@ const F = [
   { name: 'IMAX(デジタル)', soft: 1, ratio: 1.9, sp: S6, mode: 'channel' },
   { name: 'IMAXレーザー', look: 'bright', ratio: 1.9, sp: S12, mode: 'channel' },
   { name: 'IMAX GT', look: 'bright', ratio: 1.43, sp: S12, mode: 'channel' },
-  { name: '4DX', ratio: 2.39, sp: S71, mode: 'channel' },
-  { name: 'MX4D', ratio: 2.39, sp: S71, mode: 'channel' },
+  { name: '4DX', chips: 1, ratio: 2.39, sp: S71, mode: 'channel' },
+  { name: 'MX4D', chips: 1, ratio: 2.39, sp: S71, mode: 'channel' },
   { name: 'ScreenX', ratio: 2.39, sp: S71, mode: 'channel', sides: 1 }
 ];
 const lerp = (a, b, k) => a + (b - a) * k;
-/* 全部のスピーカーが役割を分けて同時に鳴る様子を見せる。
- * 正面はせりふと音楽、横とうしろは環境音、天井は頭上の音。そこに部屋を回る効果音が重なる */
+/* 動き回る効果音の位置。天井のある方式だけ、頭の上まで持ち上がる */
+function flight(fmt, t) {
+  const a = t * 1.25;
+  return [4.2 * Math.sin(a), 3.4 + (overheadOf(fmt) ? 5.4 * Math.max(0, Math.sin(a)) : 0), 6.8 * Math.cos(a)];
+}
+/* 全部のスピーカーが役割を分けて同時に鳴り、そこに部屋を回る効果音が重なる。同じ組は同じ音量になる */
 function ensemble(fmt, t) {
-  const mover = mix(fmt, [6 * Math.sin(t * 1.3), 4.5 + 4.5 * Math.sin(t * .8), 7 * Math.cos(t * 1.3)]);
-  return fmt.sp.map((s, i) => {
-    const front = s[2] < -7, top = s[1] > 8;
-    const rate = front ? 5.2 : top ? 3.1 : 2.2;
-    const own = (front ? .5 : .32) + (front ? .28 : .3) * Math.sin(t * (rate + (i % 4) * .55) + i * 1.9);
-    return Math.min(1, Math.max(0, own + mover[i] * .8));
+  const mover = mix(fmt, flight(fmt, t)), loud = [];
+  fmt.sp.forEach((s, i) => {
+    const ch = s[3], front = s[2] < -7;
+    const own = (front ? .3 : .16) + (front ? .2 : .14) * Math.sin(t * (front ? 5.2 : 2.4) + ch * 1.9);
+    loud[ch] = Math.max(loud[ch] || 0, Math.min(1, Math.max(0, own + mover[i] * 1.1)));
   });
+  return fmt.sp.map(s => loud[s[3]]);
 }
 
 /* ---------- 画面 ---------- */
@@ -48,14 +60,18 @@ const bar = document.createElement('div');
 bar.className = 'f3dBar';
 bar.innerHTML = '<button type="button" class="f3dWide"></button>';
 stage.after(bar);
+/* 4D演出の切り替えは客席の上に重ねる */
+const fx = document.getElementById('fxChips');
+if (fx) stage.append(fx);
 const room3d = document.createElement('div');
 room3d.className = 'spkWin';
-room3d.innerHTML = '<div class="spkHead"><p class="f3dNow" aria-live="polite"></p></div><canvas class="spkCanvas" role="img" aria-label="劇場を斜めうしろから見たスピーカーの配置"></canvas>';
+room3d.innerHTML = '<div class="spkHead"><p class="f3dSound" id="fmtSound"></p><p class="f3dNow" aria-live="polite"></p></div><canvas class="spkCanvas" role="img" aria-label="劇場を斜めうしろから見たスピーカーの配置と音の動き"></canvas>';
 /* 方式のボタンは左に小さくまとめ、右に立体図を置く */
 const top = document.createElement('div');
 top.className = 'f3dTop';
 presets.before(top);
 top.append(presets, room3d);
+if (root.dataset.sound) room3d.querySelector('.f3dSound').textContent = root.dataset.sound;
 const spk = room3d.querySelector('.spkCanvas'), sctx = spk.getContext('2d');
 const canvas = box.querySelector('canvas'), ctx = canvas.getContext('2d'), nowLabel = room3d.querySelector('.f3dNow');
 /* ---------- 状態 ---------- */
@@ -72,7 +88,7 @@ const isWide = () => is4D() || !!wideChoice;
 /* 引きでも画面はほぼ横幅いっぱい。座席は画面の下に少し重ねる。ScreenXだけは左右の壁に広がる分をあける */
 const WIDE_SEATS = .49; /* 座席はスクリーンの下の枠にかからない位置(4D系が傾いても当たらない) */
 const wideFit = fmt => (fmt.sides ? { sw: .54, top: .1 } : { sw: .93, top: .085 });
-const wideHeight = fmt => wideFit(fmt).top + wideFit(fmt).sw / fmt.ratio + WIDE_SEATS + (fmt.sides ? .05 : 0); /* 横幅を1とした高さ */
+const wideHeight = fmt => wideFit(fmt).top + wideFit(fmt).sw / fmt.ratio + WIDE_SEATS + (fmt.sides ? .05 : 0) + (fmt.chips ? .12 : 0); /* 横幅を1とした高さ */
 const viewRatio = idx => (isWide() ? 1 / wideHeight(F[idx]) : boxRatio(F[idx]));
 const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 const image = new Image();
@@ -237,7 +253,7 @@ function drawSpeakers(fmt, levels, playing) {
   /* 部屋の中心を軸に回し、斜め上うしろから見下ろす */
   const at = ([x, y, z]) => {
     const xr = x * cy - z * sy, zr = x * sy + z * cy, yc = y - 4;
-    const depth = 34 - zr * cp - yc * sp, f = Math.min(W, H * 1.45) * 1.2 / depth;
+    const depth = 34 - zr * cp - yc * sp, f = Math.min(W * 1.02, H * 1.45) * 1.3 / depth;
     return [W / 2 + xr * f, H * .5 - (yc * cp - zr * sp) * f, depth, f];
   };
   const path = (pts, fill, stroke, width) => {
@@ -248,7 +264,9 @@ function drawSpeakers(fmt, levels, playing) {
   const X = 7.2, T = 9.2;
   path([[-X, 0, -8], [X, 0, -8], [X, 0, 8], [-X, 0, 8]], '#20252f', '#3c4452');
   for (const [x, z] of [[-X, -8], [X, -8], [X, 8], [-X, 8]]) path([[x, 0, z], [x, T, z]], null, 'rgba(160,172,190,.35)');
-  path([[-X, T, -8], [X, T, -8], [X, T, 8], [-X, T, 8], [-X, T, -8]], null, 'rgba(160,172,190,.35)');
+  const ceil = overheadOf(fmt);
+  path([[-X, T, -8], [X, T, -8], [X, T, 8], [-X, T, 8], [-X, T, -8]], null, ceil ? 'rgba(111,240,255,.75)' : 'rgba(160,172,190,.35)');
+  if (ceil) path([[-X, T, -8], [X, T, -8], [X, T, 8], [-X, T, 8]], 'rgba(111,240,255,.13)');
   const half = fmt.ratio < 2 ? 5.4 : 5.8, tall = Math.min(8, half * 2 / fmt.ratio), low = 1;
   path([[-half, low, -8], [half, low, -8], [half, low + tall, -8], [-half, low + tall, -8]], '#2f6f9e', '#cfe6ff', 1.5);
   for (let z = -2; z <= 5; z += 1.7) for (let x = -4; x <= 4; x += 1.6) path([[x - .5, .35, z], [x + .5, .35, z], [x + .5, .35, z + .7], [x - .5, .35, z + .7]], '#0b0c10', '#4a5261');
@@ -256,14 +274,14 @@ function drawSpeakers(fmt, levels, playing) {
     const p = at(s);
     return { d: p[2], f: () => {
       const r = Math.max(3, p[3] * .3), on = levels[i], top = s[1] > 8;
-      if (s[2] > -7) path([[s[0], 0, s[2]], s], null, top ? 'rgba(199,155,255,.45)' : 'rgba(174,185,200,.35)');
-      if (on > .45 && playing) {
-        path([s, EAR], null, 'rgba(255,205,90,' + (on * .4).toFixed(2) + ')', 1);
+      if (s[2] > -7) path([[s[0], 0, s[2]], s], null, top ? 'rgba(111,240,255,.4)' : 'rgba(174,185,200,.3)');
+      if (on > .55 && playing) {
+        path([s, EAR], null, (top ? 'rgba(111,240,255,' : 'rgba(255,205,90,') + (on * .55).toFixed(2) + ')', 1);
         const q = (performance.now() / 800 + i * .17) % 1;
-        c.strokeStyle = 'rgba(255,220,140,' + ((1 - q) * on).toFixed(2) + ')'; c.lineWidth = 1.5; c.beginPath(); c.arc(p[0], p[1], r * (1.4 + q * 2.6), 0, 7); c.stroke();
+        c.strokeStyle = (top ? 'rgba(160,245,255,' : 'rgba(255,220,140,') + ((1 - q) * on).toFixed(2) + ')'; c.lineWidth = 1.5; c.beginPath(); c.arc(p[0], p[1], r * (1.4 + q * 2.6), 0, 7); c.stroke();
       }
-      if (on > .1) { const g = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], r * (1.4 + on * 2)); g.addColorStop(0, 'rgba(255,205,90,' + Math.min(1, on + .3).toFixed(2) + ')'); g.addColorStop(1, 'rgba(255,205,90,0)'); c.fillStyle = g; c.beginPath(); c.arc(p[0], p[1], r * (1.4 + on * 2), 0, 7); c.fill(); }
-      c.fillStyle = on > .25 ? '#ffe2a0' : top ? '#c79bff' : '#dfe6f0';
+      if (on > .1) { const g = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], r * (1.4 + on * 2)); const tint = top ? 'rgba(111,240,255,' : 'rgba(255,205,90,'; g.addColorStop(0, tint + Math.min(1, on + .3).toFixed(2) + ')'); g.addColorStop(1, tint + '0)'); c.fillStyle = g; c.beginPath(); c.arc(p[0], p[1], r * (1.4 + on * 2), 0, 7); c.fill(); }
+      c.fillStyle = top ? (on > .25 ? '#e6fdff' : '#6fd3e0') : on > .25 ? '#ffe2a0' : '#8b95a6';
       c.beginPath(); c.roundRect(p[0] - r * .75, p[1] - r, r * 1.5, r * 2, r * .35); c.fill();
       c.fillStyle = '#1b1e26'; c.beginPath(); c.arc(p[0], p[1] + r * .25, r * .42, 0, 7); c.fill();
     } };
@@ -273,6 +291,22 @@ function drawSpeakers(fmt, levels, playing) {
   c.fillStyle = '#ffd45c'; c.beginPath(); c.arc(me[0], me[1], 4, 0, 7); c.fill();
   c.font = '700 11px system-ui'; c.textAlign = 'center';
   c.fillText('あなたの席', me[0], me[1] + 15);
+  if (ceil) { const p = at([-X, T, -8]); c.fillStyle = '#8ff3ff'; c.textAlign = 'left'; c.fillText('天井', Math.max(4, p[0] - 4), p[1] - 6); }
+  if (playing) comet(fmt, at, path);
+}
+
+/* 動く音は尾を引く光の玉で表し、床への点線と影で高さが分かるようにする */
+function comet(fmt, at, path) {
+  const c = sctx, now = performance.now() / 1000, here = flight(fmt, now), p = at(here);
+  path([[here[0], 0, here[2]], here], null, 'rgba(255,255,255,.55)', 1);
+  const foot = at([here[0], 0, here[2]]);
+  c.fillStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.ellipse(foot[0], foot[1], 9, 4, 0, 0, 7); c.fill();
+  for (let i = 14; i >= 0; i--) {
+    const q = at(flight(fmt, now - i * .07));
+    c.fillStyle = 'rgba(255,255,255,' + (i ? (.5 * (1 - i / 15)).toFixed(2) : '1') + ')';
+    c.beginPath(); c.arc(q[0], q[1], i ? 4.5 * (1 - i / 18) : 6, 0, 7); c.fill();
+  }
+  c.strokeStyle = overheadOf(fmt) && here[1] > 5 ? '#6ff0ff' : '#ffd45c'; c.lineWidth = 2; c.beginPath(); c.arc(p[0], p[1], 9, 0, 7); c.stroke();
 }
 
 /* ---------- 描画 ---------- */
@@ -324,8 +358,9 @@ function draw() {
   drawSpeakers(fmt, levels, playing);
   bar.hidden = is4D();
   box.dataset.speakers = String(fmt.sp.length); box.dataset.lit = String(lit);
-  const overhead = fmt.sp.filter(s => s[1] > 8).length;
-  nowLabel.textContent = 'スピーカー ' + fmt.sp.length + '・天井 ' + overhead;
+  const note = overheadOf(fmt) ? '天井からも鳴る' : '正面と壁から鳴る';
+  if (nowLabel.textContent !== note) nowLabel.textContent = note;
+  nowLabel.dataset.ceiling = overheadOf(fmt) ? '1' : '';
 }
 function tick() {
   frame = 0;

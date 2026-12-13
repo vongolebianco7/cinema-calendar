@@ -65,6 +65,16 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
    assert.equal(r.length,3);assert.ok(Math.abs(r[0].screen-2.39)<0.02,'normal screen is 2.39:1 '+r[0].screen);
    for(const i of [1,2])assert.ok(Math.abs(r[i].screen-1.9)<0.02,'IMAX screen is 1.90:1 '+r[i].screen);
    for(const i of [0,1,2])assert.ok(Math.abs(r[i].frame-2.39)<0.03,'yellow frame is 2.39:1 '+r[i].frame);}
+  await page.goto(base,{waitUntil:'domcontentloaded'});
+  await page.evaluate(()=>window.showFormat(1));
+  assert.equal(await page.locator('.fsBar').isHidden(),false,'sound motion button visible for Dolby');
+  await page.click('[data-fs=play]');await page.waitForTimeout(700);
+  assert.ok(await page.locator('#fmtRoom i.lit').count()>=1,'speaker lights while sound moves');
+  await page.click('[data-fs=play]');
+  assert.equal(await page.locator('.fsOrb').count(),0);
+  await page.evaluate(()=>window.showFormat(5));
+  assert.equal(await page.locator('.fsBar').isHidden(),true,'no sound motion for 4DX');
+  await noOverflow('sound');
   assert.deepEqual(errors,[]);await context.close();
   console.log('Format guide tabs: passed');
  }finally{await browser?.close();server.kill()}

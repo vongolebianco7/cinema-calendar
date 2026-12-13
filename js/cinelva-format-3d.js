@@ -27,7 +27,10 @@ const F = [
 ];
 const lerp = (a, b, k) => a + (b - a) * k;
 const along = (pts, k) => { const n = pts.length - 1, i = Math.min(n - 1, Math.floor(k * n)), u = k * n - i; return pts[i].map((v, j) => lerp(v, pts[i + 1][j], u)); };
+/* 方向テスト: 4か所で順に短く鳴らす。方式ごとの違いを聞き分けるための音 */
+const SPOTS = [[-6.8, 2.4, 1.5], [6.8, 2.4, 1.5], [0, 2.4, 8], [0, 9, 1.5]];
 const SCENES = {
+  check: { label: '方向テスト', hint: '左 → 右 → うしろ → 真上 の順に鳴る', sec: 7, path: k => SPOTS[Math.min(3, Math.floor(k * 4))] },
   jet: { label: 'ジェット機', hint: 'うしろ → 頭の真上 → 正面', sec: 6, path: k => along([[-4, 8, 8], [-1.5, 8.5, 4.5], [0, 8.6, 1.5], [1, 6, -3], [2, 3.5, -8]], k) },
   siren: { label: 'サイレン', hint: '右うしろ → 目の前 → 左へ', sec: 6, path: k => along([[6.5, 2.4, 7], [6, 2.4, 2], [1.5, 2.4, -1.5], [-5, 2.4, -.5], [-6.8, 2.4, 6]], k) },
   wave: { label: '波', hint: 'まわりを2周', sec: 8, path: k => { const a = k * Math.PI * 4; return [5.5 * Math.sin(a), 2, 1.5 - 5.5 * Math.cos(a)]; } },
@@ -61,12 +64,12 @@ const ICON = {
 panel.innerHTML = '<div class="sndScenes" role="group" aria-label="鳴らす音">' +
   Object.entries(SCENES).map(([k, s], i) => '<button type="button" data-scene="' + k + '" aria-pressed="' + !i + '">' + s.label + '</button>').join('') + '</div>' +
   '<div class="sndRow"><button type="button" class="sndPlay" aria-label="再生">' + ICON.play + '</button><button type="button" class="sndAB">通常と聞き比べる</button><button type="button" class="sndMute" aria-label="音を消している" aria-pressed="false">' + ICON.off + '</button></div>' +
-  '<p class="sndHint">右のスピーカーを押すと音が出ます。ヘッドホンがおすすめです</p>';
+  '<p class="sndHint">右のスピーカーを押すと音が出ます。イヤホンで聞いてください</p>';
 room3d.after(panel);
 const playBtn = panel.querySelector('.sndPlay'), abBtn = panel.querySelector('.sndAB'), muteBtn = panel.querySelector('.sndMute');
 
 /* ---------- 状態 ---------- */
-let v = Number(stage.dataset.v || 4), scene = 'jet', run = null, visible = true, frame = 0;
+let v = Number(stage.dataset.v || 4), scene = 'check', run = null, visible = true, frame = 0;
 /* 画面の境目が画像の端に見えないよう、スクリーンのまわりに壁・天井・床を少しだけ描く。長さは横幅を1とした値 */
 const nearFit = fmt => (fmt.sides ? { sw: .54, top: .1, bottom: .085 } : { sw: .93, top: .085, bottom: .055 });
 const boxRatio = fmt => 1 / (nearFit(fmt).top + nearFit(fmt).sw / fmt.ratio + nearFit(fmt).bottom);
@@ -293,6 +296,11 @@ function mix(fmt, pos) {
   const sum = Math.hypot(...w);
   return w.map(x => x / sum);
 }
+/* その方式で実際に音が出る高さ */
+function heardHeight(fmt, p) {
+  if (fmt.mode === 'object') return p[1];
+  return mix(fmt, p).reduce((sum, g, i) => sum + g * g * fmt.sp[i][1], 0);
+}
 function where(p) {
   const x = p[0] - EAR[0], y = p[1] - EAR[1], z = p[2] - EAR[2];
   const lr = x > 1.8 ? '右' : x < -1.8 ? '左' : '', fb = z > 1.8 ? 'うしろ' : z < -1.8 ? '前' : '';
@@ -335,7 +343,8 @@ function draw() {
   bar.hidden = is4D();
   box.dataset.speakers = String(fmt.sp.length); box.dataset.lit = String(lit);
   const overhead = fmt.sp.filter(s => s[1] > 8).length;
-  nowLabel.textContent = pos ? (run.label ? run.label + '｜' : '') + '音は ' + where(pos) : 'スピーカー ' + fmt.sp.length + '・天井 ' + overhead;
+  const noCeiling = pos && pos[1] > 7.5 && heardHeight(F[run.v], pos) < 7;
+  nowLabel.textContent = pos ? (run.label ? run.label + '｜' : '') + '音は ' + where(pos) + (noCeiling ? '（この方式は上から出ない）' : '') : 'スピーカー ' + fmt.sp.length + '・天井 ' + overhead;
 }
 function tick() {
   frame = 0;
@@ -367,12 +376,21 @@ function noiseBuffer(sec, decay) {
 }
 const node = (type, props) => { const n = ctxA[type](); for (const [k, val] of Object.entries(props || {})) { if (n[k] && n[k].value !== undefined) n[k].value = val; else n[k] = val; } return n; };
 /* 効果音を合成する。戻り値は出力と、開始する音源 */
-function voice(kind, t0, sec) {
+function voice(kind, t0, sec, lift) {
   const out = node('createGain'), src = [], env = out.gain;
   env.setValueAtTime(0, t0);
   const osc = (type, freq) => { const o = node('createOscillator', { type, frequency: freq }); src.push(o); return o; };
   const noise = () => { const s = node('createBufferSource'); s.buffer = noiseBuffer(2); s.loop = true; src.push(s); return s; };
-  if (kind === 'jet') {
+  if (kind === 'check') {
+    /* 「ピッ ピッ」を4か所。音の高さは、その方式で実際に鳴らせる高さに合わせる(天井がない方式は上がらない) */
+    const o = osc('triangle', 700), hiss = node('createBiquadFilter', { type: 'bandpass', frequency: 3500, Q: .6 }), hg = node('createGain', { gain: .5 });
+    o.connect(out); noise().connect(hiss).connect(hg).connect(out);
+    for (let i = 0; i < 4; i++) {
+      const at = t0 + i * sec / 4;
+      o.frequency.setValueAtTime(700 * (1 + Math.max(0, lift(i) - 3) / 5), at);
+      for (let c = 0; c < 3; c++) { const s = at + .25 + c * .4; env.setValueAtTime(0, s); env.linearRampToValueAtTime(.8, s + .02); env.setValueAtTime(.8, s + .16); env.linearRampToValueAtTime(0, s + .24); }
+    }
+  } else if (kind === 'jet') {
     const low = node('createBiquadFilter', { type: 'lowpass', frequency: 500 }), whine = osc('sawtooth', 2200), wg = node('createGain', { gain: .06 });
     low.frequency.setValueAtTime(600, t0); low.frequency.exponentialRampToValueAtTime(7000, t0 + sec * .45); low.frequency.exponentialRampToValueAtTime(500, t0 + sec);
     whine.frequency.setValueAtTime(2300, t0); whine.frequency.exponentialRampToValueAtTime(900, t0 + sec);
@@ -409,13 +427,21 @@ function place(input, points, times) {
     if (pan.positionX) { pan.positionX[set](x / len * 2, at); pan.positionY[set](y / len * 2, at); pan.positionZ[set](z / len * 2, at); }
     else if (!i) pan.setPosition(x / len * 2, y / len * 2, z / len * 2);
     up.gain[set](Math.max(0, y / len) * 14, at);
-    behind.frequency[set](z > 0 ? 18000 - (z / len) * 14500 : 18000, at);
+    behind.frequency[set](z > 0 ? 18000 - (z / len) * 16600 : 18000, at);
   });
-  input.connect(up).connect(behind).connect(pan).connect(master);
+  input.connect(up).connect(behind).connect(pan);
+  if (!ctxA.createStereoPanner) { pan.connect(master); return; }
+  /* スマホのイヤホンでもわかるように、左右の振り分けを強める */
+  const side = node('createStereoPanner');
+  points.forEach((p, i) => {
+    const x = p[0] - EAR[0], len = Math.hypot(x, p[1] - EAR[1], p[2] - EAR[2]) || 1;
+    side.pan[i ? 'linearRampToValueAtTime' : 'setValueAtTime'](Math.max(-1, Math.min(1, x / len * 1.1)), times[i]);
+  });
+  pan.connect(side).connect(master);
 }
 function sound(kind, idx, sec) {
   if (!ctxA || !soundOn()) return;
-  const fmt = F[idx], t0 = ctxA.currentTime + .05, v0 = voice(kind, t0, sec), path = SCENES[kind].path;
+  const fmt = F[idx], t0 = ctxA.currentTime + .05, v0 = voice(kind, t0, sec, i => heardHeight(fmt, SPOTS[i])), path = SCENES[kind].path;
   const N = 60, keys = Array.from({ length: N + 1 }, (_, i) => i / N), times = keys.map(k => t0 + k * sec), points = keys.map(path);
   const comp = node('createDynamicsCompressor'), level = node('createGain', { gain: 1.3 });
   master = node('createGain'); master.connect(level).connect(comp).connect(ctxA.destination);

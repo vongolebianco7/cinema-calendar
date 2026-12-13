@@ -84,6 +84,7 @@
     const bg=drawTemplateBackground(ctx,w,h,THEME),palette=bg.p;pal=palette;
     ctx.textBaseline='top';ctx.textAlign='center';ctx.fillStyle=palette.fg;ctx.globalAlpha=bg.image?0:1;
     const title=artValue('title').trim()||'私の2026年ベスト10';
+    window.artworkHeadingBox={left:w,right:0,top:h,bottom:0};
     const th=writeLines(ctx,title,w/2,56,1400,2,92,44,font.title,font.titleWeight,1.04,true);
     const note=artValue('sub').trim();let top=56+th+40;
     if(note){ctx.fillStyle=palette.muted;const nh=writeLines(ctx,note,w/2,top-8,1300,2,42,30,artSans,600);top+=nh+16;ctx.fillStyle=palette.fg}

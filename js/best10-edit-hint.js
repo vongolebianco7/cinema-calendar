@@ -24,11 +24,11 @@
     const cells=(window.artworkCells||[]).slice(0,count),r=canvas.getBoundingClientRect(),w=wrap.getBoundingClientRect();
     /* A transient empty state (canvas swapped for a thumbnail, hidden while empty) keeps the last frames. */
     if(!cells.length||!r.width)return;
-    const head=window.artworkHeaderBottom||0,sig=JSON.stringify([cells,head,Math.round(r.width),Math.round(r.left-w.left),Math.round(r.top-w.top)]);
+    const head=window.artworkHeaderBottom||0,text=window.artworkHeadingBox,sig=JSON.stringify([cells,head,text,Math.round(r.width),Math.round(r.left-w.left),Math.round(r.top-w.top)]);
     if(sig===last)return;last=sig;layer.replaceChildren();
     const k=r.width/canvas.width,ox=r.left-w.left,oy=r.top-w.top;
     /* The heading (title and note) is editable too: frame it the same way. */
-    if(head>40){const f=document.createElement('em');f.className='cvHeadFrame';Object.assign(f.style,{left:ox+8*k+'px',top:oy+8*k+'px',width:r.width-16*k+'px',height:Math.max(0,head*k-16*k)+'px'});layer.append(f)}
+    if(text&&text.right>text.left){const f=document.createElement('em');f.className='cvHeadFrame';Object.assign(f.style,{left:ox+(text.left-20)*k+'px',top:oy+(text.top-14)*k+'px',width:(text.right-text.left+40)*k+'px',height:(text.bottom-text.top+28)*k+'px'});layer.append(f)}
     cells.forEach(c=>{const f=document.createElement('i');Object.assign(f.style,{left:ox+c.x*k+2+'px',top:oy+c.y*k+2+'px',width:c.w*k-4+'px',height:c.h*k-4+'px'});layer.append(f)});
     const first=cells[0],tag=document.createElement('b');tag.textContent='✎ 長押しで編集・並べ替え';
     Object.assign(tag.style,{left:ox+(first.x+first.w/2)*k+'px',top:oy+first.y*k+2+'px'});layer.append(tag);

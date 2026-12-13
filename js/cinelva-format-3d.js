@@ -38,9 +38,13 @@ const SCENES = {
 const box = document.createElement('div');
 box.className = 'f3dBox';
 box.innerHTML = '<canvas class="f3d" role="img" aria-label="上映方式ごとのスクリーンの形"></canvas>' +
-  '<p class="f3dNow" aria-live="polite"></p><button type="button" class="f3dWide"></button>';
+
 stage.prepend(box);
-const canvas = box.querySelector('canvas'), ctx = canvas.getContext('2d'), nowLabel = box.querySelector('.f3dNow');
+const bar = document.createElement('div');
+bar.className = 'f3dBar';
+bar.innerHTML = '<p class="f3dNow" aria-live="polite"></p><button type="button" class="f3dWide"></button>';
+stage.after(bar);
+const canvas = box.querySelector('canvas'), ctx = canvas.getContext('2d'), nowLabel = bar.querySelector('.f3dNow');
 const panel = document.createElement('div');
 panel.className = 'sndPanel';
 const ICON = {
@@ -53,23 +57,23 @@ panel.innerHTML = '<div class="sndScenes" role="group" aria-label="鳴らす音"
   Object.entries(SCENES).map(([k, s], i) => '<button type="button" data-scene="' + k + '" aria-pressed="' + !i + '">' + s.label + '</button>').join('') + '</div>' +
   '<div class="sndRow"><button type="button" class="sndPlay" aria-label="再生">' + ICON.play + '</button><button type="button" class="sndAB">通常と聞き比べる</button><button type="button" class="sndMute" aria-label="音を消している" aria-pressed="false">' + ICON.off + '</button></div>' +
   '<p class="sndHint">右のスピーカーを押すと音が出ます。ヘッドホンがおすすめです</p>';
-stage.after(panel);
+bar.after(panel);
 const playBtn = panel.querySelector('.sndPlay'), abBtn = panel.querySelector('.sndAB'), muteBtn = panel.querySelector('.sndMute');
 
 /* ---------- 状態 ---------- */
 let v = Number(stage.dataset.v || 4), scene = 'jet', run = null, visible = true, frame = 0;
-/* ScreenXは正面の左右に壁の映像が張り出すので、枠全体は正面より横長になる */
-const FRONT_W = .72, FRONT_H = .74;
-const boxRatio = fmt => (fmt.sides ? fmt.ratio * FRONT_H / FRONT_W : fmt.ratio);
+/* 画面の境目が画像の端に見えないよう、スクリーンのまわりに壁・天井・床を少しだけ描く。長さは横幅を1とした値 */
+const nearFit = fmt => (fmt.sides ? { sw: .72, top: .09, bottom: .08 } : { sw: .93, top: .085, bottom: .055 });
+const boxRatio = fmt => 1 / (nearFit(fmt).top + nearFit(fmt).sw / fmt.ratio + nearFit(fmt).bottom);
 let shown = 0;
 /* 引きの視点は客席ごと後ろから見る。4DXとMX4Dは座席の動きが主役なので最初から引き */
-let wideChoice = null, motion = { roll: 0, bob: 0 };
-const wideBtn = box.querySelector('.f3dWide');
+let wideChoice = false, motion = { roll: 0, bob: 0 };
+const wideBtn = bar.querySelector('.f3dWide');
 const is4D = () => v === 5 || v === 6;
 const isWide = () => is4D() || !!wideChoice;
-/* 引きでも画面は横幅いっぱい。座席は画面の下に少し重ねる。ScreenXだけは左右の壁に広がる分をあける */
+/* 引きでも画面はほぼ横幅いっぱい。座席は画面の下に少し重ねる。ScreenXだけは左右の壁に広がる分をあける */
 const WIDE_SEATS = .37;
-const wideFit = fmt => (fmt.sides ? { sw: .76, top: .09 } : { sw: 1, top: 0 });
+const wideFit = fmt => (fmt.sides ? { sw: .76, top: .09 } : { sw: .93, top: .085 });
 const wideHeight = fmt => wideFit(fmt).top + wideFit(fmt).sw / fmt.ratio + WIDE_SEATS; /* 横幅を1とした高さ */
 const viewRatio = idx => (isWide() ? 1 / wideHeight(F[idx]) : boxRatio(F[idx]));
 const still = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -136,16 +140,35 @@ function unit(cx, y, s, moving) {
   ctx.restore();
   block(cx - s * .5, base - s * .12, s, s * .2, s * .04, '#22262f');
 }
+/* スクリーンではない部分: 天井と照明、正面の壁、床の手前の縁 */
+function wall(W, H, floor) {
+  const back = ctx.createLinearGradient(0, 0, 0, floor);
+  back.addColorStop(0, '#3b4150'); back.addColorStop(1, '#232834');
+  shape([[0, 0], [W, 0], [W, H], [0, H]], back);
+  const ceil = W * .032;
+  shape([[0, 0], [W, 0], [W - W * .05, ceil], [W * .05, ceil]], '#171a22');
+  for (let i = 0; i < 5; i++) {
+    const x = W * (.18 + i * .16);
+    glow(x, ceil, W * .045, 'rgba(255,226,170,.55)', 'rgba(255,226,170,0)');
+    block(x - W * .008, ceil - W * .009, W * .016, W * .006, W * .003, '#ffe9bd');
+  }
+  shape([[0, floor], [W, floor], [W, H], [0, H]], '#171b24');
+  shape([[0, floor], [W, floor], [W, floor + 2], [0, floor + 2]], '#4a5162');
+}
+/* 黒い縁と細い枠で、壁からスクリーンを区切る */
+function frameScreen(x, y, w, h) {
+  ctx.strokeStyle = '#05070b'; ctx.lineWidth = 4; ctx.strokeRect(x - 2, y - 2, w + 4, h + 4);
+  ctx.strokeStyle = '#9aa3b0'; ctx.lineWidth = 1; ctx.strokeRect(x - 4.5, y - 4.5, w + 9, h + 9);
+}
 /* 引きの視点: 壁と床、スクリーン、2列の座席 */
 function room(src, W, H, fmt) {
   const fit = wideFit(fmt), sw = W * fit.sw, sh = sw / fmt.ratio, x = (W - sw) / 2, y = W * fit.top, floor = y + sh;
-  shape([[0, 0], [W, 0], [W, H], [0, H]], '#2a303d');
-  shape([[0, floor], [W, floor], [W, H], [0, H]], '#171b24');
+  wall(W, H, floor + W * .012);
   if (src) {
     ctx.drawImage(src, ...frontCrop(fmt, fmt.ratio), x, y, sw, sh);
     if (fmt.sides) { wing(src, -1, W, x, y, sh, sh * 1.4); wing(src, 1, W, x, y, sh, sh * 1.4); }
   } else shape([[x, y], [x + sw, y], [x + sw, y + sh], [x, y + sh]], '#12466e');
-  ctx.strokeStyle = '#8b949f'; ctx.lineWidth = 2; ctx.strokeRect(x + (fit.sw < 1 ? 0 : 1), y + 1, sw - (fit.sw < 1 ? 0 : 2), sh - 2);
+  frameScreen(x, y, sw, sh);
   const moving = is4D(), far = W * .095;
   for (const cx of [W * .28, W * .72]) unit(cx, floor - W * .022, far, moving);
   unit(W / 2, H - W * .282, W * .2, moving);
@@ -189,16 +212,16 @@ function draw() {
   const now = performance.now();
   let pos = null, k = 0;
   if (run) { k = Math.min(1, (now - run.t0) / (run.sec * 1000)); pos = SCENES[run.scene].path(k); }
-  const fw = fmt.sides ? W * FRONT_W : W, fh = fmt.sides ? H * FRONT_H : H, fx = (W - fw) / 2, fy = (H - fh) / 2;
+  const near = nearFit(fmt), fw = W * near.sw, fh = fw / fmt.ratio, fx = (W - fw) / 2, fy = W * near.top;
   const src = image.naturalWidth ? (fmt.soft ? softened() : image) : null;
   if (wide) room(src, W, H, fmt);
   else {
+    wall(W, H, H - W * near.bottom * .55);
     if (src) {
       ctx.drawImage(src, ...frontCrop(fmt, fw / fh), fx, fy, fw, fh);
-      if (fmt.sides) { wing(src, -1, W, fx, fy, fh, H); wing(src, 1, W, fx, fy, fh, H); }
+      if (fmt.sides) { wing(src, -1, W, fx, fy, fh, fh * 1.36); wing(src, 1, W, fx, fy, fh, fh * 1.36); }
     } else { ctx.fillStyle = '#12466e'; ctx.fillRect(fx, fy, fw, fh); }
-    /* スクリーンの枠 */
-    ctx.strokeStyle = '#8b949f'; ctx.lineWidth = 2; ctx.strokeRect(fx + 1, fy + 1, fw - 2, fh - 2);
+    frameScreen(fx, fy, fw, fh);
   }
   const gains = pos ? mix(fmt, pos) : null;
   const levels = fmt.sp.map((s, i) => (gains ? gains[i] : 0));
@@ -363,7 +386,7 @@ panel.querySelectorAll('[data-scene]').forEach(b => b.addEventListener('click', 
 }));
 wideBtn.addEventListener('click', () => { wideChoice = !isWide(); wakeDraw(); });
 stage.addEventListener('fxmotion', e => { motion = e.detail; if (isWide()) wakeDraw(); });
-new MutationObserver(() => { const next = Number(stage.dataset.v); if (next !== v) { wideChoice = isWide(); v = next; motion = { roll: 0, bob: 0 }; finish(); } wakeDraw(); }).observe(stage, { attributes: true, attributeFilter: ['data-v'] });
+new MutationObserver(() => { const next = Number(stage.dataset.v); if (next !== v) { v = next; motion = { roll: 0, bob: 0 }; finish(); } wakeDraw(); }).observe(stage, { attributes: true, attributeFilter: ['data-v'] });
 new MutationObserver(() => { imageAsked = false; loadImage(); wakeDraw(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 if ('IntersectionObserver' in window) new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) wakeDraw(); }).observe(stage);
 if ('ResizeObserver' in window) new ResizeObserver(wakeDraw).observe(box);

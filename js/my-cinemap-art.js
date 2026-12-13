@@ -104,6 +104,12 @@ function writeLines(ctx,text,x,y,width,maxLines,size,minSize,family,weight=400,l
   const fit=fittedLines(ctx,text,width,maxLines,size,minSize,family,weight,oneLine);
   ctx.font=`${weight} ${fit.size}px ${family}`;
   fit.lines.forEach((line,i)=>ctx.fillText(line,x,y+i*fit.size*lineHeight));
+  /* 見出し(タイトルとひとこと)が実際に描かれた範囲。編集枠をこの大きさに合わせる */
+  const box=window.artworkHeadingBox;
+  if(box&&ctx.textAlign==='center'&&fit.lines.length){
+    const half=Math.max(...fit.lines.map(line=>ctx.measureText(line).width))/2,bottom=y+(fit.lines.length-1)*fit.size*lineHeight+fit.size*1.1;
+    box.left=Math.min(box.left,x-half);box.right=Math.max(box.right,x+half);box.top=Math.min(box.top,y);box.bottom=Math.max(box.bottom,bottom);
+  }
   return fit.lines.length*fit.size*lineHeight;
 }
 function drawMedal(ctx,x,y,rank,theme,scale=1){
@@ -373,6 +379,7 @@ function drawArtwork(movies){
   ctx.textBaseline='top';ctx.fillStyle=p.fg;
   const title=artValue('title').trim()||'私の2026年ベスト10';
   ctx.textAlign='center';
+  window.artworkHeadingBox={left:w,right:0,top:h,bottom:0};
   const titleHeight=writeLines(ctx,title,w/2,metrics.titleY,inner*.78,2,metrics.titleSize,40,font.title,font.titleWeight,1.04,true);
   const titleBottom=metrics.titleY+titleHeight;
   const titleToListGap=shape==='portrait'?(theme==='minimal'?72:78):70;
@@ -419,9 +426,9 @@ async function openImageForSaving(){if(!artworkReady()){document.getElementById(
 async function shareArtwork(){const msg=document.getElementById('msg'),file=artworkFile;if(!file){msg.textContent='画像を準備中です。少し待ってからお試しください。';return}try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:artValue('title'),text:best10ShortShareText()+'\n'+CINELVA_BEST10_URL});countExport('share');msg.textContent='共有しました。'}else{downloadArtwork(file);msg.textContent='画像の共有に対応していないため、PNGを保存しました。'}}catch(e){if(e.name!=='AbortError')msg.textContent='共有できませんでした。「PNGを保存」をお試しください。'}}
 window.addEventListener('DOMContentLoaded',()=>{
   const s=document.createElement('script');
-  s.src='js/my-cinemap-tools.js?v=20261212-fillg';
+  s.src='js/my-cinemap-tools.js?v=20261213-headframe';
   s.defer=true;
-  s.onload=()=>{const a=document.createElement('script');a.src='js/my-cinemap-art-direction.js?v=20261212-fillg';a.defer=true;document.body.appendChild(a)};
+  s.onload=()=>{const a=document.createElement('script');a.src='js/my-cinemap-art-direction.js?v=20261213-headframe';a.defer=true;document.body.appendChild(a)};
   document.body.appendChild(s)
 });
 window.addEventListener('pagehide',()=>{if(artworkURL)URL.revokeObjectURL(artworkURL)});

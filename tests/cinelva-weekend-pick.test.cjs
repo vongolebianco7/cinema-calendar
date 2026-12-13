@@ -10,13 +10,24 @@ test('watched films are never picked',()=>{
  const r=api.pick(movies,[{id:'2',watched:true,rating:5}],{count:10});
  assert.ok(!r.picks.some(p=>String(p.movie.id)==='2'));
 });
-test('high ratings pull the same genre and director up; low ratings push down',()=>{
- const records=[{id:'90',rating:5,genres:['ホラー'],director:'Z'},{id:'91',rating:1,genres:['アクション'],director:'Q'}];
- const r=api.pick(movies,records,{count:4});
+test('a film related to a high-rated one comes first and names it',()=>{
+ const rows=movies.map(m=>m.id===3?{...m,related:[90]}:m);
+ const r=api.pick(rows,[{id:'90',title:'好きな映画',rating:5,genres:['SF']}],{count:4});
  assert.equal(r.personal,true);
  assert.equal(r.picks[0].movie.id,3);
+ assert.match(api.reasonText(r.picks[0]),/「好きな映画」を★5/);
+});
+test('sharing only a genre is never presented as a personal reason',()=>{
+ const r=api.pick(movies,[{id:'90',title:'T',rating:5,genres:['ホラー']}],{count:4});
+ assert.equal(r.personal,false);
+ assert.ok(r.picks.every(p=>p.reasons.length===0));
+});
+test('same director links to the rated film; a disliked link pushes down',()=>{
+ const rows=movies.map(m=>m.id===2?{...m,related:[91]}:m);
+ const r=api.pick(rows,[{id:'90',title:'T',rating:4.5,director:'Z'},{id:'91',title:'U',rating:1}],{count:4});
+ assert.equal(r.picks[0].movie.id,3);
  assert.equal(r.picks[0].reasons[0].kind,'director');
- assert.match(api.reasonText(r.picks[0],true),/Z/);
+ assert.equal(r.picks.at(-1).movie.id,2);
 });
 test('without ratings it falls back to quality and says so',()=>{
  const r=api.pick(movies,[],{count:2});

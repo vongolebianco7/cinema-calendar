@@ -9,6 +9,7 @@ import tempfile
 import time
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_PAGES = 20
@@ -82,7 +83,36 @@ def collect_observation(fetch_page, fetch_equivalent, now):
     return snapshot
 
 
-def refresh(output, fetch_page, now, fetch_equivalent=None, runtime_by_id=None):
+def related_signals(detail):
+    """Fields 今週末これ観よう compares with the films a viewer rated."""
+    ids=[]
+    for name in ('recommendations','similar'):
+        for row in (detail.get(name) or {}).get('results') or []:
+            if type(row.get('id')) is int and row['id'] not in ids:
+                ids.append(row['id'])
+    credits=detail.get('credits') or {}
+    return {
+        'related':ids,
+        'keywords':[k['id'] for k in (detail.get('keywords') or {}).get('keywords') or [] if type(k.get('id')) is int],
+        'cast':[c['name'] for c in (credits.get('cast') or [])[:5] if c.get('name')],
+        'director':next((c['name'] for c in credits.get('crew') or [] if c.get('job')=='Director' and c.get('name')),''),
+    }
+
+
+def add_signals(movies, fetch_detail, previous=None):
+    """Best effort: a failed lookup keeps the last known signals and never blocks the snapshot."""
+    old={m.get('id'):m for m in previous or []}
+    def one(movie):
+        try:
+            signals=related_signals(fetch_detail(movie['id']))
+        except Exception:
+            signals={k:old.get(movie['id'],{}).get(k) for k in ('related','keywords','cast','director')}
+        movie.update({k:v for k,v in signals.items() if v})
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(one,movies))
+
+
+def refresh(output, fetch_page, now, fetch_equivalent=None, runtime_by_id=None, fetch_detail=None):
     snapshot=collect_observation(fetch_page,fetch_equivalent,now) if fetch_equivalent else collect_now_playing(fetch_page,now)
     if runtime_by_id:
         for movie in snapshot['movies']:
@@ -90,6 +120,12 @@ def refresh(output, fetch_page, now, fetch_equivalent=None, runtime_by_id=None):
             if type(runtime) is int and runtime>0:
                 movie['runtime']=runtime
     output=Path(output);output.parent.mkdir(parents=True,exist_ok=True)
+    if fetch_detail:
+        try:
+            previous=json.loads(output.read_text(encoding='utf-8')).get('movies')
+        except (OSError,ValueError):
+            previous=None
+        add_signals(snapshot['movies'],fetch_detail,previous)
     temporary=None
     try:
         with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',dir=output.parent,delete=False) as file:
@@ -116,11 +152,13 @@ def main():
     def fetch_page(number):return request('/movie/now_playing',{'page':number})
     def fetch_equivalent(number,minimum,maximum):
         return request('/discover/movie',{'page':number,'include_adult':'false','include_video':'false','sort_by':'popularity.desc','with_release_type':'2|3','release_date.gte':minimum,'release_date.lte':maximum})
+    def fetch_detail(identity):
+        return request(f'/movie/{identity}',{'append_to_response':'recommendations,similar,credits,keywords'})
     catalog_path=ROOT/'data/movies.json'
     catalog=json.loads(catalog_path.read_text(encoding='utf-8')) if catalog_path.exists() else []
     catalog_movies=catalog if isinstance(catalog,list) else catalog.get('movies',[])
     runtime_by_id={str(movie.get('tmdbId') or movie.get('tmdb_id') or movie.get('id')):movie.get('runtime') for movie in catalog_movies if isinstance(movie,dict)}
-    result=refresh(ROOT/'data/now_playing.json',fetch_page,dt.datetime.now(dt.timezone.utc),fetch_equivalent=fetch_equivalent,runtime_by_id=runtime_by_id)
+    result=refresh(ROOT/'data/now_playing.json',fetch_page,dt.datetime.now(dt.timezone.utc),fetch_equivalent=fetch_equivalent,runtime_by_id=runtime_by_id,fetch_detail=fetch_detail)
     print(f"JP now-playing snapshot published: {len(result['movies'])} titles; complete observation {result['generated_at']}")
 
 

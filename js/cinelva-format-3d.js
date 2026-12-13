@@ -79,7 +79,7 @@ let motion = { roll: 0, bob: 0 };
 const is4D = () => v === 5 || v === 6;
 /* 画面はほぼ横幅いっぱい。ScreenXだけは左右の壁に広がる分をあける */
 const WIDE_SEATS = .37; /* 座席はスクリーンの下の枠にかからない位置(4D系が傾いても当たらない) */
-const wideFit = fmt => (fmt.sides ? { sw: .54, top: .1 } : { sw: .93, top: .085 });
+const wideFit = fmt => (fmt.sides ? { sw: .68, top: .11 } : { sw: .93, top: .085 });
 const wideHeight = fmt => wideFit(fmt).top + wideFit(fmt).sw / fmt.ratio + WIDE_SEATS + (fmt.sides ? .04 : 0) + (fmt.chips ? .12 : 0); /* 横幅を1とした高さ */
 const viewRatio = idx => 1 / wideHeight(F[idx]);
 const still = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -89,19 +89,107 @@ function loadImage() {
   if (imageAsked) return;
   const m = getComputedStyle(document.documentElement).getPropertyValue('--aspect-base').match(/url\(["']?(.*?)["']?\)\s*$/);
   if (!m) return;
-  imageAsked = true; image.onload = () => { coarse = null; draw(); }; image.src = m[1];
+  imageAsked = true; image.onload = () => { coarse = film = null; draw(); }; image.src = m[1];
 }
 
-/* IMAXデジタルとレーザーは画角が同じで解像度だけが違うので、デジタルは粗くした画像を貼る */
-let source = image, coarse = null;
-function softened() {
-  if (!coarse && image.naturalWidth) {
-    const small = document.createElement('canvas'); small.width = 600; small.height = Math.round(600 * image.naturalHeight / image.naturalWidth);
-    small.getContext('2d').drawImage(image, 0, 0, small.width, small.height);
-    coarse = document.createElement('canvas'); coarse.width = image.naturalWidth; coarse.height = image.naturalHeight;
-    coarse.getContext('2d').drawImage(small, 0, 0, coarse.width, coarse.height);
+/* スクリーンの映像は1枚の画像から毎回描き起こす: ゆっくり寄るカメラ、水の揺らぎ、差し込む光、泡、横切る魚 */
+let film = null, plate = null;
+/* クジラ・ダイバー・カメは画像から切り抜いた別レイヤー。[左, 上] は元の画像上の位置 */
+const CAST = { whale: [368, 2], diver: [513, 468], turtle: [1235, 446] };
+const layers = {};
+for (const name of Object.keys(CAST)) for (const key of [name, name + '-bg']) {
+  layers[key] = new Image(); layers[key].src = 'assets/scene/' + key + '.webp?v=20261213';
+}
+const ready = () => Object.values(layers).every(i => i.complete && i.naturalWidth);
+/* 切り抜いた跡を背景で埋めた下地を1回だけ作る */
+function backdrop() {
+  if (!ready()) return image;
+  if (!plate) {
+    plate = document.createElement('canvas'); plate.width = image.naturalWidth; plate.height = image.naturalHeight;
+    const c = plate.getContext('2d'); c.drawImage(image, 0, 0);
+    for (const [name, [x, y]] of Object.entries(CAST)) c.drawImage(layers[name + '-bg'], x, y);
   }
-  return coarse || image;
+  return plate;
+}
+/* 生き物を細い帯に分けてずらし、体をくねらせる。vertical は縦の帯(左右にのびる体)、そうでなければ横の帯 */
+function swim(c, img, x, y, vertical, bend) {
+  const w = img.naturalWidth, h = img.naturalHeight, long = vertical ? w : h, step = 6;
+  for (let at = 0; at < long; at += step) {
+    const d = bend(at / long), size = Math.min(step + 1, long - at);
+    if (vertical) c.drawImage(img, at, 0, size, h, x + at, y + d, size, h);
+    else c.drawImage(img, 0, at, w, size, x + d, y + at, w, size);
+  }
+}
+function cast(c, t) {
+  /* クジラは頭(左)を安定させ、尾に向かうほど大きく上下に打つ */
+  const [wx, wy] = CAST.whale;
+  swim(c, layers.whale, wx + 26 * Math.sin(t * .33), wy + 9 * Math.sin(t * .6), true,
+    u => 34 * Math.max(0, u - .4) ** 2 / .36 * Math.sin(t * 1.5 - u * 2.6) + 7 * Math.max(0, .3 - u) * Math.sin(t * 1.5));
+  /* ダイバーはフィンを蹴りながら少しずつ前後する */
+  const [dx, dy] = CAST.diver;
+  swim(c, layers.diver, dx + 30 * Math.sin(t * .41), dy + 14 * Math.sin(t * .83), false,
+    u => 16 * Math.max(0, u - .42) / .58 * Math.sin(t * 4.2 - u * 5));
+  /* カメは体を傾けて泳ぎ、手足をかく */
+  const [tx, ty] = CAST.turtle, img = layers.turtle;
+  c.save(); c.translate(tx + img.naturalWidth / 2 - 70 + 75 * Math.sin(t * .21), ty + img.naturalHeight / 2 + 16 * Math.sin(t * .5));
+  c.rotate(.07 * Math.sin(t * 1.3));
+  swim(c, img, -img.naturalWidth / 2, -img.naturalHeight / 2, false, u => 11 * Math.max(0, u - .45) / .55 * Math.sin(t * 2.6));
+  c.restore();
+}
+function scene(t) {
+  const w = image.naturalWidth, h = image.naturalHeight;
+  if (still.matches || !w) return image;
+  if (!film) { film = document.createElement('canvas'); film.width = w; film.height = h; }
+  const c = film.getContext('2d');
+  const zoom = 1.05 + .025 * Math.sin(t * .22), dw = w * zoom, dh = h * zoom;
+  const ox = (w - dw) / 2 + w * .012 * Math.sin(t * .17), oy = (h - dh) / 2 + h * .01 * Math.sin(t * .29);
+  const band = 14, base = backdrop();
+  for (let y = 0; y < h; y += band) {
+    const sway = Math.sin(t * 1.7 + y * .016) * w * .0032 + Math.sin(t * .9 + y * .007) * w * .002;
+    c.drawImage(base, 0, (y - oy) / zoom, w, (band + 1) / zoom, ox + sway, y, dw, band + 1);
+  }
+  /* 泡と生き物はカメラの寄りに合わせて置く */
+  c.save(); c.translate(ox, oy); c.scale(zoom, zoom);
+  if (base !== image) cast(c, t);
+  c.save(); c.globalCompositeOperation = 'screen';
+  for (let i = 0; i < 6; i++) {
+    const x = w * (.3 + i * .09 + .03 * Math.sin(t * .5 + i * 2)), a = .07 + .09 * Math.max(0, Math.sin(t * .8 + i * 1.7));
+    const g = c.createLinearGradient(0, 0, 0, h * .8);
+    g.addColorStop(0, 'rgba(190,235,255,' + a.toFixed(3) + ')'); g.addColorStop(1, 'rgba(190,235,255,0)');
+    c.fillStyle = g; c.beginPath(); c.moveTo(x - w * .012, 0); c.lineTo(x + w * .018, 0); c.lineTo(x + w * (.09 + i * .012), h * .8); c.lineTo(x + w * .02, h * .8); c.fill();
+  }
+  c.restore();
+  /* ダイバーの呼吸の泡 */
+  c.strokeStyle = 'rgba(225,248,255,.85)'; c.lineWidth = w * .0016;
+  for (let i = 0; i < 26; i++) {
+    const k = (t * .16 + i * .137) % 1, r = w * (.002 + (i % 5) * .0012) * (.6 + k);
+    c.globalAlpha = 1 - k; c.beginPath();
+    c.arc(w * .455 + (base !== image ? 30 * Math.sin(t * .41) : 0) + Math.sin(t * 2 + i) * w * .012 * (k + .3) + (i % 4) * w * .004, h * (.6 - k * .55), r, 0, 7); c.stroke();
+  }
+  c.restore();
+  /* 手前を横切る小さな魚の群れ */
+  c.fillStyle = 'rgba(8,26,44,.8)';
+  for (let i = 0; i < 18; i++) {
+    c.globalAlpha = .9;
+    const k = (t * .055 + (i % 6) * .022 + Math.floor(i / 6) * .37) % 1.3 - .15, dir = Math.floor(i / 6) % 2 ? -1 : 1;
+    const x = w * (dir > 0 ? k : 1 - k), y = h * (.34 + Math.floor(i / 6) * .17 + (i % 3) * .022) + Math.sin(t * 2.2 + i) * h * .006;
+    const len = w * (.012 + (i % 3) * .003), tail = Math.sin(t * 11 + i) * len * .22;
+    c.beginPath(); c.ellipse(x, y, len, len * .34, 0, 0, 7); c.fill();
+    c.beginPath(); c.moveTo(x - dir * len * .8, y); c.lineTo(x - dir * len * 1.6, y - len * .4 + tail); c.lineTo(x - dir * len * 1.6, y + len * .4 + tail); c.fill();
+  }
+  c.globalAlpha = 1;
+  return film;
+}
+/* IMAXデジタルとレーザーは画角が同じで解像度だけが違うので、デジタルは粗くした映像を映す */
+let small = null, coarse = null;
+function softened(frame) {
+  if (!coarse) {
+    small = document.createElement('canvas'); small.width = 600; small.height = Math.round(600 * frame.height / frame.width);
+    coarse = document.createElement('canvas'); coarse.width = image.naturalWidth; coarse.height = image.naturalHeight;
+  }
+  small.getContext('2d').drawImage(frame, 0, 0, small.width, small.height);
+  coarse.getContext('2d').drawImage(small, 0, 0, coarse.width, coarse.height);
+  return coarse;
 }
 function cover(ratio) {
   const iw = image.naturalWidth, ih = image.naturalHeight;
@@ -116,7 +204,7 @@ function frontCrop(fmt, ratio) {
 /* ScreenXの左右の壁。外側ほど背が高い台形を、縦の帯に分けて貼る。wide は壁の幅、top と inner は正面の位置、outer は外側の高さ */
 function wing(src, side, W, wide, top, inner, outer) {
   const [sx, , sw] = cover(F[v].ratio), [, sy, , sh] = frontCrop(F[v], F[v].ratio), n = 24, mid = top + inner / 2;
-  wide -= 10; /* 正面の枠とのあいだに壁を少し見せる */
+  wide -= 5; /* 正面の枠とほぼ接して、左右が手前へ回り込む */
   for (let i = 0; i < n; i++) {
     const k = i / n, h = inner + (outer - inner) * k, x = side < 0 ? wide - (k * wide) - wide / n : W - wide + k * wide;
     const from = side < 0 ? sx + sw * SIDE * (1 - (i + 1) / n) : sx + sw * (1 - SIDE + SIDE * k);
@@ -181,15 +269,13 @@ function chair(cx, y, s, is4d, guest) {
 }
 /* 座っている観客の後ろ頭。下半分は背もたれに隠れる。guest の番号で髪型を少し変える */
 function head(cx, y, s, guest) {
-  const tilt = (guest % 3 - 1) * s * .03, x = cx + tilt, r = s * (guest % 2 ? .22 : .2), top = y - s * .09;
-  const hair = ['#5a4030', '#3d3a40', '#6b4a2e'][guest % 3];
-  /* 耳と首を少し見せて、人の後ろ姿だと分かるようにする */
-  for (const k of [-1, 1]) fill('#80604c', () => ctx.ellipse(x + k * r * .98, top + r * .25, r * .17, r * .27, 0, 0, 7));
-  fill('#6a4d3d', () => ctx.roundRect(x - r * .4, top + r * .5, r * .8, r * 1.1, r * .2));
-  if (guest % 4 === 0) fill(hair, () => ctx.arc(x, top - r * 1.05, r * .45, 0, 7));
-  fill(hair, () => ctx.ellipse(x, top, r, r * 1.08, tilt / s, 0, 7));
-  if (guest % 4 === 2) fill(hair, () => ctx.roundRect(x - r * 1.15, top - r * .1, r * 2.3, r * 1.7, r * .7));
-  line('rgba(175,220,255,.95)', Math.max(1, s * .028), () => { ctx.ellipse(x, top, r * .92, r, tilt / s, Math.PI * 1.1, Math.PI * 1.9); });
+  const tilt = (guest % 3 - 1) * s * .03, x = cx + tilt, r = s * (guest % 2 ? .22 : .2), top = y - s * .09, black = '#050507';
+  for (const k of [-1, 1]) fill(black, () => ctx.ellipse(x + k * r * .98, top + r * .25, r * .17, r * .27, 0, 0, 7));
+  fill(black, () => ctx.roundRect(x - r * .4, top + r * .5, r * .8, r * 1.1, r * .2));
+  if (guest % 4 === 0) fill(black, () => ctx.arc(x, top - r * 1.05, r * .45, 0, 7));
+  fill(black, () => ctx.ellipse(x, top, r, r * 1.08, tilt / s, 0, 7));
+  if (guest % 4 === 2) fill(black, () => ctx.roundRect(x - r * 1.15, top - r * .1, r * 2.3, r * 1.7, r * .7));
+  line('rgba(175,220,255,.9)', Math.max(1, s * .026), () => { ctx.ellipse(x, top, r * .92, r, tilt / s, Math.PI * 1.1, Math.PI * 1.9); });
 }
 /* 4D系は4席がひとつの台に乗り、台ごと傾いたり跳ねたりする */
 function unit(cx, y, s, moving, guests = []) {
@@ -243,7 +329,7 @@ function room(src, W, H, fmt) {
   if (src) {
     ctx.drawImage(src, ...frontCrop(fmt, fmt.ratio), x, y, sw, sh);
     tone(fmt, src, frontCrop(fmt, fmt.ratio), x, y, sw, sh);
-    if (fmt.sides) { wing(src, -1, W, x, y, sh, sh * 1.4); wing(src, 1, W, x, y, sh, sh * 1.4); }
+    if (fmt.sides) { wing(src, -1, W, x, y, sh, sh * 2.25); wing(src, 1, W, x, y, sh, sh * 2.25); }
   } else shape([[x, y], [x + sw, y], [x + sw, y + sh], [x, y + sh]], '#12466e');
   frameScreen(x, y, sw, sh);
   seats(W, H, floor + W * (fmt.sides ? .04 : 0), is4D());
@@ -375,7 +461,9 @@ function draw() {
   ctx.imageSmoothingQuality = 'high';
   loadImage();
   const now = performance.now();
-  room(image.naturalWidth ? (fmt.soft ? softened() : image) : null, W, H, fmt);
+  let src = null;
+  if (image.naturalWidth) { src = scene(now / 1000); if (fmt.soft) src = softened(src.width ? src : image); }
+  room(src, W, H, fmt);
   const playing = !still.matches;
   const levels = playing ? ensemble(fmt, performance.now() / 1000) : fmt.sp.map(() => 0);
   const lit = levels.filter(l => l > .25).length;

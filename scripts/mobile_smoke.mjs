@@ -39,7 +39,7 @@ for(const path of candidates){
   if(await frame.getAttribute('data-level')!=='0')errors.push('poster-quiz.html: should start with no hints used');
   const skip=page.locator('.skipButton');
   const skipStyle=await skip.evaluate(button=>({background:getComputedStyle(button).backgroundColor,border:getComputedStyle(button).borderTopColor}));
-  if(!await skip.isVisible()||skipStyle.skipStyle.border==='rgba(0, 0, 0, 0)')errors.push('poster-quiz.html: unknown answer action must look like a button');
+  if(!await skip.isVisible()||skipStyle.border==='rgba(0, 0, 0, 0)')errors.push('poster-quiz.html: unknown answer action must look like a button');
   for(let expected=2;expected<=10;expected++){
    await page.locator('.revealButton').click();
    if(await frame.getAttribute('data-level')!==String(expected-1))errors.push(`poster-quiz.html: hint ${expected-1} should open more of the poster`);

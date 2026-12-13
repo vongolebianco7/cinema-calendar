@@ -76,3 +76,9 @@ html[data-theme] body .ratioSlider .f3dTop .ratioPresets button[data-v][aria-pre
 .ratioSlider .fmtGuide dt{font:800 13px/1.6 system-ui;color:var(--fg-sub,var(--text))}
 .ratioSlider .fmtGuide dd{margin:0;font-size:14px;line-height:1.6;color:var(--text)}
 .ratioSlider .fmtGuide dd span{display:block;word-break:auto-phrase;text-wrap:balance;line-break:strict}
+/* 図の見かた: 玉は音の位置、箱はスピーカー */
+.ratioSlider .spkHead .spkKey{display:flex;flex-direction:column;align-items:center;margin:3px 0 0;color:#e8edf5;font:600 11px/1.5 system-ui}
+.spkKey span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.spkKey i{display:inline-block;width:9px;height:9px}
+.spkKey .ball{border-radius:50%;background:#fff;box-shadow:0 0 6px #fff}
+.spkKey .box{border-radius:2px;background:#ffd45c;width:7px;height:10px;margin:0 1px}

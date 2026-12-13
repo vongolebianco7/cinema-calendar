@@ -50,8 +50,8 @@ function ensemble(fmt, t) {
   const mover = mix(fmt, flight(fmt, t)), loud = [];
   fmt.sp.forEach((s, i) => {
     const ch = s[3], front = s[2] < -7;
-    const own = (front ? .3 : .16) + (front ? .2 : .14) * Math.sin(t * (front ? 5.2 : 2.4) + ch * 1.9);
-    loud[ch] = Math.max(loud[ch] || 0, Math.min(1, Math.max(0, own + mover[i] * 1.1)));
+    const own = (front ? .16 : .06) + (front ? .08 : .05) * Math.sin(t * (front ? 5.2 : 2.4) + ch * 1.9);
+    loud[ch] = Math.max(loud[ch] || 0, Math.min(1, Math.max(0, own + mover[i] * 1.6)));
   });
   return fmt.sp.map(s => loud[s[3]]);
 }
@@ -67,7 +67,7 @@ const fx = document.getElementById('fxChips');
 if (fx) stage.append(fx);
 const room3d = document.createElement('div');
 room3d.className = 'spkWin';
-room3d.innerHTML = '<div class="spkHead"><p class="spkTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9q2.2 3 0 6M18.6 6.5q4.2 5.5 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>音響</b><span class="spkWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></p><p class="f3dSound" id="fmtSound"></p><p class="f3dNow" aria-live="polite"></p></div><canvas class="spkCanvas" role="img" aria-label="劇場を斜めうしろから見たスピーカーの配置と音の動き"></canvas>';
+room3d.innerHTML = '<div class="spkHead"><p class="spkTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9q2.2 3 0 6M18.6 6.5q4.2 5.5 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>音響</b><span class="spkWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></p><p class="f3dSound" id="fmtSound"></p><p class="f3dNow" aria-live="polite"></p><p class="spkKey"><span><i class="ball"></i>音が聞こえる位置</span><span><i class="box"></i>鳴らすスピーカー</span></p></div><canvas class="spkCanvas" role="img" aria-label="劇場を斜めうしろから見たスピーカーの配置と音の動き"></canvas>';
 /* 方式のボタンは左に小さくまとめ、右に立体図を置く */
 const top = document.createElement('div');
 top.className = 'f3dTop';
@@ -517,15 +517,17 @@ function drawSpeakers(fmt, levels, playing) {
   const items = fmt.sp.map((s, i) => {
     const p = at(s);
     return { d: p[2], f: () => {
-      const r = Math.max(3, p[3] * .3), on = Math.min(1, levels[i] + hit), top = s[1] > 8;
+      const r = Math.max(3, p[3] * .3), on = Math.min(1, levels[i] + hit * .15), top = s[1] > 8;
       if (s[2] > -7) path([[s[0], 0, s[2]], s], null, top ? 'rgba(111,240,255,.4)' : 'rgba(174,185,200,.3)');
-      if (on > .55 && playing) {
-        path([s, EAR], null, (top ? 'rgba(111,240,255,' : 'rgba(255,205,90,') + (on * .55).toFixed(2) + ')', 1);
+      if (levels[i] > .5 && playing) {
+        /* 鳴っているスピーカーと音の位置を線で結ぶ */
+        path([s, flight(fmt, performance.now() / 1000)], null, (top ? 'rgba(111,240,255,' : 'rgba(255,205,90,') + on.toFixed(2) + ')', 2);
         const q = (performance.now() / 800 + i * .17) % 1;
         c.strokeStyle = (top ? 'rgba(160,245,255,' : 'rgba(255,220,140,') + ((1 - q) * on).toFixed(2) + ')'; c.lineWidth = 1.5; c.beginPath(); c.arc(p[0], p[1], r * (1.4 + q * 2.6), 0, 7); c.stroke();
       }
       if (on > .1) { const g = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], r * (1.4 + on * 2)); const tint = top ? 'rgba(111,240,255,' : 'rgba(255,205,90,'; g.addColorStop(0, tint + Math.min(1, on + .3).toFixed(2) + ')'); g.addColorStop(1, tint + '0)'); c.fillStyle = g; c.beginPath(); c.arc(p[0], p[1], r * (1.4 + on * 2), 0, 7); c.fill(); }
-      if (hit > .15) burst(p[0], p[1], r * (3.5 + beat * 14), hit, top, i);
+      /* 弾ける光は音の位置に近いスピーカーだけ。全部で光ると玉が埋もれる */
+      if (hit > .15 && levels[i] > .5) burst(p[0], p[1], r * (2.2 + beat * 6), hit * .7, top, i);
       c.fillStyle = top ? (on > .25 ? '#e6fdff' : '#6fd3e0') : on > .25 ? '#ffe2a0' : '#8b95a6';
       c.beginPath(); c.roundRect(p[0] - r * .75, p[1] - r, r * 1.5, r * 2, r * .35); c.fill();
       c.fillStyle = '#1b1e26'; c.beginPath(); c.arc(p[0], p[1] + r * .25, r * .42, 0, 7); c.fill();
@@ -566,7 +568,6 @@ function comet(fmt, at, path) {
     c.fillStyle = 'rgba(255,255,255,' + (i ? (.5 * (1 - i / 15)).toFixed(2) : '1') + ')';
     c.beginPath(); c.arc(q[0], q[1], i ? 4.5 * (1 - i / 18) : 6, 0, 7); c.fill();
   }
-  c.fillStyle = '#fff'; c.font = '800 12px system-ui'; c.textAlign = 'center'; c.fillText('音', p[0], p[1] - 14);
   c.strokeStyle = overheadOf(fmt) && here[1] > 5 ? '#6ff0ff' : '#ffd45c'; c.lineWidth = 2; c.beginPath(); c.arc(p[0], p[1], 9, 0, 7); c.stroke();
 }
 

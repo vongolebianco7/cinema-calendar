@@ -103,7 +103,7 @@ let ctx = screenCtx, stands = null;
 const GUIDE = [
   [['映像', '劇場の標準スクリーン', '横長の作品は2.39:1'], ['音響', '5.1chや7.1ch', '正面と左右・後ろの壁から鳴る']],
   [['映像', 'Dolby Vision', '黒が深く、明暗の差が大きい'], ['音響', 'Dolby Atmos', '天井からも鳴り、頭上を音が通る']],
-  [['映像', '2Kプロジェクター2台', '画角は最大1.90:1'], ['音響', '6ch', '正面の上にもスピーカー']],
+  [['映像', '2Kプロジェクター2台', '画角は最大1.90:1'], ['音響', '専用に調整した大迫力の6ch', '数より1台ごとの力と精度で聞かせる']],
   [['映像', '4Kレーザーで精細・明るい', '画角は最大1.90:1'], ['音響', '主に12ch(一部は6ch)', '横と天井にスピーカーが増える']],
   [['映像', '4Kレーザー2台の大型画面', '1.43:1は対応作品の一部の場面'], ['音響', '12ch', '天井からも鳴る']],
   [['体感', '4席一組の座席が動く', '風・水・香り・煙・光'], ['音響', '劇場の音響設備で鳴る']],
@@ -134,7 +134,8 @@ const is4D = () => v === 5 || v === 6;
 /* 画面はほぼ横幅いっぱい。ScreenXだけは左右の壁に広がる分をあける */
 const wideFit = fmt => (fmt.sides ? { sw: .58, top: .11 } : { sw: .93, top: .085 });
 const wideHeight = fmt => wideFit(fmt).top + wideFit(fmt).sw / fmt.ratio + seatsHeight(fmt.seat) + (fmt.sides ? -.012 : 0) + (fmt.chips || fmt.blow ? .12 : 0); /* 横幅を1とした高さ */
-const viewRatio = idx => 1 / wideHeight(F[idx]);
+/* 方式を切り替えてもページが上下に動かないよう、枠の高さはいちばん背の高い方式にそろえる */
+const viewRatio = () => 1 / Math.max(...F.map(wideHeight));
 const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 const image = new Image();
 let imageAsked = false;
@@ -445,7 +446,7 @@ function frameScreen(x, y, w, h) {
 }
 /* 引きの視点: 壁と床、スクリーン、2列の座席 */
 function room(src, W, H, fmt) {
-  const fit = wideFit(fmt), sw = W * fit.sw, sh = sw / fmt.ratio, x = (W - sw) / 2, y = W * fit.top, floor = y + sh;
+  const fit = wideFit(fmt), sw = W * fit.sw, sh = sw / fmt.ratio, x = (W - sw) / 2, y = W * fit.top + Math.max(0, H - W * wideHeight(fmt)) / 2, floor = y + sh; /* 余った高さは上下に分ける */
   wall(W, H, floor + W * .012);
   if (src) {
     const crop = frontCrop(fmt, fmt.ratio), band = sw / 2.39, edge = y + (sh - band) / 2;

@@ -123,22 +123,58 @@ function shape(points, fill) {
   ctx.fillStyle = fill; ctx.beginPath(); points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fill();
 }
 const block = (x, y, w, h, r, fill) => { ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); };
-/* 後ろから見た座席1脚。(cx, y) は背もたれの上端中央、s は幅 */
-function chair(cx, y, s) {
-  block(cx - s * .5, y + s * .5, s * .11, s * .42, s * .04, '#2b2f38'); block(cx + s * .39, y + s * .5, s * .11, s * .42, s * .04, '#2b2f38');
-  block(cx - s * .22, y, s * .44, s * .26, s * .1, '#a4404c');
-  block(cx - s * .39, y + s * .2, s * .78, s * .82, s * .16, '#8a2f3b');
-  block(cx - s * .27, y + s * .32, s * .54, s * .5, s * .1, '#76252f');
+/* 後ろから見た座席1脚。(cx, y) は頭の部分の上端中央、s は幅 */
+function fill(style, draw) { ctx.fillStyle = style; ctx.beginPath(); draw(); ctx.fill(); }
+function shade(y0, y1, stops) {
+  const g = ctx.createLinearGradient(0, y0, 0, y1);
+  stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c));
+  return g;
+}
+function line(style, width, draw) { ctx.strokeStyle = style; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.beginPath(); draw(); ctx.stroke(); }
+function chair(cx, y, s, is4d) {
+  const X = k => cx + s * k, Y = k => y + s * k;
+  /* 脚 */
+  fill(shade(Y(1), Y(1.3), ['#2a2e37', '#0d0f13']), () => { ctx.moveTo(X(-.14), Y(.98)); ctx.lineTo(X(.14), Y(.98)); ctx.lineTo(X(.2), Y(1.26)); ctx.lineTo(X(-.2), Y(1.26)); });
+  /* 背もたれの外殻: 肩が丸く、腰に向かって少し細くなる */
+  fill(shade(Y(.2), Y(1.05), ['#7d2733', '#4a151d']), () => {
+    ctx.moveTo(X(-.37), Y(1.04)); ctx.bezierCurveTo(X(-.42), Y(.7), X(-.45), Y(.42), X(-.36), Y(.28));
+    ctx.bezierCurveTo(X(-.24), Y(.18), X(.24), Y(.18), X(.36), Y(.28)); ctx.bezierCurveTo(X(.45), Y(.42), X(.42), Y(.7), X(.37), Y(1.04)); });
+  line('rgba(255,170,170,.4)', Math.max(1, s * .016), () => { ctx.moveTo(X(-.34), Y(.29)); ctx.bezierCurveTo(X(-.22), Y(.2), X(.22), Y(.2), X(.34), Y(.29)); });
+  /* 縫い目 */
+  for (const k of [-.23, .23]) line('rgba(0,0,0,.35)', Math.max(1, s * .014), () => { ctx.moveTo(X(k), Y(.3)); ctx.quadraticCurveTo(X(k * 1.18), Y(.62), X(k), Y(.66)); });
+  /* 頭の部分: 左右の張り出しと中央のクッション */
+  fill(shade(Y(0), Y(.3), ['#a23a46', '#66202a']), () => {
+    ctx.moveTo(X(-.27), Y(.27)); ctx.bezierCurveTo(X(-.34), Y(.06), X(-.24), Y(-.01), X(-.15), Y(.03));
+    ctx.quadraticCurveTo(X(0), Y(-.02), X(.15), Y(.03)); ctx.bezierCurveTo(X(.24), Y(-.01), X(.34), Y(.06), X(.27), Y(.27)); ctx.quadraticCurveTo(X(0), Y(.21), X(-.27), Y(.27)); });
+  for (const k of [-.15, .15]) line('rgba(0,0,0,.3)', Math.max(1, s * .012), () => { ctx.moveTo(X(k), Y(.05)); ctx.lineTo(X(k * 1.08), Y(.22)); });
+  /* 背面の下側は樹脂のカバー。4D系はここに風と水の噴き出し口がある */
+  fill(shade(Y(.66), Y(1.06), ['#2c313b', '#14171d']), () => { ctx.roundRect(X(-.34), Y(.68), s * .68, s * .38, [s * .1, s * .1, s * .04, s * .04]); });
+  if (is4d) for (const k of [-.13, .13]) {
+    fill('#0a0c10', () => ctx.arc(X(k), Y(.8), s * .042, 0, 7));
+    fill('#7f8998', () => ctx.arc(X(k), Y(.8), s * .016, 0, 7));
+  }
+  /* ひじ掛けとカップ置き */
+  for (const side of [-1, 1]) {
+    const x = X(side * .46);
+    fill(shade(Y(.6), Y(1.02), ['#232730', '#101217']), () => ctx.roundRect(x - s * .055, Y(.64), s * .11, s * .38, s * .035));
+    fill('#474e5c', () => ctx.ellipse(x, Y(.64), s * .072, s * .032, 0, 0, 7));
+    fill('#0b0d11', () => ctx.ellipse(x, Y(.64), s * .042, s * .018, 0, 0, 7));
+  }
 }
 /* 4D系は4席がひとつの台に乗り、台ごと傾いたり跳ねたりする */
 function unit(cx, y, s, moving) {
-  const gap = s * 1.04, base = y + s * 1.3;
+  const gap = s * 1.04, base = y + s * 1.36, half = gap * 2 + s * .04;
+  if (moving) { /* 台の下の支柱は床に固定 */
+    fill(shade(base - s * .14, base + s * .06, ['#3b414d', '#12151a']), () => ctx.roundRect(cx - s * .42, base - s * .14, s * .84, s * .2, s * .04));
+  }
   ctx.save();
   if (moving) { ctx.translate(cx, base + motion.bob * s * .22); ctx.rotate(motion.roll * .11); ctx.translate(-cx, -base); }
-  block(cx - gap * 2, y + s * .98, gap * 4, s * .2, s * .05, '#3a404c');
-  for (let i = 0; i < 4; i++) chair(cx + (i - 1.5) * gap, y, s);
+  for (let i = 0; i < 4; i++) chair(cx + (i - 1.5) * gap, y, s, moving);
+  if (moving) {
+    fill(shade(y + s * 1.08, y + s * 1.24, ['#596171', '#222732']), () => ctx.roundRect(cx - half, y + s * 1.1, half * 2, s * .13, s * .04));
+    line('rgba(255,255,255,.35)', 1, () => { ctx.moveTo(cx - half + s * .05, y + s * 1.11); ctx.lineTo(cx + half - s * .05, y + s * 1.11); });
+  }
   ctx.restore();
-  block(cx - s * .5, base - s * .12, s, s * .2, s * .04, '#22262f');
 }
 /* スクリーンではない部分: 天井と照明、正面の壁、床の手前の縁 */
 function wall(W, H, floor) {

@@ -286,21 +286,27 @@
       }
     }
     // Same mark and wordmark as the site header: icon, then Georgia in the metallic gold of assets/theme.css.
-    ctx.font = '600 88px ' + serif;
-    if ('letterSpacing' in ctx) ctx.letterSpacing = '-4px';
-    const wordWidth = ctx.measureText('Cinelva').width;
-    const iconSize = icon ? 112 : 0;
-    const gap = icon ? 24 : 0;
+    // Header proportions (33px mark, 5px gap, 21px word, -.045em). Letters are placed one by one
+    // because Safari's canvas ignores ctx.letterSpacing.
+    const word = 'Cinelva';
+    const wordSize = 80;
+    const tracking = -0.045 * wordSize;
+    ctx.font = '600 ' + wordSize + 'px ' + serif;
+    const letterX = i => ctx.measureText(word.slice(0, i)).width + i * tracking;
+    const wordWidth = ctx.measureText(word).width + (word.length - 1) * tracking;
+    const iconSize = icon ? wordSize * 33 / 21 : 0;
+    const gap = icon ? wordSize * 5 / 21 : 0;
     const left = (W - iconSize - gap - wordWidth) / 2;
-    if (icon) ctx.drawImage(icon, left, 62, iconSize, iconSize);
+    const middle = 118;
+    if (icon) ctx.drawImage(icon, left, middle - iconSize / 2, iconSize, iconSize);
     const wordLeft = left + iconSize + gap;
     const gold = ctx.createLinearGradient(wordLeft, 95, wordLeft + wordWidth, 150);
     gold.addColorStop(0, '#aa814c');
     gold.addColorStop(0.52, '#cbb08b');
     gold.addColorStop(1, '#b18e60');
     ctx.textAlign = 'left';
-    text('Cinelva', wordLeft, 148, 88, gold, 600, serif);
-    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+    const offsets = Array.from(word, (letter, i) => letterX(i));
+    Array.from(word).forEach((letter, i) => text(letter, wordLeft + offsets[i], middle + wordSize * 0.34, wordSize, gold, 600, serif));
     ctx.textAlign = 'center';
     text('映画ポスタークイズ', W / 2, 238, 36, '#8d8a83', 600);
 

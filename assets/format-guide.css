@@ -100,7 +100,6 @@ html[data-theme="light"] .sectionSubHead h3{color:var(--text)!important}
 .digitalExact strong{color:#8fa9b8}.dolbyExact strong{color:#bc70ff}
 .ratioSlider[hidden]{display:none}
 .ratioSlider .ratioStage{transition:filter .25s}
-.ratioSlider .ratioStage i{transition:height .25s}
 .ratioStage.lookNormal{filter:brightness(.96) contrast(.97) saturate(.96)}
 .ratioStage.lookDigital{filter:brightness(1.02) contrast(1.03) saturate(1.02)}
 .ratioStage.lookLaser{filter:brightness(1.09) contrast(1.09) saturate(1.07)}
@@ -118,24 +117,10 @@ html:not([data-theme="light"]) .ratioSlider .ratioPresets button[aria-pressed="t
 .expTab,.expTab:nth-child(-n+3){grid-column:span 6}
 .ratioSlider .ratioPresets button{flex:1 1 30%;padding:0 4px}
 .fmtSense{display:flex;gap:14px;align-items:center;margin-top:14px}
-.fmtRoom{position:relative;flex:0 0 132px;height:118px;border:1px solid var(--line);border-radius:10px}
-.fmtRoom b{position:absolute;left:25%;right:25%;top:3px;border-top:3px solid var(--fg-faint)}
-.fmtRoom i{position:absolute;width:9px;height:9px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--text);animation:fmtPing 1.8s ease-in-out infinite}
-.fmtRoom i.add{background:var(--fg-gold);animation-delay:.9s}
-.fmtRoom.mute{opacity:.45}
-.fmtRoom em{position:absolute;width:13px;height:13px;margin:-6px;border-radius:50%;background:#bc70ff;box-shadow:0 0 12px #bc70ff;left:15%;top:80%;animation:fmtOrb 3.6s ease-in-out infinite}
 .fmtSense dl{margin:0;display:grid;gap:10px;min-width:0}
 .fmtSense dt{font-size:13px;color:var(--fg-sub)}
 .fmtSense dd{margin:0;font-size:15px;font-weight:800;color:var(--text)}
 .fmtLinks{display:flex;flex-wrap:wrap;gap:0 12px}.fmtLinks a{display:inline-block;margin-top:12px}.fmtLinks a[hidden]{display:none}
-.ratioStage .sx{position:absolute;display:none;pointer-events:none}
-.ratioStage.isScreenx{background-image:none;background-color:#000}
-.ratioStage.isScreenx i{display:none}
-.ratioStage.isScreenx .sx{display:block;background-image:var(--aspect-base);background-repeat:no-repeat}
-.ratioStage .fgSxc{left:20%;width:60%;top:29%;height:42%;background-size:166.7% auto;background-position:50% 45%}
-.ratioStage .fgSxl,.ratioStage .fgSxr{top:12%;height:76%;width:20%;background-size:500% auto;filter:brightness(.78)}
-.ratioStage .fgSxl{left:0;background-position:0 45%;clip-path:polygon(0 0,100% 22.4%,100% 77.6%,0 100%);animation:fmtGlow 1.6s ease-out}
-.ratioStage .fgSxr{right:0;background-position:100% 45%;clip-path:polygon(0 22.4%,100% 0,100% 100%,0 77.6%);animation:fmtGlow 1.6s ease-out}
 @keyframes fmtPing{50%{transform:scale(1.5);opacity:.55}}
 @keyframes fmtOrb{25%{left:34%;top:38%}50%{left:66%;top:40%}75%{left:85%;top:76%}}
 @keyframes fmtGlow{from{opacity:0}}
@@ -185,7 +170,6 @@ details.fgHowTo p{margin:0}
 .fmtSeatPrice .priceNote{margin:6px 0 0;font-size:11px;line-height:1.5;color:var(--fg-sub)}
 .fgChips button[data-base]{font-size:12px;padding:0 2px;line-height:1.25;word-break:keep-all}
 
-.ratioStage.isScreenx:after{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;z-index:3;pointer-events:none;background:radial-gradient(circle 6px at 50% 9px,#8b94a0 98%,transparent 100%) 0 0/26px 34px repeat-x,radial-gradient(ellipse 12px 11px at 50% 30px,#68717d 98%,transparent 100%) 0 0/26px 34px repeat-x,linear-gradient(transparent,#0e1115 40%)}
 
 .fgLine{display:grid;grid-template-columns:62px 1fr 104px;align-items:center;gap:6px;margin-top:5px}
 .fgLine .fgTrack{height:10px;margin:0}

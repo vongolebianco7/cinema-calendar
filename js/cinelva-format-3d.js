@@ -65,8 +65,7 @@ function ensemble(fmt, t) {
 /* ---------- 画面 ---------- */
 const box = document.createElement('div');
 box.className = 'f3dBox';
-box.innerHTML = '<canvas class="f3d" role="img" aria-label="上映方式ごとのスクリーンの形"></canvas>' +
-
+box.innerHTML = '<canvas class="f3d" role="img" aria-label="上映方式ごとのスクリーンの形"></canvas>';
 stage.prepend(box);
 /* 4D演出の切り替えは客席の上に重ねる */
 const fx = document.getElementById('fxChips');
@@ -84,7 +83,7 @@ function setBlow(on) {
   explain(v); wakeDraw();
 }
 dmr.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setBlow(b.dataset.blow === '1'); });
-window.showUpscale = () => { window.showFormat?.(3); v = 3; setBlow(true); stage.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+window.showUpscale = () => { window.showFormat?.(2); v = 2; setBlow(true); stage.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
 const room3d = document.createElement('div');
 room3d.className = 'spkWin';
 room3d.innerHTML = '<div class="spkHead"><p class="spkTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9q2.2 3 0 6M18.6 6.5q4.2 5.5 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>音響</b><span class="spkWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></p><p class="f3dSound" id="fmtSound"></p><p class="f3dNow" aria-live="polite"></p><p class="spkKey"><span><i class="ball"></i>音の位置</span><span><i class="box"></i>壁から出る音</span><span class="keyTop"><i class="box top"></i>天井から出る音</span></p></div><canvas class="spkCanvas" role="img" aria-label="劇場を斜めうしろから見たスピーカーの配置と音の動き"></canvas>';
@@ -710,5 +709,6 @@ if ('IntersectionObserver' in window) new IntersectionObserver(e => { visible = 
 if ('ResizeObserver' in window) new ResizeObserver(wakeDraw).observe(box);
 setBlow(false);
 if ((new URLSearchParams(location.search).get('tab') || location.hash.slice(1)) === 'imax-upscale') addEventListener('load', () => window.showUpscale());
+addEventListener('hashchange', () => { if (location.hash === '#imax-upscale') window.showUpscale(); });
 wakeDraw();
 })();

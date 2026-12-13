@@ -234,6 +234,14 @@
     return Math.max(0, POINTS_PER_POSTER - reveals - wrong * WRONG_PENALTY);
   }
 
+  // How loud the celebration is: by the points earned on one poster, or by the total out of the maximum.
+  function scoreTier(points, max = POINTS_PER_POSTER) {
+    const rate = max ? points / max : 0;
+    return rate >= 0.9 ? 'perfect' : rate >= 0.7 ? 'great' : rate >= 0.4 ? 'good' : rate > 0 ? 'close' : 'miss';
+  }
+  const TIER_FILL = { perfect: '#ffd66b', great: '#e5b64d', good: '#a8844a', close: '#5f5138', miss: '#0b0b0c' };
+  const TIER_INK = { perfect: '#1a1406', great: '#1a1406', good: '#14100a', close: '#f4f1ea', miss: '#6a6761' };
+
   // The share image carries results only: no posters or titles, so nothing is spoiled.
   function drawShareCard(canvas, outcomes, score, maxScore, icon) {
     const W = canvas.width = 1080;
@@ -251,6 +259,32 @@
     ctx.fillRect(0, 0, W, H);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
+    // The whole card changes with the total: light beams and a double frame at the top, a plain card at the bottom.
+    const tier = scoreTier(score, maxScore);
+    if (tier === 'perfect' || tier === 'great') {
+      ctx.save();
+      ctx.translate(W / 2, 430);
+      ctx.fillStyle = tier === 'perfect' ? 'rgba(255,214,107,.13)' : 'rgba(229,182,77,.06)';
+      for (let beam = 0; beam < 18; beam++) {
+        ctx.rotate(Math.PI / 9);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(1400, -90);
+        ctx.lineTo(1400, 90);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    const frame = { perfect: '#ffd66b', great: '#e5b64d', good: '#8f8a80' }[tier];
+    if (frame) {
+      ctx.strokeStyle = frame;
+      ctx.lineWidth = tier === 'perfect' ? 10 : 4;
+      ctx.strokeRect(26, 26, W - 52, H - 52);
+      if (tier === 'perfect') {
+        ctx.lineWidth = 2;
+        ctx.strokeRect(46, 46, W - 92, H - 92);
+      }
+    }
     // Same mark and wordmark as the site header: icon, then Georgia in the metallic gold of assets/theme.css.
     ctx.font = '600 88px ' + serif;
     if ('letterSpacing' in ctx) ctx.letterSpacing = '-4px';
@@ -270,7 +304,8 @@
     ctx.textAlign = 'center';
     text('映画ポスタークイズ', W / 2, 238, 36, '#8d8a83', 600);
 
-    text(String(score).replace('-', '−'), W / 2, 540, 300, '#f4f1ea', 800);
+    const scoreColor = { perfect: '#ffd66b', great: '#f2d38a', good: '#f4f1ea', close: '#c9c6be', miss: '#8d8a83' }[tier];
+    text(String(score).replace('-', '−'), W / 2, 540, 300, scoreColor, 800);
     text('/ ' + maxScore + ' 点', W / 2, 615, 40, '#8d8a83', 600);
 
     // Two strips of film, one frame per question.
@@ -286,11 +321,11 @@
       }
       for (let column = 0; column < 5; column++) {
         const outcome = outcomes[row * 5 + column] || { state: 'skip', points: 0 };
-        const correct = outcome.state === 'correct';
         const x = stripX + 20 + column * frameW + 6;
-        ctx.fillStyle = correct ? '#e5b64d' : '#0b0b0c';
+        const level = scoreTier(outcome.points);
+        ctx.fillStyle = TIER_FILL[level];
         ctx.fillRect(x, top + 40, frameW - 12, 120);
-        text(correct ? '+' + outcome.points : '×', x + (frameW - 12) / 2, top + 122, 58, correct ? '#1a1406' : '#55534e', 800);
+        text(String(outcome.points), x + (frameW - 12) / 2, top + 122, 62, TIER_INK[level], 800);
       }
     });
 
@@ -377,8 +412,10 @@
     figure.addEventListener('contextmenu', event => { if (figure.dataset.complete !== 'true') event.preventDefault(); });
     figure.addEventListener('dragstart', event => { if (figure.dataset.complete !== 'true') event.preventDefault(); });
     const unavailable = el('span', 'posterUnavailable', 'ポスターを表示できません');
+    const effect = el('div', 'posterEffect');
+    effect.setAttribute('aria-hidden', 'true');
     unavailable.hidden = true;
-    figure.append(image, canvas, unavailable);
+    figure.append(image, canvas, unavailable, effect);
 
     const controls = el('div', 'posterQuizControls');
     const potentialScore = el('p', 'posterPotentialScore');
@@ -432,7 +469,10 @@
       counter.textContent = (questionIndex + 1) + ' / ' + questions.length + ' 問';
       scoreLabel.textContent = totalScore + ' 点';
       segments.forEach((segment, index) => {
-        segment.dataset.state = outcomes[index] ? outcomes[index].state : index === questionIndex ? 'current' : '';
+        const outcome = outcomes[index];
+        segment.dataset.state = outcome ? outcome.state : index === questionIndex ? 'current' : '';
+        segment.dataset.tier = outcome ? scoreTier(outcome.points) : '';
+        segment.textContent = outcome ? String(outcome.points) : '';
       });
     }
 
@@ -577,6 +617,9 @@
       zoomPoint = [0.25 + (Number(random()) || 0) * 0.5, 0.2 + (Number(random()) || 0) * 0.45];
       figure.dataset.mode = mode;
       figure.dataset.level = '0';
+      figure.dataset.tier = '';
+      figure.classList.remove('isShaking');
+      effect.replaceChildren();
       figure.dataset.complete = 'false';
       figure.dataset.ready = 'false';
       figure.classList.remove('posterLoadFailed');
@@ -618,6 +661,18 @@
       totalScore += earned;
       outcomes[questionIndex] = { state: correct ? 'correct' : missed ? 'wrong' : 'skip', points: earned };
       figure.dataset.complete = 'true';
+      const tier = scoreTier(earned);
+      figure.dataset.tier = tier;
+      const stamp = el('div', 'posterStamp');
+      stamp.append(el('b', '', correct ? '+' + earned : '0'), el('small', '', { perfect: 'PERFECT', great: 'GREAT', good: 'GOOD', close: 'OK', miss: 'MISS' }[tier]));
+      const sparks = { perfect: 36, great: 18, good: 8 }[tier] || 0;
+      for (let index = 0; index < sparks; index++) {
+        const spark = el('i');
+        spark.style.setProperty('--angle', Math.round(index * 360 / sparks) + 'deg');
+        spark.style.setProperty('--reach', 110 + (index % 3) * 45 + 'px');
+        effect.append(spark);
+      }
+      effect.append(stamp);
       image.alt = movie.title + 'のポスター';
       feedback.textContent = correct ? '正解 +' + earned + '点' : missed ? '不正解 0点' : 'スキップ 0点';
       feedback.className = 'posterFeedback ' + (correct ? 'isCorrect' : missed ? 'isError' : '');
@@ -643,12 +698,14 @@
       container.replaceChildren();
       const result = el('section', 'posterQuizResult');
       const total = el('p', 'posterQuizResultScore', totalScore + ' / ' + maxScore + ' 点');
+      result.dataset.tier = scoreTier(totalScore, maxScore);
       const correct = el('p', 'posterQuizCorrectCount', correctCount + ' / ' + questions.length + ' 問正解・' + rank);
       const wall = el('ul', 'posterResultWall');
       questions.forEach((movie, index) => {
         const outcome = outcomes[index] || { state: 'skip', points: 0 };
         const item = el('li');
         item.dataset.state = outcome.state;
+        item.dataset.tier = scoreTier(outcome.points);
         const thumb = el('img');
         thumb.src = movie.poster;
         thumb.alt = '';
@@ -747,6 +804,10 @@
       input.value = '';
       select(null);
       hideSuggestions();
+      // Restart the shake on every miss.
+      figure.classList.remove('isShaking');
+      void figure.offsetWidth;
+      figure.classList.add('isShaking');
       updatePotentialScore();
       feedback.textContent = '不正解。もう一度（残り' + left + '点）';
       feedback.className = 'posterFeedback isError';
@@ -781,5 +842,5 @@
     return { questions, get score() { return totalScore; }, get correctCount() { return correctCount; } };
   }
 
-  return { POINTS_PER_POSTER, pickQuestions, normalizeTitle, matchesAnswer, isCorrectChoice, suggestionPool, movieSuggestions, scoreForAnswer, drawShareCard, mount };
+  return { POINTS_PER_POSTER, pickQuestions, normalizeTitle, matchesAnswer, isCorrectChoice, suggestionPool, movieSuggestions, scoreForAnswer, scoreTier, drawShareCard, mount };
 });

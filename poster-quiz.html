@@ -46,7 +46,12 @@ html[data-theme="light"] .specialCard{background:#fffefa;color:#242521;border-co
 .posterQuizTop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums;font-size:14px;color:var(--muted)}
 .posterQuizScore{color:var(--text);font-size:18px;font-weight:800}
 .posterQuizProgress{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:100%}
-.posterQuizProgress span{height:6px;background:var(--line)}
+.posterQuizProgress span{height:22px;background:var(--line);display:grid;place-items:center;font-size:12px;font-weight:800;font-style:normal;color:#fff}
+.posterQuizProgress span[data-tier="perfect"]{background:#ffd66b!important;color:#1a1406}
+.posterQuizProgress span[data-tier="great"]{background:#e5b64d!important;color:#1a1406}
+.posterQuizProgress span[data-tier="good"]{background:#a8844a!important;color:#14100a}
+.posterQuizProgress span[data-tier="close"]{background:#5f5138!important;color:#fff}
+.posterQuizProgress span[data-tier="miss"]{background:#3a3b40!important;color:#c9c9c9}
 .posterQuizProgress span[data-state="current"]{background:var(--text)}
 .posterQuizProgress span[data-state="correct"]{background:#3f9d63}
 .posterQuizProgress span[data-state="wrong"]{background:#cc4b3c}
@@ -92,6 +97,31 @@ html[data-theme="light"] .specialCard{background:#fffefa;color:#242521;border-co
 .posterResultWall span{flex:none;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
 .posterQuizResult .shareButton{width:100%}.posterQuizResult .restartButton{display:block;margin:8px auto}
 .footer{margin-top:20px}
+.posterEffect{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.posterStamp{position:absolute;right:8px;bottom:8px;display:grid;justify-items:center;min-width:84px;padding:6px 10px;background:#0b0b0c;color:#f4f1ea;border:2px solid #8f8a80;transform-origin:center;animation:stampIn .45s cubic-bezier(.2,1.6,.4,1) both;font-variant-numeric:tabular-nums}
+.posterStamp b{font-size:40px;line-height:1}.posterStamp small{font-size:11px;letter-spacing:.14em;font-weight:800}
+.posterFrame[data-tier="perfect"] .posterStamp{background:#ffd66b;color:#1a1406;border-color:#fff3cf;min-width:120px}.posterFrame[data-tier="perfect"] .posterStamp b{font-size:60px}
+.posterFrame[data-tier="great"] .posterStamp{background:#e5b64d;color:#1a1406;border-color:#f7dfa4}.posterFrame[data-tier="great"] .posterStamp b{font-size:50px}
+.posterFrame[data-tier="good"] .posterStamp{border-color:#a8844a;color:#e9cf9b}
+.posterFrame[data-tier="close"] .posterStamp{animation-name:fadeIn}
+.posterFrame[data-tier="miss"] .posterImage{filter:grayscale(1) brightness(.6)}
+.posterFrame[data-tier="perfect"]{box-shadow:0 0 0 4px #ffd66b,0 0 36px 6px rgba(255,214,107,.55)}
+.posterFrame[data-tier="great"]{box-shadow:0 0 0 3px #e5b64d}
+.posterFrame[data-tier="perfect"]::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%) 220% 0/250% 100% no-repeat;animation:shine 1.1s .1s ease-out}
+.posterEffect i{position:absolute;left:50%;top:50%;width:6px;height:14px;background:#ffd66b;opacity:0;animation:spark .9s ease-out both}
+.posterFrame[data-tier="great"] .posterEffect i{background:#e5b64d}.posterFrame[data-tier="good"] .posterEffect i{background:#c9a368;width:4px;height:8px}
+.posterFrame.isShaking,.posterFrame[data-tier="miss"]{animation:shake .4s}
+.posterQuizResult .posterQuizResultScore{animation:stampIn .6s cubic-bezier(.2,1.6,.4,1) both}
+.posterQuizResult[data-tier="perfect"] .posterQuizResultScore{font-size:64px;color:#e5a920;text-shadow:0 0 28px rgba(255,214,107,.6)}
+.posterQuizResult[data-tier="great"] .posterQuizResultScore{font-size:52px;color:#c8942a}
+.posterQuizResult[data-tier="close"] .posterQuizResultScore,.posterQuizResult[data-tier="miss"] .posterQuizResultScore{color:var(--muted);animation-name:fadeIn}
+.posterResultWall li[data-tier="perfect"] span{color:#e5a920;font-size:22px}.posterResultWall li[data-tier="great"] span{color:#c8942a;font-size:19px}.posterResultWall li[data-tier="miss"] span{color:var(--muted)}
+@keyframes stampIn{from{opacity:0;transform:scale(2.4) rotate(-8deg)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes shine{to{background-position:-120% 0}}
+@keyframes spark{0%{opacity:1;transform:rotate(var(--angle)) translateY(0)}100%{opacity:0;transform:rotate(var(--angle)) translateY(calc(-1 * var(--reach)))}}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+@media(prefers-reduced-motion:reduce){.posterFrame,.posterStamp,.posterEffect i,.posterFrame::after,.posterQuizResultScore{animation:none!important}}
 .posterShareCard{display:block;width:min(100%,300px);margin:8px auto 12px}
 .posterQuiz[data-typing="true"]{position:fixed;left:0;right:0;top:var(--quiz-top,0);height:var(--quiz-height,100dvh);z-index:97;background:var(--bg);display:flex;flex-direction:column;padding:8px 12px;overflow:hidden}
 .posterQuiz[data-typing="true"] :is(.posterQuizTop,.posterMode,.posterPotentialScore,.posterQuizActions,.posterQuizAttribution){display:none}
@@ -135,6 +165,6 @@ html[data-theme="light"] .specialCard{background:#fffefa;color:#242521;border-co
 
 <main class="posterMain"><section class="posterHero" aria-labelledby="posterTitle"><h1 id="posterTitle">映画ポスタークイズ</h1></section><section class="posterQuiz" id="posterQuiz" aria-label="ポスタークイズ"></section><footer class="footer">Cinelva</footer></main>
 <script>(()=>{const b=document.getElementById("gMenuBtn"),d=document.getElementById("gDrawer"),m=document.getElementById("gDrawerMask"),x=document.getElementById("gDrawerClose");if(!b||!d||!m)return;const open=()=>{d.classList.add("show");m.classList.add("show")},close=()=>{d.classList.remove("show");m.classList.remove("show")};b.addEventListener("click",open);m.addEventListener("click",close);x&&x.addEventListener("click",close);document.addEventListener("keydown",e=>{if(e.key==="Escape")close()})})();</script>
-<script src="js/cinelva-poster-quiz.js?v=20261214-logo1"></script><script>(()=>{const quiz=document.getElementById("posterQuiz");quiz.textContent="問題を準備しています…";fetch("data/poster-quiz-catalog.json?v=20261206-one-chance",{cache:"no-cache"}).then(response=>{if(!response.ok)throw new Error("catalog unavailable");return response.json()}).then(catalog=>{if(!Array.isArray(catalog.questions)||catalog.questions.length<10)throw new Error("catalog incomplete");window.CinelvaPosterQuiz.mount(quiz,catalog.questions,{count:10})}).catch(()=>{quiz.textContent="問題を読み込めませんでした。時間をおいて再度お試しください。"})})();</script>
+<script src="js/cinelva-poster-quiz.js?v=20261214-fx1"></script><script>(()=>{const quiz=document.getElementById("posterQuiz");quiz.textContent="問題を準備しています…";fetch("data/poster-quiz-catalog.json?v=20261206-one-chance",{cache:"no-cache"}).then(response=>{if(!response.ok)throw new Error("catalog unavailable");return response.json()}).then(catalog=>{if(!Array.isArray(catalog.questions)||catalog.questions.length<10)throw new Error("catalog incomplete");window.CinelvaPosterQuiz.mount(quiz,catalog.questions,{count:10})}).catch(()=>{quiz.textContent="問題を読み込めませんでした。時間をおいて再度お試しください。"})})();</script>
 <footer class="cinelvaLegalFooter" style="max-width:860px;margin:0 auto;padding:24px 18px 50px;color:#8b9099;font-size:12px;line-height:1.7;overflow-wrap:anywhere">This product uses the TMDB API but is not endorsed or certified by TMDB.<br>IMAX、Dolby Cinema、Dolby Atmos、4DX、ScreenXなどの名称は各社の商標または登録商標です。Cinelvaは各社と提携・承認関係にありません。<br><a href="credits.html" style="color:#9dc8ff">Credits / Data Sources</a></footer>
 <script src="js/cinelva-phrase-break.js?v=20261211"></script></body></html>

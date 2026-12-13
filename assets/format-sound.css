@@ -11,13 +11,4 @@ html body .f3dBar .f3dWide[hidden]{display:none}
 .spkWin{margin-top:12px;border-radius:14px;overflow:hidden;background:#12151c}
 .spkHead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px 0;color:#fff;font:700 13px system-ui}
 .ratioSlider .spkHead .f3dNow{color:#ffd98a}
-.spkCanvas{width:100%;height:230px;display:block;}
-.sndPanel{margin-top:12px}
-.sndRow{display:flex;gap:10px;align-items:center;margin-top:10px}
-html body .sndRow button{display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
-.sndRow svg{width:24px;height:24px;fill:currentColor}
-html body .sndRow .sndPlay{width:60px;height:60px;flex:0 0 60px;border-radius:50%;border:0;background:#d7ad3e;color:#17130a}
-html body .sndRow .sndAB{flex:1;min-height:48px;border-radius:999px;font:700 14px system-ui}
-html body .sndRow .sndMute{width:48px;height:48px;flex:0 0 48px;border-radius:50%}
-html body .sndRow .sndMute[aria-pressed=false]{color:var(--muted)}
-.sndHint{margin:8px 0 0;font-size:13px;color:var(--fg-sub);text-align:center}
+.spkCanvas{width:100%;height:150px;display:block;}

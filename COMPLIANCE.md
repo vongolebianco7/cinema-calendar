@@ -145,7 +145,6 @@ Owner decision (2026-12-01): My Best 10 social export images include TMDB poster
 - `scripts/update_theaters.py` checks robots.txt through `scripts/robots_guard.py` before any schedule request. A disallowing, forbidden or unreadable policy stops the run and keeps the previous verified snapshot.
 - The 109 Cinemas site policy/terms page has not yet been reviewed by the owner; until it is, collection remains owner-approved without operator permission (see `data/source_registry.json`). If the terms prohibit automated collection, switch the source to `disabled`.
 - Format and brand names (IMAX, Dolby Cinema, Dolby Atmos, 4DX, ScreenX, theater names) are used only descriptively. Do not use their logos or imply endorsement. Public pages carry the TMDB notice, a trademark notice and a link to `credits.html#trademarks`.
-- The format guide voice clips (`assets/voice/`) are generated with Open JTalk and the HTS voice "Mei" (Nagoya Institute of Technology, CC BY 3.0). Keep the attribution in `credits.html#voice`.
 
 ### Weekly public source page change detection
 

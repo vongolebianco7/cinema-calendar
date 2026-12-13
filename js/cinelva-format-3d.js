@@ -1,5 +1,5 @@
-/* 上映方式ガイドのスクリーン表示と立体音響デモ。描画はCanvas、音はWeb Audioの合成音。音声ファイルは同じサイトから読むだけ。
- * 音はスピーカーの位置から鳴らすので、置き方の違いがそのまま聞こえ方の違いになる。違いは分かりやすいよう強調している。 */
+/* 上映方式ガイドのスクリーン表示とスピーカーの立体図。描画はCanvas、音は鳴らさない。
+ * 方式ごとの違いは分かりやすいよう強調している。 */
 (() => {
 'use strict';
 const root = document.getElementById('ratioSlider');
@@ -16,20 +16,20 @@ const S6 = [...LCR, [0, 7.4, -7.7], ...mirror([[3.8, 4.4, 7.8]])];
 const S12 = [...LCR, [0, 8, -7.7], ...mirror([[3.8, 4.4, 7.8], [6.8, 4.6, 2], [2.6, 8.8, -2], [2.6, 8.8, 3.5]])];
 /* 番号は画角ボタンの data-v と同じ。ratio はスクリーンの横÷縦。枠はこの形そのままで、黒い余白は作らない */
 const F = [
-  { name: '通常上映', look: 'dim', ratio: 2.39, sp: S71, mode: 'channel', wet: .3, tail: 1.4, sub: .12 },
-  { name: 'Dolby Cinema', look: 'deep', ratio: 2.39, sp: ATMOS, mode: 'object', wet: .05, tail: .5, sub: .45 },
-  { name: 'IMAX(デジタル)', soft: 1, ratio: 1.9, sp: S6, mode: 'channel', wet: .18, tail: 1.8, sub: .65 },
-  { name: 'IMAXレーザー', look: 'bright', ratio: 1.9, sp: S12, mode: 'channel', wet: .16, tail: 1.8, sub: .8 },
-  { name: 'IMAX GT', look: 'bright', ratio: 1.43, sp: S12, mode: 'channel', wet: .16, tail: 2, sub: 1 },
-  { name: '4DX', ratio: 2.39, sp: S71, mode: 'channel', wet: .24, tail: 1.2, sub: .9 },
-  { name: 'MX4D', ratio: 2.39, sp: S71, mode: 'channel', wet: .24, tail: 1.2, sub: .8 },
-  { name: 'ScreenX', ratio: 2.39, sp: S71, mode: 'channel', wet: .24, tail: 1.2, sub: .2, sides: 1 }
+  { name: '通常上映', look: 'dim', ratio: 2.39, sp: S71, mode: 'channel' },
+  { name: 'Dolby Cinema', look: 'deep', ratio: 2.39, sp: ATMOS, mode: 'object' },
+  { name: 'IMAX(デジタル)', soft: 1, ratio: 1.9, sp: S6, mode: 'channel' },
+  { name: 'IMAXレーザー', look: 'bright', ratio: 1.9, sp: S12, mode: 'channel' },
+  { name: 'IMAX GT', look: 'bright', ratio: 1.43, sp: S12, mode: 'channel' },
+  { name: '4DX', ratio: 2.39, sp: S71, mode: 'channel' },
+  { name: 'MX4D', ratio: 2.39, sp: S71, mode: 'channel' },
+  { name: 'ScreenX', ratio: 2.39, sp: S71, mode: 'channel', sides: 1 }
 ];
 const lerp = (a, b, k) => a + (b - a) * k;
-/* 鳴らすのは1種類: 左 → 右 → 上 の3か所から順に声が呼びかける。声はOpen JTalk + HTS Voice "Mei"(CC BY 3.0、credits.html#voice) */
+/* 左 → 右 → 上の順に音が出る様子を繰り返し見せる */
 const SPOTS = [[-6.8, 3, -1], [6.8, 3, 1.5], [0, 9, 3]];
-const CAPTIONS = ['ほら、ここから……（左）', 'ここからも……（右）', 'そしてここから……（上）'];
-const SEC = 7.5, step = k => Math.min(2, Math.floor(k * 3));
+const CAPTIONS = ['左から', '右から', '上から'];
+const SEC = 6;
 
 /* ---------- 画面 ---------- */
 const box = document.createElement('div');
@@ -47,21 +47,8 @@ room3d.innerHTML = '<div class="spkHead"><b>スピーカーの位置</b><p class
 bar.after(room3d);
 const spk = room3d.querySelector('.spkCanvas'), sctx = spk.getContext('2d');
 const canvas = box.querySelector('canvas'), ctx = canvas.getContext('2d'), nowLabel = room3d.querySelector('.f3dNow');
-const panel = document.createElement('div');
-panel.className = 'sndPanel';
-const ICON = {
-  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>',
-  stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>',
-  on: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
-  off: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
-};
-panel.innerHTML = '<div class="sndRow"><button type="button" class="sndPlay" aria-label="再生">' + ICON.play + '</button><button type="button" class="sndAB">通常と聞き比べる</button><button type="button" class="sndMute" aria-label="音を消している" aria-pressed="false">' + ICON.off + '</button></div>' +
-  '<p class="sndHint">右のスピーカーを押すと音が出ます。イヤホンで聞いてください</p>';
-room3d.after(panel);
-const playBtn = panel.querySelector('.sndPlay'), abBtn = panel.querySelector('.sndAB'), muteBtn = panel.querySelector('.sndMute');
-
 /* ---------- 状態 ---------- */
-let v = Number(stage.dataset.v || 4), run = null, visible = true, frame = 0;
+let v = Number(stage.dataset.v || 4), visible = true, frame = 0;
 /* 画面の境目が画像の端に見えないよう、スクリーンのまわりに壁・天井・床を少しだけ描く。長さは横幅を1とした値 */
 const nearFit = fmt => (fmt.sides ? { sw: .54, top: .1, bottom: .085 } : { sw: .93, top: .085, bottom: .055 });
 const boxRatio = fmt => 1 / (nearFit(fmt).top + nearFit(fmt).sw / fmt.ratio + nearFit(fmt).bottom);
@@ -229,7 +216,7 @@ function room(src, W, H, fmt) {
 
 /* ---------- スピーカーの立体図 ---------- */
 const TURN = .55;
-function drawSpeakers(fmt, levels) {
+function drawSpeakers(fmt, levels, playing) {
   const rect = spk.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
   if (!rect.width || !rect.height) return;
   if (spk.width !== Math.round(rect.width * dpr) || spk.height !== Math.round(rect.height * dpr)) { spk.width = Math.round(rect.width * dpr); spk.height = Math.round(rect.height * dpr); }
@@ -259,9 +246,9 @@ function drawSpeakers(fmt, levels) {
     return { d: p[2], f: () => {
       const r = Math.max(3, p[3] * .3), on = levels[i], top = s[1] > 8;
       if (s[2] > -7) path([[s[0], 0, s[2]], s], null, top ? 'rgba(199,155,255,.45)' : 'rgba(174,185,200,.35)');
-      if (on > .25 && run) {
+      if (on > .25 && playing) {
         path([s, EAR], null, 'rgba(255,205,90,' + (.35 + on * .5).toFixed(2) + ')', 2);
-        const beat = ((performance.now() - run.t0) / 500) % 1;
+        const beat = (performance.now() / 700) % 1;
         for (const d of [0, .5]) { const q = (beat + d) % 1; c.strokeStyle = 'rgba(255,220,140,' + ((1 - q) * on).toFixed(2) + ')'; c.lineWidth = 2; c.beginPath(); c.arc(p[0], p[1], r * (1.6 + q * 4), 0, 7); c.stroke(); }
       }
       if (on > .1) { const g = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], r * (2 + on * 4)); g.addColorStop(0, 'rgba(255,205,90,' + Math.min(1, on + .3).toFixed(2) + ')'); g.addColorStop(1, 'rgba(255,205,90,0)'); c.fillStyle = g; c.beginPath(); c.arc(p[0], p[1], r * (2 + on * 4), 0, 7); c.fill(); }
@@ -298,7 +285,7 @@ function heardHeight(fmt, p) {
   return mix(fmt, p).reduce((sum, g, i) => sum + g * g * fmt.sp[i][1], 0);
 }
 function draw() {
-  const fmt = F[run ? run.v : v];
+  const fmt = F[v];
   const wide = isWide();
   if (!shown) shown = viewRatio(v);
   stage.dataset.wide = wide ? '1' : '';
@@ -312,8 +299,9 @@ function draw() {
   ctx.clearRect(0, 0, W, H);
   loadImage();
   const now = performance.now();
-  let pos = null, k = 0;
-  if (run) { k = Math.min(1, (now - run.t0) / (SEC * 1000)); pos = SPOTS[step(k)]; }
+  /* 動きを減らす設定のときは止めて、置き方だけを見せる */
+  const playing = !still.matches, turn = (performance.now() / 1000 % SEC) / SEC * 3, n = Math.floor(turn);
+  const pos = playing ? SPOTS[n] : null;
   const near = nearFit(fmt), fw = W * near.sw, fh = fw / fmt.ratio, fx = (W - fw) / 2, fy = W * near.top;
   const src = image.naturalWidth ? (fmt.soft ? softened() : image) : null;
   if (wide) room(src, W, H, fmt);
@@ -329,120 +317,26 @@ function draw() {
   const gains = pos ? mix(fmt, pos) : null;
   const levels = fmt.sp.map((s, i) => (gains ? gains[i] : 0));
   const lit = levels.filter(l => l > .25).length;
-  drawSpeakers(fmt, levels);
+  drawSpeakers(fmt, levels, playing);
   bar.hidden = is4D();
   box.dataset.speakers = String(fmt.sp.length); box.dataset.lit = String(lit);
   const overhead = fmt.sp.filter(s => s[1] > 8).length;
-  const noCeiling = pos && pos[1] > 7.5 && heardHeight(F[run.v], pos) < 7;
-  nowLabel.textContent = pos ? (run.label ? run.label + '｜' : '') + CAPTIONS[step(k)] + (noCeiling ? '→この方式は上から出ない' : '') : 'スピーカー ' + fmt.sp.length + '・天井 ' + overhead;
+  const noCeiling = pos && pos[1] > 7.5 && heardHeight(fmt, pos) < 7;
+  nowLabel.textContent = 'スピーカー ' + fmt.sp.length + '・天井 ' + overhead + (pos ? '｜' + (noCeiling ? '上からは出ない' : CAPTIONS[n]) : '');
 }
 function tick() {
   frame = 0;
-  const target = viewRatio(run ? run.v : v), moving = !still.matches && Math.abs(target - shown) >= .005;
+  const target = viewRatio(v), moving = !still.matches && Math.abs(target - shown) >= .005;
   shown = moving ? lerp(shown, target, .18) : target;
-  if (run && performance.now() - run.t0 >= SEC * 1000) { const next = run.next; finish(); if (next) next(); }
   draw();
-  if (visible && !frame && (run || moving)) frame = requestAnimationFrame(tick);
+  if (visible && !frame && (!still.matches || moving)) frame = requestAnimationFrame(tick);
 }
 const wakeDraw = () => { if (!frame) frame = requestAnimationFrame(tick); };
 
-/* ---------- 音 ---------- */
-let ctxA = null, live = [], master = null;
-const soundOn = () => muteBtn.getAttribute('aria-pressed') === 'true';
-function wakeAudio() {
-  if (!soundOn()) return; /* 音を出すと決めるまで、端末の音声には触れない */
-  if (!ctxA) {
-    try {
-      if (navigator.audioSession) navigator.audioSession.type = 'playback'; /* iPhoneのマナーモードでも鳴らす */
-      ctxA = new (window.AudioContext || window.webkitAudioContext)();
-    } catch (_) { return; }
-  }
-  if (ctxA.state === 'suspended') ctxA.resume();
-}
-function noiseBuffer(sec, decay) {
-  const b = ctxA.createBuffer(2, Math.ceil(ctxA.sampleRate * sec), ctxA.sampleRate);
-  for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (decay ? (1 - i / d.length) ** 3 : 1); }
-  return b;
-}
-const node = (type, props) => { const n = ctxA[type](); for (const [k, val] of Object.entries(props || {})) { if (n[k] && n[k].value !== undefined) n[k].value = val; else n[k] = val; } return n; };
-/* 声は最初に鳴らすときに読み込んで使い回す */
-let voices = null;
-const loadVoices = () => voices || (voices = Promise.all([1, 2, 3].map(i => fetch('assets/voice/koko' + i + '.mp3?v=1')
-  .then(r => { if (!r.ok) throw new Error('voice'); return r.arrayBuffer(); })
-  .then(data => new Promise((done, fail) => ctxA.decodeAudioData(data, done, fail))))).catch(() => { voices = null; return null; }));
-/* 耳の位置から見た方向に音を置く。上は高音を持ち上げ、うしろはこもらせて違いを強調する */
-function place(input, points, times) {
-  const pan = node('createPanner', { panningModel: 'HRTF', rolloffFactor: 0 }), up = node('createBiquadFilter', { type: 'peaking', frequency: 8000, Q: .8 }), behind = node('createBiquadFilter', { type: 'lowpass' });
-  points.forEach((p, i) => {
-    const x = p[0] - EAR[0], y = p[1] - EAR[1], z = p[2] - EAR[2], len = Math.hypot(x, y, z) || 1;
-    const set = i ? 'linearRampToValueAtTime' : 'setValueAtTime', at = times[i];
-    if (pan.positionX) { pan.positionX[set](x / len * 2, at); pan.positionY[set](y / len * 2, at); pan.positionZ[set](z / len * 2, at); }
-    else if (!i) pan.setPosition(x / len * 2, y / len * 2, z / len * 2);
-    up.gain[set](Math.max(0, y / len) * 14, at);
-    behind.frequency[set](z > 0 ? 18000 - (z / len) * 16600 : 18000, at);
-  });
-  input.connect(up).connect(behind).connect(pan);
-  if (!ctxA.createStereoPanner) { pan.connect(master); return; }
-  /* スマホのイヤホンでもわかるように、左右の振り分けを強める */
-  const side = node('createStereoPanner');
-  points.forEach((p, i) => {
-    const x = p[0] - EAR[0], len = Math.hypot(x, p[1] - EAR[1], p[2] - EAR[2]) || 1;
-    side.pan[i ? 'linearRampToValueAtTime' : 'setValueAtTime'](Math.max(-1, Math.min(1, x / len * 1.1)), times[i]);
-  });
-  pan.connect(side).connect(master);
-}
-function sound(idx, buffers) {
-  const fmt = F[idx], start0 = ctxA.currentTime + .05;
-  const comp = node('createDynamicsCompressor'), level = node('createGain', { gain: 1.1 });
-  master = node('createGain'); master.connect(level).connect(comp).connect(ctxA.destination);
-  const room = node('createConvolver'), wet = node('createGain', { gain: fmt.wet * .6 });
-  room.buffer = noiseBuffer(fmt.tail, true); room.connect(wet).connect(master);
-  live = [];
-  SPOTS.forEach((spot, n) => {
-    const t0 = start0 + n * SEC / 3 + .15, source = node('createBufferSource'), dry = node('createGain', { gain: 1 - fmt.wet * .6 });
-    source.buffer = buffers[n]; source.connect(dry); source.connect(room);
-    if (fmt.mode === 'object') place(dry, [spot], [t0]); /* 音の場所そのものから鳴らす */
-    else mix(fmt, spot).forEach((g, i) => { if (g <= .08) return; const gain = node('createGain', { gain: g }); dry.connect(gain); place(gain, [fmt.sp[i]], [t0]); }); /* 決まった位置のスピーカーから鳴らす */
-    source.start(t0); live.push(source);
-  });
-}
-function hush() {
-  live.forEach(s => { try { s.stop(); } catch (_) { /* 停止済み */ } }); live = [];
-  if (master) { try { master.disconnect(); } catch (_) { /* 切断済み */ } master = null; }
-}
-function finish() {
-  asked++; run = null; hush(); playBtn.innerHTML = ICON.play; playBtn.setAttribute('aria-label', '再生'); delete box.dataset.playing; wakeDraw();
-}
-let asked = 0;
-function begin(idx, label, next, buffers) {
-  run = { v: idx, t0: performance.now(), label, next };
-  box.dataset.playing = '1'; playBtn.innerHTML = ICON.stop; playBtn.setAttribute('aria-label', '止める');
-  if (buffers && soundOn()) sound(idx, buffers);
-  wakeDraw();
-}
-/* 音を出すときは声の読み込みを待ってから、光と音を同時に始める */
-function start(idx, label, next) {
-  finish();
-  const mine = ++asked;
-  if (!ctxA || !soundOn()) { begin(idx, label, next, null); return; }
-  loadVoices().then(buffers => { if (mine === asked) begin(idx, label, next, buffers); });
-}
-
 /* ---------- 操作 ---------- */
-playBtn.addEventListener('click', () => { if (run) { finish(); return; } wakeAudio(); start(v); });
-abBtn.addEventListener('click', () => {
-  if (!soundOn()) muteBtn.click(); /* 「聞き比べる」は音を聞く操作なので、ここで音を出す */
-  wakeAudio();
-  const mine = v || 1;
-  start(0, '① 通常', () => start(mine, '② ' + F[mine].name));
-});
-muteBtn.addEventListener('click', () => {
-  const on = !soundOn(); muteBtn.setAttribute('aria-pressed', String(on)); muteBtn.setAttribute('aria-label', on ? '音を出す' : '音を消している'); muteBtn.innerHTML = on ? ICON.on : ICON.off;
-  if (!on) hush(); else { wakeAudio(); if (run) start(v); }
-});
 wideBtn.addEventListener('click', () => { wideChoice = !isWide(); wakeDraw(); });
 stage.addEventListener('fxmotion', e => { motion = e.detail; if (isWide()) wakeDraw(); });
-new MutationObserver(() => { const next = Number(stage.dataset.v); if (next !== v) { v = next; motion = { roll: 0, bob: 0 }; finish(); } wakeDraw(); }).observe(stage, { attributes: true, attributeFilter: ['data-v'] });
+new MutationObserver(() => { const next = Number(stage.dataset.v); if (next !== v) { v = next; motion = { roll: 0, bob: 0 }; } wakeDraw(); }).observe(stage, { attributes: true, attributeFilter: ['data-v'] });
 new MutationObserver(() => { imageAsked = false; loadImage(); wakeDraw(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 if ('IntersectionObserver' in window) new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) wakeDraw(); }).observe(stage);
 if ('ResizeObserver' in window) new ResizeObserver(wakeDraw).observe(box);

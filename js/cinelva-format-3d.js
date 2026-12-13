@@ -118,14 +118,20 @@ function frontCrop(fmt, ratio) {
 /* ScreenXの左右の壁。外側ほど背が高い台形を、縦の帯に分けて貼る。wide は壁の幅、top と inner は正面の位置、outer は外側の高さ */
 function wing(src, side, W, wide, top, inner, outer) {
   const [sx, , sw] = cover(F[v].ratio), [, sy, , sh] = frontCrop(F[v], F[v].ratio), n = 24, mid = top + inner / 2;
+  wide -= 10; /* 正面の枠とのあいだに壁を少し見せる */
   for (let i = 0; i < n; i++) {
     const k = i / n, h = inner + (outer - inner) * k, x = side < 0 ? wide - (k * wide) - wide / n : W - wide + k * wide;
     const from = side < 0 ? sx + sw * SIDE * (1 - (i + 1) / n) : sx + sw * (1 - SIDE + SIDE * k);
     ctx.drawImage(src, from, sy, sw * SIDE / n, sh, x, mid - h / 2, wide / n + .6, h);
     ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = .45; ctx.drawImage(src, from, sy, sw * SIDE / n, sh, x, mid - h / 2, wide / n + .6, h); ctx.restore();
   }
-  const a = side < 0 ? wide : W - wide, b = side < 0 ? 0 : W;
-  ctx.strokeStyle = '#9aa3b0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a, top); ctx.lineTo(b, mid - outer / 2); ctx.moveTo(a, top + inner); ctx.lineTo(b, mid + outer / 2); ctx.stroke();
+  /* 縁のデザインは正面のスクリーンと同じ(黒い縁と細い枠)。手前側は画面の外まで続く */
+  const a = side < 0 ? wide : W - wide, b = side < 0 ? -8 : W + 8, out = side < 0 ? 1 : -1;
+  const slope = (outer - inner) / 2 / wide, far = 8 * slope;
+  for (const [color, width, gap] of [['#05070b', 4, 2], ['#9aa3b0', 1, 4.5]]) {
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
+    ctx.moveTo(b, mid - outer / 2 - far - gap); ctx.lineTo(a + out * gap, top - gap); ctx.lineTo(a + out * gap, top + inner + gap); ctx.lineTo(b, mid + outer / 2 + far + gap); ctx.stroke();
+  }
 }
 function shape(points, fill) {
   ctx.fillStyle = fill; ctx.beginPath(); points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fill();

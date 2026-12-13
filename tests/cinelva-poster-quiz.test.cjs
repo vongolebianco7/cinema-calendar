@@ -9,7 +9,7 @@ const diagnosis = require('../js/house-diagnosis.js');
 test('ポスタークイズは古い画面部品を再利用しないようHTMLを再検証し、実行部品とカタログを版指定する', () => {
   const html = fs.readFileSync(path.join(__dirname, '../poster-quiz.html'), 'utf8');
   const headers = fs.readFileSync(path.join(__dirname, '../_headers'), 'utf8');
-  assert.match(html, /cinelva-poster-quiz\.js\?v=20261214-share1/);
+  assert.match(html, /cinelva-poster-quiz\.js\?v=20261214-known1/);
   assert.match(html, /poster-quiz-catalog\.json\?v=20261206-one-chance/);
   assert.match(html, /\.posterCanvas/);
   assert.match(html, /cache:"no-cache"/);
@@ -63,15 +63,14 @@ test('カタログから重複なしのランダムな10問を選ぶ', () => {
   assert.notDeepEqual(first.map(movie => movie.tmdbId), second.map(movie => movie.tmdbId));
 });
 
-test('ポスタークイズは1980年以降の知名度が高い作品を重複なく750件以上収録する', () => {
+test('出題作は1980年以降で、日本のヒット作か世界的に投票数の多い作品に限る', () => {
   const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/poster-quiz-catalog.json'), 'utf8'));
-  assert.ok(catalog.questions.length >= 750);
+  assert.ok(catalog.questions.length >= 500);
   assert.equal(catalog.selection.total, catalog.questions.length);
   assert.equal(new Set(catalog.questions.map(movie => movie.tmdbId)).size, catalog.questions.length);
   assert.ok(catalog.questions.every(movie => movie.title && movie.poster.startsWith('https://image.tmdb.org/t/p/')));
-  assert.ok(catalog.questions.every(movie => Number(movie.year) >= 1980 && movie.voteAverage >= 6.5));
-  assert.ok(catalog.questions.every(movie => movie.voteCount >= (movie.market === '邦画' ? 300 : 3000)));
-  assert.match(catalog.source, /3,000 votes/);
+  assert.ok(catalog.questions.every(movie => Number(movie.year) >= 1980));
+  assert.ok(catalog.questions.every(movie => movie.japanGross >= 30 || movie.voteCount >= (movie.market === '邦画' ? 1500 : 10000)));
 });
 
 test('E.T.のように一致させにくい題名も、表記ゆれ・かな違い・軽い打ち間違いで候補に出て、完全一致が先頭に並ぶ', () => {

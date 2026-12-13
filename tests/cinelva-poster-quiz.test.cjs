@@ -10,7 +10,7 @@ test('ポスタークイズは古い画面部品を再利用しないようHTML�
   const html = fs.readFileSync(path.join(__dirname, '../poster-quiz.html'), 'utf8');
   const headers = fs.readFileSync(path.join(__dirname, '../_headers'), 'utf8');
   assert.match(html, /cinelva-poster-quiz\.js\?v=20261214-logo1/);
-  assert.match(html, /poster-quiz-catalog\.json\?v=20261206-one-chance/);
+  assert.match(html, /poster-quiz-catalog\.json\?v=20261214-main/);
   assert.match(html, /\.posterCanvas/);
   assert.match(html, /cache:"no-cache"/);
   assert.match(headers, /\/poster-quiz\.html\n\s+Cache-Control: no-cache, must-revalidate/);

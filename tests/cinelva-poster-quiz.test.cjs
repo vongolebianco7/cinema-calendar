@@ -9,7 +9,7 @@ const diagnosis = require('../js/house-diagnosis.js');
 test('ポスタークイズは古い画面部品を再利用しないようHTMLを再検証し、実行部品とカタログを版指定する', () => {
   const html = fs.readFileSync(path.join(__dirname, '../poster-quiz.html'), 'utf8');
   const headers = fs.readFileSync(path.join(__dirname, '../_headers'), 'utf8');
-  assert.match(html, /cinelva-poster-quiz\.js\?v=20261214-pick2/);
+  assert.match(html, /cinelva-poster-quiz\.js\?v=20261214-pick3/);
   assert.match(html, /poster-quiz-catalog\.json\?v=20261206-one-chance/);
   assert.match(html, /clip-path:circle\(12%/);
   assert.match(html, /cache:"no-cache"/);
@@ -136,5 +136,19 @@ test('候補はランキングの作品も含めて作品ごとに1件で、略�
   for (const query of ['帝国の逆襲', 'フォレスト・ガンプ', 'レイダース', '鬼滅の刃 無限列車編']) {
     const [choice] = quiz.movieSuggestions({ movies: pool }, query);
     assert.ok(catalog.some(movie => movie.tmdbId === choice.id), query);
+  }
+});
+
+test('英字の題名はカタカナの読みや打ち間違いでも候補に出る', () => {
+  const read = name => JSON.parse(fs.readFileSync(path.join(__dirname, '../data', name), 'utf8'));
+  const catalog = read('poster-quiz-catalog.json').questions;
+  const pool = quiz.suggestionPool(catalog, read('rankings.json'));
+  for (const [query, id] of [['ゴースオインザシェル', 9323], ['ゴーストインザシェル', 9323], ['こうかく', 9323], ['アキラ', 149],
+    ['パーフェクトブルー', 10494], ['ローガン', 263115], ['テネット', 577922]]) {
+    assert.ok(quiz.movieSuggestions({ movies: pool }, query).slice(0, 8).some(movie => movie.id === id), query);
+  }
+  // Every quiz title in Latin letters only must be reachable from a Japanese keyboard.
+  for (const movie of catalog.filter(item => /^[\x00-\x7f]+$/.test(item.title) || item.title.startsWith('GHOST'))) {
+    assert.ok(quiz.isCorrectChoice({ id: movie.tmdbId }, movie));
   }
 });

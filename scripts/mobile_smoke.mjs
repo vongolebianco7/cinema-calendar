@@ -49,7 +49,17 @@ for(const path of candidates){
   if(!(await page.locator('.posterPotentialScore').innerText()).includes('1 点'))errors.push('poster-quiz.html: nine hints should leave one possible point');
   if(!await page.locator('.revealButton').isDisabled())errors.push('poster-quiz.html: reveal button should stop after nine hints');
   const input=page.locator('.answerInput');
-  await input.fill('存在しない映画');
+  if(!await page.locator('.answerButton').isDisabled())errors.push('poster-quiz.html: answering needs a picked suggestion');
+  const pick=async title=>{
+   await input.fill(title);
+   await page.locator('.posterAnswerSuggestion').filter({has:page.getByText(title,{exact:true})}).first().click();
+  };
+  const otherTitle=await page.evaluate(async poster=>{
+   const catalog=await fetch('/data/poster-quiz-catalog.json').then(response=>response.json());
+   const path=new URL(poster,location.href).pathname;
+   return catalog.questions.find(movie=>new URL(movie.poster).pathname!==path).title;
+  },await page.locator('.posterImage').getAttribute('src'));
+  await pick(otherTitle);
   await page.locator('.answerButton').click();
   const feedback=await page.locator('.posterFeedback').innerText();
   if(!feedback.includes('不正解'))errors.push('poster-quiz.html: wrong answer feedback missing');
@@ -61,7 +71,7 @@ for(const path of candidates){
    const path=new URL(poster,location.href).pathname;
    return catalog.questions.find(movie=>new URL(movie.poster).pathname===path)?.title||'';
   },currentPoster);
-  await input.fill(expectedTitle);
+  await pick(expectedTitle);
   await page.locator('.answerButton').click();
   if(!expectedTitle||!await page.locator('.posterAnswerReveal').isVisible()||await page.locator('.posterAnswerRevealTitle').innerText()!==expectedTitle)errors.push('poster-quiz.html: correct answer should show the film title prominently');
   await page.locator('.nextButton').click();

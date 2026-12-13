@@ -9,7 +9,7 @@ const diagnosis = require('../js/house-diagnosis.js');
 test('ポスタークイズは古い画面部品を再利用しないようHTMLを再検証し、実行部品とカタログを版指定する', () => {
   const html = fs.readFileSync(path.join(__dirname, '../poster-quiz.html'), 'utf8');
   const headers = fs.readFileSync(path.join(__dirname, '../_headers'), 'utf8');
-  assert.match(html, /cinelva-poster-quiz\.js\?v=20261206-one-chance/);
+  assert.match(html, /cinelva-poster-quiz\.js\?v=20261214-pick/);
   assert.match(html, /poster-quiz-catalog\.json\?v=20261206-one-chance/);
   assert.match(html, /clip-path:circle\(12%/);
   assert.match(html, /cache:"no-cache"/);
@@ -104,4 +104,24 @@ test('回答前のぼかしポスターは長押し・ドラッグで元画像�
   assert.match(script, /image\.draggable = false/);
   assert.match(script, /addEventListener\('contextmenu'[^\n]*dataset\.complete !== 'true'/);
   assert.match(script, /addEventListener\('dragstart'[^\n]*dataset\.complete !== 'true'/);
+});
+
+test('候補から選んだ作品はTMDB IDで判定し、略した題名でも正解にできる', () => {
+  const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/poster-quiz-catalog.json'), 'utf8')).questions;
+  for (const query of ['帝国の逆襲', 'スターウォーズ 帝国の逆襲', 'フォレスト・ガンプ', 'レイダース', '鬼滅の刃 無限列車編']) {
+    const [choice] = quiz.movieSuggestions({ movies: catalog }, query);
+    assert.ok(choice, query);
+    assert.equal(quiz.isCorrectChoice(choice, catalog.find(movie => movie.tmdbId === choice.id)), true, query);
+  }
+  const movie = catalog[0];
+  assert.equal(quiz.isCorrectChoice({ id: movie.tmdbId, title: '別表記の題名' }, movie), true);
+  assert.equal(quiz.isCorrectChoice({ id: movie.tmdbId + 1, title: '別の映画' }, movie), false);
+  assert.equal(quiz.isCorrectChoice(null, movie), false);
+});
+
+test('候補は出題作だけで、しっかり一致する作品があれば打ち間違い候補は混ぜない', () => {
+  const script = fs.readFileSync(path.join(__dirname, '../js/cinelva-poster-quiz.js'), 'utf8');
+  assert.doesNotMatch(script, /api\/movies|backend\.json/);
+  const rows = [{ tmdbId: 1, title: 'エイリアン2', year: '1986' }, { tmdbId: 2, title: 'エイリアス', year: '2000' }];
+  assert.deepEqual(quiz.movieSuggestions({ movies: rows }, 'エイリアン').map(movie => movie.id), [1]);
 });

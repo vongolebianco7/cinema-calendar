@@ -87,7 +87,7 @@ dmr.addEventListener('click', e => { const b = e.target.closest('button'); if (b
 window.showUpscale = () => { window.showFormat?.(3); v = 3; setBlow(true); stage.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
 const room3d = document.createElement('div');
 room3d.className = 'spkWin';
-room3d.innerHTML = '<div class="spkHead"><p class="spkTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9q2.2 3 0 6M18.6 6.5q4.2 5.5 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>音響</b><span class="spkWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></p><p class="f3dSound" id="fmtSound"></p><p class="f3dNow" aria-live="polite"></p><p class="spkKey"><span><i class="ball"></i>音が聞こえる位置</span><span><i class="box"></i>壁のスピーカー</span><span class="keyTop"><i class="box top"></i>天井のスピーカー</span></p></div><canvas class="spkCanvas" role="img" aria-label="劇場を斜めうしろから見たスピーカーの配置と音の動き"></canvas>';
+room3d.innerHTML = '<div class="spkHead"><p class="spkTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9q2.2 3 0 6M18.6 6.5q4.2 5.5 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>音響</b><span class="spkWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></p><p class="f3dSound" id="fmtSound"></p><p class="f3dNow" aria-live="polite"></p><p class="spkKey"><span><i class="ball"></i>音が聞こえる位置</span><span><i class="box"></i>壁のスピーカーと鳴る面</span><span class="keyTop"><i class="box top"></i>天井のスピーカーと鳴る面</span></p></div><canvas class="spkCanvas" role="img" aria-label="劇場を斜めうしろから見たスピーカーの配置と音の動き"></canvas>';
 /* 方式のボタンは左に小さくまとめ、右に立体図を置く */
 const top = document.createElement('div');
 top.className = 'f3dTop';
@@ -542,7 +542,14 @@ function drawSpeakers(fmt, levels, playing) {
   for (const [x, z] of [[-X, -8], [X, -8], [X, 8], [-X, 8]]) path([[x, 0, z], [x, T, z]], null, 'rgba(160,172,190,.35)');
   const ceil = overheadOf(fmt);
   path([[-X, T, -8], [X, T, -8], [X, T, 8], [-X, T, 8], [-X, T, -8]], null, ceil ? 'rgba(111,240,255,.75)' : 'rgba(160,172,190,.35)');
-  if (ceil) path([[-X, T, -8], [X, T, -8], [X, T, 8], [-X, T, 8]], 'rgba(111,240,255,.13)');
+  /* 鳴っている面: 壁は黄色、天井は水色。その面のスピーカーが大きく鳴るほど濃くする */
+  const loudest = on => Math.max(0, ...fmt.sp.map((x, i) => (on(x) ? levels[i] : 0))), wall = x => x[1] <= 8;
+  const face = (pts, tint, level, k = 1) => path(pts, 'rgba(' + tint + ',' + ((.05 + .34 * level * level) * k).toFixed(2) + ')', 'rgba(' + tint + ',' + ((.2 + .6 * level) * k).toFixed(2) + ')', 1.2);
+  face([[-X, 0, -8], [-X, T, -8], [-X, T, 8], [-X, 0, 8]], '255,205,90', loudest(x => wall(x) && x[0] < -5));
+  face([[X, 0, -8], [X, T, -8], [X, T, 8], [X, 0, 8]], '255,205,90', loudest(x => wall(x) && x[0] > 5));
+  face([[-X, 0, -8], [X, 0, -8], [X, T, -8], [-X, T, -8]], '255,205,90', loudest(x => wall(x) && x[2] < -7), .7);
+  face([[-X, 0, 8], [X, 0, 8], [X, T, 8], [-X, T, 8]], '255,205,90', loudest(x => wall(x) && x[2] > 6), .5);
+  if (ceil) face([[-X, T, -8], [X, T, -8], [X, T, 8], [-X, T, 8]], '111,240,255', loudest(x => !wall(x)));
   const half = fmt.ratio < 2 ? 5.4 : 5.8, tall = Math.min(8, half * 2 / fmt.ratio), low = 1;
   path([[-half, low, -8], [half, low, -8], [half, low + tall, -8], [-half, low + tall, -8]], '#2f6f9e', '#cfe6ff', 1.5);
   for (let z = -2; z <= 5; z += 1.7) for (let x = -4; x <= 4; x += 1.6) path([[x - .5, .35, z], [x + .5, .35, z], [x + .5, .35, z + .7], [x - .5, .35, z + .7]], '#0b0c10', '#4a5261');
@@ -580,6 +587,7 @@ function drawSpeakers(fmt, levels, playing) {
   });
   items.sort((a, b) => b.d - a.d).forEach(it => it.f());
   if (ceil) { const p = at([-X, T, -8]); c.fillStyle = '#8ff3ff'; c.textAlign = 'left'; c.fillText('天井', Math.max(4, p[0] - 4), p[1] - 6); }
+  { const p = at([-X, 0, 8]); c.fillStyle = '#ffd98a'; c.textAlign = 'left'; c.fillText('壁', Math.max(4, p[0] - 14), p[1] - 2); }
   if (playing) comet(fmt, at, path);
   /* あなたの席はスピーカー(黄・水色)と違う落ち着いた赤みの色で、いちばん上に描く */
   const me = at(EAR);

@@ -10,7 +10,7 @@
   // Each question opens the poster in a different way.
   const MODES = ['mosaic', 'zoom', 'tiles'];
   const MODE_LABELS = { mosaic: 'モザイク', zoom: 'ズーム', tiles: 'タイル' };
-  const MOSAIC_COLUMNS = [5, 6, 7, 8, 10, 12, 15, 19, 25, 34];
+  const MOSAIC_COLUMNS = [10, 13, 17, 22, 28, 35, 43, 52, 62, 74];
   const ZOOM_SCALES = [8, 6.6, 5.5, 4.6, 3.9, 3.3, 2.8, 2.3, 1.9, 1.55];
   const TILE_COLUMNS = 4;
   const TILE_ROWS = 5;

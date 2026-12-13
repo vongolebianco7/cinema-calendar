@@ -98,3 +98,4 @@ html body .ratioSlider .fmtLinks a.screenLink+a.screenLink:not([hidden]){margin-
 .ratioSlider .fmtSeatPrice{min-height:172px}
 html body .ratioSlider .fmtLinks{display:flex;flex-wrap:nowrap}
 html body .ratioSlider .fmtLinks a.screenLink[data-fmt="Dolby Cinema"]:not([hidden]){font-size:13px;padding:0 4px}
+.ratioSlider .fmtGuide>div:last-child dd{min-height:1.6em}

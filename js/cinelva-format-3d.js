@@ -38,7 +38,7 @@ const SCENES = {
 const box = document.createElement('div');
 box.className = 'f3dBox';
 box.innerHTML = '<canvas class="f3d" role="img" aria-label="上映方式ごとのスクリーンの形"></canvas>' +
-  '<p class="f3dNow" aria-live="polite"></p>';
+  '<p class="f3dNow" aria-live="polite"></p><button type="button" class="f3dWide"></button>';
 stage.prepend(box);
 const canvas = box.querySelector('canvas'), ctx = canvas.getContext('2d'), nowLabel = box.querySelector('.f3dNow');
 const panel = document.createElement('div');
@@ -61,7 +61,13 @@ let v = Number(stage.dataset.v || 4), scene = 'jet', run = null, visible = true,
 /* ScreenXは正面の左右に壁の映像が張り出すので、枠全体は正面より横長になる */
 const FRONT_W = .72, FRONT_H = .74;
 const boxRatio = fmt => (fmt.sides ? fmt.ratio * FRONT_H / FRONT_W : fmt.ratio);
-let shown = boxRatio(F[v]);
+let shown = 0;
+/* 引きの視点は客席ごと後ろから見る。4DXとMX4Dは座席の動きが主役なので最初から引き */
+let wideChoice = null, motion = { roll: 0, bob: 0 };
+const wideBtn = box.querySelector('.f3dWide');
+const isWide = () => wideChoice ?? (v === 5 || v === 6);
+const WIDE_SCREEN = .8, WIDE_TOP = .05, WIDE_SEATS = .6;
+const viewRatio = idx => (isWide() ? 1 / (WIDE_TOP + WIDE_SCREEN / F[idx].ratio + WIDE_SEATS) : boxRatio(F[idx]));
 const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 const image = new Image();
 let imageAsked = false;
@@ -87,17 +93,54 @@ function cover(ratio) {
   const iw = image.naturalWidth, ih = image.naturalHeight;
   return iw / ih > ratio ? [(iw - ih * ratio) / 2, 0, ih * ratio, ih] : [0, (ih - iw / ratio) / 2, iw, iw / ratio];
 }
-/* ScreenXの左右の壁。外側ほど背が高い台形を、縦の帯に分けて貼る */
-function wing(src, side, W, H) {
-  const [sx, sy, sw, sh] = cover(F[v].ratio), wide = W * (1 - FRONT_W) / 2, inner = H * FRONT_H, n = 24;
+/* ScreenXの左右の壁。外側ほど背が高い台形を、縦の帯に分けて貼る。wide は壁の幅、top と inner は正面の位置、outer は外側の高さ */
+function wing(src, side, W, wide, top, inner, outer) {
+  const [sx, sy, sw, sh] = cover(F[v].ratio), n = 24, mid = top + inner / 2;
   for (let i = 0; i < n; i++) {
-    const k = i / n, h = inner + (H - inner) * k, x = side < 0 ? wide - (k * wide) - wide / n : W - wide + k * wide;
+    const k = i / n, h = inner + (outer - inner) * k, x = side < 0 ? wide - (k * wide) - wide / n : W - wide + k * wide;
     const from = side < 0 ? sx + sw * .25 * (1 - (i + 1) / n) : sx + sw * (.75 + .25 * k);
-    ctx.drawImage(src, from, sy, sw * .25 / n, sh, x, (H - h) / 2, wide / n + .6, h);
+    ctx.drawImage(src, from, sy, sw * .25 / n, sh, x, mid - h / 2, wide / n + .6, h);
   }
   ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath();
   const a = side < 0 ? wide : W - wide, b = side < 0 ? 0 : W;
-  ctx.moveTo(a, (H - inner) / 2); ctx.lineTo(b, 0); ctx.lineTo(b, H); ctx.lineTo(a, (H + inner) / 2); ctx.fill();
+  ctx.moveTo(a, top); ctx.lineTo(b, mid - outer / 2); ctx.lineTo(b, mid + outer / 2); ctx.lineTo(a, top + inner); ctx.fill();
+}
+function shape(points, fill) {
+  ctx.fillStyle = fill; ctx.beginPath(); points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fill();
+}
+const block = (x, y, w, h, r, fill) => { ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); };
+/* 後ろから見た座席1脚。(cx, y) は背もたれの上端中央、s は幅 */
+function chair(cx, y, s) {
+  block(cx - s * .5, y + s * .5, s * .11, s * .42, s * .04, '#2b2f38'); block(cx + s * .39, y + s * .5, s * .11, s * .42, s * .04, '#2b2f38');
+  block(cx - s * .22, y, s * .44, s * .26, s * .1, '#a4404c');
+  block(cx - s * .39, y + s * .2, s * .78, s * .82, s * .16, '#8a2f3b');
+  block(cx - s * .27, y + s * .32, s * .54, s * .5, s * .1, '#76252f');
+}
+/* 4D系は4席がひとつの台に乗り、台ごと傾いたり跳ねたりする */
+function unit(cx, y, s, moving) {
+  const gap = s * 1.04, base = y + s * 1.3;
+  ctx.save();
+  if (moving) { ctx.translate(cx, base + motion.bob * s * .22); ctx.rotate(motion.roll * .11); ctx.translate(-cx, -base); }
+  block(cx - gap * 2, y + s * .98, gap * 4, s * .2, s * .05, '#3a404c');
+  for (let i = 0; i < 4; i++) chair(cx + (i - 1.5) * gap, y, s);
+  ctx.restore();
+  block(cx - s * .5, base - s * .12, s, s * .2, s * .04, '#22262f');
+}
+/* 引きの視点: 壁と床、スクリーン、2列の座席 */
+function room(src, W, H, fmt) {
+  const sw = W * WIDE_SCREEN, sh = sw / fmt.ratio, x = (W - sw) / 2, y = W * WIDE_TOP, floor = y + sh + W * .03;
+  shape([[0, 0], [W, 0], [W, H], [0, H]], '#2a303d');
+  shape([[0, 0], [x * .6, 0], [x * .6, floor], [0, floor + W * .12]], '#1f2430');
+  shape([[W, 0], [W - x * .6, 0], [W - x * .6, floor], [W, floor + W * .12]], '#1f2430');
+  shape([[x * .6, floor], [W - x * .6, floor], [W, floor + W * .12], [W, H], [0, H], [0, floor + W * .12]], '#171b24');
+  if (src) {
+    ctx.drawImage(src, ...cover(fmt.ratio), x, y, sw, sh);
+    if (fmt.sides) { wing(src, -1, W, x, y, sh, sh * 1.35); wing(src, 1, W, x, y, sh, sh * 1.35); }
+  } else shape([[x, y], [x + sw, y], [x + sw, y + sh], [x, y + sh]], '#12466e');
+  ctx.strokeStyle = '#8b949f'; ctx.lineWidth = 2; ctx.strokeRect(x, y, sw, sh);
+  const moving = v === 5 || v === 6, far = W * .095;
+  for (const cx of [W * .28, W * .72]) unit(cx, floor + W * .07, far, moving);
+  unit(W / 2, H - W * .35, W * .2, moving);
 }
 
 /* ---------- 描画 ---------- */
@@ -123,6 +166,10 @@ function where(p) {
 }
 function draw() {
   const fmt = F[run ? run.v : v];
+  const wide = isWide();
+  if (!shown) shown = viewRatio(v);
+  stage.dataset.wide = wide ? '1' : '';
+  wideBtn.textContent = wide ? '寄りで見る' : '引きで見る';
   stage.style.aspectRatio = String(shown);
   const rect = box.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
   if (!rect.width || !rect.height) return;
@@ -134,13 +181,16 @@ function draw() {
   let pos = null, k = 0;
   if (run) { k = Math.min(1, (now - run.t0) / (run.sec * 1000)); pos = SCENES[run.scene].path(k); }
   const fw = fmt.sides ? W * FRONT_W : W, fh = fmt.sides ? H * FRONT_H : H, fx = (W - fw) / 2, fy = (H - fh) / 2;
-  if (image.naturalWidth) {
-    const src = fmt.soft ? softened() : image;
-    ctx.drawImage(src, ...cover(fw / fh), fx, fy, fw, fh);
-    if (fmt.sides) { wing(src, -1, W, H); wing(src, 1, W, H); }
-  } else { ctx.fillStyle = '#12466e'; ctx.fillRect(fx, fy, fw, fh); }
-  /* スクリーンの枠 */
-  ctx.strokeStyle = '#8b949f'; ctx.lineWidth = 2; ctx.strokeRect(fx + 1, fy + 1, fw - 2, fh - 2);
+  const src = image.naturalWidth ? (fmt.soft ? softened() : image) : null;
+  if (wide) room(src, W, H, fmt);
+  else {
+    if (src) {
+      ctx.drawImage(src, ...cover(fw / fh), fx, fy, fw, fh);
+      if (fmt.sides) { wing(src, -1, W, fx, fy, fh, H); wing(src, 1, W, fx, fy, fh, H); }
+    } else { ctx.fillStyle = '#12466e'; ctx.fillRect(fx, fy, fw, fh); }
+    /* スクリーンの枠 */
+    ctx.strokeStyle = '#8b949f'; ctx.lineWidth = 2; ctx.strokeRect(fx + 1, fy + 1, fw - 2, fh - 2);
+  }
   const gains = pos ? mix(fmt, pos) : null;
   const levels = fmt.sp.map((s, i) => (gains ? gains[i] : 0));
   if (pos) {
@@ -161,7 +211,7 @@ function draw() {
 }
 function tick() {
   frame = 0;
-  const target = boxRatio(F[run ? run.v : v]), moving = !still.matches && Math.abs(target - shown) >= .005;
+  const target = viewRatio(run ? run.v : v), moving = !still.matches && Math.abs(target - shown) >= .005;
   shown = moving ? lerp(shown, target, .18) : target;
   if (run && performance.now() - run.t0 >= run.sec * 1000) { const next = run.next; finish(); if (next) next(); }
   draw();
@@ -300,7 +350,9 @@ panel.querySelectorAll('[data-scene]').forEach(b => b.addEventListener('click', 
   panel.querySelector('.sndHint').textContent = SCENES[scene].label + '：' + SCENES[scene].hint;
   wakeAudio(); start(v);
 }));
-new MutationObserver(() => { const next = Number(stage.dataset.v); if (next !== v) { v = next; finish(); } wakeDraw(); }).observe(stage, { attributes: true, attributeFilter: ['data-v'] });
+wideBtn.addEventListener('click', () => { wideChoice = !isWide(); canvas.style.transform = ''; wakeDraw(); });
+stage.addEventListener('fxmotion', e => { motion = e.detail; if (isWide()) wakeDraw(); });
+new MutationObserver(() => { const next = Number(stage.dataset.v); if (next !== v) { v = next; wideChoice = null; motion = { roll: 0, bob: 0 }; finish(); } wakeDraw(); }).observe(stage, { attributes: true, attributeFilter: ['data-v'] });
 new MutationObserver(() => { imageAsked = false; loadImage(); wakeDraw(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 if ('IntersectionObserver' in window) new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) wakeDraw(); }).observe(stage);
 if ('ResizeObserver' in window) new ResizeObserver(wakeDraw).observe(box);

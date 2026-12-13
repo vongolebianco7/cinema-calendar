@@ -129,7 +129,7 @@ let motion = { roll: 0, bob: 0 };
 const is4D = () => v === 5 || v === 6;
 /* 画面はほぼ横幅いっぱい。ScreenXだけは左右の壁に広がる分をあける */
 const wideFit = fmt => (fmt.sides ? { sw: .58, top: .11 } : { sw: .93, top: .085 });
-const wideHeight = fmt => wideFit(fmt).top + wideFit(fmt).sw / fmt.ratio + seatsHeight(fmt.seat) + (fmt.sides ? .04 : 0) + (fmt.chips || fmt.blow ? .12 : 0); /* 横幅を1とした高さ */
+const wideHeight = fmt => wideFit(fmt).top + wideFit(fmt).sw / fmt.ratio + seatsHeight(fmt.seat) + (fmt.sides ? -.012 : 0) + (fmt.chips || fmt.blow ? .12 : 0); /* 横幅を1とした高さ */
 const viewRatio = idx => 1 / wideHeight(F[idx]);
 const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 const image = new Image();
@@ -458,7 +458,8 @@ function room(src, W, H, fmt) {
     if (fmt.sides) { wing(src, -1, W, x, y, sh, sh * WALL); wing(src, 1, W, x, y, sh, sh * WALL); }
   } else shape([[x, y], [x + sw, y], [x + sw, y + sh], [x, y + sh]], '#12466e');
   if (fmt.sides) frameWrap(W, x, y, sw, sh, sh * WALL); else frameScreen(x, y, sw, sh);
-  const ground = floor + W * (fmt.sides ? .04 : 0);
+  /* ScreenXは映像に囲まれるので、客席をスクリーンのすぐ前まで寄せる */
+  const ground = floor - W * (fmt.sides ? .012 : 0);
   stage.dataset.floor = (ground / H).toFixed(3); /* 4D演出は客席の高さに合わせる */
   ctx.save();
   if (fmt.sides) {

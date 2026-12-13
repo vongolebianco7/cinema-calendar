@@ -51,8 +51,8 @@ const ICON = {
 };
 panel.innerHTML = '<div class="sndScenes" role="group" aria-label="鳴らす音">' +
   Object.entries(SCENES).map(([k, s], i) => '<button type="button" data-scene="' + k + '" aria-pressed="' + !i + '">' + s.label + '</button>').join('') + '</div>' +
-  '<div class="sndRow"><button type="button" class="sndPlay" aria-label="再生">' + ICON.play + '</button><button type="button" class="sndAB">通常と聞き比べる</button><button type="button" class="sndMute" aria-label="音を出す" aria-pressed="true">' + ICON.on + '</button></div>' +
-  '<p class="sndHint">ヘッドホンで聞くと、前後と上下の違いがわかります</p>';
+  '<div class="sndRow"><button type="button" class="sndPlay" aria-label="再生">' + ICON.play + '</button><button type="button" class="sndAB">通常と聞き比べる</button><button type="button" class="sndMute" aria-label="音を消している" aria-pressed="false">' + ICON.off + '</button></div>' +
+  '<p class="sndHint">右のスピーカーを押すと音が出ます。ヘッドホンがおすすめです</p>';
 stage.after(panel);
 const playBtn = panel.querySelector('.sndPlay'), abBtn = panel.querySelector('.sndAB'), muteBtn = panel.querySelector('.sndMute');
 
@@ -232,6 +232,7 @@ const wakeDraw = () => { if (!frame) frame = requestAnimationFrame(tick); };
 let ctxA = null, live = [], master = null;
 const soundOn = () => muteBtn.getAttribute('aria-pressed') === 'true';
 function wakeAudio() {
+  if (!soundOn()) return; /* 音を出すと決めるまで、端末の音声には触れない */
   if (!ctxA) {
     try {
       if (navigator.audioSession) navigator.audioSession.type = 'playback'; /* iPhoneのマナーモードでも鳴らす */
@@ -345,13 +346,14 @@ function start(idx, label, next) {
 /* ---------- 操作 ---------- */
 playBtn.addEventListener('click', () => { if (run) { finish(); return; } wakeAudio(); start(v); });
 abBtn.addEventListener('click', () => {
+  if (!soundOn()) muteBtn.click(); /* 「聞き比べる」は音を聞く操作なので、ここで音を出す */
   wakeAudio();
   const mine = v || 1;
   start(0, '① 通常', () => start(mine, '② ' + F[mine].name));
 });
 muteBtn.addEventListener('click', () => {
   const on = !soundOn(); muteBtn.setAttribute('aria-pressed', String(on)); muteBtn.setAttribute('aria-label', on ? '音を出す' : '音を消している'); muteBtn.innerHTML = on ? ICON.on : ICON.off;
-  if (!on) hush(); else wakeAudio();
+  if (!on) hush(); else { wakeAudio(); if (run) start(v); }
 });
 panel.querySelectorAll('[data-scene]').forEach(b => b.addEventListener('click', () => {
   scene = b.dataset.scene;

@@ -568,8 +568,17 @@
     // While the phone keyboard is up, the poster, input and candidates are fitted into the area above it.
     const view = doc.defaultView;
     const viewport = view && view.visualViewport;
+    // iOS can put the keyboard away without blurring the input, so watch the height as well.
+    let restingHeight = 0;
+    let keyboardSeen = false;
     function fitViewport() {
       if (!viewport || container.dataset.typing !== 'true') return;
+      if (viewport.height < restingHeight - 150) keyboardSeen = true;
+      else if (keyboardSeen && viewport.height > restingHeight - 60) {
+        input.blur?.();
+        setTyping(false);
+        return;
+      }
       container.style.setProperty('--quiz-top', viewport.offsetTop + 'px');
       container.style.setProperty('--quiz-height', viewport.height + 'px');
     }
@@ -577,6 +586,10 @@
       const active = Boolean(on && viewport && view.matchMedia && view.matchMedia('(pointer: coarse)').matches);
       const was = container.dataset.typing === 'true';
       container.dataset.typing = String(active);
+      if (active && !was) {
+        restingHeight = viewport.height;
+        keyboardSeen = false;
+      }
       if (active) fitViewport();
       else if (was) view.scrollTo(0, 0);
     }
@@ -790,7 +803,9 @@
     input.addEventListener('focus', () => setTyping(true));
     input.addEventListener('blur', () => view?.setTimeout(() => { if (doc.activeElement !== input) setTyping(false); }, 150));
     // Tapping these must not close the keyboard first, or the layout moves from under the finger.
-    for (const node of [submit, canvas, suggestions]) node.addEventListener('mousedown', event => event.preventDefault());
+    for (const node of [submit, suggestions]) node.addEventListener('mousedown', event => event.preventDefault());
+    // Only tiles are tapped while typing; on other posters a tap closes the keyboard.
+    canvas.addEventListener('mousedown', event => { if (mode === 'tiles') event.preventDefault(); });
     canvas.addEventListener('click', event => {
       if (mode !== 'tiles') return;
       const box = canvas.getBoundingClientRect();

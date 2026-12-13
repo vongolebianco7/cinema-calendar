@@ -458,7 +458,7 @@ function sound(kind, idx, sec) {
   if (!ctxA || !soundOn()) return;
   const fmt = F[idx], t0 = ctxA.currentTime + .05, v0 = voice(kind, t0, sec, i => heardHeight(fmt, SPOTS[i])), path = SCENES[kind].path;
   const N = 60, keys = Array.from({ length: N + 1 }, (_, i) => i / N), times = keys.map(k => t0 + k * sec), points = keys.map(path);
-  const comp = node('createDynamicsCompressor'), level = node('createGain', { gain: 1.3 });
+  const comp = node('createDynamicsCompressor'), level = node('createGain', { gain: kind === 'demo' ? .92 : 1.3 });
   master = node('createGain'); master.connect(level).connect(comp).connect(ctxA.destination);
   const dry = node('createGain', { gain: 1 - fmt.wet });
   v0.out.connect(dry);

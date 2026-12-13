@@ -104,3 +104,4 @@ html body .ratioSlider .fmtLinks a.screenLink[data-fmt="Dolby Cinema"]:not([hidd
 :root:root:root body .ratioSlider .f3dTop .ratioPresets button[data-v][aria-pressed=true]{outline:2px solid var(--text)!important;outline-offset:2px!important;box-shadow:none!important}
 /* 画角はスクリーンの上に書くので、見出しの右には重ねて出さない */
 .ratioSlider #ratioSliderValue{display:none}
+.ratioSlider .fmtGuide dd{min-height:1.6em}

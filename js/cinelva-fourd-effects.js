@@ -30,40 +30,46 @@
   }
   // 演出は客席のあたりに細かく出し、スクリーンの映像は隠さない。top は客席の始まる高さ。
   const zone = h => { const top = h * (Number(stage.dataset.floor) || .66); return [top, h - top]; };
-  // 風: 客席の間を抜ける細く短い筋。
+  // 客席の列(奥から手前)。y は列の高さ、s は座席の大きさ。
+  const rows = (w, h) => (stage.dataset.rows || '.66:.074,.74:.094').split(',').map(v => { const [y, s] = v.split(':').map(Number); return { y: y * h, s: s * w }; });
+  // 風: どの列の間も抜ける細く短い筋。
   function wind(w, h, t) {
-    const [top, tall] = zone(h), gust = .5 + .5 * Math.abs(Math.sin(t * 2.4));
+    const list = rows(w, h), gust = .5 + .5 * Math.abs(Math.sin(t * 2.4));
     ctx.lineCap = 'round';
-    for (let i = 0; i < 22; i++) {
-      const len = w * (.05 + rnd(i) * .09), x = ((t * (.7 + rnd(i + 9) * .6) + rnd(i + 3)) % 1.3) * w - len, y = top + tall * (.04 + rnd(i + 5) * .66);
-      const g = ctx.createLinearGradient(x, 0, x + len, 0);
-      g.addColorStop(0, 'rgba(220,240,255,0)'); g.addColorStop(1, 'rgba(220,240,255,' + (.5 * gust).toFixed(2) + ')');
-      ctx.strokeStyle = g; ctx.lineWidth = .7 + rnd(i + 7) * .7;
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + len / 2, y - 3, x + len, y); ctx.stroke();
-    }
+    list.forEach((row, r) => {
+      for (let n = 0; n < 12; n++) {
+        const i = r * 20 + n, len = w * (.05 + rnd(i) * .09), x = ((t * (.7 + rnd(i + 9) * .6) + rnd(i + 3)) % 1.3) * w - len, y = row.y + row.s * (rnd(i + 5) * 1.2);
+        const g = ctx.createLinearGradient(x, 0, x + len, 0);
+        g.addColorStop(0, 'rgba(220,240,255,0)'); g.addColorStop(1, 'rgba(220,240,255,' + (.55 * gust).toFixed(2) + ')');
+        ctx.strokeStyle = g; ctx.lineWidth = .7 + rnd(i + 7) * .7;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + len / 2, y - 3, x + len, y); ctx.stroke();
+      }
+    });
   }
-  // 首元の風: 座席の頭の高さから、小さな空気の粒が左右に短く吹き出す。
+  // 首元の風: 各列の頭の高さから、小さな空気の粒が左右に短く吹き出す。
   function air(w, h, t) {
-    const [top, tall] = zone(h);
-    for (let s = 0; s < 6; s++) for (let i = 0; i < 12; i++) {
-      const p = (t * 1.2 + rnd(s * 20 + i)) % 1, side = i % 2 ? 1 : -1, cx = w * (.1 + s * .16);
-      const x = cx + side * (w * .008 + p * w * .035), y = top + tall * (.3 + (s % 2) * .1) - p * tall * .12 + (rnd(i + s) - .5) * 8;
-      ctx.fillStyle = 'rgba(215,245,255,' + (.75 * (1 - p)).toFixed(2) + ')';
-      ctx.beginPath(); ctx.arc(x, y, .6 + p * 1.2, 0, 7); ctx.fill();
-    }
+    rows(w, h).forEach((row, r) => {
+      for (let n = 0; n < 6; n++) for (let i = 0; i < 9; i++) {
+        const seed = r * 60 + n * 10 + i, p = (t * 1.2 + rnd(seed)) % 1, side = i % 2 ? 1 : -1, cx = w * (.1 + n * .16);
+        const x = cx + side * (w * .008 + p * w * .03), y = row.y + row.s * .35 - p * row.s * .5 + (rnd(seed + 3) - .5) * 6;
+        ctx.fillStyle = 'rgba(215,245,255,' + (.8 * (1 - p)).toFixed(2) + ')';
+        ctx.beginPath(); ctx.arc(x, y, .6 + p * 1.2, 0, 7); ctx.fill();
+      }
+    });
   }
-  // 水しぶき: 前の座席の背から細かな霧が上がって落ちる。
+  // 水しぶき: すべての列で、前の座席の背から細かな霧が上がって落ちる。
   function water(w, h, t) {
-    const [top, tall] = zone(h);
     ctx.lineCap = 'round';
-    for (let i = 0; i < 230; i++) {
-      const s = i % 6, q = (t * 1.1 + rnd(s + 50) * .25 + rnd(i + 6) * .18) % 1;
-      const vx = (rnd(i) - .5) * w * .11, vy = tall * (.5 + rnd(i + 2) * .6), g = tall * 1.3;
-      const at = u => [w * (.1 + s * .16) + vx * u, top + tall * .52 - vy * u + g * u * u];
-      const [x, y] = at(q), [px, py] = at(Math.max(0, q - .025));
-      ctx.strokeStyle = 'rgba(220,244,255,' + ((1 - q) * (.7 + rnd(i + 8) * .3)).toFixed(2) + ')'; ctx.lineWidth = .8 + rnd(i + 4) * 1;
-      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke();
-    }
+    rows(w, h).forEach((row, r) => {
+      for (let n = 0; n < 190; n++) {
+        const i = r * 200 + n, s = n % 6, q = (t * 1.1 + rnd(s + r * 7 + 50) * .25 + rnd(i + 6) * .18) % 1;
+        const vx = (rnd(i) - .5) * row.s * 1.8, vy = row.s * (1.6 + rnd(i + 2) * 2), g = row.s * 4;
+        const at = u => [w * (.1 + s * .16 + (r % 2) * .04) + vx * u, row.y + row.s * .7 - vy * u + g * u * u];
+        const [x, y] = at(q), [px, py] = at(Math.max(0, q - .03));
+        ctx.strokeStyle = 'rgba(220,244,255,' + ((1 - q) * (.7 + rnd(i + 8) * .3)).toFixed(2) + ')'; ctx.lineWidth = .7 + rnd(i + 4) * .9;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke();
+      }
+    });
   }
   // 閃光: 左右の壁の小さな照明がやわらかく光る。点滅は1秒に1回未満に抑える。
   function light(w, h, t) {

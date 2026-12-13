@@ -429,6 +429,25 @@ function wall(W, H, floor) {
   shape([[0, floor], [W, floor], [W, H], [0, H]], shade(floor, H, ['#2b303c', '#3a404e']));
   shape([[0, floor], [W, floor], [W, floor + 2], [0, floor + 2]], '#4a5162');
 }
+/* 画角の表示: スクリーンの幅を示す細い線の中央に、その形の小さな図と数字を置く */
+function aspectTag(W, x, y, w, ratio) {
+  const text = ratio.toFixed(2) + ' : 1', high = 20, mid = y - 16, iconH = 9, iconW = iconH * ratio;
+  ctx.save();
+  ctx.font = '600 12px system-ui'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  const wide = iconW + ctx.measureText(text).width + 27, left = W / 2 - wide / 2;
+  ctx.lineWidth = 1;
+  for (const [from, to] of [[x, left - 7], [x + w, left + wide + 7]]) {
+    const g = ctx.createLinearGradient(from, 0, to, 0);
+    g.addColorStop(0, 'rgba(214,224,240,.55)'); g.addColorStop(1, 'rgba(214,224,240,.12)');
+    ctx.strokeStyle = g; ctx.beginPath(); ctx.moveTo(from, mid); ctx.lineTo(to, mid); ctx.stroke();
+    ctx.strokeStyle = 'rgba(214,224,240,.55)'; ctx.beginPath(); ctx.moveTo(from, mid - 4); ctx.lineTo(from, mid + 4); ctx.stroke();
+  }
+  ctx.beginPath(); ctx.roundRect(left, mid - high / 2, wide, high, high / 2);
+  ctx.fillStyle = 'rgba(10,12,18,.88)'; ctx.fill(); ctx.strokeStyle = 'rgba(214,224,240,.28)'; ctx.stroke();
+  ctx.strokeStyle = '#8fd0ff'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.roundRect(left + 10, mid - iconH / 2, iconW, iconH, 1.5); ctx.stroke();
+  ctx.fillStyle = '#eef3fb'; ctx.fillText(text, left + 17 + iconW, mid + .5);
+  ctx.restore();
+}
 /* 画質の違い(明るさ・コントラスト)はスクリーンの映像だけに重ねる。座席や壁の色は方式で変えない */
 function tone(fmt, src, crop, x, y, w, h) {
   ctx.save();
@@ -463,11 +482,7 @@ function room(src, W, H, fmt) {
     if (fmt.sides) { wing(src, -1, W, x, y, sh, sh * WALL); wing(src, 1, W, x, y, sh, sh * WALL); }
   } else shape([[x, y], [x + sw, y], [x + sw, y + sh], [x, y + sh]], '#12466e');
   if (fmt.sides) frameWrap(W, x, y, sw, sh, sh * WALL); else frameScreen(x, y, sw, sh);
-  /* スクリーンのすぐ上に、その方式の画角を書く */
-  ctx.save(); ctx.font = '800 13px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 4; ctx.fillStyle = '#fff';
-  ctx.fillText(fmt.ratio.toFixed(2) + ':1', W / 2, y - 8);
-  ctx.restore();
+  aspectTag(W, x, y, sw, fmt.ratio);
   /* ScreenXは映像に囲まれるので、客席をスクリーンのすぐ前まで寄せる */
   const ground = floor - W * (fmt.sides ? .012 : 0);
   stage.dataset.floor = (ground / H).toFixed(3); /* 4D演出は客席の高さに合わせる */

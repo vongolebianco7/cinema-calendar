@@ -33,7 +33,12 @@ const SCENES = {
   check: { label: '方向テスト', hint: '左 → 右 → うしろ → 真上 の順に鳴る', sec: 7, path: k => SPOTS[Math.min(3, Math.floor(k * 4))] },
   jet: { label: 'ジェット機', hint: 'うしろ → 頭の真上 → 正面', sec: 6, path: k => along([[-4, 8, 8], [-1.5, 8.5, 4.5], [0, 8.6, 1.5], [1, 6, -3], [2, 3.5, -8]], k) },
   siren: { label: 'サイレン', hint: '右うしろ → 目の前 → 左へ', sec: 6, path: k => along([[6.5, 2.4, 7], [6, 2.4, 2], [1.5, 2.4, -1.5], [-5, 2.4, -.5], [-6.8, 2.4, 6]], k) },
-  wave: { label: '波', hint: 'まわりを2周', sec: 8, path: k => { const a = k * Math.PI * 4; return [5.5 * Math.sin(a), 2, 1.5 - 5.5 * Math.cos(a)]; } },
+  demo: { label: '体験デモ', hint: '左 → 右 → 上 → 針の落ちる音 → ジェットの轟音', sec: 13, path: k => {
+    const t = k * 13;
+    if (t < 6) return SPOTS[t < 2 ? 0 : t < 4 ? 1 : 3];
+    if (t < 8) return [2.5, .5, -1];
+    return along([[-4, 8, 8], [-1, 8.6, 3], [1, 8, 0], [2, 4, -8]], Math.min(1, (t - 8) / 5));
+  }, caption: k => { const t = k * 13; return t < 2 ? '左から' : t < 4 ? '右から' : t < 6 ? '上から' : t < 8 ? '針が落ちる小さな音' : 'ジェットの轟音'; } },
   bird: { label: '鳥', hint: '頭の上を飛び回る', sec: 7, path: k => [5 * Math.sin(k * 9.2), 6.6 + 1.6 * Math.sin(k * 21), 1.5 + 4.5 * Math.sin(k * 14 + 1)] }
 };
 
@@ -349,8 +354,8 @@ function draw() {
   bar.hidden = is4D();
   box.dataset.speakers = String(fmt.sp.length); box.dataset.lit = String(lit);
   const overhead = fmt.sp.filter(s => s[1] > 8).length;
-  const noCeiling = pos && pos[1] > 7.5 && heardHeight(F[run.v], pos) < 7;
-  nowLabel.textContent = pos ? (run.label ? run.label + '｜' : '') + '音は ' + where(pos) + (noCeiling ? '（この方式は上から出ない）' : '') : 'スピーカー ' + fmt.sp.length + '・天井 ' + overhead;
+  const noCeiling = pos && pos[1] > 7.5 && !(run.scene === 'demo' && k * 13 >= 8) && heardHeight(F[run.v], pos) < 7;
+  nowLabel.textContent = pos ? (run.label ? run.label + '｜' : '') + (SCENES[run.scene].caption ? SCENES[run.scene].caption(k) : '音は ' + where(pos)) + (noCeiling ? '（この方式は上から出ない）' : '') : 'スピーカー ' + fmt.sp.length + '・天井 ' + overhead;
 }
 function tick() {
   frame = 0;
@@ -407,13 +412,17 @@ function voice(kind, t0, sec, lift) {
     for (let i = 0; i * .65 < sec; i++) o.frequency.setValueAtTime(i % 2 ? 770 : 960, t0 + i * .65);
     o.connect(soft).connect(out);
     env.linearRampToValueAtTime(.18, t0 + .3); env.setValueAtTime(.18, t0 + sec - .5); env.linearRampToValueAtTime(0, t0 + sec);
-  } else if (kind === 'wave') {
-    const low = node('createBiquadFilter', { type: 'lowpass', frequency: 600 });
-    noise().connect(low).connect(out);
-    for (let i = 0; i < 4; i++) { const at = t0 + i * sec / 4, len = sec / 4;
-      env.linearRampToValueAtTime(.9, at + len * .45); env.linearRampToValueAtTime(.18, at + len * .98);
-      low.frequency.setValueAtTime(500, at); low.frequency.linearRampToValueAtTime(4200, at + len * .45); low.frequency.linearRampToValueAtTime(500, at + len * .98); }
-    env.linearRampToValueAtTime(0, t0 + sec);
+  } else if (kind === 'demo') {
+    /* 合図の音を3か所 → 針が落ちる音 → 轟音。小さい音と大きい音の差を聞かせる */
+    env.setValueAtTime(1, t0);
+    const tone = (type, freq, at, peak, len) => { const o = osc(type, freq), g = node('createGain', { gain: 0 }); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(peak, at + .008); g.gain.exponentialRampToValueAtTime(.001, at + len); o.connect(g).connect(out); };
+    [0, 2, 4].forEach((at, i) => { const base = i === 2 ? 660 * (1 + Math.max(0, lift(3) - 3) / 5) : 660; tone('sine', base, t0 + at + .15, .7, 1.4); tone('sine', base * 1.5, t0 + at + .15, .35, 1.1); tone('triangle', base * 2, t0 + at + .15, .2, .6); });
+    [[6.5, .16], [6.95, .09], [7.22, .05], [7.38, .03]].forEach(([at, peak]) => { tone('sine', 5200, t0 + at, peak, .22); tone('sine', 7900, t0 + at, peak * .6, .12); });
+    const low = node('createBiquadFilter', { type: 'lowpass', frequency: 300 }), whine = osc('sawtooth', 1800), wg = node('createGain', { gain: .05 }), jet = node('createGain', { gain: 0 });
+    low.frequency.setValueAtTime(300, t0 + 8); low.frequency.exponentialRampToValueAtTime(8000, t0 + 10.5); low.frequency.exponentialRampToValueAtTime(400, t0 + sec);
+    whine.frequency.setValueAtTime(2000, t0 + 8); whine.frequency.exponentialRampToValueAtTime(700, t0 + sec);
+    jet.gain.setValueAtTime(0, t0 + 8); jet.gain.linearRampToValueAtTime(1.6, t0 + 10.5); jet.gain.linearRampToValueAtTime(0, t0 + sec);
+    noise().connect(low).connect(jet); whine.connect(wg).connect(jet); jet.connect(out);
   } else {
     const o = osc('sine', 3200); o.connect(out);
     for (let at = t0 + .1; at < t0 + sec - .4; at += .5 + Math.random() * .2) for (let c = 0; c < 3; c++) {
@@ -468,12 +477,12 @@ function sound(kind, idx, sec) {
   }
   const room = node('createConvolver'), wet = node('createGain', { gain: fmt.wet });
   room.buffer = noiseBuffer(fmt.tail, true); v0.out.connect(room).connect(wet).connect(master);
-  if (kind === 'jet' || kind === 'wave') {
+  if (kind === 'jet' || kind === 'demo') {
     /* 重低音 */
     const low = node('createBiquadFilter', { type: 'lowpass', frequency: 110 }), sub = node('createGain', { gain: fmt.sub * 2.2 }), rumble = node('createOscillator', { type: 'sine', frequency: 46 }), rg = node('createGain', { gain: .5 });
     v0.out.connect(low).connect(sub).connect(master);
-    const bed = node('createGain');
-    bed.gain.setValueAtTime(0, t0); bed.gain.linearRampToValueAtTime(fmt.sub * .6, t0 + sec * .45); bed.gain.linearRampToValueAtTime(0, t0 + sec);
+    const bed = node('createGain'), from = kind === 'demo' ? t0 + 8 : t0; /* デモは轟音の場面だけ重低音を足す */
+    bed.gain.setValueAtTime(0, t0); bed.gain.setValueAtTime(0, from); bed.gain.linearRampToValueAtTime(fmt.sub * .6, from + (t0 + sec - from) * .5); bed.gain.linearRampToValueAtTime(0, t0 + sec);
     rumble.connect(rg).connect(bed).connect(master); v0.src.push(rumble);
   }
   v0.src.forEach(s => { s.start(t0); s.stop(t0 + sec + .1); });

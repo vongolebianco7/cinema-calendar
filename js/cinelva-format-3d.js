@@ -69,7 +69,9 @@ presets.before(top);
 top.append(presets, room3d);
 if (root.dataset.sound) room3d.querySelector('.f3dSound').textContent = root.dataset.sound;
 const spk = room3d.querySelector('.spkCanvas'), sctx = spk.getContext('2d');
-const canvas = box.querySelector('canvas'), ctx = canvas.getContext('2d'), nowLabel = room3d.querySelector('.f3dNow');
+const canvas = box.querySelector('canvas'), screenCtx = canvas.getContext('2d'), nowLabel = room3d.querySelector('.f3dNow');
+/* 客席は別の画像に描いておくことがあるので、描き先は切り替えられる */
+let ctx = screenCtx, stands = null;
 /* ---------- 状態 ---------- */
 let v = Number(stage.dataset.v || 4), visible = true, frame = 0;
 /* 画面の境目が画像の端に見えないよう、スクリーンのまわりに壁・天井・床を少しだけ描く。長さは横幅を1とした値 */
@@ -78,7 +80,7 @@ let shown = 0;
 let motion = { roll: 0, bob: 0 };
 const is4D = () => v === 5 || v === 6;
 /* 画面はほぼ横幅いっぱい。ScreenXだけは左右の壁に広がる分をあける */
-const WIDE_SEATS = .37; /* 座席はスクリーンの下の枠にかからない位置(4D系が傾いても当たらない) */
+const WIDE_SEATS = .33; /* 座席はスクリーンの下の枠にかからない位置(4D系が傾いても当たらない) */
 const wideFit = fmt => (fmt.sides ? { sw: .68, top: .11 } : { sw: .93, top: .085 });
 const wideHeight = fmt => wideFit(fmt).top + wideFit(fmt).sw / fmt.ratio + WIDE_SEATS + (fmt.sides ? .04 : 0) + (fmt.chips ? .12 : 0); /* 横幅を1とした高さ */
 const viewRatio = idx => 1 / wideHeight(F[idx]);
@@ -205,12 +207,17 @@ function frontCrop(fmt, ratio) {
 function wing(src, side, W, wide, top, inner, outer) {
   const [sx, , sw] = cover(F[v].ratio), [, sy, , sh] = frontCrop(F[v], F[v].ratio), n = 24, mid = top + inner / 2;
   wide -= 5; /* 正面の枠とほぼ接して、左右が手前へ回り込む */
+  /* 帯の段差が出ないよう、壁の台形で切り抜いてから貼る */
+  ctx.save(); ctx.beginPath();
+  const edge = side < 0 ? wide : W - wide, far0 = side < 0 ? -2 : W + 2;
+  ctx.moveTo(edge, mid - inner / 2); ctx.lineTo(far0, mid - outer / 2); ctx.lineTo(far0, mid + outer / 2); ctx.lineTo(edge, mid + inner / 2); ctx.closePath(); ctx.clip();
   for (let i = 0; i < n; i++) {
-    const k = i / n, h = inner + (outer - inner) * k, x = side < 0 ? wide - (k * wide) - wide / n : W - wide + k * wide;
+    const k = i / n, h = inner + (outer - inner) * (i + 1) / n + 2, x = side < 0 ? wide - (k * wide) - wide / n : W - wide + k * wide;
     const from = side < 0 ? sx + sw * SIDE * (1 - (i + 1) / n) : sx + sw * (1 - SIDE + SIDE * k);
     ctx.drawImage(src, from, sy, sw * SIDE / n, sh, x, mid - h / 2, wide / n + .6, h);
     ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = .45; ctx.drawImage(src, from, sy, sw * SIDE / n, sh, x, mid - h / 2, wide / n + .6, h); ctx.restore();
   }
+  ctx.restore();
   /* 縁のデザインは正面のスクリーンと同じ(黒い縁と細い枠)。手前側は画面の外まで続く */
   const a = side < 0 ? wide : W - wide, b = side < 0 ? -8 : W + 8, out = side < 0 ? 1 : -1;
   const slope = (outer - inner) / 2 / wide, far = 8 * slope;
@@ -332,37 +339,53 @@ function room(src, W, H, fmt) {
     if (fmt.sides) { wing(src, -1, W, x, y, sh, sh * 2.25); wing(src, 1, W, x, y, sh, sh * 2.25); }
   } else shape([[x, y], [x + sw, y], [x + sw, y + sh], [x, y + sh]], '#12466e');
   frameScreen(x, y, sw, sh);
-  seats(W, H, floor + W * (fmt.sides ? .04 : 0), is4D());
+  const ground = floor + W * (fmt.sides ? .04 : 0);
+  if (is4D()) seats(W, H, ground, true); else stillSeats(W, H, ground);
 }
-/* 自分は前から3列目。前の2列に観客が座り、自分の列は左右の席が手前にのぞく。
- * 段床は奥(スクリーン側)が低く、段の縁と中央の通路に足元灯を置く */
+/* 自分は前から3列目の中央。前の2列は端から端まで観客が並び、列は画面の外まで続く。
+ * 段床は奥(スクリーン側)が低く、段の縁と左右の通路に足元灯を置く */
 function seats(W, H, floor, moving) {
-  const rows = [{ y: .04, s: .082 }, { y: .12, s: .12 }, { y: .24, s: .2 }];
-  const aisle = W * .03; /* 中央通路の半分の幅 */
+  const rows = [{ y: .035, s: .048 }, { y: .098, s: .066 }, { y: .2, s: .12 }];
+  const aisles = [.13, .87];
   rows.forEach((row, i) => {
     const top = floor + W * (row.y + row.s * 1.12);
     shape([[0, top], [W, top], [W, H], [0, H]], shade(top, top + W * .12, [['#282d38', '#2d323e', '#333946'][i], '#181b23']));
     ctx.fillStyle = ['#3a404e', '#454c5b', '#515969'][i]; ctx.fillRect(0, top, W, Math.max(2, W * .007));
-    for (const side of [-1, 1]) {
-      const x = W / 2 + side * aisle;
-      glow(x, top + W * .004, W * .018, 'rgba(255,196,90,.85)', 'rgba(255,196,90,0)');
-      block(x - W * .004, top, W * .008, W * .006, W * .002, '#ffd88a');
+    for (const k of aisles) {
+      glow(W * k, top + W * .004, W * .018, 'rgba(255,196,90,.85)', 'rgba(255,196,90,0)');
+      block(W * k - W * .004, top, W * .008, W * .006, W * .002, '#ffd88a');
     }
   });
-  /* 前の2列。数字は観客の髪型で、0は空席 */
-  const audience = [[[0, 3, 0, 2], [5, 0, 4, 0]], [[0, 6, 0], [1, 0, 7]]];
+  /* 観客の有無と髪型は席の番号で決める(0は空席) */
+  const guest = n => ((n * 7 + 3) % 10 < 7 ? 1 + (n * 5) % 7 : 0);
   [0, 1].forEach(r => {
     const s = W * rows[r].s, y = floor + W * rows[r].y, pitch = s * 1.04;
-    [-1, 1].forEach((side, block4) => {
-      const guests = audience[r][block4], n = moving ? 4 : guests.length;
-      const cx = W / 2 + side * (aisle + W * .006 + pitch * n / 2);
-      if (moving) unit(cx, y, s, true, guests);
-      else guests.forEach((guest, i) => chair(cx + (i - (n - 1) / 2) * pitch, y, s, false, guest));
-    });
+    if (moving) {
+      const wide = pitch * 4 + s * .3;
+      for (let u = -3; u <= 3; u++) unit(W / 2 + u * wide, y, s, true, [0, 1, 2, 3].map(i => guest(r * 40 + (u + 3) * 4 + i)));
+      return;
+    }
+    const half = Math.ceil(W / 2 / pitch);
+    for (let i = -half; i <= half; i++) {
+      const cx = W / 2 + (i + (r ? .5 : 0)) * pitch;
+      if (aisles.some(k => Math.abs(cx - W * k) < pitch * .5)) continue;
+      chair(cx, y, s, false, guest(r * 40 + i + half));
+    }
   });
-  /* 自分の列(3列目): 中央の自分の席は描かず、両隣の背もたれが手前にのぞく */
-  const mine = rows[2];
-  for (const x of [.1, .9]) chair(W * x, floor + W * mine.y, W * mine.s, moving, 0);
+  /* 自分の列(3列目): 中央の自分の席のまわりは空け、両側の背もたれと観客が手前にのぞく */
+  const mine = rows[2], s = W * mine.s;
+  [[.05, 3], [.2, 0], [.8, 6], [.95, 0]].forEach(([x, who]) => chair(W * x, floor + W * mine.y, s, moving, who));
+}
+/* 動かない客席は一度だけ描いて使い回す(映像を毎回描き直すぶん、ここは軽くする) */
+function stillSeats(W, H, floor) {
+  const dpr = canvas.width / W, key = [canvas.width, canvas.height, Math.round(floor)].join();
+  if (!stands || stands.key !== key) {
+    const layer = document.createElement('canvas'); layer.width = canvas.width; layer.height = canvas.height;
+    ctx = layer.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    seats(W, H, floor, false);
+    ctx = screenCtx; stands = { key, layer };
+  }
+  ctx.drawImage(stands.layer, 0, 0, W, H);
 }
 
 /* ---------- スピーカーの立体図 ---------- */

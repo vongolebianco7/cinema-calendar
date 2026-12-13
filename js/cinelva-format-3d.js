@@ -36,9 +36,9 @@ const F = [
 /* 音の迫力(弾ける光の大きさ)。通常を控えめに、音響を売りにする方式ほど大きく見せる */
 [.5, 1, .75, 1, 1, .65, .65, .55].forEach((p, i) => { F[i].power = p; });
 /* 客席の大きさと数は方式でそろえる。4DXとMX4Dは座席が大きく数が少ないので別にする */
-[.9, .9, .9, .9, .9, 1.2, 1.2, .9].forEach((k, i) => { F[i].seat = k; });
-const rowsOf = k => { const a = .062 * k, b = .09 * k, y = .022 + a * .35 + a * 1.2; return [{ y: .022 + a * .35, s: a }, { y, s: b }]; };
-const seatsHeight = k => { const last = rowsOf(k)[1]; return last.y + last.s * 1.36; };
+[.74, .74, .74, .74, .74, 1, 1, .74].forEach((k, i) => { F[i].seat = k; });
+const rowsOf = k => { const a = .058 * k, b = .074 * k, c = .094 * k, y0 = .022 + a * .35, y1 = y0 + a * 1.2, y2 = y1 + b * 1.2; return [{ y: y0, s: a }, { y: y1, s: b }, { y: y2, s: c }]; };
+const seatsHeight = k => { const last = rowsOf(k)[2]; return last.y + last.s * 1.36; };
 const lerp = (a, b, k) => a + (b - a) * k;
 /* 動き回る効果音の位置。天井のある方式だけ、頭の上まで持ち上がる */
 function flight(fmt, t) {
@@ -50,7 +50,7 @@ function ensemble(fmt, t) {
   const mover = mix(fmt, flight(fmt, t)), loud = [];
   fmt.sp.forEach((s, i) => {
     const ch = s[3], front = s[2] < -7;
-    const own = (front ? .16 : .06) + (front ? .08 : .05) * Math.sin(t * (front ? 5.2 : 2.4) + ch * 1.9);
+    const own = (front ? .3 : .17) + (front ? .18 : .12) * Math.sin(t * (front ? 5.2 : 2.4) + ch * 1.9);
     loud[ch] = Math.max(loud[ch] || 0, Math.min(1, Math.max(0, own + mover[i] * 1.6)));
   });
   return fmt.sp.map(s => loud[s[3]]);
@@ -65,6 +65,20 @@ stage.prepend(box);
 /* 4D演出の切り替えは客席の上に重ねる */
 const fx = document.getElementById('fxChips');
 if (fx) stage.append(fx);
+/* IMAXは「本来の画角」と「拡大上映(額縁)」を大きな画面で切り替えて比べる */
+let blow = false;
+const dmr = document.createElement('div');
+dmr.className = 'fxChips dmrChips'; dmr.id = 'imax-upscale'; dmr.setAttribute('role', 'group'); dmr.setAttribute('aria-label', 'IMAXの上映のしかた');
+dmr.innerHTML = '<button type="button" data-blow="0">IMAX本来の画角</button><button type="button" data-blow="1">拡大上映（額縁）</button>';
+stage.append(dmr);
+const isImax = i => i >= 2 && i <= 4;
+function setBlow(on) {
+  blow = on; dmr.hidden = !isImax(v);
+  dmr.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.blow === '1') === blow)));
+  explain(v); wakeDraw();
+}
+dmr.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setBlow(b.dataset.blow === '1'); });
+window.showUpscale = () => { window.showFormat?.(3); v = 3; setBlow(true); stage.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
 const room3d = document.createElement('div');
 room3d.className = 'spkWin';
 room3d.innerHTML = '<div class="spkHead"><p class="spkTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9q2.2 3 0 6M18.6 6.5q4.2 5.5 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>音響</b><span class="spkWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></p><p class="f3dSound" id="fmtSound"></p><p class="f3dNow" aria-live="polite"></p><p class="spkKey"><span><i class="ball"></i>音が聞こえる位置</span><span><i class="box"></i>鳴らすスピーカー</span></p></div><canvas class="spkCanvas" role="img" aria-label="劇場を斜めうしろから見たスピーカーの配置と音の動き"></canvas>';
@@ -93,7 +107,8 @@ const note = document.createElement('dl');
 note.className = 'fmtGuide';
 stage.after(note);
 function explain(i) {
-  note.replaceChildren(...GUIDE[i].map(([term, ...lines]) => {
+  const extra = blow && isImax(i) ? [['拡大上映', 'IMAX向けに作られていない作品', '通常と同じ絵を大きく映すだけ', '上下に黒い縁が残る']] : [];
+  note.replaceChildren(...GUIDE[i].concat(extra).map(([term, ...lines]) => {
     const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
     dt.textContent = term;
     dd.append(...lines.map(text => { const line = document.createElement('span'); line.textContent = text; return line; }));
@@ -102,6 +117,7 @@ function explain(i) {
 }
 
 /* ---------- 状態 ---------- */
+[2, 3, 4].forEach(i => { F[i].blow = 1; });
 let v = Number(stage.dataset.v || 4), visible = true, frame = 0;
 /* 画面の境目が画像の端に見えないよう、スクリーンのまわりに壁・天井・床を少しだけ描く。長さは横幅を1とした値 */
 let shown = 0;
@@ -110,7 +126,7 @@ let motion = { roll: 0, bob: 0 };
 const is4D = () => v === 5 || v === 6;
 /* 画面はほぼ横幅いっぱい。ScreenXだけは左右の壁に広がる分をあける */
 const wideFit = fmt => (fmt.sides ? { sw: .68, top: .11 } : { sw: .93, top: .085 });
-const wideHeight = fmt => wideFit(fmt).top + wideFit(fmt).sw / fmt.ratio + seatsHeight(fmt.seat) + (fmt.sides ? .04 : 0) + (fmt.chips ? .12 : 0); /* 横幅を1とした高さ */
+const wideHeight = fmt => wideFit(fmt).top + wideFit(fmt).sw / fmt.ratio + seatsHeight(fmt.seat) + (fmt.sides ? .04 : 0) + (fmt.chips || fmt.blow ? .12 : 0); /* 横幅を1とした高さ */
 const viewRatio = idx => 1 / wideHeight(F[idx]);
 const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 const image = new Image();
@@ -421,23 +437,38 @@ function room(src, W, H, fmt) {
   const fit = wideFit(fmt), sw = W * fit.sw, sh = sw / fmt.ratio, x = (W - sw) / 2, y = W * fit.top, floor = y + sh;
   wall(W, H, floor + W * .012);
   if (src) {
-    ctx.drawImage(src, ...frontCrop(fmt, fmt.ratio), x, y, sw, sh);
-    tone(fmt, src, frontCrop(fmt, fmt.ratio), x, y, sw, sh);
+    const crop = frontCrop(fmt, fmt.ratio), band = sw / 2.39, edge = y + (sh - band) / 2;
+    if (fmt.blow && blow) {
+      /* 本来の画角の上下を切り落とした絵だけが映り、残りは黒 */
+      const cut = crop[2] / 2.39, part = [crop[0], crop[1] + (crop[3] - cut) / 2, crop[2], cut];
+      shape([[x, y], [x + sw, y], [x + sw, y + sh], [x, y + sh]], '#000');
+      ctx.drawImage(src, ...part, x, edge, sw, band);
+      tone(fmt, src, part, x, edge, sw, band);
+    } else {
+      ctx.drawImage(src, ...crop, x, y, sw, sh);
+      tone(fmt, src, crop, x, y, sw, sh);
+      if (fmt.blow) {
+        /* 通常の画角との境目。この外側がIMAXだけで見える部分 */
+        ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = 'rgba(255,210,70,.9)'; ctx.lineWidth = 1.5;
+        for (const at of [edge, edge + band]) { ctx.beginPath(); ctx.moveTo(x, at); ctx.lineTo(x + sw, at); ctx.stroke(); }
+        ctx.restore();
+      }
+    }
     if (fmt.sides) { wing(src, -1, W, x, y, sh, sh * 2.5); wing(src, 1, W, x, y, sh, sh * 2.5); }
   } else shape([[x, y], [x + sw, y], [x + sw, y + sh], [x, y + sh]], '#12466e');
   if (fmt.sides) frameWrap(W, x, y, sw, sh, sh * 2.5); else frameScreen(x, y, sw, sh);
   const ground = floor + W * (fmt.sides ? .04 : 0);
   stage.dataset.floor = (ground / H).toFixed(3); /* 4D演出は客席の高さに合わせる */
-  if (is4D()) seats(W, H, ground, true, fmt.seat); else stillSeats(W, H, ground, fmt.seat);
+  if (is4D()) seats(W, H, ground, true, fmt.seat); else stillSeats(W, H, ground, fmt.seat, fmt.sides ? fit.sw : 1.1);
 }
 /* 自分は前から3列目。前の2列は端から端まで観客が並び、列は画面の外まで続く。
  * 段床は奥(スクリーン側)が低く、段の縁と左右の通路に足元灯を置く */
-function seats(W, H, floor, moving, size) {
+function seats(W, H, floor, moving, size, span = 1) {
   const rows = rowsOf(size), aisles = [.13, .87];
   rows.forEach((row, i) => {
     const top = floor + W * (row.y + row.s * 1.12);
-    shape([[0, top], [W, top], [W, H], [0, H]], shade(top, top + W * .12, [['#282d38', '#333946'][i], '#181b23']));
-    ctx.fillStyle = ['#3a404e', '#515969'][i]; ctx.fillRect(0, top, W, Math.max(2, W * .007));
+    shape([[0, top], [W, top], [W, H], [0, H]], shade(top, top + W * .12, [['#232832', '#2b303b', '#333946'][i], '#181b23']));
+    ctx.fillStyle = ['#323845', '#414857', '#515969'][i]; ctx.fillRect(0, top, W, Math.max(2, W * .007));
     for (const k of aisles) {
       glow(W * k, top + W * .004, W * .018, 'rgba(255,196,90,.85)', 'rgba(255,196,90,0)');
       block(W * k - W * .004, top, W * .008, W * .006, W * .002, '#ffd88a');
@@ -455,18 +486,18 @@ function seats(W, H, floor, moving, size) {
     const half = Math.ceil(W / 2 / pitch);
     for (let i = -half; i <= half; i++) {
       const cx = W / 2 + (i + (r ? .5 : 0)) * pitch;
-      if (aisles.some(k => Math.abs(cx - W * k) < pitch * .5)) continue;
+      if (aisles.some(k => Math.abs(cx - W * k) < pitch * .5) || Math.abs(cx - W / 2) > W * span / 2 - pitch * .5) continue;
       chair(cx, y, s, false, guest(r * 60 + i + half));
     }
   });
 }
 /* 動かない客席は一度だけ描いて使い回す(映像を毎回描き直すぶん、ここは軽くする) */
-function stillSeats(W, H, floor, size) {
-  const dpr = canvas.width / W, key = [canvas.width, canvas.height, Math.round(floor), size].join();
+function stillSeats(W, H, floor, size, span) {
+  const dpr = canvas.width / W, key = [canvas.width, canvas.height, Math.round(floor), size, span].join();
   if (!stands || stands.key !== key) {
     const layer = document.createElement('canvas'); layer.width = canvas.width; layer.height = canvas.height;
     ctx = layer.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    seats(W, H, floor, false, size);
+    seats(W, H, floor, false, size, span);
     ctx = screenCtx; stands = { key, layer };
   }
   ctx.drawImage(stands.layer, 0, 0, W, H);
@@ -517,7 +548,7 @@ function drawSpeakers(fmt, levels, playing) {
   const items = fmt.sp.map((s, i) => {
     const p = at(s);
     return { d: p[2], f: () => {
-      const r = Math.max(3, p[3] * .3), on = Math.min(1, levels[i] + hit * .15), top = s[1] > 8;
+      const r = Math.max(3, p[3] * .3), on = Math.min(1, levels[i] + hit * .6), top = s[1] > 8;
       if (s[2] > -7) path([[s[0], 0, s[2]], s], null, top ? 'rgba(111,240,255,.4)' : 'rgba(174,185,200,.3)');
       if (levels[i] > .5 && playing) {
         /* 鳴っているスピーカーと音の位置を線で結ぶ */
@@ -526,20 +557,22 @@ function drawSpeakers(fmt, levels, playing) {
         c.strokeStyle = (top ? 'rgba(160,245,255,' : 'rgba(255,220,140,') + ((1 - q) * on).toFixed(2) + ')'; c.lineWidth = 1.5; c.beginPath(); c.arc(p[0], p[1], r * (1.4 + q * 2.6), 0, 7); c.stroke();
       }
       if (on > .1) { const g = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], r * (1.4 + on * 2)); const tint = top ? 'rgba(111,240,255,' : 'rgba(255,205,90,'; g.addColorStop(0, tint + Math.min(1, on + .3).toFixed(2) + ')'); g.addColorStop(1, tint + '0)'); c.fillStyle = g; c.beginPath(); c.arc(p[0], p[1], r * (1.4 + on * 2), 0, 7); c.fill(); }
-      /* 弾ける光は音の位置に近いスピーカーだけ。全部で光ると玉が埋もれる */
-      if (hit > .15 && levels[i] > .5) burst(p[0], p[1], r * (2.2 + beat * 6), hit * .7, top, i);
+      /* 全部のスピーカーから光が弾け、音の位置に近いものほど強い */
+      if (hit > .15) burst(p[0], p[1], r * (2.8 + beat * 11), hit * (levels[i] > .5 ? 1 : .7), top, i);
       c.fillStyle = top ? (on > .25 ? '#e6fdff' : '#6fd3e0') : on > .25 ? '#ffe2a0' : '#8b95a6';
       c.beginPath(); c.roundRect(p[0] - r * .75, p[1] - r, r * 1.5, r * 2, r * .35); c.fill();
       c.fillStyle = '#1b1e26'; c.beginPath(); c.arc(p[0], p[1] + r * .25, r * .42, 0, 7); c.fill();
     } };
   });
   items.sort((a, b) => b.d - a.d).forEach(it => it.f());
-  const me = at(EAR);
-  c.fillStyle = '#ffd45c'; c.beginPath(); c.arc(me[0], me[1], 4, 0, 7); c.fill();
-  c.font = '700 11px system-ui'; c.textAlign = 'center';
-  c.fillText('あなたの席', me[0], me[1] + 15);
   if (ceil) { const p = at([-X, T, -8]); c.fillStyle = '#8ff3ff'; c.textAlign = 'left'; c.fillText('天井', Math.max(4, p[0] - 4), p[1] - 6); }
   if (playing) comet(fmt, at, path);
+  /* あなたの席はスピーカー(黄・水色)と違う緑で、いちばん上に描く */
+  const me = at(EAR);
+  c.fillStyle = '#4dff88'; c.strokeStyle = '#06130b'; c.lineWidth = 3;
+  c.beginPath(); c.arc(me[0], me[1], 6, 0, 7); c.stroke(); c.fill();
+  c.font = '800 11px system-ui'; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 4;
+  c.strokeText('あなたの席', me[0], me[1] + 18); c.fillText('あなたの席', me[0], me[1] + 18);
 }
 
 /* 弾ける光: 放射状の筋と火花 */
@@ -566,9 +599,11 @@ function comet(fmt, at, path) {
   for (let i = 14; i >= 0; i--) {
     const q = at(flight(fmt, now - i * .07));
     c.fillStyle = 'rgba(255,255,255,' + (i ? (.5 * (1 - i / 15)).toFixed(2) : '1') + ')';
-    c.beginPath(); c.arc(q[0], q[1], i ? 4.5 * (1 - i / 18) : 6, 0, 7); c.fill();
+    if (!i) { c.save(); c.fillStyle = 'rgba(8,10,16,.75)'; c.beginPath(); c.arc(q[0], q[1], 13, 0, 7); c.fill(); c.shadowColor = '#fff'; c.shadowBlur = 14; c.fillStyle = '#fff'; }
+    c.beginPath(); c.arc(q[0], q[1], i ? 5.5 * (1 - i / 18) : 7.5, 0, 7); c.fill();
+    if (!i) c.restore();
   }
-  c.strokeStyle = overheadOf(fmt) && here[1] > 5 ? '#6ff0ff' : '#ffd45c'; c.lineWidth = 2; c.beginPath(); c.arc(p[0], p[1], 9, 0, 7); c.stroke();
+  c.strokeStyle = overheadOf(fmt) && here[1] > 5 ? '#6ff0ff' : '#ffd45c'; c.lineWidth = 2; c.beginPath(); c.arc(p[0], p[1], 12, 0, 7); c.stroke();
 }
 
 /* ---------- 描画 ---------- */
@@ -622,10 +657,11 @@ const wakeDraw = () => { if (!frame) frame = requestAnimationFrame(tick); };
 
 /* ---------- 操作 ---------- */
 stage.addEventListener('fxmotion', e => { motion = e.detail; wakeDraw(); });
-new MutationObserver(() => { const next = Number(stage.dataset.v); if (next !== v) { v = next; motion = { roll: 0, bob: 0 }; explain(v); } wakeDraw(); }).observe(stage, { attributes: true, attributeFilter: ['data-v'] });
+new MutationObserver(() => { const next = Number(stage.dataset.v); if (next !== v) { v = next; motion = { roll: 0, bob: 0 }; setBlow(false); } wakeDraw(); }).observe(stage, { attributes: true, attributeFilter: ['data-v'] });
 new MutationObserver(() => { imageAsked = false; loadImage(); wakeDraw(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 if ('IntersectionObserver' in window) new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) wakeDraw(); }).observe(stage);
 if ('ResizeObserver' in window) new ResizeObserver(wakeDraw).observe(box);
-explain(v);
+setBlow(false);
+if ((new URLSearchParams(location.search).get('tab') || location.hash.slice(1)) === 'imax-upscale') addEventListener('load', () => window.showUpscale());
 wakeDraw();
 })();

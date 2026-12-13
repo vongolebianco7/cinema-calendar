@@ -13,3 +13,13 @@ html body .f3dBar .f3dWide[hidden]{display:none}
 .spkHead{padding:6px 8px 0;text-align:center}
 .ratioSlider .spkHead .f3dNow{margin:0;color:#ffd98a;font:700 11px/1.3 system-ui}
 .spkCanvas{width:100%;flex:1;min-height:136px;display:block;}
+
+/* IMAXの3方式は左の縦列。青のグラデーションで、下の方式ほど深く艶やかにする */
+.f3dTop .ratioPresets{grid-auto-rows:10px;grid-auto-flow:row dense}
+html body .ratioSlider .f3dTop .ratioPresets button{grid-column:2;grid-row:span 3;min-height:0;flex:none}
+html body .ratioSlider .f3dTop .ratioPresets button:is([data-v="2"],[data-v="3"],[data-v="4"]){grid-column:1;grid-row:span 5;border:1px solid transparent!important;color:#fff!important;font-weight:800;letter-spacing:.02em}
+html body .ratioSlider .f3dTop .ratioPresets button[data-v="2"]{background:linear-gradient(180deg,#4aa3e8,#2b86d4)!important}
+html body .ratioSlider .f3dTop .ratioPresets button[data-v="3"]{background:linear-gradient(165deg,#1f86e0 0%,#0a66c2 55%,#084e99 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+html body .ratioSlider .f3dTop .ratioPresets button[data-v="4"]{background:linear-gradient(155deg,#0b5cb8 0%,#06306a 48%,#020c22 100%)!important;border-color:rgba(160,205,255,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 10px rgba(6,48,106,.45)}
+html body .ratioSlider .f3dTop .ratioPresets button:is([data-v="2"],[data-v="3"],[data-v="4"])[aria-pressed=true]{outline:3px solid #111;outline-offset:-3px;border-color:#fff!important;box-shadow:inset 0 0 0 5px #fff}
+html[data-theme] body .ratioSlider .f3dTop .ratioPresets button:is([data-v="2"],[data-v="3"],[data-v="4"])[aria-pressed=true]{color:#fff!important}

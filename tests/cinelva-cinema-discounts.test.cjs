@@ -99,7 +99,7 @@ test('national theater matching does not confuse AEON shops or premium109 with o
 });
 test('national facts cover broad chains and retain actionable primary provenance and fees',()=>{
  assert.equal(data.chains.length,14);
- for(const c of data.chains)for(const o of c.offers){assert.ok(o.sourceUrl.startsWith('https://'));assert.ok(o.feeText);assert.ok(o.condition);assert.ok(o.steps.length>=2);assert.match(o.verifiedAt,/^2026-10-(26|27|29|30)$/);}
+ for(const c of data.chains)for(const o of c.offers){assert.ok(o.sourceUrl.startsWith('https://'));assert.ok(o.feeText);assert.ok(o.condition);assert.ok(o.steps.length>=2);assert.match(o.verifiedAt,/^2026-(10-(26|27|29|30)|12-13)$/);}
  const now=new Date('2026-10-26T01:00:00Z');
  const r=D.guide(data,{date:'2026-12-01',chain:'tjoy'},now)[0];assert.equal(r.available.some(o=>o.id==='first'),false);assert.equal(r.publicBest.price,1000);
  assert.equal(D.guide(data,{date:'2026-10-28',chain:'109',theater:'109シネマズプレミアム新宿'},now)[0].available.length,0);
@@ -165,7 +165,7 @@ test('method calendar separates public and conditional minima and retains named 
  assert.equal(a.length,14);assert.equal(a[1].date,'2026-10-28');assert.equal(a[1].publicPrice,null);assert.equal(a[2].publicPrice,1300);
  const b=D.guideCalendar(data,{date:'2026-10-28',chain:'smt',theater:'MOVIX日吉津'},now)[0];assert.equal(b.publicPrice,1400);assert.equal(b.conditionalPrice,1400);
  assert.deepEqual(D.guideCalendar(data,{date:'invalid'},now),[]);
- assert.ok(D.guideCalendar(data,{date:'2027-01-01'},new Date('2027-01-01T01:00:00Z')).every(d=>d.publicPrice===null&&d.conditionalPrice===null));
+ assert.ok(D.guideCalendar(data,{date:'2027-04-01'},new Date('2027-04-01T01:00:00Z')).every(d=>d.publicPrice===null&&d.conditionalPrice===null));
 });
 
 const regionalNow=new Date('2026-10-27T01:00:00Z');

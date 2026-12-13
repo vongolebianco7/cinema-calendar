@@ -1115,6 +1115,94 @@
               "sourceUrl": "https://www.tohotheater.jp/theater/008/price.html"
             }
           ]
+        },
+        {
+          "id": "late-010",
+          "label": "レイトショー",
+          "price": 1600,
+          "when": {
+            "kind": "always"
+          },
+          "access": "public",
+          "evening": true,
+          "condition": "毎日20時以降の対象上映。",
+          "steps": [
+            "20時以降の上映を探す",
+            "購入時にレイトショー料金を確認"
+          ],
+          "sourceUrl": "https://www.tohotheater.jp/theater/010/price.html",
+          "feeText": "追加の会費・カード申込みは不要です。",
+          "verifiedAt": "2026-12-13",
+          "includedTheaters": [
+            "TOHOシネマズ 川崎"
+          ],
+          "repeatability": "recurring"
+        },
+        {
+          "id": "late-036",
+          "label": "レイトショー",
+          "price": 1600,
+          "when": {
+            "kind": "always"
+          },
+          "access": "public",
+          "evening": true,
+          "condition": "毎日20時以降の対象上映。",
+          "steps": [
+            "20時以降の上映を探す",
+            "購入時にレイトショー料金を確認"
+          ],
+          "sourceUrl": "https://www.tohotheater.jp/theater/036/price.html",
+          "feeText": "追加の会費・カード申込みは不要です。",
+          "verifiedAt": "2026-12-13",
+          "includedTheaters": [
+            "TOHOシネマズ ららぽーと横浜"
+          ],
+          "repeatability": "recurring"
+        },
+        {
+          "id": "late-007",
+          "label": "レイトショー",
+          "price": 1600,
+          "when": {
+            "kind": "always"
+          },
+          "access": "public",
+          "evening": true,
+          "condition": "毎日20時以降の対象上映。",
+          "steps": [
+            "20時以降の上映を探す",
+            "購入時にレイトショー料金を確認"
+          ],
+          "sourceUrl": "https://www.tohotheater.jp/theater/007/price.html",
+          "feeText": "追加の会費・カード申込みは不要です。",
+          "verifiedAt": "2026-12-13",
+          "includedTheaters": [
+            "TOHOシネマズ 海老名"
+          ],
+          "repeatability": "recurring"
+        },
+        {
+          "id": "late-066",
+          "label": "レイトショー",
+          "price": 1600,
+          "when": {
+            "kind": "always"
+          },
+          "access": "public",
+          "evening": true,
+          "condition": "毎日20時以降の対象上映。",
+          "steps": [
+            "20時以降の上映を探す",
+            "購入時にレイトショー料金を確認"
+          ],
+          "sourceUrl": "https://www.tohotheater.jp/theater/066/price.html",
+          "feeText": "追加の会費・カード申込みは不要です。",
+          "verifiedAt": "2026-12-13",
+          "includedTheaters": [
+            "TOHOシネマズ 上大岡"
+          ],
+          "repeatability": "recurring"
         }
       ]
     },
@@ -1464,6 +1552,43 @@
             "イオンシネマ 熊本"
           ],
           "repeatability": "recurring"
+        },
+        {
+          "id": "jaf",
+          "label": "JAF会員優待（シネマチケット）",
+          "price": 1300,
+          "when": {
+            "kind": "always"
+          },
+          "access": "member",
+          "condition": "JAF会員。優待サイトで鑑賞チケットを事前購入。3D・特別席などは追加料金。",
+          "steps": [
+            "JAFの会員優待サイトにログイン",
+            "シネマチケットを購入",
+            "イオンシネマで座席指定に引き換え"
+          ],
+          "sourceUrl": "https://jaf.or.jp/individual/join-us/benefits/case-examples-use",
+          "feeText": "JAF未加入なら入会金と年会費がかかります。",
+          "verifiedAt": "2026-12-13",
+          "repeatability": "recurring"
+        },
+        {
+          "id": "epos",
+          "label": "エポスカード優待（シネマチケット）",
+          "price": 1400,
+          "when": {
+            "kind": "always"
+          },
+          "access": "card",
+          "condition": "エポスカード会員。エポトクプラザで事前購入。3D・特別席などは追加料金。",
+          "steps": [
+            "エポトクプラザからシネマチケットを購入",
+            "指定の手順で座席指定に引き換え"
+          ],
+          "sourceUrl": "https://epotoku.eposcard.co.jp/detail/index.html?ssfid=18023",
+          "feeText": "未保有ならエポスカードの申込み・審査が必要です。",
+          "verifiedAt": "2026-12-13",
+          "repeatability": "recurring"
         }
       ]
     },
@@ -1677,6 +1802,126 @@
             "109シネマズ ゆめが丘"
           ],
           "repeatability": "recurring"
+        },
+        {
+          "id": "late-1600",
+          "label": "レイトショー",
+          "price": 1600,
+          "when": {
+            "kind": "always"
+          },
+          "access": "public",
+          "evening": true,
+          "condition": "毎日20時以降に開始する対象上映。",
+          "steps": [
+            "20時以降に開始する対象上映を探す",
+            "購入時にレイトショー料金を確認"
+          ],
+          "sourceUrl": "https://109cinemas.net/images/theater/20260528/20260528price_all.pdf",
+          "feeText": "追加の会費・カード申込みは不要です。",
+          "includedTheaters": [
+            "109シネマズ 木場",
+            "109シネマズ グランベリーパーク",
+            "109シネマズ 川崎",
+            "109シネマズ 湘南",
+            "109シネマズ ゆめが丘"
+          ],
+          "verifiedAt": "2026-12-13",
+          "repeatability": "recurring"
+        },
+        {
+          "id": "late-1500",
+          "label": "レイトショー",
+          "price": 1500,
+          "when": {
+            "kind": "always"
+          },
+          "access": "public",
+          "evening": true,
+          "condition": "毎日20時以降に開始する対象上映。",
+          "steps": [
+            "20時以降に開始する対象上映を探す",
+            "購入時にレイトショー料金を確認"
+          ],
+          "sourceUrl": "https://109cinemas.net/images/theater/20260528/20260528price_all.pdf",
+          "feeText": "追加の会費・カード申込みは不要です。",
+          "includedTheaters": [
+            "109シネマズ 富谷",
+            "109シネマズ 佐野",
+            "109シネマズ 菖蒲",
+            "109シネマズ 港北",
+            "109シネマズ 名古屋",
+            "109シネマズ 四日市",
+            "109シネマズ 明和",
+            "109シネマズ 大阪エキスポシティ",
+            "109シネマズ 箕面",
+            "109シネマズ HAT神戸",
+            "109シネマズ 広島",
+            "109シネマズ 佐賀",
+            "ムービル"
+          ],
+          "verifiedAt": "2026-12-13",
+          "repeatability": "recurring"
+        },
+        {
+          "id": "109-member-late-1500",
+          "label": "シネマポイント会員 レイトショー",
+          "price": 1500,
+          "when": {
+            "kind": "always"
+          },
+          "access": "member",
+          "evening": true,
+          "condition": "毎日20時以降に開始する対象上映。シネマポイント会員。",
+          "steps": [
+            "シネマポイントカードに入会",
+            "20時以降の上映を会員料金で購入"
+          ],
+          "sourceUrl": "https://109cinemas.net/images/theater/20260528/20260528price_all.pdf",
+          "feeText": "シネマポイントカードの入会が必要です。費用は公式条件を確認してください。",
+          "includedTheaters": [
+            "109シネマズ 木場",
+            "109シネマズ グランベリーパーク",
+            "109シネマズ 川崎",
+            "109シネマズ 湘南",
+            "109シネマズ ゆめが丘"
+          ],
+          "verifiedAt": "2026-12-13",
+          "repeatability": "recurring"
+        },
+        {
+          "id": "109-member-late-1400",
+          "label": "シネマポイント会員 レイトショー",
+          "price": 1400,
+          "when": {
+            "kind": "always"
+          },
+          "access": "member",
+          "evening": true,
+          "condition": "毎日20時以降に開始する対象上映。シネマポイント会員。",
+          "steps": [
+            "シネマポイントカードに入会",
+            "20時以降の上映を会員料金で購入"
+          ],
+          "sourceUrl": "https://109cinemas.net/images/theater/20260528/20260528price_all.pdf",
+          "feeText": "シネマポイントカードの入会が必要です。費用は公式条件を確認してください。",
+          "includedTheaters": [
+            "109シネマズ 富谷",
+            "109シネマズ 佐野",
+            "109シネマズ 菖蒲",
+            "109シネマズ 港北",
+            "109シネマズ 名古屋",
+            "109シネマズ 四日市",
+            "109シネマズ 明和",
+            "109シネマズ 大阪エキスポシティ",
+            "109シネマズ 箕面",
+            "109シネマズ HAT神戸",
+            "109シネマズ 広島",
+            "109シネマズ 佐賀",
+            "ムービル"
+          ],
+          "verifiedAt": "2026-12-13",
+          "repeatability": "recurring"
         }
       ]
     },
@@ -1812,6 +2057,28 @@
             "T・ジョイパークプレイス大分",
             "鹿児島ミッテ10"
           ],
+          "repeatability": "recurring"
+        },
+        {
+          "id": "late",
+          "label": "レイトショー",
+          "price": 1600,
+          "when": {
+            "kind": "always"
+          },
+          "access": "public",
+          "evening": true,
+          "condition": "毎日20時以降に開始する対象上映。",
+          "steps": [
+            "20時以降に開始する対象上映を探す",
+            "購入時にレイトショー料金を確認"
+          ],
+          "sourceUrl": "https://tjoy.jp/t-joy_soga/price",
+          "feeText": "追加の会費・カード申込みは不要です。",
+          "excludedTheaters": [
+            "新宿バルト9"
+          ],
+          "verifiedAt": "2026-12-13",
           "repeatability": "recurring"
         }
       ]
@@ -2153,6 +2420,30 @@
               "sourceUrl": "https://www.smt-cinema.com/site/kumamoto/service.html"
             }
           ]
+        },
+        {
+          "id": "late",
+          "label": "レイトショー",
+          "price": 1600,
+          "when": {
+            "kind": "always"
+          },
+          "access": "public",
+          "evening": true,
+          "condition": "毎日20時以降に開始する対象上映。",
+          "steps": [
+            "20時以降に開始する対象上映を探す",
+            "購入時にレイトショー料金を確認"
+          ],
+          "sourceUrl": "https://www.smt-cinema.com/site/saitama/service.html",
+          "feeText": "追加の会費・カード申込みは不要です。",
+          "includedTheaters": [
+            "MOVIX亀有",
+            "MOVIXさいたま",
+            "MOVIX橋本"
+          ],
+          "verifiedAt": "2026-12-13",
+          "repeatability": "recurring"
         }
       ]
     },
@@ -2726,6 +3017,27 @@
             "テアトル梅田",
             "シネ・リーブル神戸"
           ],
+          "repeatability": "recurring"
+        },
+        {
+          "id": "epos-yurakucho",
+          "label": "エポスカード提示（有楽町）",
+          "price": 1500,
+          "when": {
+            "kind": "always"
+          },
+          "access": "card",
+          "condition": "ヒューマントラストシネマ有楽町の窓口で、鑑賞2日前から当日の購入。オンラインは対象外。サービスデー等と併用不可。",
+          "steps": [
+            "窓口でエポスカードを提示",
+            "同じカードで支払う"
+          ],
+          "sourceUrl": "https://epotoku.eposcard.co.jp/detail/index.html?ssfid=7",
+          "feeText": "未保有ならエポスカードの申込み・審査が必要です。",
+          "includedTheaters": [
+            "ヒューマントラストシネマ有楽町"
+          ],
+          "verifiedAt": "2026-12-13",
           "repeatability": "recurring"
         }
       ]

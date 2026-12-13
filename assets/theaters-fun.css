@@ -75,7 +75,6 @@ main.wrap #discounts .heatScroll{order:6}
 main.wrap #discounts>#discountSummary{order:7;margin:22px 0 6px;font-weight:800;font-size:15px}
 main.wrap #discounts>#discountResults{order:8}
 main.wrap #discounts>#discountSortControl{order:9;margin-top:10px}
-main.wrap #discounts>#discountOwn{order:10;margin-top:10px}
 html body main.wrap #discounts .discountTableScroll table.discountTable{display:block!important;width:100%!important;min-width:0!important;border:0}
 html body main.wrap #discounts .discountTableScroll table.discountTable tbody{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important;width:100%!important}
 html body main.wrap #discounts .discountTableScroll table.discountTable thead,html body main.wrap #discounts .discountTableScroll table.discountTable caption{display:none}
@@ -96,3 +95,8 @@ html body main.wrap #discounts .discountTableScroll table.discountTable tbody tr
 html body main.wrap #discounts .discountTableScroll table.discountTable tbody tr td:last-child{display:contents!important}
 html body main.wrap #discounts .discountTableScroll table.discountTable tbody tr td:last-child .discountDetailButton{position:absolute;z-index:1;top:0;left:0;width:100%!important;height:100%!important;min-height:64px!important;margin:0;padding:0!important;border:0!important;background:transparent!important;opacity:0;cursor:pointer}
 html body main.wrap #discounts .discountTableScroll table.discountTable tbody tr:focus-within{outline:2px solid #d7ad3e!important;outline-offset:-2px}
+main.wrap #discounts>#discountOwnSummary{order:2;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;margin:10px 0 0;padding:6px 14px;border:1px solid #d7ad3e;border-radius:12px;background:rgba(215,173,62,.1);color:inherit;font:800 14px system-ui;cursor:pointer;text-align:left}
+main.wrap #discounts>#discountOwnSummary[hidden]{display:none}
+html body #discounts .ownIcon{width:32px;height:28px;background:none;border-radius:0;flex:0 0 auto}
+html body #discounts .ownCard .ownIcon{width:40px;height:35px;margin:0 0 4px}
+#discounts dialog.discountOwn{width:min(94vw,560px);max-height:86vh;overflow:auto}

@@ -6,6 +6,14 @@
   'use strict';
   const POINTS_PER_POSTER = 10;
   const REVEAL_STEPS = 9;
+  const WRONG_PENALTY = 3;
+  // Each question opens the poster in a different way.
+  const MODES = ['mosaic', 'zoom', 'tiles'];
+  const MODE_LABELS = { mosaic: 'モザイク', zoom: 'ズーム', tiles: 'タイル' };
+  const MOSAIC_COLUMNS = [14, 19, 25, 32, 40, 50, 62, 76, 92, 110];
+  const ZOOM_SCALES = [4.5, 3.5, 2.8, 2.3, 2, 1.75, 1.55, 1.4, 1.27, 1.15];
+  const TILE_COLUMNS = 4;
+  const TILE_ROWS = 5;
 
   function pickQuestions(candidates, count, random) {
     const source = (Array.isArray(candidates) ? candidates : []).filter(movie =>
@@ -40,6 +48,70 @@
     [105, ['Back to the Future']],
     [601, ['E.T.', 'ET', 'イーティー', 'E.T. The Extra-Terrestrial']]
   ]);
+
+  // Katakana readings, so a title written in Latin letters can be typed in Japanese.
+  const TITLE_READINGS = [
+    [149, ["アキラ"]],
+    [165, ["バックトゥザフューチャーパート2"]],
+    [196, ["バックトゥザフューチャーパート3"]],
+    [9323, ["ゴースト・イン・ザ・シェル", "こうかくきどうたい"]],
+    [14092, ["ゴースト・イン・ザ・シェル2.0"]],
+    [10494, ["パーフェクトブルー"]],
+    [18491, ["エヴァンゲリオン エアー まごころを君に"]],
+    [34433, ["ドラゴンボールゼット"]],
+    [39107, ["ドラゴンボールゼット"]],
+    [36095, ["キュア"]],
+    [73, ["アメリカンヒストリーエックス"]],
+    [1904, ["サユリ"]],
+    [20982, ["ナルト疾風伝"]],
+    [24, ["キルビル"]],
+    [393, ["キルビル2"]],
+    [9806, ["ミスターインクレディブル"]],
+    [752, ["ブイフォーヴェンデッタ"]],
+    [592350, ["僕のヒーローアカデミア ザ ムービー ヒーローズライジング"]],
+    [505262, ["僕のヒーローアカデミア ザ ムービー 2人の英雄"]],
+    [12444, ["ハリーポッターと死の秘宝パート1"]],
+    [12445, ["ハリーポッターと死の秘宝パート2"]],
+    [263115, ["ローガン"]],
+    [127585, ["エックスメン フューチャー&パスト"]],
+    [49538, ["エックスメン ファーストジェネレーション"]],
+    [152601, ["ハー 世界でひとつの彼女"]],
+    [359724, ["フォードバーサスフェラーリ"]],
+    [976893, ["パーフェクトデイズ"]],
+    [438631, ["デューン砂の惑星"]],
+    [693134, ["デューン砂の惑星パート2"]],
+    [414906, ["ザ・バットマン"]],
+    [399566, ["ゴジラバーサスコング"]],
+    [447365, ["ガーディアンズオブギャラクシー ボリューム3"]],
+    [615457, ["ミスターノーバディ"]],
+    [675353, ["ソニックザムービー ソニックvsナックルズ"]],
+    [575264, ["ミッションインポッシブル デッドレコニング パートワン"]],
+    [36657, ["エックスメン"]],
+    [36658, ["エックスメン2"]],
+    [577922, ["テネット"]],
+    [116745, ["ライフ"]],
+    [65, ["エイトマイル"]],
+    [28178, ["ハチ"]],
+    [334543, ["ライオン"]],
+    [431, ["キューブ"]],
+    [8329, ["レック"]],
+    [489999, ["サーチ"]],
+    [167, ["ケーパックス"]],
+    [820, ["ジェイエフケー"]],
+    [579974, ["アールアールアール"]],
+    [315846, ["うみまちダイアリー"]],
+    [62320, ["ホーム"]],
+    [783675, ["ザ ファースト スラムダンク"]],
+    [16007, ["デスノート"]],
+    [16140, ["デスノート ザ ラスト ネーム"]],
+    [5910, ["ハナビ"]],
+    [2440, ["ジェイエスエー"]],
+    [568012, ["ワンピース スタンピード"]],
+    [56832, ["ガンツ"]],
+    [420426, ["ブリーチ"]],
+    [823, ["じんろう"]],
+  ];
+  for (const [id, readings] of TITLE_READINGS) TITLE_ALIASES.set(id, [...(TITLE_ALIASES.get(id) || []), ...readings]);
 
   // Looser key used only for suggestions: katakana→hiragana, long-vowel mark dropped.
   function looseKey(value) {
@@ -91,9 +163,31 @@
     return [movie.title, ...aliases].some(title => normalizeTitle(title) === normalized);
   }
 
+  // A picked suggestion is judged by TMDB ID, so a different spelling of the same film still counts.
+  function isCorrectChoice(choice, movie) {
+    if (!choice || !movie) return false;
+    if (choice.id && Number(choice.id) === Number(movie.tmdbId)) return true;
+    return matchesAnswer(choice.title, movie);
+  }
+
+  // Suggestions come from the quiz films plus data/poster-quiz-titles.json, one row per TMDB ID.
+  function suggestionPool(candidates, list) {
+    const pool = (Array.isArray(candidates) ? candidates : []).slice();
+    const seen = new Set(pool.map(movie => Number(movie.tmdbId)));
+    for (const row of Array.isArray(list?.titles) ? list.titles : []) {
+      const [tmdbId, title, year, votes] = row;
+      if (typeof title !== 'string' || !Number.isSafeInteger(tmdbId) || seen.has(tmdbId)) continue;
+      seen.add(tmdbId);
+      pool.push({ tmdbId, title, year, votes });
+    }
+    return pool;
+  }
+
   function movieSuggestions(payload, query) {
     const normalizedQuery = looseKey(query);
     if (!normalizedQuery) return [];
+    // "スターウォーズ 帝国の逆襲" should find a title that has other words in between.
+    const words = String(query).split(/[\s・]+/).map(looseKey).filter(Boolean);
     const rows = [
       ...(Array.isArray(payload?.movies) ? payload.movies : []),
       ...(Array.isArray(payload?.external) ? payload.external : [])
@@ -105,7 +199,12 @@
       const id = Number(movie.tmdbId || movie.id);
       const aliases = Number.isSafeInteger(id) ? TITLE_ALIASES.get(id) || [] : [];
       const originalTitle = String(movie.original_title || movie.originalTitle || '').trim();
-      const rank = Math.max(...[movie.title, originalTitle, ...aliases].map(title => matchRank(normalizedQuery, title)));
+      const rank = Math.max(...[movie.title, originalTitle, ...aliases].map(title => {
+        const direct = matchRank(normalizedQuery, title);
+        if (direct || words.length < 2) return direct;
+        const key = looseKey(title);
+        return words.every(word => key.includes(word)) ? 50 : 0;
+      }));
       if (!rank) continue;
       const year = String(movie.year || movie.release_date || movie.date || '').slice(0, 4);
       const titleKey = normalizeTitle(movie.title.trim());
@@ -121,16 +220,133 @@
         originalTitle,
         year,
         rank,
-        votes: Number(movie.votes) || 0
+        votes: Number(movie.votes || movie.voteCount) || 0
       });
     }
-    return matches.sort((a, b) => b.rank - a.rank || b.votes - a.votes || a.title.length - b.title.length);
+    // Typo guesses are noise once something matches properly.
+    const strong = matches.some(movie => movie.rank > 40);
+    return matches.filter(movie => !strong || movie.rank > 40).sort((a, b) => b.rank - a.rank || b.votes - a.votes || a.title.length - b.title.length);
   }
 
   function scoreForAnswer(revealCount, wrongCount) {
     const reveals = Math.max(0, Math.min(REVEAL_STEPS, Math.floor(Number(revealCount) || 0)));
     const wrong = Math.max(0, Math.floor(Number(wrongCount) || 0));
-    return Math.max(0, POINTS_PER_POSTER - reveals - wrong);
+    return Math.max(0, POINTS_PER_POSTER - reveals - wrong * WRONG_PENALTY);
+  }
+
+  // How loud the celebration is: by the points earned on one poster, or by the total out of the maximum.
+  function scoreTier(points, max = POINTS_PER_POSTER) {
+    const rate = max ? points / max : 0;
+    return rate >= 0.9 ? 'perfect' : rate >= 0.7 ? 'great' : rate >= 0.4 ? 'good' : rate > 0 ? 'close' : 'miss';
+  }
+  const TIER_FILL = { perfect: '#ffd66b', great: '#e5b64d', good: '#a8844a', close: '#5f5138', miss: '#0b0b0c' };
+  const TIER_INK = { perfect: '#1a1406', great: '#1a1406', good: '#14100a', close: '#f4f1ea', miss: '#6a6761' };
+
+  // The share image has no posters, and names only the films that were answered correctly.
+  function drawShareCard(canvas, outcomes, score, maxScore, icon) {
+    const W = canvas.width = 1080;
+    const H = canvas.height = 1350;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return false;
+    const sans = '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif';
+    const serif = 'Georgia, "Times New Roman", serif';
+    const text = (value, x, y, size, color, weight, family) => {
+      ctx.font = (weight || 700) + ' ' + size + 'px ' + (family || sans);
+      ctx.fillStyle = color;
+      ctx.fillText(value, x, y);
+    };
+    ctx.fillStyle = '#0b0b0c';
+    ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    // The whole card changes with the total: light beams and a double frame at the top, a plain card at the bottom.
+    const tier = scoreTier(score, maxScore);
+    if (tier === 'perfect' || tier === 'great') {
+      ctx.save();
+      ctx.translate(W / 2, 360);
+      ctx.fillStyle = tier === 'perfect' ? 'rgba(255,214,107,.13)' : 'rgba(229,182,77,.06)';
+      for (let beam = 0; beam < 18; beam++) {
+        ctx.rotate(Math.PI / 9);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(1400, -90);
+        ctx.lineTo(1400, 90);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    const frame = { perfect: '#ffd66b', great: '#e5b64d', good: '#8f8a80' }[tier];
+    if (frame) {
+      ctx.strokeStyle = frame;
+      ctx.lineWidth = tier === 'perfect' ? 10 : 4;
+      ctx.strokeRect(26, 26, W - 52, H - 52);
+      if (tier === 'perfect') {
+        ctx.lineWidth = 2;
+        ctx.strokeRect(46, 46, W - 92, H - 92);
+      }
+    }
+    // Same mark and wordmark as the site header: icon, then Georgia in the metallic gold of assets/theme.css.
+    // Header proportions (33px mark, 5px gap, 21px word, -.045em). Letters are placed one by one
+    // because Safari's canvas ignores ctx.letterSpacing.
+    const word = 'Cinelva';
+    const wordSize = 80;
+    const tracking = -0.045 * wordSize;
+    ctx.font = '600 ' + wordSize + 'px ' + serif;
+    const letterX = i => ctx.measureText(word.slice(0, i)).width + i * tracking;
+    const wordWidth = ctx.measureText(word).width + (word.length - 1) * tracking;
+    const iconSize = icon ? wordSize * 33 / 21 : 0;
+    const gap = icon ? wordSize * 5 / 21 : 0;
+    const left = (W - iconSize - gap - wordWidth) / 2;
+    const middle = 118;
+    if (icon) ctx.drawImage(icon, left, middle - iconSize / 2, iconSize, iconSize);
+    const wordLeft = left + iconSize + gap;
+    const gold = ctx.createLinearGradient(wordLeft, 95, wordLeft + wordWidth, 150);
+    gold.addColorStop(0, '#aa814c');
+    gold.addColorStop(0.52, '#cbb08b');
+    gold.addColorStop(1, '#b18e60');
+    ctx.textAlign = 'left';
+    const offsets = Array.from(word, (letter, i) => letterX(i));
+    Array.from(word).forEach((letter, i) => text(letter, wordLeft + offsets[i], middle + wordSize * 0.34, wordSize, gold, 600, serif));
+    ctx.textAlign = 'center';
+    text('映画ポスタークイズ', W / 2, 238, 36, '#8d8a83', 600);
+
+    const scoreColor = { perfect: '#ffd66b', great: '#f2d38a', good: '#f4f1ea', close: '#c9c6be', miss: '#8d8a83' }[tier];
+    text(String(score).replace('-', '−'), W / 2, 440, 190, scoreColor, 800);
+    text('/ ' + maxScore + ' 点', W / 2, 492, 32, '#8d8a83', 600);
+
+    // One strip of film down the card, one row per question.
+    const stripLeft = 90;
+    const rowTop = 520;
+    const rowHeight = 66;
+    ctx.fillStyle = '#1b1b1e';
+    ctx.fillRect(stripLeft, rowTop, 180, rowHeight * outcomes.length + 8);
+    outcomes.forEach((outcome, row) => {
+      const item = outcome || { state: 'skip', points: 0 };
+      const y = rowTop + 8 + row * rowHeight;
+      const level = scoreTier(item.points);
+      ctx.fillStyle = '#0b0b0c';
+      for (const x of [stripLeft + 12, stripLeft + 154]) {
+        ctx.fillRect(x, y + 8, 14, 16);
+        ctx.fillRect(x, y + 36, 14, 16);
+      }
+      ctx.fillStyle = TIER_FILL[level];
+      ctx.fillRect(stripLeft + 40, y, 100, rowHeight - 8);
+      text(String(item.points), stripLeft + 90, y + 43, 38, TIER_INK[level], 800);
+      ctx.textAlign = 'left';
+      let name = item.state === 'correct' && item.title ? item.title : '—';
+      ctx.font = '700 36px ' + sans;
+      if (ctx.measureText(name).width > 690) {
+        while (name.length > 1 && ctx.measureText(name + '…').width > 690) name = name.slice(0, -1);
+        name += '…';
+      }
+      text(name, 300, y + 43, 36, item.state === 'correct' ? '#f4f1ea' : '#55534e', 700);
+      ctx.textAlign = 'center';
+    });
+
+    const correctCount = outcomes.filter(item => item?.state === 'correct').length;
+    text(outcomes.length + '問中 ' + correctCount + '問正解', W / 2, 1236, 36, '#f4f1ea', 700);
+    text('cinelva.app', W / 2, 1280, 30, '#8d8a83', 600);
+    return true;
   }
 
   function mount(container, candidates, options) {
@@ -163,40 +379,32 @@
     let revealCount = 0;
     let wrongCount = 0;
     let answered = false;
-    let suggestionTimer = null;
-    let suggestionController = null;
-    let suggestionSequence = 0;
-    let composing = false;
-    let revealSpotOrder = [];
-    let revealSpotIndex = 0;
-    const suggestionCache = new Map();
-    let movieSearchApiPromise = null;
+    let selected = null;
+    let mode = MODES[0];
+    const modeOffset = Math.min(MODES.length - 1, Math.floor((Number(random()) || 0) * MODES.length));
+    let openTiles = new Set();
+    let zoomPoint = [0.5, 0.4];
+    let outcomes = [];
 
-    function getMovieSearchApi() {
-      if (!movieSearchApiPromise) {
-        movieSearchApiPromise = fetch('/data/backend.json', { cache: 'force-cache' })
-          .then(response => {
-            if (!response.ok) throw new Error('Movie API configuration unavailable');
-            return response.json();
-          })
-          .then(config => {
-            const baseUrl = String(config && config.base_url || '').replace(/\/+$/, '');
-            if (!config || config.enabled !== true || !/^https?:\/\//i.test(baseUrl)) {
-              throw new Error('Movie API is not configured');
-            }
-            return baseUrl + '/api/movies';
-          });
-      }
-      return movieSearchApiPromise;
+    // Until the larger list arrives (or if it fails), the quiz films alone are offered.
+    let pool = candidates;
+    if (typeof fetch === 'function') {
+      fetch('data/poster-quiz-titles.json')
+        .then(response => response.ok ? response.json() : null)
+        .then(list => {
+          pool = suggestionPool(candidates, list);
+          if (!selected) updateSuggestions();
+        })
+        .catch(() => {});
     }
-
-    getMovieSearchApi().catch(() => {});
+    const brandIcon = el('img');
+    brandIcon.src = 'assets/cinelva-icon.png';
     const top = el('div', 'posterQuizTop');
     const counter = el('span', 'posterQuizCounter');
     const scoreLabel = el('span', 'posterQuizScore');
     const progress = el('div', 'posterQuizProgress');
-    const progressBar = el('span');
-    progress.append(progressBar);
+    const segments = questions.map(() => el('span'));
+    progress.append(...segments);
     top.append(counter, scoreLabel, progress);
 
     const content = el('div', 'posterQuizContent');
@@ -204,9 +412,12 @@
     figure.dataset.complete = 'false';
     figure.dataset.ready = 'false';
     const image = el('img', 'posterImage');
-    image.alt = 'ぼかされた映画ポスター';
-    const revealLayer = el('div', 'posterRevealLayer');
-    revealLayer.setAttribute('aria-hidden', 'true');
+    image.alt = '';
+    const canvas = el('canvas', 'posterCanvas');
+    canvas.width = 342;
+    canvas.height = 513;
+    canvas.setAttribute('role', 'img');
+    const modeLabel = el('figcaption', 'posterMode');
     image.loading = 'eager';
     image.decoding = 'async';
     image.referrerPolicy = 'no-referrer';
@@ -215,29 +426,29 @@
     figure.addEventListener('contextmenu', event => { if (figure.dataset.complete !== 'true') event.preventDefault(); });
     figure.addEventListener('dragstart', event => { if (figure.dataset.complete !== 'true') event.preventDefault(); });
     const unavailable = el('span', 'posterUnavailable', 'ポスターを表示できません');
+    const effect = el('div', 'posterEffect');
+    effect.setAttribute('aria-hidden', 'true');
     unavailable.hidden = true;
-    figure.append(image, revealLayer, unavailable);
+    figure.append(image, canvas, unavailable, effect);
 
     const controls = el('div', 'posterQuizControls');
-    const prompt = el('h2', 'posterQuizPrompt', 'この映画は？');
     const potentialScore = el('p', 'posterPotentialScore');
     potentialScore.setAttribute('aria-live', 'polite');
     const feedback = el('p', 'posterFeedback', '');
     feedback.setAttribute('aria-live', 'polite');
     const answerReveal = el('div', 'posterAnswerReveal');
     answerReveal.hidden = true;
-    const answerRevealLabel = el('span', 'posterAnswerRevealLabel', '正解作品');
+    const answerRevealLabel = el('span', 'posterAnswerRevealLabel', '正解');
     const answerRevealTitle = el('strong', 'posterAnswerRevealTitle');
     const answerRevealYear = el('span', 'posterAnswerRevealYear');
     answerReveal.append(answerRevealLabel, answerRevealTitle, answerRevealYear);
 
-    const reveal = button('posterQuizButton revealButton', 'もう少し見せる（-1点）');
-    reveal.setAttribute('aria-label', 'もう少し見せる。正解時の得点が1点下がります');
-    const form = el('form', 'posterAnswerForm');
+    const reveal = button('posterQuizButton revealButton', 'ヒント −1点');
+        const form = el('form', 'posterAnswerForm');
     const input = el('input', 'answerInput');
     input.type = 'text';
     input.autocomplete = 'off';
-    input.placeholder = 'タイトルを入力';
+    input.placeholder = '入力して候補から選ぶ';
     input.setAttribute('aria-label', '映画タイトル');
     input.setAttribute('role', 'combobox');
     input.setAttribute('aria-autocomplete', 'list');
@@ -257,8 +468,8 @@
     next.hidden = true;
     const actions = el('div', 'posterQuizActions');
     actions.append(reveal, skip, next);
-    controls.append(prompt, potentialScore, feedback, answerReveal, actions, form);
-    content.append(figure, controls);
+    controls.append(potentialScore, feedback, answerReveal, form, actions);
+    content.append(figure, modeLabel, controls);
 
     const attribution = el('p', 'posterQuizAttribution');
     const attributionLink = el('a', '', 'ポスター画像：TMDB');
@@ -270,41 +481,104 @@
 
     function updateTop() {
       counter.textContent = (questionIndex + 1) + ' / ' + questions.length + ' 問';
-      scoreLabel.textContent = totalScore + ' / ' + (questions.length * POINTS_PER_POSTER) + ' 点';
-      progressBar.style.width = (questionIndex / questions.length * 100) + '%';
+      scoreLabel.textContent = totalScore + ' 点';
+      segments.forEach((segment, index) => {
+        const outcome = outcomes[index];
+        segment.dataset.state = outcome ? outcome.state : index === questionIndex ? 'current' : '';
+        segment.dataset.tier = outcome ? scoreTier(outcome.points) : '';
+        segment.textContent = outcome ? String(outcome.points) : '';
+      });
     }
 
     function updatePotentialScore() {
-      potentialScore.textContent = '正解で ' + scoreForAnswer(revealCount, wrongCount) + ' 点・不正解は 0 点';
-      reveal.textContent = revealCount >= REVEAL_STEPS
-        ? 'これ以上見せられません'
-        : 'もう少し見せる（-1点）';
-      reveal.setAttribute('aria-label', revealCount >= REVEAL_STEPS
-        ? 'これ以上ポスターを見せられません'
-        : 'もう少し見せる。正解時の得点が1点下がります');
+      const points = scoreForAnswer(revealCount, wrongCount);
+      potentialScore.textContent = '正解 +' + points + ' 点 ／ 不正解で −' + WRONG_PENALTY + ' 点';
+      // A hint never takes the last point away.
+      const spent = revealCount >= REVEAL_STEPS || points <= 1;
+      reveal.textContent = spent ? 'ヒントはここまで' : mode === 'tiles' ? 'おまかせで開く −1点' : 'ヒント −1点';
+      reveal.disabled = spent;
     }
 
-    const revealSpots = [[18, 20], [50, 18], [82, 25], [27, 44], [69, 49], [17, 72], [48, 78], [84, 80], [50, 48], [78, 66]];
-    function addRevealSpot(movie) {
-      const [x, y] = revealSpotOrder[revealSpotIndex] || revealSpots[revealSpotIndex % revealSpots.length];
-      revealSpotIndex++;
-      const spot = el('span', 'posterRevealSpot');
-      spot.setAttribute('aria-hidden', 'true');
-      spot.style.setProperty('--poster-spot-x', x + '%');
-      spot.style.setProperty('--poster-spot-y', y + '%');
-      spot.style.backgroundImage = 'url("' + movie.poster.replace(/["\\]/g, '\\$&') + '")';
-      spot.dataset.loaded = 'true';
-      revealLayer.append(spot);
-      figure.dataset.spots = String(revealLayer.childElementCount);
-    }
-
-    function shuffleRevealSpots() {
-      revealSpotOrder = revealSpots.map(spot => spot.slice());
-      for (let i = revealSpotOrder.length - 1; i > 0; i--) {
-        const value = Number(random());
-        const index = Math.min(i, Math.max(0, Math.floor((Number.isFinite(value) ? value : 0) * (i + 1))));
-        [revealSpotOrder[i], revealSpotOrder[index]] = [revealSpotOrder[index], revealSpotOrder[i]];
+    function draw() {
+      figure.dataset.level = String(revealCount);
+      const ctx = canvas.getContext && canvas.getContext('2d');
+      if (!ctx || figure.dataset.ready !== 'true') return;
+      const w = canvas.width;
+      const h = canvas.height;
+      const iw = image.naturalWidth || w;
+      const ih = image.naturalHeight || h;
+      ctx.imageSmoothingEnabled = true;
+      ctx.clearRect(0, 0, w, h);
+      if (mode === 'mosaic') {
+        const small = doc.createElement('canvas');
+        small.width = MOSAIC_COLUMNS[revealCount];
+        small.height = Math.round(small.width * 1.5);
+        small.getContext('2d').drawImage(image, 0, 0, iw, ih, 0, 0, small.width, small.height);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(small, 0, 0, w, h);
+      } else if (mode === 'zoom') {
+        const sw = iw / ZOOM_SCALES[revealCount];
+        const sh = ih / ZOOM_SCALES[revealCount];
+        const sx = Math.max(0, Math.min(iw - sw, zoomPoint[0] * iw - sw / 2));
+        const sy = Math.max(0, Math.min(ih - sh, zoomPoint[1] * ih - sh / 2));
+        ctx.drawImage(image, sx, sy, sw, sh, 0, 0, w, h);
+      } else {
+        ctx.fillStyle = '#23252a';
+        ctx.fillRect(0, 0, w, h);
+        for (let tile = 0; tile < TILE_COLUMNS * TILE_ROWS; tile++) {
+          const column = tile % TILE_COLUMNS;
+          const row = Math.floor(tile / TILE_COLUMNS);
+          const x = column * w / TILE_COLUMNS;
+          const y = row * h / TILE_ROWS;
+          if (openTiles.has(tile)) {
+            ctx.drawImage(image, column * iw / TILE_COLUMNS, row * ih / TILE_ROWS, iw / TILE_COLUMNS, ih / TILE_ROWS,
+              x, y, w / TILE_COLUMNS, h / TILE_ROWS);
+          } else {
+            ctx.strokeStyle = '#3a3d44';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x + 1, y + 1, w / TILE_COLUMNS - 2, h / TILE_ROWS - 2);
+          }
+        }
       }
+    }
+
+    // The bottom row usually carries the printed title, so random picks leave it until nothing else is closed.
+    function randomClosedTile() {
+      const closed = Array.from({ length: TILE_COLUMNS * TILE_ROWS }, (_, tile) => tile).filter(tile => !openTiles.has(tile));
+      const upper = closed.filter(tile => tile < TILE_COLUMNS * (TILE_ROWS - 1));
+      const source = upper.length ? upper : closed;
+      return source[Math.min(source.length - 1, Math.floor((Number(random()) || 0) * source.length))];
+    }
+
+    function useHint(tile) {
+      if (answered || revealCount >= REVEAL_STEPS || scoreForAnswer(revealCount, wrongCount) <= 1) return;
+      if (mode === 'tiles') openTiles.add(tile === undefined ? randomClosedTile() : tile);
+      revealCount++;
+      feedback.textContent = '';
+      updatePotentialScore();
+      draw();
+    }
+
+    // Only a picked suggestion can be submitted: an empty or half-typed answer never costs the question.
+    function select(movie) {
+      selected = movie;
+      submit.disabled = !movie;
+    }
+
+    // While the phone keyboard is up, the poster, input and candidates are fitted into the area above it.
+    const view = doc.defaultView;
+    const viewport = view && view.visualViewport;
+    function fitViewport() {
+      if (!viewport || container.dataset.typing !== 'true') return;
+      container.style.setProperty('--quiz-top', viewport.offsetTop + 'px');
+      container.style.setProperty('--quiz-height', viewport.height + 'px');
+    }
+    function setTyping(on) {
+      const active = Boolean(on && viewport && view.matchMedia && view.matchMedia('(pointer: coarse)').matches);
+      const was = container.dataset.typing === 'true';
+      container.dataset.typing = String(active);
+      if (active) fitViewport();
+      else if (was) view.scrollTo(0, 0);
     }
 
     function hideSuggestions() {
@@ -312,83 +586,38 @@
       input.setAttribute('aria-expanded', 'false');
     }
 
-    function showSuggestions(payload, term, state) {
-      if (answered || input.value.trim() !== term) return;
+    // Local lists only: one row per film, without the editions and making-ofs a wider search returns.
+    function updateSuggestions() {
+      const term = input.value.trim();
+      const key = normalizeTitle(term);
       suggestions.replaceChildren();
-      const movies = movieSuggestions(payload, term).slice(0, 8);
+      hideSuggestions();
+      if (answered || !key) return;
+      // A single character only offers an exact title (『乱』), so the answers cannot be browsed letter by letter.
+      const movies = movieSuggestions({ movies: pool }, term)
+        .filter(movie => key.length > 1 || movie.rank === 100).slice(0, 8);
       for (const movie of movies) {
         const option = button('posterAnswerSuggestion', '');
         option.setAttribute('role', 'option');
         option.setAttribute('aria-selected', 'false');
-        const title = el('span', '', movie.title);
-        option.append(title);
-        if (movie.year || movie.originalTitle) {
-          const detail = [movie.year, movie.originalTitle && movie.originalTitle !== movie.title ? movie.originalTitle : ''].filter(Boolean).join(' · ');
-          option.append(el('small', '', detail));
-        }
+        option.append(el('span', '', movie.title));
+        if (movie.year) option.append(el('small', '', movie.year));
         option.addEventListener('mousedown', event => event.preventDefault());
         option.addEventListener('click', () => {
           input.value = movie.title;
+          select(movie);
+          feedback.textContent = '';
           hideSuggestions();
           input.focus();
         });
         suggestions.append(option);
       }
-      if (state === 'pending') {
-        suggestions.append(el('p', 'posterAnswerSuggestionNote', movies.length ? 'ほかの候補を検索中…' : '候補を検索中…'));
-      } else if (!movies.length) {
-        suggestions.append(el('p', 'posterAnswerSuggestionNote', state === 'fallback'
-          ? '候補が見つかりません。タイトルをそのまま入力できます。'
-          : '候補がありません。タイトルをそのまま入力できます。'));
+      if (!movies.length) {
+        if (key.length < 2) return;
+        suggestions.append(el('p', 'posterAnswerSuggestionNote', '候補がありません。言葉を短くしてみてください。'));
       }
       suggestions.hidden = false;
       input.setAttribute('aria-expanded', 'true');
-    }
-
-    function searchVariants(term) {
-      const variants = [term];
-      const letters = term.normalize('NFKC').replace(/[\s.．・]/g, '');
-      if (/^[a-z]{2,4}$/i.test(letters)) variants.push(letters.split('').join('.') + '.');
-      return variants;
-    }
-
-    function updateSuggestions() {
-      clearTimeout(suggestionTimer);
-      suggestionController?.abort();
-      const term = input.value.trim();
-      const key = normalizeTitle(term);
-      const sequence = ++suggestionSequence;
-      suggestions.replaceChildren();
-      hideSuggestions();
-      if (answered || !key) return;
-      const local = { movies: candidates };
-      if (suggestionCache.has(key)) {
-        showSuggestions({ movies: [...suggestionCache.get(key).movies, ...candidates] }, term, 'done');
-        return;
-      }
-      const cachedPrefix = [...suggestionCache.entries()]
-        .filter(([cachedKey]) => cachedKey.length < key.length && key.startsWith(cachedKey))
-        .sort((a, b) => b[0].length - a[0].length)[0];
-      // Show something immediately: quiz pool + any earlier server result, then merge the server answer.
-      showSuggestions({ movies: [...(cachedPrefix ? cachedPrefix[1].movies : []), ...local.movies] }, term, 'pending');
-      suggestionTimer = setTimeout(async () => {
-        const controller = new AbortController();
-        suggestionController = controller;
-        try {
-          const api = await getMovieSearchApi();
-          const responses = await Promise.all(searchVariants(term).map(variant =>
-            fetch(api + '?q=' + encodeURIComponent(variant) + '&limit=30', { signal: controller.signal })
-              .then(response => { if (!response.ok) throw new Error('Movie search unavailable'); return response.json(); })));
-          const payload = { movies: responses.flatMap(item => [...(item.movies || []), ...(item.external || [])]) };
-          if (suggestionCache.size >= 30) suggestionCache.delete(suggestionCache.keys().next().value);
-          suggestionCache.set(key, payload);
-          if (sequence === suggestionSequence) showSuggestions({ movies: [...payload.movies, ...candidates] }, term, 'done');
-        } catch (error) {
-          if (!error || error.name !== 'AbortError') {
-            if (sequence === suggestionSequence) showSuggestions(local, term, 'fallback');
-          }
-        }
-      }, 60);
     }
 
     function renderQuestion() {
@@ -396,18 +625,25 @@
       revealCount = 0;
       wrongCount = 0;
       answered = false;
+      mode = MODES[(questionIndex + modeOffset) % MODES.length];
+      openTiles = new Set();
+      openTiles.add(randomClosedTile());
+      zoomPoint = [0.25 + (Number(random()) || 0) * 0.5, 0.2 + (Number(random()) || 0) * 0.45];
+      figure.dataset.mode = mode;
+      figure.dataset.level = '0';
+      figure.dataset.tier = '';
+      figure.classList.remove('isShaking');
+      effect.replaceChildren();
       figure.dataset.complete = 'false';
       figure.dataset.ready = 'false';
-      revealLayer.replaceChildren();
-      revealLayer.hidden = false;
-      figure.dataset.spots = '0';
       figure.classList.remove('posterLoadFailed');
+      canvas.getContext?.('2d')?.clearRect(0, 0, canvas.width, canvas.height);
+      canvas.hidden = false;
+      canvas.setAttribute('aria-label', MODE_LABELS[mode] + 'で隠された映画ポスター');
+      modeLabel.textContent = mode === 'tiles' ? 'タイル：開けたい場所をタップ' : MODE_LABELS[mode];
       image.hidden = false;
+      image.alt = '';
       image.src = movie.poster;
-      shuffleRevealSpots();
-      revealSpotIndex = 0;
-      addRevealSpot(movie);
-      image.alt = 'ぼかされた映画ポスターの全体';
       feedback.textContent = '';
       feedback.className = 'posterFeedback';
       input.value = '';
@@ -416,12 +652,10 @@
       answerRevealYear.textContent = '';
       suggestions.replaceChildren();
       hideSuggestions();
-      suggestionController?.abort();
       input.disabled = false;
-      submit.disabled = false;
+      select(null);
       form.hidden = false;
       reveal.hidden = false;
-      reveal.disabled = false;
       potentialScore.hidden = false;
       skip.hidden = false;
       next.hidden = true;
@@ -433,28 +667,37 @@
     function finishQuestion(correct, missed) {
       if (answered) return;
       answered = true;
+      input.blur?.();
+      setTyping(false);
       const movie = questions[questionIndex];
-      if (correct) {
-        const earned = scoreForAnswer(revealCount, wrongCount);
-        correctCount++;
-        totalScore += earned;
-        figure.dataset.complete = 'true';
-        image.alt = '正解した映画のポスター';
-        feedback.textContent = '正解！ +' + earned + '点';
-        feedback.className = 'posterFeedback isCorrect';
-      } else {
-        figure.dataset.complete = 'true';
-        image.alt = missed ? '不正解だった映画のポスター' : 'スキップした映画のポスター';
-        feedback.textContent = (missed ? '不正解。' : 'スキップしました。') + '『' + movie.title + '』です。0点';
-        feedback.className = 'posterFeedback';
+      const earned = correct ? scoreForAnswer(revealCount, wrongCount) : 0;
+      if (correct) correctCount++;
+      totalScore += earned;
+      outcomes[questionIndex] = { state: correct ? 'correct' : missed ? 'wrong' : 'skip', points: earned, title: correct ? movie.title : '' };
+      figure.dataset.complete = 'true';
+      const tier = scoreTier(earned);
+      figure.dataset.tier = tier;
+      const stamp = el('div', 'posterStamp');
+      stamp.append(el('b', '', correct ? '+' + earned : '0'), el('small', '', { perfect: 'PERFECT', great: 'GREAT', good: 'GOOD', close: 'OK', miss: 'MISS' }[tier]));
+      const sparks = { perfect: 36, great: 18, good: 8 }[tier] || 0;
+      for (let index = 0; index < sparks; index++) {
+        const spark = el('i');
+        spark.style.setProperty('--angle', Math.round(index * 360 / sparks) + 'deg');
+        spark.style.setProperty('--reach', 110 + (index % 3) * 45 + 'px');
+        effect.append(spark);
       }
+      effect.append(stamp);
+      image.alt = movie.title + 'のポスター';
+      feedback.textContent = correct ? '正解 +' + earned + '点' : missed ? '不正解 0点' : 'スキップ 0点';
+      feedback.className = 'posterFeedback ' + (correct ? 'isCorrect' : missed ? 'isError' : '');
+      modeLabel.textContent = '';
       answerRevealTitle.textContent = movie.title;
       answerRevealYear.textContent = movie.year ? movie.year + '年公開' : '';
       answerReveal.hidden = false;
       form.hidden = true;
       potentialScore.hidden = true;
       hideSuggestions();
-      suggestionController?.abort();
+      canvas.hidden = true;
       reveal.hidden = true;
       skip.hidden = true;
       next.hidden = false;
@@ -464,78 +707,123 @@
     function showResults() {
       const maxScore = questions.length * POINTS_PER_POSTER;
       const rate = maxScore ? totalScore / maxScore : 0;
-      const rank = rate >= 0.9
-        ? { title: '映画博士', message: 'ポスターの細部から名作を見抜く、圧巻の映画知識です。' }
-        : rate >= 0.7
-          ? { title: '映画通', message: '名作の記憶とひらめきが光っています。' }
-          : rate >= 0.4
-            ? { title: '映画好き', message: '映画愛は十分。次はヒントを減らして上を目指しましょう。' }
-            : { title: '名画開拓中', message: 'ここから名作を知っていく楽しみが待っています。' };
-      const shareText = 'Cinelva ポスタークイズ：' + totalScore + ' / ' + maxScore + '点、' +
-        correctCount + ' / ' + questions.length + '問正解。あなたは「' + rank.title + '」！';
+      const rank = rate >= 0.9 ? '映画博士' : rate >= 0.7 ? '映画通' : rate >= 0.4 ? '映画好き' : '名画開拓中';
+      const shareText = 'Cinelva 映画ポスタークイズ ' + totalScore + ' / ' + maxScore + '点\nhttps://cinelva.app/poster-quiz.html';
       container.replaceChildren();
       const result = el('section', 'posterQuizResult');
-      const label = el('span', 'posterQuizEyebrow', 'RESULT');
-      const heading = el('h2', '', 'あなたは「' + rank.title + '」');
-      const rankNote = el('p', 'posterQuizRankNote', rank.message);
-      const correct = el('p', 'posterQuizCorrectCount', correctCount + ' / ' + questions.length + ' 問正解');
       const total = el('p', 'posterQuizResultScore', totalScore + ' / ' + maxScore + ' 点');
-      const share = button('posterQuizButton shareButton', '結果をシェア');
+      result.dataset.tier = scoreTier(totalScore, maxScore);
+      const correct = el('p', 'posterQuizCorrectCount', correctCount + ' / ' + questions.length + ' 問正解・' + rank);
+      const wall = el('ul', 'posterResultWall');
+      questions.forEach((movie, index) => {
+        const outcome = outcomes[index] || { state: 'skip', points: 0 };
+        const item = el('li');
+        item.dataset.state = outcome.state;
+        item.dataset.tier = scoreTier(outcome.points);
+        const thumb = el('img');
+        thumb.src = movie.poster;
+        thumb.alt = '';
+        thumb.loading = 'lazy';
+        thumb.referrerPolicy = 'no-referrer';
+        const name = el('p', 'posterResultTitle', movie.title);
+        if (movie.year) name.append(el('small', '', movie.year));
+        item.append(thumb, name, el('span', '', outcome.points > 0 ? '+' + outcome.points : '0'));
+        wall.append(item);
+      });
+      const share = button('posterQuizButton shareButton', '画像でシェア');
       const restart = button('posterQuizTextButton restartButton', 'もう一度遊ぶ');
       const status = el('p', 'posterFeedback');
       status.setAttribute('aria-live', 'polite');
+      // The file is prepared up front: iOS only opens the share sheet directly from the tap.
+      const card = doc.createElement('canvas');
+      const preview = el('img', 'posterShareCard');
+      preview.alt = 'シェア用の結果画像';
+      let file = null;
+      const render = icon => {
+        if (!card.getContext || !drawShareCard(card, outcomes, totalScore, maxScore, icon)) return;
+        preview.src = card.toDataURL('image/png');
+        card.toBlob(blob => {
+          if (blob && typeof File === 'function') file = new File([blob], 'cinelva-poster-quiz.png', { type: 'image/png' });
+        }, 'image/png');
+      };
+      // Draw at once, then again with the logo mark when it has loaded.
+      const ready = brandIcon.complete && brandIcon.naturalWidth > 0;
+      render(ready ? brandIcon : null);
+      if (!ready) brandIcon.addEventListener('load', () => render(brandIcon), { once: true });
       share.addEventListener('click', async () => {
         try {
-          if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-            await navigator.share({ text: shareText });
-          } else if (typeof navigator !== 'undefined' && navigator.clipboard) {
-            await navigator.clipboard.writeText(shareText);
-            status.textContent = '結果をコピーしました。';
-          } else {
-            status.textContent = shareText;
+          if (file && navigator.canShare?.({ files: [file] })) {
+            await navigator.share({ files: [file], text: shareText });
+          } else if (preview.src) {
+            const link = doc.createElement('a');
+            link.href = preview.src;
+            link.download = 'cinelva-poster-quiz.png';
+            link.click();
+            status.textContent = '画像を保存しました。';
           }
         } catch (error) {
-          if (!error || error.name !== 'AbortError') status.textContent = '共有できませんでした。';
+          if (!error || error.name !== 'AbortError') status.textContent = '共有できませんでした。画像を長押しして保存してください。';
         }
       });
       restart.addEventListener('click', () => mount(container, candidates, opts));
-      result.append(label, heading, rankNote, total, correct, share, restart, status);
+      result.append(total, correct, wall, preview, share, status, restart);
       container.append(result);
     }
 
-    input.addEventListener('compositionstart', () => {
-      composing = true;
-      clearTimeout(suggestionTimer);
-      suggestionController?.abort();
-    });
-    input.addEventListener('compositionend', () => {
-      composing = false;
-      updateSuggestions();
+    input.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' || event.isComposing || selected || answered) return;
+      event.preventDefault();
+      feedback.textContent = '候補からタイトルを選んでください。';
     });
     input.addEventListener('input', () => {
-      if (!composing) updateSuggestions();
+      select(null);
+      updateSuggestions();
     });
 
-    reveal.addEventListener('click', () => {
-      if (answered || revealCount >= REVEAL_STEPS) return;
-      revealCount++;
-      addRevealSpot(questions[questionIndex]);
-      if (revealCount === REVEAL_STEPS) reveal.disabled = true;
-      updatePotentialScore();
-      feedback.textContent = 'タイトルを入力してください。';
+    reveal.addEventListener('click', () => useHint());
+    if (viewport) {
+      // One listener pair per container, even after "play again" mounts a new game.
+      container.quizFit?.forEach(([type, fn]) => viewport.removeEventListener(type, fn));
+      container.quizFit = [['resize', fitViewport], ['scroll', fitViewport]];
+      container.quizFit.forEach(([type, fn]) => viewport.addEventListener(type, fn));
+    }
+    input.addEventListener('focus', () => setTyping(true));
+    input.addEventListener('blur', () => view?.setTimeout(() => { if (doc.activeElement !== input) setTyping(false); }, 150));
+    // Tapping these must not close the keyboard first, or the layout moves from under the finger.
+    for (const node of [submit, canvas, suggestions]) node.addEventListener('mousedown', event => event.preventDefault());
+    canvas.addEventListener('click', event => {
+      if (mode !== 'tiles') return;
+      const box = canvas.getBoundingClientRect();
+      const column = Math.min(TILE_COLUMNS - 1, Math.floor((event.clientX - box.left) / box.width * TILE_COLUMNS));
+      const row = Math.min(TILE_ROWS - 1, Math.floor((event.clientY - box.top) / box.height * TILE_ROWS));
+      const tile = row * TILE_COLUMNS + column;
+      if (tile >= 0 && !openTiles.has(tile)) useHint(tile);
     });
 
     form.addEventListener('submit', event => {
       event.preventDefault();
       if (answered) return;
       const movie = questions[questionIndex];
-      if (matchesAnswer(input.value, movie)) {
+      if (!selected) return;
+      if (isCorrectChoice(selected, movie)) {
         finishQuestion(true);
         return;
       }
-      // One answer per poster: a miss ends the question with 0 points.
       wrongCount++;
-      finishQuestion(false, true);
+      const left = scoreForAnswer(revealCount, wrongCount);
+      if (!left) {
+        finishQuestion(false, true);
+        return;
+      }
+      input.value = '';
+      select(null);
+      hideSuggestions();
+      // Restart the shake on every miss.
+      figure.classList.remove('isShaking');
+      void figure.offsetWidth;
+      figure.classList.add('isShaking');
+      updatePotentialScore();
+      feedback.textContent = '不正解。もう一度（残り' + left + '点）';
       feedback.className = 'posterFeedback isError';
     });
 
@@ -553,7 +841,7 @@
       figure.classList.add('posterLoadFailed');
       unavailable.hidden = false;
       image.hidden = true;
-      revealLayer.hidden = true;
+      canvas.hidden = true;
       reveal.hidden = true;
       skip.hidden = false;
     });
@@ -562,11 +850,11 @@
       unavailable.hidden = true;
       figure.classList.remove('posterLoadFailed');
       figure.dataset.ready = 'true';
+      if (!answered) draw();
     });
-    getMovieSearchApi().catch(() => {});
     renderQuestion();
     return { questions, get score() { return totalScore; }, get correctCount() { return correctCount; } };
   }
 
-  return { POINTS_PER_POSTER, pickQuestions, normalizeTitle, matchesAnswer, movieSuggestions, scoreForAnswer, mount };
+  return { POINTS_PER_POSTER, pickQuestions, normalizeTitle, matchesAnswer, isCorrectChoice, suggestionPool, movieSuggestions, scoreForAnswer, scoreTier, drawShareCard, mount };
 });

@@ -35,25 +35,33 @@ for(const path of candidates){
   await page.locator('.posterFrame').waitFor();
   const frame=page.locator('.posterFrame');
   if(await page.locator('.posterQuizCounter').innerText()!=='1 / 10 問')errors.push('poster-quiz.html: should start a 10-question game');
-  const fragment=page.locator('.posterRevealSpot').first();
-  const fragmentClip=await fragment.evaluate(image=>getComputedStyle(image).clipPath);
-  if(!fragmentClip.includes('circle(12%'))errors.push('poster-quiz.html: first view should reveal a larger poster fragment');
-  if(await page.locator('.posterRevealSpot').count()!==1)errors.push('poster-quiz.html: should start with one reveal circle');
+  if(!['mosaic','zoom','tiles'].includes(await frame.getAttribute('data-mode')))errors.push('poster-quiz.html: a reveal style should be chosen');
+  if(await frame.getAttribute('data-level')!=='0')errors.push('poster-quiz.html: should start with no hints used');
   const skip=page.locator('.skipButton');
   const skipStyle=await skip.evaluate(button=>({background:getComputedStyle(button).backgroundColor,border:getComputedStyle(button).borderTopColor}));
-  if(!await skip.isVisible()||skipStyle.background==='rgba(0, 0, 0, 0)'||skipStyle.border==='rgba(0, 0, 0, 0)')errors.push('poster-quiz.html: unknown answer action must look like a button');
+  if(!await skip.isVisible()||skipStyle.border==='rgba(0, 0, 0, 0)')errors.push('poster-quiz.html: unknown answer action must look like a button');
   for(let expected=2;expected<=10;expected++){
    await page.locator('.revealButton').click();
-   if(await page.locator('.posterRevealSpot').count()!==expected)errors.push(`poster-quiz.html: reveal ${expected-1} should add one circle`);
+   if(await frame.getAttribute('data-level')!==String(expected-1))errors.push(`poster-quiz.html: hint ${expected-1} should open more of the poster`);
   }
-  if(!(await page.locator('.posterPotentialScore').innerText()).includes('1 点'))errors.push('poster-quiz.html: nine hints should leave one possible point');
+  if(!(await page.locator('.posterPotentialScore').innerText()).includes('+1 点'))errors.push('poster-quiz.html: nine hints should leave one possible point');
   if(!await page.locator('.revealButton').isDisabled())errors.push('poster-quiz.html: reveal button should stop after nine hints');
   const input=page.locator('.answerInput');
-  await input.fill('存在しない映画');
+  if(!await page.locator('.answerButton').isDisabled())errors.push('poster-quiz.html: answering needs a picked suggestion');
+  const pick=async title=>{
+   await input.fill(title);
+   await page.locator('.posterAnswerSuggestion').filter({has:page.getByText(title,{exact:true})}).first().click();
+  };
+  const otherTitle=await page.evaluate(async poster=>{
+   const catalog=await fetch('/data/poster-quiz-catalog.json').then(response=>response.json());
+   const path=new URL(poster,location.href).pathname;
+   return catalog.questions.find(movie=>new URL(movie.poster).pathname!==path).title;
+  },await page.locator('.posterImage').getAttribute('src'));
+  await pick(otherTitle);
   await page.locator('.answerButton').click();
   const feedback=await page.locator('.posterFeedback').innerText();
   if(!feedback.includes('不正解'))errors.push('poster-quiz.html: wrong answer feedback missing');
-  if(!feedback.includes('0点')||!await page.locator('.posterAnswerReveal').isVisible()||await input.isVisible())errors.push('poster-quiz.html: a wrong answer should end the question with 0 points and show the film');
+  if(!feedback.includes('0点')||!await page.locator('.posterAnswerReveal').isVisible()||await input.isVisible())errors.push('poster-quiz.html: missing with no points left should end the question and show the film');
   await page.locator('.nextButton').click();
   const currentPoster=await page.locator('.posterImage').getAttribute('src');
   const expectedTitle=await page.evaluate(async poster=>{
@@ -61,7 +69,13 @@ for(const path of candidates){
    const path=new URL(poster,location.href).pathname;
    return catalog.questions.find(movie=>new URL(movie.poster).pathname===path)?.title||'';
   },currentPoster);
-  await input.fill(expectedTitle);
+  await pick(await page.evaluate(async title=>{
+   const catalog=await fetch('/data/poster-quiz-catalog.json').then(response=>response.json());
+   return catalog.questions.find(movie=>movie.title!==title).title;
+  },expectedTitle));
+  await page.locator('.answerButton').click();
+  if(!(await page.locator('.posterFeedback').innerText()).includes('残り7点')||!await input.isVisible())errors.push('poster-quiz.html: a miss should cost 3 points and allow another answer');
+  await pick(expectedTitle);
   await page.locator('.answerButton').click();
   if(!expectedTitle||!await page.locator('.posterAnswerReveal').isVisible()||await page.locator('.posterAnswerRevealTitle').innerText()!==expectedTitle)errors.push('poster-quiz.html: correct answer should show the film title prominently');
   await page.locator('.nextButton').click();

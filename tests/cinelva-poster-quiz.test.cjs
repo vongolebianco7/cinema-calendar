@@ -9,9 +9,9 @@ const diagnosis = require('../js/house-diagnosis.js');
 test('ポスタークイズは古い画面部品を再利用しないようHTMLを再検証し、実行部品とカタログを版指定する', () => {
   const html = fs.readFileSync(path.join(__dirname, '../poster-quiz.html'), 'utf8');
   const headers = fs.readFileSync(path.join(__dirname, '../_headers'), 'utf8');
-  assert.match(html, /cinelva-poster-quiz\.js\?v=20261206-one-chance/);
+  assert.match(html, /cinelva-poster-quiz\.js\?v=20261214-logo1/);
   assert.match(html, /poster-quiz-catalog\.json\?v=20261206-one-chance/);
-  assert.match(html, /clip-path:circle\(12%/);
+  assert.match(html, /\.posterCanvas/);
   assert.match(html, /cache:"no-cache"/);
   assert.match(headers, /\/poster-quiz\.html\n\s+Cache-Control: no-cache, must-revalidate/);
   assert.match(headers, /\/poster-quiz\n\s+Cache-Control: no-cache, must-revalidate/);
@@ -49,11 +49,12 @@ test('ポスター公開回数と誤答数に応じて得点を減らし、0点�
   assert.equal(quiz.scoreForAnswer(1, 0), 9);
   assert.equal(quiz.scoreForAnswer(4, 0), 6);
   assert.equal(quiz.scoreForAnswer(9, 0), 1);
-  assert.equal(quiz.scoreForAnswer(2, 3), 5);
+  assert.equal(quiz.scoreForAnswer(0, 1), 7);
+  assert.equal(quiz.scoreForAnswer(2, 1), 5);
   assert.equal(quiz.scoreForAnswer(9, 9), 0);
 });
 
-test('300作品の評価の高いカタログから重複なしのランダムな10問を選ぶ', () => {
+test('カタログから重複なしのランダムな10問を選ぶ', () => {
   const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/poster-quiz-catalog.json'), 'utf8'));
   const first = quiz.pickQuestions(catalog.questions, 10, () => 0.2);
   const second = quiz.pickQuestions(catalog.questions, 10, () => 0.8);
@@ -62,17 +63,14 @@ test('300作品の評価の高いカタログから重複なしのランダム�
   assert.notDeepEqual(first.map(movie => movie.tmdbId), second.map(movie => movie.tmdbId));
 });
 
-test('ポスタークイズは1980年以降の知名度が高い作品を300件収録する', () => {
+test('出題作は1980年以降で、日本のヒット作か世界的に投票数の多い作品に限る', () => {
   const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/poster-quiz-catalog.json'), 'utf8'));
-  assert.equal(catalog.questions.length, 300);
-  assert.equal(new Set(catalog.questions.map(movie => movie.tmdbId)).size, 300);
+  assert.equal(catalog.questions.length, 500);
+  assert.equal(catalog.selection.total, catalog.questions.length);
+  assert.equal(new Set(catalog.questions.map(movie => movie.tmdbId)).size, catalog.questions.length);
   assert.ok(catalog.questions.every(movie => movie.title && movie.poster.startsWith('https://image.tmdb.org/t/p/')));
   assert.ok(catalog.questions.every(movie => Number(movie.year) >= 1980));
-  assert.ok(catalog.questions.every(movie => movie.voteAverage >= 7.3));
-  assert.ok(catalog.questions.every(movie => movie.voteCount >= (movie.market === '邦画' ? 500 : 3000)));
-  assert.equal(catalog.selection.japanese_films, 64);
-  assert.deepEqual(catalog.selection.decade_counts, { '1980s': 25, '1990s': 50, '2000s': 70, '2010s': 110, '2020s': 45 });
-  assert.match(catalog.source, /3,000 votes/);
+  assert.ok(catalog.questions.every(movie => movie.japanGross >= 30 || movie.voteCount >= (movie.market === '邦画' ? 1500 : 10000)));
 });
 
 test('E.T.のように一致させにくい題名も、表記ゆれ・かな違い・軽い打ち間違いで候補に出て、完全一致が先頭に並ぶ', () => {
@@ -98,10 +96,86 @@ test('回答前のぼかしポスターは長押し・ドラッグで元画像�
   const html = fs.readFileSync(path.join(__dirname, '../poster-quiz.html'), 'utf8');
   const script = fs.readFileSync(path.join(__dirname, '../js/cinelva-poster-quiz.js'), 'utf8');
   // The blurred <img> is not hit-testable until the question is complete, so iOS long-press cannot preview it.
-  assert.match(html, /\.posterFrame:not\(\[data-complete="true"\]\) \.posterImage\{pointer-events:none\}/);
-  assert.match(html, /\.posterFrame\{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none\}/);
+  assert.match(html, /\.posterFrame:not\(\[data-complete="true"\]\) \.posterImage\{pointer-events:none;opacity:0\}/);
+  assert.match(html, /\.posterFrame\{[^}]*-webkit-touch-callout:none;-webkit-user-select:none;user-select:none\}/);
   assert.match(html, /\.posterImage\{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none\}/);
   assert.match(script, /image\.draggable = false/);
   assert.match(script, /addEventListener\('contextmenu'[^\n]*dataset\.complete !== 'true'/);
   assert.match(script, /addEventListener\('dragstart'[^\n]*dataset\.complete !== 'true'/);
+});
+
+test('候補から選んだ作品はTMDB IDで判定し、略した題名でも正解にできる', () => {
+  const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/poster-quiz-catalog.json'), 'utf8')).questions;
+  for (const query of ['帝国の逆襲', 'スターウォーズ 帝国の逆襲', 'フォレスト・ガンプ', 'レイダース', '鬼滅の刃 無限列車編']) {
+    const [choice] = quiz.movieSuggestions({ movies: catalog }, query);
+    assert.ok(choice, query);
+    assert.equal(quiz.isCorrectChoice(choice, catalog.find(movie => movie.tmdbId === choice.id)), true, query);
+  }
+  const movie = catalog[0];
+  assert.equal(quiz.isCorrectChoice({ id: movie.tmdbId, title: '別表記の題名' }, movie), true);
+  assert.equal(quiz.isCorrectChoice({ id: movie.tmdbId + 1, title: '別の映画' }, movie), false);
+  assert.equal(quiz.isCorrectChoice(null, movie), false);
+});
+
+test('候補は出題作以外も含み、しっかり一致する作品があれば打ち間違い候補は混ぜない', () => {
+  const script = fs.readFileSync(path.join(__dirname, '../js/cinelva-poster-quiz.js'), 'utf8');
+  assert.doesNotMatch(script, /api\/movies|backend\.json/);
+  const rows = [{ tmdbId: 1, title: 'エイリアン2', year: '1986' }, { tmdbId: 2, title: 'エイリアス', year: '2000' }];
+  assert.deepEqual(quiz.movieSuggestions({ movies: rows }, 'エイリアン').map(movie => movie.id), [1]);
+});
+
+test('候補はランキングの作品も含めて作品ごとに1件で、略した題名は出題作が先頭に来る', () => {
+  const read = name => JSON.parse(fs.readFileSync(path.join(__dirname, '../data', name), 'utf8'));
+  const catalog = read('poster-quiz-catalog.json').questions;
+  const pool = quiz.suggestionPool(catalog, read('poster-quiz-titles.json'));
+  assert.ok(pool.length > 4000);
+  assert.equal(new Set(pool.map(movie => movie.tmdbId)).size, pool.length);
+  assert.equal(quiz.movieSuggestions({ movies: pool }, '七人の侍')[0].title, '七人の侍');
+  for (const query of ['帝国の逆襲', 'フォレスト・ガンプ', 'レイダース', '鬼滅の刃 無限列車編']) {
+    const [choice] = quiz.movieSuggestions({ movies: pool }, query);
+    assert.ok(catalog.some(movie => movie.tmdbId === choice.id), query);
+  }
+});
+
+test('英字の題名はカタカナの読みや打ち間違いでも候補に出る', () => {
+  const read = name => JSON.parse(fs.readFileSync(path.join(__dirname, '../data', name), 'utf8'));
+  const catalog = read('poster-quiz-catalog.json').questions;
+  const pool = quiz.suggestionPool(catalog, read('poster-quiz-titles.json'));
+  for (const [query, id] of [['ゴースオインザシェル', 9323], ['ゴーストインザシェル', 9323], ['こうかく', 9323], ['アキラ', 149],
+    ['パーフェクトブルー', 10494], ['プラダを着た悪魔', 350], ['ローガン', 263115], ['テネット', 577922]]) {
+    assert.ok(quiz.movieSuggestions({ movies: pool }, query).slice(0, 8).some(movie => movie.id === id), query);
+  }
+  // Every quiz title in Latin letters only must be reachable from a Japanese keyboard.
+  for (const movie of catalog.filter(item => /^[\x00-\x7f]+$/.test(item.title) || item.title.startsWith('GHOST'))) {
+    assert.ok(quiz.isCorrectChoice({ id: movie.tmdbId }, movie));
+  }
+});
+
+test('ヒントは3方式で、不正解は獲得できる点が3点減って答え直せる', () => {
+  const script = fs.readFileSync(path.join(__dirname, '../js/cinelva-poster-quiz.js'), 'utf8');
+  assert.match(script, /const MODES = \['mosaic', 'zoom', 'tiles'\]/);
+  assert.match(script, /const WRONG_PENALTY = 3;/);
+  assert.match(script, /wrong \* WRONG_PENALTY/);
+});
+
+test('入力中はポスターと候補をキーボードより上に収める', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../poster-quiz.html'), 'utf8');
+  const script = fs.readFileSync(path.join(__dirname, '../js/cinelva-poster-quiz.js'), 'utf8');
+  assert.match(html, /\.posterQuiz\[data-typing="true"\]\{position:fixed/);
+  assert.match(script, /visualViewport/);
+});
+
+test('シェア画像にはポスターを描かず、題名は正解した作品だけ', () => {
+  const script = fs.readFileSync(path.join(__dirname, '../js/cinelva-poster-quiz.js'), 'utf8');
+  const card = script.slice(script.indexOf('function drawShareCard'), script.indexOf('function mount'));
+  assert.doesNotMatch(card, /\.poster/);
+  assert.match(card, /item\.state === 'correct' && item\.title/);
+  assert.match(script, /title: correct \? movie\.title : ''/);
+  assert.deepEqual(card.match(/drawImage\([^,]+/g), ['drawImage(icon']);
+  assert.match(script, /files: \[file\]/);
+});
+
+test('演出は点数で5段階に変わる', () => {
+  assert.deepEqual([10, 8, 5, 2, 0].map(points => quiz.scoreTier(points)), ['perfect', 'great', 'good', 'close', 'miss']);
+  assert.equal(quiz.scoreTier(72, 100), 'great');
 });

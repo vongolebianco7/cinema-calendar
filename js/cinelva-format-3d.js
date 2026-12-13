@@ -500,7 +500,8 @@ function seats(W, H, floor, moving, size, span = 1) {
     const half = Math.ceil(W / 2 / pitch);
     for (let i = -half; i <= half; i++) {
       const cx = W / 2 + (i + (r ? .5 : 0)) * pitch;
-      if (aisles.some(k => Math.abs(cx - W * k) < pitch * .5) || Math.abs(cx - W / 2) > W * span / 2 - pitch * .5) continue;
+      if (aisles.some(k => Math.abs(cx - W * k) < pitch * .5) || /* ScreenXは手前の列だけ左右に1席ずつ広げる */
+          Math.abs(cx - W / 2) > W * span / 2 - pitch * .5 + (span < 1 && r === rows.length - 1 ? pitch : 0)) continue;
       chair(cx, y, s, false, guest(r * 60 + i + half));
     }
   });

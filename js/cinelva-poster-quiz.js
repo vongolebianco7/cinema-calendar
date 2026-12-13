@@ -242,7 +242,7 @@
   const TIER_FILL = { perfect: '#ffd66b', great: '#e5b64d', good: '#a8844a', close: '#5f5138', miss: '#0b0b0c' };
   const TIER_INK = { perfect: '#1a1406', great: '#1a1406', good: '#14100a', close: '#f4f1ea', miss: '#6a6761' };
 
-  // The share image carries results only: no posters or titles, so nothing is spoiled.
+  // The share image has no posters, and names only the films that were answered correctly.
   function drawShareCard(canvas, outcomes, score, maxScore, icon) {
     const W = canvas.width = 1080;
     const H = canvas.height = 1350;
@@ -263,7 +263,7 @@
     const tier = scoreTier(score, maxScore);
     if (tier === 'perfect' || tier === 'great') {
       ctx.save();
-      ctx.translate(W / 2, 430);
+      ctx.translate(W / 2, 360);
       ctx.fillStyle = tier === 'perfect' ? 'rgba(255,214,107,.13)' : 'rgba(229,182,77,.06)';
       for (let beam = 0; beam < 18; beam++) {
         ctx.rotate(Math.PI / 9);
@@ -305,33 +305,41 @@
     text('映画ポスタークイズ', W / 2, 238, 36, '#8d8a83', 600);
 
     const scoreColor = { perfect: '#ffd66b', great: '#f2d38a', good: '#f4f1ea', close: '#c9c6be', miss: '#8d8a83' }[tier];
-    text(String(score).replace('-', '−'), W / 2, 540, 300, scoreColor, 800);
-    text('/ ' + maxScore + ' 点', W / 2, 615, 40, '#8d8a83', 600);
+    text(String(score).replace('-', '−'), W / 2, 440, 190, scoreColor, 800);
+    text('/ ' + maxScore + ' 点', W / 2, 492, 32, '#8d8a83', 600);
 
-    // Two strips of film, one frame per question.
-    const frameW = 172;
-    const stripX = (W - frameW * 5 - 40) / 2;
-    [700, 925].forEach((top, row) => {
-      ctx.fillStyle = '#1b1b1e';
-      ctx.fillRect(stripX, top, W - stripX * 2, 200);
+    // One strip of film down the card, one row per question.
+    const stripLeft = 90;
+    const rowTop = 520;
+    const rowHeight = 66;
+    ctx.fillStyle = '#1b1b1e';
+    ctx.fillRect(stripLeft, rowTop, 180, rowHeight * outcomes.length + 8);
+    outcomes.forEach((outcome, row) => {
+      const item = outcome || { state: 'skip', points: 0 };
+      const y = rowTop + 8 + row * rowHeight;
+      const level = scoreTier(item.points);
       ctx.fillStyle = '#0b0b0c';
-      for (let x = stripX + 14; x < W - stripX - 14; x += 43) {
-        ctx.fillRect(x, top + 12, 18, 14);
-        ctx.fillRect(x, top + 174, 18, 14);
+      for (const x of [stripLeft + 12, stripLeft + 154]) {
+        ctx.fillRect(x, y + 8, 14, 16);
+        ctx.fillRect(x, y + 36, 14, 16);
       }
-      for (let column = 0; column < 5; column++) {
-        const outcome = outcomes[row * 5 + column] || { state: 'skip', points: 0 };
-        const x = stripX + 20 + column * frameW + 6;
-        const level = scoreTier(outcome.points);
-        ctx.fillStyle = TIER_FILL[level];
-        ctx.fillRect(x, top + 40, frameW - 12, 120);
-        text(String(outcome.points), x + (frameW - 12) / 2, top + 122, 62, TIER_INK[level], 800);
+      ctx.fillStyle = TIER_FILL[level];
+      ctx.fillRect(stripLeft + 40, y, 100, rowHeight - 8);
+      text(String(item.points), stripLeft + 90, y + 43, 38, TIER_INK[level], 800);
+      ctx.textAlign = 'left';
+      let name = item.state === 'correct' && item.title ? item.title : '—';
+      ctx.font = '700 36px ' + sans;
+      if (ctx.measureText(name).width > 690) {
+        while (name.length > 1 && ctx.measureText(name + '…').width > 690) name = name.slice(0, -1);
+        name += '…';
       }
+      text(name, 300, y + 43, 36, item.state === 'correct' ? '#f4f1ea' : '#55534e', 700);
+      ctx.textAlign = 'center';
     });
 
     const correctCount = outcomes.filter(item => item?.state === 'correct').length;
-    text(outcomes.length + '問中 ' + correctCount + '問正解', W / 2, 1215, 44, '#f4f1ea', 700);
-    text('cinelva.app', W / 2, 1290, 34, '#8d8a83', 600);
+    text(outcomes.length + '問中 ' + correctCount + '問正解', W / 2, 1236, 36, '#f4f1ea', 700);
+    text('cinelva.app', W / 2, 1280, 30, '#8d8a83', 600);
     return true;
   }
 
@@ -659,7 +667,7 @@
       const earned = correct ? scoreForAnswer(revealCount, wrongCount) : 0;
       if (correct) correctCount++;
       totalScore += earned;
-      outcomes[questionIndex] = { state: correct ? 'correct' : missed ? 'wrong' : 'skip', points: earned };
+      outcomes[questionIndex] = { state: correct ? 'correct' : missed ? 'wrong' : 'skip', points: earned, title: correct ? movie.title : '' };
       figure.dataset.complete = 'true';
       const tier = scoreTier(earned);
       figure.dataset.tier = tier;

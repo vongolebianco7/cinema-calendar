@@ -49,15 +49,13 @@ function flight(fmt, t) {
   const a = t * 1.25;
   return [4.2 * Math.sin(a), 3.4 + (overheadOf(fmt) ? 5.4 * Math.max(0, Math.sin(a)) : 0), 6.8 * Math.cos(a)];
 }
-/* 全部のスピーカーが役割を分けて同時に鳴り、そこに部屋を回る効果音が重なる。同じ組は同じ音量になる */
+/* 音の位置に近いスピーカーほど大きく鳴る(左右も上下も)。
+ * Dolby Atmosは1台ずつ、ほかの方式は同じ組(右の壁の列など)がまとめて同じ大きさで鳴る */
 function ensemble(fmt, t) {
-  const mover = mix(fmt, flight(fmt, t)), loud = [];
-  fmt.sp.forEach((s, i) => {
-    const ch = s[3], front = s[2] < -7;
-    const own = (front ? .3 : .17) + (front ? .18 : .12) * Math.sin(t * (front ? 5.2 : 2.4) + ch * 1.9);
-    loud[ch] = Math.max(loud[ch] || 0, Math.min(1, Math.max(0, own + mover[i] * 1.6)));
-  });
-  return fmt.sp.map(s => loud[s[3]]);
+  const pos = flight(fmt, t), near = fmt.sp.map(x => Math.exp(-((x[0] - pos[0]) ** 2 + (x[1] - pos[1]) ** 2 + (x[2] - pos[2]) ** 2) / 34));
+  const top = Math.max(...near) || 1, loud = [];
+  fmt.sp.forEach((x, i) => { loud[x[3]] = Math.max(loud[x[3]] || 0, near[i] / top); });
+  return fmt.sp.map((x, i) => Math.min(1, .06 + .94 * (fmt.mode === 'object' ? near[i] / top : loud[x[3]]) + .04 * Math.sin(t * 5 + i)));
 }
 
 /* ---------- 画面 ---------- */
@@ -558,7 +556,7 @@ function drawSpeakers(fmt, levels, playing) {
   const items = fmt.sp.map((s, i) => {
     const p = at(s);
     return { d: p[2], f: () => {
-      const r = Math.max(3, p[3] * .3), on = Math.min(1, levels[i] + hit * .6), top = s[1] > 8;
+      const r = Math.max(3, p[3] * .3) * (.6 + levels[i] * .85), on = Math.min(1, levels[i] * (1 + hit * .5)), top = s[1] > 8;
       if (s[2] > -7) path([[s[0], 0, s[2]], s], null, top ? 'rgba(111,240,255,.4)' : 'rgba(174,185,200,.3)');
       if (levels[i] > .5 && playing) {
         /* 鳴っているスピーカーと音の位置を線で結ぶ */
@@ -568,7 +566,7 @@ function drawSpeakers(fmt, levels, playing) {
       }
       if (on > .1) { const g = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], r * (1.4 + on * 2)); const tint = top ? 'rgba(111,240,255,' : 'rgba(255,205,90,'; g.addColorStop(0, tint + Math.min(1, on + .3).toFixed(2) + ')'); g.addColorStop(1, tint + '0)'); c.fillStyle = g; c.beginPath(); c.arc(p[0], p[1], r * (1.4 + on * 2), 0, 7); c.fill(); }
       /* 全部のスピーカーから光が弾け、音の位置に近いものほど強い */
-      if (hit > .15) burst(p[0], p[1], r * (2.8 + beat * 11), hit * (levels[i] > .5 ? 1 : .7), top, i);
+      if (hit > .15 && levels[i] > .25) burst(p[0], p[1], r * (2.6 + beat * 10), hit * levels[i], top, i);
       c.fillStyle = top ? (on > .25 ? '#e6fdff' : '#6fd3e0') : on > .25 ? '#ffe2a0' : '#8b95a6';
       c.beginPath(); c.roundRect(p[0] - r * .75, p[1] - r, r * 1.5, r * 2, r * .35); c.fill();
       c.fillStyle = '#1b1e26'; c.beginPath(); c.arc(p[0], p[1] + r * .25, r * .42, 0, 7); c.fill();

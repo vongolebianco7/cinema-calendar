@@ -43,7 +43,7 @@ bar.innerHTML = '<button type="button" class="f3dWide"></button>';
 stage.after(bar);
 const room3d = document.createElement('div');
 room3d.className = 'spkWin';
-room3d.innerHTML = '<div class="spkHead"><b>スピーカーの位置</b><p class="f3dNow" aria-live="polite"></p></div><canvas class="spkCanvas" role="img" aria-label="劇場を斜めうしろから見たスピーカーの配置"></canvas>';
+room3d.innerHTML = '<div class="spkHead"><b>音の出方</b><p class="f3dNow" aria-live="polite"></p></div><canvas class="spkCanvas" role="img" aria-label="劇場を斜めうしろから見たスピーカーの配置"></canvas>';
 bar.after(room3d);
 const spk = room3d.querySelector('.spkCanvas'), sctx = spk.getContext('2d');
 const canvas = box.querySelector('canvas'), ctx = canvas.getContext('2d'), nowLabel = room3d.querySelector('.f3dNow');
@@ -226,7 +226,7 @@ function drawSpeakers(fmt, levels, playing) {
   /* 部屋の中心を軸に回し、斜め上うしろから見下ろす */
   const at = ([x, y, z]) => {
     const xr = x * cy - z * sy, zr = x * sy + z * cy, yc = y - 4;
-    const depth = 34 - zr * cp - yc * sp, f = Math.min(W, H * 1.45) * 1.36 / depth;
+    const depth = 34 - zr * cp - yc * sp, f = Math.min(W, H * 1.45) * 1.2 / depth;
     return [W / 2 + xr * f, H * .5 - (yc * cp - zr * sp) * f, depth, f];
   };
   const path = (pts, fill, stroke, width) => {

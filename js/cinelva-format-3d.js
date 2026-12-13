@@ -177,7 +177,7 @@ function draw() {
   const wide = isWide();
   if (!shown) shown = viewRatio(v);
   stage.dataset.wide = wide ? '1' : '';
-  wideBtn.textContent = wide ? '寄りで見る' : '引きで見る';
+  wideBtn.textContent = wide ? '客席を隠す' : '客席を表示';
   wideBtn.hidden = is4D();
   stage.style.aspectRatio = String(shown);
   const rect = box.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);

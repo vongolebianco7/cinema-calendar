@@ -71,7 +71,7 @@ const dmr = document.createElement('div');
 dmr.className = 'fxChips dmrChips'; dmr.id = 'imax-upscale'; dmr.setAttribute('role', 'group'); dmr.setAttribute('aria-label', 'IMAXの上映のしかた');
 dmr.innerHTML = '<button type="button" data-blow="0">IMAX本来の画角</button><button type="button" data-blow="1">拡大上映（額縁）</button>';
 stage.append(dmr);
-const isImax = i => i >= 2 && i <= 4;
+const isImax = i => i === 2 || i === 3;
 function setBlow(on) {
   blow = on; dmr.hidden = !isImax(v);
   dmr.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.blow === '1') === blow)));
@@ -117,7 +117,7 @@ function explain(i) {
 }
 
 /* ---------- 状態 ---------- */
-[2, 3, 4].forEach(i => { F[i].blow = 1; });
+[2, 3].forEach(i => { F[i].blow = 1; });
 let v = Number(stage.dataset.v || 4), visible = true, frame = 0;
 /* 画面の境目が画像の端に見えないよう、スクリーンのまわりに壁・天井・床を少しだけ描く。長さは横幅を1とした値 */
 let shown = 0;
@@ -447,12 +447,6 @@ function room(src, W, H, fmt) {
     } else {
       ctx.drawImage(src, ...crop, x, y, sw, sh);
       tone(fmt, src, crop, x, y, sw, sh);
-      if (fmt.blow) {
-        /* 通常の画角との境目。この外側がIMAXだけで見える部分 */
-        ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = 'rgba(255,210,70,.9)'; ctx.lineWidth = 1.5;
-        for (const at of [edge, edge + band]) { ctx.beginPath(); ctx.moveTo(x, at); ctx.lineTo(x + sw, at); ctx.stroke(); }
-        ctx.restore();
-      }
     }
     if (fmt.sides) { wing(src, -1, W, x, y, sh, sh * 2.5); wing(src, 1, W, x, y, sh, sh * 2.5); }
   } else shape([[x, y], [x + sw, y], [x + sw, y + sh], [x, y + sh]], '#12466e');
@@ -567,9 +561,9 @@ function drawSpeakers(fmt, levels, playing) {
   items.sort((a, b) => b.d - a.d).forEach(it => it.f());
   if (ceil) { const p = at([-X, T, -8]); c.fillStyle = '#8ff3ff'; c.textAlign = 'left'; c.fillText('天井', Math.max(4, p[0] - 4), p[1] - 6); }
   if (playing) comet(fmt, at, path);
-  /* あなたの席はスピーカー(黄・水色)と違う緑で、いちばん上に描く */
+  /* あなたの席はスピーカー(黄・水色)と違う落ち着いた赤みの色で、いちばん上に描く */
   const me = at(EAR);
-  c.fillStyle = '#4dff88'; c.strokeStyle = '#06130b'; c.lineWidth = 3;
+  c.fillStyle = '#e8877a'; c.strokeStyle = '#1a0f10'; c.lineWidth = 3;
   c.beginPath(); c.arc(me[0], me[1], 6, 0, 7); c.stroke(); c.fill();
   c.font = '800 11px system-ui'; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 4;
   c.strokeText('あなたの席', me[0], me[1] + 18); c.fillText('あなたの席', me[0], me[1] + 18);

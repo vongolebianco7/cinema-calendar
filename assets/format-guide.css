@@ -188,20 +188,13 @@ html body #formatFinder .formatTry{display:flex;flex-wrap:nowrap;gap:6px;margin:
 html body #formatFinder .formatTry>span{display:none}
 html body #formatFinder .formatTryChip{flex:none;min-height:32px;padding:0 12px;white-space:nowrap;font-size:12px}
 
-/* ---------- 料金と席: 料金を先に大きく、席は図と一言を横並びに ---------- */
-.ratioSlider .fmtSeatPrice{grid-template-columns:minmax(0,1fr);gap:18px;margin-top:16px;padding-top:16px}
-.fmtSeatPrice>div:last-child{order:-1}
-.fmtSeatPrice h4{margin:0 0 8px}
-.fmtSeatPrice dl{gap:0}
-.fmtSeatPrice dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px solid var(--fg-chip-line)}
-.fmtSeatPrice dt{font-size:13px}
-.fmtSeatPrice dd{font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ratioSlider .fmtSeatPrice .priceNote{margin:8px 0 0;font-size:12px;text-align:center;word-break:auto-phrase}
-.fmtSeatPrice>div:first-child{display:grid;grid-template-columns:156px minmax(0,1fr);column-gap:16px;align-items:center}
-.fmtSeatPrice>div:first-child h4{grid-column:1/-1}
+/* ---------- 席の図と追加料金を1行にまとめる ---------- */
+.ratioSlider .fmtSeatPrice{grid-template-columns:148px minmax(0,1fr);gap:16px;align-items:center;margin-top:16px;padding-top:16px}
 .fmtSeatPrice .fgSeatMap{margin:0}
 .fmtSeatPrice .fgSeats{gap:3px}
-.ratioSlider .fmtSeatPrice .seatNote{margin:0;font-size:15px;font-weight:800;word-break:auto-phrase}
+.fmtSeatPrice dl{gap:12px}
+.fmtSeatPrice dd{font-size:18px;line-height:1.4;font-variant-numeric:tabular-nums}
+.ratioSlider .fmtSeatPrice dd.seatNote{margin:0;font-size:14px;font-weight:800;word-break:auto-phrase;text-wrap:balance}
 /* 劇場への導線は横いっぱいの1ボタン */
 .ratioSlider .fmtLinks{display:block}
 html body .ratioSlider .fmtLinks a.screenLink{display:flex;justify-content:center;align-items:center;min-height:46px;margin-top:16px;border-radius:23px;border-color:var(--text)!important;background:var(--text);color:var(--fg-card)!important;font-size:14px;font-weight:800}
@@ -214,7 +207,7 @@ details:is(.fgHowTo,.spFmt)>summary::-webkit-details-marker{display:none}
 details:is(.fgHowTo,.spFmt)>summary::after{content:"";flex:none;width:8px;height:8px;margin-right:4px;border-right:2px solid var(--fg-sub);border-bottom:2px solid var(--fg-sub);transform:rotate(45deg)}
 details:is(.fgHowTo,.spFmt)[open]>summary::after{transform:rotate(225deg)}
 details:is(.fgHowTo,.spFmt)[open]{padding-bottom:12px!important}
-.ratioSlider .fmtSeatPrice .priceNote,.fmtSeatPrice .seatNote,details:is(.fgHowTo,.spFmt)>summary{text-wrap:balance}
+details:is(.fgHowTo,.spFmt)>summary{text-wrap:balance}
 #format-prices.section{padding-top:0;border-top:0}
 html body .ratioSlider .fmtLinks a.screenLink+a.screenLink:not([hidden]){margin-top:8px}
 html body .ratioSlider .fmtLinks a.screenLink[href*="Atmos"]{background:transparent;color:var(--text)!important}

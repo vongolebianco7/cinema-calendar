@@ -55,7 +55,11 @@ function ensemble(fmt, t) {
   const pos = flight(fmt, t), near = fmt.sp.map(x => Math.exp(-((x[0] - pos[0]) ** 2 + (x[1] - pos[1]) ** 2 + (x[2] - pos[2]) ** 2) / 34));
   const top = Math.max(...near) || 1, loud = [];
   fmt.sp.forEach((x, i) => { loud[x[3]] = Math.max(loud[x[3]] || 0, near[i] / top); });
-  return fmt.sp.map((x, i) => Math.min(1, .06 + .94 * (fmt.mode === 'object' ? near[i] / top : loud[x[3]]) + .04 * Math.sin(t * 5 + i)));
+  return fmt.sp.map((x, i) => {
+    /* 壁はいつも鳴っていて黄色く光る。近い側ほど大きくなる。天井は音が上にあるときに光る */
+    const base = x[1] > 8 ? .06 : .36;
+    return Math.min(1, base + (1 - base) * (fmt.mode === 'object' ? near[i] / top : loud[x[3]]) + .06 * Math.sin(t * 5 + i));
+  });
 }
 
 /* ---------- 画面 ---------- */

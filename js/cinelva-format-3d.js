@@ -65,7 +65,8 @@ let shown = 0;
 /* 引きの視点は客席ごと後ろから見る。4DXとMX4Dは座席の動きが主役なので最初から引き */
 let wideChoice = null, motion = { roll: 0, bob: 0 };
 const wideBtn = box.querySelector('.f3dWide');
-const isWide = () => wideChoice ?? (v === 5 || v === 6);
+const is4D = () => v === 5 || v === 6;
+const isWide = () => is4D() || !!wideChoice;
 const WIDE_SCREEN = .8, WIDE_TOP = .05, WIDE_SEATS = .6;
 const viewRatio = idx => (isWide() ? 1 / (WIDE_TOP + WIDE_SCREEN / F[idx].ratio + WIDE_SEATS) : boxRatio(F[idx]));
 const still = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -93,13 +94,19 @@ function cover(ratio) {
   const iw = image.naturalWidth, ih = image.naturalHeight;
   return iw / ih > ratio ? [(iw - ih * ratio) / 2, 0, ih * ratio, ih] : [0, (ih - iw / ratio) / 2, iw, iw / ratio];
 }
+/* ScreenXは1枚の映像を左右の壁まで広げる。正面は中央、壁はその外側の続きで、同じ部分は映さない */
+const SIDE = .2;
+function frontCrop(fmt, ratio) {
+  const [x, y, w, h] = cover(ratio);
+  return fmt.sides ? [x + w * SIDE, y + h * SIDE, w * (1 - SIDE * 2), h * (1 - SIDE * 2)] : [x, y, w, h];
+}
 /* ScreenXの左右の壁。外側ほど背が高い台形を、縦の帯に分けて貼る。wide は壁の幅、top と inner は正面の位置、outer は外側の高さ */
 function wing(src, side, W, wide, top, inner, outer) {
-  const [sx, sy, sw, sh] = cover(F[v].ratio), n = 24, mid = top + inner / 2;
+  const [sx, , sw] = cover(F[v].ratio), [, sy, , sh] = frontCrop(F[v], F[v].ratio), n = 24, mid = top + inner / 2;
   for (let i = 0; i < n; i++) {
     const k = i / n, h = inner + (outer - inner) * k, x = side < 0 ? wide - (k * wide) - wide / n : W - wide + k * wide;
-    const from = side < 0 ? sx + sw * .25 * (1 - (i + 1) / n) : sx + sw * (.75 + .25 * k);
-    ctx.drawImage(src, from, sy, sw * .25 / n, sh, x, mid - h / 2, wide / n + .6, h);
+    const from = side < 0 ? sx + sw * SIDE * (1 - (i + 1) / n) : sx + sw * (1 - SIDE + SIDE * k);
+    ctx.drawImage(src, from, sy, sw * SIDE / n, sh, x, mid - h / 2, wide / n + .6, h);
   }
   ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath();
   const a = side < 0 ? wide : W - wide, b = side < 0 ? 0 : W;
@@ -134,11 +141,11 @@ function room(src, W, H, fmt) {
   shape([[W, 0], [W - x * .6, 0], [W - x * .6, floor], [W, floor + W * .12]], '#1f2430');
   shape([[x * .6, floor], [W - x * .6, floor], [W, floor + W * .12], [W, H], [0, H], [0, floor + W * .12]], '#171b24');
   if (src) {
-    ctx.drawImage(src, ...cover(fmt.ratio), x, y, sw, sh);
+    ctx.drawImage(src, ...frontCrop(fmt, fmt.ratio), x, y, sw, sh);
     if (fmt.sides) { wing(src, -1, W, x, y, sh, sh * 1.35); wing(src, 1, W, x, y, sh, sh * 1.35); }
   } else shape([[x, y], [x + sw, y], [x + sw, y + sh], [x, y + sh]], '#12466e');
   ctx.strokeStyle = '#8b949f'; ctx.lineWidth = 2; ctx.strokeRect(x, y, sw, sh);
-  const moving = v === 5 || v === 6, far = W * .095;
+  const moving = is4D(), far = W * .095;
   for (const cx of [W * .28, W * .72]) unit(cx, floor + W * .07, far, moving);
   unit(W / 2, H - W * .35, W * .2, moving);
 }
@@ -170,6 +177,7 @@ function draw() {
   if (!shown) shown = viewRatio(v);
   stage.dataset.wide = wide ? '1' : '';
   wideBtn.textContent = wide ? '寄りで見る' : '引きで見る';
+  wideBtn.hidden = is4D();
   stage.style.aspectRatio = String(shown);
   const rect = box.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
   if (!rect.width || !rect.height) return;
@@ -185,7 +193,7 @@ function draw() {
   if (wide) room(src, W, H, fmt);
   else {
     if (src) {
-      ctx.drawImage(src, ...cover(fw / fh), fx, fy, fw, fh);
+      ctx.drawImage(src, ...frontCrop(fmt, fw / fh), fx, fy, fw, fh);
       if (fmt.sides) { wing(src, -1, W, fx, fy, fh, H); wing(src, 1, W, fx, fy, fh, H); }
     } else { ctx.fillStyle = '#12466e'; ctx.fillRect(fx, fy, fw, fh); }
     /* スクリーンの枠 */
@@ -350,7 +358,7 @@ panel.querySelectorAll('[data-scene]').forEach(b => b.addEventListener('click', 
   panel.querySelector('.sndHint').textContent = SCENES[scene].label + '：' + SCENES[scene].hint;
   wakeAudio(); start(v);
 }));
-wideBtn.addEventListener('click', () => { wideChoice = !isWide(); canvas.style.transform = ''; wakeDraw(); });
+wideBtn.addEventListener('click', () => { wideChoice = !isWide(); wakeDraw(); });
 stage.addEventListener('fxmotion', e => { motion = e.detail; if (isWide()) wakeDraw(); });
 new MutationObserver(() => { const next = Number(stage.dataset.v); if (next !== v) { v = next; wideChoice = null; motion = { roll: 0, bob: 0 }; finish(); } wakeDraw(); }).observe(stage, { attributes: true, attributeFilter: ['data-v'] });
 new MutationObserver(() => { imageAsked = false; loadImage(); wakeDraw(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });

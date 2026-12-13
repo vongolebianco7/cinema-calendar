@@ -22,14 +22,10 @@
     if (fill) { ctx.fillStyle = fill; ctx.fill(); }
     if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); }
   }
-  // 揺れは、引きの視点では座席そのものが動き、寄りの視点では自分の席から見た画面の揺れで表す。
-  function shake(fx, h, t) {
-    const view = stage.querySelector('.f3d');
-    if (!view) return;
+  // 揺れるのは座席だけで、スクリーンは動かない。座席は引きの視点で描くので、動きを知らせる。
+  function shake(fx, t) {
     const moving = !still.matches, roll = moving && fx === 'tilt' ? Math.sin(t * 4.2) : 0;
     const bob = !moving ? 0 : fx === 'tilt' ? Math.sin(t * 8.4) * .35 : fx === 'thump' ? -Math.pow(Math.max(0, Math.sin(t * 9)), 6) : 0;
-    const wide = stage.dataset.wide === '1';
-    view.style.transform = !wide && (roll || bob) ? 'translateY(' + (bob * h * .05).toFixed(1) + 'px) rotate(' + (roll * 4).toFixed(2) + 'deg) scale(1.12)' : '';
     stage.dispatchEvent(new CustomEvent('fxmotion', { detail: { roll, bob } }));
   }
   // 風: 左右から吹き抜ける、先細りの長い筋。突風として強弱をつける。
@@ -51,8 +47,8 @@
       for (let s = 0; s < 4; s++) for (const side of [-1, 1]) for (let i = -1; i <= 1; i++) {
         const cx = w * (.14 + s * .24) + side * w * .055, a = -Math.PI / 2 + side * (.75 + i * .32), r = h * (.012 + p * .1), len = h * .055;
         ctx.strokeStyle = 'rgba(215,245,255,' + (1 - p * p).toFixed(2) + ')'; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r, h * (stage.dataset.wide ? .67 : .76) + Math.sin(a) * r);
-        ctx.lineTo(cx + Math.cos(a) * (r + len), h * (stage.dataset.wide ? .67 : .76) + Math.sin(a) * (r + len)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r, h * .67 + Math.sin(a) * r);
+        ctx.lineTo(cx + Math.cos(a) * (r + len), h * .67 + Math.sin(a) * (r + len)); ctx.stroke();
       }
     }
   }
@@ -117,7 +113,7 @@
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.clearRect(0, 0, w, h);
       const fx = list[index][0], t = still.matches ? .3 : (now - start) / 1000;
       if (fx === 'smoke' || fx === 'light') DRAW[fx](w, h, t);
-      shake(fx, h, t);
+      shake(fx, t);
       if (fx === 'wind' || fx === 'water' || fx === 'air') DRAW[fx](w, h, t);
     }
     if (!still.matches && visible && !root.hidden) frame = requestAnimationFrame(paint);
@@ -126,7 +122,7 @@
   function sync() {
     const next = stage.classList.contains('is4dx') ? 'is4dx' : stage.classList.contains('isMx4d') ? 'isMx4d' : '';
     if (next === kind) return;
-    kind = next; index = 0; pinned = false; cancelAnimationFrame(frame); shake('', 0, 0);
+    kind = next; index = 0; pinned = false; cancelAnimationFrame(frame); shake('', 0);
     canvas.hidden = chips.hidden = !kind;
     chips.innerHTML = '';
     (SETS[kind] || []).forEach(([, label], i) => {

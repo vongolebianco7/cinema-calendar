@@ -26,10 +26,17 @@ const F = [
   { name: 'ScreenX', ratio: 2.39, sp: S71, mode: 'channel', sides: 1 }
 ];
 const lerp = (a, b, k) => a + (b - a) * k;
-/* 左 → 右 → 上の順に音が出る様子を繰り返し見せる */
-const SPOTS = [[-6.8, 3, -1], [6.8, 3, 1.5], [0, 9, 3]];
-const CAPTIONS = ['左から', '右から', '上から'];
-const SEC = 6;
+/* 全部のスピーカーが役割を分けて同時に鳴る様子を見せる。
+ * 正面はせりふと音楽、横とうしろは環境音、天井は頭上の音。そこに部屋を回る効果音が重なる */
+function ensemble(fmt, t) {
+  const mover = mix(fmt, [6 * Math.sin(t * 1.3), 4.5 + 4.5 * Math.sin(t * .8), 7 * Math.cos(t * 1.3)]);
+  return fmt.sp.map((s, i) => {
+    const front = s[2] < -7, top = s[1] > 8;
+    const rate = front ? 5.2 : top ? 3.1 : 2.2;
+    const own = (front ? .5 : .32) + (front ? .28 : .3) * Math.sin(t * (rate + (i % 4) * .55) + i * 1.9);
+    return Math.min(1, Math.max(0, own + mover[i] * .8));
+  });
+}
 
 /* ---------- 画面 ---------- */
 const box = document.createElement('div');
@@ -43,8 +50,12 @@ bar.innerHTML = '<button type="button" class="f3dWide"></button>';
 stage.after(bar);
 const room3d = document.createElement('div');
 room3d.className = 'spkWin';
-room3d.innerHTML = '<div class="spkHead"><b>音の出方</b><p class="f3dNow" aria-live="polite"></p></div><canvas class="spkCanvas" role="img" aria-label="劇場を斜めうしろから見たスピーカーの配置"></canvas>';
-bar.after(room3d);
+room3d.innerHTML = '<div class="spkHead"><p class="f3dNow" aria-live="polite"></p></div><canvas class="spkCanvas" role="img" aria-label="劇場を斜めうしろから見たスピーカーの配置"></canvas>';
+/* 方式のボタンは左に小さくまとめ、右に立体図を置く */
+const top = document.createElement('div');
+top.className = 'f3dTop';
+presets.before(top);
+top.append(presets, room3d);
 const spk = room3d.querySelector('.spkCanvas'), sctx = spk.getContext('2d');
 const canvas = box.querySelector('canvas'), ctx = canvas.getContext('2d'), nowLabel = room3d.querySelector('.f3dNow');
 /* ---------- 状態 ---------- */
@@ -246,12 +257,12 @@ function drawSpeakers(fmt, levels, playing) {
     return { d: p[2], f: () => {
       const r = Math.max(3, p[3] * .3), on = levels[i], top = s[1] > 8;
       if (s[2] > -7) path([[s[0], 0, s[2]], s], null, top ? 'rgba(199,155,255,.45)' : 'rgba(174,185,200,.35)');
-      if (on > .25 && playing) {
-        path([s, EAR], null, 'rgba(255,205,90,' + (.35 + on * .5).toFixed(2) + ')', 2);
-        const beat = (performance.now() / 700) % 1;
-        for (const d of [0, .5]) { const q = (beat + d) % 1; c.strokeStyle = 'rgba(255,220,140,' + ((1 - q) * on).toFixed(2) + ')'; c.lineWidth = 2; c.beginPath(); c.arc(p[0], p[1], r * (1.6 + q * 4), 0, 7); c.stroke(); }
+      if (on > .45 && playing) {
+        path([s, EAR], null, 'rgba(255,205,90,' + (on * .4).toFixed(2) + ')', 1);
+        const q = (performance.now() / 800 + i * .17) % 1;
+        c.strokeStyle = 'rgba(255,220,140,' + ((1 - q) * on).toFixed(2) + ')'; c.lineWidth = 1.5; c.beginPath(); c.arc(p[0], p[1], r * (1.4 + q * 2.6), 0, 7); c.stroke();
       }
-      if (on > .1) { const g = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], r * (2 + on * 4)); g.addColorStop(0, 'rgba(255,205,90,' + Math.min(1, on + .3).toFixed(2) + ')'); g.addColorStop(1, 'rgba(255,205,90,0)'); c.fillStyle = g; c.beginPath(); c.arc(p[0], p[1], r * (2 + on * 4), 0, 7); c.fill(); }
+      if (on > .1) { const g = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], r * (1.4 + on * 2)); g.addColorStop(0, 'rgba(255,205,90,' + Math.min(1, on + .3).toFixed(2) + ')'); g.addColorStop(1, 'rgba(255,205,90,0)'); c.fillStyle = g; c.beginPath(); c.arc(p[0], p[1], r * (1.4 + on * 2), 0, 7); c.fill(); }
       c.fillStyle = on > .25 ? '#ffe2a0' : top ? '#c79bff' : '#dfe6f0';
       c.beginPath(); c.roundRect(p[0] - r * .75, p[1] - r, r * 1.5, r * 2, r * .35); c.fill();
       c.fillStyle = '#1b1e26'; c.beginPath(); c.arc(p[0], p[1] + r * .25, r * .42, 0, 7); c.fill();
@@ -279,11 +290,6 @@ function mix(fmt, pos) {
   const sum = Math.hypot(...w);
   return w.map(x => x / sum);
 }
-/* その方式で実際に音が出る高さ */
-function heardHeight(fmt, p) {
-  if (fmt.mode === 'object') return p[1];
-  return mix(fmt, p).reduce((sum, g, i) => sum + g * g * fmt.sp[i][1], 0);
-}
 function draw() {
   const fmt = F[v];
   const wide = isWide();
@@ -300,8 +306,6 @@ function draw() {
   loadImage();
   const now = performance.now();
   /* 動きを減らす設定のときは止めて、置き方だけを見せる */
-  const playing = !still.matches, turn = (performance.now() / 1000 % SEC) / SEC * 3, n = Math.floor(turn);
-  const pos = playing ? SPOTS[n] : null;
   const near = nearFit(fmt), fw = W * near.sw, fh = fw / fmt.ratio, fx = (W - fw) / 2, fy = W * near.top;
   const src = image.naturalWidth ? (fmt.soft ? softened() : image) : null;
   if (wide) room(src, W, H, fmt);
@@ -314,15 +318,14 @@ function draw() {
     } else { ctx.fillStyle = '#12466e'; ctx.fillRect(fx, fy, fw, fh); }
     frameScreen(fx, fy, fw, fh);
   }
-  const gains = pos ? mix(fmt, pos) : null;
-  const levels = fmt.sp.map((s, i) => (gains ? gains[i] : 0));
+  const playing = !still.matches;
+  const levels = playing ? ensemble(fmt, performance.now() / 1000) : fmt.sp.map(() => 0);
   const lit = levels.filter(l => l > .25).length;
   drawSpeakers(fmt, levels, playing);
   bar.hidden = is4D();
   box.dataset.speakers = String(fmt.sp.length); box.dataset.lit = String(lit);
   const overhead = fmt.sp.filter(s => s[1] > 8).length;
-  const noCeiling = pos && pos[1] > 7.5 && heardHeight(fmt, pos) < 7;
-  nowLabel.textContent = 'スピーカー ' + fmt.sp.length + '・天井 ' + overhead + (pos ? '｜' + (noCeiling ? '上からは出ない' : CAPTIONS[n]) : '');
+  nowLabel.textContent = 'スピーカー ' + fmt.sp.length + '・天井 ' + overhead;
 }
 function tick() {
   frame = 0;

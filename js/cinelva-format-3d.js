@@ -361,7 +361,7 @@ panel.querySelectorAll('[data-scene]').forEach(b => b.addEventListener('click', 
 }));
 wideBtn.addEventListener('click', () => { wideChoice = !isWide(); wakeDraw(); });
 stage.addEventListener('fxmotion', e => { motion = e.detail; if (isWide()) wakeDraw(); });
-new MutationObserver(() => { const next = Number(stage.dataset.v); if (next !== v) { v = next; wideChoice = null; motion = { roll: 0, bob: 0 }; finish(); } wakeDraw(); }).observe(stage, { attributes: true, attributeFilter: ['data-v'] });
+new MutationObserver(() => { const next = Number(stage.dataset.v); if (next !== v) { wideChoice = isWide(); v = next; motion = { roll: 0, bob: 0 }; finish(); } wakeDraw(); }).observe(stage, { attributes: true, attributeFilter: ['data-v'] });
 new MutationObserver(() => { imageAsked = false; loadImage(); wakeDraw(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 if ('IntersectionObserver' in window) new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) wakeDraw(); }).observe(stage);
 if ('ResizeObserver' in window) new ResizeObserver(wakeDraw).observe(box);

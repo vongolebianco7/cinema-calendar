@@ -22,66 +22,14 @@
     if (fill) { ctx.fillStyle = fill; ctx.fill(); }
     if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); }
   }
-  // 後ろから見た黒い映画館の座席。原点は座席の下端中央。
-  // 見えるのは背面側だけ: ひじ掛けは背もたれの向こうに隠れ、座面やドリンクホルダーは描かない。
-  function seat(sw, h) {
-    const u = h * .01, x = sw / 2;
-    // ひじ掛けの後ろ端
-    for (const d of [-1, 1]) path(() => ctx.roundRect(d * sw * .52 - sw * .075, -u * 9, sw * .15, u * 15, sw * .05), shade(-u * 9, u * 4, ['#26292e', '#0b0c0e']), 'rgba(120,170,215,.35)', .8);
-    // ヘッドレストの背面と支柱
-    for (const d of [-1, 1]) path(() => ctx.rect(d * x * .24 - sw * .025, -u * 26, sw * .05, u * 5), shade(-u * 26, -u * 21, ['#6d747d', '#202328']));
-    const head = () => ctx.roundRect(-x * .6, -u * 32.5, sw * .6, u * 8.4, [sw * .2, sw * .2, sw * .1, sw * .1]);
-    path(head, shade(-u * 32.5, -u * 24, ['#30343b', '#15171a', '#0a0b0c']), '#000', 1);
-    // 背もたれ(上が丸い一枚の背面)
-    const back = () => {
-      ctx.moveTo(-x * .84, u * 5); ctx.lineTo(-x * .94, -u * 16);
-      ctx.quadraticCurveTo(-x * .96, -u * 22.5, -x * .52, -u * 22.8); ctx.quadraticCurveTo(0, -u * 23.6, x * .52, -u * 22.8);
-      ctx.quadraticCurveTo(x * .96, -u * 22.5, x * .94, -u * 16); ctx.lineTo(x * .84, u * 5); ctx.closePath();
-    };
-    path(back, shade(-u * 23, u * 3, ['#2c3037', '#141619', '#070809']), '#000', 1.2);
-    // 外側へ丸く回り込む背面の艶
-    ctx.save(); ctx.beginPath(); back(); ctx.clip();
-    const side = ctx.createLinearGradient(-x, 0, x, 0);
-    [[0, 'rgba(0,0,0,.7)'], [.22, 'rgba(0,0,0,.1)'], [.38, 'rgba(160,185,215,.13)'], [.6, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.7)']].forEach(s => side.addColorStop(s[0], s[1]));
-    ctx.fillStyle = side; ctx.fillRect(-x * 1.1, -u * 26, sw * 1.1, u * 32);
-    ctx.restore();
-    // 背面パネルの合わせ目
-    path(() => ctx.roundRect(-x * .68, -u * 18.5, sw * .68, u * 24, [sw * .14, sw * .14, 2, 2]), null, 'rgba(0,0,0,.85)', 1.4);
-    path(() => { ctx.moveTo(-x * .56, -u * 17.7); ctx.quadraticCurveTo(0, -u * 18.7, x * .56, -u * 17.7); }, null, 'rgba(170,195,225,.22)', 1);
-    // 画面の光が座席の上の縁に回り込む
-    path(() => { ctx.moveTo(-x * .58, -u * 29); ctx.quadraticCurveTo(-x * .58, -u * 32.5, -x * .34, -u * 32.5); ctx.lineTo(x * .34, -u * 32.5); ctx.quadraticCurveTo(x * .58, -u * 32.5, x * .58, -u * 29); }, null, 'rgba(140,210,255,.85)', 1.4);
-    path(() => { ctx.moveTo(-x * .93, -u * 16); ctx.quadraticCurveTo(-x * .96, -u * 22.5, -x * .52, -u * 22.8); ctx.quadraticCurveTo(0, -u * 23.6, x * .52, -u * 22.8); ctx.quadraticCurveTo(x * .96, -u * 22.5, x * .93, -u * 16); }, null, 'rgba(140,210,255,.7)', 1.3);
-  }
-  function seats(w, h, fx, t) {
-    const n = 4, sw = w / 5.2, gap = (w - n * sw) / (n + 1), beat = Math.sin(t * 9);
-    ctx.fillStyle = shade(h * .8, h, ['rgba(0,0,0,0)', 'rgba(0,0,0,.88)']); ctx.fillRect(0, h * .8, w, h * .2);
-    for (let i = 0; i < n; i++) {
-      let angle = 0, lift = 0;
-      if (fx === 'tilt') { angle = Math.sin(t * 4.2) * .2; lift = Math.sin(t * 8.4) * h * .018; }
-      if (fx === 'thump') lift = -Math.pow(Math.max(0, beat), 6) * h * .07;
-      ctx.save();
-      ctx.translate(gap + i * (sw + gap) + sw / 2, h * 1.045 + lift);
-      ctx.rotate(angle);
-      seat(sw, h);
-      ctx.restore();
-      if (fx === 'tilt' || fx === 'thump') motion(gap + i * (sw + gap) + sw / 2, h, sw, fx, t);
-    }
-  }
-  // 座席の動きがわかる目印: 傾きは左右の弧、突き上げは上向きの矢印。
-  function motion(x, h, sw, fx, t) {
-    ctx.strokeStyle = '#ffd36b'; ctx.lineWidth = 2.5; ctx.lineCap = ctx.lineJoin = 'round';
-    ctx.beginPath();
-    if (fx === 'tilt') {
-      const y = h * .76, dir = Math.cos(t * 4.2) > 0 ? 1 : -1, r = sw * .5;
-      ctx.arc(x, y + r * .45, r, -Math.PI / 2 - .75, -Math.PI / 2 + .75);
-      const a = -Math.PI / 2 + dir * .75, ex = x + Math.cos(a) * r, ey = y + r * .45 + Math.sin(a) * r;
-      ctx.moveTo(ex - dir * 8, ey - 5); ctx.lineTo(ex, ey); ctx.lineTo(ex - dir * 9, ey + 4);
-    } else {
-      const y = h * (.67 - Math.pow(Math.max(0, Math.sin(t * 9)), 6) * .06);
-      ctx.moveTo(x - 9, y + 8); ctx.lineTo(x, y); ctx.lineTo(x + 9, y + 8);
-      ctx.moveTo(x - 9, y + 17); ctx.lineTo(x, y + 9); ctx.lineTo(x + 9, y + 17);
-    }
-    ctx.stroke();
+  // 座席の揺れは、自分の席から見た画面の揺れで表す(傾きは左右に傾き、突き上げは跳ねる)。
+  function shake(fx, h, t) {
+    const view = stage.querySelector('.f3d');
+    if (!view) return;
+    let move = '';
+    if (!still.matches && fx === 'tilt') move = 'translateY(' + (Math.sin(t * 8.4) * h * .018).toFixed(1) + 'px) rotate(' + (Math.sin(t * 4.2) * 4).toFixed(2) + 'deg) scale(1.12)';
+    if (!still.matches && fx === 'thump') move = 'translateY(' + (-Math.pow(Math.max(0, Math.sin(t * 9)), 6) * h * .05).toFixed(1) + 'px) scale(1.12)';
+    view.style.transform = move;
   }
   // 風: 左右から吹き抜ける、先細りの長い筋。突風として強弱をつける。
   function wind(w, h, t) {
@@ -168,7 +116,7 @@
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.clearRect(0, 0, w, h);
       const fx = list[index][0], t = still.matches ? .3 : (now - start) / 1000;
       if (fx === 'smoke' || fx === 'light') DRAW[fx](w, h, t);
-      seats(w, h, fx, t);
+      shake(fx, h, t);
       if (fx === 'wind' || fx === 'water' || fx === 'air') DRAW[fx](w, h, t);
     }
     if (!still.matches && visible && !root.hidden) frame = requestAnimationFrame(paint);
@@ -177,7 +125,7 @@
   function sync() {
     const next = stage.classList.contains('is4dx') ? 'is4dx' : stage.classList.contains('isMx4d') ? 'isMx4d' : '';
     if (next === kind) return;
-    kind = next; index = 0; pinned = false; cancelAnimationFrame(frame);
+    kind = next; index = 0; pinned = false; cancelAnimationFrame(frame); shake('', 0, 0);
     canvas.hidden = chips.hidden = !kind;
     chips.innerHTML = '';
     (SETS[kind] || []).forEach(([, label], i) => {

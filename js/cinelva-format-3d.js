@@ -7,23 +7,23 @@ if (!root) return;
 const stage = root.querySelector('.ratioStage'), presets = root.querySelector('.ratioPresets');
 
 /* ---------- 劇場の寸法 (x: 左右, y: 高さ, z: 奥行き。-z がスクリーン) ---------- */
-const HALF = 7, FRONT = -8, BACK = 8, CEIL = 9, EAR = [0, 2.4, 1.5];
+const FRONT = -8, BACK = 8, EAR = [0, 2.4, 1.5];
 const mirror = list => list.flatMap(([x, y, z]) => (x ? [[-x, y, z], [x, y, z]] : [[x, y, z]]));
 const LCR = [[-3.6, 3, -7.7], [0, 3, -7.7], [3.6, 3, -7.7]];
 const S71 = [...LCR, ...mirror([[6.8, 3.4, 1.5], [2.8, 3.4, 7.8]])];
 const ATMOS = [...LCR, ...mirror([[6.8, 3.6, -3], [6.8, 3.8, -.5], [6.8, 4, 2], [6.8, 4.2, 4.5], [1.6, 4, 7.8], [4.4, 4, 7.8], [3, 8.8, -4.5], [3, 8.8, -1.5], [3, 8.8, 1.5], [3, 8.8, 4.5]])];
 const S6 = [...LCR, [0, 7.4, -7.7], ...mirror([[3.8, 4.4, 7.8]])];
 const S12 = [...LCR, [0, 8, -7.7], ...mirror([[3.8, 4.4, 7.8], [6.8, 4.6, 2], [2.6, 8.8, -2], [2.6, 8.8, 3.5]])];
-/* 番号は画角ボタンの data-v と同じ。screen は [幅, 縦横比, 下端の高さ] */
+/* 番号は画角ボタンの data-v と同じ。screen は [幅, 縦横比, 中心の高さ] */
 const F = [
-  { name: '通常上映', screen: [8, 2.39, 2], sp: S71, mode: 'channel', wet: .3, tail: 1.4, sub: .12 },
-  { name: 'Dolby Cinema', screen: [9.6, 2.39, 1.8], sp: ATMOS, mode: 'object', wet: .05, tail: .5, sub: .45 },
-  { name: 'IMAX(デジタル)', screen: [11.4, 1.9, 1.2], sp: S6, mode: 'channel', wet: .18, tail: 1.8, sub: .65, curve: 1 },
-  { name: 'IMAXレーザー', screen: [12.4, 1.9, 1], sp: S12, mode: 'channel', wet: .16, tail: 1.8, sub: .8, curve: 1 },
-  { name: 'IMAX GT', screen: [12.4, 1.43, .15], sp: S12, mode: 'channel', wet: .16, tail: 2, sub: 1, curve: 1 },
-  { name: '4DX', screen: [8, 2.39, 2], sp: S71, mode: 'channel', wet: .24, tail: 1.2, sub: .9, moving: 1 },
-  { name: 'MX4D', screen: [8, 2.39, 2], sp: S71, mode: 'channel', wet: .24, tail: 1.2, sub: .8, moving: 2 },
-  { name: 'ScreenX', screen: [8, 2.39, 2], sp: S71, mode: 'channel', wet: .24, tail: 1.2, sub: .2, sides: 1 }
+  { name: '通常上映', screen: [13, 2.39, 4.4], sp: S71, mode: 'channel', wet: .3, tail: 1.4, sub: .12 },
+  { name: 'Dolby Cinema', screen: [13, 2.39, 4.4], sp: ATMOS, mode: 'object', wet: .05, tail: .5, sub: .45 },
+  { name: 'IMAX(デジタル)', soft: 1, screen: [15.8, 1.9, 4.6], sp: S6, mode: 'channel', wet: .18, tail: 1.8, sub: .65, curve: 1 },
+  { name: 'IMAXレーザー', screen: [15.8, 1.9, 4.6], sp: S12, mode: 'channel', wet: .16, tail: 1.8, sub: .8, curve: 1 },
+  { name: 'IMAX GT', screen: [18.6, 1.43, 4.6], sp: S12, mode: 'channel', wet: .16, tail: 2, sub: 1, curve: 1 },
+  { name: '4DX', screen: [13, 2.39, 4.4], sp: S71, mode: 'channel', wet: .24, tail: 1.2, sub: .9 },
+  { name: 'MX4D', screen: [13, 2.39, 4.4], sp: S71, mode: 'channel', wet: .24, tail: 1.2, sub: .8 },
+  { name: 'ScreenX', screen: [9.6, 2.39, 4.4], sp: S71, mode: 'channel', wet: .24, tail: 1.2, sub: .2, sides: 1 }
 ];
 const lerp = (a, b, k) => a + (b - a) * k;
 const along = (pts, k) => { const n = pts.length - 1, i = Math.min(n - 1, Math.floor(k * n)), u = k * n - i; return pts[i].map((v, j) => lerp(v, pts[i + 1][j], u)); };
@@ -37,8 +37,7 @@ const SCENES = {
 /* ---------- 画面 ---------- */
 const box = document.createElement('div');
 box.className = 'f3dBox';
-box.innerHTML = '<canvas class="f3d" role="img" aria-label="劇場の立体図。指で左右になぞると向きが変わります"></canvas>' +
-  '<div class="f3dViews" role="group" aria-label="見る位置"><button type="button" data-view="seat" aria-pressed="true">客席</button><button type="button" data-view="top" aria-pressed="false">全体</button></div>' +
+box.innerHTML = '<canvas class="f3d" role="img" aria-label="劇場の立体図。客席から見たスクリーン。指で左右になぞると見回せます"></canvas>' +
   '<p class="f3dNow" aria-live="polite"></p>';
 stage.prepend(box);
 const canvas = box.querySelector('canvas'), ctx = canvas.getContext('2d'), nowLabel = box.querySelector('.f3dNow');
@@ -58,7 +57,7 @@ presets.after(panel);
 const playBtn = panel.querySelector('.sndPlay'), abBtn = panel.querySelector('.sndAB'), muteBtn = panel.querySelector('.sndMute');
 
 /* ---------- 状態 ---------- */
-let v = Number(stage.dataset.v || 4), scene = 'jet', view = 'seat', yaw = 0, run = null, visible = true, frame = 0;
+let v = Number(stage.dataset.v || 4), scene = 'jet', yaw = 0, run = null, visible = true, frame = 0;
 let shown = F[v].screen.slice();
 const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 const image = new Image();
@@ -67,15 +66,13 @@ function loadImage() {
   if (imageAsked) return;
   const m = getComputedStyle(document.documentElement).getPropertyValue('--aspect-base').match(/url\(["']?(.*?)["']?\)\s*$/);
   if (!m) return;
-  imageAsked = true; image.onload = draw; image.src = m[1];
+  imageAsked = true; image.onload = () => { coarse = null; draw(); }; image.src = m[1];
 }
 
 /* ---------- 投影 ---------- */
 let W = 0, H = 0, cam;
 function setCamera() {
-  cam = view === 'seat'
-    ? { p: [0, 4.4, 6], yaw, pitch: .02, f: W * .74 }
-    : { p: [Math.sin(yaw) * -20, 20, 1 + Math.cos(yaw) * 20], yaw, pitch: -.74, f: W * 1.08 };
+  cam = { p: [0, 4.4, 2], yaw, pitch: 0, f: W * .75 };
 }
 function toCam(p) {
   const x = p[0] - cam.p[0], y = p[1] - cam.p[1], z = p[2] - cam.p[2];
@@ -101,6 +98,17 @@ function poly(world, fill, stroke, width) {
   if (fill) { ctx.fillStyle = fill; ctx.fill(); }
   if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); }
 }
+/* IMAXデジタルとレーザーは画角が同じで解像度だけが違うので、デジタルは粗くした画像を貼る */
+let source = image, coarse = null;
+function softened() {
+  if (!coarse && image.naturalWidth) {
+    const small = document.createElement('canvas'); small.width = 440; small.height = Math.round(440 * image.naturalHeight / image.naturalWidth);
+    small.getContext('2d').drawImage(image, 0, 0, small.width, small.height);
+    coarse = document.createElement('canvas'); coarse.width = image.naturalWidth; coarse.height = image.naturalHeight;
+    coarse.getContext('2d').drawImage(small, 0, 0, coarse.width, coarse.height);
+  }
+  return coarse || image;
+}
 /* 画像の三角形を画面上の三角形へ貼る */
 function tri(s, d) {
   const [[x0, y0], [x1, y1], [x2, y2]] = s, [[X0, Y0], [X1, Y1], [X2, Y2]] = d;
@@ -112,7 +120,7 @@ function tri(s, d) {
   const g = (Y0 * (x1 * y2 - x2 * y1) + Y1 * (x2 * y0 - x0 * y2) + Y2 * (x0 * y1 - x1 * y0)) / den;
   const mx = (X0 + X1 + X2) / 3, my = (Y0 + Y1 + Y2) / 3, grow = p => { const dx = p[0] - mx, dy = p[1] - my, l = Math.hypot(dx, dy) || 1; return [p[0] + dx / l * .8, p[1] + dy / l * .8]; };
   ctx.save(); ctx.beginPath(); d.map(grow).forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.clip();
-  ctx.transform(a, b, c, e, f, g); ctx.drawImage(image, 0, 0); ctx.restore();
+  ctx.transform(a, b, c, e, f, g); ctx.drawImage(source, 0, 0); ctx.restore();
 }
 /* 曲面も貼れるように分割して映す。at(u, w) はスクリーン上の点を返す。crop は画像の使う範囲 [x, y, 幅, 高さ] */
 function screenMesh(at, crop, nx, ny) {
@@ -133,10 +141,10 @@ function cover(ratio) {
 }
 
 /* ---------- 描画 ---------- */
-function seatShape(x, z, rock) {
-  const base = Math.max(0, z + 4) * .22, y = base + rock[1], q = rock[0];
-  const back = [[x - .46, y, z + .35], [x + .46, y, z + .35], [x + .46 + q, y + 1.25, z + .55], [x + .3 + q, y + 1.45, z + .57], [x - .3 + q, y + 1.45, z + .57], [x - .46 + q, y + 1.25, z + .55]];
-  poly(back, '#4a1f29', '#8d4552', 1);
+/* 前の席は、ふだん視界に入るくらい(背もたれの上だけ)にする */
+function seatShape(x, z) {
+  const y = -.62;
+  poly([[x - .46, y, z + .35], [x + .46, y, z + .35], [x + .46, y + 1.25, z + .55], [x + .3, y + 1.45, z + .57], [x - .3, y + 1.45, z + .57], [x - .46, y + 1.25, z + .55]], '#24131a', '#4d2a33', 1);
 }
 function speaker(p, level) {
   const c = toCam(p);
@@ -173,15 +181,18 @@ function draw() {
   let pos = null, k = 0;
   if (run) { k = Math.min(1, (now - run.t0) / (run.sec * 1000)); pos = SCENES[run.scene].path(k); }
   ctx.fillStyle = '#05070b'; ctx.fillRect(0, 0, W, H);
+  const [sw, ratio, mid] = shown, sh = sw / ratio, sy = mid - sh / 2;
+  const HALF = sw / 2 + (fmt.sides ? .15 : 1.2), CEIL = Math.max(9, sy + sh + .6), FLOOR = Math.min(0, sy - .3);
   /* 床・壁・天井 */
-  poly([[-HALF, 0, FRONT], [HALF, 0, FRONT], [HALF, 0, -4], [-HALF, 0, -4]], '#14171e');
+  poly([[-HALF, FLOOR, FRONT], [HALF, FLOOR, FRONT], [HALF, 0, -4], [-HALF, 0, -4]], '#14171e');
   poly([[-HALF, 0, -4], [HALF, 0, -4], [HALF, 2.7, BACK], [-HALF, 2.7, BACK]], '#191a22');
-  poly([[-HALF, 0, FRONT], [HALF, 0, FRONT], [HALF, CEIL, FRONT], [-HALF, CEIL, FRONT]], '#0a0c11', '#252c38');
-  for (const x of [-HALF, HALF]) poly([[x, 0, FRONT], [x, CEIL, FRONT], [x, CEIL, BACK], [x, 2.7, BACK], [x, 0, -4]], view === 'seat' ? (v === 1 ? '#08090c' : '#12151c') : 'rgba(90,110,140,.10)', '#2b3342');
+  poly([[-HALF, FLOOR, FRONT], [HALF, FLOOR, FRONT], [HALF, CEIL, FRONT], [-HALF, CEIL, FRONT]], '#0a0c11', '#252c38');
+  for (const x of [-HALF, HALF]) poly([[x, FLOOR, FRONT], [x, CEIL, FRONT], [x, CEIL, BACK], [x, 2.7, BACK], [x, 0, -4]], v === 1 ? '#08090c' : '#12151c', '#2b3342');
   for (let z = FRONT; z <= BACK; z += 4) { poly([[-HALF, CEIL, z], [HALF, CEIL, z], [HALF, CEIL, z + .04]], null, '#1c232f'); }
   /* スクリーン。大きさ・形・位置そのものを方式ごとに変える */
-  const [sw, ratio, sy] = shown, sh = sw / ratio, curve = fmt.curve ? .9 : 0;
+  const curve = fmt.curve ? .9 : 0;
   const front = (u, w) => [(u - .5) * sw, sy + sh * (1 - w), FRONT + .15 + curve * (2 * u - 1) ** 2];
+  source = fmt.soft ? softened() : image;
   screenMesh(front, cover(sw / sh), 14, 6);
   if (fmt.sides) {
     const iw = image.naturalWidth, ih = image.naturalHeight, z0 = FRONT + .2, z1 = 2.5;
@@ -191,29 +202,16 @@ function draw() {
       ctx.globalAlpha = 1;
     }
   }
-  /* 大きさの目安の人 */
-  {
-    const px = -Math.min(6.4, sw / 2 + .5), z = FRONT + 1.2;
-    poly([[px - .32, 0, z], [px - .1, .85, z], [px - .36, .85, z], [px - .3, 1.45, z], [px + .3, 1.45, z], [px + .36, .85, z], [px + .1, .85, z], [px + .32, 0, z], [px + .06, 0, z], [px, .7, z], [px - .06, 0, z]], '#e8e4da');
-    const head = toCam([px, 1.75, z]);
-    if (head[2] > NEAR) { const [hx, hy] = proj(head); ctx.fillStyle = '#e8e4da'; ctx.beginPath(); ctx.arc(hx, hy, cam.f * .22 / head[2], 0, 7); ctx.fill(); }
-  }
   const gains = pos ? mix(fmt, pos) : null;
   const levels = fmt.sp.map((s, i) => (gains ? gains[i] : 0));
   const items = [];
-  const rockT = now / 1000;
-  for (let row = 0; row < 5; row++) for (let col = -4; col <= 4; col++) {
-    const z = -2.6 + row * 1.75, x = col * 1.3;
-    const rock = !fmt.moving || still.matches ? [0, 0] : fmt.moving === 1 ? [Math.sin(rockT * 3.4) * .28, Math.sin(rockT * 6.8) * .08] : [0, Math.max(0, Math.sin(rockT * 8)) ** 6 * .35];
-    items.push({ d: toCam([x, 1, z])[2], f: () => seatShape(x, z, rock) });
-  }
-  fmt.sp.forEach((s, i) => items.push({ d: toCam(s)[2], f: () => speaker(s, levels[i]) }));
+  for (let col = -5; col <= 5; col++) items.push({ d: toCam([col * 1.3, 1, -4.4])[2], f: () => seatShape(col * 1.3, -4.4) });
+  /* 正面のスピーカーはスクリーンの裏にあるので、鳴っているときだけ光らせる */
+  fmt.sp.forEach((s, i) => {
+    const q = [s[0] * Math.min(1, HALF / 7), s[1], s[2]];
+    if (s[2] > -7 || levels[i] > .25) items.push({ d: toCam(q)[2], f: () => speaker(q, levels[i]) });
+  });
   items.sort((a, b) => b.d - a.d).forEach(it => it.f());
-  /* 自分の席 */
-  if (view === 'top') {
-    const c = toCam(EAR);
-    if (c[2] > NEAR) { const [x, y] = proj(c); ctx.fillStyle = '#5bc8ff'; ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '700 11px system-ui'; ctx.textAlign = 'center'; ctx.fillText('あなた', x, y + 19); }
-  }
   /* 音: 軌跡と現在位置 */
   if (pos) {
     for (let i = 14; i >= 0; i--) {
@@ -225,7 +223,7 @@ function draw() {
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 2, 0, 7); ctx.fill();
     }
     const c = toCam(pos), [x, y] = c[2] > NEAR ? proj(c) : [-1, -1];
-    /* 客席視点で画面の外にあるときは、端に向きを出す */
+    /* 音が視界の外にあるときは、端に向きを出す */
     if (c[2] <= NEAR || x < 0 || x > W || y < 0 || y > H) {
       const a = Math.atan2(-c[1], c[0]), ex = W / 2 + Math.cos(a) * (W / 2 - 22), ey = H / 2 + Math.sin(a) * (H / 2 - 22);
       ctx.save(); ctx.translate(ex, ey); ctx.rotate(a); ctx.fillStyle = '#78dcff'; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-8, -11); ctx.lineTo(-8, 11); ctx.fill(); ctx.restore();
@@ -243,7 +241,7 @@ function tick() {
   shown = shown.map((s, i) => { if (Math.abs(target[i] - s) < .01 || still.matches) return target[i]; moving = true; return lerp(s, target[i], .14); });
   if (run && performance.now() - run.t0 >= run.sec * 1000) { const next = run.next; finish(); if (next) next(); }
   draw();
-  if (visible && !frame && (run || moving || (F[v].moving && !still.matches))) frame = requestAnimationFrame(tick);
+  if (visible && !frame && (run || moving)) frame = requestAnimationFrame(tick);
 }
 const wakeDraw = () => { if (!frame) frame = requestAnimationFrame(tick); };
 
@@ -350,11 +348,6 @@ function hush() {
   live.forEach(s => { try { s.stop(); } catch (_) { /* 停止済み */ } }); live = [];
   if (master) { try { master.disconnect(); } catch (_) { /* 切断済み */ } master = null; }
 }
-function setView(next) {
-  view = next; yaw = 0;
-  box.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
-  wakeDraw();
-}
 function finish() {
   run = null; hush(); playBtn.innerHTML = ICON.play; playBtn.setAttribute('aria-label', '再生'); delete box.dataset.playing; wakeDraw();
 }
@@ -367,10 +360,9 @@ function start(idx, label, next) {
 }
 
 /* ---------- 操作 ---------- */
-box.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
-playBtn.addEventListener('click', () => { if (run) { finish(); return; } wakeAudio(); if (view !== 'top') setView('top'); start(v); });
+playBtn.addEventListener('click', () => { if (run) { finish(); return; } wakeAudio(); yaw = 0; start(v); });
 abBtn.addEventListener('click', () => {
-  wakeAudio(); setView('top');
+  wakeAudio(); yaw = 0;
   const mine = v || 1;
   start(0, '① 通常', () => start(mine, '② ' + F[mine].name));
 });
@@ -382,14 +374,14 @@ panel.querySelectorAll('[data-scene]').forEach(b => b.addEventListener('click', 
   scene = b.dataset.scene;
   panel.querySelectorAll('[data-scene]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   panel.querySelector('.sndHint').textContent = SCENES[scene].label + '：' + SCENES[scene].hint;
-  wakeAudio(); setView('top'); start(v);
+  wakeAudio(); yaw = 0; start(v);
 }));
 let dragX = null;
 canvas.addEventListener('pointerdown', e => { dragX = e.clientX; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', e => {
   if (dragX === null) return;
   yaw -= (e.clientX - dragX) * .008; dragX = e.clientX;
-  if (view === 'top') yaw = Math.max(-1.2, Math.min(1.2, yaw));
+  yaw = Math.max(-2.6, Math.min(2.6, yaw));
   wakeDraw();
 });
 for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, () => { dragX = null; });

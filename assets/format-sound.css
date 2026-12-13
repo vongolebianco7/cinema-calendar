@@ -1,14 +1,10 @@
-.ratioSlider .ratioStage{aspect-ratio:1/.82;background:#05070b}
+.ratioSlider .ratioStage{aspect-ratio:1/.95;margin-bottom:10px;background:#05070b}
 .f3dBox{position:absolute;inset:0}
 .f3d{width:100%;height:100%;display:block;touch-action:pan-y}
-.f3dViews{position:absolute;top:8px;right:8px;z-index:6;display:flex;padding:3px;border-radius:999px;background:rgba(0,0,0,.6);backdrop-filter:blur(8px)}
-.f3dViews button{min-height:34px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#d5d9df;font:700 12px system-ui;cursor:pointer}
-html body .f3dViews button[aria-pressed=true]{background:#f4f2ed;color:#111}
 .f3dNow{position:absolute;left:8px;top:8px;z-index:6;margin:0;padding:9px 12px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:700 12px/1.2 system-ui;font-variant-numeric:tabular-nums}
-.ratioStage.is4dx .f3dNow,.ratioStage.isMx4d .f3dNow{top:52px}
 .sndPanel{margin-top:14px}
 .sndScenes{display:grid;grid-template-columns:repeat(4,1fr);padding:3px;border:1px solid var(--line);border-radius:14px}
-html body .sndScenes button{min-height:44px;border:0;border-radius:11px;background:transparent;color:var(--text);font:700 13px system-ui;cursor:pointer;padding:0 2px}
+html body .sndScenes button{min-height:44px;border:0;border-radius:11px;background:transparent!important;color:var(--text);font:700 13px system-ui;cursor:pointer;padding:0 2px}
 html body .sndScenes button[aria-pressed=true]{background:#d7ad3e!important;color:#17130a!important}
 .sndRow{display:flex;gap:10px;align-items:center;margin-top:10px}
 html body .sndRow button{display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}

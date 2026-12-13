@@ -85,3 +85,5 @@ html[data-theme] body .ratioSlider .f3dTop .ratioPresets button[data-v][aria-pre
 .ratioSlider .ratioStage .dmrChips button{font-weight:800}
 /* 続けて2回タップしても画面が拡大されないようにする(指で広げる拡大はそのまま使える) */
 html body,html body :is(.ratioSlider,.ratioSlider *,#formatFinder *,.modeTabs a,summary){touch-action:manipulation!important}
+.spkKey .box.top{background:#8ff3ff}.ratioSlider .spkKey .keyTop[hidden]{display:none}
+html body .ratioSlider .spkKey i.box.top{background:#8ff3ff!important}

@@ -63,7 +63,7 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   // 拡大上映: IMAXを選んだときだけ切り替えが出て、選ぶと解説に黒い縁の説明が加わる。
   await page.goto(base+'?tab=imax-upscale',{waitUntil:'load'});
   await page.waitForFunction(()=>document.querySelector('#imax-upscale [data-blow="1"]')?.getAttribute('aria-pressed')==='true');
-  assert.match(await page.locator('.fmtGuide').innerText(),/上下に黒い縁が残る/);
+  assert.match(await page.locator('.fmtGuide').innerText(),/上下は黒い縁/);
   await page.evaluate(()=>window.showFormat(1));
   await page.locator('#imax-upscale').waitFor({state:'hidden'});
   await page.goto(base,{waitUntil:'domcontentloaded'});
@@ -71,11 +71,11 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   const stage3d=page.locator('.f3dBox');
   await page.waitForFunction(()=>document.querySelector('.f3dBox').dataset.speakers==='23');
   await page.waitForFunction(()=>Number(document.querySelector('.f3dBox').dataset.lit)>=1,null,{timeout:8000});
-  assert.match(await page.locator('.spkHead').innerText(),/Dolby Atmos 最大64台\s+天井からも鳴る/);
+  assert.match(await page.locator('.spkHead').innerText(),/Dolby Atmos 最大64台\s+壁と天井から鳴る/);
   assert.equal(await page.locator('.sndPlay').count(),0,'音は鳴らさない');
   await page.evaluate(()=>window.showFormat(0));
   await page.waitForFunction(()=>document.querySelector('.f3dBox').dataset.speakers==='13');
-  assert.match(await page.locator('.spkHead').innerText(),/5\.1 \/ 7\.1ch\s+正面と壁から鳴る/);
+  assert.match(await page.locator('.spkHead').innerText(),/5\.1 \/ 7\.1ch\s+壁から鳴る/);
   await page.evaluate(()=>window.showFormat(5));
   await page.locator('.ratioStage .fxChips button').first().waitFor();
   assert.equal(await page.locator('.ratioStage .barTop, .ratioFrame').count(),0,'黒帯や白枠で画角を表さない');

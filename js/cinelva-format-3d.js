@@ -87,7 +87,7 @@ dmr.addEventListener('click', e => { const b = e.target.closest('button'); if (b
 window.showUpscale = () => { window.showFormat?.(3); v = 3; setBlow(true); stage.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
 const room3d = document.createElement('div');
 room3d.className = 'spkWin';
-room3d.innerHTML = '<div class="spkHead"><p class="spkTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9q2.2 3 0 6M18.6 6.5q4.2 5.5 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>音響</b><span class="spkWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></p><p class="f3dSound" id="fmtSound"></p><p class="f3dNow" aria-live="polite"></p><p class="spkKey"><span><i class="ball"></i>音が聞こえる位置</span><span><i class="box"></i>壁のスピーカー</span><span class="keyTop"><i class="box top"></i>天井のスピーカー</span></p></div><canvas class="spkCanvas" role="img" aria-label="劇場を斜めうしろから見たスピーカーの配置と音の動き"></canvas>';
+room3d.innerHTML = '<div class="spkHead"><p class="spkTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9q2.2 3 0 6M18.6 6.5q4.2 5.5 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>音響</b><span class="spkWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></p><p class="f3dSound" id="fmtSound"></p><p class="f3dNow" aria-live="polite"></p><p class="spkKey"><span><i class="ball"></i>音の位置</span><span><i class="box"></i>壁から出る音</span><span class="keyTop"><i class="box top"></i>天井から出る音</span></p></div><canvas class="spkCanvas" role="img" aria-label="劇場を斜めうしろから見たスピーカーの配置と音の動き"></canvas>';
 /* 方式のボタンは左に小さくまとめ、右に立体図を置く */
 const top = document.createElement('div');
 top.className = 'f3dTop';
@@ -99,22 +99,22 @@ const canvas = box.querySelector('canvas'), screenCtx = canvas.getContext('2d'),
 /* 客席は別の画像に描いておくことがあるので、描き先は切り替えられる */
 let ctx = screenCtx, stands = null;
 /* ---------- 方式の解説(番号は画角ボタンの data-v と同じ) ---------- */
-/* 解説は映像(体感)と音響をそれぞれ2行まで */
+/* 解説は映像(体感)と音響を1行ずつ */
 const GUIDE = [
-  [['映像', '劇場の標準スクリーン', '横長の作品は2.39:1'], ['音響', '5.1chや7.1ch', '正面と左右・後ろの壁から鳴る']],
-  [['映像', 'Dolby Vision', '黒が深く、明暗の差が大きい'], ['音響', 'Dolby Atmos', '天井からも鳴り、頭上を音が通る']],
-  [['映像', '2Kプロジェクター2台', '画角は最大1.90:1'], ['音響', '6ch', '正面の上にもスピーカー']],
-  [['映像', '4Kレーザーで精細・明るい', '画角は最大1.90:1'], ['音響', '主に12ch(一部は6ch)', '横と天井にスピーカーが増える']],
-  [['映像', '4Kレーザー2台の大型画面', '1.43:1は対応作品の一部の場面'], ['音響', '12ch', '天井からも鳴る']],
-  [['体感', '4席一組の座席が動く', '風・水・香り・煙・光'], ['音響', '劇場の音響設備で鳴る']],
-  [['体感', '座席が動き、首元や顔にも風', '霧状の水・香り・ストロボ'], ['音響', '劇場の音響設備で鳴る']],
-  [['映像', '正面と左右の壁の3面', '左右に映るのは一部の場面'], ['音響', '劇場によって異なる', 'Dolby Atmos併設の劇場もある']]
+  [['映像', '劇場の標準スクリーン'], ['音響', '正面と左右・後ろから包む']],
+  [['映像', '黒が深く明暗の差が大きい'], ['音響', 'Dolby Atmos、音が頭上を移動']],
+  [['映像', '2K2台、画角は最大1.90:1'], ['音響', '専用に調整した大迫力の音']],
+  [['映像', '4Kレーザーで精細・明るい'], ['音響', '横と天井のスピーカーが増える']],
+  [['映像', '4Kレーザー2台の大型画面'], ['音響', '頭上まで使った大迫力の音']],
+  [['体感', '座席の動きと風・水・香り'], ['音響', '音は劇場の設備で鳴る']],
+  [['体感', '座席の動きと風・霧・香り'], ['音響', '音は劇場の設備で鳴る']],
+  [['映像', '左右の壁まで映る(一部の場面)'], ['音響', '音の設備は劇場によって違う']]
 ];
 const note = document.createElement('dl');
 note.className = 'fmtGuide';
 stage.after(note);
 function explain(i) {
-  const rows = blow && isImax(i) ? [['映像', '通常と同じ絵を大きく映すだけ', '上下に黒い縁が残る'], GUIDE[i][1]] : GUIDE[i];
+  const rows = blow && isImax(i) ? [['映像', '通常の絵を拡大、上下は黒い縁'], GUIDE[i][1]] : GUIDE[i];
   note.replaceChildren(...rows.map(([term, ...lines]) => {
     const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
     dt.textContent = term;
@@ -134,7 +134,8 @@ const is4D = () => v === 5 || v === 6;
 /* 画面はほぼ横幅いっぱい。ScreenXだけは左右の壁に広がる分をあける */
 const wideFit = fmt => (fmt.sides ? { sw: .58, top: .11 } : { sw: .93, top: .085 });
 const wideHeight = fmt => wideFit(fmt).top + wideFit(fmt).sw / fmt.ratio + seatsHeight(fmt.seat) + (fmt.sides ? -.012 : 0) + (fmt.chips || fmt.blow ? .12 : 0); /* 横幅を1とした高さ */
-const viewRatio = idx => 1 / wideHeight(F[idx]);
+/* 方式を切り替えてもページが上下に動かないよう、枠の高さはいちばん背の高い方式にそろえる */
+const viewRatio = () => 1 / Math.max(...F.map(wideHeight));
 const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 const image = new Image();
 let imageAsked = false;
@@ -428,6 +429,25 @@ function wall(W, H, floor) {
   shape([[0, floor], [W, floor], [W, H], [0, H]], shade(floor, H, ['#2b303c', '#3a404e']));
   shape([[0, floor], [W, floor], [W, floor + 2], [0, floor + 2]], '#4a5162');
 }
+/* 画角の表示: スクリーンの幅を示す細い線の中央に、その形の小さな図と数字を置く */
+function aspectTag(W, x, y, w, ratio) {
+  const text = ratio.toFixed(2) + ' : 1', high = 20, mid = y - 16, iconH = 9, iconW = iconH * ratio;
+  ctx.save();
+  ctx.font = '600 12px system-ui'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  const wide = iconW + ctx.measureText(text).width + 27, left = W / 2 - wide / 2;
+  ctx.lineWidth = 1;
+  for (const [from, to] of [[x, left - 7], [x + w, left + wide + 7]]) {
+    const g = ctx.createLinearGradient(from, 0, to, 0);
+    g.addColorStop(0, 'rgba(214,224,240,.55)'); g.addColorStop(1, 'rgba(214,224,240,.12)');
+    ctx.strokeStyle = g; ctx.beginPath(); ctx.moveTo(from, mid); ctx.lineTo(to, mid); ctx.stroke();
+    ctx.strokeStyle = 'rgba(214,224,240,.55)'; ctx.beginPath(); ctx.moveTo(from, mid - 4); ctx.lineTo(from, mid + 4); ctx.stroke();
+  }
+  ctx.beginPath(); ctx.roundRect(left, mid - high / 2, wide, high, high / 2);
+  ctx.fillStyle = 'rgba(10,12,18,.88)'; ctx.fill(); ctx.strokeStyle = 'rgba(214,224,240,.28)'; ctx.stroke();
+  ctx.strokeStyle = '#8fd0ff'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.roundRect(left + 10, mid - iconH / 2, iconW, iconH, 1.5); ctx.stroke();
+  ctx.fillStyle = '#eef3fb'; ctx.fillText(text, left + 17 + iconW, mid + .5);
+  ctx.restore();
+}
 /* 画質の違い(明るさ・コントラスト)はスクリーンの映像だけに重ねる。座席や壁の色は方式で変えない */
 function tone(fmt, src, crop, x, y, w, h) {
   ctx.save();
@@ -445,7 +465,7 @@ function frameScreen(x, y, w, h) {
 }
 /* 引きの視点: 壁と床、スクリーン、2列の座席 */
 function room(src, W, H, fmt) {
-  const fit = wideFit(fmt), sw = W * fit.sw, sh = sw / fmt.ratio, x = (W - sw) / 2, y = W * fit.top, floor = y + sh;
+  const fit = wideFit(fmt), sw = W * fit.sw, sh = sw / fmt.ratio, x = (W - sw) / 2, y = W * fit.top + Math.max(0, H - W * wideHeight(fmt)) / 2, floor = y + sh; /* 余った高さは上下に分ける */
   wall(W, H, floor + W * .012);
   if (src) {
     const crop = frontCrop(fmt, fmt.ratio), band = sw / 2.39, edge = y + (sh - band) / 2;
@@ -462,9 +482,12 @@ function room(src, W, H, fmt) {
     if (fmt.sides) { wing(src, -1, W, x, y, sh, sh * WALL); wing(src, 1, W, x, y, sh, sh * WALL); }
   } else shape([[x, y], [x + sw, y], [x + sw, y + sh], [x, y + sh]], '#12466e');
   if (fmt.sides) frameWrap(W, x, y, sw, sh, sh * WALL); else frameScreen(x, y, sw, sh);
+  aspectTag(W, x, y, sw, fmt.ratio);
   /* ScreenXは映像に囲まれるので、客席をスクリーンのすぐ前まで寄せる */
   const ground = floor - W * (fmt.sides ? .012 : 0);
   stage.dataset.floor = (ground / H).toFixed(3); /* 4D演出は客席の高さに合わせる */
+  /* 列ごとの位置(高さはHに、座席の大きさはWに対する割合)。演出を全部の列に出す */
+  stage.dataset.rows = rowsOf(fmt.seat).map(r => ((ground + W * r.y) / H).toFixed(3) + ':' + r.s.toFixed(3)).join();
   ctx.save();
   if (fmt.sides) {
     /* 床と階段は左右の壁の下端より手前だけ。壁の映像にかぶせない */
@@ -499,7 +522,8 @@ function seats(W, H, floor, moving, size, span = 1) {
     const half = Math.ceil(W / 2 / pitch);
     for (let i = -half; i <= half; i++) {
       const cx = W / 2 + (i + (r ? .5 : 0)) * pitch;
-      if (aisles.some(k => Math.abs(cx - W * k) < pitch * .5) || Math.abs(cx - W / 2) > W * span / 2 - pitch * .5) continue;
+      if (aisles.some(k => Math.abs(cx - W * k) < pitch * .5) || /* ScreenXは手前の列だけ左右に1席ずつ広げる */
+          Math.abs(cx - W / 2) > W * span / 2 - pitch * .5 + (span < 1 && r === rows.length - 1 ? pitch : 0)) continue;
       chair(cx, y, s, false, guest(r * 60 + i + half));
     }
   });
@@ -541,7 +565,14 @@ function drawSpeakers(fmt, levels, playing) {
   for (const [x, z] of [[-X, -8], [X, -8], [X, 8], [-X, 8]]) path([[x, 0, z], [x, T, z]], null, 'rgba(160,172,190,.35)');
   const ceil = overheadOf(fmt);
   path([[-X, T, -8], [X, T, -8], [X, T, 8], [-X, T, 8], [-X, T, -8]], null, ceil ? 'rgba(111,240,255,.75)' : 'rgba(160,172,190,.35)');
-  if (ceil) path([[-X, T, -8], [X, T, -8], [X, T, 8], [-X, T, 8]], 'rgba(111,240,255,.13)');
+  /* 鳴っている面: 壁は黄色、天井は水色。その面のスピーカーが大きく鳴るほど濃くする */
+  const loudest = on => Math.max(0, ...fmt.sp.map((x, i) => (on(x) ? levels[i] : 0))), wall = x => x[1] <= 8;
+  const face = (pts, tint, level, k = 1) => path(pts, 'rgba(' + tint + ',' + ((.05 + .34 * level * level) * k).toFixed(2) + ')', 'rgba(' + tint + ',' + ((.2 + .6 * level) * k).toFixed(2) + ')', 1.2);
+  face([[-X, 0, -8], [-X, T, -8], [-X, T, 8], [-X, 0, 8]], '255,205,90', loudest(x => wall(x) && x[0] < -5));
+  face([[X, 0, -8], [X, T, -8], [X, T, 8], [X, 0, 8]], '255,205,90', loudest(x => wall(x) && x[0] > 5));
+  face([[-X, 0, -8], [X, 0, -8], [X, T, -8], [-X, T, -8]], '255,205,90', loudest(x => wall(x) && x[2] < -7), .7);
+  face([[-X, 0, 8], [X, 0, 8], [X, T, 8], [-X, T, 8]], '255,205,90', loudest(x => wall(x) && x[2] > 6), .5);
+  if (ceil) face([[-X, T, -8], [X, T, -8], [X, T, 8], [-X, T, 8]], '111,240,255', loudest(x => !wall(x)));
   const half = fmt.ratio < 2 ? 5.4 : 5.8, tall = Math.min(8, half * 2 / fmt.ratio), low = 1;
   path([[-half, low, -8], [half, low, -8], [half, low + tall, -8], [-half, low + tall, -8]], '#2f6f9e', '#cfe6ff', 1.5);
   for (let z = -2; z <= 5; z += 1.7) for (let x = -4; x <= 4; x += 1.6) path([[x - .5, .35, z], [x + .5, .35, z], [x + .5, .35, z + .7], [x - .5, .35, z + .7]], '#0b0c10', '#4a5261');
@@ -579,6 +610,7 @@ function drawSpeakers(fmt, levels, playing) {
   });
   items.sort((a, b) => b.d - a.d).forEach(it => it.f());
   if (ceil) { const p = at([-X, T, -8]); c.fillStyle = '#8ff3ff'; c.textAlign = 'left'; c.fillText('天井', Math.max(4, p[0] - 4), p[1] - 6); }
+  { const p = at([-X, 0, 8]); c.fillStyle = '#ffd98a'; c.textAlign = 'left'; c.fillText('壁', Math.max(4, p[0] - 14), p[1] - 2); }
   if (playing) comet(fmt, at, path);
   /* あなたの席はスピーカー(黄・水色)と違う落ち着いた赤みの色で、いちばん上に描く */
   const me = at(EAR);
@@ -655,7 +687,7 @@ function draw() {
   const lit = levels.filter(l => l > .25).length;
   drawSpeakers(fmt, levels, playing);
   box.dataset.speakers = String(fmt.sp.length); box.dataset.lit = String(lit);
-  const note = overheadOf(fmt) ? '天井からも鳴る' : '正面と壁から鳴る';
+  const note = overheadOf(fmt) ? '壁と天井から鳴る' : '壁から鳴る';
   if (nowLabel.textContent !== note) nowLabel.textContent = note;
   nowLabel.dataset.ceiling = overheadOf(fmt) ? '1' : '';
   /* 水色の凡例は天井のある方式だけ */

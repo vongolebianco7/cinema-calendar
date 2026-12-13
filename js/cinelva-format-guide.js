@@ -69,7 +69,8 @@
       const f = new URL(a.getAttribute('href'), 'https://cinelva.app/').searchParams.get('format');
       const n = f === 'IMAX' ? count('IMAX') + count('IMAXレーザー') + count('IMAX GT') : count(f);
       const label = { SCREENX: 'ScreenX' }[f] || f;
-      if (n) a.textContent = label + '対応の劇場 ' + n + '館 →';
+      /* Dolbyはボタンが2つ横に並ぶので短くする */
+      if (n) a.textContent = label + (/^Dolby/.test(label) ? ' ' : '対応の劇場 ') + n + '館 →';
     });
   }
 

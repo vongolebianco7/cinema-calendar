@@ -55,7 +55,7 @@ html[data-theme] body .ratioSlider .f3dTop .ratioPresets button[data-v][aria-pre
 
 /* 方式ごとの色。通常は黄色で区別する。選択中も色は変えず、枠で示す */
 :root:root body .ratioSlider .f3dTop .ratioPresets button[data-v][data-v="0"]{background:#f6c945!important;color:#221a00!important;border:1px solid #d9a91c!important;font-weight:800}
-:root:root body .ratioSlider .f3dTop .ratioPresets button[data-v][data-v="1"]{background:#000!important;color:#3db4ff!important;border:1px solid #1d5f8c!important}
+:root:root body .ratioSlider .f3dTop .ratioPresets button[data-v][data-v="1"]{background:#000!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important}
 :root:root body .ratioSlider .f3dTop .ratioPresets button[data-v][data-v="5"]{background:#fff!important;color:#000!important;border:1px solid #9a9a9a!important}
 :root:root body .ratioSlider .f3dTop .ratioPresets button[data-v][data-v="6"]{background:#050608!important;border:1px solid #444!important;padding:0!important;display:flex;align-items:center;justify-content:center;font-weight:900}
 :root:root body .ratioSlider .f3dTop .ratioPresets button[data-v][data-v="6"] span{color:#4bb8f5}
@@ -87,3 +87,21 @@ html[data-theme] body .ratioSlider .f3dTop .ratioPresets button[data-v][aria-pre
 html body,html body :is(.ratioSlider,.ratioSlider *,#formatFinder *,.modeTabs a,summary){touch-action:manipulation!important}
 .spkKey .box.top{background:#8ff3ff}.ratioSlider .spkKey .keyTop[hidden]{display:none}
 html body .ratioSlider .spkKey i.box.top{background:#8ff3ff!important}
+/* 切り替えのたびに高さが変わらないようにする */
+.ratioSlider .spkKey .keyTop[hidden]{display:flex;visibility:hidden}
+.ratioSlider .fmtGuide dd{min-height:3.2em}
+.ratioSlider .fmtLinks{display:flex;gap:8px;align-items:flex-end;min-height:62px}
+html body .ratioSlider .fmtLinks a.screenLink:not([hidden]){flex:1;text-align:center;line-height:1.35;word-break:auto-phrase}
+html body .ratioSlider .fmtLinks a.screenLink+a.screenLink:not([hidden]){margin-top:16px}
+.ratioSlider .ratioStageValue{min-height:28px;flex-wrap:nowrap}
+.ratioSlider .fmtLinks{flex-wrap:nowrap}
+.ratioSlider .fmtSeatPrice{min-height:172px}
+html body .ratioSlider .fmtLinks{display:flex;flex-wrap:nowrap}
+html body .ratioSlider .fmtLinks a.screenLink[data-fmt="Dolby Cinema"]:not([hidden]){font-size:13px;padding:0 4px}
+.ratioSlider .fmtGuide>div:last-child dd{min-height:1.6em}
+/* 通常は黒地に黄色。選んでいる方式の枠は細くする */
+:root:root body .ratioSlider .f3dTop .ratioPresets button[data-v][data-v="0"]{background:#000!important;color:#f6c945!important;border:1px solid rgba(246,201,69,.55)!important}
+:root:root:root body .ratioSlider .f3dTop .ratioPresets button[data-v][aria-pressed=true]{outline:2px solid var(--text)!important;outline-offset:2px!important;box-shadow:none!important}
+/* 画角はスクリーンの上に書くので、見出しの右には重ねて出さない */
+.ratioSlider #ratioSliderValue{display:none}
+.ratioSlider .fmtGuide dd{min-height:1.6em}

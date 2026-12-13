@@ -234,6 +234,59 @@
     return Math.max(0, POINTS_PER_POSTER - reveals - wrong * WRONG_PENALTY);
   }
 
+  // The share image carries results only: no posters or titles, so nothing is spoiled.
+  function drawShareCard(canvas, outcomes, score, maxScore) {
+    const W = canvas.width = 1080;
+    const H = canvas.height = 1350;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return false;
+    const sans = '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif';
+    const serif = 'Georgia, "Times New Roman", serif';
+    const text = (value, x, y, size, color, weight, family) => {
+      ctx.font = (weight || 700) + ' ' + size + 'px ' + (family || sans);
+      ctx.fillStyle = color;
+      ctx.fillText(value, x, y);
+    };
+    ctx.fillStyle = '#0b0b0c';
+    ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    const gold = ctx.createLinearGradient(360, 0, 720, 0);
+    gold.addColorStop(0, '#b8862f');
+    gold.addColorStop(1, '#f2dfbb');
+    text('Cinelva', W / 2, 150, 92, gold, 600, serif);
+    text('ポスタークイズ', W / 2, 215, 34, '#8d8a83', 600);
+
+    text(String(score).replace('-', '−'), W / 2, 540, 300, '#f4f1ea', 800);
+    text('/ ' + maxScore + ' 点', W / 2, 615, 40, '#8d8a83', 600);
+
+    // Two strips of film, one frame per question.
+    const frameW = 172;
+    const stripX = (W - frameW * 5 - 40) / 2;
+    [700, 925].forEach((top, row) => {
+      ctx.fillStyle = '#1b1b1e';
+      ctx.fillRect(stripX, top, W - stripX * 2, 200);
+      ctx.fillStyle = '#0b0b0c';
+      for (let x = stripX + 14; x < W - stripX - 14; x += 43) {
+        ctx.fillRect(x, top + 12, 18, 14);
+        ctx.fillRect(x, top + 174, 18, 14);
+      }
+      for (let column = 0; column < 5; column++) {
+        const outcome = outcomes[row * 5 + column] || { state: 'skip', points: 0 };
+        const correct = outcome.state === 'correct';
+        const x = stripX + 20 + column * frameW + 6;
+        ctx.fillStyle = correct ? '#e5b64d' : '#0b0b0c';
+        ctx.fillRect(x, top + 40, frameW - 12, 120);
+        text(correct ? '+' + outcome.points : '×', x + (frameW - 12) / 2, top + 122, 58, correct ? '#1a1406' : '#55534e', 800);
+      }
+    });
+
+    const correctCount = outcomes.filter(item => item?.state === 'correct').length;
+    text(outcomes.length + '問中 ' + correctCount + '問正解', W / 2, 1215, 44, '#f4f1ea', 700);
+    text('cinelva.app', W / 2, 1290, 34, '#8d8a83', 600);
+    return true;
+  }
+
   function mount(container, candidates, options) {
     if (!container || !container.ownerDocument) return null;
     const opts = options || {};
@@ -571,10 +624,7 @@
       const maxScore = questions.length * POINTS_PER_POSTER;
       const rate = maxScore ? totalScore / maxScore : 0;
       const rank = rate >= 0.9 ? '映画博士' : rate >= 0.7 ? '映画通' : rate >= 0.4 ? '映画好き' : '名画開拓中';
-      // No titles or posters, so sharing never spoils an answer.
-      const marks = questions.map((_, index) => outcomes[index]?.state === 'correct' ? '○' : '×').join('');
-      const shareText = 'Cinelva ポスタークイズ ' + totalScore + ' / ' + maxScore + '点（' +
-        correctCount + ' / ' + questions.length + '問正解）\n' + marks + '\nhttps://cinelva.app/poster-quiz.html';
+      const shareText = 'Cinelva ポスタークイズ ' + totalScore + ' / ' + maxScore + '点\nhttps://cinelva.app/poster-quiz.html';
       container.replaceChildren();
       const result = el('section', 'posterQuizResult');
       const total = el('p', 'posterQuizResultScore', totalScore + ' / ' + maxScore + ' 点');
@@ -592,26 +642,38 @@
         item.append(thumb, el('span', '', outcome.points > 0 ? '+' + outcome.points : '0'));
         wall.append(item);
       });
-      const share = button('posterQuizButton shareButton', '結果をシェア');
+      const share = button('posterQuizButton shareButton', '画像でシェア');
       const restart = button('posterQuizTextButton restartButton', 'もう一度遊ぶ');
       const status = el('p', 'posterFeedback');
       status.setAttribute('aria-live', 'polite');
+      // The file is prepared up front: iOS only opens the share sheet directly from the tap.
+      const card = doc.createElement('canvas');
+      const preview = el('img', 'posterShareCard');
+      preview.alt = 'シェア用の結果画像';
+      let file = null;
+      if (card.getContext && drawShareCard(card, outcomes, totalScore, maxScore)) {
+        preview.src = card.toDataURL('image/png');
+        card.toBlob(blob => {
+          if (blob && typeof File === 'function') file = new File([blob], 'cinelva-poster-quiz.png', { type: 'image/png' });
+        }, 'image/png');
+      }
       share.addEventListener('click', async () => {
         try {
-          if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-            await navigator.share({ text: shareText });
-          } else if (typeof navigator !== 'undefined' && navigator.clipboard) {
-            await navigator.clipboard.writeText(shareText);
-            status.textContent = '結果をコピーしました。';
-          } else {
-            status.textContent = shareText;
+          if (file && navigator.canShare?.({ files: [file] })) {
+            await navigator.share({ files: [file], text: shareText });
+          } else if (preview.src) {
+            const link = doc.createElement('a');
+            link.href = preview.src;
+            link.download = 'cinelva-poster-quiz.png';
+            link.click();
+            status.textContent = '画像を保存しました。';
           }
         } catch (error) {
-          if (!error || error.name !== 'AbortError') status.textContent = '共有できませんでした。';
+          if (!error || error.name !== 'AbortError') status.textContent = '共有できませんでした。画像を長押しして保存してください。';
         }
       });
       restart.addEventListener('click', () => mount(container, candidates, opts));
-      result.append(total, correct, wall, share, restart, status);
+      result.append(total, correct, wall, preview, share, status, restart);
       container.append(result);
     }
 
@@ -697,5 +759,5 @@
     return { questions, get score() { return totalScore; }, get correctCount() { return correctCount; } };
   }
 
-  return { POINTS_PER_POSTER, pickQuestions, normalizeTitle, matchesAnswer, isCorrectChoice, suggestionPool, movieSuggestions, scoreForAnswer, mount };
+  return { POINTS_PER_POSTER, pickQuestions, normalizeTitle, matchesAnswer, isCorrectChoice, suggestionPool, movieSuggestions, scoreForAnswer, drawShareCard, mount };
 });

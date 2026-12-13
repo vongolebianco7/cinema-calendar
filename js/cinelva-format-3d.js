@@ -36,7 +36,7 @@ const F = [
 /* 音の迫力(弾ける光の大きさ)。通常を控えめに、音響を売りにする方式ほど大きく見せる */
 [.5, 1, .75, 1, 1, .65, .65, .55].forEach((p, i) => { F[i].power = p; });
 /* スクリーンの大きさは、客席と観客の大きさの比で表す。客席が小さく見える方式ほど画面が大きい。実際の寸法は劇場ごとに違う */
-[1.25, 1.1, .85, .72, .55, 1.15, 1.15, 1.15].forEach((k, i) => { F[i].seat = k; });
+[1.25, 1.1, .76, .76, .55, 1.15, 1.15, 1.15].forEach((k, i) => { F[i].seat = k; });
 const rowsOf = k => { const a = .062 * k, b = .09 * k, y = .022 + a * .35 + a * 1.2; return [{ y: .022 + a * .35, s: a }, { y, s: b }]; };
 const seatsHeight = k => { const last = rowsOf(k)[1]; return last.y + last.s * 1.36; };
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -392,6 +392,7 @@ function room(src, W, H, fmt) {
   } else shape([[x, y], [x + sw, y], [x + sw, y + sh], [x, y + sh]], '#12466e');
   frameScreen(x, y, sw, sh);
   const ground = floor + W * (fmt.sides ? .04 : 0);
+  stage.dataset.floor = (ground / H).toFixed(3); /* 4D演出は客席の高さに合わせる */
   if (is4D()) seats(W, H, ground, true, fmt.seat); else stillSeats(W, H, ground, fmt.seat);
 }
 /* 自分は前から3列目。前の2列は端から端まで観客が並び、列は画面の外まで続く。

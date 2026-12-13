@@ -1,317 +1,17 @@
 {
-  "generated_at": "2026-12-12T23:55:32.952580+00:00",
+  "generated_at": "2026-12-13T00:37:09.634630+00:00",
   "refresh_policy": {
     "near_term": [
-      "2026-11-12",
-      "2027-04-11"
+      "2026-11-13",
+      "2027-04-12"
     ],
     "background_slice": [
-      "2026-04-11",
-      "2026-06-09"
+      "2026-06-11",
+      "2026-08-09"
     ],
     "max_detail_requests": 40
   },
   "movies": [
-    {
-      "id": 105,
-      "title": "バック・トゥ・ザ・フューチャー",
-      "original_title": "Back to the Future",
-      "date": "2025-12-12",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/dZFaLrpdH2roAt5ZCjAye6DynT1.jpg",
-      "score": 8.33,
-      "votes": 22435,
-      "overview": "スティーブン・スピルバーグとロバート・ゼメキスが贈るSFアドベンチャーシリーズ第1弾。高校生のマーティは、科学者・ドクの発明したタイムマシン・デロリアンで過去にタイムスリップしてしまう。",
-      "tmdb": "https://www.themoviedb.org/movie/105",
-      "director": "ロバート・ゼメキス",
-      "director_id": 24,
-      "cast": [
-        "マイケル・J・フォックス",
-        "クリストファー・ロイド",
-        "クリスピン・グローヴァー",
-        "リー・トンプソン"
-      ],
-      "countries": [
-        "United States of America"
-      ],
-      "runtime": 116,
-      "genres": [
-        "アドベンチャー",
-        "コメディ",
-        "サイエンスフィクション"
-      ]
-    },
-    {
-      "id": 22843,
-      "title": "ヱヴァンゲリヲン新劇場版：破",
-      "original_title": "ヱヴァンゲリヲン新劇場版：破",
-      "date": "2025-12-12",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/7o2JoenPNslllUBtJkrVZcLKzWE.jpg",
-      "score": 7.817,
-      "votes": 1046,
-      "overview": "汎用ヒト型決戦兵器エヴァンゲリオンに乗ることで、自ら戦うことを選んだ碇シンジ。大きな運命を託された14歳の少年の物語は、ここから未知の領域へ突入する。また、綾波レイと人気を二分するヒロイン、アスカがエヴァンゲリオン2号機に乗って参戦。加えて魅惑の新ヒロインが登場する。そして、謎の生命体“使徒”とEVAシリーズの戦いは新エヴァンゲリオンの参加で、さらに激しくエスカレートしていく。",
-      "tmdb": "https://www.themoviedb.org/movie/22843",
-      "director": "摩砂雪",
-      "director_id": 77926,
-      "cast": [
-        "緒方恵美",
-        "林原めぐみ",
-        "宮村優子",
-        "坂本真綾"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 120,
-      "genres": [
-        "アニメーション",
-        "サイエンスフィクション",
-        "アクション",
-        "ドラマ"
-      ]
-    },
-    {
-      "id": 1251621,
-      "title": "プラハの春 不屈のラジオ報道",
-      "original_title": "Vlny",
-      "date": "2025-12-12",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/x4cRQ6R68a2DkkgP5DXRibhu3C4.jpg",
-      "score": 7.4,
-      "votes": 71,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1251621",
-      "director": "Jiří Mádl",
-      "director_id": 544235,
-      "cast": [
-        "Vojtěch Vodochodský",
-        "Ondřej Stupka",
-        "Tatiana Pauhofová",
-        "Stanislav Majer"
-      ],
-      "countries": [
-        "Czech Republic",
-        "Slovakia"
-      ],
-      "runtime": 131,
-      "genres": [
-        "スリラー",
-        "ドラマ",
-        "履歴"
-      ],
-      "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
-    },
-    {
-      "id": 1214499,
-      "title": "Black Box Diaries",
-      "original_title": "Black Box Diaries",
-      "date": "2025-12-12",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/yMFO9EceZ2HRbhHmmVBqYyWNPGa.jpg",
-      "score": 7.617,
-      "votes": 98,
-      "overview": "性暴力の被害者として、ジャーナリストとして、事件の真実を追及し、権力に対して戦いを挑んだ伊藤詩織。彼女や周りの人たちが記録した膨大な音声や映像で構成されたドキュメンタリー。",
-      "tmdb": "https://www.themoviedb.org/movie/1214499",
-      "director": "伊藤詩織",
-      "director_id": 3554638,
-      "cast": [
-        "伊藤詩織",
-        "安倍晋三"
-      ],
-      "countries": [
-        "Japan",
-        "United States of America",
-        "United Kingdom"
-      ],
-      "runtime": 103,
-      "genres": [
-        "ドキュメンタリー"
-      ]
-    },
-    {
-      "id": 793387,
-      "title": "悪魔祓い株式会社",
-      "original_title": "거룩한 밤: 데몬 헌터스",
-      "date": "2025-12-12",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/7MGnHpfhF8savUsrUJoI8Q7dTk9.jpg",
-      "score": 6.953,
-      "votes": 117,
-      "overview": "本作の舞台は、悪魔崇拝のカルト集団の台頭によって混乱に陥る韓国。その混乱に立ち向かおうとした警察や神父が、バウ、シャロン、キムからなる悪魔祓いを専門で請け負う会社に駆け込む事態となっていた。そんな中、医師のジョンウォンから愛する妹ウンソを助けてほしいという切なる依頼が舞い込んでくる。",
-      "tmdb": "https://www.themoviedb.org/movie/793387",
-      "director": "임대희",
-      "director_id": 2964273,
-      "cast": [
-        "マ・ドンソク",
-        "서현",
-        "이다윗",
-        "キョン・スジン"
-      ],
-      "countries": [
-        "South Korea"
-      ],
-      "runtime": 92,
-      "genres": [
-        "アクション",
-        "ファンタジー",
-        "ホラー",
-        "スリラー"
-      ]
-    },
-    {
-      "id": 648878,
-      "title": "エディントンへようこそ",
-      "original_title": "Eddington",
-      "date": "2025-12-12",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/cISgZGvGBJKjOBmAW86lZ6hiK3c.jpg",
-      "score": 6.471,
-      "votes": 954,
-      "overview": "2020年、アメリカ・ニューメキシコ州の小さな町エディントン。コロナ禍のロックダウンにより息苦しい隔離生活を強いられ、住民たちの不満と不安は爆発寸前に陥っていた。そんな中、町の保安官ジョーは、IT企業誘致で町を救おうとする野心家の市長テッドとマスクの着用をめぐる小競り合いから対立し、突如として市長選に立候補する。ジョーとテッドの諍いの火は周囲へと燃え広がり、SNSはフェイクニュースと憎悪で大炎上する事態となる。一方、ジョーの妻ルイーズはカルト集団の教祖ヴァーノンの扇動動画に心を奪われ、陰謀論にのめりこむ。疑いと論争と憤怒が渦巻き、暴力が暴力を呼び、批判と陰謀が真実を覆い尽くすなか、エディントンの町は破滅の淵へと突き進んでいく。",
-      "tmdb": "https://www.themoviedb.org/movie/648878",
-      "director": "アリ・アスター",
-      "director_id": 1145520,
-      "cast": [
-        "ホアキン・フェニックス",
-        "ディードル・オコンネル",
-        "エマ・ストーン",
-        "Micheal Ward"
-      ],
-      "countries": [
-        "United States of America",
-        "Finland"
-      ],
-      "runtime": 148,
-      "genres": [
-        "西洋",
-        "コメディ",
-        "犯罪"
-      ]
-    },
-    {
-      "id": 1419406,
-      "title": "シャドウズ・エッジ",
-      "original_title": "捕风追影",
-      "date": "2025-12-12",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/3NmW1RhOQnA22eTrpSrUCMFh23n.jpg",
-      "score": 8.286,
-      "votes": 1455,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1419406",
-      "director": "杨子",
-      "director_id": 1452270,
-      "cast": [
-        "ジャッキー・チェン",
-        "张子枫",
-        "レオン・カーフェイ",
-        "此沙"
-      ],
-      "countries": [
-        "China",
-        "Hong Kong"
-      ],
-      "runtime": 142,
-      "genres": [
-        "アクション",
-        "犯罪",
-        "ドラマ",
-        "スリラー"
-      ],
-      "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
-    },
-    {
-      "id": 1591609,
-      "title": "セフレの品格 終恋",
-      "original_title": "セフレの品格 終恋",
-      "date": "2025-12-12",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/zkVSvorBqGic4g8axzliP5GDCmQ.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1591609",
-      "director": "城定秀夫",
-      "director_id": 572028,
-      "cast": [
-        "行平あい佳",
-        "青柳翔",
-        "片山萌美",
-        "山谷花純"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 87,
-      "genres": [
-        "ロマンス",
-        "ドラマ"
-      ],
-      "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
-    },
-    {
-      "id": 1503040,
-      "title": "ロマンティック・キラー",
-      "original_title": "ロマンティック・キラー",
-      "date": "2025-12-12",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/8v37oFeAveM0Y3WSgIyHphWpW5x.jpg",
-      "score": 4.7,
-      "votes": 3,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1503040",
-      "director": "英勉",
-      "director_id": 585208,
-      "cast": [
-        "上白石萌歌",
-        "高橋恭平",
-        "木村柾哉",
-        "中島颯太"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 105,
-      "genres": [
-        "サイエンスフィクション",
-        "コメディ"
-      ],
-      "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
-    },
-    {
-      "id": 1793246,
-      "title": "UVERworld THE MOVIE: 25 to EPIPHANY",
-      "original_title": "UVERworld THE MOVIE: 25 to EPIPHANY",
-      "date": "2025-12-12",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/yQtrUyGXvdXdcxlr9nu8HolMzCa.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "ロックバンド「UVERworld」の結成25周年とデビュー20周年を記念して製作されたドキュメンタリーライブフィルム。  2005年のメジャーデビュー以降、ライブハウスからドームまで圧倒的な熱量のステージで観客を魅了してきた、滋賀県出身の6人組ロックバンド・UVERworld。2019年に東京ドーム公演で4.6万人、23年には日産スタジアム公演で7万人を動員する男性限定ライブ（通称「男祭り」）を開催し、男性限定ライブの観客動員数で日本記録を塗り替えるなど話題を集め、楽曲を通じて「諦めない姿勢」「自分を信じぬくこと」「挑戦し続けること」という揺るぎない哲学を体現して多くの人々の共感と支持を集め続けている。25年6月14日・15日には6年ぶりとなる東京ドーム公演「UVERworld LIVE “EPIPHANY” at TOKYO DOME」を開催し、長年にわたり彼らを支えてきたファンとともに、結成25周年という節目の瞬間を分かちあった。  本作では、そのライブの模様を中心に、オーストラリア・シドニーで新たに撮影された映像を交えながら、音楽と誠実に向きあい続ける彼らの姿を記録。過去から現在、そして未来へと続くバンドの軌跡と、音楽に込められた信念を描き出す。",
-      "tmdb": "https://www.themoviedb.org/movie/1793246",
-      "director": null,
-      "director_id": null,
-      "cast": [],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 139,
-      "genres": [
-        "音楽"
-      ],
-      "checked_at": "2026-10-19T18:51:11.245620+00:00"
-    },
     {
       "id": 1315057,
       "title": "小川のほとりで",
@@ -13511,6 +13211,32 @@
       "checked_at": "2026-10-10T18:31:25.870357+00:00"
     },
     {
+      "id": 1874565,
+      "title": "入間ゆい もしも入間ゆいがカノジョだったら",
+      "original_title": "入間ゆい もしも入間ゆいがカノジョだったら",
+      "date": "2026-07-10",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/flMjmxgsJQwD8LaV8rqVnnOyTxu.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1874565",
+      "director": null,
+      "director_id": null,
+      "cast": [
+        "入間ゆい"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 152,
+      "genres": [],
+      "keywords": [],
+      "checked_at": "2026-12-13T00:37:09.634630+00:00",
+      "overview_checked_at": "2026-12-13T00:42:12.755546+00:00"
+    },
+    {
       "id": 1724844,
       "title": "EXO PLANET #6 - EXhOrizon in JAPAN",
       "original_title": "EXO PLANET #6 - EXhOrizon in JAPAN",
@@ -14089,6 +13815,28 @@
         "ホラー"
       ],
       "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
+    },
+    {
+      "id": 1875145,
+      "title": "非日常散歩",
+      "original_title": "非日常散歩",
+      "date": "2026-07-18",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/hkGyUzFHCn071tuxvB1e1xDrVEr.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1875145",
+      "director": "Yoshinao Satoh",
+      "director_id": 2818539,
+      "cast": [],
+      "countries": [],
+      "runtime": 5,
+      "genres": [],
+      "keywords": [],
+      "checked_at": "2026-12-13T00:37:09.634630+00:00",
+      "overview_checked_at": "2026-12-13T00:42:12.755546+00:00"
     },
     {
       "id": 1687247,
@@ -26334,7 +26082,7 @@
       "date": "2027-02-11",
       "event": "theatrical",
       "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/1M5pR1essXyu5JFHmpB5lsC0b74.jpg",
+      "poster": "https://image.tmdb.org/t/p/w500/yrqR0qquy4JOfqZCsFJV7vJoOSh.jpg",
       "score": 0.0,
       "votes": 0,
       "overview": "",
@@ -26344,11 +26092,11 @@
       "cast": [
         "David McKenna",
         "Beatrice Campbell",
-        "エマ・マッキー",
+        "ダニエル・クレイグ",
         "キャリー・マリガン"
       ],
       "countries": [
-        "United States of America",
+        "United States",
         "United Kingdom"
       ],
       "runtime": 0,
@@ -26357,7 +26105,13 @@
         "アドベンチャー",
         "ファミリー"
       ],
-      "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
+      "keywords": [
+        "based on novel or book",
+        "remake",
+        "based on children's book"
+      ],
+      "checked_at": "2026-12-13T00:37:09.634630+00:00",
+      "overview_checked_at": "2026-12-13T00:42:12.755546+00:00"
     },
     {
       "id": 1752217,
@@ -26366,7 +26120,7 @@
       "date": "2027-02-11",
       "event": "theatrical",
       "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/71pwVFoF91NLXGgyas9zNGxB9cd.jpg",
+      "poster": "https://image.tmdb.org/t/p/w500/4FSykWbyUEj2kMcD7DbembrHCDH.jpg",
       "score": 0.0,
       "votes": 0,
       "overview": "一人しか生き残れない その事実を知った時、38名の生徒たちは殺し合いを始めた 難破した宇宙船。酸素が尽きるまで残り41時間 生存率1/38の生き残りゲームが加速していく",
@@ -26375,7 +26129,9 @@
       "director_id": 1360022,
       "cast": [
         "道枝駿佑",
-        "出口夏希"
+        "出口夏希",
+        "莉子",
+        "小栗旬"
       ],
       "countries": [
         "Japan"
@@ -26384,7 +26140,14 @@
       "genres": [
         "サイエンスフィクション",
         "スリラー"
-      ]
+      ],
+      "keywords": [
+        "survival",
+        "based on manga",
+        "near future",
+        "2100s"
+      ],
+      "checked_at": "2026-12-13T00:37:09.634630+00:00"
     },
     {
       "id": 1495141,
@@ -26393,7 +26156,7 @@
       "date": "2027-02-11",
       "event": "theatrical",
       "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/mT8oDXgPBRnANIo3BgynmTvhLO7.jpg",
+      "poster": "https://image.tmdb.org/t/p/w500/3Cuy9DrnZN7bgGSYdmowHGMec00.jpg",
       "score": 0.0,
       "votes": 0,
       "overview": "私は＜本当＞を知りたい。労働の必要がなくなった近未来を舞台に、満ち足りた社会の秩序に抗いながらも、“本物”を求め続ける少女・ニケの物語。",
@@ -26402,7 +26165,9 @@
       "director_id": 1509979,
       "cast": [
         "堀田真由",
-        "高橋一生"
+        "高橋一生",
+        "津田健次郎",
+        "安元洋貴"
       ],
       "countries": [
         "Japan"
@@ -26412,7 +26177,12 @@
         "アニメーション",
         "サイエンスフィクション",
         "ドラマ"
-      ]
+      ],
+      "keywords": [
+        "anime",
+        "near future"
+      ],
+      "checked_at": "2026-12-13T00:37:09.634630+00:00"
     },
     {
       "id": 1765609,
@@ -26437,8 +26207,11 @@
         "アニメーション",
         "ファミリー"
       ],
-      "checked_at": "2026-11-18T00:57:11.075241+00:00",
-      "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
+      "keywords": [
+        "compilation"
+      ],
+      "checked_at": "2026-12-13T00:37:09.634630+00:00",
+      "overview_checked_at": "2026-12-13T00:42:12.755546+00:00"
     },
     {
       "id": 1329016,
@@ -26448,8 +26221,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/9K3oAdknMn2uy3NwNmbRLQsPGJ8.jpg",
-      "score": 7.298,
-      "votes": 243,
+      "score": 7.2,
+      "votes": 295,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/1329016",
       "director": "Matt Johnson",
@@ -26469,8 +26242,31 @@
         "ドラマ",
         "コメディ"
       ],
-      "checked_at": "2026-11-29T06:02:53.851260+00:00",
-      "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
+      "keywords": [
+        "new jersey",
+        "1970s",
+        "lie",
+        "restaurant",
+        "crush",
+        "food",
+        "summer",
+        "chef",
+        "aspiring writer",
+        "dishwasher",
+        "provincetown, massachusetts",
+        "thoughtful",
+        "culinary arts",
+        "late coming of age",
+        "book writing",
+        "independent film",
+        "optimistic",
+        "biographical drama",
+        "drama comedy",
+        "biographical comedy",
+        "biopic"
+      ],
+      "checked_at": "2026-12-13T00:37:09.634630+00:00",
+      "overview_checked_at": "2026-12-13T00:42:12.755546+00:00"
     },
     {
       "id": 1825690,

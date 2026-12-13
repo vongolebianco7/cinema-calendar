@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const html=fs.readFileSync('discover.html','utf8');
 test('film history and true-story discovery are separate visible presets',()=>{
- assert.match(html,/data-p="classic">映画史をたどる/);
+ assert.match(html,/data-p="classic">巨匠の代表作をおさえる/);
  assert.match(html,/data-p="history">史実をもとにした作品/);
  assert.match(html,/CINELVA_RELIABLE_PRESETS=new Set\(\[[^\]]*"history"/);
  assert.match(html,/history:"史実をもとにした作品"/);

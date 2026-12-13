@@ -421,7 +421,7 @@ function voice(kind, t0, sec, lift) {
     const low = node('createBiquadFilter', { type: 'lowpass', frequency: 300 }), whine = osc('sawtooth', 1800), wg = node('createGain', { gain: .05 }), jet = node('createGain', { gain: 0 });
     low.frequency.setValueAtTime(300, t0 + 8); low.frequency.exponentialRampToValueAtTime(8000, t0 + 10.5); low.frequency.exponentialRampToValueAtTime(400, t0 + sec);
     whine.frequency.setValueAtTime(2000, t0 + 8); whine.frequency.exponentialRampToValueAtTime(700, t0 + sec);
-    jet.gain.setValueAtTime(0, t0 + 8); jet.gain.linearRampToValueAtTime(1.6, t0 + 10.5); jet.gain.linearRampToValueAtTime(0, t0 + sec);
+    jet.gain.setValueAtTime(0, t0 + 8); jet.gain.linearRampToValueAtTime(.95, t0 + 10.5); jet.gain.linearRampToValueAtTime(0, t0 + sec);
     noise().connect(low).connect(jet); whine.connect(wg).connect(jet); jet.connect(out);
   } else {
     const o = osc('sine', 3200); o.connect(out);

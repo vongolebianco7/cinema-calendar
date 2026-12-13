@@ -636,10 +636,12 @@
         item.dataset.state = outcome.state;
         const thumb = el('img');
         thumb.src = movie.poster;
-        thumb.alt = movie.title;
+        thumb.alt = '';
         thumb.loading = 'lazy';
         thumb.referrerPolicy = 'no-referrer';
-        item.append(thumb, el('span', '', outcome.points > 0 ? '+' + outcome.points : '0'));
+        const name = el('p', 'posterResultTitle', movie.title);
+        if (movie.year) name.append(el('small', '', movie.year));
+        item.append(thumb, name, el('span', '', outcome.points > 0 ? '+' + outcome.points : '0'));
         wall.append(item);
       });
       const share = button('posterQuizButton shareButton', '画像でシェア');

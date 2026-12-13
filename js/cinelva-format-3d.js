@@ -80,22 +80,24 @@ const canvas = box.querySelector('canvas'), screenCtx = canvas.getContext('2d'),
 let ctx = screenCtx, stands = null;
 /* ---------- 方式の解説(番号は画角ボタンの data-v と同じ) ---------- */
 const GUIDE = [
-  [['映像', '劇場の標準的なスクリーン。横長の作品は2.39:1で映る'], ['音響', '5.1chや7.1ch。正面と左右・後ろの壁から鳴る']],
-  [['映像', 'Dolby Vision。黒が深く沈み、明暗の差が大きい'], ['音響', 'Dolby Atmos。天井にもスピーカーがあり、音が頭の上を通る']],
-  [['映像', '2Kプロジェクター2台。画角は最大1.90:1'], ['音響', '6ch。正面の上にもスピーカーがある']],
-  [['映像', '4Kレーザー。画角は1.90:1までで、デジタルより精細で明るい'], ['音響', '主に12ch。横と天井にスピーカーが増える(一部の劇場は6ch)']],
-  [['映像', '4Kレーザー2台の大型スクリーン。最大1.43:1で、その画角になるのは対応作品の一部の場面'], ['音響', '12ch。天井からも鳴る']],
-  [['体感', '4席一組の座席が前後・左右・上下に動き、風・水・香り・煙・光が加わる。水は手元で切れる'], ['音響', '劇場の音響設備で鳴る(5.1ch / 7.1chなど)']],
-  [['体感', '座席の動きに、風・霧状の水・香り・ストロボが加わる。首元や顔への風もある'], ['音響', '劇場の音響設備で鳴る(5.1ch / 7.1chなど)']],
-  [['映像', '正面と左右の壁の3面(約270度)。左右に映るのは一部の場面だけ'], ['音響', '劇場によって異なる。Dolby Atmosを併せた劇場もある']]
+  [['映像', '劇場の標準スクリーン', '横長の作品は2.39:1'], ['音響', '5.1chや7.1ch', '正面と左右・後ろの壁から鳴る']],
+  [['映像', 'Dolby Vision', '黒が深く、明暗の差が大きい'], ['音響', 'Dolby Atmos', '天井にもスピーカーがある', '音が頭の上を通る']],
+  [['映像', '2Kプロジェクター2台', '画角は最大1.90:1'], ['音響', '6ch', '正面の上にもスピーカー']],
+  [['映像', '4Kレーザー', 'デジタルより精細で明るい', '画角は最大1.90:1'], ['音響', '主に12ch(一部は6ch)', '横と天井にスピーカーが増える']],
+  [['映像', '4Kレーザー2台の大型画面', '最大1.43:1', '1.43になるのは対応作品の一部の場面'], ['音響', '12ch', '天井からも鳴る']],
+  [['体感', '4席一組の座席が動く', '風・水・香り・煙・光', '水は手元で切れる'], ['音響', '劇場の音響設備で鳴る']],
+  [['体感', '座席が動く', '風・霧状の水・香り・ストロボ', '首元や顔にも風'], ['音響', '劇場の音響設備で鳴る']],
+  [['映像', '正面と左右の壁の3面', '視界の約270度に広がる', '左右に映るのは一部の場面'], ['音響', '劇場によって異なる', 'Dolby Atmos併設の劇場もある']]
 ];
 const note = document.createElement('dl');
 note.className = 'fmtGuide';
 stage.after(note);
 function explain(i) {
-  note.replaceChildren(...GUIDE[i].map(([term, text]) => {
+  note.replaceChildren(...GUIDE[i].map(([term, ...lines]) => {
     const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
-    dt.textContent = term; dd.textContent = text; row.append(dt, dd); return row;
+    dt.textContent = term;
+    dd.append(...lines.map(text => { const line = document.createElement('span'); line.textContent = text; return line; }));
+    row.append(dt, dd); return row;
   }));
 }
 
@@ -282,29 +284,36 @@ const SIDE = .3;
 function frontCrop(fmt, ratio) { return cover(ratio); }
 /* ScreenXの左右の壁。外側ほど背が高い台形を、縦の帯に分けて貼る。wide は壁の幅、top と inner は正面の位置、outer は外側の高さ */
 function wing(src, side, W, wide, top, inner, outer) {
-  const scenery = env || src, [sx, sy, sw, sh] = cover(F[v].ratio), ih = image.naturalHeight, n = 24, mid = top + inner / 2;
-  wide -= 5; /* 正面の枠とほぼ接して、左右が手前へ回り込む */
-  /* 帯の段差が出ないよう、壁の台形で切り抜いてから貼る */
+  const scenery = env || src, [sx, sy, sw, sh] = cover(F[v].ratio), ih = image.naturalHeight, n = 40, mid = top + inner / 2;
+  const edge = side < 0 ? wide : W - wide, far = side < 0 ? 0 : W;
+  /* 帯の段差が出ないよう、壁の台形で切り抜いてから貼る。正面との境目はぴったり重ねる */
   ctx.save(); ctx.beginPath();
-  const edge = side < 0 ? wide : W - wide, far0 = side < 0 ? -2 : W + 2;
-  ctx.moveTo(edge, mid - inner / 2); ctx.lineTo(far0, mid - outer / 2); ctx.lineTo(far0, mid + outer / 2); ctx.lineTo(edge, mid + inner / 2); ctx.closePath(); ctx.clip();
+  ctx.moveTo(edge - side * .5, top); ctx.lineTo(far, mid - outer / 2); ctx.lineTo(far, mid + outer / 2); ctx.lineTo(edge - side * .5, top + inner); ctx.closePath(); ctx.clip();
   for (let i = 0; i < n; i++) {
-    const k = i / n, h = inner + (outer - inner) * (i + 1) / n + 2, x = side < 0 ? wide - (k * wide) - wide / n : W - wide + k * wide;
-    /* 正面に近い側は正面の端から続き、外側ほど上下の景色も広がる */
+    const k = i / n, h = inner + (outer - inner) * (i + 1) / n + 2, x = side < 0 ? wide - (i + 1) * wide / n : W - wide + i * wide / n;
+    /* 正面に近い側は正面の端の景色から続き、外側ほど上下にも広がる */
     const step = sw * SIDE / n, from = side < 0 ? sx + step * i : sx + sw - step * (i + 1), tall = sh + (ih - sh) * k, high = sy * (1 - k);
-    ctx.save(); ctx.translate(x + wide / n + .6, 0); ctx.scale(-1, 1);
-    ctx.drawImage(scenery, from, high, step, tall, 0, mid - h / 2, wide / n + .6, h);
-    ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = .35; ctx.drawImage(scenery, from, high, step, tall, 0, mid - h / 2, wide / n + .6, h);
+    ctx.save(); ctx.translate(x + wide / n + .5, 0); ctx.scale(-1, 1);
+    ctx.drawImage(scenery, from, high, step, tall, 0, mid - h / 2, wide / n + 1, h);
     ctx.restore();
   }
+  /* 角の陰影と、手前ほど少し暗くする奥行き */
+  const g = ctx.createLinearGradient(edge, 0, far, 0);
+  for (const [at, a] of [[0, .34], [.07, 0], [.55, .05], [1, .38]]) g.addColorStop(at, 'rgba(0,6,14,' + a + ')');
+  ctx.fillStyle = g; ctx.fillRect(Math.min(edge, far) - 1, 0, wide + 2, mid + outer / 2);
   ctx.restore();
-  /* 縁のデザインは正面のスクリーンと同じ(黒い縁と細い枠)。手前側は画面の外まで続く */
-  const a = side < 0 ? wide : W - wide, b = side < 0 ? -8 : W + 8, out = side < 0 ? 1 : -1;
-  const slope = (outer - inner) / 2 / wide, far = 8 * slope;
-  for (const [color, width, gap] of [['#05070b', 4, 2], ['#9aa3b0', 1, 4.5]]) {
-    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
-    ctx.moveTo(b, mid - outer / 2 - far - gap); ctx.lineTo(a + out * gap, top - gap); ctx.lineTo(a + out * gap, top + inner + gap); ctx.lineTo(b, mid + outer / 2 + far + gap); ctx.stroke();
+}
+/* 3面をまとめて囲む細い縁。面の間には枠を入れない */
+function frameWrap(W, x, y, w, h, outer) {
+  const mid = y + h / 2;
+  ctx.strokeStyle = '#05070b'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+  for (const k of [-1, 1]) {
+    ctx.beginPath(); ctx.moveTo(0, mid + k * (outer / 2 + 1.5)); ctx.lineTo(x, mid + k * (h / 2 + 1.5)); ctx.lineTo(x + w, mid + k * (h / 2 + 1.5)); ctx.lineTo(W, mid + k * (outer / 2 + 1.5)); ctx.stroke();
   }
+  /* 映像の光が手前の床に落ちる */
+  const spill = ctx.createLinearGradient(0, y + h, 0, y + h + W * .1);
+  spill.addColorStop(0, 'rgba(70,170,235,.3)'); spill.addColorStop(1, 'rgba(70,170,235,0)');
+  shape([[x, y + h + 3], [x + w, y + h + 3], [W, mid + outer / 2 + 3], [W, y + h + W * .1], [0, y + h + W * .1], [0, mid + outer / 2 + 3]], spill);
 }
 function shape(points, fill) {
   ctx.fillStyle = fill; ctx.beginPath(); points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fill();
@@ -414,9 +423,9 @@ function room(src, W, H, fmt) {
   if (src) {
     ctx.drawImage(src, ...frontCrop(fmt, fmt.ratio), x, y, sw, sh);
     tone(fmt, src, frontCrop(fmt, fmt.ratio), x, y, sw, sh);
-    if (fmt.sides) { wing(src, -1, W, x, y, sh, sh * 2.25); wing(src, 1, W, x, y, sh, sh * 2.25); }
+    if (fmt.sides) { wing(src, -1, W, x, y, sh, sh * 2.5); wing(src, 1, W, x, y, sh, sh * 2.5); }
   } else shape([[x, y], [x + sw, y], [x + sw, y + sh], [x, y + sh]], '#12466e');
-  frameScreen(x, y, sw, sh);
+  if (fmt.sides) frameWrap(W, x, y, sw, sh, sh * 2.5); else frameScreen(x, y, sw, sh);
   const ground = floor + W * (fmt.sides ? .04 : 0);
   stage.dataset.floor = (ground / H).toFixed(3); /* 4D演出は客席の高さに合わせる */
   if (is4D()) seats(W, H, ground, true, fmt.seat); else stillSeats(W, H, ground, fmt.seat);

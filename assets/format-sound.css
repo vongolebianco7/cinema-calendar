@@ -75,3 +75,4 @@ html[data-theme] body .ratioSlider .f3dTop .ratioPresets button[data-v][aria-pre
 .ratioSlider .fmtGuide div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:baseline}
 .ratioSlider .fmtGuide dt{font:800 13px/1.6 system-ui;color:var(--fg-sub,var(--text))}
 .ratioSlider .fmtGuide dd{margin:0;font-size:14px;line-height:1.6;color:var(--text)}
+.ratioSlider .fmtGuide dd span{display:block;word-break:auto-phrase;text-wrap:balance;line-break:strict}

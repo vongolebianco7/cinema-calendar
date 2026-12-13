@@ -60,17 +60,17 @@
     return '<div class="fgSeatMap" role="img" aria-label="' + esc(seat.name) + 'のおすすめ座席の範囲"><div class="fgScreen' + (seat.key === 'screenx' ? ' wide' : '') + '">SCREEN</div><div class="fgSeats">' + cells + '</div></div>';
   }
 
+  // 選んだ方式の「対応の劇場」ボタンに館数を入れる。
   async function renderTheater(host) {
     const tf = await fetchJson('data/theater_formats.json');
     const screens = (tf && tf.screens) || [];
     const count = f => new Set(screens.filter(s => s.format === f).map(s => s.theater)).size;
-    const fmtLinks = [['IMAX', 'IMAX'], ['Dolby Cinema', 'Dolby Cinema'], ['Dolby Atmos', 'Dolby Atmos'], ['4DX', '4DX'], ['MX4D', 'MX4D'], ['ScreenX', 'SCREENX']];
-    const imaxCount = count('IMAX') + count('IMAXレーザー') + count('IMAX GT');
-    host.innerHTML =
-      '<div class="fgFmtLinks">' + fmtLinks.map(([label, f]) => {
-        const n = f === 'IMAX' ? imaxCount : count(f);
-        return '<a href="theaters.html?format=' + encodeURIComponent(f) + '"><b>' + esc(label) + '</b><span>' + n + '館</span></a>';
-      }).join('') + '</div>';
+    host.querySelectorAll('a.screenLink').forEach(a => {
+      const f = new URL(a.getAttribute('href'), 'https://cinelva.app/').searchParams.get('format');
+      const n = f === 'IMAX' ? count('IMAX') + count('IMAXレーザー') + count('IMAX GT') : count(f);
+      const label = { SCREENX: 'ScreenX' }[f] || f;
+      if (n) a.textContent = label + '対応の劇場 ' + n + '館 →';
+    });
   }
 
   // 料金のものさし: 一般・サービスデー・レイトショーの3タブ。同じ目盛りの上で帯が動いて切り替わる。
@@ -157,14 +157,14 @@
   }
 
   /* ---------- mount ---------- */
-  const RENDERERS = { theater: ['fgTheater', renderTheater], price: ['fgPrice', renderPrice] };
+  const RENDERERS = { theater: ['fmtLinks', renderTheater], price: ['fgPrice', renderPrice] };
   const done = new Set();
   function ensure(key) {
     if (key === 'theater' || key === 'price') { render('theater'); render('price'); }
   }
   function render(key) {
     const r = RENDERERS[key]; if (!r || done.has(key)) return; const host = document.getElementById(r[0]); if (!host) return;
-    done.add(key); Promise.resolve(r[1](host)).catch(() => { host.innerHTML = '<p class="fgEmpty">読み込めませんでした。時間をおいてお試しください。</p>'; });
+    done.add(key); Promise.resolve(r[1](host)).catch(() => { if (key !== 'theater') host.innerHTML = '<p class="fgEmpty">読み込めませんでした。時間をおいてお試しください。</p>'; });
   }
   // 海中シーンの静止画に、光のゆらぎ・泡・漂う粒子を重ねて動かす（CSSは assets/format-guide.css）。
   function addSeaMotion() {
@@ -176,7 +176,7 @@
     });
   }
   function mount() {
-    if (typeof document === 'undefined' || !(document.getElementById('fgTheater') || document.querySelector('.expTabs'))) return;
+    if (typeof document === 'undefined' || !(document.getElementById('fgPrice') || document.querySelector('.expTabs'))) return;
     addSeaMotion();
     render('theater'); render('price');
     const prev = globalThis.switchExperienceTab;

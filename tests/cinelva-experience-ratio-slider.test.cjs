@@ -16,7 +16,7 @@ test('切り替えはボタンのみで、IMAXの3方式は横一列に並ぶ', 
   assert.ok(!/type="range"|fmtModes|id="fmtList"|imaxWipe/.test(html));
   const css = fs.readFileSync(path.join(__dirname, '..', 'assets', 'format-guide.css'), 'utf8');
   assert.equal(css.split('{').length, css.split('}').length, 'CSS braces are balanced');
-  assert.match(css, /\.ratioPresets\{display:grid;grid-template-columns:repeat\(6,/);
+  assert.match(css, /\.ratioPresets\{display:grid;grid-template-columns:repeat\(2,/);
 });
 
 test('画角は3Dのスクリーンの形で表し、黒帯を使わず、追加の外部通信を持たない', () => {

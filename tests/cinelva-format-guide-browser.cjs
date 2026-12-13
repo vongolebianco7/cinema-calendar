@@ -22,14 +22,15 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   assert.equal(await page.locator('[data-exp-tab="glossary"]').count(),0,'用語タブは置かない');
   assert.equal(await page.locator('[data-exp-tab="quiz"]').count(),0,'診断タブは置かない');
   // 拡大上映・額縁上映の説明は画角タブにある。
-  assert.match(await page.locator('#aspect .fgHowTo').innerText(),/拡大上映/);
+  assert.equal(await page.locator('#imax-upscale button').count(),2,'拡大上映は大きな画面の切り替えで見せる');
   await noOverflow('aspect');
   // 劇場・座席
-  await page.locator('#fgTheater a').first().waitFor();
+  await page.waitForFunction(()=>/対応の劇場 \d+館/.test(document.querySelector('#fmtLinks a[data-fmt="IMAX GT"]')?.textContent||''));
   assert.equal(await page.locator('.fgSeat').count(),0,'個別方式に席があるので単独の座席エリアは置かない');
-  assert.ok(await page.locator('#fgTheater a[href*="theaters.html?format=IMAX"]').count()>=1);
+  assert.ok(await page.locator('#fmtLinks a[href*="theaters.html?format=IMAX"]').count()>=1);
   await noOverflow('theater');
   // 料金: 割引＋追加料金の合計
+  await page.evaluate(()=>{document.getElementById('priceAll').open=true});
   assert.equal(await page.locator('.fgRule').count(),8);
   const imax=async b=>page.locator('.fgRule[data-key="imax"] .fgLine[data-base="'+b+'"] .fgNum').innerText();
   assert.match(await imax('general'),/2,500〜3,000円/);
@@ -42,6 +43,7 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   assert.equal(await page.locator('#aspect').isVisible(),true);
   // ?tab= ディープリンク
   await page.goto(base+'?tab=price',{waitUntil:'domcontentloaded'});
+  await page.evaluate(()=>{document.getElementById('priceAll').open=true});
   await page.locator('.fgRule').first().waitFor();
   assert.equal(await page.locator('#format-prices').isVisible(),true);
   // ライト表示でも、暗いカード上の見出し（画角タブ）が読める明るい色になる。
@@ -49,8 +51,8 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   await page.evaluate(()=>{document.documentElement.dataset.theme='light'});
   await page.locator('.ratioPresets button[data-v="1"]').click();
   assert.equal(await page.locator('#ratioSliderName').innerText(),'Dolby Cinema');
-  const tops=await page.locator('.ratioPresets button').evaluateAll(b=>b.slice(2,5).map(x=>Math.round(x.getBoundingClientRect().top)));
-  assert.equal(new Set(tops).size,1,'IMAX 3 buttons share one row ('+tops+')');
+  const lefts=await page.locator('.ratioPresets button').evaluateAll(b=>b.slice(2,5).map(x=>Math.round(x.getBoundingClientRect().left)));
+  assert.equal(new Set(lefts).size,1,'IMAX 3 buttons stack in one column ('+lefts+')');
   await noOverflow('aspect');
   // おすすめの判定結果: 作品詳細と同じカードに共有ボタンだけを足す。
   await page.goto(base,{waitUntil:'domcontentloaded'});
@@ -58,28 +60,24 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   await page.locator('#formatResult .sfx .fgShare').waitFor();
   assert.equal(await page.locator('#formatResult .fgHow, #formatResult .decisionNote').count(),0);
   await noOverflow('recommend');
-  // 拡大上映の図: 画面は2.39:1と1.90:1の実寸で、黄色の枠は2.39:1。枠線が絵の面積を削らない。
-  await page.goto(base+'?tab=visual',{waitUntil:'domcontentloaded'});
-  await page.evaluate(()=>{const d=document.getElementById('imax-upscale');d.open=true;d.scrollIntoView()});
-  {const r=await page.evaluate(()=>[...document.querySelectorAll('#imax-upscale .dmrPair figure')].map(f=>{const s=f.querySelector('.dmrScr').getBoundingClientRect(),y=f.querySelector('.dmrYel').getBoundingClientRect();return {screen:s.width/s.height,frame:y.width/y.height}}));
-   assert.equal(r.length,3);assert.ok(Math.abs(r[0].screen-2.39)<0.02,'normal screen is 2.39:1 '+r[0].screen);
-   for(const i of [1,2])assert.ok(Math.abs(r[i].screen-1.9)<0.02,'IMAX screen is 1.90:1 '+r[i].screen);
-   for(const i of [0,1,2])assert.ok(Math.abs(r[i].frame-2.39)<0.03,'yellow frame is 2.39:1 '+r[i].frame);}
+  // 拡大上映: IMAXを選んだときだけ切り替えが出て、選ぶと解説に黒い縁の説明が加わる。
+  await page.goto(base+'?tab=imax-upscale',{waitUntil:'load'});
+  await page.waitForFunction(()=>document.querySelector('#imax-upscale [data-blow="1"]')?.getAttribute('aria-pressed')==='true');
+  assert.match(await page.locator('.fmtGuide').innerText(),/上下に黒い縁が残る/);
+  await page.evaluate(()=>window.showFormat(1));
+  await page.locator('#imax-upscale').waitFor({state:'hidden'});
   await page.goto(base,{waitUntil:'domcontentloaded'});
   await page.evaluate(()=>window.showFormat(1));
   const stage3d=page.locator('.f3dBox');
   await page.waitForFunction(()=>document.querySelector('.f3dBox').dataset.speakers==='23');
-  await page.click('.sndPlay');await page.waitForTimeout(700);
-  assert.equal(await stage3d.getAttribute('data-playing'),'1');
-  assert.ok(Number(await stage3d.getAttribute('data-lit'))>=1,'speaker lights while sound moves');
-  assert.match(await page.locator('.f3dNow').innerText(),/音は/);
-  await page.click('.sndPlay');
-  assert.equal(await stage3d.getAttribute('data-playing'),null);
+  await page.waitForFunction(()=>Number(document.querySelector('.f3dBox').dataset.lit)>=1,null,{timeout:8000});
+  assert.match(await page.locator('.spkHead').innerText(),/Dolby Atmos 最大64台\s+天井からも鳴る/);
+  assert.equal(await page.locator('.sndPlay').count(),0,'音は鳴らさない');
   await page.evaluate(()=>window.showFormat(0));
-  await page.waitForFunction(()=>document.querySelector('.f3dBox').dataset.speakers==='7');
-  await page.click('.sndAB');await page.waitForTimeout(400);
-  assert.match(await page.locator('.f3dNow').innerText(),/① 通常/);
-  await page.click('.sndPlay');
+  await page.waitForFunction(()=>document.querySelector('.f3dBox').dataset.speakers==='13');
+  assert.match(await page.locator('.spkHead').innerText(),/5\.1 \/ 7\.1ch\s+正面と壁から鳴る/);
+  await page.evaluate(()=>window.showFormat(5));
+  await page.locator('.ratioStage .fxChips button').first().waitFor();
   assert.equal(await page.locator('.ratioStage .barTop, .ratioFrame').count(),0,'黒帯や白枠で画角を表さない');
   await noOverflow('sound');
   assert.deepEqual(errors,[]);await context.close();

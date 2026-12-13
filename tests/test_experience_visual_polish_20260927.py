@@ -11,7 +11,7 @@ class ExperienceVisualPolishTests(unittest.TestCase):
         self.assertIn("(v?'':'の場合')", self.text)
 
     def test_dolby_atmos_and_cinema_are_separately_labeled(self):
-        self.assertIn('data-v="1" aria-pressed="false">Dolby</button>', self.text)
+        self.assertIn('data-v="1" aria-pressed="false">Dolby<br>Cinema</button>', self.text)
         self.assertIn('Dolby Atmos対応スクリーンを見る →', self.text)
         self.assertIn("['Dolby Cinema',", self.text)
 

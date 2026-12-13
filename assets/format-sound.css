@@ -1,20 +1,89 @@
 html body .ratioSlider .ratioStage{margin:10px 0 0;border-radius:0;background:transparent}
-.ratioSlider .ratioPresets{margin-top:4px}
+.f3dTop{display:grid;grid-template-columns:minmax(0,43%) minmax(0,1fr);gap:8px;align-items:stretch;margin-top:4px}
+.f3dTop .spkWin{display:flex;flex-direction:column;margin:0}
 .f3dBox{position:absolute;inset:0}
 .f3d{width:100%;height:100%;display:block;touch-action:auto}
-.f3dBar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;margin-top:6px}
-.ratioSlider .f3dBar .f3dNow{margin:0;color:var(--text);font:700 13px/1.3 system-ui;font-variant-numeric:tabular-nums}
-html body .f3dBar .f3dWide{flex:0 0 auto;min-height:40px;margin:0;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--text);font:700 13px/1.2 system-ui;cursor:pointer}
-html body .f3dBar .f3dWide[hidden]{display:none}
-.sndPanel{margin-top:12px}
-.sndScenes{display:grid;grid-template-columns:repeat(4,1fr);padding:3px;border:1px solid var(--line);border-radius:14px}
-html body .sndScenes button{min-height:44px;border:0;border-radius:11px;background:transparent!important;color:var(--text);font:700 13px system-ui;cursor:pointer;padding:0 2px}
-html body .sndScenes button[aria-pressed=true]{background:#d7ad3e!important;color:#17130a!important}
-.sndRow{display:flex;gap:10px;align-items:center;margin-top:10px}
-html body .sndRow button{display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
-.sndRow svg{width:24px;height:24px;fill:currentColor}
-html body .sndRow .sndPlay{width:60px;height:60px;flex:0 0 60px;border-radius:50%;border:0;background:#d7ad3e;color:#17130a}
-html body .sndRow .sndAB{flex:1;min-height:48px;border-radius:999px;font:700 14px system-ui}
-html body .sndRow .sndMute{width:48px;height:48px;flex:0 0 48px;border-radius:50%}
-html body .sndRow .sndMute[aria-pressed=false]{color:var(--muted)}
-.sndHint{margin:8px 0 0;font-size:13px;color:var(--fg-sub);text-align:center}
+.ratioSlider .ratioStage{filter:none!important}
+.spkWin{border-radius:14px;overflow:hidden;background:#12151c}
+.spkHead{padding:6px 8px 0;text-align:center}
+.ratioSlider .spkHead .f3dNow{margin:0;color:#ffd98a;font:700 11px/1.3 system-ui}
+.spkCanvas{width:100%;flex:1;min-height:136px;display:block;}
+
+/* IMAXの3方式は左の縦列。青のグラデーションで、下の方式ほど深く艶やかにする */
+.f3dTop .ratioPresets{grid-auto-rows:10px;grid-auto-flow:row dense}
+html body .ratioSlider .f3dTop .ratioPresets button{grid-column:2;grid-row:span 3;min-height:0;flex:none}
+html body .ratioSlider .f3dTop .ratioPresets button:is([data-v="2"],[data-v="3"],[data-v="4"]){grid-column:1;grid-row:span 5;border:1px solid transparent!important;color:#fff!important;font-weight:800;letter-spacing:.02em}
+html body .ratioSlider .f3dTop .ratioPresets button[data-v="2"]{background:linear-gradient(180deg,#4aa3e8,#2b86d4)!important}
+html body .ratioSlider .f3dTop .ratioPresets button[data-v="3"]{background:linear-gradient(165deg,#1f86e0 0%,#0a66c2 55%,#084e99 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+html body .ratioSlider .f3dTop .ratioPresets button[data-v="4"]{background:linear-gradient(155deg,#0b5cb8 0%,#06306a 48%,#020c22 100%)!important;border-color:rgba(160,205,255,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 10px rgba(6,48,106,.45)}
+html body .ratioSlider .f3dTop .ratioPresets button:is([data-v="2"],[data-v="3"],[data-v="4"])[aria-pressed=true]{outline:3px solid #111;outline-offset:-3px;border-color:#fff!important;box-shadow:inset 0 0 0 5px #fff}
+html[data-theme] body .ratioSlider .f3dTop .ratioPresets button:is([data-v="2"],[data-v="3"],[data-v="4"])[aria-pressed=true]{color:#fff!important}
+
+/* 音響の情報は立体図の中に置く */
+.ratioSlider .spkHead .f3dSound{margin:0;color:#fff;font:800 12px/1.35 system-ui}
+.ratioSlider .spkHead .f3dNow{color:#ffd98a}
+.ratioSlider .spkHead .f3dNow[data-ceiling="1"]{color:#8ff3ff}
+/* 4D演出の切り替えは客席の下に重ねる */
+.ratioSlider .ratioStage .fxChips{position:absolute;left:6px;right:6px;bottom:6px;margin:0;z-index:4;gap:4px}
+.ratioSlider .ratioStage .fxChips[hidden]{display:none}
+html body .ratioSlider .ratioStage .fxChips button{min-height:34px;border:1px solid rgba(255,255,255,.18);background:rgba(10,12,18,.82);color:rgba(255,255,255,.62)}
+html body .ratioSlider .ratioStage .fxChips button[aria-pressed="true"]{background:rgba(10,12,18,.82);border-color:rgba(255,255,255,.9);color:#fff;font-weight:800}
+/* Dolby・4DX・MX4D・ScreenXのボタンも各ブランドの色に寄せる(ロゴは使わない) */
+html body .ratioSlider .f3dTop .ratioPresets button:is([data-v="1"],[data-v="5"],[data-v="6"],[data-v="7"]){border:1px solid transparent!important;color:#fff!important;font-weight:800}
+html body .ratioSlider .f3dTop .ratioPresets button[data-v="1"]{background:linear-gradient(180deg,#2b2b2e,#000)!important;border-color:rgba(255,255,255,.35)!important}
+html body .ratioSlider .f3dTop .ratioPresets button[data-v="5"]{background:linear-gradient(160deg,#e3263c,#a50f26)!important}
+html body .ratioSlider .f3dTop .ratioPresets button[data-v="6"]{background:linear-gradient(160deg,#e8671a,#a83f06)!important}
+html body .ratioSlider .f3dTop .ratioPresets button[data-v="7"]{background:linear-gradient(180deg,#17181c 0%,#17181c 80%,#e3263c 80%,#e3263c 100%)!important}
+html body .ratioSlider .f3dTop .ratioPresets button:is([data-v="1"],[data-v="5"],[data-v="6"],[data-v="7"])[aria-pressed=true]{color:#fff!important;outline:3px solid #111;outline-offset:-3px;box-shadow:inset 0 0 0 5px #fff}
+html body .ratioSlider .ratioStage .fxChips button{background:rgba(10,12,18,.82)!important;color:#fff!important;font-size:11px;padding:0;white-space:nowrap}
+html body .ratioSlider .ratioStage .fxChips button[aria-pressed="false"]{color:rgba(255,255,255,.6)!important;border-color:rgba(255,255,255,.18)}
+/* 方式ボタンは4行2列。左の列は通常とIMAX、右の列はそのほか */
+.f3dTop .ratioPresets{grid-template-rows:repeat(4,minmax(44px,1fr));grid-auto-rows:auto;grid-auto-flow:row}
+html body .ratioSlider .f3dTop .ratioPresets button[data-v="0"]{grid-column:1;grid-row:1}
+html body .ratioSlider .f3dTop .ratioPresets button[data-v="2"]{grid-column:1;grid-row:2}
+html body .ratioSlider .f3dTop .ratioPresets button[data-v="3"]{grid-column:1;grid-row:3}
+html body .ratioSlider .f3dTop .ratioPresets button[data-v="4"]{grid-column:1;grid-row:4}
+html body .ratioSlider .f3dTop .ratioPresets button[data-v="1"]{grid-column:2;grid-row:1}
+html body .ratioSlider .f3dTop .ratioPresets button[data-v="5"]{grid-column:2;grid-row:2}
+html body .ratioSlider .f3dTop .ratioPresets button[data-v="6"]{grid-column:2;grid-row:3}
+html body .ratioSlider .f3dTop .ratioPresets button[data-v="7"]{grid-column:2;grid-row:4}
+
+/* 選択中の方式は、ボタンの外側を太い枠で囲む */
+.f3dTop .ratioPresets{gap:8px;padding:3px}
+html body .ratioSlider .f3dTop .ratioPresets button[data-v][aria-pressed=true],
+html[data-theme] body .ratioSlider .f3dTop .ratioPresets button[data-v][aria-pressed=true]{outline:4px solid var(--text)!important;outline-offset:2px!important;box-shadow:none!important}
+
+/* 方式ごとの色。通常は黄色で区別する。選択中も色は変えず、枠で示す */
+:root:root body .ratioSlider .f3dTop .ratioPresets button[data-v][data-v="0"]{background:#f6c945!important;color:#221a00!important;border:1px solid #d9a91c!important;font-weight:800}
+:root:root body .ratioSlider .f3dTop .ratioPresets button[data-v][data-v="1"]{background:#000!important;color:#3db4ff!important;border:1px solid #1d5f8c!important}
+:root:root body .ratioSlider .f3dTop .ratioPresets button[data-v][data-v="5"]{background:#fff!important;color:#000!important;border:1px solid #9a9a9a!important}
+:root:root body .ratioSlider .f3dTop .ratioPresets button[data-v][data-v="6"]{background:#050608!important;border:1px solid #444!important;padding:0!important;display:flex;align-items:center;justify-content:center;font-weight:900}
+:root:root body .ratioSlider .f3dTop .ratioPresets button[data-v][data-v="6"] span{color:#4bb8f5}
+:root:root body .ratioSlider .f3dTop .ratioPresets button[data-v][data-v="6"] span+span{color:#fff}
+:root:root body .ratioSlider .f3dTop .ratioPresets button[data-v][data-v="7"]{background:#000!important;color:#fff!important;border:1px solid #444!important}
+
+/* 右の枠は音響の図だと分かる見出しを置く */
+.ratioSlider .spkHead .spkTitle{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 2px;color:#fff;font:800 15px/1.2 system-ui}
+.spkTitle svg{width:18px;height:18px}
+.spkWave{display:inline-flex;align-items:center;gap:2px;height:14px}
+.spkWave i{width:3px;height:100%;border-radius:2px;background:#ffd45c;animation:spkWave .7s ease-in-out infinite alternate}
+.spkWave i:nth-child(2){animation-delay:-.5s}.spkWave i:nth-child(3){animation-delay:-.2s}.spkWave i:nth-child(4){animation-delay:-.6s}.spkWave i:nth-child(5){animation-delay:-.35s}
+@keyframes spkWave{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.spkWave i{animation:none}}
+/* 方式の解説 */
+.ratioSlider .fmtGuide{display:grid;gap:8px;margin:12px 0 0}
+.ratioSlider .fmtGuide div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:baseline}
+.ratioSlider .fmtGuide dt{font:800 13px/1.6 system-ui;color:var(--fg-sub,var(--text))}
+.ratioSlider .fmtGuide dd{margin:0;font-size:14px;line-height:1.6;color:var(--text)}
+.ratioSlider .fmtGuide dd span{display:block;word-break:auto-phrase;text-wrap:balance;line-break:strict}
+/* 図の見かた: 玉は音の位置、箱はスピーカー */
+.ratioSlider .spkHead .spkKey{display:flex;flex-direction:column;align-items:center;margin:3px 0 0;color:#e8edf5;font:600 11px/1.5 system-ui}
+.spkKey span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.spkKey i{display:inline-block;width:9px;height:9px}
+.spkKey .ball{border-radius:50%;background:#fff;box-shadow:0 0 6px #fff}
+.spkKey .box{border-radius:2px;background:#ffd45c;width:7px;height:10px;margin:0 1px}
+.ratioSlider .ratioStage .dmrChips button{font-weight:800}
+/* 続けて2回タップしても画面が拡大されないようにする(指で広げる拡大はそのまま使える) */
+html body,html body :is(.ratioSlider,.ratioSlider *,#formatFinder *,.modeTabs a,summary){touch-action:manipulation!important}
+.spkKey .box.top{background:#8ff3ff}.ratioSlider .spkKey .keyTop[hidden]{display:none}
+html body .ratioSlider .spkKey i.box.top{background:#8ff3ff!important}

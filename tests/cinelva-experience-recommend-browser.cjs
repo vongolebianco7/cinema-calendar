@@ -49,7 +49,7 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   await card('screenx').locator('.sfxGuide').click();
   assert.equal(await page.locator('#ratioSliderName').innerText(),'ScreenX');
   await card('imax').locator('.sfxMore').click();
-  assert.equal(await page.locator('#imax-upscale').evaluate(el=>el.open),true);
+  await page.waitForFunction(()=>document.querySelector('#imax-upscale [data-blow="1"]')?.getAttribute('aria-pressed')==='true');
   await pick(films.imax);
   // 2c) 作品名を打ち替えた直後は、前の候補を残さない(フォーカスが戻っても古い候補を選べない)。
   await page.locator('#formatFilm').fill('別の作品');

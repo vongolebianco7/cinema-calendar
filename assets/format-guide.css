@@ -150,9 +150,8 @@ html:not([data-theme="light"]) .ratioSlider .ratioPresets button[aria-pressed="t
 .fxChips button{flex:1;min-height:40px;padding:0 2px;border:1px solid var(--line);border-radius:9px;background:var(--fg-card);color:var(--text);font:inherit;font-size:12px;font-weight:800;cursor:pointer}
 .fxChips button[aria-pressed="true"]{background:#d8434e;border-color:#d8434e;color:#fff}
 /* 方式ボタン: IMAXの3方式は横一列 */
-.ratioSlider .ratioPresets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-.ratioSlider .ratioPresets button{grid-column:span 2;min-width:0;padding:0 2px;font-size:12px}
-.ratioSlider .ratioPresets button[data-v="0"],.ratioSlider .ratioPresets button[data-v="1"]{grid-column:span 3}
+.ratioSlider .ratioPresets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.ratioSlider .ratioPresets button{min-width:0;min-height:38px;padding:0 1px;font-size:10.5px;line-height:1.2;letter-spacing:-.02em}
 /* 文字を減らした表示 */
 details.fgHowTo{margin-top:14px}
 details.fgHowTo summary{cursor:pointer;font-weight:800;min-height:28px;line-height:28px}
@@ -178,3 +177,38 @@ details.fgHowTo p{margin:0}
 .fgLab{font-size:11px;font-weight:800;color:var(--band);white-space:nowrap}
 .fgLine .fgNum{font-size:12px;font-weight:800;color:var(--band);text-align:right;white-space:nowrap}
 .fgAxis{margin-left:68px;margin-right:110px}.fgAxis span:first-child{transform:translateX(-50%)}
+
+/* ---------- 作品検索: 箱と見出しをやめ、検索欄と横1列の例だけにする ---------- */
+html body #formatFinder.decisionBox{margin:6px 0 4px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+html body #formatFinder>h2{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html body #formatFinder .filmPicker{margin:0}
+html body #formatFinder .filmPicker input{width:100%;height:46px;margin:0;padding:0 16px 0 42px!important;border-radius:23px!important;font-size:16px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23807d74' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:15px 50%!important;background-size:18px!important}
+html body #formatFinder .formatTry{display:flex;flex-wrap:nowrap;gap:6px;margin:8px 0 0;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent)}
+.formatTry::-webkit-scrollbar{display:none}
+html body #formatFinder .formatTry>span{display:none}
+html body #formatFinder .formatTryChip{flex:none;min-height:32px;padding:0 12px;white-space:nowrap;font-size:12px}
+
+/* ---------- 席の図と追加料金を1行にまとめる ---------- */
+.ratioSlider .fmtSeatPrice{grid-template-columns:148px minmax(0,1fr);gap:16px;align-items:center;margin-top:16px;padding-top:16px}
+.fmtSeatPrice .fgSeatMap{margin:0}
+.fmtSeatPrice .fgSeats{gap:3px}
+.fmtSeatPrice dl{gap:12px}
+.fmtSeatPrice dd{font-size:18px;line-height:1.4;font-variant-numeric:tabular-nums}
+.ratioSlider .fmtSeatPrice dd.seatNote{margin:0;font-size:14px;font-weight:800;word-break:auto-phrase;text-wrap:balance}
+/* 劇場への導線は横いっぱいの1ボタン */
+.ratioSlider .fmtLinks{display:block}
+html body .ratioSlider .fmtLinks a.screenLink{display:flex;justify-content:center;align-items:center;min-height:46px;margin-top:16px;border-radius:23px;border-color:var(--text)!important;background:var(--text);color:var(--fg-card)!important;font-size:14px;font-weight:800}
+html body .ratioSlider .fmtLinks a.screenLink[hidden]{display:none}
+
+/* ---------- 補足の開閉は箱を重ねず、区切り線の一覧にする ---------- */
+html body details:is(.fgHowTo,.spFmt){margin:0!important;padding:0 2px!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+html body details:is(.fgHowTo,.spFmt)>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;margin:0;list-style:none;font-size:14px;font-weight:700;line-height:1.5;word-break:auto-phrase;cursor:pointer}
+details:is(.fgHowTo,.spFmt)>summary::-webkit-details-marker{display:none}
+details:is(.fgHowTo,.spFmt)>summary::after{content:"";flex:none;width:8px;height:8px;margin-right:4px;border-right:2px solid var(--fg-sub);border-bottom:2px solid var(--fg-sub);transform:rotate(45deg)}
+details:is(.fgHowTo,.spFmt)[open]>summary::after{transform:rotate(225deg)}
+details:is(.fgHowTo,.spFmt)[open]{padding-bottom:12px!important}
+details:is(.fgHowTo,.spFmt)>summary{text-wrap:balance}
+#format-prices.section{padding-top:0;border-top:0}
+html body .ratioSlider .fmtLinks a.screenLink+a.screenLink:not([hidden]){margin-top:8px}
+html body .ratioSlider .fmtLinks a.screenLink[href*="Atmos"]{background:transparent;color:var(--text)!important}
+#priceAll .fgRuler{margin-top:8px}

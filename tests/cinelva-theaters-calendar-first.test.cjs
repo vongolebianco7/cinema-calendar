@@ -5,3 +5,7 @@ test('theaters page leads with the price calendar, search follows',()=>{
  assert.ok(calendar>0&&search>0,'both sections exist');
  assert.ok(calendar<search,'the price calendar is the first section under the hero');
 });
+test('a ?format= link opens the filtered theater list, not the price calendar',()=>{
+ assert.match(fs.readFileSync('js/cinelva-theaters-tabs.js','utf8'),/get\('format'\)\?'list':'price'/);
+ assert.match(fs.readFileSync('theaters.html','utf8'),/e\.detail\.initial&&\(prefectureFilter\|\|new URLSearchParams\(location\.search\)\.get\('format'\)\)/);
+});

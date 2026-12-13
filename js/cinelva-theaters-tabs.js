@@ -4,7 +4,9 @@
  const bar=document.getElementById('priceTabs'),main=document.querySelector('main.wrap');
  if(!bar||!main)return;
  const ids=['price','list'],alias={discounts:'price',directory:'list',calendar:'price'};
- const read=()=>{const h=decodeURIComponent((location.hash||'').slice(1));return ids.includes(h)?h:(alias[h]||'price');};
+ const read=()=>{const h=decodeURIComponent((location.hash||'').slice(1));if(ids.includes(h))return h;
+  /* 上映方式ガイドから ?format= で来たときは、絞り込んだ一覧を最初に見せる。 */
+  return alias[h]||(new URLSearchParams(location.search).get('format')?'list':'price');};
  const show=id=>{
   main.setAttribute('data-ttab',id);
   bar.querySelectorAll('[role=tab]').forEach(b=>{const on=b.dataset.tab===id;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;});

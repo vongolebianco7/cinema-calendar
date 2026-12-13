@@ -59,7 +59,7 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
    let releaseSchedules;
    const schedulesReady=new Promise(resolve=>{releaseSchedules=resolve});
    await context.route('**/data/theater_schedules.json*',async route=>{await schedulesReady;await route.fulfill({json:{__loadRace:true,theaters:[]}})});
-   await page.goto(`http://127.0.0.1:${port}/theaters.html?format=IMAX&prefecture=${encodeURIComponent('神奈川県')}`,{waitUntil:'domcontentloaded'});
+   await page.goto(`http://127.0.0.1:${port}/theaters.html?format=IMAX&prefecture=${encodeURIComponent('神奈川県')}#list`,{waitUntil:'domcontentloaded'});
    await page.locator('[data-format-filter="IMAX"]').click();await page.locator('#prefectureFilter').selectOption('神奈川県');await page.waitForFunction(()=>document.querySelector('#meta')?.textContent.includes('神奈川県')&&document.querySelectorAll('#grid .card, #grid > *').length>0);
    releaseSchedules();
    await page.waitForFunction(()=>typeof scheduleData!=='undefined'&&scheduleData.__loadRace);

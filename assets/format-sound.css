@@ -1,14 +1,16 @@
-.ratioSlider .ratioStage{aspect-ratio:1/.82;background:#05070b}
+html body .ratioSlider .ratioStage{margin:10px 0 0;border-radius:0;background:transparent}
+.ratioSlider .ratioPresets{margin-top:4px}
 .f3dBox{position:absolute;inset:0}
-.f3d{width:100%;height:100%;display:block;touch-action:pan-y}
-.f3dViews{position:absolute;top:8px;right:8px;z-index:6;display:flex;padding:3px;border-radius:999px;background:rgba(0,0,0,.6);backdrop-filter:blur(8px)}
-.f3dViews button{min-height:34px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#d5d9df;font:700 12px system-ui;cursor:pointer}
-html body .f3dViews button[aria-pressed=true]{background:#f4f2ed;color:#111}
-.f3dNow{position:absolute;left:8px;top:8px;z-index:6;margin:0;padding:9px 12px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:700 12px/1.2 system-ui;font-variant-numeric:tabular-nums}
-.ratioStage.is4dx .f3dNow,.ratioStage.isMx4d .f3dNow{top:52px}
-.sndPanel{margin-top:14px}
+.f3d{width:100%;height:100%;display:block;touch-action:auto}
+.f3dNow{position:absolute;left:6px;bottom:6px;z-index:6;margin:0;padding:5px 9px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:700 11px/1.2 system-ui;font-variant-numeric:tabular-nums}
+.f3dWide{position:absolute;right:6px;bottom:6px;z-index:6}
+.ratioStage[data-wide="1"] .f3dNow{top:6px;bottom:auto}
+html body .ratioStage[data-wide="1"] .f3dBox .f3dWide{top:6px;bottom:auto}
+html body .f3dBox .f3dWide[hidden]{display:none}
+html body .f3dBox .f3dWide{min-height:36px;margin:0;padding:6px 12px;border:1px solid rgba(255,255,255,.5);border-radius:999px;background:rgba(0,0,0,.65);color:#fff;font:700 12px/1.2 system-ui;cursor:pointer}
+.sndPanel{margin-top:12px}
 .sndScenes{display:grid;grid-template-columns:repeat(4,1fr);padding:3px;border:1px solid var(--line);border-radius:14px}
-html body .sndScenes button{min-height:44px;border:0;border-radius:11px;background:transparent;color:var(--text);font:700 13px system-ui;cursor:pointer;padding:0 2px}
+html body .sndScenes button{min-height:44px;border:0;border-radius:11px;background:transparent!important;color:var(--text);font:700 13px system-ui;cursor:pointer;padding:0 2px}
 html body .sndScenes button[aria-pressed=true]{background:#d7ad3e!important;color:#17130a!important}
 .sndRow{display:flex;gap:10px;align-items:center;margin-top:10px}
 html body .sndRow button{display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}

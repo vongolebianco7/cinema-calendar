@@ -445,6 +445,22 @@
       submit.disabled = !movie;
     }
 
+    // While the phone keyboard is up, the poster, input and candidates are fitted into the area above it.
+    const view = doc.defaultView;
+    const viewport = view && view.visualViewport;
+    function fitViewport() {
+      if (!viewport || container.dataset.typing !== 'true') return;
+      container.style.setProperty('--quiz-top', viewport.offsetTop + 'px');
+      container.style.setProperty('--quiz-height', viewport.height + 'px');
+    }
+    function setTyping(on) {
+      const active = Boolean(on && viewport && view.matchMedia && view.matchMedia('(pointer: coarse)').matches);
+      const was = container.dataset.typing === 'true';
+      container.dataset.typing = String(active);
+      if (active) fitViewport();
+      else if (was) view.scrollTo(0, 0);
+    }
+
     function hideSuggestions() {
       suggestions.hidden = true;
       input.setAttribute('aria-expanded', 'false');
@@ -528,6 +544,8 @@
     function finishQuestion(correct, missed) {
       if (answered) return;
       answered = true;
+      input.blur?.();
+      setTyping(false);
       const movie = questions[questionIndex];
       const earned = correct ? scoreForAnswer(revealCount, wrongCount) : missed ? -WRONG_PENALTY : 0;
       if (correct) correctCount++;
@@ -608,6 +626,16 @@
     });
 
     reveal.addEventListener('click', () => useHint());
+    if (viewport) {
+      // One listener pair per container, even after "play again" mounts a new game.
+      container.quizFit?.forEach(([type, fn]) => viewport.removeEventListener(type, fn));
+      container.quizFit = [['resize', fitViewport], ['scroll', fitViewport]];
+      container.quizFit.forEach(([type, fn]) => viewport.addEventListener(type, fn));
+    }
+    input.addEventListener('focus', () => setTyping(true));
+    input.addEventListener('blur', () => view?.setTimeout(() => { if (doc.activeElement !== input) setTyping(false); }, 150));
+    // Tapping these must not close the keyboard first, or the layout moves from under the finger.
+    for (const node of [submit, canvas, suggestions]) node.addEventListener('mousedown', event => event.preventDefault());
     canvas.addEventListener('click', event => {
       if (mode !== 'tiles') return;
       const box = canvas.getBoundingClientRect();

@@ -9,7 +9,7 @@ const diagnosis = require('../js/house-diagnosis.js');
 test('ポスタークイズは古い画面部品を再利用しないようHTMLを再検証し、実行部品とカタログを版指定する', () => {
   const html = fs.readFileSync(path.join(__dirname, '../poster-quiz.html'), 'utf8');
   const headers = fs.readFileSync(path.join(__dirname, '../_headers'), 'utf8');
-  assert.match(html, /cinelva-poster-quiz\.js\?v=20261214-reveal2/);
+  assert.match(html, /cinelva-poster-quiz\.js\?v=20261214-typing1/);
   assert.match(html, /poster-quiz-catalog\.json\?v=20261206-one-chance/);
   assert.match(html, /\.posterCanvas/);
   assert.match(html, /cache:"no-cache"/);
@@ -158,4 +158,11 @@ test('ヒントは3方式で、不正解は3点減点する', () => {
   assert.match(script, /const MODES = \['mosaic', 'zoom', 'tiles'\]/);
   assert.match(script, /const WRONG_PENALTY = 3;/);
   assert.match(script, /missed \? -WRONG_PENALTY : 0/);
+});
+
+test('入力中はポスターと候補をキーボードより上に収める', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../poster-quiz.html'), 'utf8');
+  const script = fs.readFileSync(path.join(__dirname, '../js/cinelva-poster-quiz.js'), 'utf8');
+  assert.match(html, /\.posterQuiz\[data-typing="true"\]\{position:fixed/);
+  assert.match(script, /visualViewport/);
 });

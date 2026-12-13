@@ -12,7 +12,7 @@ const {chromium,webkit}=require('playwright'),{spawn}=require('child_process'),n
   await context.route('**/data/theaters_master.json*',r=>r.fulfill({contentType:'application/json',body:JSON.stringify({theaters})}));
   await context.route('**/data/theaters_osm.json*',r=>r.fulfill({contentType:'application/json',body:JSON.stringify({theaters:[{name:'Cinema',lat:35,lon:139,source:'OpenStreetMap',osm_type:'node',osm_id:1}]})}));
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.stack||e.message));
-  await page.goto(`http://127.0.0.1:${port}/theaters.html?search=Cinema`);
+  await page.goto(`http://127.0.0.1:${port}/theaters.html?search=Cinema#list`);
   await page.waitForFunction(() => [...document.querySelectorAll('#grid .theaterName')].filter(el => el.textContent.trim() === 'Cinema').length === 2, null, { timeout: 10000 });
   await page.locator('#grid .theaterTable').waitFor();
   assert.equal((await page.locator('#grid .theaterName').allTextContents()).filter(name=>name==='Cinema').length,2);
@@ -32,7 +32,7 @@ const {chromium,webkit}=require('playwright'),{spawn}=require('child_process'),n
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   }
   // Source-verified cinema branches must be discoverable by common abbreviated names.
-  await page.goto(`http://127.0.0.1:${port}/theaters.html?prefecture=神奈川県&search=TOHO川崎`);
+  await page.goto(`http://127.0.0.1:${port}/theaters.html?prefecture=神奈川県&search=TOHO川崎#list`);
   await page.locator('#grid .theaterTable').waitFor();
   assert.match(await page.locator('#grid .theaterName').allTextContents().then(xs=>xs.join(' ')),/TOHOシネマズ 川崎/);
   await page.evaluate(()=>document.documentElement.dataset.theme='light');
@@ -44,6 +44,16 @@ const {chromium,webkit}=require('playwright'),{spawn}=require('child_process'),n
   await page.locator('#q').fill('TOHO川崎');
   // Showtime publishing is paused: no showtime button may promise data that is not shown.
   assert.equal(await page.locator('#grid [data-showtime-theater]').count(),0);
+  // 3 tabs: only the chosen section shows, and the choice lives in the URL hash.
+  const tabState=async()=>page.evaluate(()=>({tab:document.querySelector('main.wrap').dataset.ttab,directory:getComputedStyle(document.querySelector('main.wrap>.section')).display!=='none',discounts:getComputedStyle(document.getElementById('discounts')).display!=='none',trend:!!document.querySelector('.discountTrend')&&document.querySelector('.discountTrend').getClientRects().length>0,selected:[...document.querySelectorAll('#priceTabs [aria-selected=true]')].map(b=>b.dataset.tab)}));
+  assert.deepEqual(await tabState(),{tab:'list',directory:true,discounts:false,trend:false,selected:['list']});
+  await page.locator('[data-tab="calendar"]').click();assert.match(page.url(),/#calendar$/);
+  {const t=await tabState();assert.equal(t.directory,false);assert.equal(t.discounts,true);assert.deepEqual(t.selected,['calendar']);}
+  await page.locator('[data-tab="price"]').click();assert.match(page.url(),/#price$/);
+  {const t=await tabState();assert.equal(t.directory,false);assert.equal(t.discounts,true);assert.equal(t.trend,false);assert.deepEqual(t.selected,['price']);}
+  await page.goBack();assert.equal((await tabState()).tab,'calendar');
+  await page.goto(`http://127.0.0.1:${port}/theaters.html#directory`);assert.equal((await tabState()).tab,'list');
+  await page.goto(`http://127.0.0.1:${port}/theaters.html`);assert.equal((await tabState()).tab,'price');
   assert.deepEqual(errors,[]);
   console.log('Theater directory excludes known closure and duplicate source while retaining different same-name locations at390px');
  }finally{await browser?.close();server.kill('SIGTERM');}

@@ -156,6 +156,7 @@ async function freePort() {
             assert.equal(await page.locator('.tmdbLogoFallback').innerText(),'TMDB');
           }
           if(route==='theaters.html') {
+            await page.locator('[data-tab="list"]').click();
             await page.locator('#grid>.empty').waitFor({state:'visible'});
             const layout=await page.locator('#grid').evaluate(grid=>({
               columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,

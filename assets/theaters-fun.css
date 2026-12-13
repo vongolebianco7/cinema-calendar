@@ -56,3 +56,23 @@ html body .theaterTools .formatFilters .formatFilter.active{background:linear-gr
 #grid .tableLinks .cinelvaUnlinked{white-space:normal;display:block;max-width:100%}
 /* Price calendar comes first: keep the page heading compact. */
 main.wrap>.hero{padding:10px 0 4px}main.wrap>.hero h1{font-size:22px;margin:0}
+
+/* 料金 / カレンダー / 映画館一覧 のタブ */
+.priceTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 14px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.priceTabs button{min-height:44px;border:0;border-radius:9px;background:transparent;color:inherit;font:800 15px system-ui;cursor:pointer;padding:0 6px}
+html body .priceTabs button[aria-selected="true"]{background:#d7ad3e!important;color:#17130a!important}
+.priceTabs button:focus-visible{outline:2px solid #d7ad3e;outline-offset:2px}
+main.wrap[data-ttab="price"] #discounts>.discountCalendarNav,
+main.wrap[data-ttab="price"] #discounts .discountTrend,
+main.wrap[data-ttab="price"] #discounts .heatTitle,
+main.wrap[data-ttab="price"] #discounts .heatScroll,
+main.wrap[data-ttab="price"] #discounts>#discountDayDetails,
+main.wrap[data-ttab="price"]>.section,
+main.wrap[data-ttab="calendar"] #discounts .discountVerdict,
+main.wrap[data-ttab="calendar"] #discounts>#discountOwn,
+main.wrap[data-ttab="calendar"] #discounts>#discountSortControl,
+main.wrap[data-ttab="calendar"] #discounts>#discountResults,
+main.wrap[data-ttab="calendar"] #discounts>#discountCoverage,
+main.wrap[data-ttab="calendar"] #discounts>details:last-of-type,
+main.wrap[data-ttab="calendar"]>.section,
+main.wrap[data-ttab="list"] #discounts{display:none!important}

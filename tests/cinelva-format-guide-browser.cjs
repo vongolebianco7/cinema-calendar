@@ -64,6 +64,12 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   await page.goto(base+'?tab=imax-upscale',{waitUntil:'load'});
   await page.waitForFunction(()=>document.querySelector('#imax-upscale [data-blow="1"]')?.getAttribute('aria-pressed')==='true');
   assert.match(await page.locator('.fmtGuide').innerText(),/上下は黒い縁/);
+  assert.equal(await page.locator('#ratioSliderName').innerText(),'IMAX(デジタル)');
+  assert.doesNotMatch(await page.locator('.ratioStage').innerText(),/undefined/);
+  // 同じページのままハッシュだけが変わっても、拡大上映の画面になる。
+  await page.goto(base,{waitUntil:'load'});
+  await page.evaluate(()=>{window.showFormat(0);location.hash='imax-upscale';});
+  await page.waitForFunction(()=>document.querySelector('#ratioSliderName')?.textContent==='IMAX(デジタル)'&&document.querySelector('#imax-upscale [data-blow="1"]')?.getAttribute('aria-pressed')==='true');
   await page.evaluate(()=>window.showFormat(1));
   await page.locator('#imax-upscale').waitFor({state:'hidden'});
   await page.goto(base,{waitUntil:'domcontentloaded'});

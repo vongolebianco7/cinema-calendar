@@ -12,3 +12,6 @@
 .fsBar small{font-size:12px;color:var(--fg-sub);flex:1 1 100%}
 .fsBar[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.fmtRoom i.lit{transform:none}}
+.fsScenes{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+html body .fsBar .fsScenes button[aria-pressed=true],html body .fsBar button[data-fs=snd][aria-pressed=true]{background:#d7ad3e!important;border-color:#d7ad3e!important;color:#17130a!important}
+.ratioStage .ratioFrame{position:absolute;left:0;right:0;top:var(--frame-bar,0%);bottom:var(--frame-bar,0%);border:3px solid #f4f2ed;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.6);pointer-events:none;z-index:5}

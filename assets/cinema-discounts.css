@@ -334,3 +334,6 @@ html:not([data-theme="light"]) #discounts .discountGap{color:#e6c27a}
  #discounts .discountTableScroll .discountTable tbody td:nth-of-type(1)::before,#discounts .discountTableScroll .discountTable tbody td:nth-of-type(2)::before{font-size:12px;margin-bottom:2px}
  #discounts .discountTableScroll .discountTable .discountDetailButton{min-height:38px;font-size:13px;padding:6px 10px}
 }
+/* Dark theme: keep the cheapest-day card dark so its labels stay readable */
+html:not([data-theme="light"]) #discounts .discountVerdictBest{background:rgba(215,173,62,.1)}
+html:not([data-theme="light"]) #discounts .discountVerdictBest small,html:not([data-theme="light"]) #discounts .discountVerdictBest span{color:#ddd3bd}

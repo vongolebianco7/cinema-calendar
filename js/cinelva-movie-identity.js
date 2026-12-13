@@ -446,7 +446,7 @@
         fallback.textContent = "ポスター未確認";
         parent.append(fallback);
       }
-      if (fallback){fallback.hidden = false;if ('posterAwaiting' in fallback.dataset){fallback.style.setProperty('display','flex');delete fallback.dataset.posterAwaiting;}else fallback.style.removeProperty('display');}
+      if (fallback){fallback.hidden = false;if ('posterAwaiting' in fallback.dataset){fallback.style.setProperty('display','flex');delete fallback.dataset.posterAwaiting;}else if (fallback.style.display === 'none') fallback.style.removeProperty('display');}
     };
     image.addEventListener("load", show);
     image.addEventListener("error", async () => {

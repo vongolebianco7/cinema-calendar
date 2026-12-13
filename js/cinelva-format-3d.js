@@ -35,6 +35,10 @@ const F = [
 ];
 /* 音の迫力(弾ける光の大きさ)。通常を控えめに、音響を売りにする方式ほど大きく見せる */
 [.5, 1, .75, 1, 1, .65, .65, .55].forEach((p, i) => { F[i].power = p; });
+/* スクリーンの大きさは、客席と観客の大きさの比で表す。客席が小さく見える方式ほど画面が大きい。実際の寸法は劇場ごとに違う */
+[1.25, 1.1, .85, .72, .55, 1.15, 1.15, 1.15].forEach((k, i) => { F[i].seat = k; });
+const rowsOf = k => { const a = .062 * k, b = .09 * k, y = .022 + a * .35 + a * 1.2; return [{ y: .022 + a * .35, s: a }, { y, s: b }]; };
+const seatsHeight = k => { const last = rowsOf(k)[1]; return last.y + last.s * 1.36; };
 const lerp = (a, b, k) => a + (b - a) * k;
 /* 動き回る効果音の位置。天井のある方式だけ、頭の上まで持ち上がる */
 function flight(fmt, t) {
@@ -82,9 +86,8 @@ let shown = 0;
 let motion = { roll: 0, bob: 0 };
 const is4D = () => v === 5 || v === 6;
 /* 画面はほぼ横幅いっぱい。ScreenXだけは左右の壁に広がる分をあける */
-const WIDE_SEATS = .33; /* 座席はスクリーンの下の枠にかからない位置(4D系が傾いても当たらない) */
 const wideFit = fmt => (fmt.sides ? { sw: .68, top: .11 } : { sw: .93, top: .085 });
-const wideHeight = fmt => wideFit(fmt).top + wideFit(fmt).sw / fmt.ratio + WIDE_SEATS + (fmt.sides ? .04 : 0) + (fmt.chips ? .12 : 0); /* 横幅を1とした高さ */
+const wideHeight = fmt => wideFit(fmt).top + wideFit(fmt).sw / fmt.ratio + seatsHeight(fmt.seat) + (fmt.sides ? .04 : 0) + (fmt.chips ? .12 : 0); /* 横幅を1とした高さ */
 const viewRatio = idx => 1 / wideHeight(F[idx]);
 const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 const image = new Image();
@@ -389,17 +392,16 @@ function room(src, W, H, fmt) {
   } else shape([[x, y], [x + sw, y], [x + sw, y + sh], [x, y + sh]], '#12466e');
   frameScreen(x, y, sw, sh);
   const ground = floor + W * (fmt.sides ? .04 : 0);
-  if (is4D()) seats(W, H, ground, true); else stillSeats(W, H, ground);
+  if (is4D()) seats(W, H, ground, true, fmt.seat); else stillSeats(W, H, ground, fmt.seat);
 }
-/* 自分は前から3列目の中央。前の2列は端から端まで観客が並び、列は画面の外まで続く。
+/* 自分は前から3列目。前の2列は端から端まで観客が並び、列は画面の外まで続く。
  * 段床は奥(スクリーン側)が低く、段の縁と左右の通路に足元灯を置く */
-function seats(W, H, floor, moving) {
-  const rows = [{ y: .035, s: .048 }, { y: .098, s: .066 }, { y: .2, s: .12 }];
-  const aisles = [.13, .87];
+function seats(W, H, floor, moving, size) {
+  const rows = rowsOf(size), aisles = [.13, .87];
   rows.forEach((row, i) => {
     const top = floor + W * (row.y + row.s * 1.12);
-    shape([[0, top], [W, top], [W, H], [0, H]], shade(top, top + W * .12, [['#282d38', '#2d323e', '#333946'][i], '#181b23']));
-    ctx.fillStyle = ['#3a404e', '#454c5b', '#515969'][i]; ctx.fillRect(0, top, W, Math.max(2, W * .007));
+    shape([[0, top], [W, top], [W, H], [0, H]], shade(top, top + W * .12, [['#282d38', '#333946'][i], '#181b23']));
+    ctx.fillStyle = ['#3a404e', '#515969'][i]; ctx.fillRect(0, top, W, Math.max(2, W * .007));
     for (const k of aisles) {
       glow(W * k, top + W * .004, W * .018, 'rgba(255,196,90,.85)', 'rgba(255,196,90,0)');
       block(W * k - W * .004, top, W * .008, W * .006, W * .002, '#ffd88a');
@@ -407,31 +409,28 @@ function seats(W, H, floor, moving) {
   });
   /* 観客の有無と髪型は席の番号で決める(0は空席) */
   const guest = n => ((n * 7 + 3) % 10 < 7 ? 1 + (n * 5) % 7 : 0);
-  [0, 1].forEach(r => {
-    const s = W * rows[r].s, y = floor + W * rows[r].y, pitch = s * 1.04;
+  rows.forEach((row, r) => {
+    const s = W * row.s, y = floor + W * row.y, pitch = s * 1.04;
     if (moving) {
-      const wide = pitch * 4 + s * .3;
-      for (let u = -3; u <= 3; u++) unit(W / 2 + u * wide, y, s, true, [0, 1, 2, 3].map(i => guest(r * 40 + (u + 3) * 4 + i)));
+      const wide = pitch * 4 + s * .3, units = Math.ceil(W / 2 / wide);
+      for (let u = -units; u <= units; u++) unit(W / 2 + u * wide, y, s, true, [0, 1, 2, 3].map(i => guest(r * 60 + (u + 6) * 4 + i)));
       return;
     }
     const half = Math.ceil(W / 2 / pitch);
     for (let i = -half; i <= half; i++) {
       const cx = W / 2 + (i + (r ? .5 : 0)) * pitch;
       if (aisles.some(k => Math.abs(cx - W * k) < pitch * .5)) continue;
-      chair(cx, y, s, false, guest(r * 40 + i + half));
+      chair(cx, y, s, false, guest(r * 60 + i + half));
     }
   });
-  /* 自分の列(3列目): 中央の自分の席のまわりは空け、両側の背もたれと観客が手前にのぞく */
-  const mine = rows[2], s = W * mine.s;
-  [[.05, 3], [.2, 0], [.8, 6], [.95, 0]].forEach(([x, who]) => chair(W * x, floor + W * mine.y, s, moving, who));
 }
 /* 動かない客席は一度だけ描いて使い回す(映像を毎回描き直すぶん、ここは軽くする) */
-function stillSeats(W, H, floor) {
-  const dpr = canvas.width / W, key = [canvas.width, canvas.height, Math.round(floor)].join();
+function stillSeats(W, H, floor, size) {
+  const dpr = canvas.width / W, key = [canvas.width, canvas.height, Math.round(floor), size].join();
   if (!stands || stands.key !== key) {
     const layer = document.createElement('canvas'); layer.width = canvas.width; layer.height = canvas.height;
     ctx = layer.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    seats(W, H, floor, false);
+    seats(W, H, floor, false, size);
     ctx = screenCtx; stands = { key, layer };
   }
   ctx.drawImage(stands.layer, 0, 0, W, H);

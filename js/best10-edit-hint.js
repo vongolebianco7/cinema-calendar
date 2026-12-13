@@ -6,10 +6,10 @@
   if(!canvas||!wrap)return;
   const style=document.createElement('style');
   style.textContent='.cvEditHint{position:absolute;inset:0;pointer-events:none;z-index:3}'
-   +'.cvEditHint i{position:absolute;box-sizing:border-box;border:1px dashed #b18e60;border-radius:8px;background:rgba(177,142,96,.06);animation:cvEditBlink 2.4s step-end infinite}'
+   +'.cvEditHint i,.cvEditHint em{position:absolute;box-sizing:border-box;border:1px dashed #b18e60;border-radius:8px;background:rgba(177,142,96,.06);animation:cvEditBlink 4.8s ease-in-out infinite}'
    +'.cvEditHint b{position:absolute;transform:translate(-50%,-50%);padding:3px 10px;border-radius:999px;background:#1a1a1a;color:#fff;font:700 12px/1.4 system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 8px #0005}'
-   +'@keyframes cvEditBlink{0%{opacity:1}50%{opacity:0}}'
-   +'@media(prefers-reduced-motion:reduce){.cvEditHint i{animation:none;opacity:1}}';
+   +'@keyframes cvEditBlink{0%,100%{opacity:1}50%{opacity:.08}}'
+   +'@media(prefers-reduced-motion:reduce){.cvEditHint i,.cvEditHint em{animation:none;opacity:1}}';
   document.head.append(style);
   const layer=document.createElement('div');layer.className='cvEditHint';layer.setAttribute('aria-hidden','true');
   wrap.style.position='relative';wrap.append(layer);
@@ -28,7 +28,7 @@
     if(sig===last)return;last=sig;layer.replaceChildren();
     const k=r.width/canvas.width,ox=r.left-w.left,oy=r.top-w.top;
     /* The heading (title and note) is editable too: frame it the same way. */
-    if(head>40){const f=document.createElement('i');f.className='cvHeadFrame';Object.assign(f.style,{left:ox+8*k+'px',top:oy+8*k+'px',width:r.width-16*k+'px',height:Math.max(0,head*k-16*k)+'px'});layer.append(f)}
+    if(head>40){const f=document.createElement('em');f.className='cvHeadFrame';Object.assign(f.style,{left:ox+8*k+'px',top:oy+8*k+'px',width:r.width-16*k+'px',height:Math.max(0,head*k-16*k)+'px'});layer.append(f)}
     cells.forEach(c=>{const f=document.createElement('i');Object.assign(f.style,{left:ox+c.x*k+2+'px',top:oy+c.y*k+2+'px',width:c.w*k-4+'px',height:c.h*k-4+'px'});layer.append(f)});
     const first=cells[0],tag=document.createElement('b');tag.textContent='✎ 長押しで編集・並べ替え';
     Object.assign(tag.style,{left:ox+(first.x+first.w/2)*k+'px',top:oy+first.y*k+2+'px'});layer.append(tag);

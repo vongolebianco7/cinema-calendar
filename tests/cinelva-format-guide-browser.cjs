@@ -72,7 +72,7 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   await page.click('.sndPlay');await page.waitForTimeout(700);
   assert.equal(await stage3d.getAttribute('data-playing'),'1');
   assert.ok(Number(await stage3d.getAttribute('data-lit'))>=1,'speaker lights while sound moves');
-  assert.match(await page.locator('.f3dNow').innerText(),/音は/);
+  assert.match(await page.locator('.f3dNow').innerText(),/ここから/);
   await page.click('.sndPlay');
   assert.equal(await stage3d.getAttribute('data-playing'),null);
   await page.evaluate(()=>window.showFormat(0));

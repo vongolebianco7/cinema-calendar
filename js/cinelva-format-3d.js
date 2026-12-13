@@ -1,4 +1,4 @@
-/* 上映方式ガイドのスクリーン表示と立体音響デモ。描画はCanvas、音はWeb Audioの合成音。外部通信なし。
+/* 上映方式ガイドのスクリーン表示と立体音響デモ。描画はCanvas、音はWeb Audioの合成音。音声ファイルは同じサイトから読むだけ。
  * 音はスピーカーの位置から鳴らすので、置き方の違いがそのまま聞こえ方の違いになる。違いは分かりやすいよう強調している。 */
 (() => {
 'use strict';
@@ -26,21 +26,10 @@ const F = [
   { name: 'ScreenX', ratio: 2.39, sp: S71, mode: 'channel', wet: .24, tail: 1.2, sub: .2, sides: 1 }
 ];
 const lerp = (a, b, k) => a + (b - a) * k;
-const along = (pts, k) => { const n = pts.length - 1, i = Math.min(n - 1, Math.floor(k * n)), u = k * n - i; return pts[i].map((v, j) => lerp(v, pts[i + 1][j], u)); };
-/* 方向テスト: 4か所で順に短く鳴らす。方式ごとの違いを聞き分けるための音 */
-const SPOTS = [[-6.8, 2.4, 1.5], [6.8, 2.4, 1.5], [0, 2.4, 8], [0, 9, 1.5]];
-const SCENES = {
-  check: { label: '方向テスト', hint: '左 → 右 → うしろ → 真上 の順に鳴る', sec: 7, path: k => SPOTS[Math.min(3, Math.floor(k * 4))] },
-  jet: { label: 'ジェット機', hint: 'うしろ → 頭の真上 → 正面', sec: 6, path: k => along([[-4, 8, 8], [-1.5, 8.5, 4.5], [0, 8.6, 1.5], [1, 6, -3], [2, 3.5, -8]], k) },
-  siren: { label: 'サイレン', hint: '右うしろ → 目の前 → 左へ', sec: 6, path: k => along([[6.5, 2.4, 7], [6, 2.4, 2], [1.5, 2.4, -1.5], [-5, 2.4, -.5], [-6.8, 2.4, 6]], k) },
-  demo: { label: '体験デモ', hint: '左 → 右 → 上 → 針の落ちる音 → ジェットの轟音', sec: 13, path: k => {
-    const t = k * 13;
-    if (t < 6) return SPOTS[t < 2 ? 0 : t < 4 ? 1 : 3];
-    if (t < 8) return [2.5, .5, -1];
-    return along([[-4, 8, 8], [-1, 8.6, 3], [1, 8, 0], [2, 4, -8]], Math.min(1, (t - 8) / 5));
-  }, caption: k => { const t = k * 13; return t < 2 ? '左から' : t < 4 ? '右から' : t < 6 ? '上から' : t < 8 ? '針が落ちる小さな音' : 'ジェットの轟音'; } },
-  bird: { label: '鳥', hint: '頭の上を飛び回る', sec: 7, path: k => [5 * Math.sin(k * 9.2), 6.6 + 1.6 * Math.sin(k * 21), 1.5 + 4.5 * Math.sin(k * 14 + 1)] }
-};
+/* 鳴らすのは1種類: 左 → 右 → 上 の3か所から順に声が呼びかける。声はOpen JTalk + HTS Voice "Mei"(CC BY 3.0、credits.html#voice) */
+const SPOTS = [[-6.8, 3, -1], [6.8, 3, 1.5], [0, 9, 3]];
+const CAPTIONS = ['ほら、ここから……（左）', 'ここからも……（右）', 'そしてここから……（上）'];
+const SEC = 7.5, step = k => Math.min(2, Math.floor(k * 3));
 
 /* ---------- 画面 ---------- */
 const box = document.createElement('div');
@@ -54,7 +43,7 @@ bar.innerHTML = '<button type="button" class="f3dWide"></button>';
 stage.after(bar);
 const room3d = document.createElement('div');
 room3d.className = 'spkWin';
-room3d.innerHTML = '<div class="spkHead"><b>スピーカーの位置</b><p class="f3dNow" aria-live="polite"></p></div><canvas class="spkCanvas" role="img" aria-label="劇場を斜めうしろから見たスピーカーの配置。指で左右になぞると回せます"></canvas>';
+room3d.innerHTML = '<div class="spkHead"><b>スピーカーの位置</b><p class="f3dNow" aria-live="polite"></p></div><canvas class="spkCanvas" role="img" aria-label="劇場を斜めうしろから見たスピーカーの配置"></canvas>';
 bar.after(room3d);
 const spk = room3d.querySelector('.spkCanvas'), sctx = spk.getContext('2d');
 const canvas = box.querySelector('canvas'), ctx = canvas.getContext('2d'), nowLabel = room3d.querySelector('.f3dNow');
@@ -66,15 +55,13 @@ const ICON = {
   on: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   off: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
 };
-panel.innerHTML = '<div class="sndScenes" role="group" aria-label="鳴らす音">' +
-  Object.entries(SCENES).map(([k, s], i) => '<button type="button" data-scene="' + k + '" aria-pressed="' + !i + '">' + s.label + '</button>').join('') + '</div>' +
-  '<div class="sndRow"><button type="button" class="sndPlay" aria-label="再生">' + ICON.play + '</button><button type="button" class="sndAB">通常と聞き比べる</button><button type="button" class="sndMute" aria-label="音を消している" aria-pressed="false">' + ICON.off + '</button></div>' +
+panel.innerHTML = '<div class="sndRow"><button type="button" class="sndPlay" aria-label="再生">' + ICON.play + '</button><button type="button" class="sndAB">通常と聞き比べる</button><button type="button" class="sndMute" aria-label="音を消している" aria-pressed="false">' + ICON.off + '</button></div>' +
   '<p class="sndHint">右のスピーカーを押すと音が出ます。イヤホンで聞いてください</p>';
 room3d.after(panel);
 const playBtn = panel.querySelector('.sndPlay'), abBtn = panel.querySelector('.sndAB'), muteBtn = panel.querySelector('.sndMute');
 
 /* ---------- 状態 ---------- */
-let v = Number(stage.dataset.v || 4), scene = 'check', run = null, visible = true, frame = 0;
+let v = Number(stage.dataset.v || 4), run = null, visible = true, frame = 0;
 /* 画面の境目が画像の端に見えないよう、スクリーンのまわりに壁・天井・床を少しだけ描く。長さは横幅を1とした値 */
 const nearFit = fmt => (fmt.sides ? { sw: .54, top: .1, bottom: .085 } : { sw: .93, top: .085, bottom: .055 });
 const boxRatio = fmt => 1 / (nearFit(fmt).top + nearFit(fmt).sw / fmt.ratio + nearFit(fmt).bottom);
@@ -241,14 +228,14 @@ function room(src, W, H, fmt) {
 }
 
 /* ---------- スピーカーの立体図 ---------- */
-let turn = .55;
-function drawSpeakers(fmt, levels, k) {
+const TURN = .55;
+function drawSpeakers(fmt, levels) {
   const rect = spk.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
   if (!rect.width || !rect.height) return;
   if (spk.width !== Math.round(rect.width * dpr) || spk.height !== Math.round(rect.height * dpr)) { spk.width = Math.round(rect.width * dpr); spk.height = Math.round(rect.height * dpr); }
   const W = rect.width, H = rect.height, c = sctx;
   c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
-  const cy = Math.cos(turn), sy = Math.sin(turn), cp = Math.cos(.5), sp = Math.sin(.5);
+  const cy = Math.cos(TURN), sy = Math.sin(TURN), cp = Math.cos(.5), sp = Math.sin(.5);
   /* 部屋の中心を軸に回し、斜め上うしろから見下ろす */
   const at = ([x, y, z]) => {
     const xr = x * cy - z * sy, zr = x * sy + z * cy, yc = y - 4;
@@ -272,19 +259,17 @@ function drawSpeakers(fmt, levels, k) {
     return { d: p[2], f: () => {
       const r = Math.max(3, p[3] * .3), on = levels[i], top = s[1] > 8;
       if (s[2] > -7) path([[s[0], 0, s[2]], s], null, top ? 'rgba(199,155,255,.45)' : 'rgba(174,185,200,.35)');
+      if (on > .25 && run) {
+        path([s, EAR], null, 'rgba(255,205,90,' + (.35 + on * .5).toFixed(2) + ')', 2);
+        const beat = ((performance.now() - run.t0) / 500) % 1;
+        for (const d of [0, .5]) { const q = (beat + d) % 1; c.strokeStyle = 'rgba(255,220,140,' + ((1 - q) * on).toFixed(2) + ')'; c.lineWidth = 2; c.beginPath(); c.arc(p[0], p[1], r * (1.6 + q * 4), 0, 7); c.stroke(); }
+      }
       if (on > .1) { const g = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], r * (2 + on * 4)); g.addColorStop(0, 'rgba(255,205,90,' + Math.min(1, on + .3).toFixed(2) + ')'); g.addColorStop(1, 'rgba(255,205,90,0)'); c.fillStyle = g; c.beginPath(); c.arc(p[0], p[1], r * (2 + on * 4), 0, 7); c.fill(); }
       c.fillStyle = on > .25 ? '#ffe2a0' : top ? '#c79bff' : '#dfe6f0';
       c.beginPath(); c.roundRect(p[0] - r * .75, p[1] - r, r * 1.5, r * 2, r * .35); c.fill();
       c.fillStyle = '#1b1e26'; c.beginPath(); c.arc(p[0], p[1] + r * .25, r * .42, 0, 7); c.fill();
     } };
   });
-  if (run) {
-    const pos = SCENES[run.scene].path(k), p = at(pos);
-    items.push({ d: p[2], f: () => {
-      path([[pos[0], 0, pos[2]], pos], null, 'rgba(120,220,255,.6)');
-      for (let i = 12; i >= 0; i--) { const q = at(SCENES[run.scene].path(Math.max(0, k - i * .012))), r = Math.max(2, q[3] * (.42 - i * .025)); c.fillStyle = i ? 'rgba(120,220,255,' + (.5 - i * .035).toFixed(2) + ')' : '#eafaff'; c.beginPath(); c.arc(q[0], q[1], r, 0, 7); c.fill(); }
-    } });
-  }
   items.sort((a, b) => b.d - a.d).forEach(it => it.f());
   const me = at(EAR);
   c.fillStyle = '#ffd45c'; c.beginPath(); c.arc(me[0], me[1], 4, 0, 7); c.fill();
@@ -312,12 +297,6 @@ function heardHeight(fmt, p) {
   if (fmt.mode === 'object') return p[1];
   return mix(fmt, p).reduce((sum, g, i) => sum + g * g * fmt.sp[i][1], 0);
 }
-function where(p) {
-  const x = p[0] - EAR[0], y = p[1] - EAR[1], z = p[2] - EAR[2];
-  const lr = x > 1.8 ? '右' : x < -1.8 ? '左' : '', fb = z > 1.8 ? 'うしろ' : z < -1.8 ? '前' : '';
-  const flat = lr + fb || (y > 2.5 ? '真' : 'すぐそば');
-  return flat + (y > 2.5 ? (flat === '真' ? '上' : '・上') : '');
-}
 function draw() {
   const fmt = F[run ? run.v : v];
   const wide = isWide();
@@ -334,7 +313,7 @@ function draw() {
   loadImage();
   const now = performance.now();
   let pos = null, k = 0;
-  if (run) { k = Math.min(1, (now - run.t0) / (run.sec * 1000)); pos = SCENES[run.scene].path(k); }
+  if (run) { k = Math.min(1, (now - run.t0) / (SEC * 1000)); pos = SPOTS[step(k)]; }
   const near = nearFit(fmt), fw = W * near.sw, fh = fw / fmt.ratio, fx = (W - fw) / 2, fy = W * near.top;
   const src = image.naturalWidth ? (fmt.soft ? softened() : image) : null;
   if (wide) room(src, W, H, fmt);
@@ -350,18 +329,18 @@ function draw() {
   const gains = pos ? mix(fmt, pos) : null;
   const levels = fmt.sp.map((s, i) => (gains ? gains[i] : 0));
   const lit = levels.filter(l => l > .25).length;
-  drawSpeakers(fmt, levels, k);
+  drawSpeakers(fmt, levels);
   bar.hidden = is4D();
   box.dataset.speakers = String(fmt.sp.length); box.dataset.lit = String(lit);
   const overhead = fmt.sp.filter(s => s[1] > 8).length;
-  const noCeiling = pos && pos[1] > 7.5 && !(run.scene === 'demo' && k * 13 >= 8) && heardHeight(F[run.v], pos) < 7;
-  nowLabel.textContent = pos ? (run.label ? run.label + '｜' : '') + (SCENES[run.scene].caption ? SCENES[run.scene].caption(k) : '音は ' + where(pos)) + (noCeiling ? '（この方式は上から出ない）' : '') : 'スピーカー ' + fmt.sp.length + '・天井 ' + overhead;
+  const noCeiling = pos && pos[1] > 7.5 && heardHeight(F[run.v], pos) < 7;
+  nowLabel.textContent = pos ? (run.label ? run.label + '｜' : '') + CAPTIONS[step(k)] + (noCeiling ? '→この方式は上から出ない' : '') : 'スピーカー ' + fmt.sp.length + '・天井 ' + overhead;
 }
 function tick() {
   frame = 0;
   const target = viewRatio(run ? run.v : v), moving = !still.matches && Math.abs(target - shown) >= .005;
   shown = moving ? lerp(shown, target, .18) : target;
-  if (run && performance.now() - run.t0 >= run.sec * 1000) { const next = run.next; finish(); if (next) next(); }
+  if (run && performance.now() - run.t0 >= SEC * 1000) { const next = run.next; finish(); if (next) next(); }
   draw();
   if (visible && !frame && (run || moving)) frame = requestAnimationFrame(tick);
 }
@@ -386,53 +365,11 @@ function noiseBuffer(sec, decay) {
   return b;
 }
 const node = (type, props) => { const n = ctxA[type](); for (const [k, val] of Object.entries(props || {})) { if (n[k] && n[k].value !== undefined) n[k].value = val; else n[k] = val; } return n; };
-/* 効果音を合成する。戻り値は出力と、開始する音源 */
-function voice(kind, t0, sec, lift) {
-  const out = node('createGain'), src = [], env = out.gain;
-  env.setValueAtTime(0, t0);
-  const osc = (type, freq) => { const o = node('createOscillator', { type, frequency: freq }); src.push(o); return o; };
-  const noise = () => { const s = node('createBufferSource'); s.buffer = noiseBuffer(2); s.loop = true; src.push(s); return s; };
-  if (kind === 'check') {
-    /* 「ピッ ピッ」を4か所。音の高さは、その方式で実際に鳴らせる高さに合わせる(天井がない方式は上がらない) */
-    const o = osc('triangle', 700), hiss = node('createBiquadFilter', { type: 'bandpass', frequency: 3500, Q: .6 }), hg = node('createGain', { gain: .5 });
-    o.connect(out); noise().connect(hiss).connect(hg).connect(out);
-    for (let i = 0; i < 4; i++) {
-      const at = t0 + i * sec / 4;
-      o.frequency.setValueAtTime(700 * (1 + Math.max(0, lift(i) - 3) / 5), at);
-      for (let c = 0; c < 3; c++) { const s = at + .25 + c * .4; env.setValueAtTime(0, s); env.linearRampToValueAtTime(.8, s + .02); env.setValueAtTime(.8, s + .16); env.linearRampToValueAtTime(0, s + .24); }
-    }
-  } else if (kind === 'jet') {
-    const low = node('createBiquadFilter', { type: 'lowpass', frequency: 500 }), whine = osc('sawtooth', 2200), wg = node('createGain', { gain: .06 });
-    low.frequency.setValueAtTime(600, t0); low.frequency.exponentialRampToValueAtTime(7000, t0 + sec * .45); low.frequency.exponentialRampToValueAtTime(500, t0 + sec);
-    whine.frequency.setValueAtTime(2300, t0); whine.frequency.exponentialRampToValueAtTime(900, t0 + sec);
-    noise().connect(low).connect(out); whine.connect(wg).connect(out);
-    env.linearRampToValueAtTime(.5, t0 + sec * .15); env.linearRampToValueAtTime(1, t0 + sec * .45); env.linearRampToValueAtTime(0, t0 + sec);
-  } else if (kind === 'siren') {
-    const o = osc('square', 960), soft = node('createBiquadFilter', { type: 'lowpass', frequency: 3200 });
-    for (let i = 0; i * .65 < sec; i++) o.frequency.setValueAtTime(i % 2 ? 770 : 960, t0 + i * .65);
-    o.connect(soft).connect(out);
-    env.linearRampToValueAtTime(.18, t0 + .3); env.setValueAtTime(.18, t0 + sec - .5); env.linearRampToValueAtTime(0, t0 + sec);
-  } else if (kind === 'demo') {
-    /* 合図の音を3か所 → 針が落ちる音 → 轟音。小さい音と大きい音の差を聞かせる */
-    env.setValueAtTime(1, t0);
-    const tone = (type, freq, at, peak, len) => { const o = osc(type, freq), g = node('createGain', { gain: 0 }); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(peak, at + .008); g.gain.exponentialRampToValueAtTime(.001, at + len); o.connect(g).connect(out); };
-    [0, 2, 4].forEach((at, i) => { const base = i === 2 ? 660 * (1 + Math.max(0, lift(3) - 3) / 5) : 660; tone('sine', base, t0 + at + .15, .7, 1.4); tone('sine', base * 1.5, t0 + at + .15, .35, 1.1); tone('triangle', base * 2, t0 + at + .15, .2, .6); });
-    [[6.5, .16], [6.95, .09], [7.22, .05], [7.38, .03]].forEach(([at, peak]) => { tone('sine', 5200, t0 + at, peak, .22); tone('sine', 7900, t0 + at, peak * .6, .12); });
-    const low = node('createBiquadFilter', { type: 'lowpass', frequency: 300 }), whine = osc('sawtooth', 1800), wg = node('createGain', { gain: .05 }), jet = node('createGain', { gain: 0 });
-    low.frequency.setValueAtTime(300, t0 + 8); low.frequency.exponentialRampToValueAtTime(8000, t0 + 10.5); low.frequency.exponentialRampToValueAtTime(400, t0 + sec);
-    whine.frequency.setValueAtTime(2000, t0 + 8); whine.frequency.exponentialRampToValueAtTime(700, t0 + sec);
-    jet.gain.setValueAtTime(0, t0 + 8); jet.gain.linearRampToValueAtTime(.95, t0 + 10.5); jet.gain.linearRampToValueAtTime(0, t0 + sec);
-    noise().connect(low).connect(jet); whine.connect(wg).connect(jet); jet.connect(out);
-  } else {
-    const o = osc('sine', 3200); o.connect(out);
-    for (let at = t0 + .1; at < t0 + sec - .4; at += .5 + Math.random() * .2) for (let c = 0; c < 3; c++) {
-      const s = at + c * .11;
-      o.frequency.setValueAtTime(2600 + Math.random() * 500, s); o.frequency.exponentialRampToValueAtTime(4600, s + .07);
-      env.setValueAtTime(0, s); env.linearRampToValueAtTime(.35, s + .015); env.linearRampToValueAtTime(0, s + .085);
-    }
-  }
-  return { out, src };
-}
+/* 声は最初に鳴らすときに読み込んで使い回す */
+let voices = null;
+const loadVoices = () => voices || (voices = Promise.all([1, 2, 3].map(i => fetch('assets/voice/koko' + i + '.mp3?v=1')
+  .then(r => { if (!r.ok) throw new Error('voice'); return r.arrayBuffer(); })
+  .then(data => new Promise((done, fail) => ctxA.decodeAudioData(data, done, fail))))).catch(() => { voices = null; return null; }));
 /* 耳の位置から見た方向に音を置く。上は高音を持ち上げ、うしろはこもらせて違いを強調する */
 function place(input, points, times) {
   const pan = node('createPanner', { panningModel: 'HRTF', rolloffFactor: 0 }), up = node('createBiquadFilter', { type: 'peaking', frequency: 8000, Q: .8 }), behind = node('createBiquadFilter', { type: 'lowpass' });
@@ -454,53 +391,41 @@ function place(input, points, times) {
   });
   pan.connect(side).connect(master);
 }
-function sound(kind, idx, sec) {
-  if (!ctxA || !soundOn()) return;
-  const fmt = F[idx], t0 = ctxA.currentTime + .05, v0 = voice(kind, t0, sec, i => heardHeight(fmt, SPOTS[i])), path = SCENES[kind].path;
-  const N = 60, keys = Array.from({ length: N + 1 }, (_, i) => i / N), times = keys.map(k => t0 + k * sec), points = keys.map(path);
-  const comp = node('createDynamicsCompressor'), level = node('createGain', { gain: kind === 'demo' ? .6 : 1.3 });
+function sound(idx, buffers) {
+  const fmt = F[idx], start0 = ctxA.currentTime + .05;
+  const comp = node('createDynamicsCompressor'), level = node('createGain', { gain: 1.1 });
   master = node('createGain'); master.connect(level).connect(comp).connect(ctxA.destination);
-  const dry = node('createGain', { gain: 1 - fmt.wet });
-  v0.out.connect(dry);
-  if (fmt.mode === 'object') {
-    /* 音そのものが空間を移動する */
-    place(dry, points, times);
-  } else {
-    /* 決まった位置のスピーカーを順に鳴らす */
-    const gains = points.map(p => mix(fmt, p));
-    fmt.sp.forEach((s, i) => {
-      if (!gains.some(g => g[i] > .08)) return;
-      const g = node('createGain');
-      gains.forEach((all, j) => g.gain[j ? 'linearRampToValueAtTime' : 'setValueAtTime'](all[i], times[j]));
-      dry.connect(g); place(g, [s], [t0]);
-    });
-  }
-  const room = node('createConvolver'), wet = node('createGain', { gain: fmt.wet });
-  room.buffer = noiseBuffer(fmt.tail, true); v0.out.connect(room).connect(wet).connect(master);
-  if (kind === 'jet' || kind === 'demo') {
-    /* 重低音 */
-    const low = node('createBiquadFilter', { type: 'lowpass', frequency: 110 }), sub = node('createGain', { gain: fmt.sub * 2.2 }), rumble = node('createOscillator', { type: 'sine', frequency: 46 }), rg = node('createGain', { gain: .5 });
-    v0.out.connect(low).connect(sub).connect(master);
-    const bed = node('createGain'), from = kind === 'demo' ? t0 + 8 : t0; /* デモは轟音の場面だけ重低音を足す */
-    bed.gain.setValueAtTime(0, t0); bed.gain.setValueAtTime(0, from); bed.gain.linearRampToValueAtTime(fmt.sub * .6, from + (t0 + sec - from) * .5); bed.gain.linearRampToValueAtTime(0, t0 + sec);
-    rumble.connect(rg).connect(bed).connect(master); v0.src.push(rumble);
-  }
-  v0.src.forEach(s => { s.start(t0); s.stop(t0 + sec + .1); });
-  live = v0.src;
+  const room = node('createConvolver'), wet = node('createGain', { gain: fmt.wet * .6 });
+  room.buffer = noiseBuffer(fmt.tail, true); room.connect(wet).connect(master);
+  live = [];
+  SPOTS.forEach((spot, n) => {
+    const t0 = start0 + n * SEC / 3 + .15, source = node('createBufferSource'), dry = node('createGain', { gain: 1 - fmt.wet * .6 });
+    source.buffer = buffers[n]; source.connect(dry); source.connect(room);
+    if (fmt.mode === 'object') place(dry, [spot], [t0]); /* 音の場所そのものから鳴らす */
+    else mix(fmt, spot).forEach((g, i) => { if (g <= .08) return; const gain = node('createGain', { gain: g }); dry.connect(gain); place(gain, [fmt.sp[i]], [t0]); }); /* 決まった位置のスピーカーから鳴らす */
+    source.start(t0); live.push(source);
+  });
 }
 function hush() {
   live.forEach(s => { try { s.stop(); } catch (_) { /* 停止済み */ } }); live = [];
   if (master) { try { master.disconnect(); } catch (_) { /* 切断済み */ } master = null; }
 }
 function finish() {
-  run = null; hush(); playBtn.innerHTML = ICON.play; playBtn.setAttribute('aria-label', '再生'); delete box.dataset.playing; wakeDraw();
+  asked++; run = null; hush(); playBtn.innerHTML = ICON.play; playBtn.setAttribute('aria-label', '再生'); delete box.dataset.playing; wakeDraw();
 }
+let asked = 0;
+function begin(idx, label, next, buffers) {
+  run = { v: idx, t0: performance.now(), label, next };
+  box.dataset.playing = '1'; playBtn.innerHTML = ICON.stop; playBtn.setAttribute('aria-label', '止める');
+  if (buffers && soundOn()) sound(idx, buffers);
+  wakeDraw();
+}
+/* 音を出すときは声の読み込みを待ってから、光と音を同時に始める */
 function start(idx, label, next) {
   finish();
-  const sec = SCENES[scene].sec;
-  run = { v: idx, scene, sec, t0: performance.now(), label, next };
-  box.dataset.playing = '1'; playBtn.innerHTML = ICON.stop; playBtn.setAttribute('aria-label', '止める');
-  sound(scene, idx, sec); wakeDraw();
+  const mine = ++asked;
+  if (!ctxA || !soundOn()) { begin(idx, label, next, null); return; }
+  loadVoices().then(buffers => { if (mine === asked) begin(idx, label, next, buffers); });
 }
 
 /* ---------- 操作 ---------- */
@@ -515,18 +440,8 @@ muteBtn.addEventListener('click', () => {
   const on = !soundOn(); muteBtn.setAttribute('aria-pressed', String(on)); muteBtn.setAttribute('aria-label', on ? '音を出す' : '音を消している'); muteBtn.innerHTML = on ? ICON.on : ICON.off;
   if (!on) hush(); else { wakeAudio(); if (run) start(v); }
 });
-panel.querySelectorAll('[data-scene]').forEach(b => b.addEventListener('click', () => {
-  scene = b.dataset.scene;
-  panel.querySelectorAll('[data-scene]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-  panel.querySelector('.sndHint').textContent = SCENES[scene].label + '：' + SCENES[scene].hint;
-  wakeAudio(); start(v);
-}));
 wideBtn.addEventListener('click', () => { wideChoice = !isWide(); wakeDraw(); });
 stage.addEventListener('fxmotion', e => { motion = e.detail; if (isWide()) wakeDraw(); });
-let dragX = null;
-spk.addEventListener('pointerdown', e => { dragX = e.clientX; spk.setPointerCapture(e.pointerId); });
-spk.addEventListener('pointermove', e => { if (dragX === null) return; turn = Math.max(-1.4, Math.min(1.4, turn + (e.clientX - dragX) * .01)); dragX = e.clientX; wakeDraw(); });
-for (const type of ['pointerup', 'pointercancel']) spk.addEventListener(type, () => { dragX = null; });
 new MutationObserver(() => { const next = Number(stage.dataset.v); if (next !== v) { v = next; motion = { roll: 0, bob: 0 }; finish(); } wakeDraw(); }).observe(stage, { attributes: true, attributeFilter: ['data-v'] });
 new MutationObserver(() => { imageAsked = false; loadImage(); wakeDraw(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 if ('IntersectionObserver' in window) new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) wakeDraw(); }).observe(stage);

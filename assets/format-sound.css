@@ -99,3 +99,8 @@ html body .ratioSlider .fmtLinks a.screenLink+a.screenLink:not([hidden]){margin-
 html body .ratioSlider .fmtLinks{display:flex;flex-wrap:nowrap}
 html body .ratioSlider .fmtLinks a.screenLink[data-fmt="Dolby Cinema"]:not([hidden]){font-size:13px;padding:0 4px}
 .ratioSlider .fmtGuide>div:last-child dd{min-height:1.6em}
+/* 通常は黒地に黄色。選んでいる方式の枠は細くする */
+:root:root body .ratioSlider .f3dTop .ratioPresets button[data-v][data-v="0"]{background:#000!important;color:#f6c945!important;border:1px solid rgba(246,201,69,.55)!important}
+:root:root:root body .ratioSlider .f3dTop .ratioPresets button[data-v][aria-pressed=true]{outline:2px solid var(--text)!important;outline-offset:2px!important;box-shadow:none!important}
+/* 画角はスクリーンの上に書くので、見出しの右には重ねて出さない */
+.ratioSlider #ratioSliderValue{display:none}

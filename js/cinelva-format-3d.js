@@ -87,7 +87,7 @@ dmr.addEventListener('click', e => { const b = e.target.closest('button'); if (b
 window.showUpscale = () => { window.showFormat?.(3); v = 3; setBlow(true); stage.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
 const room3d = document.createElement('div');
 room3d.className = 'spkWin';
-room3d.innerHTML = '<div class="spkHead"><p class="spkTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9q2.2 3 0 6M18.6 6.5q4.2 5.5 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>音響</b><span class="spkWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></p><p class="f3dSound" id="fmtSound"></p><p class="f3dNow" aria-live="polite"></p><p class="spkKey"><span><i class="ball"></i>音が聞こえる位置</span><span><i class="box"></i>壁のスピーカーと鳴る面</span><span class="keyTop"><i class="box top"></i>天井のスピーカーと鳴る面</span></p></div><canvas class="spkCanvas" role="img" aria-label="劇場を斜めうしろから見たスピーカーの配置と音の動き"></canvas>';
+room3d.innerHTML = '<div class="spkHead"><p class="spkTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9q2.2 3 0 6M18.6 6.5q4.2 5.5 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>音響</b><span class="spkWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></p><p class="f3dSound" id="fmtSound"></p><p class="f3dNow" aria-live="polite"></p><p class="spkKey"><span><i class="ball"></i>音の位置</span><span><i class="box"></i>壁から出る音</span><span class="keyTop"><i class="box top"></i>天井から出る音</span></p></div><canvas class="spkCanvas" role="img" aria-label="劇場を斜めうしろから見たスピーカーの配置と音の動き"></canvas>';
 /* 方式のボタンは左に小さくまとめ、右に立体図を置く */
 const top = document.createElement('div');
 top.className = 'f3dTop';
@@ -101,14 +101,14 @@ let ctx = screenCtx, stands = null;
 /* ---------- 方式の解説(番号は画角ボタンの data-v と同じ) ---------- */
 /* 解説は映像(体感)が2行まで、音響は1行 */
 const GUIDE = [
-  [['映像', '劇場の標準スクリーン', '横長の作品は2.39:1'], ['音響', '5.1/7.1ch、壁から鳴る']],
-  [['映像', 'Dolby Vision', '黒が深く、明暗の差が大きい'], ['音響', 'Dolby Atmos、天井からも鳴る']],
-  [['映像', '2Kプロジェクター2台', '画角は最大1.90:1'], ['音響', '専用に調整した大迫力の6ch']],
-  [['映像', '4Kレーザーで精細・明るい', '画角は最大1.90:1'], ['音響', '主に12ch、天井からも鳴る']],
-  [['映像', '4Kレーザー2台の大型画面', '1.43:1は対応作品の一部の場面'], ['音響', '12ch、天井からも鳴る']],
-  [['体感', '4席一組の座席が動く', '風・水・香り・煙・光'], ['音響', '劇場の音響設備で鳴る']],
-  [['体感', '座席が動き、首元や顔にも風', '霧状の水・香り・ストロボ'], ['音響', '劇場の音響設備で鳴る']],
-  [['映像', '正面と左右の壁の3面', '左右に映るのは一部の場面'], ['音響', '劇場の設備によって異なる']]
+  [['映像', '劇場の標準スクリーン', '横長の作品は2.39:1'], ['音響', '正面と左右・後ろから包む']],
+  [['映像', 'Dolby Vision', '黒が深く、明暗の差が大きい'], ['音響', 'Dolby Atmos、音が頭上を移動する']],
+  [['映像', '2Kプロジェクター2台', '画角は最大1.90:1'], ['音響', '専用に調整した大迫力の音']],
+  [['映像', '4Kレーザーで精細・明るい', '画角は最大1.90:1'], ['音響', '横と天井のスピーカーが増える']],
+  [['映像', '4Kレーザー2台の大型画面', '1.43:1は対応作品の一部の場面'], ['音響', '頭上まで使った大迫力の音']],
+  [['体感', '4席一組の座席が動く', '風・水・香り・煙・光'], ['音響', '音は劇場の設備で鳴る']],
+  [['体感', '座席が動き、首元や顔にも風', '霧状の水・香り・ストロボ'], ['音響', '音は劇場の設備で鳴る']],
+  [['映像', '正面と左右の壁の3面', '左右に映るのは一部の場面'], ['音響', '音の設備は劇場によって違う']]
 ];
 const note = document.createElement('dl');
 note.className = 'fmtGuide';
@@ -463,6 +463,11 @@ function room(src, W, H, fmt) {
     if (fmt.sides) { wing(src, -1, W, x, y, sh, sh * WALL); wing(src, 1, W, x, y, sh, sh * WALL); }
   } else shape([[x, y], [x + sw, y], [x + sw, y + sh], [x, y + sh]], '#12466e');
   if (fmt.sides) frameWrap(W, x, y, sw, sh, sh * WALL); else frameScreen(x, y, sw, sh);
+  /* スクリーンのすぐ上に、その方式の画角を書く */
+  ctx.save(); ctx.font = '800 13px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 4; ctx.fillStyle = '#fff';
+  ctx.fillText(fmt.ratio.toFixed(2) + ':1', W / 2, y - 8);
+  ctx.restore();
   /* ScreenXは映像に囲まれるので、客席をスクリーンのすぐ前まで寄せる */
   const ground = floor - W * (fmt.sides ? .012 : 0);
   stage.dataset.floor = (ground / H).toFixed(3); /* 4D演出は客席の高さに合わせる */
@@ -665,7 +670,7 @@ function draw() {
   const lit = levels.filter(l => l > .25).length;
   drawSpeakers(fmt, levels, playing);
   box.dataset.speakers = String(fmt.sp.length); box.dataset.lit = String(lit);
-  const note = overheadOf(fmt) ? '天井からも鳴る' : '正面と壁から鳴る';
+  const note = overheadOf(fmt) ? '壁と天井から鳴る' : '壁から鳴る';
   if (nowLabel.textContent !== note) nowLabel.textContent = note;
   nowLabel.dataset.ceiling = overheadOf(fmt) ? '1' : '';
   /* 水色の凡例は天井のある方式だけ */

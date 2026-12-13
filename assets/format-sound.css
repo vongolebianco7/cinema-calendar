@@ -4,6 +4,8 @@ html body .ratioSlider .ratioStage{margin:10px 0 0;border-radius:0;background:tr
 .f3d{width:100%;height:100%;display:block;touch-action:auto}
 .f3dNow{position:absolute;left:6px;bottom:6px;z-index:6;margin:0;padding:5px 9px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:700 11px/1.2 system-ui;font-variant-numeric:tabular-nums}
 .f3dWide{position:absolute;right:6px;bottom:6px;z-index:6}
+.ratioStage[data-wide="1"] .f3dNow{top:6px;bottom:auto}
+html body .ratioStage[data-wide="1"] .f3dBox .f3dWide{top:6px;bottom:auto}
 html body .f3dBox .f3dWide[hidden]{display:none}
 html body .f3dBox .f3dWide{min-height:36px;margin:0;padding:6px 12px;border:1px solid rgba(255,255,255,.5);border-radius:999px;background:rgba(0,0,0,.65);color:#fff;font:700 12px/1.2 system-ui;cursor:pointer}
 .sndPanel{margin-top:12px}

@@ -67,8 +67,11 @@ let wideChoice = null, motion = { roll: 0, bob: 0 };
 const wideBtn = box.querySelector('.f3dWide');
 const is4D = () => v === 5 || v === 6;
 const isWide = () => is4D() || !!wideChoice;
-const WIDE_SCREEN = .8, WIDE_TOP = .05, WIDE_SEATS = .6;
-const viewRatio = idx => (isWide() ? 1 / (WIDE_TOP + WIDE_SCREEN / F[idx].ratio + WIDE_SEATS) : boxRatio(F[idx]));
+/* 引きでも画面は横幅いっぱい。座席は画面の下に少し重ねる。ScreenXだけは左右の壁に広がる分をあける */
+const WIDE_SEATS = .37;
+const wideFit = fmt => (fmt.sides ? { sw: .76, top: .09 } : { sw: 1, top: 0 });
+const wideHeight = fmt => wideFit(fmt).top + wideFit(fmt).sw / fmt.ratio + WIDE_SEATS; /* 横幅を1とした高さ */
+const viewRatio = idx => (isWide() ? 1 / wideHeight(F[idx]) : boxRatio(F[idx]));
 const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 const image = new Image();
 let imageAsked = false;
@@ -135,19 +138,17 @@ function unit(cx, y, s, moving) {
 }
 /* 引きの視点: 壁と床、スクリーン、2列の座席 */
 function room(src, W, H, fmt) {
-  const sw = W * WIDE_SCREEN, sh = sw / fmt.ratio, x = (W - sw) / 2, y = W * WIDE_TOP, floor = y + sh + W * .03;
+  const fit = wideFit(fmt), sw = W * fit.sw, sh = sw / fmt.ratio, x = (W - sw) / 2, y = W * fit.top, floor = y + sh;
   shape([[0, 0], [W, 0], [W, H], [0, H]], '#2a303d');
-  shape([[0, 0], [x * .6, 0], [x * .6, floor], [0, floor + W * .12]], '#1f2430');
-  shape([[W, 0], [W - x * .6, 0], [W - x * .6, floor], [W, floor + W * .12]], '#1f2430');
-  shape([[x * .6, floor], [W - x * .6, floor], [W, floor + W * .12], [W, H], [0, H], [0, floor + W * .12]], '#171b24');
+  shape([[0, floor], [W, floor], [W, H], [0, H]], '#171b24');
   if (src) {
     ctx.drawImage(src, ...frontCrop(fmt, fmt.ratio), x, y, sw, sh);
-    if (fmt.sides) { wing(src, -1, W, x, y, sh, sh * 1.35); wing(src, 1, W, x, y, sh, sh * 1.35); }
+    if (fmt.sides) { wing(src, -1, W, x, y, sh, sh * 1.4); wing(src, 1, W, x, y, sh, sh * 1.4); }
   } else shape([[x, y], [x + sw, y], [x + sw, y + sh], [x, y + sh]], '#12466e');
-  ctx.strokeStyle = '#8b949f'; ctx.lineWidth = 2; ctx.strokeRect(x, y, sw, sh);
+  ctx.strokeStyle = '#8b949f'; ctx.lineWidth = 2; ctx.strokeRect(x + (fit.sw < 1 ? 0 : 1), y + 1, sw - (fit.sw < 1 ? 0 : 2), sh - 2);
   const moving = is4D(), far = W * .095;
-  for (const cx of [W * .28, W * .72]) unit(cx, floor + W * .07, far, moving);
-  unit(W / 2, H - W * .35, W * .2, moving);
+  for (const cx of [W * .28, W * .72]) unit(cx, floor - W * .022, far, moving);
+  unit(W / 2, H - W * .282, W * .2, moving);
 }
 
 /* ---------- 描画 ---------- */

@@ -11,34 +11,49 @@
 })(typeof globalThis==='object'?globalThis:this,function(root){
  'use strict';
  const POSITIVE=4,NEGATIVE=2.5,SHOW=3;
+ let state_details=new Map();
  const idOf=m=>String(m?.tmdbId??m?.id??'');
  const list=v=>Array.isArray(v)?v.filter(x=>typeof x==='string'&&x):[];
- /* What the viewer likes: genre and director weights from rated films (4+ counts for, 2.5 or lower against). */
- function tasteProfile(records){
-  const genres=new Map(),directors=new Map();let rated=0;
-  const add=(map,key,w)=>{if(key)map.set(key,(map.get(key)||0)+w);};
+ /* Compare each showing film with the films the viewer rated, one by one. Genre alone is never a reason. */
+ function tasteProfile(records,details){
+  const liked=[],disliked=[];
   for(const r of records||[]){
    if(r.watched===false||typeof r.rating!=='number')continue;
-   const w=r.rating>=POSITIVE?r.rating-3:r.rating<=NEGATIVE?r.rating-3:0;
-   if(!w)continue;rated++;
-   for(const g of list(r.genres))add(genres,g,w);
-   add(directors,String(r.director||'').trim(),w*2);
+   if(r.rating<POSITIVE&&r.rating>NEGATIVE)continue;
+   const d=details?.get(idOf(r))||{};
+   (r.rating>=POSITIVE?liked:disliked).push({id:idOf(r),title:String(r.title||''),rating:r.rating,
+    director:String(r.director||d.director||'').trim(),genres:list(r.genres),cast:list(d.cast),keywords:d.keywords||[]});
   }
-  return {genres,directors,rated};
+  liked.sort((a,b)=>b.rating-a.rating);
+  return {liked,disliked,rated:liked.length+disliked.length};
+ }
+ function link(movie,seen){
+  const id=Number(seen.id),dir=String(movie.director||'').trim();
+  if((movie.related||[]).includes(id))return {kind:'related',score:3};
+  if(dir&&dir===seen.director)return {kind:'director',score:2.5,label:dir};
+  const keys=new Set(seen.keywords),shared=(movie.keywords||[]).filter(k=>keys.has(k)).length;
+  if(shared>=2)return {kind:'theme',score:Math.min(shared,4)*0.6};
+  const actor=list(movie.cast).find(name=>seen.cast.includes(name));
+  if(actor)return {kind:'cast',score:1,label:actor};
+  return null;
  }
  function affinity(movie,profile){
-  const reasons=[];let score=0;
-  const dir=String(movie.director||'').trim(),dw=dir&&profile.directors.get(dir);
-  if(dw>0){score+=dw;reasons.push({kind:'director',label:dir,weight:dw});}
-  let best=null;
-  for(const g of list(movie.genres)){const w=profile.genres.get(g)||0;score+=w/Math.max(1,list(movie.genres).length);if(w>0&&(!best||w>best.weight))best={kind:'genre',label:g,weight:w};}
-  if(best)reasons.push(best);
+  const reasons=[];let score=0,genre=0;
+  for(const seen of profile.liked){
+   const hit=link(movie,seen);
+   if(hit){const weight=hit.score*(seen.rating-3);reasons.push({...hit,title:seen.title,rating:seen.rating,weight});}
+   if(list(movie.genres).some(g=>seen.genres.includes(g)))genre++;
+  }
+  reasons.sort((a,b)=>b.weight-a.weight);
+  reasons.forEach((r,i)=>{score+=r.weight/(i+1);});
+  for(const seen of profile.disliked){const hit=link(movie,seen);if(hit)score-=hit.score*(3-seen.rating);}
+  if(profile.liked.length)score+=0.3*genre/profile.liked.length;
   return {score,reasons};
  }
  /* movies: now-playing rows already joined with catalog details. watchedIds: ids to leave out. */
- function pick(movies,records,{watchedIds,count=SHOW,offset=0,maxRuntime=0}={}){
+ function pick(movies,records,{watchedIds,count=SHOW,offset=0,maxRuntime=0,details}={}){
   const watched=watchedIds||new Set((records||[]).filter(r=>r.watched!==false).map(idOf));
-  const profile=tasteProfile(records);
+  const profile=tasteProfile(records,details);
   const seen=new Set(),pool=[];
   for(const m of movies||[]){
    const id=idOf(m);if(!id||seen.has(id)||watched.has(id)||!m.title)continue;seen.add(id);
@@ -51,14 +66,20 @@
   pool.sort((a,b)=>b.total-a.total||String(a.movie.title).localeCompare(String(b.movie.title),'ja'));
   const start=pool.length?(offset*count)%pool.length:0;
   const rotated=[...pool.slice(start),...pool.slice(0,start)];
-  return {picks:rotated.slice(0,count),personal:profile.rated>0,poolSize:pool.length};
+  const picks=rotated.slice(0,count);
+  return {picks,personal:picks.some(p=>p.reasons.length>0),rated:profile.rated>0,poolSize:pool.length};
  }
- function reasonText(item,personal){
+ function reasonText(item){
   const r=item.reasons[0];
-  if(r?.kind==='director')return `高く評価した監督：${r.label}`;
-  if(r?.kind==='genre')return `${r.label}を高く評価しているあなたに`;
+  if(r){
+   const seen=`「${r.title}」を★${r.rating}にしたあなたに`;
+   if(r.kind==='director')return `${seen}。同じ${r.label}監督`;
+   if(r.kind==='theme')return `${seen}。題材が近い作品`;
+   if(r.kind==='cast')return `${seen}。${r.label}が出演`;
+   return r.title?seen:'高く評価した作品の関連作';
+  }
   const m=item.movie,s=Number(m.score);
-  if(s>0&&Number(m.votes)>=30)return `評価 ${s.toFixed(1)}${personal?'':'・いま人気'}`;
+  if(s>0&&Number(m.votes)>=30)return `話題作・評価 ${s.toFixed(1)}`;
   return 'いま上映中';
  }
  async function loadJson(name){const r=await root.fetch('data/'+name,{signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error(name);return r.json();}
@@ -67,6 +88,7 @@
   const state=root.CinelvaNowPlaying?.snapshotState?.(np);
   if(state!=='fresh')return [];
   const details=new Map();for(const row of theatrical.movies||[])if(row.id!=null)details.set(String(row.id),row);
+  state_details=details;
   return (np.movies||[]).map(m=>{const d=details.get(String(m.id))||{};return {...m,director:m.director||d.director||'',genres:list(m.genres).length?m.genres:list(d.genres),runtime:m.runtime||d.runtime||0};});
  }
  function readRecords(){try{return root.CinelvaLibraryRecords?.all?.()||[];}catch{return [];}}
@@ -107,7 +129,7 @@
   section.append(el(doc,'p','wpKicker','THIS WEEKEND'),el(doc,'h2','','今週末これ観よう'));
   const res=state.result;
   if(!res||!res.picks.length){section.append(el(doc,'p','wpLead',state.loaded?'いま候補を出せる上映中の作品がありません。':'読み込み中…'));return;}
-  section.append(el(doc,'p','wpLead',res.personal?'上映中の作品から、あなたの評価をもとに選びました。':'上映中の高評価作品です。作品に評価を付けると、好みに合わせて選びます。'));
+  section.append(el(doc,'p','wpLead',res.personal?'上映中の作品を、高く評価した作品と比べて選びました。':res.rated?'評価した作品とつながる上映作がないため、話題作を出しています。':'上映中の話題作です。作品に評価を付けると、好みに合わせて選びます。'));
   const [first,...rest]=res.picks,fm=first.movie,fp=posterOf(fm);
   section.style.setProperty('--wp-bg',fp?`url("${String(fp).replace(/["\\\n]/g,'')}")`:'none');
   const hero=el(doc,'div','wpHero');
@@ -139,8 +161,8 @@
   tools.append(other,short);section.append(tools);
  }
  function update(section,state){
-  state.result=pick(state.movies,state.records,{offset:state.offset,maxRuntime:state.maxRuntime});
-  if(!state.result.picks.length&&state.maxRuntime){state.maxRuntime=0;state.offset=0;state.result=pick(state.movies,state.records,{});}
+  state.result=pick(state.movies,state.records,{offset:state.offset,maxRuntime:state.maxRuntime,details:state_details});
+  if(!state.result.picks.length&&state.maxRuntime){state.maxRuntime=0;state.offset=0;state.result=pick(state.movies,state.records,{details:state_details});}
   render(section,state);
  }
  async function mount(section){

@@ -130,7 +130,7 @@ class NowPlayingUpdateTests(unittest.TestCase):
                 return io.BytesIO(json.dumps(data).encode())
             with patch.object(self.module,'ROOT',root),patch.dict(self.module.os.environ,{'TMDB_API_KEY':'synthetic-test-key'}),patch.object(self.module.urllib.request,'urlopen',urlopen),contextlib.redirect_stdout(io.StringIO()):
                 self.module.main()
-            path,query=called[-1];self.assertEqual(path,'/3/discover/movie')
+            path,query=[c for c in called if not c[0].startswith('/3/movie/1')][-1];self.assertEqual(path,'/3/discover/movie')
             self.assertEqual(query,{'api_key':['synthetic-test-key'],'language':['ja-JP'],'region':['JP'],'page':['1'],'include_adult':['false'],'include_video':['false'],'sort_by':['popularity.desc'],'with_release_type':['2|3'],'release_date.gte':['2026-09-16'],'release_date.lte':['2026-10-28']})
             result=json.loads((root/'data/now_playing.json').read_text());self.assertTrue(result['complete']);self.assertEqual(result['movies'][0]['id'],11)
 
@@ -141,5 +141,15 @@ class NowPlayingUpdateTests(unittest.TestCase):
             with self.assertRaises(ValueError):self.module.refresh(target,lambda n:self.page(1,[dict(self.film(1),id='bad')]),NOW,fetch_equivalent=forbidden)
             self.assertEqual(target.read_bytes(),b'previous')
 
+
+class NowPlayingSignalTests(unittest.TestCase):
+    def test_failed_lookup_keeps_previous_signals_and_never_raises(self):
+        from scripts.update_now_playing import add_signals
+        movies=[{'id':1},{'id':2}]
+        def fetch(identity):
+            if identity==2:raise OSError('down')
+            return {'recommendations':{'results':[{'id':9}]},'credits':{'crew':[{'job':'Director','name':'D'}]}}
+        add_signals(movies,fetch,[{'id':2,'related':[7]}])
+        self.assertEqual(movies,[{'id':1,'related':[9],'director':'D'},{'id':2,'related':[7]}])
 
 if __name__=='__main__':unittest.main()

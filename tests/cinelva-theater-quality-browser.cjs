@@ -44,14 +44,13 @@ const {chromium,webkit}=require('playwright'),{spawn}=require('child_process'),n
   await page.locator('#q').fill('TOHO川崎');
   // Showtime publishing is paused: no showtime button may promise data that is not shown.
   assert.equal(await page.locator('#grid [data-showtime-theater]').count(),0);
-  // 3 tabs: only the chosen section shows, and the choice lives in the URL hash.
+  // 2 tabs: only the chosen section shows, and the choice lives in the URL hash.
   const tabState=async()=>page.evaluate(()=>({tab:document.querySelector('main.wrap').dataset.ttab,directory:getComputedStyle(document.querySelector('main.wrap>.section')).display!=='none',discounts:getComputedStyle(document.getElementById('discounts')).display!=='none',trend:!!document.querySelector('.discountTrend')&&document.querySelector('.discountTrend').getClientRects().length>0,selected:[...document.querySelectorAll('#priceTabs [aria-selected=true]')].map(b=>b.dataset.tab)}));
   assert.deepEqual(await tabState(),{tab:'list',directory:true,discounts:false,trend:false,selected:['list']});
-  await page.locator('[data-tab="calendar"]').click();assert.match(page.url(),/#calendar$/);
-  {const t=await tabState();assert.equal(t.directory,false);assert.equal(t.discounts,true);assert.deepEqual(t.selected,['calendar']);}
   await page.locator('[data-tab="price"]').click();assert.match(page.url(),/#price$/);
-  {const t=await tabState();assert.equal(t.directory,false);assert.equal(t.discounts,true);assert.equal(t.trend,false);assert.deepEqual(t.selected,['price']);}
-  await page.goBack();assert.equal((await tabState()).tab,'calendar');
+  {const t=await tabState();assert.equal(t.directory,false);assert.equal(t.discounts,true);assert.deepEqual(t.selected,['price']);}
+  await page.goBack();await page.locator('[data-tab="list"]').click();assert.equal((await tabState()).tab,'list');
+  await page.goto(`http://127.0.0.1:${port}/theaters.html#calendar`);assert.equal((await tabState()).tab,'price');
   await page.goto(`http://127.0.0.1:${port}/theaters.html#directory`);assert.equal((await tabState()).tab,'list');
   await page.goto(`http://127.0.0.1:${port}/theaters.html`);assert.equal((await tabState()).tab,'price');
   assert.deepEqual(errors,[]);

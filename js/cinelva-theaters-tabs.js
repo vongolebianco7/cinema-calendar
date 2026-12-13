@@ -1,9 +1,9 @@
-/* 映画館を探す: 料金 / カレンダー / 映画館一覧 の3タブ。選択は URL のハッシュに残す。 */
+/* 映画館を探す: 料金カレンダー / 映画館一覧 の2タブ。選択は URL のハッシュに残す。 */
 (()=>{
  'use strict';
  const bar=document.getElementById('priceTabs'),main=document.querySelector('main.wrap');
  if(!bar||!main)return;
- const ids=['price','calendar','list'],alias={discounts:'price',directory:'list'};
+ const ids=['price','list'],alias={discounts:'price',directory:'list',calendar:'price'};
  const read=()=>{const h=decodeURIComponent((location.hash||'').slice(1));return ids.includes(h)?h:(alias[h]||'price');};
  const show=id=>{
   main.setAttribute('data-ttab',id);

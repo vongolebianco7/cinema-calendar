@@ -104,6 +104,12 @@ function writeLines(ctx,text,x,y,width,maxLines,size,minSize,family,weight=400,l
   const fit=fittedLines(ctx,text,width,maxLines,size,minSize,family,weight,oneLine);
   ctx.font=`${weight} ${fit.size}px ${family}`;
   fit.lines.forEach((line,i)=>ctx.fillText(line,x,y+i*fit.size*lineHeight));
+  /* 見出し(タイトルとひとこと)が実際に描かれた範囲。編集枠をこの大きさに合わせる */
+  const box=window.artworkHeadingBox;
+  if(box&&ctx.textAlign==='center'&&fit.lines.length){
+    const half=Math.max(...fit.lines.map(line=>ctx.measureText(line).width))/2,bottom=y+(fit.lines.length-1)*fit.size*lineHeight+fit.size*1.1;
+    box.left=Math.min(box.left,x-half);box.right=Math.max(box.right,x+half);box.top=Math.min(box.top,y);box.bottom=Math.max(box.bottom,bottom);
+  }
   return fit.lines.length*fit.size*lineHeight;
 }
 function drawMedal(ctx,x,y,rank,theme,scale=1){
@@ -373,6 +379,7 @@ function drawArtwork(movies){
   ctx.textBaseline='top';ctx.fillStyle=p.fg;
   const title=artValue('title').trim()||'私の2026年ベスト10';
   ctx.textAlign='center';
+  window.artworkHeadingBox={left:w,right:0,top:h,bottom:0};
   const titleHeight=writeLines(ctx,title,w/2,metrics.titleY,inner*.78,2,metrics.titleSize,40,font.title,font.titleWeight,1.04,true);
   const titleBottom=metrics.titleY+titleHeight;
   const titleToListGap=shape==='portrait'?(theme==='minimal'?72:78):70;

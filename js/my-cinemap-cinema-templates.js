@@ -119,6 +119,7 @@
     window.artworkHeaderBottom=listTop;
     if(theme!=='christmas')drawContentScrim(ctx,w,h,p,listTop,listBottom,columns);
     ctx.save();ctx.shadowColor='rgba(0,0,0,0)';ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;ctx.textBaseline='top';ctx.fillStyle=p.fg;ctx.textAlign='center';
+    window.artworkHeadingBox={left:w,right:0,top:h,bottom:0};
     writeLines(ctx,title,w/2,metrics.titleY,inner*.76,2,metrics.titleSize*fontScale,40*fontScale,font.title,font.titleWeight,1.04,true);
     if(note){ctx.fillStyle=p.muted;ctx.globalAlpha=.96;writeLines(ctx,note,w/2,noteY,inner*.76,2,52*fontScale,40*fontScale,artSans,noteTextWeight);ctx.globalAlpha=1;ctx.fillStyle=p.fg}
     ctx.textAlign='left';

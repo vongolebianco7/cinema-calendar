@@ -109,7 +109,7 @@
     thumbSig=sig;
     const seq=++thumbSeq,thumbs=visibleThumbs().filter(c=>!c.dataset.drawn),real=$('artCanvas'),themeInput=$('theme');
     if(!real||!themeInput||!thumbs.length)return;
-    const original=themeInput.value,keep={cells:window.artworkCells,header:window.artworkHeaderBottom};
+    const original=themeInput.value,keep={cells:window.artworkCells,header:window.artworkHeaderBottom,heading:window.artworkHeadingBox};
     const work=document.createElement('canvas');work.width=1600;work.height=2000;work.style.display='none';
     let i=0;
     const step=()=>{
@@ -122,7 +122,7 @@
       requestAnimationFrame(step);
     };
     let restored=false;
-    function restore(){if(restored)return;restored=true;window.artworkCells=keep.cells;window.artworkHeaderBottom=keep.header;try{window.drawArtwork(picks)}catch{}}
+    function restore(){if(restored)return;restored=true;window.artworkCells=keep.cells;window.artworkHeaderBottom=keep.header;window.artworkHeadingBox=keep.heading;try{window.drawArtwork(picks)}catch{}}
     requestAnimationFrame(step);
   }
   rail.addEventListener('scroll',()=>{if(tab==='template')scheduleThumbs()},{passive:true});

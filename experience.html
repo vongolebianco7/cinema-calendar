@@ -512,9 +512,9 @@ clip-path:none!important;border-radius:14px 14px 0 0;filter:drop-shadow(0 -8px 1
 <section class="section expSection expTabPanel" id="aspect" data-exp-panel="recommend">
  <div class="sectionHead"><h2>上映方式を比べる</h2></div>
  <div class="ratioSlider" id="ratioSlider">
-  <div class="ratioStageValue"><strong id="ratioSliderName">IMAXレーザー/GT</strong><span id="ratioSliderValue">1.43:1</span></div>
-  <div class="ratioPresets"><button type="button" data-v="0" aria-pressed="false">通常</button><button type="button" data-v="1" aria-pressed="false">Dolby<br>Cinema</button><button type="button" data-v="2" aria-pressed="false">IMAX<br>デジタル</button><button type="button" data-v="3" aria-pressed="false">IMAX<br>レーザー</button><button type="button" data-v="4" aria-pressed="true">IMAX GT</button><button type="button" data-v="5" aria-pressed="false">4DX</button><button type="button" data-v="6" aria-pressed="false"><span>MX</span><span>4D</span></button><button type="button" data-v="7" aria-pressed="false">ScreenX</button></div>
-  <div class="ratioStage lookLaser" data-v="4"></div>
+  <div class="ratioStageValue"><strong id="ratioSliderName">通常上映</strong><span id="ratioSliderValue">2.39:1の場合</span></div>
+  <div class="ratioPresets"><button type="button" data-v="0" aria-pressed="true">通常</button><button type="button" data-v="1" aria-pressed="false">Dolby<br>Cinema</button><button type="button" data-v="2" aria-pressed="false">IMAX<br>デジタル</button><button type="button" data-v="3" aria-pressed="false">IMAX<br>レーザー</button><button type="button" data-v="4" aria-pressed="false">IMAX GT</button><button type="button" data-v="5" aria-pressed="false">4DX</button><button type="button" data-v="6" aria-pressed="false"><span>MX</span><span>4D</span></button><button type="button" data-v="7" aria-pressed="false">ScreenX</button></div>
+  <div class="ratioStage lookNormal" data-v="0"></div>
   <div class="fxChips" id="fxChips" role="group" aria-label="4D演出" hidden></div>
   <div class="fmtSeatPrice" id="fmtSeatPrice" style="scroll-margin-top:72px"></div>
   <div class="fmtLinks" id="fmtLinks"><span id="theater-seat-guide"></span>
@@ -671,13 +671,13 @@ input.addEventListener('input',()=>{selectedMovie=null;renderSeq++;renderSelecte
 <script>
 (()=>{const root=document.getElementById('ratioSlider');if(!root)return;const $=q=>root.querySelector(q),val=$('#ratioSliderValue'),name=$('#ratioSliderName'),stage=$('.ratioStage'),links=root.querySelectorAll('#fmtLinks a'),chips=[...root.querySelectorAll('.ratioPresets button')];
 const list=[['通常上映',2.39,'lookNormal','5.1 / 7.1ch','なし','s71',''],['Dolby Cinema',2.39,'lookDolby','Dolby Atmos 最大64台','なし','atmos','Dolby Cinema'],['IMAX(デジタル)',1.9,'lookDigital','6ch','なし','s6','IMAX'],['IMAXレーザー',1.9,'lookLaser','主に12ch','なし','s12','IMAX'],['IMAXレーザー/GT',1.43,'lookLaser','12ch','なし','s12','IMAX GT'],['4DX',2.39,'lookPlain','5.1 / 7.1chなど','揺れ・風・水・光','s71 mute','4DX'],['MX4D',2.39,'lookPlain','5.1 / 7.1chなど','細かな揺れ・風・水','s71 mute','MX4D'],['ScreenX',2.39,'lookPlain','5.1 / 7.1chなど','左右の壁まで映像','s71 mute','SCREENX']];
-let v=4;
+let v=0;try{const saved=Number(sessionStorage.getItem('cinelvaFormat'));if(Number.isInteger(saved)&&saved>=0&&saved<8)v=saved}catch(e){}
 function seatPrice(){const G=window.CinelvaFormatGuide,box=$('#fmtSeatPrice');if(!G||!box)return;const map=[['standard',''],['dolby_cinema','dolby_cinema'],['imax','imax'],['imax','imax'],['imax','imax'],['motion','4dx'],['motion','mx4d'],['screenx','screenx']][v],seat=G.SEATS.find(x=>x.key===map[0]),gen=G.priceRange('general',map[1]),svc=G.priceRange('service',map[1]),late=G.priceRange('late',map[1]),sc=G.SURCHARGES.find(x=>x.key===map[1]),f=r=>r.min.toLocaleString('ja-JP')+(r.max!==r.min?'〜'+r.max.toLocaleString('ja-JP'):'')+'円';box.innerHTML='<div><h4>おすすめの席</h4>'+G.seatMap(seat)+'<p class="seatNote">'+seat.text+'</p></div><div><h4>料金の目安</h4><dl><div><dt>一般</dt><dd>'+f(gen)+'</dd></div><div><dt>サービスデー等</dt><dd>'+f(svc)+'</dd></div><div><dt>レイトショー</dt><dd>'+f(late)+'</dd></div></dl><p class="priceNote">'+(v===4?'IMAX GTの劇場は+800円。':sc&&sc.note?sc.note+'。':'')+'劇場・作品で変わります。</p></div>'}
-function update(){const [label,r,look,sound,,,fmt]=list[v],kind=v===5?' is4dx':v===6?' isMx4d':v===7?' isScreenx':'';name.textContent=label;val.textContent=v>=5?'':r.toFixed(2)+':1'+(v?'':'の場合');stage.className='ratioStage '+look+kind;stage.dataset.v=v;
+function update(){try{sessionStorage.setItem('cinelvaFormat',v)}catch(e){}const [label,r,look,sound,,,fmt]=list[v],kind=v===5?' is4dx':v===6?' isMx4d':v===7?' isScreenx':'';name.textContent=label;val.textContent=v>=5?'':r.toFixed(2)+':1'+(v?'':'の場合');stage.className='ratioStage '+look+kind;stage.dataset.v=v;
 const info=$('#fmtSound');if(info)info.textContent=sound;else root.dataset.sound=sound;seatPrice();links.forEach(a=>a.hidden=a.dataset.fmt!==fmt);chips.forEach(c=>c.setAttribute('aria-pressed',String(Number(c.dataset.v)===v)))}
 chips.forEach(c=>c.addEventListener('click',()=>{v=Number(c.dataset.v);update()}));update();
 window.showFormat=n=>{v=n;update()};
 const q=new URLSearchParams(location.search),alias={standard:0,dolby_cinema:1,imax:3,'4dx':5,mx4d:6,screenx:7}[q.get('format')]??{visual:1,special:5,screenx:7}[q.get('tab')||location.hash.slice(1)];if(alias!==undefined)window.showFormat(alias)})();
 </script>
-<script src="js/cinelva-fourd-effects.js?v=20261213-fine2"></script><script src="js/cinelva-format-3d.js?v=20261213-wall2" defer></script>
+<script src="js/cinelva-fourd-effects.js?v=20261213-fine2"></script><script src="js/cinelva-format-3d.js?v=20261213-imax" defer></script>
 <script src="js/cinelva-phrase-break.js?v=20261211"></script></body></html>

@@ -36,9 +36,13 @@ const F = [
 /* 音の迫力(弾ける光の大きさ)。通常を控えめに、音響を売りにする方式ほど大きく見せる */
 [.5, 1, .75, 1, 1, .65, .65, .55].forEach((p, i) => { F[i].power = p; });
 /* 客席の大きさと数は方式でそろえる。4DXとMX4Dは座席が大きく数が少ないので別にする */
-[.74, .74, .74, .74, .74, 1, 1, .74].forEach((k, i) => { F[i].seat = k; });
-const rowsOf = k => { const a = .058 * k, b = .074 * k, c = .094 * k, y0 = .022 + a * .35, y1 = y0 + a * 1.2, y2 = y1 + b * 1.2; return [{ y: y0, s: a }, { y: y1, s: b }, { y: y2, s: c }]; };
-const seatsHeight = k => { const last = rowsOf(k)[2]; return last.y + last.s * 1.36; };
+[.74, .74, .62, .62, .62, 1, 1, .74].forEach((k, i) => { F[i].seat = k; });
+const rowsOf = k => {
+  const sizes = (k < .7 ? [.052, .062, .076, .094] : [.058, .074, .094]).map(n => n * k);
+  let y = .022 + sizes[0] * .35;
+  return sizes.map((s, i) => { if (i) y += sizes[i - 1] * 1.2; return { y, s }; });
+};
+const seatsHeight = k => { const last = rowsOf(k).at(-1); return last.y + last.s * 1.36; };
 const lerp = (a, b, k) => a + (b - a) * k;
 /* 動き回る効果音の位置。天井のある方式だけ、頭の上まで持ち上がる */
 function flight(fmt, t) {
@@ -93,22 +97,23 @@ const canvas = box.querySelector('canvas'), screenCtx = canvas.getContext('2d'),
 /* 客席は別の画像に描いておくことがあるので、描き先は切り替えられる */
 let ctx = screenCtx, stands = null;
 /* ---------- 方式の解説(番号は画角ボタンの data-v と同じ) ---------- */
+/* 解説は映像(体感)と音響をそれぞれ2行まで */
 const GUIDE = [
   [['映像', '劇場の標準スクリーン', '横長の作品は2.39:1'], ['音響', '5.1chや7.1ch', '正面と左右・後ろの壁から鳴る']],
-  [['映像', 'Dolby Vision', '黒が深く、明暗の差が大きい'], ['音響', 'Dolby Atmos', '天井にもスピーカーがある', '音が頭の上を通る']],
+  [['映像', 'Dolby Vision', '黒が深く、明暗の差が大きい'], ['音響', 'Dolby Atmos', '天井からも鳴り、頭上を音が通る']],
   [['映像', '2Kプロジェクター2台', '画角は最大1.90:1'], ['音響', '6ch', '正面の上にもスピーカー']],
-  [['映像', '4Kレーザー', 'デジタルより精細で明るい', '画角は最大1.90:1'], ['音響', '主に12ch(一部は6ch)', '横と天井にスピーカーが増える']],
-  [['映像', '4Kレーザー2台の大型画面', '最大1.43:1', '1.43になるのは対応作品の一部の場面'], ['音響', '12ch', '天井からも鳴る']],
-  [['体感', '4席一組の座席が動く', '風・水・香り・煙・光', '水は手元で切れる'], ['音響', '劇場の音響設備で鳴る']],
-  [['体感', '座席が動く', '風・霧状の水・香り・ストロボ', '首元や顔にも風'], ['音響', '劇場の音響設備で鳴る']],
-  [['映像', '正面と左右の壁の3面', '視界の約270度に広がる', '左右に映るのは一部の場面'], ['音響', '劇場によって異なる', 'Dolby Atmos併設の劇場もある']]
+  [['映像', '4Kレーザーで精細・明るい', '画角は最大1.90:1'], ['音響', '主に12ch(一部は6ch)', '横と天井にスピーカーが増える']],
+  [['映像', '4Kレーザー2台の大型画面', '1.43:1は対応作品の一部の場面'], ['音響', '12ch', '天井からも鳴る']],
+  [['体感', '4席一組の座席が動く', '風・水・香り・煙・光'], ['音響', '劇場の音響設備で鳴る']],
+  [['体感', '座席が動き、首元や顔にも風', '霧状の水・香り・ストロボ'], ['音響', '劇場の音響設備で鳴る']],
+  [['映像', '正面と左右の壁の3面', '左右に映るのは一部の場面'], ['音響', '劇場によって異なる', 'Dolby Atmos併設の劇場もある']]
 ];
 const note = document.createElement('dl');
 note.className = 'fmtGuide';
 stage.after(note);
 function explain(i) {
-  const extra = blow && isImax(i) ? [['拡大上映', 'IMAX向けに作られていない作品', '通常と同じ絵を大きく映すだけ', '上下に黒い縁が残る']] : [];
-  note.replaceChildren(...GUIDE[i].concat(extra).map(([term, ...lines]) => {
+  const rows = blow && isImax(i) ? [['映像', '通常と同じ絵を大きく映すだけ', '上下に黒い縁が残る'], GUIDE[i][1]] : GUIDE[i];
+  note.replaceChildren(...rows.map(([term, ...lines]) => {
     const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
     dt.textContent = term;
     dd.append(...lines.map(text => { const line = document.createElement('span'); line.textContent = text; return line; }));
@@ -472,8 +477,8 @@ function seats(W, H, floor, moving, size, span = 1) {
   const rows = rowsOf(size), aisles = [.13, .87];
   rows.forEach((row, i) => {
     const top = floor + W * (row.y + row.s * 1.12);
-    shape([[0, top], [W, top], [W, H], [0, H]], shade(top, top + W * .12, [['#232832', '#2b303b', '#333946'][i], '#181b23']));
-    ctx.fillStyle = ['#323845', '#414857', '#515969'][i]; ctx.fillRect(0, top, W, Math.max(2, W * .007));
+    shape([[0, top], [W, top], [W, H], [0, H]], shade(top, top + W * .12, [['#202530', '#232832', '#2b303b', '#333946'].slice(-rows.length)[i], '#181b23']));
+    ctx.fillStyle = ['#2a303c', '#323845', '#414857', '#515969'].slice(-rows.length)[i]; ctx.fillRect(0, top, W, Math.max(2, W * .007));
     for (const k of aisles) {
       glow(W * k, top + W * .004, W * .018, 'rgba(255,196,90,.85)', 'rgba(255,196,90,0)');
       block(W * k - W * .004, top, W * .008, W * .006, W * .002, '#ffd88a');
@@ -575,9 +580,9 @@ function drawSpeakers(fmt, levels, playing) {
   /* あなたの席はスピーカー(黄・水色)と違う落ち着いた赤みの色で、いちばん上に描く */
   const me = at(EAR);
   c.fillStyle = '#e8877a'; c.strokeStyle = '#1a0f10'; c.lineWidth = 3;
-  c.beginPath(); c.arc(me[0], me[1], 6, 0, 7); c.stroke(); c.fill();
-  c.font = '800 11px system-ui'; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 4;
-  c.strokeText('あなたの席', me[0], me[1] + 18); c.fillText('あなたの席', me[0], me[1] + 18);
+  c.beginPath(); c.arc(me[0], me[1], 3.5, 0, 7); c.stroke(); c.fill();
+  c.font = '700 9.5px system-ui'; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 3;
+  c.strokeText('あなたの席', me[0], me[1] + 13); c.fillText('あなたの席', me[0], me[1] + 13);
 }
 
 /* 弾ける光: 放射状の筋と火花 */

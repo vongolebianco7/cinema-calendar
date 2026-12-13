@@ -67,7 +67,7 @@ const fx = document.getElementById('fxChips');
 if (fx) stage.append(fx);
 const room3d = document.createElement('div');
 room3d.className = 'spkWin';
-room3d.innerHTML = '<div class="spkHead"><p class="f3dSound" id="fmtSound"></p><p class="f3dNow" aria-live="polite"></p></div><canvas class="spkCanvas" role="img" aria-label="劇場を斜めうしろから見たスピーカーの配置と音の動き"></canvas>';
+room3d.innerHTML = '<div class="spkHead"><p class="spkTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9q2.2 3 0 6M18.6 6.5q4.2 5.5 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>音響</b><span class="spkWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></p><p class="f3dSound" id="fmtSound"></p><p class="f3dNow" aria-live="polite"></p></div><canvas class="spkCanvas" role="img" aria-label="劇場を斜めうしろから見たスピーカーの配置と音の動き"></canvas>';
 /* 方式のボタンは左に小さくまとめ、右に立体図を置く */
 const top = document.createElement('div');
 top.className = 'f3dTop';
@@ -78,6 +78,27 @@ const spk = room3d.querySelector('.spkCanvas'), sctx = spk.getContext('2d');
 const canvas = box.querySelector('canvas'), screenCtx = canvas.getContext('2d'), nowLabel = room3d.querySelector('.f3dNow');
 /* 客席は別の画像に描いておくことがあるので、描き先は切り替えられる */
 let ctx = screenCtx, stands = null;
+/* ---------- 方式の解説(番号は画角ボタンの data-v と同じ) ---------- */
+const GUIDE = [
+  [['映像', '劇場の標準的なスクリーン。横長の作品は2.39:1で映る'], ['音響', '5.1chや7.1ch。正面と左右・後ろの壁から鳴る']],
+  [['映像', 'Dolby Vision。黒が深く沈み、明暗の差が大きい'], ['音響', 'Dolby Atmos。天井にもスピーカーがあり、音が頭の上を通る']],
+  [['映像', '2Kプロジェクター2台。画角は最大1.90:1'], ['音響', '6ch。正面の上にもスピーカーがある']],
+  [['映像', '4Kレーザー。画角は1.90:1までで、デジタルより精細で明るい'], ['音響', '主に12ch。横と天井にスピーカーが増える(一部の劇場は6ch)']],
+  [['映像', '4Kレーザー2台の大型スクリーン。最大1.43:1で、その画角になるのは対応作品の一部の場面'], ['音響', '12ch。天井からも鳴る']],
+  [['体感', '4席一組の座席が前後・左右・上下に動き、風・水・香り・煙・光が加わる。水は手元で切れる'], ['音響', '劇場の音響設備で鳴る(5.1ch / 7.1chなど)']],
+  [['体感', '座席の動きに、風・霧状の水・香り・ストロボが加わる。首元や顔への風もある'], ['音響', '劇場の音響設備で鳴る(5.1ch / 7.1chなど)']],
+  [['映像', '正面と左右の壁の3面(約270度)。左右に映るのは一部の場面だけ'], ['音響', '劇場によって異なる。Dolby Atmosを併せた劇場もある']]
+];
+const note = document.createElement('dl');
+note.className = 'fmtGuide';
+stage.after(note);
+function explain(i) {
+  note.replaceChildren(...GUIDE[i].map(([term, text]) => {
+    const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
+    dt.textContent = term; dd.textContent = text; row.append(dt, dd); return row;
+  }));
+}
+
 /* ---------- 状態 ---------- */
 let v = Number(stage.dataset.v || 4), visible = true, frame = 0;
 /* 画面の境目が画像の端に見えないよう、スクリーンのまわりに壁・天井・床を少しだけ描く。長さは横幅を1とした値 */
@@ -96,11 +117,11 @@ function loadImage() {
   if (imageAsked) return;
   const m = getComputedStyle(document.documentElement).getPropertyValue('--aspect-base').match(/url\(["']?(.*?)["']?\)\s*$/);
   if (!m) return;
-  imageAsked = true; image.onload = () => { coarse = film = null; draw(); }; image.src = m[1];
+  imageAsked = true; image.onload = () => { coarse = film = env = plate = null; draw(); }; image.src = m[1];
 }
 
 /* スクリーンの映像は1枚の画像から毎回描き起こす: ゆっくり寄るカメラ、水の揺らぎ、差し込む光、泡、横切る魚 */
-let film = null, plate = null;
+let film = null, plate = null, env = null;
 /* クジラ・ダイバー・カメは画像から切り抜いた別レイヤー。[左, 上] は元の画像上の位置 */
 const CAST = { whale: [368, 2], diver: [513, 468], turtle: [1235, 446] };
 const layers = {};
@@ -196,6 +217,10 @@ function scene(t) {
     const sway = Math.sin(t * 1.7 + y * .016) * w * .0017 + Math.sin(t * .9 + y * .007) * w * .0012;
     c.drawImage(base, 0, (y - oy) / zoom, w, (band + 1) / zoom, ox + sway, y, dw, band + 1);
   }
+  if (F[v].sides) { /* 生き物を描く前の景色を、左右の壁用に取っておく */
+    if (!env) { env = document.createElement('canvas'); env.width = w; env.height = h; }
+    env.getContext('2d').drawImage(film, 0, 0);
+  }
   /* 泡と生き物はカメラの寄りに合わせて置く */
   c.save(); c.translate(ox, oy); c.scale(zoom, zoom);
   if (base !== image) cast(c, t);
@@ -251,15 +276,13 @@ function cover(ratio) {
   const iw = image.naturalWidth, ih = image.naturalHeight;
   return iw / ih > ratio ? [(iw - ih * ratio) / 2, 0, ih * ratio, ih] : [0, (ih - iw / ratio) / 2, iw, iw / ratio];
 }
-/* ScreenXは1枚の映像を左右の壁まで広げる。正面は中央、壁はその外側の続きで、同じ部分は映さない */
-const SIDE = .2;
-function frontCrop(fmt, ratio) {
-  const [x, y, w, h] = cover(ratio);
-  return fmt.sides ? [x + w * SIDE, y + h * SIDE, w * (1 - SIDE * 2), h * (1 - SIDE * 2)] : [x, y, w, h];
-}
+/* ScreenXは正面に通常と同じ画角を映し、左右の壁にはその外へ続く景色を広げる。
+ * 景色は生き物を除いた背景を折り返して作るので、クジラやダイバーが二重に映ることはない */
+const SIDE = .3;
+function frontCrop(fmt, ratio) { return cover(ratio); }
 /* ScreenXの左右の壁。外側ほど背が高い台形を、縦の帯に分けて貼る。wide は壁の幅、top と inner は正面の位置、outer は外側の高さ */
 function wing(src, side, W, wide, top, inner, outer) {
-  const [sx, , sw] = cover(F[v].ratio), [, sy, , sh] = frontCrop(F[v], F[v].ratio), n = 24, mid = top + inner / 2;
+  const scenery = env || src, [sx, sy, sw, sh] = cover(F[v].ratio), ih = image.naturalHeight, n = 24, mid = top + inner / 2;
   wide -= 5; /* 正面の枠とほぼ接して、左右が手前へ回り込む */
   /* 帯の段差が出ないよう、壁の台形で切り抜いてから貼る */
   ctx.save(); ctx.beginPath();
@@ -267,9 +290,12 @@ function wing(src, side, W, wide, top, inner, outer) {
   ctx.moveTo(edge, mid - inner / 2); ctx.lineTo(far0, mid - outer / 2); ctx.lineTo(far0, mid + outer / 2); ctx.lineTo(edge, mid + inner / 2); ctx.closePath(); ctx.clip();
   for (let i = 0; i < n; i++) {
     const k = i / n, h = inner + (outer - inner) * (i + 1) / n + 2, x = side < 0 ? wide - (k * wide) - wide / n : W - wide + k * wide;
-    const from = side < 0 ? sx + sw * SIDE * (1 - (i + 1) / n) : sx + sw * (1 - SIDE + SIDE * k);
-    ctx.drawImage(src, from, sy, sw * SIDE / n, sh, x, mid - h / 2, wide / n + .6, h);
-    ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = .45; ctx.drawImage(src, from, sy, sw * SIDE / n, sh, x, mid - h / 2, wide / n + .6, h); ctx.restore();
+    /* 正面に近い側は正面の端から続き、外側ほど上下の景色も広がる */
+    const step = sw * SIDE / n, from = side < 0 ? sx + step * i : sx + sw - step * (i + 1), tall = sh + (ih - sh) * k, high = sy * (1 - k);
+    ctx.save(); ctx.translate(x + wide / n + .6, 0); ctx.scale(-1, 1);
+    ctx.drawImage(scenery, from, high, step, tall, 0, mid - h / 2, wide / n + .6, h);
+    ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = .35; ctx.drawImage(scenery, from, high, step, tall, 0, mid - h / 2, wide / n + .6, h);
+    ctx.restore();
   }
   ctx.restore();
   /* 縁のデザインは正面のスクリーンと同じ(黒い縁と細い枠)。手前側は画面の外まで続く */
@@ -449,7 +475,7 @@ function drawSpeakers(fmt, levels, playing) {
   /* 部屋の中心を軸に回し、斜め上うしろから見下ろす */
   const at = ([x, y, z]) => {
     const xr = x * cy - z * sy, zr = x * sy + z * cy, yc = y - 4;
-    const depth = 34 - zr * cp - yc * sp, f = Math.min(W * 1.02, H * 1.45) * 1.3 / depth;
+    const depth = 34 - zr * cp - yc * sp, f = Math.min(W * 1.02, H * 1.45) * 1.18 / depth;
     return [W / 2 + xr * f, H * .5 - (yc * cp - zr * sp) * f, depth, f];
   };
   const path = (pts, fill, stroke, width) => {
@@ -531,6 +557,7 @@ function comet(fmt, at, path) {
     c.fillStyle = 'rgba(255,255,255,' + (i ? (.5 * (1 - i / 15)).toFixed(2) : '1') + ')';
     c.beginPath(); c.arc(q[0], q[1], i ? 4.5 * (1 - i / 18) : 6, 0, 7); c.fill();
   }
+  c.fillStyle = '#fff'; c.font = '800 12px system-ui'; c.textAlign = 'center'; c.fillText('音', p[0], p[1] - 14);
   c.strokeStyle = overheadOf(fmt) && here[1] > 5 ? '#6ff0ff' : '#ffd45c'; c.lineWidth = 2; c.beginPath(); c.arc(p[0], p[1], 9, 0, 7); c.stroke();
 }
 
@@ -585,9 +612,10 @@ const wakeDraw = () => { if (!frame) frame = requestAnimationFrame(tick); };
 
 /* ---------- 操作 ---------- */
 stage.addEventListener('fxmotion', e => { motion = e.detail; wakeDraw(); });
-new MutationObserver(() => { const next = Number(stage.dataset.v); if (next !== v) { v = next; motion = { roll: 0, bob: 0 }; } wakeDraw(); }).observe(stage, { attributes: true, attributeFilter: ['data-v'] });
+new MutationObserver(() => { const next = Number(stage.dataset.v); if (next !== v) { v = next; motion = { roll: 0, bob: 0 }; explain(v); } wakeDraw(); }).observe(stage, { attributes: true, attributeFilter: ['data-v'] });
 new MutationObserver(() => { imageAsked = false; loadImage(); wakeDraw(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 if ('IntersectionObserver' in window) new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) wakeDraw(); }).observe(stage);
 if ('ResizeObserver' in window) new ResizeObserver(wakeDraw).observe(box);
+explain(v);
 wakeDraw();
 })();

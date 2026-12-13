@@ -61,3 +61,17 @@ html[data-theme] body .ratioSlider .f3dTop .ratioPresets button[data-v][aria-pre
 :root:root body .ratioSlider .f3dTop .ratioPresets button[data-v][data-v="6"] span{color:#4bb8f5}
 :root:root body .ratioSlider .f3dTop .ratioPresets button[data-v][data-v="6"] span+span{color:#fff}
 :root:root body .ratioSlider .f3dTop .ratioPresets button[data-v][data-v="7"]{background:#000!important;color:#fff!important;border:1px solid #444!important}
+
+/* 右の枠は音響の図だと分かる見出しを置く */
+.ratioSlider .spkHead .spkTitle{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 2px;color:#fff;font:800 15px/1.2 system-ui}
+.spkTitle svg{width:18px;height:18px}
+.spkWave{display:inline-flex;align-items:center;gap:2px;height:14px}
+.spkWave i{width:3px;height:100%;border-radius:2px;background:#ffd45c;animation:spkWave .7s ease-in-out infinite alternate}
+.spkWave i:nth-child(2){animation-delay:-.5s}.spkWave i:nth-child(3){animation-delay:-.2s}.spkWave i:nth-child(4){animation-delay:-.6s}.spkWave i:nth-child(5){animation-delay:-.35s}
+@keyframes spkWave{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.spkWave i{animation:none}}
+/* 方式の解説 */
+.ratioSlider .fmtGuide{display:grid;gap:8px;margin:12px 0 0}
+.ratioSlider .fmtGuide div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:baseline}
+.ratioSlider .fmtGuide dt{font:800 13px/1.6 system-ui;color:var(--fg-sub,var(--text))}
+.ratioSlider .fmtGuide dd{margin:0;font-size:14px;line-height:1.6;color:var(--text)}

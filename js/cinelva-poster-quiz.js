@@ -571,8 +571,10 @@
       const maxScore = questions.length * POINTS_PER_POSTER;
       const rate = maxScore ? totalScore / maxScore : 0;
       const rank = rate >= 0.9 ? '映画博士' : rate >= 0.7 ? '映画通' : rate >= 0.4 ? '映画好き' : '名画開拓中';
-      const shareText = 'Cinelva ポスタークイズ：' + totalScore + ' / ' + maxScore + '点、' +
-        correctCount + ' / ' + questions.length + '問正解。あなたは「' + rank + '」！';
+      // No titles or posters, so sharing never spoils an answer.
+      const marks = questions.map((_, index) => outcomes[index]?.state === 'correct' ? '○' : '×').join('');
+      const shareText = 'Cinelva ポスタークイズ ' + totalScore + ' / ' + maxScore + '点（' +
+        correctCount + ' / ' + questions.length + '問正解）\n' + marks + '\nhttps://cinelva.app/poster-quiz.html';
       container.replaceChildren();
       const result = el('section', 'posterQuizResult');
       const total = el('p', 'posterQuizResultScore', totalScore + ' / ' + maxScore + ' 点');

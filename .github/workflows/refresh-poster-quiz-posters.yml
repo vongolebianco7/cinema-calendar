@@ -1,4 +1,4 @@
-name: Refresh poster quiz posters (one-off)
+name: Refresh poster quiz posters (one-off, 800 films)
 on:
   push:
     branches: [claude/poster-quiz-pick-answer]

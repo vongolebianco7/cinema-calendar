@@ -9,7 +9,7 @@ const diagnosis = require('../js/house-diagnosis.js');
 test('ポスタークイズは古い画面部品を再利用しないようHTMLを再検証し、実行部品とカタログを版指定する', () => {
   const html = fs.readFileSync(path.join(__dirname, '../poster-quiz.html'), 'utf8');
   const headers = fs.readFileSync(path.join(__dirname, '../_headers'), 'utf8');
-  assert.match(html, /cinelva-poster-quiz\.js\?v=20261214-retry1/);
+  assert.match(html, /cinelva-poster-quiz\.js\?v=20261214-share1/);
   assert.match(html, /poster-quiz-catalog\.json\?v=20261206-one-chance/);
   assert.match(html, /\.posterCanvas/);
   assert.match(html, /cache:"no-cache"/);
@@ -54,7 +54,7 @@ test('ポスター公開回数と誤答数に応じて得点を減らし、0点�
   assert.equal(quiz.scoreForAnswer(9, 9), 0);
 });
 
-test('300作品の評価の高いカタログから重複なしのランダムな10問を選ぶ', () => {
+test('カタログから重複なしのランダムな10問を選ぶ', () => {
   const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/poster-quiz-catalog.json'), 'utf8'));
   const first = quiz.pickQuestions(catalog.questions, 10, () => 0.2);
   const second = quiz.pickQuestions(catalog.questions, 10, () => 0.8);
@@ -63,16 +63,14 @@ test('300作品の評価の高いカタログから重複なしのランダム�
   assert.notDeepEqual(first.map(movie => movie.tmdbId), second.map(movie => movie.tmdbId));
 });
 
-test('ポスタークイズは1980年以降の知名度が高い作品を300件収録する', () => {
+test('ポスタークイズは1980年以降の知名度が高い作品を重複なく750件以上収録する', () => {
   const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/poster-quiz-catalog.json'), 'utf8'));
-  assert.equal(catalog.questions.length, 300);
-  assert.equal(new Set(catalog.questions.map(movie => movie.tmdbId)).size, 300);
+  assert.ok(catalog.questions.length >= 750);
+  assert.equal(catalog.selection.total, catalog.questions.length);
+  assert.equal(new Set(catalog.questions.map(movie => movie.tmdbId)).size, catalog.questions.length);
   assert.ok(catalog.questions.every(movie => movie.title && movie.poster.startsWith('https://image.tmdb.org/t/p/')));
-  assert.ok(catalog.questions.every(movie => Number(movie.year) >= 1980));
-  assert.ok(catalog.questions.every(movie => movie.voteAverage >= 7.3));
-  assert.ok(catalog.questions.every(movie => movie.voteCount >= (movie.market === '邦画' ? 500 : 3000)));
-  assert.equal(catalog.selection.japanese_films, 64);
-  assert.deepEqual(catalog.selection.decade_counts, { '1980s': 25, '1990s': 50, '2000s': 70, '2010s': 110, '2020s': 45 });
+  assert.ok(catalog.questions.every(movie => Number(movie.year) >= 1980 && movie.voteAverage >= 6.5));
+  assert.ok(catalog.questions.every(movie => movie.voteCount >= (movie.market === '邦画' ? 300 : 3000)));
   assert.match(catalog.source, /3,000 votes/);
 });
 

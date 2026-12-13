@@ -56,10 +56,6 @@ box.className = 'f3dBox';
 box.innerHTML = '<canvas class="f3d" role="img" aria-label="上映方式ごとのスクリーンの形"></canvas>' +
 
 stage.prepend(box);
-const bar = document.createElement('div');
-bar.className = 'f3dBar';
-bar.innerHTML = '<button type="button" class="f3dWide"></button>';
-stage.after(bar);
 /* 4D演出の切り替えは客席の上に重ねる */
 const fx = document.getElementById('fxChips');
 if (fx) stage.append(fx);
@@ -77,19 +73,15 @@ const canvas = box.querySelector('canvas'), ctx = canvas.getContext('2d'), nowLa
 /* ---------- 状態 ---------- */
 let v = Number(stage.dataset.v || 4), visible = true, frame = 0;
 /* 画面の境目が画像の端に見えないよう、スクリーンのまわりに壁・天井・床を少しだけ描く。長さは横幅を1とした値 */
-const nearFit = fmt => (fmt.sides ? { sw: .54, top: .1, bottom: .085 } : { sw: .93, top: .085, bottom: .055 });
-const boxRatio = fmt => 1 / (nearFit(fmt).top + nearFit(fmt).sw / fmt.ratio + nearFit(fmt).bottom);
 let shown = 0;
-/* 引きの視点は客席ごと後ろから見る。4DXとMX4Dは座席の動きが主役なので最初から引き */
-let wideChoice = false, motion = { roll: 0, bob: 0 };
-const wideBtn = bar.querySelector('.f3dWide');
+/* 客席は常に表示する。客席は低くまとめて、スクリーンを主役にする */
+let motion = { roll: 0, bob: 0 };
 const is4D = () => v === 5 || v === 6;
-const isWide = () => is4D() || !!wideChoice;
-/* 引きでも画面はほぼ横幅いっぱい。座席は画面の下に少し重ねる。ScreenXだけは左右の壁に広がる分をあける */
-const WIDE_SEATS = .49; /* 座席はスクリーンの下の枠にかからない位置(4D系が傾いても当たらない) */
+/* 画面はほぼ横幅いっぱい。ScreenXだけは左右の壁に広がる分をあける */
+const WIDE_SEATS = .34; /* 座席はスクリーンの下の枠にかからない位置(4D系が傾いても当たらない) */
 const wideFit = fmt => (fmt.sides ? { sw: .54, top: .1 } : { sw: .93, top: .085 });
-const wideHeight = fmt => wideFit(fmt).top + wideFit(fmt).sw / fmt.ratio + WIDE_SEATS + (fmt.sides ? .05 : 0) + (fmt.chips ? .12 : 0); /* 横幅を1とした高さ */
-const viewRatio = idx => (isWide() ? 1 / wideHeight(F[idx]) : boxRatio(F[idx]));
+const wideHeight = fmt => wideFit(fmt).top + wideFit(fmt).sw / fmt.ratio + WIDE_SEATS + (fmt.sides ? .04 : 0) + (fmt.chips ? .12 : 0); /* 横幅を1とした高さ */
+const viewRatio = idx => 1 / wideHeight(F[idx]);
 const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 const image = new Image();
 let imageAsked = false;
@@ -104,7 +96,7 @@ function loadImage() {
 let source = image, coarse = null;
 function softened() {
   if (!coarse && image.naturalWidth) {
-    const small = document.createElement('canvas'); small.width = 340; small.height = Math.round(340 * image.naturalHeight / image.naturalWidth);
+    const small = document.createElement('canvas'); small.width = 600; small.height = Math.round(600 * image.naturalHeight / image.naturalWidth);
     small.getContext('2d').drawImage(image, 0, 0, small.width, small.height);
     coarse = document.createElement('canvas'); coarse.width = image.naturalWidth; coarse.height = image.naturalHeight;
     coarse.getContext('2d').drawImage(small, 0, 0, coarse.width, coarse.height);
@@ -167,6 +159,11 @@ function chair(cx, y, s, is4d) {
     ctx.moveTo(X(-.27), Y(.27)); ctx.bezierCurveTo(X(-.34), Y(.06), X(-.24), Y(-.01), X(-.15), Y(.03));
     ctx.quadraticCurveTo(X(0), Y(-.02), X(.15), Y(.03)); ctx.bezierCurveTo(X(.24), Y(-.01), X(.34), Y(.06), X(.27), Y(.27)); ctx.quadraticCurveTo(X(0), Y(.21), X(-.27), Y(.27)); });
   for (const k of [-.15, .15]) line('rgba(255,255,255,.12)', Math.max(1, s * .012), () => { ctx.moveTo(X(k), Y(.05)); ctx.lineTo(X(k * 1.08), Y(.22)); });
+  /* スクリーンの光が頭と肩の上に当たり、革に縦のつやが出る */
+  line('rgba(150,205,255,.85)', Math.max(1, s * .022), () => { ctx.moveTo(X(-.25), Y(.06)); ctx.quadraticCurveTo(X(-.18), Y(.01), X(-.12), Y(.035)); ctx.quadraticCurveTo(X(0), Y(-.012), X(.12), Y(.035)); ctx.quadraticCurveTo(X(.18), Y(.01), X(.25), Y(.06)); });
+  const gloss = ctx.createLinearGradient(X(-.36), 0, X(.36), 0);
+  for (const [k, a] of [[0, 0], [.24, .13], [.45, 0], [.76, .06], [1, 0]]) gloss.addColorStop(k, 'rgba(190,210,240,' + a + ')');
+  fill(gloss, () => ctx.roundRect(X(-.36), Y(.3), s * .72, s * .36, s * .08));
   /* 背面の下側は樹脂のカバー。4D系はここに風と水の噴き出し口がある */
   fill(shade(Y(.66), Y(1.06), ['#15171c', '#08090c']), () => { ctx.roundRect(X(-.34), Y(.68), s * .68, s * .38, [s * .1, s * .1, s * .04, s * .04]); });
   if (is4d) for (const k of [-.13, .13]) {
@@ -236,9 +233,34 @@ function room(src, W, H, fmt) {
     if (fmt.sides) { wing(src, -1, W, x, y, sh, sh * 1.4); wing(src, 1, W, x, y, sh, sh * 1.4); }
   } else shape([[x, y], [x + sw, y], [x + sw, y + sh], [x, y + sh]], '#12466e');
   frameScreen(x, y, sw, sh);
-  const moving = is4D(), far = W * .095;
-  for (const cx of [W * .28, W * .72]) unit(cx, floor + W * (fmt.sides ? .095 : .045), far, moving);
-  unit(W / 2, floor + W * (fmt.sides ? .24 : .19), W * .2, moving);
+  seats(W, H, floor + W * (fmt.sides ? .04 : 0), is4D());
+}
+/* 奥(スクリーン側)が低く、手前の列ほど高い段床。段の縁と中央の階段に足元灯を置く */
+function seats(W, H, floor, moving) {
+  const rows = moving
+    ? [{ y: .045, s: .062, n: 4 }, { y: .115, s: .076, n: 4 }, { y: .205, s: .09, n: 4 }]
+    : [{ y: .045, s: .062, n: 5 }, { y: .115, s: .08, n: 4 }, { y: .205, s: .104, n: 3 }];
+  const aisle = W * .032; /* 中央通路の半分の幅 */
+  rows.forEach((row, i) => {
+    const top = floor + W * (row.y + row.s * 1.16), edge = ['#3a404e', '#454c5b', '#515969'][i];
+    shape([[0, top], [W, top], [W, H], [0, H]], shade(top, top + W * .1, [['#282d38', '#2d323e', '#333946'][i], '#181b23']));
+    ctx.fillStyle = edge; ctx.fillRect(0, top, W, Math.max(2, W * .007));
+    ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0, top + Math.max(2, W * .007), W, W * .006);
+    for (const side of [-1, 1]) {
+      const x = W / 2 + side * aisle;
+      glow(x, top + W * .004, W * .018, 'rgba(255,196,90,.85)', 'rgba(255,196,90,0)');
+      block(x - W * .004, top, W * .008, W * .006, W * .002, '#ffd88a');
+    }
+  });
+  rows.forEach(row => {
+    const s = W * row.s, y = floor + W * row.y, pitch = s * 1.04;
+    for (const side of [-1, 1]) {
+      const cx = W / 2 + side * (aisle + W * .006 + pitch * row.n / 2);
+      ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(cx, y + s * 1.24, pitch * row.n / 2, s * .09, 0, 0, 7); ctx.fill();
+      if (moving) unit(cx, y, s, true);
+      else for (let i = 0; i < row.n; i++) chair(cx + (i - (row.n - 1) / 2) * pitch, y, s, false);
+    }
+  });
 }
 
 /* ---------- スピーカーの立体図 ---------- */
@@ -326,37 +348,22 @@ function mix(fmt, pos) {
 }
 function draw() {
   const fmt = F[v];
-  const wide = isWide();
   if (!shown) shown = viewRatio(v);
-  stage.dataset.wide = wide ? '1' : '';
-  wideBtn.textContent = wide ? '客席を隠す' : '客席を表示';
-  wideBtn.hidden = is4D();
+  stage.dataset.wide = '1';
   stage.style.aspectRatio = String(shown);
-  const rect = box.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const rect = box.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1);
   if (!rect.width || !rect.height) return;
   if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) { canvas.width = Math.round(rect.width * dpr); canvas.height = Math.round(rect.height * dpr); }
   const W = rect.width, H = rect.height; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, W, H);
+  ctx.imageSmoothingQuality = 'high';
   loadImage();
   const now = performance.now();
-  /* 動きを減らす設定のときは止めて、置き方だけを見せる */
-  const near = nearFit(fmt), fw = W * near.sw, fh = fw / fmt.ratio, fx = (W - fw) / 2, fy = W * near.top;
-  const src = image.naturalWidth ? (fmt.soft ? softened() : image) : null;
-  if (wide) room(src, W, H, fmt);
-  else {
-    wall(W, H, H - W * near.bottom * .55);
-    if (src) {
-      ctx.drawImage(src, ...frontCrop(fmt, fw / fh), fx, fy, fw, fh);
-      tone(fmt, src, frontCrop(fmt, fw / fh), fx, fy, fw, fh);
-      if (fmt.sides) { wing(src, -1, W, fx, fy, fh, fh * 1.36); wing(src, 1, W, fx, fy, fh, fh * 1.36); }
-    } else { ctx.fillStyle = '#12466e'; ctx.fillRect(fx, fy, fw, fh); }
-    frameScreen(fx, fy, fw, fh);
-  }
+  room(image.naturalWidth ? (fmt.soft ? softened() : image) : null, W, H, fmt);
   const playing = !still.matches;
   const levels = playing ? ensemble(fmt, performance.now() / 1000) : fmt.sp.map(() => 0);
   const lit = levels.filter(l => l > .25).length;
   drawSpeakers(fmt, levels, playing);
-  bar.hidden = is4D();
   box.dataset.speakers = String(fmt.sp.length); box.dataset.lit = String(lit);
   const note = overheadOf(fmt) ? '天井からも鳴る' : '正面と壁から鳴る';
   if (nowLabel.textContent !== note) nowLabel.textContent = note;
@@ -372,8 +379,7 @@ function tick() {
 const wakeDraw = () => { if (!frame) frame = requestAnimationFrame(tick); };
 
 /* ---------- 操作 ---------- */
-wideBtn.addEventListener('click', () => { wideChoice = !isWide(); wakeDraw(); });
-stage.addEventListener('fxmotion', e => { motion = e.detail; if (isWide()) wakeDraw(); });
+stage.addEventListener('fxmotion', e => { motion = e.detail; wakeDraw(); });
 new MutationObserver(() => { const next = Number(stage.dataset.v); if (next !== v) { v = next; motion = { roll: 0, bob: 0 }; } wakeDraw(); }).observe(stage, { attributes: true, attributeFilter: ['data-v'] });
 new MutationObserver(() => { imageAsked = false; loadImage(); wakeDraw(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 if ('IntersectionObserver' in window) new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) wakeDraw(); }).observe(stage);

@@ -1,0 +1,11 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const html=fs.readFileSync(path.join(__dirname,'..','experience.html'),'utf8');
+const handler=html.match(/input\.addEventListener\('input',\(\)=>\{selectedMovie=null;[^\n]*/)[0];
+assert.ok(handler.includes('renderSelectedMovie()'),'editing the box must hide the selected film card');
+assert.ok(handler.includes('sampleHtml'),'emptying the box must bring the sample chips back');
+assert.ok(handler.includes('renderSeq++'),'a result still being computed must be dropped when the box changes');
+assert.ok(html.includes("out.addEventListener('click',e=>{const b=e.target.closest('.formatTryChip')"),'sample chips must work again after being restored');
+console.log('format finder clear: ok');

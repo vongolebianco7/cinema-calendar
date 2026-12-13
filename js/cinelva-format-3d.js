@@ -33,6 +33,8 @@ const F = [
   { name: 'MX4D', chips: 1, ratio: 2.39, sp: S71, mode: 'channel' },
   { name: 'ScreenX', ratio: 2.39, sp: S71, mode: 'channel', sides: 1 }
 ];
+/* 音の迫力(弾ける光の大きさ)。通常を控えめに、音響を売りにする方式ほど大きく見せる */
+[.5, 1, .75, 1, 1, .65, .65, .55].forEach((p, i) => { F[i].power = p; });
 const lerp = (a, b, k) => a + (b - a) * k;
 /* 動き回る効果音の位置。天井のある方式だけ、頭の上まで持ち上がる */
 function flight(fmt, t) {
@@ -99,8 +101,49 @@ let film = null, plate = null;
 /* クジラ・ダイバー・カメは画像から切り抜いた別レイヤー。[左, 上] は元の画像上の位置 */
 const CAST = { whale: [368, 2], diver: [513, 468], turtle: [1235, 446] };
 const layers = {};
-for (const name of Object.keys(CAST)) for (const key of [name, name + '-bg']) {
-  layers[key] = new Image(); layers[key].src = 'assets/scene/' + key + '.webp?v=20261213';
+for (const key of [...Object.keys(CAST).flatMap(n => [n, n + '-bg']), 'fish', 'fg-left', 'fg-right']) {
+  layers[key] = new Image(); layers[key].src = 'assets/scene/' + key + '.webp?v=20261213b';
+}
+/* 画像から切り抜いた魚。[左, 幅, 高さ]。右向き */
+const FISH = [[0, 110, 62], [114, 94, 50], [212, 92, 52], [406, 88, 44]];
+/* 群れ: [高さ, 速さ, 向き, 大きさ, 匹数, 出るタイミング] */
+const SCHOOLS = [[.30, .045, 1, .9, 7, 0], [.47, .06, -1, .6, 9, .45], [.22, .035, -1, .45, 8, .7], [.66, .085, 1, 1.5, 3, .25]];
+function schools(c, t, w, h) {
+  SCHOOLS.forEach(([level, speed, dir, size, count, start], g) => {
+    for (let i = 0; i < count; i++) {
+      const k = ((t * speed + start + (i * .37 % 1) * .22) % 1.5) - .25;
+      const x = w * (dir > 0 ? k : 1 - k), y = h * (level + ((i * .618 % 1) - .5) * .12) + Math.sin(t * 1.4 + i * 2 + g) * h * .008;
+      const [sx, fw, fh] = FISH[(i + g) % FISH.length], scale = size * (.75 + (i * .53 % 1) * .45);
+      c.save(); c.translate(x, y); c.scale(dir * scale, scale); c.rotate(Math.sin(t * 1.4 + i * 2 + g) * .07);
+      /* 尾に向かうほど大きく振る */
+      for (let at = 0; at < fw; at += 6) c.drawImage(layers.fish, sx + at, 0, 7, fh, at - fw / 2, -fh / 2 + Math.sin(t * 9 + i + at * .05) * 5 * (1 - at / fw) ** 2, 7, fh);
+      c.restore();
+    }
+  });
+}
+/* 水面の光が海底にゆらめく模様と、泡の粒は一度だけ作る */
+let caustic = null, bubble = null;
+function textures() {
+  caustic = document.createElement('canvas'); caustic.width = caustic.height = 192;
+  const cc = caustic.getContext('2d'), px = cc.createImageData(192, 192), k = Math.PI * 2 / 192;
+  for (let y = 0; y < 192; y++) for (let x = 0; x < 192; x++) {
+    const v = Math.abs(Math.sin(k * (2 * x + y) + 2 * Math.sin(k * 2 * y)) + Math.sin(k * (x - 3 * y) + 2 * Math.sin(k * 3 * x))) / 2;
+    const i = (y * 192 + x) * 4; px.data[i] = 170; px.data[i + 1] = 235; px.data[i + 2] = 255; px.data[i + 3] = 255 * (1 - v) ** 7;
+  }
+  cc.putImageData(px, 0, 0);
+  bubble = document.createElement('canvas'); bubble.width = bubble.height = 48;
+  const bc = bubble.getContext('2d'), body = bc.createRadialGradient(24, 24, 6, 24, 24, 23);
+  for (const [at, color] of [[0, 'rgba(180,230,255,.04)'], [.72, 'rgba(180,230,255,.16)'], [.93, 'rgba(235,250,255,.8)'], [1, 'rgba(235,250,255,0)']]) body.addColorStop(at, color);
+  bc.fillStyle = body; bc.fillRect(0, 0, 48, 48);
+  const glint = bc.createRadialGradient(17, 15, 0, 17, 15, 8);
+  glint.addColorStop(0, 'rgba(255,255,255,.95)'); glint.addColorStop(1, 'rgba(255,255,255,0)');
+  bc.fillStyle = glint; bc.fillRect(0, 0, 48, 48);
+}
+/* 手前のサンゴは奥より速く近づき、奥行きが出る */
+function foreground(c, t, w, h, zoom) {
+  const near = 1 + (zoom - 1) * 1.1 + .006 * Math.sin(t * .9), l = layers['fg-left'], r = layers['fg-right'];
+  c.drawImage(l, -w * .004 * Math.sin(t * .8), h - l.naturalHeight * near, l.naturalWidth * near, l.naturalHeight * near);
+  c.drawImage(r, w - r.naturalWidth * near + w * .004 * Math.sin(t * .7), h - r.naturalHeight * near, r.naturalWidth * near, r.naturalHeight * near);
 }
 const ready = () => Object.values(layers).every(i => i.complete && i.naturalWidth);
 /* 切り抜いた跡を背景で埋めた下地を1回だけ作る */
@@ -143,11 +186,11 @@ function scene(t) {
   if (still.matches || !w) return image;
   if (!film) { film = document.createElement('canvas'); film.width = w; film.height = h; }
   const c = film.getContext('2d');
-  const zoom = 1.05 + .025 * Math.sin(t * .22), dw = w * zoom, dh = h * zoom;
+  const zoom = 1.08 + .055 * Math.sin(t * .2), dw = w * zoom, dh = h * zoom;
   const ox = (w - dw) / 2 + w * .012 * Math.sin(t * .17), oy = (h - dh) / 2 + h * .01 * Math.sin(t * .29);
   const band = 14, base = backdrop();
   for (let y = 0; y < h; y += band) {
-    const sway = Math.sin(t * 1.7 + y * .016) * w * .0032 + Math.sin(t * .9 + y * .007) * w * .002;
+    const sway = Math.sin(t * 1.7 + y * .016) * w * .0017 + Math.sin(t * .9 + y * .007) * w * .0012;
     c.drawImage(base, 0, (y - oy) / zoom, w, (band + 1) / zoom, ox + sway, y, dw, band + 1);
   }
   /* 泡と生き物はカメラの寄りに合わせて置く */
@@ -161,24 +204,32 @@ function scene(t) {
     c.fillStyle = g; c.beginPath(); c.moveTo(x - w * .012, 0); c.lineTo(x + w * .018, 0); c.lineTo(x + w * (.09 + i * .012), h * .8); c.lineTo(x + w * .02, h * .8); c.fill();
   }
   c.restore();
+  if (!caustic) textures();
+  if (base !== image) schools(c, t, w, h);
   /* ダイバーの呼吸の泡 */
-  c.strokeStyle = 'rgba(225,248,255,.85)'; c.lineWidth = w * .0016;
-  for (let i = 0; i < 26; i++) {
-    const k = (t * .16 + i * .137) % 1, r = w * (.002 + (i % 5) * .0012) * (.6 + k);
-    c.globalAlpha = 1 - k; c.beginPath();
-    c.arc(w * .455 + (base !== image ? 30 * Math.sin(t * .41) : 0) + Math.sin(t * 2 + i) * w * .012 * (k + .3) + (i % 4) * w * .004, h * (.6 - k * .55), r, 0, 7); c.stroke();
+  const lead = base !== image ? 30 * Math.sin(t * .41) : 0;
+  for (let i = 0; i < 34; i++) {
+    const k = (t * (.13 + (i % 4) * .012) + i * .137) % 1, r = w * (.0028 + (i * 7 % 5) * .0016) * (.55 + k);
+    c.globalAlpha = Math.min(1, (1 - k) * 1.6);
+    c.drawImage(bubble, w * .46 + lead + Math.sin(t * 2.3 + i) * w * .014 * (k + .2) + (i % 5) * w * .003 - r, h * (.49 - k * .45) - r, r * 2, r * 2 * (1 + .12 * Math.sin(t * 7 + i)));
+  }
+  /* 水中をただよう細かな粒 */
+  c.fillStyle = '#d8f3ff';
+  for (let i = 0; i < 90; i++) {
+    const depth = .3 + (i % 3) * .35, x = ((i * .6180339 + t * .006 * depth) % 1) * w, y = ((i * .7548776 + t * .004 * depth + .01 * Math.sin(t + i)) % 1) * h;
+    c.globalAlpha = .18 + depth * .3; c.beginPath(); c.arc(x, y, w * .0011 * (1 + depth), 0, 7); c.fill();
+  }
+  c.globalAlpha = 1;
+  /* 海底とサンゴに水面の光が揺れる */
+  c.save(); c.globalCompositeOperation = 'overlay';
+  for (const [speed, size, alpha] of [[14, 1.7, .5], [-10, 2.4, .35]]) {
+    const step = 192 * size;
+    c.globalAlpha = alpha;
+    for (let x = -step + ((t * speed) % step + step) % step - step; x < w; x += step) for (let y = h * .66; y < h; y += step * .55) c.drawImage(caustic, x, y, step, step * .55);
   }
   c.restore();
-  /* 手前を横切る小さな魚の群れ */
-  c.fillStyle = 'rgba(8,26,44,.8)';
-  for (let i = 0; i < 18; i++) {
-    c.globalAlpha = .9;
-    const k = (t * .055 + (i % 6) * .022 + Math.floor(i / 6) * .37) % 1.3 - .15, dir = Math.floor(i / 6) % 2 ? -1 : 1;
-    const x = w * (dir > 0 ? k : 1 - k), y = h * (.34 + Math.floor(i / 6) * .17 + (i % 3) * .022) + Math.sin(t * 2.2 + i) * h * .006;
-    const len = w * (.012 + (i % 3) * .003), tail = Math.sin(t * 11 + i) * len * .22;
-    c.beginPath(); c.ellipse(x, y, len, len * .34, 0, 0, 7); c.fill();
-    c.beginPath(); c.moveTo(x - dir * len * .8, y); c.lineTo(x - dir * len * 1.6, y - len * .4 + tail); c.lineTo(x - dir * len * 1.6, y + len * .4 + tail); c.fill();
-  }
+  if (base !== image) foreground(c, t, w, h, zoom);
+  c.restore();
   c.globalAlpha = 1;
   return film;
 }
@@ -247,7 +298,7 @@ function chair(cx, y, s, is4d, guest) {
   fill(shade(Y(.2), Y(1.05), ['#1d1f25', '#0a0b0e']), () => {
     ctx.moveTo(X(-.37), Y(1.04)); ctx.bezierCurveTo(X(-.42), Y(.7), X(-.45), Y(.42), X(-.36), Y(.28));
     ctx.bezierCurveTo(X(-.24), Y(.18), X(.24), Y(.18), X(.36), Y(.28)); ctx.bezierCurveTo(X(.45), Y(.42), X(.42), Y(.7), X(.37), Y(1.04)); });
-  line('rgba(215,225,240,.45)', Math.max(1, s * .016), () => { ctx.moveTo(X(-.34), Y(.29)); ctx.bezierCurveTo(X(-.22), Y(.2), X(.22), Y(.2), X(.34), Y(.29)); });
+  line('rgba(215,225,240,.16)', Math.max(1, s * .016), () => { ctx.moveTo(X(-.34), Y(.29)); ctx.bezierCurveTo(X(-.22), Y(.2), X(.22), Y(.2), X(.34), Y(.29)); });
   /* 縫い目 */
   for (const k of [-.23, .23]) line('rgba(255,255,255,.13)', Math.max(1, s * .014), () => { ctx.moveTo(X(k), Y(.3)); ctx.quadraticCurveTo(X(k * 1.18), Y(.62), X(k), Y(.66)); });
   /* 頭の部分: 左右の張り出しと中央のクッション */
@@ -255,8 +306,7 @@ function chair(cx, y, s, is4d, guest) {
     ctx.moveTo(X(-.27), Y(.27)); ctx.bezierCurveTo(X(-.34), Y(.06), X(-.24), Y(-.01), X(-.15), Y(.03));
     ctx.quadraticCurveTo(X(0), Y(-.02), X(.15), Y(.03)); ctx.bezierCurveTo(X(.24), Y(-.01), X(.34), Y(.06), X(.27), Y(.27)); ctx.quadraticCurveTo(X(0), Y(.21), X(-.27), Y(.27)); });
   for (const k of [-.15, .15]) line('rgba(255,255,255,.12)', Math.max(1, s * .012), () => { ctx.moveTo(X(k), Y(.05)); ctx.lineTo(X(k * 1.08), Y(.22)); });
-  /* スクリーンの光が頭と肩の上に当たり、革に縦のつやが出る */
-  line('rgba(150,205,255,.85)', Math.max(1, s * .022), () => { ctx.moveTo(X(-.25), Y(.06)); ctx.quadraticCurveTo(X(-.18), Y(.01), X(-.12), Y(.035)); ctx.quadraticCurveTo(X(0), Y(-.012), X(.12), Y(.035)); ctx.quadraticCurveTo(X(.18), Y(.01), X(.25), Y(.06)); });
+  /* 革に縦のつやが出る */
   const gloss = ctx.createLinearGradient(X(-.36), 0, X(.36), 0);
   for (const [k, a] of [[0, 0], [.24, .13], [.45, 0], [.76, .06], [1, 0]]) gloss.addColorStop(k, 'rgba(190,210,240,' + a + ')');
   fill(gloss, () => ctx.roundRect(X(-.36), Y(.3), s * .72, s * .36, s * .08));
@@ -282,7 +332,6 @@ function head(cx, y, s, guest) {
   if (guest % 4 === 0) fill(black, () => ctx.arc(x, top - r * 1.05, r * .45, 0, 7));
   fill(black, () => ctx.ellipse(x, top, r, r * 1.08, tilt / s, 0, 7));
   if (guest % 4 === 2) fill(black, () => ctx.roundRect(x - r * 1.15, top - r * .1, r * 2.3, r * 1.7, r * .7));
-  line('rgba(175,220,255,.9)', Math.max(1, s * .026), () => { ctx.ellipse(x, top, r * .92, r, tilt / s, Math.PI * 1.1, Math.PI * 1.9); });
 }
 /* 4D系は4席がひとつの台に乗り、台ごと傾いたり跳ねたりする */
 function unit(cx, y, s, moving, guests = []) {
@@ -417,10 +466,23 @@ function drawSpeakers(fmt, levels, playing) {
   const half = fmt.ratio < 2 ? 5.4 : 5.8, tall = Math.min(8, half * 2 / fmt.ratio), low = 1;
   path([[-half, low, -8], [half, low, -8], [half, low + tall, -8], [-half, low + tall, -8]], '#2f6f9e', '#cfe6ff', 1.5);
   for (let z = -2; z <= 5; z += 1.7) for (let x = -4; x <= 4; x += 1.6) path([[x - .5, .35, z], [x + .5, .35, z], [x + .5, .35, z + .7], [x - .5, .35, z + .7]], '#0b0c10', '#4a5261');
+  /* 数秒ごとに大きな音が鳴り、床に衝撃の輪が広がって各スピーカーから光が弾ける */
+  const beat = (performance.now() / 1000 % 2.8) / 2.8, hit = playing && beat < .42 ? (1 - beat / .42) * fmt.power : 0;
+  if (hit) {
+    for (let ring = 0; ring < 3; ring++) {
+      const grow = beat / .42 - ring * .17;
+      if (grow <= 0) continue;
+      const pts = Array.from({ length: 28 }, (_, i) => { const a = i / 28 * Math.PI * 2; return [Math.max(-X, Math.min(X, Math.cos(a) * 12 * grow)), .1, Math.max(-8, Math.min(8, -8 + Math.abs(Math.sin(a)) * 16 * grow))]; });
+      path([...pts, pts[0]], null, 'rgba(255,190,90,' + (hit * (1 - grow * .7)).toFixed(2) + ')', 1 + 4 * hit);
+    }
+    const p = at([0, low + tall / 2, -8]), g = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], W * .5 * (.4 + beat * 2));
+    g.addColorStop(0, 'rgba(255,245,215,' + (hit * .7).toFixed(2) + ')'); g.addColorStop(1, 'rgba(255,170,60,0)');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+  }
   const items = fmt.sp.map((s, i) => {
     const p = at(s);
     return { d: p[2], f: () => {
-      const r = Math.max(3, p[3] * .3), on = levels[i], top = s[1] > 8;
+      const r = Math.max(3, p[3] * .3), on = Math.min(1, levels[i] + hit), top = s[1] > 8;
       if (s[2] > -7) path([[s[0], 0, s[2]], s], null, top ? 'rgba(111,240,255,.4)' : 'rgba(174,185,200,.3)');
       if (on > .55 && playing) {
         path([s, EAR], null, (top ? 'rgba(111,240,255,' : 'rgba(255,205,90,') + (on * .55).toFixed(2) + ')', 1);
@@ -428,6 +490,7 @@ function drawSpeakers(fmt, levels, playing) {
         c.strokeStyle = (top ? 'rgba(160,245,255,' : 'rgba(255,220,140,') + ((1 - q) * on).toFixed(2) + ')'; c.lineWidth = 1.5; c.beginPath(); c.arc(p[0], p[1], r * (1.4 + q * 2.6), 0, 7); c.stroke();
       }
       if (on > .1) { const g = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], r * (1.4 + on * 2)); const tint = top ? 'rgba(111,240,255,' : 'rgba(255,205,90,'; g.addColorStop(0, tint + Math.min(1, on + .3).toFixed(2) + ')'); g.addColorStop(1, tint + '0)'); c.fillStyle = g; c.beginPath(); c.arc(p[0], p[1], r * (1.4 + on * 2), 0, 7); c.fill(); }
+      if (hit > .15) burst(p[0], p[1], r * (3.5 + beat * 14), hit, top, i);
       c.fillStyle = top ? (on > .25 ? '#e6fdff' : '#6fd3e0') : on > .25 ? '#ffe2a0' : '#8b95a6';
       c.beginPath(); c.roundRect(p[0] - r * .75, p[1] - r, r * 1.5, r * 2, r * .35); c.fill();
       c.fillStyle = '#1b1e26'; c.beginPath(); c.arc(p[0], p[1] + r * .25, r * .42, 0, 7); c.fill();
@@ -442,6 +505,21 @@ function drawSpeakers(fmt, levels, playing) {
   if (playing) comet(fmt, at, path);
 }
 
+/* 弾ける光: 放射状の筋と火花 */
+function burst(x, y, size, power, top, seed) {
+  const c = sctx, tint = top ? 'rgba(160,248,255,' : 'rgba(255,214,120,';
+  c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+  const core = c.createRadialGradient(x, y, 0, x, y, size * .7);
+  core.addColorStop(0, 'rgba(255,255,255,' + power.toFixed(2) + ')'); core.addColorStop(1, tint + '0)');
+  c.fillStyle = core; c.beginPath(); c.arc(x, y, size * .7, 0, 7); c.fill();
+  for (let k = 0; k < 7; k++) {
+    const a = k * .898 + seed * 1.7, out = size * (.75 + ((k * 3 + seed) % 5) * .14);
+    c.strokeStyle = tint + (power * .9).toFixed(2) + ')'; c.lineWidth = 1 + power * 2.6;
+    c.beginPath(); c.moveTo(x + Math.cos(a) * out * .45, y + Math.sin(a) * out * .45); c.lineTo(x + Math.cos(a) * out, y + Math.sin(a) * out); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,' + power.toFixed(2) + ')'; c.beginPath(); c.arc(x + Math.cos(a + .4) * out * 1.3, y + Math.sin(a + .4) * out * 1.3, .5 + power * 1.3, 0, 7); c.fill();
+  }
+  c.restore();
+}
 /* 動く音は尾を引く光の玉で表し、床への点線と影で高さが分かるようにする */
 function comet(fmt, at, path) {
   const c = sctx, now = performance.now() / 1000, here = flight(fmt, now), p = at(here);

@@ -549,6 +549,10 @@ boot();
  let equipmentFilter=selectedFormat||'';
  let prefectureFilter=new URLSearchParams(location.search).get('prefecture')||'';
  window.renderDirectory=renderTheaterTable;
+ /* Arriving with ?format=: bring the filtered rows into view once. */
+ let jumpToRows=Boolean(equipmentFilter)&&!location.hash;
+ const showRows=()=>{if(!jumpToRows||!document.querySelector('#grid .theaterName'))return;jumpToRows=false;requestAnimationFrame(()=>window.scrollTo(0,document.getElementById('meta').getBoundingClientRect().top+window.scrollY-72));};
+ new MutationObserver(showRows).observe(document.getElementById('grid'),{childList:true});
  document.querySelectorAll('[data-format-filter]').forEach(b=>{
    b.replaceWith(b.cloneNode(true));
  });
@@ -558,6 +562,7 @@ boot();
    const p=new URLSearchParams(location.search);if(equipmentFilter)p.set('format',equipmentFilter);else p.delete('format');history.replaceState(null,'',location.pathname+(p.toString()?'?'+p:''));
    renderTheaterTable();
  }));
+ if(equipmentFilter)document.querySelectorAll('[data-format-filter]').forEach(x=>x.classList.toggle('active',x.dataset.formatFilter.toLowerCase()===equipmentFilter.toLowerCase()));
  const prefectureSelect=document.getElementById('prefectureFilter');
  if(prefectureSelect){
    prefectureSelect.value=prefectureFilter;
@@ -588,7 +593,8 @@ boot();
  window.addEventListener('cinelva:discount-prefectures',e=>{
    const list=(e.detail&&e.detail.prefectures)||[];if(list.length!==1)return;
    const p=list[0],select=document.getElementById('prefectureFilter');
-   if(!select||prefectureFilter===p||(e.detail.initial&&prefectureFilter))return;
+   /* A link to one format must show every matching theater, not only the saved prefecture. */
+   if(!select||prefectureFilter===p||(e.detail.initial&&(prefectureFilter||new URLSearchParams(location.search).get('format'))))return;
    if(![...select.options].some(o=>o.value===p))return;
    prefectureFilter=p;select.value=p;visibleLimit=60;
    /* No URL write here: WebKit throws after 100 replaceState calls per 30 s, and the calendar already keeps its own URL. */
@@ -613,4 +619,4 @@ boot();
 
 <script src="js/cinelva-cinema-discounts-ui.js?v=20261213-night"></script>
 <script src="js/cinelva-link-policy.js?v=20261202" defer></script>
-<script src="js/cinelva-scroll-hint.js?v=20261203-hint"></script><script src="js/cinelva-phrase-break.js?v=20261211"></script><script src="js/cinelva-theaters-fun.js?v=20261213-fun" defer></script><script src="js/cinelva-theaters-tabs.js?v=20261213-onepage" defer></script></body></html>
+<script src="js/cinelva-scroll-hint.js?v=20261203-hint"></script><script src="js/cinelva-phrase-break.js?v=20261211"></script><script src="js/cinelva-theaters-fun.js?v=20261213-fun" defer></script><script src="js/cinelva-theaters-tabs.js?v=20261213-format" defer></script></body></html>

@@ -98,6 +98,23 @@
     return matchesAnswer(choice.title, movie);
   }
 
+  // Suggestions come from the quiz films plus Cinelva's rankings data, one row per TMDB ID.
+  function suggestionPool(candidates, rankings) {
+    const pool = (Array.isArray(candidates) ? candidates : []).slice();
+    const seen = new Set(pool.map(movie => Number(movie.tmdbId)));
+    const walk = node => {
+      if (Array.isArray(node)) return node.forEach(walk);
+      if (!node || typeof node !== 'object') return;
+      if (typeof node.title !== 'string') return Object.values(node).forEach(walk);
+      const id = Number(node.id);
+      if (!Number.isSafeInteger(id) || id <= 0 || seen.has(id)) return;
+      seen.add(id);
+      pool.push({ tmdbId: id, title: node.title, year: node.year, votes: node.votes });
+    };
+    walk(rankings && rankings.rankings);
+    return pool;
+  }
+
   function movieSuggestions(payload, query) {
     const normalizedQuery = looseKey(query);
     if (!normalizedQuery) return [];
@@ -183,6 +200,17 @@
     let revealSpotOrder = [];
     let revealSpotIndex = 0;
 
+    // Until the larger list arrives (or if it fails), the quiz films alone are offered.
+    let pool = candidates;
+    if (typeof fetch === 'function') {
+      fetch('data/rankings.json')
+        .then(response => response.ok ? response.json() : null)
+        .then(rankings => {
+          pool = suggestionPool(candidates, rankings);
+          if (!selected) updateSuggestions();
+        })
+        .catch(() => {});
+    }
     const top = el('div', 'posterQuizTop');
     const counter = el('span', 'posterQuizCounter');
     const scoreLabel = el('span', 'posterQuizScore');
@@ -310,15 +338,15 @@
       input.setAttribute('aria-expanded', 'false');
     }
 
-    // Only the quiz's own films are offered: one row per film, no editions, spin-offs or making-ofs from a wider search.
+    // Local lists only: one row per film, without the editions and making-ofs a wider search returns.
     function updateSuggestions() {
       const term = input.value.trim();
       const key = normalizeTitle(term);
       suggestions.replaceChildren();
       hideSuggestions();
       if (answered || !key) return;
-      // A single character only offers an exact title (『乱』), so the pool cannot be browsed letter by letter.
-      const movies = movieSuggestions({ movies: candidates }, term)
+      // A single character only offers an exact title (『乱』), so the answers cannot be browsed letter by letter.
+      const movies = movieSuggestions({ movies: pool }, term)
         .filter(movie => key.length > 1 || movie.rank === 100).slice(0, 8);
       for (const movie of movies) {
         const option = button('posterAnswerSuggestion', '');
@@ -516,5 +544,5 @@
     return { questions, get score() { return totalScore; }, get correctCount() { return correctCount; } };
   }
 
-  return { POINTS_PER_POSTER, pickQuestions, normalizeTitle, matchesAnswer, isCorrectChoice, movieSuggestions, scoreForAnswer, mount };
+  return { POINTS_PER_POSTER, pickQuestions, normalizeTitle, matchesAnswer, isCorrectChoice, suggestionPool, movieSuggestions, scoreForAnswer, mount };
 });

@@ -9,7 +9,7 @@ const diagnosis = require('../js/house-diagnosis.js');
 test('ポスタークイズは古い画面部品を再利用しないようHTMLを再検証し、実行部品とカタログを版指定する', () => {
   const html = fs.readFileSync(path.join(__dirname, '../poster-quiz.html'), 'utf8');
   const headers = fs.readFileSync(path.join(__dirname, '../_headers'), 'utf8');
-  assert.match(html, /cinelva-poster-quiz\.js\?v=20261214-pick/);
+  assert.match(html, /cinelva-poster-quiz\.js\?v=20261214-pick2/);
   assert.match(html, /poster-quiz-catalog\.json\?v=20261206-one-chance/);
   assert.match(html, /clip-path:circle\(12%/);
   assert.match(html, /cache:"no-cache"/);
@@ -119,9 +119,22 @@ test('候補から選んだ作品はTMDB IDで判定し、略した題名でも�
   assert.equal(quiz.isCorrectChoice(null, movie), false);
 });
 
-test('候補は出題作だけで、しっかり一致する作品があれば打ち間違い候補は混ぜない', () => {
+test('候補は出題作以外も含み、しっかり一致する作品があれば打ち間違い候補は混ぜない', () => {
   const script = fs.readFileSync(path.join(__dirname, '../js/cinelva-poster-quiz.js'), 'utf8');
   assert.doesNotMatch(script, /api\/movies|backend\.json/);
   const rows = [{ tmdbId: 1, title: 'エイリアン2', year: '1986' }, { tmdbId: 2, title: 'エイリアス', year: '2000' }];
   assert.deepEqual(quiz.movieSuggestions({ movies: rows }, 'エイリアン').map(movie => movie.id), [1]);
+});
+
+test('候補はランキングの作品も含めて作品ごとに1件で、略した題名は出題作が先頭に来る', () => {
+  const read = name => JSON.parse(fs.readFileSync(path.join(__dirname, '../data', name), 'utf8'));
+  const catalog = read('poster-quiz-catalog.json').questions;
+  const pool = quiz.suggestionPool(catalog, read('rankings.json'));
+  assert.ok(pool.length > 4000);
+  assert.equal(new Set(pool.map(movie => movie.tmdbId)).size, pool.length);
+  assert.equal(quiz.movieSuggestions({ movies: pool }, '七人の侍')[0].title, '七人の侍');
+  for (const query of ['帝国の逆襲', 'フォレスト・ガンプ', 'レイダース', '鬼滅の刃 無限列車編']) {
+    const [choice] = quiz.movieSuggestions({ movies: pool }, query);
+    assert.ok(catalog.some(movie => movie.tmdbId === choice.id), query);
+  }
 });

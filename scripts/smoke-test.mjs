@@ -63,7 +63,7 @@ for(const page of ['index.html','discover.html','search.html','rankings.html','m
  check(read(page).includes('cinelva-movie-identity.js'),'shared poster registry not loaded on '+page);
 }
 const discovery=read('discover.html');
-check(discovery.includes('data-p="classic">映画史をたどる'),'film-history discovery preset is visible');
+check(discovery.includes('data-p="classic">巨匠の代表作をおさえる'),'masters discovery preset is visible');
 check(discovery.includes('data-p="history">史実をもとにした作品'),'true-story discovery preset is visible');
 check(discovery.includes('history:"史実をもとにした作品"'),'true-story shelf has its own display label');
 try {

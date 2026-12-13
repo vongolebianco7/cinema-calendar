@@ -9,7 +9,7 @@ const diagnosis = require('../js/house-diagnosis.js');
 test('ポスタークイズは古い画面部品を再利用しないようHTMLを再検証し、実行部品とカタログを版指定する', () => {
   const html = fs.readFileSync(path.join(__dirname, '../poster-quiz.html'), 'utf8');
   const headers = fs.readFileSync(path.join(__dirname, '../_headers'), 'utf8');
-  assert.match(html, /cinelva-poster-quiz\.js\?v=20261214-typing1/);
+  assert.match(html, /cinelva-poster-quiz\.js\?v=20261214-retry1/);
   assert.match(html, /poster-quiz-catalog\.json\?v=20261206-one-chance/);
   assert.match(html, /\.posterCanvas/);
   assert.match(html, /cache:"no-cache"/);
@@ -49,7 +49,8 @@ test('ポスター公開回数と誤答数に応じて得点を減らし、0点�
   assert.equal(quiz.scoreForAnswer(1, 0), 9);
   assert.equal(quiz.scoreForAnswer(4, 0), 6);
   assert.equal(quiz.scoreForAnswer(9, 0), 1);
-  assert.equal(quiz.scoreForAnswer(2, 3), 5);
+  assert.equal(quiz.scoreForAnswer(0, 1), 7);
+  assert.equal(quiz.scoreForAnswer(2, 1), 5);
   assert.equal(quiz.scoreForAnswer(9, 9), 0);
 });
 
@@ -129,7 +130,7 @@ test('候補は出題作以外も含み、しっかり一致する作品があ�
 test('候補はランキングの作品も含めて作品ごとに1件で、略した題名は出題作が先頭に来る', () => {
   const read = name => JSON.parse(fs.readFileSync(path.join(__dirname, '../data', name), 'utf8'));
   const catalog = read('poster-quiz-catalog.json').questions;
-  const pool = quiz.suggestionPool(catalog, read('rankings.json'));
+  const pool = quiz.suggestionPool(catalog, read('poster-quiz-titles.json'));
   assert.ok(pool.length > 4000);
   assert.equal(new Set(pool.map(movie => movie.tmdbId)).size, pool.length);
   assert.equal(quiz.movieSuggestions({ movies: pool }, '七人の侍')[0].title, '七人の侍');
@@ -142,9 +143,9 @@ test('候補はランキングの作品も含めて作品ごとに1件で、略�
 test('英字の題名はカタカナの読みや打ち間違いでも候補に出る', () => {
   const read = name => JSON.parse(fs.readFileSync(path.join(__dirname, '../data', name), 'utf8'));
   const catalog = read('poster-quiz-catalog.json').questions;
-  const pool = quiz.suggestionPool(catalog, read('rankings.json'));
+  const pool = quiz.suggestionPool(catalog, read('poster-quiz-titles.json'));
   for (const [query, id] of [['ゴースオインザシェル', 9323], ['ゴーストインザシェル', 9323], ['こうかく', 9323], ['アキラ', 149],
-    ['パーフェクトブルー', 10494], ['ローガン', 263115], ['テネット', 577922]]) {
+    ['パーフェクトブルー', 10494], ['プラダを着た悪魔', 350], ['ローガン', 263115], ['テネット', 577922]]) {
     assert.ok(quiz.movieSuggestions({ movies: pool }, query).slice(0, 8).some(movie => movie.id === id), query);
   }
   // Every quiz title in Latin letters only must be reachable from a Japanese keyboard.
@@ -153,11 +154,11 @@ test('英字の題名はカタカナの読みや打ち間違いでも候補に�
   }
 });
 
-test('ヒントは3方式で、不正解は3点減点する', () => {
+test('ヒントは3方式で、不正解は獲得できる点が3点減って答え直せる', () => {
   const script = fs.readFileSync(path.join(__dirname, '../js/cinelva-poster-quiz.js'), 'utf8');
   assert.match(script, /const MODES = \['mosaic', 'zoom', 'tiles'\]/);
   assert.match(script, /const WRONG_PENALTY = 3;/);
-  assert.match(script, /missed \? -WRONG_PENALTY : 0/);
+  assert.match(script, /wrong \* WRONG_PENALTY/);
 });
 
 test('入力中はポスターと候補をキーボードより上に収める', () => {

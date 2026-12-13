@@ -11,7 +11,7 @@
   const MODES = ['mosaic', 'zoom', 'tiles'];
   const MODE_LABELS = { mosaic: 'モザイク', zoom: 'ズーム', tiles: 'タイル' };
   const MOSAIC_COLUMNS = [10, 13, 17, 22, 28, 35, 43, 52, 62, 74];
-  const ZOOM_SCALES = [8, 6.6, 5.5, 4.6, 3.9, 3.3, 2.8, 2.3, 1.9, 1.55];
+  const ZOOM_SCALES = [6, 4.8, 3.9, 3.2, 2.7, 2.3, 2, 1.7, 1.5, 1.35];
   const TILE_COLUMNS = 4;
   const TILE_ROWS = 5;
 
@@ -170,20 +170,16 @@
     return matchesAnswer(choice.title, movie);
   }
 
-  // Suggestions come from the quiz films plus Cinelva's rankings data, one row per TMDB ID.
-  function suggestionPool(candidates, rankings) {
+  // Suggestions come from the quiz films plus data/poster-quiz-titles.json, one row per TMDB ID.
+  function suggestionPool(candidates, list) {
     const pool = (Array.isArray(candidates) ? candidates : []).slice();
     const seen = new Set(pool.map(movie => Number(movie.tmdbId)));
-    const walk = node => {
-      if (Array.isArray(node)) return node.forEach(walk);
-      if (!node || typeof node !== 'object') return;
-      if (typeof node.title !== 'string') return Object.values(node).forEach(walk);
-      const id = Number(node.id);
-      if (!Number.isSafeInteger(id) || id <= 0 || seen.has(id)) return;
-      seen.add(id);
-      pool.push({ tmdbId: id, title: node.title, year: node.year, votes: node.votes });
-    };
-    walk(rankings && rankings.rankings);
+    for (const row of Array.isArray(list?.titles) ? list.titles : []) {
+      const [tmdbId, title, year, votes] = row;
+      if (typeof title !== 'string' || !Number.isSafeInteger(tmdbId) || seen.has(tmdbId)) continue;
+      seen.add(tmdbId);
+      pool.push({ tmdbId, title, year, votes });
+    }
     return pool;
   }
 
@@ -235,7 +231,7 @@
   function scoreForAnswer(revealCount, wrongCount) {
     const reveals = Math.max(0, Math.min(REVEAL_STEPS, Math.floor(Number(revealCount) || 0)));
     const wrong = Math.max(0, Math.floor(Number(wrongCount) || 0));
-    return Math.max(0, POINTS_PER_POSTER - reveals - wrong);
+    return Math.max(0, POINTS_PER_POSTER - reveals - wrong * WRONG_PENALTY);
   }
 
   function mount(container, candidates, options) {
@@ -278,10 +274,10 @@
     // Until the larger list arrives (or if it fails), the quiz films alone are offered.
     let pool = candidates;
     if (typeof fetch === 'function') {
-      fetch('data/rankings.json')
+      fetch('data/poster-quiz-titles.json')
         .then(response => response.ok ? response.json() : null)
-        .then(rankings => {
-          pool = suggestionPool(candidates, rankings);
+        .then(list => {
+          pool = suggestionPool(candidates, list);
           if (!selected) updateSuggestions();
         })
         .catch(() => {});
@@ -373,8 +369,10 @@
     }
 
     function updatePotentialScore() {
-      potentialScore.textContent = '正解 +' + scoreForAnswer(revealCount, wrongCount) + ' 点 ／ 不正解 −' + WRONG_PENALTY + ' 点';
-      const spent = revealCount >= REVEAL_STEPS;
+      const points = scoreForAnswer(revealCount, wrongCount);
+      potentialScore.textContent = '正解 +' + points + ' 点 ／ 不正解で −' + WRONG_PENALTY + ' 点';
+      // A hint never takes the last point away.
+      const spent = revealCount >= REVEAL_STEPS || points <= 1;
       reveal.textContent = spent ? 'ヒントはここまで' : mode === 'tiles' ? 'おまかせで開く −1点' : 'ヒント −1点';
       reveal.disabled = spent;
     }
@@ -431,7 +429,7 @@
     }
 
     function useHint(tile) {
-      if (answered || revealCount >= REVEAL_STEPS) return;
+      if (answered || revealCount >= REVEAL_STEPS || scoreForAnswer(revealCount, wrongCount) <= 1) return;
       if (mode === 'tiles') openTiles.add(tile === undefined ? randomClosedTile() : tile);
       revealCount++;
       feedback.textContent = '';
@@ -547,13 +545,13 @@
       input.blur?.();
       setTyping(false);
       const movie = questions[questionIndex];
-      const earned = correct ? scoreForAnswer(revealCount, wrongCount) : missed ? -WRONG_PENALTY : 0;
+      const earned = correct ? scoreForAnswer(revealCount, wrongCount) : 0;
       if (correct) correctCount++;
       totalScore += earned;
       outcomes[questionIndex] = { state: correct ? 'correct' : missed ? 'wrong' : 'skip', points: earned };
       figure.dataset.complete = 'true';
       image.alt = movie.title + 'のポスター';
-      feedback.textContent = correct ? '正解 +' + earned + '点' : missed ? '不正解 −' + WRONG_PENALTY + '点' : 'スキップ 0点';
+      feedback.textContent = correct ? '正解 +' + earned + '点' : missed ? '不正解 0点' : 'スキップ 0点';
       feedback.className = 'posterFeedback ' + (correct ? 'isCorrect' : missed ? 'isError' : '');
       modeLabel.textContent = '';
       answerRevealTitle.textContent = movie.title;
@@ -589,7 +587,7 @@
         thumb.alt = movie.title;
         thumb.loading = 'lazy';
         thumb.referrerPolicy = 'no-referrer';
-        item.append(thumb, el('span', '', outcome.points > 0 ? '+' + outcome.points : outcome.points < 0 ? '−' + -outcome.points : '0'));
+        item.append(thumb, el('span', '', outcome.points > 0 ? '+' + outcome.points : '0'));
         wall.append(item);
       });
       const share = button('posterQuizButton shareButton', '結果をシェア');
@@ -654,9 +652,17 @@
         finishQuestion(true);
         return;
       }
-      // One answer per poster: a miss ends the question with 0 points.
       wrongCount++;
-      finishQuestion(false, true);
+      const left = scoreForAnswer(revealCount, wrongCount);
+      if (!left) {
+        finishQuestion(false, true);
+        return;
+      }
+      input.value = '';
+      select(null);
+      hideSuggestions();
+      updatePotentialScore();
+      feedback.textContent = '不正解。もう一度（残り' + left + '点）';
       feedback.className = 'posterFeedback isError';
     });
 

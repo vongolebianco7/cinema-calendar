@@ -235,7 +235,7 @@
   }
 
   // The share image carries results only: no posters or titles, so nothing is spoiled.
-  function drawShareCard(canvas, outcomes, score, maxScore) {
+  function drawShareCard(canvas, outcomes, score, maxScore, icon) {
     const W = canvas.width = 1080;
     const H = canvas.height = 1350;
     const ctx = canvas.getContext('2d');
@@ -251,11 +251,24 @@
     ctx.fillRect(0, 0, W, H);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    const gold = ctx.createLinearGradient(360, 0, 720, 0);
-    gold.addColorStop(0, '#b8862f');
-    gold.addColorStop(1, '#f2dfbb');
-    text('Cinelva', W / 2, 150, 92, gold, 600, serif);
-    text('ポスタークイズ', W / 2, 215, 34, '#8d8a83', 600);
+    // Same mark and wordmark as the site header: icon, then Georgia in the metallic gold of assets/theme.css.
+    ctx.font = '600 88px ' + serif;
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '-4px';
+    const wordWidth = ctx.measureText('Cinelva').width;
+    const iconSize = icon ? 112 : 0;
+    const gap = icon ? 24 : 0;
+    const left = (W - iconSize - gap - wordWidth) / 2;
+    if (icon) ctx.drawImage(icon, left, 62, iconSize, iconSize);
+    const wordLeft = left + iconSize + gap;
+    const gold = ctx.createLinearGradient(wordLeft, 95, wordLeft + wordWidth, 150);
+    gold.addColorStop(0, '#aa814c');
+    gold.addColorStop(0.52, '#cbb08b');
+    gold.addColorStop(1, '#b18e60');
+    ctx.textAlign = 'left';
+    text('Cinelva', wordLeft, 148, 88, gold, 600, serif);
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+    ctx.textAlign = 'center';
+    text('映画ポスタークイズ', W / 2, 238, 36, '#8d8a83', 600);
 
     text(String(score).replace('-', '−'), W / 2, 540, 300, '#f4f1ea', 800);
     text('/ ' + maxScore + ' 点', W / 2, 615, 40, '#8d8a83', 600);
@@ -335,6 +348,8 @@
         })
         .catch(() => {});
     }
+    const brandIcon = el('img');
+    brandIcon.src = 'assets/cinelva-icon.png';
     const top = el('div', 'posterQuizTop');
     const counter = el('span', 'posterQuizCounter');
     const scoreLabel = el('span', 'posterQuizScore');
@@ -624,7 +639,7 @@
       const maxScore = questions.length * POINTS_PER_POSTER;
       const rate = maxScore ? totalScore / maxScore : 0;
       const rank = rate >= 0.9 ? '映画博士' : rate >= 0.7 ? '映画通' : rate >= 0.4 ? '映画好き' : '名画開拓中';
-      const shareText = 'Cinelva ポスタークイズ ' + totalScore + ' / ' + maxScore + '点\nhttps://cinelva.app/poster-quiz.html';
+      const shareText = 'Cinelva 映画ポスタークイズ ' + totalScore + ' / ' + maxScore + '点\nhttps://cinelva.app/poster-quiz.html';
       container.replaceChildren();
       const result = el('section', 'posterQuizResult');
       const total = el('p', 'posterQuizResultScore', totalScore + ' / ' + maxScore + ' 点');
@@ -653,12 +668,17 @@
       const preview = el('img', 'posterShareCard');
       preview.alt = 'シェア用の結果画像';
       let file = null;
-      if (card.getContext && drawShareCard(card, outcomes, totalScore, maxScore)) {
+      const render = icon => {
+        if (!card.getContext || !drawShareCard(card, outcomes, totalScore, maxScore, icon)) return;
         preview.src = card.toDataURL('image/png');
         card.toBlob(blob => {
           if (blob && typeof File === 'function') file = new File([blob], 'cinelva-poster-quiz.png', { type: 'image/png' });
         }, 'image/png');
-      }
+      };
+      // Draw at once, then again with the logo mark when it has loaded.
+      const ready = brandIcon.complete && brandIcon.naturalWidth > 0;
+      render(ready ? brandIcon : null);
+      if (!ready) brandIcon.addEventListener('load', () => render(brandIcon), { once: true });
       share.addEventListener('click', async () => {
         try {
           if (file && navigator.canShare?.({ files: [file] })) {

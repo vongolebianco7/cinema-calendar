@@ -78,7 +78,7 @@ let shown = 0;
 let motion = { roll: 0, bob: 0 };
 const is4D = () => v === 5 || v === 6;
 /* 画面はほぼ横幅いっぱい。ScreenXだけは左右の壁に広がる分をあける */
-const WIDE_SEATS = .34; /* 座席はスクリーンの下の枠にかからない位置(4D系が傾いても当たらない) */
+const WIDE_SEATS = .37; /* 座席はスクリーンの下の枠にかからない位置(4D系が傾いても当たらない) */
 const wideFit = fmt => (fmt.sides ? { sw: .54, top: .1 } : { sw: .93, top: .085 });
 const wideHeight = fmt => wideFit(fmt).top + wideFit(fmt).sw / fmt.ratio + WIDE_SEATS + (fmt.sides ? .04 : 0) + (fmt.chips ? .12 : 0); /* 横幅を1とした高さ */
 const viewRatio = idx => 1 / wideHeight(F[idx]);
@@ -143,8 +143,9 @@ function shade(y0, y1, stops) {
   return g;
 }
 function line(style, width, draw) { ctx.strokeStyle = style; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.beginPath(); draw(); ctx.stroke(); }
-function chair(cx, y, s, is4d) {
+function chair(cx, y, s, is4d, guest) {
   const X = k => cx + s * k, Y = k => y + s * k;
+  if (guest) head(cx, y, s, guest);
   /* 脚 */
   fill(shade(Y(1), Y(1.3), ['#1a1c21', '#060709']), () => { ctx.moveTo(X(-.14), Y(.98)); ctx.lineTo(X(.14), Y(.98)); ctx.lineTo(X(.2), Y(1.26)); ctx.lineTo(X(-.2), Y(1.26)); });
   /* 背もたれの外殻: 肩が丸く、腰に向かって少し細くなる */
@@ -178,15 +179,27 @@ function chair(cx, y, s, is4d) {
     fill('#0b0d11', () => ctx.ellipse(x, Y(.64), s * .042, s * .018, 0, 0, 7));
   }
 }
+/* 座っている観客の後ろ頭。下半分は背もたれに隠れる。guest の番号で髪型を少し変える */
+function head(cx, y, s, guest) {
+  const tilt = (guest % 3 - 1) * s * .03, x = cx + tilt, r = s * (guest % 2 ? .22 : .2), top = y - s * .09;
+  const hair = ['#5a4030', '#3d3a40', '#6b4a2e'][guest % 3];
+  /* 耳と首を少し見せて、人の後ろ姿だと分かるようにする */
+  for (const k of [-1, 1]) fill('#80604c', () => ctx.ellipse(x + k * r * .98, top + r * .25, r * .17, r * .27, 0, 0, 7));
+  fill('#6a4d3d', () => ctx.roundRect(x - r * .4, top + r * .5, r * .8, r * 1.1, r * .2));
+  if (guest % 4 === 0) fill(hair, () => ctx.arc(x, top - r * 1.05, r * .45, 0, 7));
+  fill(hair, () => ctx.ellipse(x, top, r, r * 1.08, tilt / s, 0, 7));
+  if (guest % 4 === 2) fill(hair, () => ctx.roundRect(x - r * 1.15, top - r * .1, r * 2.3, r * 1.7, r * .7));
+  line('rgba(175,220,255,.95)', Math.max(1, s * .028), () => { ctx.ellipse(x, top, r * .92, r, tilt / s, Math.PI * 1.1, Math.PI * 1.9); });
+}
 /* 4D系は4席がひとつの台に乗り、台ごと傾いたり跳ねたりする */
-function unit(cx, y, s, moving) {
+function unit(cx, y, s, moving, guests = []) {
   const gap = s * 1.04, base = y + s * 1.36, half = gap * 2 + s * .04;
   if (moving) { /* 台の下の支柱は床に固定 */
     fill(shade(base - s * .14, base + s * .06, ['#3b414d', '#12151a']), () => ctx.roundRect(cx - s * .42, base - s * .14, s * .84, s * .2, s * .04));
   }
   ctx.save();
   if (moving) { ctx.translate(cx, base + motion.bob * s * .22); ctx.rotate(motion.roll * .11); ctx.translate(-cx, -base); }
-  for (let i = 0; i < 4; i++) chair(cx + (i - 1.5) * gap, y, s, moving);
+  for (let i = 0; i < 4; i++) chair(cx + (i - 1.5) * gap, y, s, moving, guests[i]);
   if (moving) {
     fill(shade(y + s * 1.08, y + s * 1.24, ['#596171', '#222732']), () => ctx.roundRect(cx - half, y + s * 1.1, half * 2, s * .13, s * .04));
     line('rgba(255,255,255,.35)', 1, () => { ctx.moveTo(cx - half + s * .05, y + s * 1.11); ctx.lineTo(cx + half - s * .05, y + s * 1.11); });
@@ -235,32 +248,35 @@ function room(src, W, H, fmt) {
   frameScreen(x, y, sw, sh);
   seats(W, H, floor + W * (fmt.sides ? .04 : 0), is4D());
 }
-/* 奥(スクリーン側)が低く、手前の列ほど高い段床。段の縁と中央の階段に足元灯を置く */
+/* 自分は前から3列目。前の2列に観客が座り、自分の列は左右の席が手前にのぞく。
+ * 段床は奥(スクリーン側)が低く、段の縁と中央の通路に足元灯を置く */
 function seats(W, H, floor, moving) {
-  const rows = moving
-    ? [{ y: .045, s: .062, n: 4 }, { y: .115, s: .076, n: 4 }, { y: .205, s: .09, n: 4 }]
-    : [{ y: .045, s: .062, n: 5 }, { y: .115, s: .08, n: 4 }, { y: .205, s: .104, n: 3 }];
-  const aisle = W * .032; /* 中央通路の半分の幅 */
+  const rows = [{ y: .04, s: .082 }, { y: .12, s: .12 }, { y: .24, s: .2 }];
+  const aisle = W * .03; /* 中央通路の半分の幅 */
   rows.forEach((row, i) => {
-    const top = floor + W * (row.y + row.s * 1.16), edge = ['#3a404e', '#454c5b', '#515969'][i];
-    shape([[0, top], [W, top], [W, H], [0, H]], shade(top, top + W * .1, [['#282d38', '#2d323e', '#333946'][i], '#181b23']));
-    ctx.fillStyle = edge; ctx.fillRect(0, top, W, Math.max(2, W * .007));
-    ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0, top + Math.max(2, W * .007), W, W * .006);
+    const top = floor + W * (row.y + row.s * 1.12);
+    shape([[0, top], [W, top], [W, H], [0, H]], shade(top, top + W * .12, [['#282d38', '#2d323e', '#333946'][i], '#181b23']));
+    ctx.fillStyle = ['#3a404e', '#454c5b', '#515969'][i]; ctx.fillRect(0, top, W, Math.max(2, W * .007));
     for (const side of [-1, 1]) {
       const x = W / 2 + side * aisle;
       glow(x, top + W * .004, W * .018, 'rgba(255,196,90,.85)', 'rgba(255,196,90,0)');
       block(x - W * .004, top, W * .008, W * .006, W * .002, '#ffd88a');
     }
   });
-  rows.forEach(row => {
-    const s = W * row.s, y = floor + W * row.y, pitch = s * 1.04;
-    for (const side of [-1, 1]) {
-      const cx = W / 2 + side * (aisle + W * .006 + pitch * row.n / 2);
-      ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(cx, y + s * 1.24, pitch * row.n / 2, s * .09, 0, 0, 7); ctx.fill();
-      if (moving) unit(cx, y, s, true);
-      else for (let i = 0; i < row.n; i++) chair(cx + (i - (row.n - 1) / 2) * pitch, y, s, false);
-    }
+  /* 前の2列。数字は観客の髪型で、0は空席 */
+  const audience = [[[0, 3, 0, 2], [5, 0, 4, 0]], [[0, 6, 0], [1, 0, 7]]];
+  [0, 1].forEach(r => {
+    const s = W * rows[r].s, y = floor + W * rows[r].y, pitch = s * 1.04;
+    [-1, 1].forEach((side, block4) => {
+      const guests = audience[r][block4], n = moving ? 4 : guests.length;
+      const cx = W / 2 + side * (aisle + W * .006 + pitch * n / 2);
+      if (moving) unit(cx, y, s, true, guests);
+      else guests.forEach((guest, i) => chair(cx + (i - (n - 1) / 2) * pitch, y, s, false, guest));
+    });
   });
+  /* 自分の列(3列目): 中央の自分の席は描かず、両隣の背もたれが手前にのぞく */
+  const mine = rows[2];
+  for (const x of [.1, .9]) chair(W * x, floor + W * mine.y, W * mine.s, moving, 0);
 }
 
 /* ---------- スピーカーの立体図 ---------- */

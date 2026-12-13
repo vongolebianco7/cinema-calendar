@@ -125,7 +125,7 @@ let shown = 0;
 let motion = { roll: 0, bob: 0 };
 const is4D = () => v === 5 || v === 6;
 /* 画面はほぼ横幅いっぱい。ScreenXだけは左右の壁に広がる分をあける */
-const wideFit = fmt => (fmt.sides ? { sw: .68, top: .11 } : { sw: .93, top: .085 });
+const wideFit = fmt => (fmt.sides ? { sw: .58, top: .11 } : { sw: .93, top: .085 });
 const wideHeight = fmt => wideFit(fmt).top + wideFit(fmt).sw / fmt.ratio + seatsHeight(fmt.seat) + (fmt.sides ? .04 : 0) + (fmt.chips || fmt.blow ? .12 : 0); /* 横幅を1とした高さ */
 const viewRatio = idx => 1 / wideHeight(F[idx]);
 const still = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -296,6 +296,8 @@ function cover(ratio) {
 }
 /* ScreenXは正面に通常と同じ画角を映し、左右の壁にはその外へ続く景色を広げる。
  * 景色は生き物を除いた背景を折り返して作るので、クジラやダイバーが二重に映ることはない */
+/* ScreenXの左右の壁が、手前側で正面の何倍の高さに見えるか */
+const WALL = 1.75;
 const SIDE = .3;
 function frontCrop(fmt, ratio) { return cover(ratio); }
 /* ScreenXの左右の壁。外側ほど背が高い台形を、縦の帯に分けて貼る。wide は壁の幅、top と inner は正面の位置、outer は外側の高さ */
@@ -305,17 +307,19 @@ function wing(src, side, W, wide, top, inner, outer) {
   /* 帯の段差が出ないよう、壁の台形で切り抜いてから貼る。正面との境目はぴったり重ねる */
   ctx.save(); ctx.beginPath();
   ctx.moveTo(edge - side * .5, top); ctx.lineTo(far, mid - outer / 2); ctx.lineTo(far, mid + outer / 2); ctx.lineTo(edge - side * .5, top + inner); ctx.closePath(); ctx.clip();
+  /* 壁は手前に向かってくる面。奥は細かく、手前ほど大きく見える遠近で貼る */
+  const near = u => inner / (1 - u * (1 - inner / outer)), place = u => (near(u) - inner) / (outer - inner);
   for (let i = 0; i < n; i++) {
-    const k = i / n, h = inner + (outer - inner) * (i + 1) / n + 2, x = side < 0 ? wide - (i + 1) * wide / n : W - wide + i * wide / n;
+    const u0 = i / n, u1 = (i + 1) / n, k = (u0 + u1) / 2, h = near(u1) + 2, w = (place(u1) - place(u0)) * wide, x = side < 0 ? wide - place(u1) * wide : W - wide + place(u0) * wide;
     /* 正面に近い側は正面の端の景色から続き、外側ほど上下にも広がる */
     const step = sw * SIDE / n, from = side < 0 ? sx + step * i : sx + sw - step * (i + 1), tall = sh + (ih - sh) * k, high = sy * (1 - k);
-    ctx.save(); ctx.translate(x + wide / n + .5, 0); ctx.scale(-1, 1);
-    ctx.drawImage(scenery, from, high, step, tall, 0, mid - h / 2, wide / n + 1, h);
+    ctx.save(); ctx.translate(x + w / 2, 0); ctx.scale(-1, 1);
+    ctx.drawImage(scenery, from, high, step, tall, -w / 2 - .5, mid - h / 2, w + 1, h);
     ctx.restore();
   }
   /* 角の陰影と、手前ほど少し暗くする奥行き */
   const g = ctx.createLinearGradient(edge, 0, far, 0);
-  for (const [at, a] of [[0, .34], [.07, 0], [.55, .05], [1, .38]]) g.addColorStop(at, 'rgba(0,6,14,' + a + ')');
+  for (const [at, a] of [[0, .55], [.16, .12], [.6, 0], [1, .12]]) g.addColorStop(at, 'rgba(0,6,14,' + a + ')');
   ctx.fillStyle = g; ctx.fillRect(Math.min(edge, far) - 1, 0, wide + 2, mid + outer / 2);
   ctx.restore();
 }
@@ -448,12 +452,19 @@ function room(src, W, H, fmt) {
       ctx.drawImage(src, ...crop, x, y, sw, sh);
       tone(fmt, src, crop, x, y, sw, sh);
     }
-    if (fmt.sides) { wing(src, -1, W, x, y, sh, sh * 2.5); wing(src, 1, W, x, y, sh, sh * 2.5); }
+    if (fmt.sides) { wing(src, -1, W, x, y, sh, sh * WALL); wing(src, 1, W, x, y, sh, sh * WALL); }
   } else shape([[x, y], [x + sw, y], [x + sw, y + sh], [x, y + sh]], '#12466e');
-  if (fmt.sides) frameWrap(W, x, y, sw, sh, sh * 2.5); else frameScreen(x, y, sw, sh);
+  if (fmt.sides) frameWrap(W, x, y, sw, sh, sh * WALL); else frameScreen(x, y, sw, sh);
   const ground = floor + W * (fmt.sides ? .04 : 0);
   stage.dataset.floor = (ground / H).toFixed(3); /* 4D演出は客席の高さに合わせる */
+  ctx.save();
+  if (fmt.sides) {
+    /* 床と階段は左右の壁の下端より手前だけ。壁の映像にかぶせない */
+    const low = y + sh / 2 + sh * WALL / 2;
+    ctx.beginPath(); ctx.moveTo(0, low + 4); ctx.lineTo(x, floor + 4); ctx.lineTo(x + sw, floor + 4); ctx.lineTo(W, low + 4); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.clip();
+  }
   if (is4D()) seats(W, H, ground, true, fmt.seat); else stillSeats(W, H, ground, fmt.seat, fmt.sides ? fit.sw : 1.1);
+  ctx.restore();
 }
 /* 自分は前から3列目。前の2列は端から端まで観客が並び、列は画面の外まで続く。
  * 段床は奥(スクリーン側)が低く、段の縁と左右の通路に足元灯を置く */

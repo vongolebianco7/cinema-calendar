@@ -58,6 +58,13 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   await page.locator('#formatResult .sfx .fgShare').waitFor();
   assert.equal(await page.locator('#formatResult .fgHow, #formatResult .decisionNote').count(),0);
   await noOverflow('recommend');
+  // 拡大上映の図: 画面は2.39:1と1.90:1の実寸で、黄色の枠は2.39:1。枠線が絵の面積を削らない。
+  await page.goto(base+'?tab=visual',{waitUntil:'domcontentloaded'});
+  await page.evaluate(()=>{const d=document.getElementById('imax-upscale');d.open=true;d.scrollIntoView()});
+  {const r=await page.evaluate(()=>[...document.querySelectorAll('#imax-upscale .dmrPair figure')].map(f=>{const s=f.querySelector('.dmrScr').getBoundingClientRect(),y=f.querySelector('.dmrYel').getBoundingClientRect();return {screen:s.width/s.height,frame:y.width/y.height}}));
+   assert.equal(r.length,3);assert.ok(Math.abs(r[0].screen-2.39)<0.02,'normal screen is 2.39:1 '+r[0].screen);
+   for(const i of [1,2])assert.ok(Math.abs(r[i].screen-1.9)<0.02,'IMAX screen is 1.90:1 '+r[i].screen);
+   for(const i of [0,1,2])assert.ok(Math.abs(r[i].frame-2.39)<0.03,'yellow frame is 2.39:1 '+r[i].frame);}
   assert.deepEqual(errors,[]);await context.close();
   console.log('Format guide tabs: passed');
  }finally{await browser?.close();server.kill()}

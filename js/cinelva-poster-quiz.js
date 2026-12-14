@@ -328,43 +328,37 @@
     text('映画ポスタークイズ 判定', W / 2, 92, 34, '#c9c6be', 700);
     const rankGold = '#ffd66b';
     const rank = verdictFor(score, maxScore);
-    // Left: the rank picture with its name under it. Right: the rank letter and the score, level with the middle of the left group.
-    if (art) ctx.drawImage(art, 205, 125, 270, 270);
-    RANK_LINES[rank].forEach((line, n) => text(line, 340, 448 + n * 52, 44, '#f4f1ea', 700));
-    text(rank, 750, 271, 120, rankGold, 800);
-    text(String(score).replace('-', '−'), 750, 399, 112, rankGold, 800);
-    text('/ ' + maxScore + ' 点', 750, 450, 36, '#c9c6be', 600);
+    // Two columns mirrored about the centre, sharing one top and bottom edge: picture and name, then rank and score.
+    if (art) ctx.drawImage(art, 180, 125, 270, 270);
+    RANK_LINES[rank].forEach((line, n) => text(line, 315, 448 + n * 52, 44, '#f4f1ea', 700));
+    text(rank, 765, 242, 160, rankGold, 800);
+    text(String(score).replace('-', '−'), 765, 427, 150, rankGold, 800);
+    text('/ ' + maxScore + ' 点', 765, 500, 42, '#c9c6be', 600);
 
     // One strip of film down the card, one row per question.
-    // The strip and its longest title are centred together.
-    const titles = outcomes.map(item => fitTitle(ctx, item?.state === 'correct' && item.title ? item.title : '—', 800, sans));
-    const widest = Math.max(...titles.map(({ lines, size }) => {
-      ctx.font = '700 ' + (lines.length === 1 ? size : Math.min(size, 26)) + 'px ' + sans;
-      return Math.max(...lines.map(line => ctx.measureText(line).width));
-    }));
-    const stripLeft = Math.round(Math.min(230, (W - 156 - widest) / 2));
+    // The film runs between the same margins as the two columns above, however short the titles are.
     const rowTop = 538;
     const rowHeight = 66;
-    ctx.fillStyle = '#1b1b1e';
-    ctx.fillRect(stripLeft, rowTop, 130, rowHeight * outcomes.length + 6);
+    ctx.fillStyle = 'rgba(27,27,30,.62)';
+    ctx.fillRect(90, rowTop, W - 180, rowHeight * outcomes.length + 6);
     outcomes.forEach((outcome, row) => {
       const item = outcome || { state: 'skip', points: 0 };
       const y = rowTop + 6 + row * rowHeight;
       const level = scoreTier(item.points);
       ctx.fillStyle = '#0b0b0c';
-      for (const x of [stripLeft + 8, stripLeft + 110]) {
+      for (const x of [100, W - 112]) {
         ctx.fillRect(x, y + 10, 12, 13);
         ctx.fillRect(x, y + 37, 12, 13);
       }
       ctx.fillStyle = TIER_FILL[level];
-      ctx.fillRect(stripLeft + 28, y, 74, rowHeight - 6);
-      text(String(item.points), stripLeft + 65, y + 42, 34, TIER_INK[level], 800);
+      ctx.fillRect(126, y, 80, rowHeight - 6);
+      text(String(item.points), 166, y + 42, 34, TIER_INK[level], 800);
       ctx.textAlign = 'left';
       const title = item.state === 'correct' && item.title ? item.title : '—';
-      const { lines, size } = fitTitle(ctx, title, 800, sans);
+      const { lines, size } = fitTitle(ctx, title, 720, sans);
       const color = item.state === 'correct' ? '#f4f1ea' : '#77746d';
       const fit = lines.length === 1 ? size : Math.min(size, 26);
-      lines.forEach((line, n) => text(line, stripLeft + 156, lines.length === 1 ? y + 42 : y + 26 + n * 29, fit, color, 700));
+      lines.forEach((line, n) => text(line, 232, lines.length === 1 ? y + 42 : y + 26 + n * 29, fit, color, 700));
       ctx.textAlign = 'center';
     });
 

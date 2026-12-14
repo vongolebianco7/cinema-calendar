@@ -245,13 +245,14 @@
   // The verdict is the headline of the result and of the shared image.
   function verdictFor(score, maxScore) {
     const rate = maxScore ? score / maxScore : 0;
-    const floors = [['SSS', 1], ['SS', 0.9], ['S', 0.8], ['A', 0.65], ['B', 0.5], ['C', 0.35], ['D', 0.2]];
+    // Eleven steps: full marks, then one for every ten points.
+    const floors = [['SSS', 1], ['SS', 0.9], ['S', 0.8], ['A', 0.7], ['HEIST', 0.6], ['B', 0.5], ['PIRATE', 0.4], ['C', 0.3], ['D', 0.2], ['NEWHAND', 0.1]];
     return (floors.find(([, floor]) => rate >= floor) || ['E'])[0];
   }
 
-  const RANK_NAMES = { SSS: '覚醒した救世主', SS: 'ファミリーの首領', S: '光の剣の達人', A: '空飛ぶ車の発明者', B: '恐竜の島の生き残り', C: '銀スプレーの戦士', D: 'お化け退治の専門業者', E: '9と3/4番線の前で迷子の人' };
+  const RANK_NAMES = { SSS: '覚醒した救世主', HEIST: '金庫を狙う11人組', SS: 'ファミリーの首領', S: '光の剣の達人', A: '空飛ぶ車の発明者', B: '恐竜の島の生き残り', PIRATE: '呪われた海賊船のクルー', C: '銀スプレーの戦士', D: 'お化け退治の専門業者', NEWHAND: '湯屋で働き始めた新人', E: '9と3/4番線の前で迷子の人' };
   // The share picture breaks each name between phrases.
-  const RANK_LINES = { SSS: ['覚醒した', '救世主'], SS: ['ファミリーの', '首領'], S: ['光の剣の', '達人'], A: ['空飛ぶ車の', '発明者'], B: ['恐竜の島の', '生き残り'], C: ['銀スプレーの', '戦士'], D: ['お化け退治の', '専門業者'], E: ['9と3/4番線の前で', '迷子の人'] };
+  const RANK_LINES = { SSS: ['覚醒した', '救世主'], HEIST: ['金庫を狙う', '11人組'], SS: ['ファミリーの', '首領'], S: ['光の剣の', '達人'], A: ['空飛ぶ車の', '発明者'], B: ['恐竜の島の', '生き残り'], PIRATE: ['呪われた海賊船の', 'クルー'], C: ['銀スプレーの', '戦士'], D: ['お化け退治の', '専門業者'], NEWHAND: ['湯屋で働き始めた', '新人'], E: ['9と3/4番線の前で', '迷子の人'] };
 
   // The share image has no posters, and names only the films that were answered correctly.
   // Keeps a whole title: one line, shrinking a little, otherwise two lines broken between phrases.
@@ -559,7 +560,7 @@
       potentialScore.textContent = '正解 +' + points + ' 点 ／ 不正解で −' + WRONG_PENALTY + ' 点';
       // A hint never takes the last point away.
       const spent = revealCount >= REVEAL_STEPS || points <= 1;
-      reveal.textContent = spent ? 'ヒントはここまで' : mode === 'tiles' ? 'おまかせで開く −1点' : 'ヒント −1点';
+      reveal.textContent = spent ? 'ヒントはここまで' : 'ヒント −1点';
       reveal.disabled = spent;
     }
 
@@ -717,7 +718,7 @@
       canvas.getContext?.('2d')?.clearRect(0, 0, canvas.width, canvas.height);
       canvas.hidden = false;
       canvas.setAttribute('aria-label', MODE_LABELS[mode] + 'で隠された映画ポスター');
-      modeLabel.textContent = mode === 'tiles' ? 'タイル：開けたい場所をタップ' : MODE_LABELS[mode];
+      modeLabel.textContent = MODE_LABELS[mode];
       image.hidden = false;
       image.alt = '';
       image.src = movie.poster;
@@ -784,7 +785,7 @@
     function showResults() {
       const maxScore = questions.length * POINTS_PER_POSTER;
       const rank = verdictFor(totalScore, maxScore);
-      const shareText = '映画ポスタークイズ　判定 は「' + RANK_NAMES[rank] + '」 でした。' + totalScore + ' / ' + maxScore + '点\n#Cinelva\nhttps://cinelva.app/poster-quiz.html';
+      const shareText = '映画ポスタークイズ ' + totalScore + '／' + maxScore + '点\n判定は「' + RANK_NAMES[rank] + '」\n#Cinelva\nhttps://cinelva.app/poster-quiz';
       container.replaceChildren();
       const result = el('section', 'posterQuizResult');
       const total = el('p', 'posterQuizResultScore', totalScore + ' / ' + maxScore + ' 点');
@@ -796,7 +797,7 @@
       const art = el('img', 'posterQuizRankArt');
       art.alt = '';
       art.width = art.height = 200;
-      art.src = 'assets/quiz/ranks/' + rank.toLowerCase() + '.svg?v=12';
+      art.src = 'assets/quiz/ranks/' + rank.toLowerCase() + '.svg?v=13';
       const wall = el('ul', 'posterResultWall');
       questions.forEach((movie, index) => {
         const outcome = outcomes[index] || { state: 'skip', points: 0 };
@@ -881,17 +882,6 @@
     input.addEventListener('blur', () => view?.setTimeout(() => { if (doc.activeElement !== input) setTyping(false); }, 150));
     // Tapping these must not close the keyboard first, or the layout moves from under the finger.
     for (const node of [submit, suggestions]) node.addEventListener('mousedown', event => event.preventDefault());
-    // Only tiles are tapped while typing; on other posters a tap closes the keyboard.
-    canvas.addEventListener('mousedown', event => { if (mode === 'tiles') event.preventDefault(); });
-    canvas.addEventListener('click', event => {
-      if (mode !== 'tiles') return;
-      const box = canvas.getBoundingClientRect();
-      const column = Math.min(TILE_COLUMNS - 1, Math.floor((event.clientX - box.left) / box.width * TILE_COLUMNS));
-      const row = Math.min(TILE_ROWS - 1, Math.floor((event.clientY - box.top) / box.height * TILE_ROWS));
-      const tile = row * TILE_COLUMNS + column;
-      if (tile >= 0 && !openTiles.has(tile)) useHint(tile);
-    });
-
     form.addEventListener('submit', event => {
       event.preventDefault();
       if (answered) return;
@@ -910,10 +900,10 @@
       input.value = '';
       select(null);
       hideSuggestions();
-      // The next guess can be typed at once: leaving and re-entering the field inside this tap resets
-      // the phone keyboard, which otherwise can stop responding after the value is cleared.
+      // On iPhone the keyboard stops taking input once the field is cleared under it (seen with Japanese input),
+      // and refocusing inside the same tap does not bring it back. Close it, as the keyboard's done key would.
       input.blur?.();
-      input.focus?.();
+      setTyping(false);
       // Restart the shake on every miss.
       figure.classList.remove('isShaking');
       void figure.offsetWidth;

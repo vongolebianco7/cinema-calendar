@@ -308,7 +308,7 @@
     const offsets = Array.from(word, (letter, i) => letterX(i));
     Array.from(word).forEach((letter, i) => text(letter, wordLeft + offsets[i], middle + wordSize * 0.34, wordSize, gold, 600, serif));
     ctx.textAlign = 'center';
-    text('映画ポスタークイズ', W / 2, 238, 36, '#8d8a83', 600);
+    text('映画ポスタークイズ', W / 2, 256, 68, '#f4f1ea', 800);
 
     const scoreColor = { perfect: '#ffd66b', great: '#f2d38a', good: '#f4f1ea', close: '#c9c6be', miss: '#8d8a83' }[tier];
     text(String(score).replace('-', '−'), W / 2, 440, 190, scoreColor, 800);
@@ -721,7 +721,7 @@
       const maxScore = questions.length * POINTS_PER_POSTER;
       const rate = maxScore ? totalScore / maxScore : 0;
       const rank = rate >= 0.9 ? '映画博士' : rate >= 0.7 ? '映画通' : rate >= 0.4 ? '映画好き' : '名画開拓中';
-      const shareText = 'Cinelva 映画ポスタークイズ ' + totalScore + ' / ' + maxScore + '点\nhttps://cinelva.app/poster-quiz.html';
+      const shareText = 'Cinelva 映画ポスタークイズ ' + totalScore + ' / ' + maxScore + '点\n#Cinelva\nhttps://cinelva.app/poster-quiz.html';
       container.replaceChildren();
       const result = el('section', 'posterQuizResult');
       const total = el('p', 'posterQuizResultScore', totalScore + ' / ' + maxScore + ' 点');

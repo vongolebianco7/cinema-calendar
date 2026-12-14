@@ -308,7 +308,7 @@
     const offsets = Array.from(word, (letter, i) => letterX(i));
     Array.from(word).forEach((letter, i) => text(letter, wordLeft + offsets[i], middle + wordSize * 0.34, wordSize, gold, 600, serif));
     ctx.textAlign = 'center';
-    text('映画ポスタークイズ', W / 2, 238, 36, '#8d8a83', 600);
+    text('映画ポスタークイズ', W / 2, 256, 68, '#f4f1ea', 800);
 
     const scoreColor = { perfect: '#ffd66b', great: '#f2d38a', good: '#f4f1ea', close: '#c9c6be', miss: '#8d8a83' }[tier];
     text(String(score).replace('-', '−'), W / 2, 440, 190, scoreColor, 800);
@@ -568,8 +568,17 @@
     // While the phone keyboard is up, the poster, input and candidates are fitted into the area above it.
     const view = doc.defaultView;
     const viewport = view && view.visualViewport;
+    // iOS can put the keyboard away without blurring the input, so watch the height as well.
+    let restingHeight = 0;
+    let keyboardSeen = false;
     function fitViewport() {
       if (!viewport || container.dataset.typing !== 'true') return;
+      if (viewport.height < restingHeight - 150) keyboardSeen = true;
+      else if (keyboardSeen && viewport.height > restingHeight - 60) {
+        input.blur?.();
+        setTyping(false);
+        return;
+      }
       container.style.setProperty('--quiz-top', viewport.offsetTop + 'px');
       container.style.setProperty('--quiz-height', viewport.height + 'px');
     }
@@ -577,6 +586,10 @@
       const active = Boolean(on && viewport && view.matchMedia && view.matchMedia('(pointer: coarse)').matches);
       const was = container.dataset.typing === 'true';
       container.dataset.typing = String(active);
+      if (active && !was) {
+        restingHeight = viewport.height;
+        keyboardSeen = false;
+      }
       if (active) fitViewport();
       else if (was) view.scrollTo(0, 0);
     }
@@ -708,7 +721,7 @@
       const maxScore = questions.length * POINTS_PER_POSTER;
       const rate = maxScore ? totalScore / maxScore : 0;
       const rank = rate >= 0.9 ? '映画博士' : rate >= 0.7 ? '映画通' : rate >= 0.4 ? '映画好き' : '名画開拓中';
-      const shareText = 'Cinelva 映画ポスタークイズ ' + totalScore + ' / ' + maxScore + '点\nhttps://cinelva.app/poster-quiz.html';
+      const shareText = 'Cinelva 映画ポスタークイズ ' + totalScore + ' / ' + maxScore + '点\n#Cinelva\nhttps://cinelva.app/poster-quiz.html';
       container.replaceChildren();
       const result = el('section', 'posterQuizResult');
       const total = el('p', 'posterQuizResultScore', totalScore + ' / ' + maxScore + ' 点');
@@ -790,7 +803,9 @@
     input.addEventListener('focus', () => setTyping(true));
     input.addEventListener('blur', () => view?.setTimeout(() => { if (doc.activeElement !== input) setTyping(false); }, 150));
     // Tapping these must not close the keyboard first, or the layout moves from under the finger.
-    for (const node of [submit, canvas, suggestions]) node.addEventListener('mousedown', event => event.preventDefault());
+    for (const node of [submit, suggestions]) node.addEventListener('mousedown', event => event.preventDefault());
+    // Only tiles are tapped while typing; on other posters a tap closes the keyboard.
+    canvas.addEventListener('mousedown', event => { if (mode === 'tiles') event.preventDefault(); });
     canvas.addEventListener('click', event => {
       if (mode !== 'tiles') return;
       const box = canvas.getBoundingClientRect();

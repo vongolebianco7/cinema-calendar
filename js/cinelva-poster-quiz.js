@@ -249,7 +249,7 @@
     return (floors.find(([, floor]) => rate >= floor) || ['E'])[0];
   }
 
-  const RANK_NAMES = { SSS: '覚醒した救世主', SS: 'ファミリーの首領', S: '光の剣の達人', A: '空飛ぶ車の発明者', B: '恐竜の島の生き残り', C: '銀スプレーの戦士', D: 'お化け退治の専門業者', E: '9と3/4番線の前で迷子' };
+  const RANK_NAMES = { SSS: '覚醒した救世主', SS: 'ファミリーの首領', S: '光の剣の達人', A: '空飛ぶ車の発明者', B: '恐竜の島の生き残り', C: '銀スプレーの戦士', D: 'お化け退治の専門業者', E: '9と3/4番線の前で迷子の人' };
 
   // The share image has no posters, and names only the films that were answered correctly.
   // Keeps a whole title: one line, shrinking a little, otherwise two lines broken between phrases.
@@ -324,14 +324,14 @@
       }
     }
     text('映画ポスタークイズ 判定', W / 2, 92, 34, '#c9c6be', 700);
-    const scoreColor = { perfect: '#ffd66b', great: '#f2d38a', good: '#f4f1ea', close: '#c9c6be', miss: '#8d8a83' }[tier];
+    const rankGold = '#ffd66b';
     const rank = verdictFor(score, maxScore);
     // The words stay centred; the rank picture sits in the space to their left, clear of the longest name.
     const column = W / 2;
-    if (art) ctx.drawImage(art, 58, 140, 232, 232);
-    text(rank, column, 196, 90, scoreColor, 800);
-    text(RANK_NAMES[rank], column, 254, 42, '#f4f1ea', 700);
-    text(String(score).replace('-', '−'), column, 352, 100, scoreColor, 800);
+    if (art) ctx.drawImage(art, 52, 140, 226, 226);
+    text(rank, column, 196, 90, rankGold, 800);
+    text(RANK_NAMES[rank], column, 254, 40, '#f4f1ea', 700);
+    text(String(score).replace('-', '−'), column, 352, 100, rankGold, 800);
     text('/ ' + maxScore + ' 点', column, 390, 30, '#a8a49c', 600);
 
     // One strip of film down the card, one row per question.

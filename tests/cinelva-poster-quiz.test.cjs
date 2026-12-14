@@ -9,7 +9,7 @@ const diagnosis = require('../js/house-diagnosis.js');
 test('ポスタークイズは古い画面部品を再利用しないようHTMLを再検証し、実行部品とカタログを版指定する', () => {
   const html = fs.readFileSync(path.join(__dirname, '../poster-quiz.html'), 'utf8');
   const headers = fs.readFileSync(path.join(__dirname, '../_headers'), 'utf8');
-  assert.match(html, /cinelva-poster-quiz\.js\?v=20261214-mono1/);
+  assert.match(html, /cinelva-poster-quiz\.js\?v=20261214-theatre1/);
   assert.match(html, /poster-quiz-catalog\.json\?v=20261214-main/);
   assert.match(html, /\.posterCanvas/);
   assert.match(html, /cache:"no-cache"/);
@@ -173,7 +173,7 @@ test('シェア画像にはポスターを描かず、題名は正解した作�
   assert.doesNotMatch(card, /\.poster/);
   assert.match(card, /item\.state === 'correct' && item\.title/);
   assert.match(script, /title: correct \? movie\.title : ''/);
-  assert.deepEqual(card.match(/drawImage\([^,]+/g), ['drawImage(icon']);
+  assert.deepEqual(card.match(/drawImage\([^,]+/g), ['drawImage(background', 'drawImage(icon']);
   assert.match(script, /files: \[file\]/);
 });
 

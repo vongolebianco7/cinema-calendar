@@ -325,7 +325,7 @@
         ctx.strokeRect(46, 46, W - 92, H - 92);
       }
     }
-    text('映画ポスタークイズ 判定', W / 2, 92, 28, '#c9c6be', 700);
+    text('映画ポスタークイズ 判定', W / 2, 94, 46, '#f4f1ea', 700);
     const rankGold = '#ffd66b';
     const rank = verdictFor(score, maxScore);
     // Two columns mirrored about the centre, sharing one top and bottom edge: picture and name, then rank and score.

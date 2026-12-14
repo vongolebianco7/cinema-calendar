@@ -366,7 +366,7 @@
     // Small signature at the foot, in the header's proportions (33px mark, 5px gap, 21px word, -.045em).
     // Letters are placed one by one because Safari's canvas ignores ctx.letterSpacing.
     const word = 'Cinelva';
-    const wordSize = 38;
+    const wordSize = 44;
     const tracking = -0.045 * wordSize;
     ctx.font = '600 ' + wordSize + 'px ' + serif;
     const letterX = i => ctx.measureText(word.slice(0, i)).width + i * tracking;
@@ -377,8 +377,25 @@
     const middle = 1268;
     // A dark plate keeps the signature readable over the popcorn.
     ctx.fillStyle = 'rgba(8,7,12,.8)';
-    ctx.fillRect(left - 20, middle - 38, iconSize + gap + wordWidth + 40, 76);
-    if (icon) ctx.drawImage(icon, left, middle - iconSize / 2, iconSize, iconSize);
+    ctx.fillRect(left - 20, middle - 44, iconSize + gap + wordWidth + 40, 88);
+    if (icon) {
+      ctx.drawImage(icon, left, middle - iconSize / 2, iconSize, iconSize);
+      // The mark's own gold rim is under a pixel wide at this size, so it is drawn again to stay visible.
+      const x = left + 1;
+      const y = middle - iconSize / 2 + 1;
+      const side = iconSize - 2;
+      const radius = side * 0.23;
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + side, y, x + side, y + side, radius);
+      ctx.arcTo(x + side, y + side, x, y + side, radius);
+      ctx.arcTo(x, y + side, x, y, radius);
+      ctx.arcTo(x, y, x + side, y, radius);
+      ctx.closePath();
+      ctx.strokeStyle = '#e6c583';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
     const wordLeft = left + iconSize + gap;
     const gold = ctx.createLinearGradient(wordLeft, middle - 20, wordLeft + wordWidth, middle + 20);
     gold.addColorStop(0, '#aa814c');

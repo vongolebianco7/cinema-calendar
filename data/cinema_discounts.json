@@ -1203,6 +1203,252 @@
             "TOHOシネマズ 上大岡"
           ],
           "repeatability": "recurring"
+        },
+        {
+          "id": "ordinary-tokyo-verified",
+          "label": "一般通常料金",
+          "price": 2200,
+          "when": {
+            "kind": "always"
+          },
+          "access": "public",
+          "condition": "一般・通常2D席の料金。特別興行・特別席・特殊上映は追加料金または対象外の場合があります。",
+          "steps": [
+            "公式料金表で対象劇場・上映の条件を確認",
+            "対象上映を一般料金で購入"
+          ],
+          "sourceUrl": "https://www.tohotheater.jp/theater/081/price.html",
+          "feeText": "会員登録・カード申込み不要。",
+          "verifiedAt": "2026-12-13",
+          "includedTheaters": [
+            "TOHOシネマズ 日比谷",
+            "TOHOシネマズ シャンテ",
+            "TOHOシネマズ 新宿",
+            "TOHOシネマズ 上野",
+            "TOHOシネマズ 渋谷",
+            "TOHOシネマズ 南大沢",
+            "TOHOシネマズ 府中",
+            "TOHOシネマズ 立川立飛"
+          ],
+          "repeatability": "recurring",
+          "defaultTheaterPrice": 2200,
+          "theaterPrices": [
+            {
+              "theaters": [
+                "TOHOシネマズ 日比谷"
+              ],
+              "price": 2200,
+              "sourceUrl": "https://www.tohotheater.jp/theater/081/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ シャンテ"
+              ],
+              "price": 2100,
+              "sourceUrl": "https://www.tohotheater.jp/theater/041/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 新宿"
+              ],
+              "price": 2200,
+              "sourceUrl": "https://www.tohotheater.jp/theater/076/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 上野"
+              ],
+              "price": 2200,
+              "sourceUrl": "https://www.tohotheater.jp/theater/080/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 渋谷"
+              ],
+              "price": 2200,
+              "sourceUrl": "https://www.tohotheater.jp/theater/043/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 南大沢"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://www.tohotheater.jp/theater/006/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 府中"
+              ],
+              "price": 2100,
+              "sourceUrl": "https://www.tohotheater.jp/theater/012/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 立川立飛"
+              ],
+              "price": 2100,
+              "sourceUrl": "https://www.tohotheater.jp/theater/085/price.html"
+            }
+          ]
+        },
+        {
+          "id": "ordinary-tokyo-084",
+          "label": "一般通常料金",
+          "price": 2200,
+          "when": {
+            "kind": "always"
+          },
+          "access": "public",
+          "condition": "一般・通常2D席の料金。特別興行・特別席・特殊上映は追加料金または対象外の場合があります。",
+          "steps": [
+            "公式料金表で対象劇場・上映の条件を確認",
+            "対象上映を一般料金で購入"
+          ],
+          "sourceUrl": "https://www.tohotheater.jp/theater/084/price.html",
+          "feeText": "会員登録・カード申込み不要。",
+          "verifiedAt": "2026-10-23",
+          "includedTheaters": [
+            "TOHOシネマズ 池袋"
+          ],
+          "repeatability": "recurring",
+          "defaultTheaterPrice": 2200,
+          "theaterPrices": [
+            {
+              "theaters": [
+                "TOHOシネマズ 池袋"
+              ],
+              "price": 2200,
+              "sourceUrl": "https://www.tohotheater.jp/theater/084/price.html"
+            }
+          ]
+        },
+        {
+          "id": "ordinary-tokyo-073",
+          "label": "一般通常料金",
+          "price": 2200,
+          "when": {
+            "kind": "always"
+          },
+          "access": "public",
+          "condition": "一般・通常2D席の料金。特別興行・特別席・特殊上映は追加料金または対象外の場合があります。",
+          "steps": [
+            "公式料金表で対象劇場・上映の条件を確認",
+            "対象上映を一般料金で購入"
+          ],
+          "sourceUrl": "https://www.tohotheater.jp/theater/073/price.html",
+          "feeText": "会員登録・カード申込み不要。",
+          "verifiedAt": "2026-11-19",
+          "includedTheaters": [
+            "TOHOシネマズ 日本橋"
+          ],
+          "repeatability": "recurring",
+          "defaultTheaterPrice": 2200,
+          "theaterPrices": [
+            {
+              "theaters": [
+                "TOHOシネマズ 日本橋"
+              ],
+              "price": 2200,
+              "sourceUrl": "https://www.tohotheater.jp/theater/073/price.html"
+            }
+          ]
+        },
+        {
+          "id": "ordinary-tokyo-090",
+          "label": "一般通常料金",
+          "price": 2200,
+          "when": {
+            "kind": "always"
+          },
+          "access": "public",
+          "condition": "一般・通常2D席の料金。特別興行・特別席・特殊上映は追加料金または対象外の場合があります。",
+          "steps": [
+            "公式料金表で対象劇場・上映の条件を確認",
+            "対象上映を一般料金で購入"
+          ],
+          "sourceUrl": "https://www.tohotheater.jp/theater/090/price.html",
+          "feeText": "会員登録・カード申込み不要。",
+          "verifiedAt": "2026-11-28",
+          "includedTheaters": [
+            "TOHOシネマズ 大井町"
+          ],
+          "repeatability": "recurring",
+          "defaultTheaterPrice": 2200,
+          "theaterPrices": [
+            {
+              "theaters": [
+                "TOHOシネマズ 大井町"
+              ],
+              "price": 2200,
+              "sourceUrl": "https://www.tohotheater.jp/theater/090/price.html"
+            }
+          ]
+        },
+        {
+          "id": "late-006",
+          "label": "レイトショー",
+          "price": 1600,
+          "when": {
+            "kind": "always"
+          },
+          "access": "public",
+          "evening": true,
+          "condition": "毎日20時以降の対象上映。",
+          "steps": [
+            "20時以降の上映を探す",
+            "購入時にレイトショー料金を確認"
+          ],
+          "sourceUrl": "https://www.tohotheater.jp/theater/006/price.html",
+          "feeText": "追加の会費・カード申込みは不要です。",
+          "verifiedAt": "2026-12-13",
+          "includedTheaters": [
+            "TOHOシネマズ 南大沢"
+          ],
+          "repeatability": "recurring"
+        },
+        {
+          "id": "late-012",
+          "label": "レイトショー",
+          "price": 1600,
+          "when": {
+            "kind": "always"
+          },
+          "access": "public",
+          "evening": true,
+          "condition": "毎日20時以降の対象上映。",
+          "steps": [
+            "20時以降の上映を探す",
+            "購入時にレイトショー料金を確認"
+          ],
+          "sourceUrl": "https://www.tohotheater.jp/theater/012/price.html",
+          "feeText": "追加の会費・カード申込みは不要です。",
+          "verifiedAt": "2026-12-13",
+          "includedTheaters": [
+            "TOHOシネマズ 府中"
+          ],
+          "repeatability": "recurring"
+        },
+        {
+          "id": "late-085",
+          "label": "レイトショー",
+          "price": 1600,
+          "when": {
+            "kind": "always"
+          },
+          "access": "public",
+          "evening": true,
+          "condition": "毎日20時以降の対象上映。",
+          "steps": [
+            "20時以降の上映を探す",
+            "購入時にレイトショー料金を確認"
+          ],
+          "sourceUrl": "https://www.tohotheater.jp/theater/085/price.html",
+          "feeText": "追加の会費・カード申込みは不要です。",
+          "verifiedAt": "2026-12-13",
+          "includedTheaters": [
+            "TOHOシネマズ 立川立飛"
+          ],
+          "repeatability": "recurring"
         }
       ]
     },
@@ -2109,6 +2355,45 @@
           "feeText": "追加の会費・カード申込みは不要です。",
           "verifiedAt": "2026-10-26",
           "repeatability": "recurring"
+        },
+        {
+          "id": "ordinary-tokyo-verified",
+          "label": "一般通常料金",
+          "price": 2200,
+          "when": {
+            "kind": "always"
+          },
+          "access": "public",
+          "condition": "一般・通常2D席の料金。特別興行・特別席・特殊上映は追加料金または対象外の場合があります。",
+          "steps": [
+            "公式料金表で対象劇場・上映の条件を確認",
+            "対象上映を一般料金で購入"
+          ],
+          "sourceUrl": "https://www.cinemasunshine.co.jp/theater/gdcs/admission/",
+          "feeText": "会員登録・カード申込み不要。",
+          "verifiedAt": "2026-12-14",
+          "includedTheaters": [
+            "グランドシネマサンシャイン池袋",
+            "シネマサンシャイン平和島"
+          ],
+          "repeatability": "recurring",
+          "defaultTheaterPrice": 2200,
+          "theaterPrices": [
+            {
+              "theaters": [
+                "グランドシネマサンシャイン池袋"
+              ],
+              "price": 2200,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/gdcs/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン平和島"
+              ],
+              "price": 2100,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/heiwajima/admission/"
+            }
+          ]
         }
       ]
     },

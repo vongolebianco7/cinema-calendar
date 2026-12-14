@@ -99,7 +99,7 @@ test('national theater matching does not confuse AEON shops or premium109 with o
 });
 test('national facts cover broad chains and retain actionable primary provenance and fees',()=>{
  assert.equal(data.chains.length,14);
- for(const c of data.chains)for(const o of c.offers){assert.ok(o.sourceUrl.startsWith('https://'));assert.ok(o.feeText);assert.ok(o.condition);assert.ok(o.steps.length>=2);assert.match(o.verifiedAt,/^2026-(10-(26|27|29|30)|12-13)$/);}
+ for(const c of data.chains)for(const o of c.offers){assert.ok(o.sourceUrl.startsWith('https://'));assert.ok(o.feeText);assert.ok(o.condition);assert.ok(o.steps.length>=2);assert.match(o.verifiedAt,/^2026-(10-(23|26|27|29|30)|11-(19|28)|12-(13|14))$/);}
  const now=new Date('2026-10-26T01:00:00Z');
  const r=D.guide(data,{date:'2026-12-01',chain:'tjoy'},now)[0];assert.equal(r.available.some(o=>o.id==='first'),false);assert.equal(r.publicBest.price,1000);
  assert.equal(D.guide(data,{date:'2026-10-28',chain:'109',theater:'109シネマズプレミアム新宿'},now)[0].available.length,0);
@@ -200,8 +200,8 @@ test('reviewed ordinary fares are theater-scoped and 109 service prices follow i
  assert.equal(byTheater.get('109シネマズ 港北'),1300);
  for(const t of ['109シネマズ 川崎','109シネマズ 湘南','109シネマズ ゆめが丘'])assert.equal(byTheater.get(t),1400);
  const ordinary=data.chains.flatMap(c=>c.offers.map(o=>({chain:c.id,offer:o}))).filter(x=>x.offer.id.startsWith('ordinary-'));
- assert.equal(ordinary.length,13);
- for(const {offer} of ordinary){assert.match(offer.sourceUrl,/^https:\/\//);assert.equal(offer.verifiedAt,'2026-10-30');assert.equal(offer.repeatability,'recurring');assert.ok(offer.includedTheaters?.length||offer.theaterPrices?.length);for(const row of offer.theaterPrices||[])assert.match(row.sourceUrl,/^https:\/\//);}
+ assert.equal(ordinary.length,18);
+ for(const {offer} of ordinary){assert.match(offer.sourceUrl,/^https:\/\//);assert.ok(['2026-10-23','2026-10-30','2026-11-19','2026-11-28','2026-12-13','2026-12-14'].includes(offer.verifiedAt));assert.equal(offer.repeatability,'recurring');assert.ok(offer.includedTheaters?.length||offer.theaterPrices?.length);for(const row of offer.theaterPrices||[])assert.match(row.sourceUrl,/^https:\/\//);}
  const kino=ordinary.find(x=>x.chain==='kino').offer;assert.equal(kino.theaterPrices.length,6);assert.ok(kino.theaterPrices.every(row=>row.price===2000));
  const tachikawa=D.regionalGuide(data,{date:'2026-10-30',prefecture:'東京都'},clock).find(c=>c.id==='kino');assert.equal(tachikawa.publicBest.price,2000);
  const toho=D.regionalGuide(data,{date:'2026-10-30',prefecture:'神奈川県'},clock).find(c=>c.id==='toho');assert.equal(toho.publicBest.price,2000);assert.match(toho.publicBest.sourceUrl,/theater\/008\/price\.html$/);assert.deepEqual(toho.publicBest.applicableTheaters,['TOHOシネマズ 小田原']);
@@ -229,4 +229,10 @@ test('punctuation-only theater restrictions and overrides never broaden a region
   const d={chains:[{id:'a',name:'A',offers:[offer]}],regionalCoverage:[{prefecture:'東京都',chain:'a',theaters:['Tokyo'],verifiedAt:'2026-10-26'}]};
   assert.equal(D.regionalGuide(d,{date:'2026-10-28',prefecture:'東京都'},regionalNow)[0].publicBest,null,field+':'+value);
  }
+});
+
+test('Tokyo TOHO and Sunshine ordinary fares show on a weekday',()=>{
+ const tokyo=D.regionalGuide(data,{date:'2026-12-15',prefecture:'東京都'},new Date('2026-12-14T01:00:00Z'));
+ assert.equal(tokyo.find(c=>c.id==='toho').publicBest.price,2000);
+ assert.equal(tokyo.find(c=>c.id==='sunshine').publicBest.price,2100);
 });

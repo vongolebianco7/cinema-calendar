@@ -326,42 +326,42 @@
     text('映画ポスタークイズ 判定', W / 2, 92, 34, '#c9c6be', 700);
     const rankGold = '#ffd66b';
     const rank = verdictFor(score, maxScore);
-    // The rank picture leads, centred, with the words stacked under it.
+    // The rank picture leads, centred.
     const column = W / 2;
-    if (art) ctx.drawImage(art, column - 140, 118, 280, 280);
-    text(rank, column, 488, 90, rankGold, 800);
-    text(RANK_NAMES[rank], column, 552, 42, '#f4f1ea', 700);
-    text(String(score).replace('-', '−'), column, 652, 100, rankGold, 800);
-    text('/ ' + maxScore + ' 点', column, 692, 30, '#a8a49c', 600);
+    if (art) ctx.drawImage(art, column - 160, 120, 320, 320);
+    // Verdict on the left, score on the right, split by a thin gold rule.
+    text(rank, 360, 550, 90, rankGold, 800);
+    text(RANK_NAMES[rank], 360, 622, 40, '#f4f1ea', 700);
+    ctx.fillStyle = 'rgba(255,214,107,.45)';
+    ctx.fillRect(668, 478, 2, 158);
+    text(String(score).replace('-', '−'), 862, 578, 108, rankGold, 800);
+    text('/ ' + maxScore + ' 点', 862, 628, 34, '#c9c6be', 600);
 
-    // One strip of film down the card, one row per question.
-    const stripLeft = 90;
-    const rowTop = 724;
-    const rowHeight = 76;
-    ctx.fillStyle = '#1b1b1e';
-    ctx.fillRect(stripLeft, rowTop, 180, rowHeight * outcomes.length + 8);
-    outcomes.forEach((outcome, row) => {
-      const item = outcome || { state: 'skip', points: 0 };
-      const y = rowTop + 8 + row * rowHeight;
-      const level = scoreTier(item.points);
-      ctx.fillStyle = '#0b0b0c';
-      for (const x of [stripLeft + 12, stripLeft + 154]) {
-        ctx.fillRect(x, y + 8, 14, 16);
-        ctx.fillRect(x, y + 36, 14, 16);
-      }
-      ctx.fillStyle = TIER_FILL[level];
-      ctx.fillRect(stripLeft + 40, y, 100, rowHeight - 8);
-      text(String(item.points), stripLeft + 90, y + 47, 38, TIER_INK[level], 800);
-      ctx.textAlign = 'left';
-      let name = item.state === 'correct' && item.title ? item.title : '—';
-      const { lines, size } = fitTitle(ctx, name, 700, sans);
-      const color = item.state === 'correct' ? '#f4f1ea' : '#55534e';
-      lines.forEach((line, n) => text(line, 300, lines.length === 1 ? y + 47 : y + 29 + n * 33, size, color, 700));
-      ctx.textAlign = 'center';
+    // Two strips of film side by side, five questions each.
+    const half = Math.ceil(outcomes.length / 2);
+    const rowTop = 690, rowHeight = 90;
+    [40, 550].forEach((left, side) => {
+      ctx.fillStyle = '#1b1b1e';
+      ctx.fillRect(left, rowTop, 116, rowHeight * half + 8);
+      outcomes.slice(side * half, side * half + half).forEach((outcome, row) => {
+        const item = outcome || { state: 'skip', points: 0 };
+        const y = rowTop + 8 + row * rowHeight;
+        const level = scoreTier(item.points);
+        ctx.fillStyle = '#0b0b0c';
+        for (const x of [left + 7, left + 99]) { ctx.fillRect(x, y + 14, 10, 14); ctx.fillRect(x, y + 50, 10, 14); }
+        ctx.fillStyle = TIER_FILL[level];
+        ctx.fillRect(left + 24, y, 68, rowHeight - 8);
+        text(String(item.points), left + 58, y + 53, 36, TIER_INK[level], 800);
+        ctx.textAlign = 'left';
+        const name = item.state === 'correct' && item.title ? item.title : '—';
+        const { lines, size } = fitTitle(ctx, name, 358, sans);
+        const color = item.state === 'correct' ? '#f4f1ea' : '#77746d';
+        lines.forEach((line, n) => text(line, left + 130, lines.length === 1 ? y + 52 : y + 34 + n * 34, size, color, 700));
+        ctx.textAlign = 'center';
+      });
     });
 
     const correctCount = outcomes.filter(item => item?.state === 'correct').length;
-    text(outcomes.length + '問中 ' + correctCount + '問正解', W / 2, 1212, 34, '#f4f1ea', 700);
 
     // Small signature at the foot, in the header's proportions (33px mark, 5px gap, 21px word, -.045em).
     // Letters are placed one by one because Safari's canvas ignores ctx.letterSpacing.

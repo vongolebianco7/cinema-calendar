@@ -329,37 +329,44 @@
     const rankGold = '#ffd66b';
     const rank = verdictFor(score, maxScore);
     // Two columns mirrored about the centre, sharing one top and bottom edge: picture and name, then rank and score.
-    if (art) ctx.drawImage(art, 180, 125, 270, 270);
-    RANK_LINES[rank].forEach((line, n) => text(line, 315, 436 + n * 42, 32, '#f4f1ea', 700));
-    text(rank, 765, 254, 96, rankGold, 800);
-    text(String(score).replace('-', '−'), 765, 364, 88, rankGold, 800);
-    text('/ ' + maxScore + ' 点', 765, 408, 26, '#c9c6be', 600);
+    if (art) ctx.drawImage(art, 265, 125, 270, 270);
+    RANK_LINES[rank].forEach((line, n) => text(line, 400, 436 + n * 42, 32, '#f4f1ea', 700));
+    text(rank, 735, 254, 96, rankGold, 800);
+    text(String(score).replace('-', '−'), 735, 364, 88, rankGold, 800);
+    text('/ ' + maxScore + ' 点', 735, 408, 26, '#c9c6be', 600);
 
     // One strip of film down the card, one row per question.
-    // The film runs between the same margins as the two columns above, however short the titles are.
+    // The film is only as wide as its longest title needs, and sits in the middle.
+    const widest = Math.max(...outcomes.map(item => {
+      const { lines, size } = fitTitle(ctx, item?.state === 'correct' && item.title ? item.title : '—', 720, sans);
+      ctx.font = '700 ' + Math.round(size * (lines.length === 1 ? 0.75 : 0.7)) + 'px ' + sans;
+      return Math.max(...lines.map(line => ctx.measureText(line).width));
+    }));
+    const band = Math.max(560, Math.ceil(widest) + 180);
+    const bandLeft = Math.round((W - band) / 2);
     const rowTop = 538;
     const rowHeight = 66;
     ctx.fillStyle = 'rgba(27,27,30,.62)';
-    ctx.fillRect(90, rowTop, W - 180, rowHeight * outcomes.length + 6);
+    ctx.fillRect(bandLeft, rowTop, band, rowHeight * outcomes.length + 6);
     outcomes.forEach((outcome, row) => {
       const item = outcome || { state: 'skip', points: 0 };
       const y = rowTop + 6 + row * rowHeight;
       const level = scoreTier(item.points);
       ctx.fillStyle = '#0b0b0c';
-      for (const x of [100, W - 112]) {
+      for (const x of [bandLeft + 10, bandLeft + band - 22]) {
         ctx.fillRect(x, y + 10, 12, 13);
         ctx.fillRect(x, y + 37, 12, 13);
       }
       ctx.fillStyle = TIER_FILL[level];
-      ctx.fillRect(126, y, 80, rowHeight - 6);
-      text(String(item.points), 166, y + 40, 26, TIER_INK[level], 800);
+      ctx.fillRect(bandLeft + 36, y, 80, rowHeight - 6);
+      text(String(item.points), bandLeft + 76, y + 40, 26, TIER_INK[level], 800);
       ctx.textAlign = 'left';
       const title = item.state === 'correct' && item.title ? item.title : '—';
       const { lines, size } = fitTitle(ctx, title, 720, sans);
       const color = item.state === 'correct' ? '#f4f1ea' : '#77746d';
       // The list is set a step smaller than the room would allow.
       const fit = Math.round(size * (lines.length === 1 ? 0.75 : 0.7));
-      lines.forEach((line, n) => text(line, 232, lines.length === 1 ? y + 40 : y + 26 + n * 26, fit, color, 700));
+      lines.forEach((line, n) => text(line, bandLeft + 140, lines.length === 1 ? y + 40 : y + 26 + n * 26, fit, color, 700));
       ctx.textAlign = 'center';
     });
 

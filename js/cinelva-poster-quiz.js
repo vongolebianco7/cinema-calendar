@@ -299,13 +299,13 @@
     };
     ctx.fillStyle = '#0b0b0c';
     ctx.fillRect(0, 0, W, H);
-    // A theatre photo, darkened so the results read over it; the popcorn corner is left a little brighter.
+    // A theatre photo, darkened slightly so the results read over it; the projector and seats stay visible.
     if (background) {
       ctx.drawImage(background, 0, 0, W, H);
       const veil = ctx.createLinearGradient(0, 0, 0, H);
-      veil.addColorStop(0, 'rgba(8,7,12,.5)');
-      veil.addColorStop(0.45, 'rgba(8,7,12,.68)');
-      veil.addColorStop(1, 'rgba(8,7,12,.4)');
+      veil.addColorStop(0, 'rgba(8,7,12,.2)');
+      veil.addColorStop(0.45, 'rgba(8,7,12,.35)');
+      veil.addColorStop(1, 'rgba(8,7,12,.1)');
       ctx.fillStyle = veil;
       ctx.fillRect(0, 0, W, H);
     }
@@ -326,17 +326,17 @@
     text('映画ポスタークイズ 判定', W / 2, 92, 34, '#c9c6be', 700);
     const rankGold = '#ffd66b';
     const rank = verdictFor(score, maxScore);
-    // The words stay centred; the rank picture sits in the space to their left, clear of the longest name.
+    // The rank picture leads, centred, with the words stacked under it.
     const column = W / 2;
-    if (art) ctx.drawImage(art, 52, 140, 226, 226);
-    text(rank, column, 196, 90, rankGold, 800);
-    text(RANK_NAMES[rank], column, 254, 40, '#f4f1ea', 700);
-    text(String(score).replace('-', '−'), column, 352, 100, rankGold, 800);
-    text('/ ' + maxScore + ' 点', column, 390, 30, '#a8a49c', 600);
+    if (art) ctx.drawImage(art, column - 140, 118, 280, 280);
+    text(rank, column, 488, 90, rankGold, 800);
+    text(RANK_NAMES[rank], column, 552, 42, '#f4f1ea', 700);
+    text(String(score).replace('-', '−'), column, 652, 100, rankGold, 800);
+    text('/ ' + maxScore + ' 点', column, 692, 30, '#a8a49c', 600);
 
     // One strip of film down the card, one row per question.
     const stripLeft = 90;
-    const rowTop = 406;
+    const rowTop = 724;
     const rowHeight = 76;
     ctx.fillStyle = '#1b1b1e';
     ctx.fillRect(stripLeft, rowTop, 180, rowHeight * outcomes.length + 8);
@@ -822,7 +822,7 @@
         image.addEventListener('load', resolve, { once: true });
         image.addEventListener('error', resolve, { once: true });
       });
-      background.src = 'assets/quiz/share-bg.jpg';
+      background.src = 'assets/quiz/share-bg.jpg?v=2';
       const render = () => {
         if (!card.getContext || !drawShareCard(card, outcomes, totalScore, maxScore,
           loaded(brandIcon) ? brandIcon : null, loaded(background) ? background : null, loaded(art) ? art : null)) return;

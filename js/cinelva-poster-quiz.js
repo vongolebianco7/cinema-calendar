@@ -249,6 +249,8 @@
     return (floors.find(([, floor]) => rate >= floor) || ['E'])[0];
   }
 
+  const RANK_NAMES = { SSS: '映画の神様', SS: '歩く映画図鑑', S: 'シネフィル', A: '映画通', B: '映画好き', C: 'たまに映画館', D: '予告編で満足', E: 'ポップコーン担当' };
+
   // The share image has no posters, and names only the films that were answered correctly.
   // Keeps a whole title: one line, shrinking a little, otherwise two lines broken between phrases.
   function fitTitle(ctx, title, room, family) {
@@ -323,9 +325,11 @@
     }
     text('映画ポスタークイズ 判定', W / 2, 92, 34, '#c9c6be', 700);
     const scoreColor = { perfect: '#ffd66b', great: '#f2d38a', good: '#f4f1ea', close: '#c9c6be', miss: '#8d8a83' }[tier];
-    text(verdictFor(score, maxScore) + 'ランク', W / 2, 198, 100, scoreColor, 800);
-    text(String(score).replace('-', '−'), W / 2, 322, 130, scoreColor, 800);
-    text('/ ' + maxScore + ' 点', W / 2, 368, 32, '#a8a49c', 600);
+    const rank = verdictFor(score, maxScore);
+    text(rank + 'ランク', W / 2, 184, 90, scoreColor, 800);
+    text(RANK_NAMES[rank], W / 2, 242, 42, '#f4f1ea', 700);
+    text(String(score).replace('-', '−'), W / 2, 350, 108, scoreColor, 800);
+    text('/ ' + maxScore + ' 点', W / 2, 390, 30, '#a8a49c', 600);
 
     // One strip of film down the card, one row per question.
     const stripLeft = 90;
@@ -754,7 +758,7 @@
     function showResults() {
       const maxScore = questions.length * POINTS_PER_POSTER;
       const rank = verdictFor(totalScore, maxScore);
-      const shareText = 'Cinelva 映画ポスタークイズ ' + rank + 'ランク ' + totalScore + ' / ' + maxScore + '点\n#Cinelva\nhttps://cinelva.app/poster-quiz.html';
+      const shareText = 'Cinelva 映画ポスタークイズ ' + rank + 'ランク「' + RANK_NAMES[rank] + '」 ' + totalScore + ' / ' + maxScore + '点\n#Cinelva\nhttps://cinelva.app/poster-quiz.html';
       container.replaceChildren();
       const result = el('section', 'posterQuizResult');
       const total = el('p', 'posterQuizResultScore', totalScore + ' / ' + maxScore + ' 点');
@@ -762,6 +766,7 @@
       const correct = el('p', 'posterQuizCorrectCount', correctCount + ' / ' + questions.length + ' 問正解');
       const verdict = el('p', 'posterQuizVerdict', rank);
       verdict.prepend(el('small', '', 'あなたのランク'));
+      verdict.append(el('span', '', RANK_NAMES[rank]));
       const wall = el('ul', 'posterResultWall');
       questions.forEach((movie, index) => {
         const outcome = outcomes[index] || { state: 'skip', points: 0 };

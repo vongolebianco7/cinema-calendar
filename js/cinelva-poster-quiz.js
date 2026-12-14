@@ -326,10 +326,10 @@
     text('映画ポスタークイズ 判定', W / 2, 92, 34, '#c9c6be', 700);
     const scoreColor = { perfect: '#ffd66b', great: '#f2d38a', good: '#f4f1ea', close: '#c9c6be', miss: '#8d8a83' }[tier];
     const rank = verdictFor(score, maxScore);
-    // With the rank picture the words move right of it; without it they stay centred.
-    const column = art ? 700 : W / 2;
-    if (art) ctx.drawImage(art, 62, 110, 290, 290);
-    text(rank + 'ランク', column, 196, 90, scoreColor, 800);
+    // The words stay centred; the rank picture sits in the space to their left, clear of the longest name.
+    const column = W / 2;
+    if (art) ctx.drawImage(art, 58, 140, 232, 232);
+    text(rank, column, 196, 90, scoreColor, 800);
     text(RANK_NAMES[rank], column, 254, 42, '#f4f1ea', 700);
     text(String(score).replace('-', '−'), column, 352, 100, scoreColor, 800);
     text('/ ' + maxScore + ' 点', column, 390, 30, '#a8a49c', 600);
@@ -778,14 +778,14 @@
     function showResults() {
       const maxScore = questions.length * POINTS_PER_POSTER;
       const rank = verdictFor(totalScore, maxScore);
-      const shareText = 'Cinelva 映画ポスタークイズ ' + rank + 'ランク「' + RANK_NAMES[rank] + '」 ' + totalScore + ' / ' + maxScore + '点\n#Cinelva\nhttps://cinelva.app/poster-quiz.html';
+      const shareText = '映画ポスタークイズ　判定 は「' + RANK_NAMES[rank] + '」 でした。' + totalScore + ' / ' + maxScore + '点\n#Cinelva\nhttps://cinelva.app/poster-quiz.html';
       container.replaceChildren();
       const result = el('section', 'posterQuizResult');
       const total = el('p', 'posterQuizResultScore', totalScore + ' / ' + maxScore + ' 点');
       result.dataset.tier = scoreTier(totalScore, maxScore);
       const correct = el('p', 'posterQuizCorrectCount', correctCount + ' / ' + questions.length + ' 問正解');
       const verdict = el('p', 'posterQuizVerdict', rank);
-      verdict.prepend(el('small', '', 'あなたのランク'));
+      verdict.prepend(el('small', '', 'あなたの判定'));
       verdict.append(el('span', '', RANK_NAMES[rank]));
       const art = el('img', 'posterQuizRankArt');
       art.alt = '';

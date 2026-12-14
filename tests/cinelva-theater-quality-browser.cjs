@@ -52,6 +52,9 @@ const {chromium,webkit}=require('playwright'),{spawn}=require('child_process'),n
   await page.goBack();await page.locator('[data-tab="list"]').click();assert.equal((await tabState()).tab,'list');
   await page.goto(`http://127.0.0.1:${port}/theaters.html#calendar`);assert.equal((await tabState()).tab,'price');
   await page.goto(`http://127.0.0.1:${port}/theaters.html#directory`);assert.equal((await tabState()).tab,'list');
+  // This reload replaces the document. WebKit reports a fetch cut off that way as a page error,
+  // so let the directory finish loading first.
+  await page.waitForLoadState('networkidle');
   await page.goto(`http://127.0.0.1:${port}/theaters.html`);assert.equal((await tabState()).tab,'price');
   assert.deepEqual(errors,[]);
   console.log('Theater directory excludes known closure and duplicate source while retaining different same-name locations at390px');

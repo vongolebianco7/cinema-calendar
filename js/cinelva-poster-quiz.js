@@ -242,6 +242,12 @@
   const TIER_FILL = { perfect: '#ffd66b', great: '#e5b64d', good: '#a8844a', close: '#5f5138', miss: '#0b0b0c' };
   const TIER_INK = { perfect: '#1a1406', great: '#1a1406', good: '#14100a', close: '#f4f1ea', miss: '#6a6761' };
 
+  // The verdict is the headline of the result and of the shared image.
+  function verdictFor(score, maxScore) {
+    const rate = maxScore ? score / maxScore : 0;
+    return rate >= 0.9 ? '映画館の主' : rate >= 0.7 ? '常連客' : rate >= 0.4 ? '週末の映画好き' : '予告編は見た';
+  }
+
   // The share image has no posters, and names only the films that were answered correctly.
   // Keeps a whole title: one line, shrinking a little, otherwise two lines broken between phrases.
   function fitTitle(ctx, title, room, family) {
@@ -314,9 +320,10 @@
         ctx.strokeRect(46, 46, W - 92, H - 92);
       }
     }
-    text('映画ポスタークイズ', W / 2, 138, 68, '#f4f1ea', 800);
+    text('映画ポスタークイズ 判定', W / 2, 92, 34, '#c9c6be', 700);
     const scoreColor = { perfect: '#ffd66b', great: '#f2d38a', good: '#f4f1ea', close: '#c9c6be', miss: '#8d8a83' }[tier];
-    text(String(score).replace('-', '−'), W / 2, 318, 156, scoreColor, 800);
+    text(verdictFor(score, maxScore), W / 2, 190, 86, scoreColor, 800);
+    text(String(score).replace('-', '−'), W / 2, 322, 130, scoreColor, 800);
     text('/ ' + maxScore + ' 点', W / 2, 368, 32, '#a8a49c', 600);
 
     // One strip of film down the card, one row per question.
@@ -745,14 +752,15 @@
 
     function showResults() {
       const maxScore = questions.length * POINTS_PER_POSTER;
-      const rate = maxScore ? totalScore / maxScore : 0;
-      const rank = rate >= 0.9 ? '映画博士' : rate >= 0.7 ? '映画通' : rate >= 0.4 ? '映画好き' : '名画開拓中';
-      const shareText = 'Cinelva 映画ポスタークイズ ' + totalScore + ' / ' + maxScore + '点\n#Cinelva\nhttps://cinelva.app/poster-quiz.html';
+      const rank = verdictFor(totalScore, maxScore);
+      const shareText = 'Cinelva 映画ポスタークイズ 判定「' + rank + '」 ' + totalScore + ' / ' + maxScore + '点\n#Cinelva\nhttps://cinelva.app/poster-quiz.html';
       container.replaceChildren();
       const result = el('section', 'posterQuizResult');
       const total = el('p', 'posterQuizResultScore', totalScore + ' / ' + maxScore + ' 点');
       result.dataset.tier = scoreTier(totalScore, maxScore);
-      const correct = el('p', 'posterQuizCorrectCount', correctCount + ' / ' + questions.length + ' 問正解・' + rank);
+      const correct = el('p', 'posterQuizCorrectCount', correctCount + ' / ' + questions.length + ' 問正解');
+      const verdict = el('p', 'posterQuizVerdict', rank);
+      verdict.prepend(el('small', '', 'あなたの判定'));
       const wall = el('ul', 'posterResultWall');
       questions.forEach((movie, index) => {
         const outcome = outcomes[index] || { state: 'skip', points: 0 };
@@ -812,7 +820,7 @@
         }
       });
       restart.addEventListener('click', () => mount(container, candidates, opts));
-      result.append(total, correct, wall, preview, share, status, restart);
+      result.append(verdict, total, correct, wall, preview, share, status, restart);
       container.append(result);
     }
 

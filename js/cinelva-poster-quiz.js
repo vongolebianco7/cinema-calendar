@@ -243,6 +243,39 @@
   const TIER_INK = { perfect: '#1a1406', great: '#1a1406', good: '#14100a', close: '#f4f1ea', miss: '#6a6761' };
 
   // The share image has no posters, and names only the films that were answered correctly.
+  // Keeps a whole title: one line, shrinking a little, otherwise two lines broken between phrases.
+  function fitTitle(ctx, title, room, family) {
+    const width = (value, size) => {
+      ctx.font = '700 ' + size + 'px ' + family;
+      return ctx.measureText(value).width;
+    };
+    for (let size = 36; size >= 31; size--) {
+      if (width(title, size) <= room) return { lines: [title], size };
+    }
+    // Break after a separator or before an opening mark; subtitle marks rank above the dots inside a name.
+    const breaks = [];
+    for (let i = 1; i < title.length; i++) {
+      const before = title[i - 1];
+      const after = title[i];
+      let rank = 0;
+      if (/[／\/：:」』]/.test(before) || /[「『（(～〜]/.test(after) || (before === ' ' && /[-－―~]/.test(after))) rank = 3;
+      else if (before === ' ') rank = /[-－―~]/.test(title[i - 2]) ? 0 : 2;
+      else if (after === ' ') continue;
+      else if (/[-－―~]/.test(after) && !/[ァ-ヶー]/.test(before)) rank = 2;
+      else if (/[・、]/.test(before)) rank = 1;
+      if (rank) breaks.push({ lines: [title.slice(0, i).trim(), title.slice(i).trim()], rank });
+    }
+    for (let size = 30; size >= 20; size--) {
+      const fitting = breaks.map(item => ({ ...item, widest: Math.max(...item.lines.map(line => width(line, size))) }))
+        .filter(item => item.widest <= room)
+        .sort((a, b) => b.rank - a.rank || a.widest - b.widest);
+      if (fitting.length) return { lines: fitting[0].lines, size };
+    }
+    let size = 30;
+    while (size > 14 && width(title, size) > room) size--;
+    return { lines: [title], size };
+  }
+
   function drawShareCard(canvas, outcomes, score, maxScore, icon, background) {
     const W = canvas.width = 1080;
     const H = canvas.height = 1350;
@@ -281,39 +314,15 @@
         ctx.strokeRect(46, 46, W - 92, H - 92);
       }
     }
-    // Same mark and wordmark as the site header: icon, then Georgia in the metallic gold of assets/theme.css.
-    // Header proportions (33px mark, 5px gap, 21px word, -.045em). Letters are placed one by one
-    // because Safari's canvas ignores ctx.letterSpacing.
-    const word = 'Cinelva';
-    const wordSize = 80;
-    const tracking = -0.045 * wordSize;
-    ctx.font = '600 ' + wordSize + 'px ' + serif;
-    const letterX = i => ctx.measureText(word.slice(0, i)).width + i * tracking;
-    const wordWidth = ctx.measureText(word).width + (word.length - 1) * tracking;
-    const iconSize = icon ? wordSize * 33 / 21 : 0;
-    const gap = icon ? wordSize * 5 / 21 : 0;
-    const left = (W - iconSize - gap - wordWidth) / 2;
-    const middle = 118;
-    if (icon) ctx.drawImage(icon, left, middle - iconSize / 2, iconSize, iconSize);
-    const wordLeft = left + iconSize + gap;
-    const gold = ctx.createLinearGradient(wordLeft, 95, wordLeft + wordWidth, 150);
-    gold.addColorStop(0, '#aa814c');
-    gold.addColorStop(0.52, '#cbb08b');
-    gold.addColorStop(1, '#b18e60');
-    ctx.textAlign = 'left';
-    const offsets = Array.from(word, (letter, i) => letterX(i));
-    Array.from(word).forEach((letter, i) => text(letter, wordLeft + offsets[i], middle + wordSize * 0.34, wordSize, gold, 600, serif));
-    ctx.textAlign = 'center';
-    text('映画ポスタークイズ', W / 2, 256, 68, '#f4f1ea', 800);
-
+    text('映画ポスタークイズ', W / 2, 138, 68, '#f4f1ea', 800);
     const scoreColor = { perfect: '#ffd66b', great: '#f2d38a', good: '#f4f1ea', close: '#c9c6be', miss: '#8d8a83' }[tier];
-    text(String(score).replace('-', '−'), W / 2, 440, 190, scoreColor, 800);
-    text('/ ' + maxScore + ' 点', W / 2, 492, 32, '#8d8a83', 600);
+    text(String(score).replace('-', '−'), W / 2, 318, 156, scoreColor, 800);
+    text('/ ' + maxScore + ' 点', W / 2, 368, 32, '#a8a49c', 600);
 
     // One strip of film down the card, one row per question.
     const stripLeft = 90;
-    const rowTop = 520;
-    const rowHeight = 66;
+    const rowTop = 406;
+    const rowHeight = 76;
     ctx.fillStyle = '#1b1b1e';
     ctx.fillRect(stripLeft, rowTop, 180, rowHeight * outcomes.length + 8);
     outcomes.forEach((outcome, row) => {
@@ -327,32 +336,42 @@
       }
       ctx.fillStyle = TIER_FILL[level];
       ctx.fillRect(stripLeft + 40, y, 100, rowHeight - 8);
-      text(String(item.points), stripLeft + 90, y + 43, 38, TIER_INK[level], 800);
+      text(String(item.points), stripLeft + 90, y + 47, 38, TIER_INK[level], 800);
       ctx.textAlign = 'left';
       let name = item.state === 'correct' && item.title ? item.title : '—';
-      // The whole title is always shown: it shrinks first, then takes two lines.
-      const room = 700;
-      let size = 36;
-      const fit = () => { ctx.font = '700 ' + size + 'px ' + sans; };
-      for (fit(); size > 28 && ctx.measureText(name).width > room; fit()) size--;
-      let lines = [name];
-      if (ctx.measureText(name).width > room) {
-        const wrap = () => name.match(/[A-Za-z0-9'’.]+|./gu).reduce((rows, letter) => {
-          if (ctx.measureText(rows[rows.length - 1] + letter).width > room) rows.push('');
-          rows[rows.length - 1] += letter;
-          return rows;
-        }, ['']);
-        size = 27;
-        for (fit(), lines = wrap(); lines.length > 2 && size > 18; fit(), lines = wrap()) size--;
-      }
+      const { lines, size } = fitTitle(ctx, name, 700, sans);
       const color = item.state === 'correct' ? '#f4f1ea' : '#55534e';
-      lines.forEach((line, n) => text(line, 300, lines.length === 1 ? y + 43 : y + 25 + n * 29, size, color, 700));
+      lines.forEach((line, n) => text(line, 300, lines.length === 1 ? y + 47 : y + 29 + n * 33, size, color, 700));
       ctx.textAlign = 'center';
     });
 
     const correctCount = outcomes.filter(item => item?.state === 'correct').length;
-    text(outcomes.length + '問中 ' + correctCount + '問正解', W / 2, 1236, 36, '#f4f1ea', 700);
-    text('cinelva.app', W / 2, 1280, 30, '#d6d0c4', 600);
+    text(outcomes.length + '問中 ' + correctCount + '問正解', W / 2, 1212, 34, '#f4f1ea', 700);
+
+    // Small signature at the foot, in the header's proportions (33px mark, 5px gap, 21px word, -.045em).
+    // Letters are placed one by one because Safari's canvas ignores ctx.letterSpacing.
+    const word = 'Cinelva';
+    const wordSize = 38;
+    const tracking = -0.045 * wordSize;
+    ctx.font = '600 ' + wordSize + 'px ' + serif;
+    const letterX = i => ctx.measureText(word.slice(0, i)).width + i * tracking;
+    const wordWidth = ctx.measureText(word).width + (word.length - 1) * tracking;
+    const iconSize = icon ? wordSize * 33 / 21 : 0;
+    const gap = icon ? wordSize * 5 / 21 : 0;
+    const left = (W - iconSize - gap - wordWidth) / 2;
+    const middle = 1268;
+    // A dark plate keeps the signature readable over the popcorn.
+    ctx.fillStyle = 'rgba(8,7,12,.8)';
+    ctx.fillRect(left - 20, middle - 38, iconSize + gap + wordWidth + 40, 76);
+    if (icon) ctx.drawImage(icon, left, middle - iconSize / 2, iconSize, iconSize);
+    const wordLeft = left + iconSize + gap;
+    const gold = ctx.createLinearGradient(wordLeft, middle - 20, wordLeft + wordWidth, middle + 20);
+    gold.addColorStop(0, '#aa814c');
+    gold.addColorStop(0.52, '#cbb08b');
+    gold.addColorStop(1, '#b18e60');
+    ctx.textAlign = 'left';
+    const offsets = Array.from(word, (letter, i) => letterX(i));
+    Array.from(word).forEach((letter, i) => text(letter, wordLeft + offsets[i], middle + wordSize * 0.34, wordSize, gold, 600, serif));
     return true;
   }
 

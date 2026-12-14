@@ -242,6 +242,15 @@
   const TIER_FILL = { perfect: '#ffd66b', great: '#e5b64d', good: '#a8844a', close: '#5f5138', miss: '#0b0b0c' };
   const TIER_INK = { perfect: '#1a1406', great: '#1a1406', good: '#14100a', close: '#f4f1ea', miss: '#6a6761' };
 
+  // The verdict is the headline of the result and of the shared image.
+  function verdictFor(score, maxScore) {
+    const rate = maxScore ? score / maxScore : 0;
+    const floors = [['SSS', 1], ['SS', 0.9], ['S', 0.8], ['A', 0.65], ['B', 0.5], ['C', 0.35], ['D', 0.2]];
+    return (floors.find(([, floor]) => rate >= floor) || ['E'])[0];
+  }
+
+  const RANK_NAMES = { SSS: '覚醒した救世主', SS: 'ファミリーの首領', S: '光の剣の達人', A: '空飛ぶ車の発明者', B: '恐竜の島の生き残り', C: '銀スプレーの戦士', D: 'お化け退治の専門業者', E: '9と3/4番線の前で迷子' };
+
   // The share image has no posters, and names only the films that were answered correctly.
   // Keeps a whole title: one line, shrinking a little, otherwise two lines broken between phrases.
   function fitTitle(ctx, title, room, family) {
@@ -276,7 +285,7 @@
     return { lines: [title], size };
   }
 
-  function drawShareCard(canvas, outcomes, score, maxScore, icon, background) {
+  function drawShareCard(canvas, outcomes, score, maxScore, icon, background, art) {
     const W = canvas.width = 1080;
     const H = canvas.height = 1350;
     const ctx = canvas.getContext('2d');
@@ -314,10 +323,16 @@
         ctx.strokeRect(46, 46, W - 92, H - 92);
       }
     }
-    text('映画ポスタークイズ', W / 2, 138, 68, '#f4f1ea', 800);
+    text('映画ポスタークイズ 判定', W / 2, 92, 34, '#c9c6be', 700);
     const scoreColor = { perfect: '#ffd66b', great: '#f2d38a', good: '#f4f1ea', close: '#c9c6be', miss: '#8d8a83' }[tier];
-    text(String(score).replace('-', '−'), W / 2, 318, 156, scoreColor, 800);
-    text('/ ' + maxScore + ' 点', W / 2, 368, 32, '#a8a49c', 600);
+    const rank = verdictFor(score, maxScore);
+    // With the rank picture the words move right of it; without it they stay centred.
+    const column = art ? 700 : W / 2;
+    if (art) ctx.drawImage(art, 62, 110, 290, 290);
+    text(rank + 'ランク', column, 196, 90, scoreColor, 800);
+    text(RANK_NAMES[rank], column, 254, 42, '#f4f1ea', 700);
+    text(String(score).replace('-', '−'), column, 352, 100, scoreColor, 800);
+    text('/ ' + maxScore + ' 点', column, 390, 30, '#a8a49c', 600);
 
     // One strip of film down the card, one row per question.
     const stripLeft = 90;
@@ -351,7 +366,7 @@
     // Small signature at the foot, in the header's proportions (33px mark, 5px gap, 21px word, -.045em).
     // Letters are placed one by one because Safari's canvas ignores ctx.letterSpacing.
     const word = 'Cinelva';
-    const wordSize = 38;
+    const wordSize = 44;
     const tracking = -0.045 * wordSize;
     ctx.font = '600 ' + wordSize + 'px ' + serif;
     const letterX = i => ctx.measureText(word.slice(0, i)).width + i * tracking;
@@ -362,8 +377,25 @@
     const middle = 1268;
     // A dark plate keeps the signature readable over the popcorn.
     ctx.fillStyle = 'rgba(8,7,12,.8)';
-    ctx.fillRect(left - 20, middle - 38, iconSize + gap + wordWidth + 40, 76);
-    if (icon) ctx.drawImage(icon, left, middle - iconSize / 2, iconSize, iconSize);
+    ctx.fillRect(left - 20, middle - 44, iconSize + gap + wordWidth + 40, 88);
+    if (icon) {
+      ctx.drawImage(icon, left, middle - iconSize / 2, iconSize, iconSize);
+      // The mark's own gold rim is under a pixel wide at this size, so it is drawn again to stay visible.
+      const x = left + 0.5;
+      const y = middle - iconSize / 2 + 0.5;
+      const side = iconSize - 1;
+      const radius = side * 0.23;
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + side, y, x + side, y + side, radius);
+      ctx.arcTo(x + side, y + side, x, y + side, radius);
+      ctx.arcTo(x, y + side, x, y, radius);
+      ctx.arcTo(x, y, x + side, y, radius);
+      ctx.closePath();
+      ctx.strokeStyle = '#d9b878';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
     const wordLeft = left + iconSize + gap;
     const gold = ctx.createLinearGradient(wordLeft, middle - 20, wordLeft + wordWidth, middle + 20);
     gold.addColorStop(0, '#aa814c');
@@ -745,14 +777,20 @@
 
     function showResults() {
       const maxScore = questions.length * POINTS_PER_POSTER;
-      const rate = maxScore ? totalScore / maxScore : 0;
-      const rank = rate >= 0.9 ? '映画博士' : rate >= 0.7 ? '映画通' : rate >= 0.4 ? '映画好き' : '名画開拓中';
-      const shareText = 'Cinelva 映画ポスタークイズ ' + totalScore + ' / ' + maxScore + '点\n#Cinelva\nhttps://cinelva.app/poster-quiz.html';
+      const rank = verdictFor(totalScore, maxScore);
+      const shareText = 'Cinelva 映画ポスタークイズ ' + rank + 'ランク「' + RANK_NAMES[rank] + '」 ' + totalScore + ' / ' + maxScore + '点\n#Cinelva\nhttps://cinelva.app/poster-quiz.html';
       container.replaceChildren();
       const result = el('section', 'posterQuizResult');
       const total = el('p', 'posterQuizResultScore', totalScore + ' / ' + maxScore + ' 点');
       result.dataset.tier = scoreTier(totalScore, maxScore);
-      const correct = el('p', 'posterQuizCorrectCount', correctCount + ' / ' + questions.length + ' 問正解・' + rank);
+      const correct = el('p', 'posterQuizCorrectCount', correctCount + ' / ' + questions.length + ' 問正解');
+      const verdict = el('p', 'posterQuizVerdict', rank);
+      verdict.prepend(el('small', '', 'あなたのランク'));
+      verdict.append(el('span', '', RANK_NAMES[rank]));
+      const art = el('img', 'posterQuizRankArt');
+      art.alt = '';
+      art.width = art.height = 200;
+      art.src = 'assets/quiz/ranks/' + rank.toLowerCase() + '.svg?v=12';
       const wall = el('ul', 'posterResultWall');
       questions.forEach((movie, index) => {
         const outcome = outcomes[index] || { state: 'skip', points: 0 };
@@ -787,7 +825,7 @@
       background.src = 'assets/quiz/share-bg.jpg';
       const render = () => {
         if (!card.getContext || !drawShareCard(card, outcomes, totalScore, maxScore,
-          loaded(brandIcon) ? brandIcon : null, loaded(background) ? background : null)) return;
+          loaded(brandIcon) ? brandIcon : null, loaded(background) ? background : null, loaded(art) ? art : null)) return;
         preview.src = card.toDataURL('image/png');
         card.toBlob(blob => {
           if (blob && typeof File === 'function') file = new File([blob], 'cinelva-poster-quiz.png', { type: 'image/png' });
@@ -795,7 +833,7 @@
       };
       // Draw at once so sharing never waits, then again when the photo and mark have arrived.
       render();
-      Promise.all([settled(brandIcon), settled(background)]).then(render);
+      Promise.all([settled(brandIcon), settled(background), settled(art)]).then(render);
       share.addEventListener('click', async () => {
         try {
           if (file && navigator.canShare?.({ files: [file] })) {
@@ -812,7 +850,7 @@
         }
       });
       restart.addEventListener('click', () => mount(container, candidates, opts));
-      result.append(total, correct, wall, preview, share, status, restart);
+      result.append(art, verdict, total, correct, wall, preview, share, status, restart);
       container.append(result);
     }
 

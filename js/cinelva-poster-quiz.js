@@ -308,7 +308,21 @@
     const ink = '#242420';
     const muted = '#66645e';
     const accent = '#d9a93c';
-    text('映画ポスタークイズ', W / 2, 94, 46, ink, 850);
+    // A fine double rule in gold with stepped corners frames the page.
+    const framed = (inset, step, width) => {
+      const [l, t, r, b] = [inset, inset, W - inset, H - inset];
+      ctx.beginPath();
+      [[l + step, t], [r - step, t], [r - step, t + step], [r, t + step], [r, b - step], [r - step, b - step], [r - step, b],
+        [l + step, b], [l + step, b - step], [l, b - step], [l, t + step], [l + step, t + step]]
+        .forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      ctx.closePath();
+      ctx.strokeStyle = '#b8945a';
+      ctx.lineWidth = width;
+      ctx.stroke();
+    };
+    framed(24, 30, 3);
+    framed(36, 24, 1);
+    text('映画ポスタークイズ', W / 2, 108, 46, ink, 850);
     const rank = verdictFor(score, maxScore);
     if (art) ctx.drawImage(art, W / 2 - 190, 126, 380, 380);
     text(RANK_NAMES[rank], W / 2, 574, 50, '#4a4945', 800);
@@ -363,7 +377,7 @@
     const iconSize = icon ? wordSize * 33 / 21 : 0;
     const gap = icon ? wordSize * 5 / 21 : 0;
     const left = (W - iconSize - gap - wordWidth) / 2;
-    const middle = 1284;
+    const middle = 1268;
     if (icon) {
       ctx.drawImage(icon, left, middle - iconSize / 2, iconSize, iconSize);
       // The mark's own gold rim is under a pixel wide at this size, so it is drawn again to stay visible.

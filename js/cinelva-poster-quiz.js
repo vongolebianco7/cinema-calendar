@@ -248,138 +248,112 @@
     const H = canvas.height = 1350;
     const ctx = canvas.getContext('2d');
     if (!ctx) return false;
+    const sans = '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif';
     const serif = 'Georgia, "Times New Roman", serif';
-    const system = '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif';
-    const gothic = '"Quiz Gothic", "Quiz Gothic JP", ' + system;
-    const numerals = '"Quiz Numerals", ' + system;
     const text = (value, x, y, size, color, weight, family) => {
-      ctx.font = weight + ' ' + size + 'px ' + family;
+      ctx.font = (weight || 700) + ' ' + size + 'px ' + (family || sans);
       ctx.fillStyle = color;
       ctx.fillText(value, x, y);
     };
-    const tier = scoreTier(score, maxScore);
-    const gold = '#dcc08a';
-    const ivory = '#f6f0e2';
-    const muted = '#77726a';
-    ctx.textBaseline = 'alphabetic';
-
-    // The theatre photo sits low so the popcorn stays clear of the results; the top is shaded for the text.
-    ctx.fillStyle = '#0d0b10';
+    ctx.fillStyle = '#0b0b0c';
     ctx.fillRect(0, 0, W, H);
-    const SHIFT = 340;
-    if (background) ctx.drawImage(background, 0, SHIFT, W, H);
-    const shade = (from, to, stops) => {
-      const gradient = ctx.createLinearGradient(0, from, 0, to);
-      stops.forEach(([at, color]) => gradient.addColorStop(at, color));
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, from, W, to - from);
-    };
-    shade(SHIFT, SHIFT + 220, [[0, 'rgba(13,11,16,1)'], [1, 'rgba(13,11,16,0)']]);
-    shade(0, 930, [[0, 'rgba(8,7,12,.25)'], [.45, 'rgba(8,7,12,.55)'], [.88, 'rgba(8,7,12,.45)'], [1, 'rgba(8,7,12,0)']]);
-    // Higher totals earn a gold frame, doubled for a perfect score.
-    if (tier === 'perfect' || tier === 'great') {
-      ctx.strokeStyle = gold;
-      ctx.lineWidth = tier === 'perfect' ? 4 : 2;
-      ctx.strokeRect(22, 22, W - 44, H - 44);
+    // A theatre photo, darkened so the results read over it; the popcorn corner is left a little brighter.
+    if (background) {
+      ctx.drawImage(background, 0, 0, W, H);
+      const veil = ctx.createLinearGradient(0, 0, 0, H);
+      veil.addColorStop(0, 'rgba(8,7,12,.5)');
+      veil.addColorStop(0.45, 'rgba(8,7,12,.68)');
+      veil.addColorStop(1, 'rgba(8,7,12,.4)');
+      ctx.fillStyle = veil;
+      ctx.fillRect(0, 0, W, H);
+    }
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    // The frame and score colour change with the total.
+    const tier = scoreTier(score, maxScore);
+    const frame = { perfect: '#ffd66b', great: '#e5b64d', good: '#8f8a80' }[tier];
+    if (frame) {
+      ctx.strokeStyle = frame;
+      ctx.lineWidth = tier === 'perfect' ? 10 : 4;
+      ctx.strokeRect(26, 26, W - 52, H - 52);
       if (tier === 'perfect') {
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(34, 34, W - 68, H - 68);
+        ctx.lineWidth = 2;
+        ctx.strokeRect(46, 46, W - 92, H - 92);
       }
     }
-
-    // Letters are placed one by one because Safari's canvas ignores ctx.letterSpacing.
-    const spaced = (value, x, y, size, color, weight, family, tracking, align) => {
-      ctx.font = weight + ' ' + size + 'px ' + family;
-      const letters = Array.from(value);
-      const widths = letters.map(letter => ctx.measureText(letter).width);
-      let at = align === 'center' ? x - (widths.reduce((a, b) => a + b, 0) + tracking * (letters.length - 1)) / 2 : x;
-      ctx.textAlign = 'left';
-      letters.forEach((letter, i) => {
-        text(letter, at, y, size, color, weight, family);
-        at += widths[i] + tracking;
-      });
-    };
-    spaced('映画ポスタークイズ', W / 2, 134, 66, ivory, 900, gothic, 4, 'center');
-    ctx.fillStyle = gold;
-    ctx.fillRect(420, 166, 90, 1.5);
-    ctx.fillRect(570, 166, 90, 1.5);
-    ctx.beginPath();
-    ctx.moveTo(540, 160);
-    ctx.lineTo(547, 167);
-    ctx.lineTo(540, 174);
-    ctx.lineTo(533, 167);
-    ctx.fill();
-
-    const scoreColor = { perfect: '#ffdc8c', great: gold, good: ivory, close: '#c9c6be', miss: '#8d8a83' }[tier];
-    const points = String(score).replace('-', '−');
-    ctx.textAlign = 'center';
-    text(points, W / 2, 352, 188, scoreColor, 300, numerals);
-    const half = ctx.measureText(points).width / 2;
-    ctx.textAlign = 'left';
-    text('/ ' + maxScore, W / 2 + half + 18, 350, 40, gold, 300, numerals);
-
-    // One panel per question, two across.
-    const room = 336;
-    outcomes.forEach((outcome, index) => {
-      const item = outcome || { state: 'skip', points: 0 };
-      const x = 56 + (index % 2) * 492;
-      const y = 392 + Math.floor(index / 2) * 112;
-      const correct = item.state === 'correct';
-      const line = correct ? 'rgba(220,192,138,.55)' : 'rgba(255,255,255,.14)';
-      ctx.fillStyle = 'rgba(10,8,14,.55)';
-      ctx.fillRect(x, y, 476, 100);
-      ctx.strokeStyle = line;
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(x, y, 476, 100);
-      ctx.fillStyle = line;
-      ctx.fillRect(x + 108, y + 20, 1.5, 60);
-      ctx.textAlign = 'center';
-      text(String(item.points), x + 54, y + 68, 50, correct ? gold : muted, 300, numerals);
-
-      const name = item.state === 'correct' && item.title ? item.title : '—';
-      // Long titles shrink a little, then wrap onto a second line.
-      let size = 32;
-      ctx.font = '500 ' + size + 'px ' + gothic;
-      while (size > 27 && ctx.measureText(name).width > room) ctx.font = '500 ' + (--size) + 'px ' + gothic;
-      const lines = [''];
-      for (const letter of Array.from(name)) {
-        if (ctx.measureText(lines[lines.length - 1] + letter).width > room) {
-          if (lines.length === 2) {
-            lines[1] = lines[1].slice(0, -1) + '…';
-            break;
-          }
-          lines.push('');
-        }
-        lines[lines.length - 1] += letter;
-      }
-      ctx.textAlign = 'left';
-      lines.forEach((part, n) => text(part, x + 128, y + (lines.length === 1 ? 62 : 44) + n * 38, size,
-        correct ? ivory : muted, 500, gothic));
-    });
-
-    // Signature in the corner, in the header's proportions (33px mark, 5px gap, 21px word, -.045em).
-    const wordSize = 38;
+    // Same mark and wordmark as the site header: icon, then Georgia in the metallic gold of assets/theme.css.
+    // Header proportions (33px mark, 5px gap, 21px word, -.045em). Letters are placed one by one
+    // because Safari's canvas ignores ctx.letterSpacing.
+    const word = 'Cinelva';
+    const wordSize = 80;
+    const tracking = -0.045 * wordSize;
+    ctx.font = '600 ' + wordSize + 'px ' + serif;
+    const letterX = i => ctx.measureText(word.slice(0, i)).width + i * tracking;
+    const wordWidth = ctx.measureText(word).width + (word.length - 1) * tracking;
     const iconSize = icon ? wordSize * 33 / 21 : 0;
     const gap = icon ? wordSize * 5 / 21 : 0;
-    if (icon) ctx.drawImage(icon, 56, 1280 - iconSize / 2, iconSize, iconSize);
-    spaced('Cinelva', 56 + iconSize + gap, 1280 + wordSize * 0.34, wordSize, '#f3dcab', 600, serif, -0.045 * wordSize, 'left');
-    return true;
-  }
+    const left = (W - iconSize - gap - wordWidth) / 2;
+    const middle = 118;
+    if (icon) ctx.drawImage(icon, left, middle - iconSize / 2, iconSize, iconSize);
+    const wordLeft = left + iconSize + gap;
+    const gold = ctx.createLinearGradient(wordLeft, 95, wordLeft + wordWidth, 150);
+    gold.addColorStop(0, '#aa814c');
+    gold.addColorStop(0.52, '#cbb08b');
+    gold.addColorStop(1, '#b18e60');
+    ctx.textAlign = 'left';
+    const offsets = Array.from(word, (letter, i) => letterX(i));
+    Array.from(word).forEach((letter, i) => text(letter, wordLeft + offsets[i], middle + wordSize * 0.34, wordSize, gold, 600, serif));
+    ctx.textAlign = 'center';
+    text('映画ポスタークイズ', W / 2, 256, 68, '#f4f1ea', 800);
 
-  // Fonts and backdrop for the share image, fetched only once a game reaches its results.
-  const SHARE_FONTS = [
-    ['Quiz Gothic', 'zen-kaku-500-latin', '500'], ['Quiz Gothic JP', 'zen-kaku-500-jp', '500'],
-    ['Quiz Gothic', 'zen-kaku-900-latin', '900'], ['Quiz Gothic JP', 'zen-kaku-900-jp', '900'],
-    ['Quiz Numerals', 'jost-300-latin', '300']
-  ];
-  function loadShareFonts(doc) {
-    const view = doc.defaultView;
-    if (!view?.FontFace || !doc.fonts) return Promise.resolve();
-    return Promise.allSettled(SHARE_FONTS.map(([family, file, weight]) => {
-      const face = new view.FontFace(family, 'url(assets/quiz/' + file + '.woff2)', { weight });
-      doc.fonts.add(face);
-      return face.load();
-    }));
+    const scoreColor = { perfect: '#ffd66b', great: '#f2d38a', good: '#f4f1ea', close: '#c9c6be', miss: '#8d8a83' }[tier];
+    text(String(score).replace('-', '−'), W / 2, 440, 190, scoreColor, 800);
+    text('/ ' + maxScore + ' 点', W / 2, 492, 32, '#8d8a83', 600);
+
+    // One strip of film down the card, one row per question.
+    const stripLeft = 90;
+    const rowTop = 520;
+    const rowHeight = 66;
+    ctx.fillStyle = '#1b1b1e';
+    ctx.fillRect(stripLeft, rowTop, 180, rowHeight * outcomes.length + 8);
+    outcomes.forEach((outcome, row) => {
+      const item = outcome || { state: 'skip', points: 0 };
+      const y = rowTop + 8 + row * rowHeight;
+      const level = scoreTier(item.points);
+      ctx.fillStyle = '#0b0b0c';
+      for (const x of [stripLeft + 12, stripLeft + 154]) {
+        ctx.fillRect(x, y + 8, 14, 16);
+        ctx.fillRect(x, y + 36, 14, 16);
+      }
+      ctx.fillStyle = TIER_FILL[level];
+      ctx.fillRect(stripLeft + 40, y, 100, rowHeight - 8);
+      text(String(item.points), stripLeft + 90, y + 43, 38, TIER_INK[level], 800);
+      ctx.textAlign = 'left';
+      let name = item.state === 'correct' && item.title ? item.title : '—';
+      // The whole title is always shown: it shrinks first, then takes two lines.
+      const room = 700;
+      let size = 36;
+      const fit = () => { ctx.font = '700 ' + size + 'px ' + sans; };
+      for (fit(); size > 28 && ctx.measureText(name).width > room; fit()) size--;
+      let lines = [name];
+      if (ctx.measureText(name).width > room) {
+        const wrap = () => name.match(/[A-Za-z0-9'’.]+|./gu).reduce((rows, letter) => {
+          if (ctx.measureText(rows[rows.length - 1] + letter).width > room) rows.push('');
+          rows[rows.length - 1] += letter;
+          return rows;
+        }, ['']);
+        size = 27;
+        for (fit(), lines = wrap(); lines.length > 2 && size > 18; fit(), lines = wrap()) size--;
+      }
+      const color = item.state === 'correct' ? '#f4f1ea' : '#55534e';
+      lines.forEach((line, n) => text(line, 300, lines.length === 1 ? y + 43 : y + 25 + n * 29, size, color, 700));
+      ctx.textAlign = 'center';
+    });
+
+    const correctCount = outcomes.filter(item => item?.state === 'correct').length;
+    text(outcomes.length + '問中 ' + correctCount + '問正解', W / 2, 1236, 36, '#f4f1ea', 700);
+    text('cinelva.app', W / 2, 1280, 30, '#d6d0c4', 600);
+    return true;
   }
 
   function mount(container, candidates, options) {
@@ -800,9 +774,9 @@
           if (blob && typeof File === 'function') file = new File([blob], 'cinelva-poster-quiz.png', { type: 'image/png' });
         }, 'image/png');
       };
-      // Draw at once so sharing never waits, then again when the photo, mark and fonts have arrived.
+      // Draw at once so sharing never waits, then again when the photo and mark have arrived.
       render();
-      Promise.all([settled(brandIcon), settled(background), loadShareFonts(doc)]).then(render);
+      Promise.all([settled(brandIcon), settled(background)]).then(render);
       share.addEventListener('click', async () => {
         try {
           if (file && navigator.canShare?.({ files: [file] })) {

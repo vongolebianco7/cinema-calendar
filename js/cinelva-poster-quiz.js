@@ -255,41 +255,63 @@
       ctx.fillStyle = color;
       ctx.fillText(value, x, y);
     };
-    ctx.fillStyle = '#0b0b0c';
+    const tier = scoreTier(score, maxScore);
+    // A flat dark card; higher totals get a soft gold wash from the top and a finer frame. No radiating lines.
+    ctx.fillStyle = '#0e0e11';
     ctx.fillRect(0, 0, W, H);
+    const glow = { perfect: 0.2, great: 0.11, good: 0.05 }[tier];
+    if (glow) {
+      const wash = ctx.createLinearGradient(0, 0, 0, 640);
+      wash.addColorStop(0, 'rgba(214,170,92,' + glow + ')');
+      wash.addColorStop(1, 'rgba(214,170,92,0)');
+      ctx.fillStyle = wash;
+      ctx.fillRect(0, 0, W, 640);
+    }
+    const frame = { perfect: '#e8c677', great: '#b18e60', good: '#4a463f' }[tier] || '#2a2a2f';
+    ctx.strokeStyle = frame;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(32, 32, W - 64, H - 64);
+    if (tier === 'perfect') ctx.strokeRect(44, 44, W - 88, H - 88);
+
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    // The whole card changes with the total: light beams and a double frame at the top, a plain card at the bottom.
-    const tier = scoreTier(score, maxScore);
-    if (tier === 'perfect' || tier === 'great') {
-      ctx.save();
-      ctx.translate(W / 2, 360);
-      ctx.fillStyle = tier === 'perfect' ? 'rgba(255,214,107,.13)' : 'rgba(229,182,77,.06)';
-      for (let beam = 0; beam < 18; beam++) {
-        ctx.rotate(Math.PI / 9);
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(1400, -90);
-        ctx.lineTo(1400, 90);
-        ctx.fill();
+    text('映画ポスタークイズ', W / 2, 162, 88, '#f7f4ec', 800);
+    ctx.fillStyle = '#b18e60';
+    ctx.fillRect(W / 2 - 48, 198, 96, 3);
+
+    const scoreColor = { perfect: '#f1d28a', great: '#e3c489', good: '#f7f4ec', close: '#c9c6be', miss: '#8d8a83' }[tier];
+    text(String(score).replace('-', '−'), W / 2, 395, 188, scoreColor, 800);
+    const correctCount = outcomes.filter(item => item?.state === 'correct').length;
+    text('/ ' + maxScore + ' 点　' + outcomes.length + '問中 ' + correctCount + '問正解', W / 2, 462, 34, '#9a968d', 600);
+
+    // One quiet row per question: points, then the title only where it was answered.
+    const rowTop = 510;
+    const rowHeight = 66;
+    ctx.fillStyle = '#29292e';
+    for (let row = 0; row <= outcomes.length; row++) ctx.fillRect(100, rowTop + row * rowHeight, W - 200, 1);
+    outcomes.forEach((outcome, row) => {
+      const item = outcome || { state: 'skip', points: 0 };
+      const y = rowTop + row * rowHeight + 45;
+      const correct = item.state === 'correct';
+      ctx.textAlign = 'right';
+      text(String(item.points), 176, y, 36, correct ? '#d8b677' : '#55534e', 800);
+      ctx.textAlign = 'left';
+      let name = item.state === 'correct' && item.title ? item.title : '—';
+      // Long titles shrink before they are cut.
+      let size = 35;
+      ctx.font = '600 ' + size + 'px ' + sans;
+      while (size > 26 && ctx.measureText(name).width > 750) ctx.font = '600 ' + (--size) + 'px ' + sans;
+      if (ctx.measureText(name).width > 750) {
+        while (name.length > 1 && ctx.measureText(name + '…').width > 750) name = name.slice(0, -1);
+        name += '…';
       }
-      ctx.restore();
-    }
-    const frame = { perfect: '#ffd66b', great: '#e5b64d', good: '#8f8a80' }[tier];
-    if (frame) {
-      ctx.strokeStyle = frame;
-      ctx.lineWidth = tier === 'perfect' ? 10 : 4;
-      ctx.strokeRect(26, 26, W - 52, H - 52);
-      if (tier === 'perfect') {
-        ctx.lineWidth = 2;
-        ctx.strokeRect(46, 46, W - 92, H - 92);
-      }
-    }
-    // Same mark and wordmark as the site header: icon, then Georgia in the metallic gold of assets/theme.css.
-    // Header proportions (33px mark, 5px gap, 21px word, -.045em). Letters are placed one by one
-    // because Safari's canvas ignores ctx.letterSpacing.
+      text(name, 222, y, size, correct ? '#f4f1ea' : '#55534e', 600);
+    });
+
+    // Signature at the foot, in the header's proportions (33px mark, 5px gap, 21px word, -.045em).
+    // Letters are placed one by one because Safari's canvas ignores ctx.letterSpacing.
     const word = 'Cinelva';
-    const wordSize = 80;
+    const wordSize = 38;
     const tracking = -0.045 * wordSize;
     ctx.font = '600 ' + wordSize + 'px ' + serif;
     const letterX = i => ctx.measureText(word.slice(0, i)).width + i * tracking;
@@ -297,10 +319,10 @@
     const iconSize = icon ? wordSize * 33 / 21 : 0;
     const gap = icon ? wordSize * 5 / 21 : 0;
     const left = (W - iconSize - gap - wordWidth) / 2;
-    const middle = 118;
+    const middle = 1246;
     if (icon) ctx.drawImage(icon, left, middle - iconSize / 2, iconSize, iconSize);
     const wordLeft = left + iconSize + gap;
-    const gold = ctx.createLinearGradient(wordLeft, 95, wordLeft + wordWidth, 150);
+    const gold = ctx.createLinearGradient(wordLeft, middle - 20, wordLeft + wordWidth, middle + 20);
     gold.addColorStop(0, '#aa814c');
     gold.addColorStop(0.52, '#cbb08b');
     gold.addColorStop(1, '#b18e60');
@@ -308,44 +330,6 @@
     const offsets = Array.from(word, (letter, i) => letterX(i));
     Array.from(word).forEach((letter, i) => text(letter, wordLeft + offsets[i], middle + wordSize * 0.34, wordSize, gold, 600, serif));
     ctx.textAlign = 'center';
-    text('映画ポスタークイズ', W / 2, 256, 68, '#f4f1ea', 800);
-
-    const scoreColor = { perfect: '#ffd66b', great: '#f2d38a', good: '#f4f1ea', close: '#c9c6be', miss: '#8d8a83' }[tier];
-    text(String(score).replace('-', '−'), W / 2, 440, 190, scoreColor, 800);
-    text('/ ' + maxScore + ' 点', W / 2, 492, 32, '#8d8a83', 600);
-
-    // One strip of film down the card, one row per question.
-    const stripLeft = 90;
-    const rowTop = 520;
-    const rowHeight = 66;
-    ctx.fillStyle = '#1b1b1e';
-    ctx.fillRect(stripLeft, rowTop, 180, rowHeight * outcomes.length + 8);
-    outcomes.forEach((outcome, row) => {
-      const item = outcome || { state: 'skip', points: 0 };
-      const y = rowTop + 8 + row * rowHeight;
-      const level = scoreTier(item.points);
-      ctx.fillStyle = '#0b0b0c';
-      for (const x of [stripLeft + 12, stripLeft + 154]) {
-        ctx.fillRect(x, y + 8, 14, 16);
-        ctx.fillRect(x, y + 36, 14, 16);
-      }
-      ctx.fillStyle = TIER_FILL[level];
-      ctx.fillRect(stripLeft + 40, y, 100, rowHeight - 8);
-      text(String(item.points), stripLeft + 90, y + 43, 38, TIER_INK[level], 800);
-      ctx.textAlign = 'left';
-      let name = item.state === 'correct' && item.title ? item.title : '—';
-      ctx.font = '700 36px ' + sans;
-      if (ctx.measureText(name).width > 690) {
-        while (name.length > 1 && ctx.measureText(name + '…').width > 690) name = name.slice(0, -1);
-        name += '…';
-      }
-      text(name, 300, y + 43, 36, item.state === 'correct' ? '#f4f1ea' : '#55534e', 700);
-      ctx.textAlign = 'center';
-    });
-
-    const correctCount = outcomes.filter(item => item?.state === 'correct').length;
-    text(outcomes.length + '問中 ' + correctCount + '問正解', W / 2, 1236, 36, '#f4f1ea', 700);
-    text('cinelva.app', W / 2, 1280, 30, '#8d8a83', 600);
     return true;
   }
 

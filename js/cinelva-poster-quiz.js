@@ -245,7 +245,7 @@
   // The verdict is the headline of the result and of the shared image.
   function verdictFor(score, maxScore) {
     const rate = maxScore ? score / maxScore : 0;
-    const floors = [['SSS', 1], ['SS', 0.95], ['S', 0.9], ['A', 0.8], ['B', 0.6], ['C', 0.4], ['D', 0.2]];
+    const floors = [['SSS', 1], ['SS', 0.9], ['S', 0.8], ['A', 0.65], ['B', 0.5], ['C', 0.35], ['D', 0.2]];
     return (floors.find(([, floor]) => rate >= floor) || ['E'])[0];
   }
 

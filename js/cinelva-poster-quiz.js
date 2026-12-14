@@ -249,7 +249,9 @@
     return (floors.find(([, floor]) => rate >= floor) || ['E'])[0];
   }
 
-  const RANK_NAMES = { SSS: '覚醒した救世主', SS: 'ファミリーの首領', S: '光の剣の達人', A: '空飛ぶ車の発明者', B: '恐竜の島の生き残り', C: '銀スプレーの戦士', D: 'お化け退治の専門業者', E: '9と3/4番線の前で迷子' };
+  const RANK_NAMES = { SSS: '覚醒した救世主', SS: 'ファミリーの首領', S: '光の剣の達人', A: '空飛ぶ車の発明者', B: '恐竜の島の生き残り', C: '銀スプレーの戦士', D: 'お化け退治の専門業者', E: '9と3/4番線の前で迷子の人' };
+  // The share picture breaks each name between phrases.
+  const RANK_LINES = { SSS: ['覚醒した', '救世主'], SS: ['ファミリーの', '首領'], S: ['光の剣の', '達人'], A: ['空飛ぶ車の', '発明者'], B: ['恐竜の島の', '生き残り'], C: ['銀スプレーの', '戦士'], D: ['お化け退治の', '専門業者'], E: ['9と3/4番線の前で', '迷子の人'] };
 
   // The share image has no posters, and names only the films that were answered correctly.
   // Keeps a whole title: one line, shrinking a little, otherwise two lines broken between phrases.
@@ -299,13 +301,13 @@
     };
     ctx.fillStyle = '#0b0b0c';
     ctx.fillRect(0, 0, W, H);
-    // A theatre photo, darkened so the results read over it; the popcorn corner is left a little brighter.
+    // A theatre photo, darkened slightly so the results read over it; the projector and seats stay visible.
     if (background) {
       ctx.drawImage(background, 0, 0, W, H);
       const veil = ctx.createLinearGradient(0, 0, 0, H);
-      veil.addColorStop(0, 'rgba(8,7,12,.5)');
-      veil.addColorStop(0.45, 'rgba(8,7,12,.68)');
-      veil.addColorStop(1, 'rgba(8,7,12,.4)');
+      veil.addColorStop(0, 'rgba(8,7,12,.2)');
+      veil.addColorStop(0.45, 'rgba(8,7,12,.35)');
+      veil.addColorStop(1, 'rgba(8,7,12,.1)');
       ctx.fillStyle = veil;
       ctx.fillRect(0, 0, W, H);
     }
@@ -323,45 +325,49 @@
         ctx.strokeRect(46, 46, W - 92, H - 92);
       }
     }
-    text('映画ポスタークイズ 判定', W / 2, 92, 34, '#c9c6be', 700);
-    const scoreColor = { perfect: '#ffd66b', great: '#f2d38a', good: '#f4f1ea', close: '#c9c6be', miss: '#8d8a83' }[tier];
+    text('映画ポスタークイズ 判定', W / 2, 94, 46, '#f4f1ea', 700);
+    const rankGold = '#ffd66b';
     const rank = verdictFor(score, maxScore);
-    // The words stay centred; the rank picture sits in the space to their left, clear of the longest name.
-    const column = W / 2;
-    if (art) ctx.drawImage(art, 58, 140, 232, 232);
-    text(rank, column, 196, 90, scoreColor, 800);
-    text(RANK_NAMES[rank], column, 254, 42, '#f4f1ea', 700);
-    text(String(score).replace('-', '−'), column, 352, 100, scoreColor, 800);
-    text('/ ' + maxScore + ' 点', column, 390, 30, '#a8a49c', 600);
+    // Two columns mirrored about the centre, sharing one top and bottom edge: picture and name, then the score.
+    if (art) ctx.drawImage(art, 265, 125, 270, 270);
+    RANK_LINES[rank].forEach((line, n) => text(line, 400, 436 + n * 42, 32, '#f4f1ea', 700));
+    text(String(score).replace('-', '−'), 735, 290, 96, rankGold, 800);
+    text('/ ' + maxScore + ' 点', 735, 340, 28, '#c9c6be', 600);
 
     // One strip of film down the card, one row per question.
-    const stripLeft = 90;
-    const rowTop = 406;
-    const rowHeight = 76;
-    ctx.fillStyle = '#1b1b1e';
-    ctx.fillRect(stripLeft, rowTop, 180, rowHeight * outcomes.length + 8);
+    // The film is only as wide as its longest title needs, and sits in the middle.
+    const widest = Math.max(...outcomes.map(item => {
+      const { lines, size } = fitTitle(ctx, item?.state === 'correct' && item.title ? item.title : '—', 720, sans);
+      ctx.font = '700 ' + Math.round(size * (lines.length === 1 ? 0.75 : 0.7)) + 'px ' + sans;
+      return Math.max(...lines.map(line => ctx.measureText(line).width));
+    }));
+    const band = Math.max(560, Math.ceil(widest) + 180);
+    const bandLeft = Math.round((W - band) / 2);
+    const rowTop = 538;
+    const rowHeight = 66;
+    ctx.fillStyle = 'rgba(27,27,30,.62)';
+    ctx.fillRect(bandLeft, rowTop, band, rowHeight * outcomes.length + 6);
     outcomes.forEach((outcome, row) => {
       const item = outcome || { state: 'skip', points: 0 };
-      const y = rowTop + 8 + row * rowHeight;
+      const y = rowTop + 6 + row * rowHeight;
       const level = scoreTier(item.points);
       ctx.fillStyle = '#0b0b0c';
-      for (const x of [stripLeft + 12, stripLeft + 154]) {
-        ctx.fillRect(x, y + 8, 14, 16);
-        ctx.fillRect(x, y + 36, 14, 16);
+      for (const x of [bandLeft + 10, bandLeft + band - 22]) {
+        ctx.fillRect(x, y + 10, 12, 13);
+        ctx.fillRect(x, y + 37, 12, 13);
       }
       ctx.fillStyle = TIER_FILL[level];
-      ctx.fillRect(stripLeft + 40, y, 100, rowHeight - 8);
-      text(String(item.points), stripLeft + 90, y + 47, 38, TIER_INK[level], 800);
+      ctx.fillRect(bandLeft + 36, y, 80, rowHeight - 6);
+      text(String(item.points), bandLeft + 76, y + 40, 26, TIER_INK[level], 800);
       ctx.textAlign = 'left';
-      let name = item.state === 'correct' && item.title ? item.title : '—';
-      const { lines, size } = fitTitle(ctx, name, 700, sans);
-      const color = item.state === 'correct' ? '#f4f1ea' : '#55534e';
-      lines.forEach((line, n) => text(line, 300, lines.length === 1 ? y + 47 : y + 29 + n * 33, size, color, 700));
+      const title = item.state === 'correct' && item.title ? item.title : '—';
+      const { lines, size } = fitTitle(ctx, title, 720, sans);
+      const color = item.state === 'correct' ? '#f4f1ea' : '#77746d';
+      // The list is set a step smaller than the room would allow.
+      const fit = Math.round(size * (lines.length === 1 ? 0.75 : 0.7));
+      lines.forEach((line, n) => text(line, bandLeft + 140, lines.length === 1 ? y + 40 : y + 26 + n * 26, fit, color, 700));
       ctx.textAlign = 'center';
     });
-
-    const correctCount = outcomes.filter(item => item?.state === 'correct').length;
-    text(outcomes.length + '問中 ' + correctCount + '問正解', W / 2, 1212, 34, '#f4f1ea', 700);
 
     // Small signature at the foot, in the header's proportions (33px mark, 5px gap, 21px word, -.045em).
     // Letters are placed one by one because Safari's canvas ignores ctx.letterSpacing.
@@ -784,7 +790,7 @@
       const total = el('p', 'posterQuizResultScore', totalScore + ' / ' + maxScore + ' 点');
       result.dataset.tier = scoreTier(totalScore, maxScore);
       const correct = el('p', 'posterQuizCorrectCount', correctCount + ' / ' + questions.length + ' 問正解');
-      const verdict = el('p', 'posterQuizVerdict', rank);
+      const verdict = el('p', 'posterQuizVerdict');
       verdict.prepend(el('small', '', 'あなたの判定'));
       verdict.append(el('span', '', RANK_NAMES[rank]));
       const art = el('img', 'posterQuizRankArt');
@@ -822,7 +828,7 @@
         image.addEventListener('load', resolve, { once: true });
         image.addEventListener('error', resolve, { once: true });
       });
-      background.src = 'assets/quiz/share-bg.jpg';
+      background.src = 'assets/quiz/share-bg.jpg?v=2';
       const render = () => {
         if (!card.getContext || !drawShareCard(card, outcomes, totalScore, maxScore,
           loaded(brandIcon) ? brandIcon : null, loaded(background) ? background : null, loaded(art) ? art : null)) return;

@@ -255,57 +255,61 @@
       ctx.fillStyle = color;
       ctx.fillText(value, x, y);
     };
+    // Monochrome, set like a film programme. A perfect total inverts to black on paper; frames mark the rest.
     const tier = scoreTier(score, maxScore);
-    // A flat dark card; higher totals get a soft gold wash from the top and a finer frame. No radiating lines.
-    ctx.fillStyle = '#0e0e11';
+    const paper = tier === 'perfect';
+    const ink = paper ? '#111111' : '#f2f2f0';
+    const dim = paper ? '#77777a' : '#8a8a8e';
+    const faint = paper ? '#c9c9c6' : '#2c2c2f';
+    ctx.fillStyle = paper ? '#f2f2f0' : '#101011';
     ctx.fillRect(0, 0, W, H);
-    const glow = { perfect: 0.2, great: 0.11, good: 0.05 }[tier];
-    if (glow) {
-      const wash = ctx.createLinearGradient(0, 0, 0, 640);
-      wash.addColorStop(0, 'rgba(214,170,92,' + glow + ')');
-      wash.addColorStop(1, 'rgba(214,170,92,0)');
-      ctx.fillStyle = wash;
-      ctx.fillRect(0, 0, W, 640);
-    }
-    const frame = { perfect: '#e8c677', great: '#b18e60', good: '#4a463f' }[tier] || '#2a2a2f';
-    ctx.strokeStyle = frame;
+    ctx.strokeStyle = tier === 'great' ? ink : faint;
     ctx.lineWidth = 2;
-    ctx.strokeRect(32, 32, W - 64, H - 64);
-    if (tier === 'perfect') ctx.strokeRect(44, 44, W - 88, H - 88);
-
-    ctx.textAlign = 'center';
+    if (tier !== 'miss' && tier !== 'close') ctx.strokeRect(36, 36, W - 72, H - 72);
     ctx.textBaseline = 'alphabetic';
-    text('映画ポスタークイズ', W / 2, 162, 88, '#f7f4ec', 800);
-    ctx.fillStyle = '#b18e60';
-    ctx.fillRect(W / 2 - 48, 198, 96, 3);
 
-    const scoreColor = { perfect: '#f1d28a', great: '#e3c489', good: '#f7f4ec', close: '#c9c6be', miss: '#8d8a83' }[tier];
-    text(String(score).replace('-', '−'), W / 2, 395, 188, scoreColor, 800);
+    // Small, widely spaced heading (placed by letter: Safari ignores ctx.letterSpacing).
+    ctx.textAlign = 'left';
+    ctx.font = '600 38px ' + sans;
+    let headingX = 96;
+    for (const letter of '映画ポスタークイズ') {
+      text(letter, headingX, 134, 38, ink, 600);
+      headingX += ctx.measureText(letter).width + 8;
+    }
+    ctx.fillStyle = ink;
+    ctx.fillRect(96, 168, W - 192, 2);
+
+    const points = String(score).replace('-', '−');
+    text(points, 86, 405, 250, ink, 200);
+    ctx.font = '200 250px ' + sans;
+    text('/ ' + maxScore, 86 + ctx.measureText(points).width + 24, 405, 40, dim, 400);
+    ctx.textAlign = 'right';
     const correctCount = outcomes.filter(item => item?.state === 'correct').length;
-    text('/ ' + maxScore + ' 点　' + outcomes.length + '問中 ' + correctCount + '問正解', W / 2, 462, 34, '#9a968d', 600);
+    text(correctCount + ' / ' + outcomes.length + ' 正解', W - 96, 405, 34, dim, 400);
 
-    // One quiet row per question: points, then the title only where it was answered.
-    const rowTop = 510;
-    const rowHeight = 66;
-    ctx.fillStyle = '#29292e';
-    for (let row = 0; row <= outcomes.length; row++) ctx.fillRect(100, rowTop + row * rowHeight, W - 200, 1);
+    // One hairline row per question: number, title where it was answered, points.
+    const rowTop = 468;
+    const rowHeight = 69;
+    ctx.fillStyle = faint;
+    for (let row = 0; row <= outcomes.length; row++) ctx.fillRect(96, rowTop + row * rowHeight, W - 192, 1);
     outcomes.forEach((outcome, row) => {
       const item = outcome || { state: 'skip', points: 0 };
-      const y = rowTop + row * rowHeight + 45;
+      const y = rowTop + row * rowHeight + 46;
       const correct = item.state === 'correct';
-      ctx.textAlign = 'right';
-      text(String(item.points), 176, y, 36, correct ? '#d8b677' : '#55534e', 800);
       ctx.textAlign = 'left';
+      text(String(row + 1).padStart(2, '0'), 96, y, 24, dim, 400);
       let name = item.state === 'correct' && item.title ? item.title : '—';
       // Long titles shrink before they are cut.
-      let size = 35;
-      ctx.font = '600 ' + size + 'px ' + sans;
-      while (size > 26 && ctx.measureText(name).width > 750) ctx.font = '600 ' + (--size) + 'px ' + sans;
-      if (ctx.measureText(name).width > 750) {
-        while (name.length > 1 && ctx.measureText(name + '…').width > 750) name = name.slice(0, -1);
+      let size = 33;
+      ctx.font = '500 ' + size + 'px ' + sans;
+      while (size > 24 && ctx.measureText(name).width > 720) ctx.font = '500 ' + (--size) + 'px ' + sans;
+      if (ctx.measureText(name).width > 720) {
+        while (name.length > 1 && ctx.measureText(name + '…').width > 720) name = name.slice(0, -1);
         name += '…';
       }
-      text(name, 222, y, size, correct ? '#f4f1ea' : '#55534e', 600);
+      text(name, 162, y, size, correct ? ink : dim, 500);
+      ctx.textAlign = 'right';
+      text(String(item.points), W - 96, y, 34, correct ? ink : dim, 300);
     });
 
     // Signature at the foot, in the header's proportions (33px mark, 5px gap, 21px word, -.045em).
@@ -319,7 +323,7 @@
     const iconSize = icon ? wordSize * 33 / 21 : 0;
     const gap = icon ? wordSize * 5 / 21 : 0;
     const left = (W - iconSize - gap - wordWidth) / 2;
-    const middle = 1246;
+    const middle = 1238;
     if (icon) ctx.drawImage(icon, left, middle - iconSize / 2, iconSize, iconSize);
     const wordLeft = left + iconSize + gap;
     const gold = ctx.createLinearGradient(wordLeft, middle - 20, wordLeft + wordWidth, middle + 20);

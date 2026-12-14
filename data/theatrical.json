@@ -1,152 +1,17 @@
 {
-  "generated_at": "2026-12-13T13:47:51.376293+00:00",
+  "generated_at": "2026-12-14T00:18:57.949115+00:00",
   "refresh_policy": {
     "near_term": [
-      "2026-11-13",
-      "2027-04-12"
+      "2026-11-14",
+      "2027-04-13"
     ],
     "background_slice": [
-      "2026-06-11",
-      "2026-08-09"
+      "2026-08-11",
+      "2026-10-09"
     ],
     "max_detail_requests": 40
   },
   "movies": [
-    {
-      "id": 1315057,
-      "title": "小川のほとりで",
-      "original_title": "Au fil de l'eau",
-      "date": "2025-12-13",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/41rm8LzPhguB80yy7ajkUVOftAB.jpg",
-      "score": 7.2,
-      "votes": 14,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1315057",
-      "director": "ホン・サンス",
-      "director_id": 150975,
-      "cast": [
-        "김민희",
-        "クォン・ヘヒョ",
-        "チョ・ユニ",
-        "ハ・ソングク"
-      ],
-      "countries": [
-        "South Korea"
-      ],
-      "runtime": 111,
-      "genres": [
-        "ドラマ"
-      ],
-      "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
-    },
-    {
-      "id": 1568905,
-      "title": "Spacetime Chronicles",
-      "original_title": "Spacetime Chronicles",
-      "date": "2025-12-13",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/3Uo7ue6KO3CqL7QJKptqq1HDDto.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1568905",
-      "director": "Stefano Bertelli",
-      "director_id": 2375278,
-      "cast": [],
-      "countries": [
-        "Italy"
-      ],
-      "runtime": 70,
-      "genres": [
-        "アニメーション"
-      ],
-      "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
-    },
-    {
-      "id": 1658973,
-      "title": "Midlife Crisis Massacre",
-      "original_title": "Midlife Crisis Massacre",
-      "date": "2025-12-13",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/mQU7vui9RaMsAxcx8iZQ0uCva3w.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1658973",
-      "director": "Katsumi Sasaki",
-      "director_id": 1928896,
-      "cast": [
-        "Tomoko Hoshi",
-        "Ai Kobayashi",
-        "Luy",
-        "Minami Sakakibara"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 102,
-      "genres": [
-        "ホラー"
-      ],
-      "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
-    },
-    {
-      "id": 1620283,
-      "title": "放課後の転校生",
-      "original_title": "放課後の転校生",
-      "date": "2025-12-13",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/2PG8koJcRxBDQShr93jCfPlV8ND.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "小学六年生の心羽の教室に、無表情で不気味な雰囲気の少女が転校してくる。誰も近づこうとしない中、心羽だけが彼女と交流を始める。ある日、ふたりは町外れの廃墟へ探検に行き、転校生が転落死してしまう。心羽は恐怖からその場を逃げ出すが、翌日、教室では誰も彼女の存在を覚えていない。混乱と罪悪感に苦しむ心羽は、再び廃墟へ向かう。彼女は本当に存在していたのか、それとも幻だったのか？",
-      "tmdb": "https://www.themoviedb.org/movie/1620283",
-      "director": "北田直俊",
-      "director_id": 2590884,
-      "cast": [],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 75,
-      "genres": [
-        "ホラー"
-      ]
-    },
-    {
-      "id": 1459584,
-      "title": "Good Luck",
-      "original_title": "Good Luck",
-      "date": "2025-12-13",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/kAEa1D6MxyUep1pRxrjcWpwqGUl.jpg",
-      "score": 5.0,
-      "votes": 1,
-      "overview": "30歳を間近に控え、映画監督を自称しながらも、現実には同居する女性に養われている大山太郎。大分県で開催される映画祭に見事入選するが、映画祭の主催者である女性から厳しい批判を受けてしまう。翌日、傷心のまま隣町の築後大野へ向かった太郎は、砂原未希という不思議な女性と出会う。映画祭で太郎の映画を見ていたという未希と、太郎は1泊2日の小さな旅をすることになる。正体不明ではあるが、ざっくばらんな性格の未希。そんな彼女に、映画づくりに自信を持てずにいる自分をさらけだした太郎は、次第にほのかな恋心を抱いていくが…。",
-      "tmdb": "https://www.themoviedb.org/movie/1459584",
-      "director": "足立紳",
-      "director_id": 1124599,
-      "cast": [
-        "佐野弘樹",
-        "天野はな",
-        "Saki Katô",
-        "篠田諒"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 105,
-      "genres": [
-        "ドラマ",
-        "コメディ",
-        "ロマンス"
-      ]
-    },
     {
       "id": 1649826,
       "title": "礼真琴コンサート『Flare』",
@@ -18207,6 +18072,32 @@
       "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
     },
     {
+      "id": 1876662,
+      "title": "松村りん 君色スマイル",
+      "original_title": "松村りん 君色スマイル",
+      "date": "2026-09-30",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/1Y7BBeP2qSneRZLmNmoAKNpWtZ7.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1876662",
+      "director": null,
+      "director_id": null,
+      "cast": [
+        "Rin Matsumura"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 130,
+      "genres": [],
+      "keywords": [],
+      "checked_at": "2026-12-14T00:18:57.949115+00:00",
+      "overview_checked_at": "2026-12-14T00:23:08.239270+00:00"
+    },
+    {
       "id": 1275779,
       "title": "ディスクロージャー・デイ",
       "original_title": "Disclosure Day",
@@ -18548,6 +18439,63 @@
       "runtime": 114,
       "genres": [],
       "checked_at": "2026-10-29T22:44:24.256028+00:00"
+    },
+    {
+      "id": 1875036,
+      "title": "Hypnosis Mic: Division Rap Battle - Rule the Stage -Battle of Pride 2026-",
+      "original_title": "Hypnosis Mic: Division Rap Battle - Rule the Stage -Battle of Pride 2026-",
+      "date": "2026-10-02",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/v8g0t4b0yLVmk70dvMziPAybkWB.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1875036",
+      "director": null,
+      "director_id": null,
+      "cast": [],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 120,
+      "genres": [],
+      "keywords": [],
+      "checked_at": "2026-12-14T00:18:57.949115+00:00",
+      "overview_checked_at": "2026-12-14T00:23:08.239270+00:00"
+    },
+    {
+      "id": 1862360,
+      "title": "デス≠キル／ゲーム",
+      "original_title": "デス≠キル／ゲーム",
+      "date": "2026-10-02",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/AaQaUd1Guoh7FDr8saM2kzdlTkN.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1862360",
+      "director": "金本真吾",
+      "director_id": 2316332,
+      "cast": [
+        "深堀未来",
+        "木津つばさ",
+        "山口綺羅",
+        "太田駿静"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 0,
+      "genres": [
+        "スリラー",
+        "ドラマ",
+        "謎"
+      ],
+      "keywords": [],
+      "checked_at": "2026-12-14T00:18:57.949115+00:00",
+      "overview_checked_at": "2026-12-14T00:23:08.239270+00:00"
     },
     {
       "id": 1666802,
@@ -23712,8 +23660,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/jGj3GcsFCG9vCEQMk3K1NVz6bgX.jpg",
-      "score": 0.0,
-      "votes": 0,
+      "score": 0.5,
+      "votes": 1,
       "overview": "水上都市に隠された秘宝を巡り、新たなミステリーの幕が上がる  帝から壬氏にとある命が下された。 それは、5年前に後宮で命を落とした妃の“故郷へ帰りたい”という最期の願いを叶えること。  彼女を家族の元へと返すため、遺体を確認すると、 まるで生きているかのように美しい姿のまま眠っていた。 遺体の謎を解き明かすため、猫猫は壬氏に連れられ、 未の一族が治める南の地・未南州へと旅に出る。  辿り着いたのは、活気あふれる水上都市。 見たことのない薬や植物に心躍らせる猫猫だったが、 その地では前頭領が隠した財宝を巡り水賊が暴れまわり、不穏な空気が漂っていた。  「何も起こらないといいが―」  壬氏の嫌な予感は的中し、妃の葬儀当日に起きた大事件をきっかけに、 想像を超える事態へと発展していくー",
       "tmdb": "https://www.themoviedb.org/movie/1566920",
       "director": "長沼範裕",
@@ -23747,7 +23695,7 @@
         "based on light novel",
         "pirates"
       ],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00"
     },
     {
       "id": 1317512,
@@ -23900,7 +23848,7 @@
         "ドキュメンタリー"
       ],
       "keywords": [],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00"
     },
     {
       "id": 1800641,
@@ -23929,8 +23877,8 @@
         "音楽"
       ],
       "keywords": [],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00",
-      "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00",
+      "overview_checked_at": "2026-12-14T00:23:08.239270+00:00"
     },
     {
       "id": 1170608,
@@ -23940,8 +23888,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/1MQA1Wg2dK7KmvsM5UOXXdMqrDd.jpg",
-      "score": 0.0,
-      "votes": 0,
+      "score": 5.7,
+      "votes": 29,
       "overview": "帝国を掌握してから20年近くが経過した今、ポール・アトレイデスは冷酷な皇帝となっていた。かつての同盟者たちが姿を現し、恐るべき新たな脅威が台頭する中、彼は自らの統治がもたらした結果と向き合わねばならない。至る所に裏切りの影が潜む中、帝国崩壊の幻影と、長年行方不明だった最愛の女性の再来に苦しめられるポールは、壮大な陰謀の渦中へと引きずり込まれていく。その謎の中心にいるのは、チャニであった。敵が迫り来る中、ポールは「権力の真の代償」と、最も愛する者たちの運命に直面することになる。",
       "tmdb": "https://www.themoviedb.org/movie/1170608",
       "director": "ドゥニ・ヴィルヌーヴ",
@@ -23973,7 +23921,7 @@
         "messianic",
         "political conspiracy"
       ],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00"
     },
     {
       "id": 1003596,
@@ -23983,8 +23931,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/sayTzWRvCFtDh9UzYMN0vLeXINF.jpg",
-      "score": 0.0,
-      "votes": 0,
+      "score": 8.0,
+      "votes": 28,
       "overview": "異なる3つの世界から集いし愛すべき英雄たちが、破滅的な衝突の運命に直面する。彼らは、これまで経験したことのないような、存亡をかけた脅威に立ち向かうことになる。",
       "tmdb": "https://www.themoviedb.org/movie/1003596",
       "director": "ジョー・ルッソ",
@@ -24013,7 +23961,7 @@
         "team up",
         "multiverse"
       ],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00"
     },
     {
       "id": 1220564,
@@ -24024,7 +23972,7 @@
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/j4uObYUBht95uiIxGy8VqVmHwet.jpg",
       "score": 7.129,
-      "votes": 984,
+      "votes": 998,
       "overview": "1977 年、軍事政権下のブラジル。カーニバルの喧騒に紛れ、男は再び街へと舞い戻る。過去を消し身分を隠し、抑圧された僅かな自由にすがる人々と猜疑心渦巻くこの国で、「ある目的」を果たすために……。",
       "tmdb": "https://www.themoviedb.org/movie/1220564",
       "director": "クレベール・メンドンサ・フィリオ",
@@ -24060,7 +24008,7 @@
         "brazil",
         "ditadura militar brasileira"
       ],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00"
     },
     {
       "id": 1790602,
@@ -24091,7 +24039,7 @@
         "コメディ"
       ],
       "keywords": [],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00"
     },
     {
       "id": 1111876,
@@ -24163,8 +24111,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/vWigdAG9Q4xrlbcWcBOYkIJZ4sb.jpg",
-      "score": 5.149,
-      "votes": 340,
+      "score": 5.1,
+      "votes": 344,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/1094274",
       "director": "カイル・ムーニー",
@@ -24211,8 +24159,8 @@
         "wry",
         "android horror"
       ],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00",
-      "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00",
+      "overview_checked_at": "2026-12-14T00:23:08.239270+00:00"
     },
     {
       "id": 1397364,
@@ -24222,8 +24170,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/g8x2zmPvlmYobahJRb7enPDa1ZU.jpg",
-      "score": 7.32,
-      "votes": 473,
+      "score": 7.311,
+      "votes": 476,
       "overview": "イタリア共和国大統領マリアーノ・デ・サンティスは、任期満了まで6か月を残し、亡き妻への想いと国家の未来を左右する重大な決断に直面する。",
       "tmdb": "https://www.themoviedb.org/movie/1397364",
       "director": "パオロ・ソレンティーノ",
@@ -24245,7 +24193,7 @@
         "moral crisis",
         "presidency"
       ],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00"
     },
     {
       "id": 1284016,
@@ -24255,8 +24203,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/sGgX2K0SJqw90Ju8TONdhDVwlzT.jpg",
-      "score": 7.119,
-      "votes": 156,
+      "score": 7.137,
+      "votes": 157,
       "overview": "アイルランドでウェディング・バンドのフロントマンとして活動するリックは、かつて故郷のカンザスでシンガーソングライターになる夢を抱いていた。ある結婚式で元人気アイドルのダニーと出会い、意気投合するが、半年後、リックの未完の曲がダニーによって世界的ヒットを記録する。",
       "tmdb": "https://www.themoviedb.org/movie/1284016",
       "director": "ジョン・カーニー",
@@ -24283,7 +24231,7 @@
         "music",
         "past their prime"
       ],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00"
     },
     {
       "id": 1117898,
@@ -24293,8 +24241,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/ltbl17lqYWdbHfgfsm5BPujOS4f.jpg",
-      "score": 7.267,
-      "votes": 45,
+      "score": 7.3,
+      "votes": 50,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/1117898",
       "director": "Erica Rivinoja",
@@ -24337,8 +24285,8 @@
         "ridiculous",
         "dr. seuss"
       ],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00",
-      "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00",
+      "overview_checked_at": "2026-12-14T00:23:08.239270+00:00"
     },
     {
       "id": 1757707,
@@ -24379,7 +24327,7 @@
         "abandoned village",
         "based on urban legend"
       ],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00"
     },
     {
       "id": 1657317,
@@ -24412,8 +24360,8 @@
       "keywords": [
         "sapporo, hokkaido, japan"
       ],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00",
-      "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00",
+      "overview_checked_at": "2026-12-14T00:23:08.239270+00:00"
     },
     {
       "id": 1621673,
@@ -24452,8 +24400,8 @@
         "based on real person",
         "orchestral music"
       ],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00",
-      "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00",
+      "overview_checked_at": "2026-12-14T00:23:08.239270+00:00"
     },
     {
       "id": 1260649,
@@ -24494,7 +24442,7 @@
         "body swap",
         "christmas"
       ],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00"
     },
     {
       "id": 1824798,
@@ -24524,7 +24472,7 @@
       "keywords": [
         "stage show"
       ],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00"
     },
     {
       "id": 1825680,
@@ -24550,7 +24498,7 @@
       "runtime": 0,
       "genres": [],
       "keywords": [],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00"
     },
     {
       "id": 1696095,
@@ -24590,8 +24538,8 @@
         "anmol kc",
         "lover seperation"
       ],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00",
-      "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00",
+      "overview_checked_at": "2026-12-14T00:23:08.239270+00:00"
     },
     {
       "id": 1320392,
@@ -24628,7 +24576,7 @@
         "farewell concert",
         "concert footage"
       ],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00"
     },
     {
       "id": 1167307,
@@ -24638,8 +24586,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/7lFG1WrCwAxBfyGK8ahlBVzXno7.jpg",
-      "score": 8.1,
-      "votes": 212,
+      "score": 8.0,
+      "votes": 213,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/1167307",
       "director": "Phil Cunningham",
@@ -24684,8 +24632,8 @@
         "faith in god",
         "winners vs. losers"
       ],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00",
-      "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00",
+      "overview_checked_at": "2026-12-14T00:23:08.239270+00:00"
     },
     {
       "id": 840464,
@@ -24695,8 +24643,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/z2tqCJLsw6uEJ8nJV8BsQXGa3dr.jpg",
-      "score": 6.351,
-      "votes": 1689,
+      "score": 6.342,
+      "votes": 1698,
       "overview": "巨大隕石の衝突から5年後、地下シェルターで生活するジョン・ギャリティとその家族は、フランスに存在するとされる「約束の地」を目指して命懸けの移住を決意する。荒廃した世界で新たな脅威に立ち向かう彼らの姿を描く。",
       "tmdb": "https://www.themoviedb.org/movie/840464",
       "director": "リック・ローマン・ウォー",
@@ -24737,7 +24685,7 @@
         "parental sacrifice",
         "lawless zones"
       ],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00"
     },
     {
       "id": 1375646,
@@ -24747,8 +24695,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/zrYz4XEfT4Rx6Div0wPFfQwyFqK.jpg",
-      "score": 8.156,
-      "votes": 1688,
+      "score": 8.2,
+      "votes": 1708,
       "overview": "ソウル都心の超高層ビル。突如発生した未知のバイオテロにより封鎖され逃げ場なきビルに残されたバイオテクノロジー教授であるクォン・セジョン（チョン・ジヒョン）らは、粘る糸を引きながら猛スピードで襲い来る“未知の感染者たち”が、集団知性を持ち、進化し続けることに気づく。生存者たちはヤツらから逃げ切り、超高層ビルから脱出することが出来るのかー──？",
       "tmdb": "https://www.themoviedb.org/movie/1375646",
       "director": "ヨン・サンホ",
@@ -24757,7 +24705,7 @@
         "チョン・ジヒョン",
         "ク・ギョファン",
         "チ・チャンウク",
-        "キム・シンロク"
+        "シン・ヒョンビン"
       ],
       "countries": [
         "South Korea"
@@ -24771,14 +24719,11 @@
       "keywords": [
         "zombie",
         "vaccine",
-        "curious",
-        "disturbed",
-        "aggressive",
-        "vindictive",
-        "disgusted",
-        "horrified"
+        "dreary",
+        "apathetic",
+        "frustrated"
       ],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00"
     },
     {
       "id": 1481955,
@@ -24788,8 +24733,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/ryCanTADyAo7bqRr1aca2ThuTeE.jpg",
-      "score": 7.2,
-      "votes": 13,
+      "score": 6.714,
+      "votes": 14,
       "overview": "光の届かない場所で生まれた歌声が、台湾全土をやさしく包み込んだ──。 女子刑務所で誕生した女児を大切に育てる母親と、辛い過去を抱えた4人の受刑者たち。 しかし、娘に“失明の危機”が迫り、「最後に最高の思い出を！」と合唱団を結成する。 反発を重ねながらも、歌を通して絆を深めていく姿は、世代を超えて人々の心を揺さぶり、",
       "tmdb": "https://www.themoviedb.org/movie/1481955",
       "director": "林孝謙",
@@ -24813,7 +24758,7 @@
         "foreign language adaptation",
         "based on movie"
       ],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00"
     },
     {
       "id": 1153714,
@@ -24824,7 +24769,7 @@
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/gXKK70iltV8zMUlAFeZMNCGAveZ.jpg",
       "score": 6.3,
-      "votes": 1001,
+      "votes": 1015,
       "overview": "⽶国⼀の製薬会社の弁護⼠として働くエリオットは娘のリドリーを連れて、創業家のレオポルド⼀族が待つ別荘に向かう道中、⼦どものユニコーンを轢いてしまう。ユニコーンに病気を癒す不思議な⼒があると知った彼らは⼀儲けしようと画策するが、我が⼦を奪われた怒れる親ユニコーンが容赦なく襲い掛かる。",
       "tmdb": "https://www.themoviedb.org/movie/1153714",
       "director": "Alex Scharfman",
@@ -24861,7 +24806,7 @@
         "broken bond",
         "reluctant accomplice"
       ],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00"
     },
     {
       "id": 1740088,
@@ -24893,8 +24838,8 @@
         "ドラマ"
       ],
       "keywords": [],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00",
-      "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00",
+      "overview_checked_at": "2026-12-14T00:23:08.239270+00:00"
     },
     {
       "id": 1628271,
@@ -24929,7 +24874,7 @@
         "based on comic",
         "based on manga"
       ],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00"
     },
     {
       "id": 1520395,
@@ -24959,7 +24904,7 @@
         "ドラマ"
       ],
       "keywords": [],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00"
     },
     {
       "id": 1725084,
@@ -24984,8 +24929,8 @@
       "runtime": 86,
       "genres": [],
       "keywords": [],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00",
-      "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00",
+      "overview_checked_at": "2026-12-14T00:23:08.239270+00:00"
     },
     {
       "id": 1284465,
@@ -24995,8 +24940,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/13MmRwmG5NmaMfU8qNrtgGXisiD.jpg",
-      "score": 6.65,
-      "votes": 671,
+      "score": 6.657,
+      "votes": 683,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/1284465",
       "director": "マイケル・サルノスキ",
@@ -25025,8 +24970,8 @@
         "salvation",
         "grimdark"
       ],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00",
-      "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00",
+      "overview_checked_at": "2026-12-14T00:23:08.239270+00:00"
     },
     {
       "id": 1400336,
@@ -25035,9 +24980,9 @@
       "date": "2027-01-08",
       "event": "theatrical",
       "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/iHJhSfqFpDMOyeMc6h6BOeHxse2.jpg",
-      "score": 7.018,
-      "votes": 110,
+      "poster": "https://image.tmdb.org/t/p/w500/bZhYdECsSuCrmbfYhKAc2bgsNz.jpg",
+      "score": 7.01,
+      "votes": 156,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/1400336",
       "director": "John Hamburg",
@@ -25063,11 +25008,13 @@
         "sequel",
         "overbearing father",
         "daughter–in–law father–in–law relationship",
+        "grand",
         "witty",
+        "amused",
         "familiar"
       ],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00",
-      "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00",
+      "overview_checked_at": "2026-12-14T00:23:08.239270+00:00"
     },
     {
       "id": 1820676,
@@ -25092,7 +25039,7 @@
         "音楽"
       ],
       "keywords": [],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00"
     },
     {
       "id": 1321179,
@@ -25102,8 +25049,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/kkJB3SeUJp7Y0IXXLkv5QZHJGkH.jpg",
-      "score": 6.972,
-      "votes": 36,
+      "score": 6.9,
+      "votes": 35,
       "overview": "",
       "tmdb": "https://www.themoviedb.org/movie/1321179",
       "director": "장항준",
@@ -25111,7 +25058,7 @@
       "cast": [
         "ユ・ヘジン",
         "パク・ジフン",
-        "유지태",
+        "ユ・ジテ",
         "チョン・ミド"
       ],
       "countries": [
@@ -25137,8 +25084,8 @@
         "based on real person",
         "the gyeyu rebellion"
       ],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00",
-      "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00",
+      "overview_checked_at": "2026-12-14T00:23:08.239270+00:00"
     },
     {
       "id": 1820368,
@@ -25163,7 +25110,7 @@
         "ドキュメンタリー"
       ],
       "keywords": [],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00"
     },
     {
       "id": 1549686,
@@ -25189,7 +25136,7 @@
         "ドラマ"
       ],
       "keywords": [],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00"
     },
     {
       "id": 1214931,
@@ -25365,7 +25312,7 @@
         "ドラマ"
       ],
       "keywords": [],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00"
     },
     {
       "id": 1388805,
@@ -25443,8 +25390,8 @@
         "loneliness",
         "kodokushi"
       ],
-      "checked_at": "2026-12-07T00:12:23.697671+00:00",
-      "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
+      "checked_at": "2026-12-14T00:18:57.949115+00:00",
+      "overview_checked_at": "2026-12-14T00:23:08.239270+00:00"
     },
     {
       "id": 1774278,
@@ -25639,6 +25586,28 @@
         "pigs"
       ],
       "checked_at": "2026-12-07T02:59:54.318270+00:00"
+    },
+    {
+      "id": 1878357,
+      "title": "『HUNTER×HUNTER』THE STAGE 4 前編",
+      "original_title": "『HUNTER×HUNTER』THE STAGE 4 前編",
+      "date": "2027-01-23",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/wsGw6msbOlRquGU76SggoIgV9n3.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1878357",
+      "director": null,
+      "director_id": null,
+      "cast": [],
+      "countries": [],
+      "runtime": 0,
+      "genres": [],
+      "keywords": [],
+      "checked_at": "2026-12-13T23:50:32.755268+00:00",
+      "overview_checked_at": "2026-12-13T23:55:17.990231+00:00"
     },
     {
       "id": 1280738,
@@ -26327,8 +26296,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/pL1Oc01uCmKytbwYyRY9CtnhaDC.jpg",
-      "score": 8.118,
-      "votes": 1095,
+      "score": 8.123,
+      "votes": 1100,
       "overview": "かつて教師をしていたドーラは、今はリオデジャネイロの中央駅で代筆業を営んでいる。字の書けない人のために手紙を書くのが彼女の仕事だが、次第に何の感情も持たないようになり、その手紙を実際に出すことはほとんどなくなっていた。",
       "tmdb": "https://www.themoviedb.org/movie/666",
       "director": "ウォルター・サレス",
@@ -26347,7 +26316,30 @@
       "genres": [
         "ドラマ"
       ],
-      "checked_at": "2026-11-29T06:02:53.851260+00:00"
+      "keywords": [
+        "rio de janeiro",
+        "letter",
+        "wilderness",
+        "teacher",
+        "orphan",
+        "railroad",
+        "alcoholic",
+        "missing parent",
+        "long lost relative",
+        "realism",
+        "child trafficking",
+        "death of parent",
+        "road movie",
+        "bus station",
+        "lost child",
+        "unwanted child",
+        "truck stop",
+        "woman and child",
+        "lonely woman",
+        "train station",
+        "letter writer"
+      ],
+      "checked_at": "2026-12-14T00:18:57.949115+00:00"
     },
     {
       "id": 1788769,

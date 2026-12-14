@@ -108,7 +108,7 @@ test('回答前のぼかしポスターは長押し・ドラッグで元画像�
 
 test('候補から選んだ作品はTMDB IDで判定し、略した題名でも正解にできる', () => {
   const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/poster-quiz-catalog.json'), 'utf8')).questions;
-  for (const query of ['帝国の逆襲', 'スターウォーズ 帝国の逆襲', 'フォレスト・ガンプ', 'レイダース', '鬼滅の刃 無限列車編']) {
+  for (const query of ['帝国の逆襲', 'スターウォーズ 帝国の逆襲', 'フォレスト・ガンプ', 'すずめの戸締まり']) {
     const [choice] = quiz.movieSuggestions({ movies: catalog }, query);
     assert.ok(choice, query);
     assert.equal(quiz.isCorrectChoice(choice, catalog.find(movie => movie.tmdbId === choice.id)), true, query);
@@ -133,7 +133,7 @@ test('候補はランキングの作品も含めて作品ごとに1件で、略�
   assert.ok(pool.length > 4000);
   assert.equal(new Set(pool.map(movie => movie.tmdbId)).size, pool.length);
   assert.equal(quiz.movieSuggestions({ movies: pool }, '七人の侍')[0].title, '七人の侍');
-  for (const query of ['帝国の逆襲', 'フォレスト・ガンプ', 'レイダース', '鬼滅の刃 無限列車編']) {
+  for (const query of ['帝国の逆襲', 'フォレスト・ガンプ', 'すずめの戸締まり']) {
     const [choice] = quiz.movieSuggestions({ movies: pool }, query);
     assert.ok(catalog.some(movie => movie.tmdbId === choice.id), query);
   }

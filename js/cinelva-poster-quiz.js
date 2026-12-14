@@ -773,7 +773,7 @@
       const art = el('img', 'posterQuizRankArt');
       art.alt = '';
       art.width = art.height = 200;
-      art.src = 'assets/quiz/ranks/' + rank.toLowerCase() + '.svg?v=10';
+      art.src = 'assets/quiz/ranks/' + rank.toLowerCase() + '.svg?v=11';
       const wall = el('ul', 'posterResultWall');
       questions.forEach((movie, index) => {
         const outcome = outcomes[index] || { state: 'skip', points: 0 };

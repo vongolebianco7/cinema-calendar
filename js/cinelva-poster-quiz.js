@@ -243,7 +243,40 @@
   const TIER_INK = { perfect: '#1a1406', great: '#1a1406', good: '#14100a', close: '#f4f1ea', miss: '#6a6761' };
 
   // The share image has no posters, and names only the films that were answered correctly.
-  function drawShareCard(canvas, outcomes, score, maxScore, icon) {
+  // Keeps a whole title: one line, shrinking a little, otherwise two lines broken between phrases.
+  function fitTitle(ctx, title, room, family) {
+    const width = (value, size) => {
+      ctx.font = '700 ' + size + 'px ' + family;
+      return ctx.measureText(value).width;
+    };
+    for (let size = 36; size >= 31; size--) {
+      if (width(title, size) <= room) return { lines: [title], size };
+    }
+    // Break after a separator or before an opening mark; subtitle marks rank above the dots inside a name.
+    const breaks = [];
+    for (let i = 1; i < title.length; i++) {
+      const before = title[i - 1];
+      const after = title[i];
+      let rank = 0;
+      if (/[／\/：:」』]/.test(before) || /[「『（(～〜]/.test(after) || (before === ' ' && /[-－―~]/.test(after))) rank = 3;
+      else if (before === ' ') rank = /[-－―~]/.test(title[i - 2]) ? 0 : 2;
+      else if (after === ' ') continue;
+      else if (/[-－―~]/.test(after) && !/[ァ-ヶー]/.test(before)) rank = 2;
+      else if (/[・、]/.test(before)) rank = 1;
+      if (rank) breaks.push({ lines: [title.slice(0, i).trim(), title.slice(i).trim()], rank });
+    }
+    for (let size = 30; size >= 20; size--) {
+      const fitting = breaks.map(item => ({ ...item, widest: Math.max(...item.lines.map(line => width(line, size))) }))
+        .filter(item => item.widest <= room)
+        .sort((a, b) => b.rank - a.rank || a.widest - b.widest);
+      if (fitting.length) return { lines: fitting[0].lines, size };
+    }
+    let size = 30;
+    while (size > 14 && width(title, size) > room) size--;
+    return { lines: [title], size };
+  }
+
+  function drawShareCard(canvas, outcomes, score, maxScore, icon, background) {
     const W = canvas.width = 1080;
     const H = canvas.height = 1350;
     const ctx = canvas.getContext('2d');
@@ -257,24 +290,20 @@
     };
     ctx.fillStyle = '#0b0b0c';
     ctx.fillRect(0, 0, W, H);
+    // A theatre photo, darkened so the results read over it; the popcorn corner is left a little brighter.
+    if (background) {
+      ctx.drawImage(background, 0, 0, W, H);
+      const veil = ctx.createLinearGradient(0, 0, 0, H);
+      veil.addColorStop(0, 'rgba(8,7,12,.5)');
+      veil.addColorStop(0.45, 'rgba(8,7,12,.68)');
+      veil.addColorStop(1, 'rgba(8,7,12,.4)');
+      ctx.fillStyle = veil;
+      ctx.fillRect(0, 0, W, H);
+    }
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    // The whole card changes with the total: light beams and a double frame at the top, a plain card at the bottom.
+    // The frame and score colour change with the total.
     const tier = scoreTier(score, maxScore);
-    if (tier === 'perfect' || tier === 'great') {
-      ctx.save();
-      ctx.translate(W / 2, 360);
-      ctx.fillStyle = tier === 'perfect' ? 'rgba(255,214,107,.13)' : 'rgba(229,182,77,.06)';
-      for (let beam = 0; beam < 18; beam++) {
-        ctx.rotate(Math.PI / 9);
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(1400, -90);
-        ctx.lineTo(1400, 90);
-        ctx.fill();
-      }
-      ctx.restore();
-    }
     const frame = { perfect: '#ffd66b', great: '#e5b64d', good: '#8f8a80' }[tier];
     if (frame) {
       ctx.strokeStyle = frame;
@@ -285,39 +314,15 @@
         ctx.strokeRect(46, 46, W - 92, H - 92);
       }
     }
-    // Same mark and wordmark as the site header: icon, then Georgia in the metallic gold of assets/theme.css.
-    // Header proportions (33px mark, 5px gap, 21px word, -.045em). Letters are placed one by one
-    // because Safari's canvas ignores ctx.letterSpacing.
-    const word = 'Cinelva';
-    const wordSize = 80;
-    const tracking = -0.045 * wordSize;
-    ctx.font = '600 ' + wordSize + 'px ' + serif;
-    const letterX = i => ctx.measureText(word.slice(0, i)).width + i * tracking;
-    const wordWidth = ctx.measureText(word).width + (word.length - 1) * tracking;
-    const iconSize = icon ? wordSize * 33 / 21 : 0;
-    const gap = icon ? wordSize * 5 / 21 : 0;
-    const left = (W - iconSize - gap - wordWidth) / 2;
-    const middle = 118;
-    if (icon) ctx.drawImage(icon, left, middle - iconSize / 2, iconSize, iconSize);
-    const wordLeft = left + iconSize + gap;
-    const gold = ctx.createLinearGradient(wordLeft, 95, wordLeft + wordWidth, 150);
-    gold.addColorStop(0, '#aa814c');
-    gold.addColorStop(0.52, '#cbb08b');
-    gold.addColorStop(1, '#b18e60');
-    ctx.textAlign = 'left';
-    const offsets = Array.from(word, (letter, i) => letterX(i));
-    Array.from(word).forEach((letter, i) => text(letter, wordLeft + offsets[i], middle + wordSize * 0.34, wordSize, gold, 600, serif));
-    ctx.textAlign = 'center';
-    text('映画ポスタークイズ', W / 2, 256, 68, '#f4f1ea', 800);
-
+    text('映画ポスタークイズ', W / 2, 138, 68, '#f4f1ea', 800);
     const scoreColor = { perfect: '#ffd66b', great: '#f2d38a', good: '#f4f1ea', close: '#c9c6be', miss: '#8d8a83' }[tier];
-    text(String(score).replace('-', '−'), W / 2, 440, 190, scoreColor, 800);
-    text('/ ' + maxScore + ' 点', W / 2, 492, 32, '#8d8a83', 600);
+    text(String(score).replace('-', '−'), W / 2, 318, 156, scoreColor, 800);
+    text('/ ' + maxScore + ' 点', W / 2, 368, 32, '#a8a49c', 600);
 
     // One strip of film down the card, one row per question.
     const stripLeft = 90;
-    const rowTop = 520;
-    const rowHeight = 66;
+    const rowTop = 406;
+    const rowHeight = 76;
     ctx.fillStyle = '#1b1b1e';
     ctx.fillRect(stripLeft, rowTop, 180, rowHeight * outcomes.length + 8);
     outcomes.forEach((outcome, row) => {
@@ -331,21 +336,42 @@
       }
       ctx.fillStyle = TIER_FILL[level];
       ctx.fillRect(stripLeft + 40, y, 100, rowHeight - 8);
-      text(String(item.points), stripLeft + 90, y + 43, 38, TIER_INK[level], 800);
+      text(String(item.points), stripLeft + 90, y + 47, 38, TIER_INK[level], 800);
       ctx.textAlign = 'left';
       let name = item.state === 'correct' && item.title ? item.title : '—';
-      ctx.font = '700 36px ' + sans;
-      if (ctx.measureText(name).width > 690) {
-        while (name.length > 1 && ctx.measureText(name + '…').width > 690) name = name.slice(0, -1);
-        name += '…';
-      }
-      text(name, 300, y + 43, 36, item.state === 'correct' ? '#f4f1ea' : '#55534e', 700);
+      const { lines, size } = fitTitle(ctx, name, 700, sans);
+      const color = item.state === 'correct' ? '#f4f1ea' : '#55534e';
+      lines.forEach((line, n) => text(line, 300, lines.length === 1 ? y + 47 : y + 29 + n * 33, size, color, 700));
       ctx.textAlign = 'center';
     });
 
     const correctCount = outcomes.filter(item => item?.state === 'correct').length;
-    text(outcomes.length + '問中 ' + correctCount + '問正解', W / 2, 1236, 36, '#f4f1ea', 700);
-    text('cinelva.app', W / 2, 1280, 30, '#8d8a83', 600);
+    text(outcomes.length + '問中 ' + correctCount + '問正解', W / 2, 1212, 34, '#f4f1ea', 700);
+
+    // Small signature at the foot, in the header's proportions (33px mark, 5px gap, 21px word, -.045em).
+    // Letters are placed one by one because Safari's canvas ignores ctx.letterSpacing.
+    const word = 'Cinelva';
+    const wordSize = 38;
+    const tracking = -0.045 * wordSize;
+    ctx.font = '600 ' + wordSize + 'px ' + serif;
+    const letterX = i => ctx.measureText(word.slice(0, i)).width + i * tracking;
+    const wordWidth = ctx.measureText(word).width + (word.length - 1) * tracking;
+    const iconSize = icon ? wordSize * 33 / 21 : 0;
+    const gap = icon ? wordSize * 5 / 21 : 0;
+    const left = (W - iconSize - gap - wordWidth) / 2;
+    const middle = 1268;
+    // A dark plate keeps the signature readable over the popcorn.
+    ctx.fillStyle = 'rgba(8,7,12,.8)';
+    ctx.fillRect(left - 20, middle - 38, iconSize + gap + wordWidth + 40, 76);
+    if (icon) ctx.drawImage(icon, left, middle - iconSize / 2, iconSize, iconSize);
+    const wordLeft = left + iconSize + gap;
+    const gold = ctx.createLinearGradient(wordLeft, middle - 20, wordLeft + wordWidth, middle + 20);
+    gold.addColorStop(0, '#aa814c');
+    gold.addColorStop(0.52, '#cbb08b');
+    gold.addColorStop(1, '#b18e60');
+    ctx.textAlign = 'left';
+    const offsets = Array.from(word, (letter, i) => letterX(i));
+    Array.from(word).forEach((letter, i) => text(letter, wordLeft + offsets[i], middle + wordSize * 0.34, wordSize, gold, 600, serif));
     return true;
   }
 
@@ -752,17 +778,24 @@
       const preview = el('img', 'posterShareCard');
       preview.alt = 'シェア用の結果画像';
       let file = null;
-      const render = icon => {
-        if (!card.getContext || !drawShareCard(card, outcomes, totalScore, maxScore, icon)) return;
+      const loaded = image => image.complete && image.naturalWidth > 0;
+      const background = el('img');
+      const settled = image => loaded(image) ? Promise.resolve() : new Promise(resolve => {
+        image.addEventListener('load', resolve, { once: true });
+        image.addEventListener('error', resolve, { once: true });
+      });
+      background.src = 'assets/quiz/share-bg.jpg';
+      const render = () => {
+        if (!card.getContext || !drawShareCard(card, outcomes, totalScore, maxScore,
+          loaded(brandIcon) ? brandIcon : null, loaded(background) ? background : null)) return;
         preview.src = card.toDataURL('image/png');
         card.toBlob(blob => {
           if (blob && typeof File === 'function') file = new File([blob], 'cinelva-poster-quiz.png', { type: 'image/png' });
         }, 'image/png');
       };
-      // Draw at once, then again with the logo mark when it has loaded.
-      const ready = brandIcon.complete && brandIcon.naturalWidth > 0;
-      render(ready ? brandIcon : null);
-      if (!ready) brandIcon.addEventListener('load', () => render(brandIcon), { once: true });
+      // Draw at once so sharing never waits, then again when the photo and mark have arrived.
+      render();
+      Promise.all([settled(brandIcon), settled(background)]).then(render);
       share.addEventListener('click', async () => {
         try {
           if (file && navigator.canShare?.({ files: [file] })) {

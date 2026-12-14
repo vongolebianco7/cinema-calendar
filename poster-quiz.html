@@ -82,19 +82,19 @@ html[data-theme="light"] .specialCard{background:#fffefa;color:#242521;border-co
 .answerInput{min-width:0;flex:1;height:48px;border:1px solid var(--muted);border-radius:4px;background:transparent;color:var(--text);padding:0 12px;font:inherit;font-size:16px}
 .answerInput:focus{outline:2px solid var(--gold);outline-offset:1px}
 .posterAnswerSuggestions{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:20;max-height:240px;overflow:auto;border:1px solid var(--muted);background:var(--bg)}
-.posterAnswerSuggestions[hidden]{display:none}
+.posterAnswerSuggestions[hidden]{display:flex;visibility:hidden}
 .posterAnswerSuggestion{width:100%;min-height:44px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);padding:8px 12px;text-align:left;font:inherit;font-size:15px;cursor:pointer;touch-action:manipulation}
 .posterAnswerSuggestion small{margin-left:8px;color:var(--muted);font-size:12px}
 .posterAnswerSuggestionNote{margin:0;padding:10px 12px;color:var(--muted);font-size:13px}
 .posterQuizAttribution{margin:12px 0 0;text-align:right;font-size:12px;color:var(--muted)}.posterQuizAttribution a{color:inherit;text-decoration:underline}
 .posterQuizResult{text-align:center}.posterQuizResultScore{font-size:36px;font-weight:850;margin:18px 0 4px}.posterQuizCorrectCount{color:var(--muted);font-size:14px;margin:0 0 14px}
-.posterResultWall{list-style:none;padding:0;margin:0 0 16px;text-align:left}
-.posterResultWall li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
-.posterResultWall img{flex:none;width:44px;aspect-ratio:2/3;object-fit:cover;display:block;border-left:4px solid #8a8a8a}
+.posterResultWall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;list-style:none;padding:0;margin:0 0 16px;text-align:left}
+.posterResultWall li{display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:1fr auto;column-gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.posterResultWall img{grid-row:1/3;width:48px;aspect-ratio:2/3;object-fit:cover;display:block;border-left:4px solid #8a8a8a}
 .posterResultWall li[data-state="correct"] img{border-color:#3f9d63}.posterResultWall li[data-state="wrong"] img{border-color:#cc4b3c}
-.posterResultTitle{flex:1;min-width:0;margin:0;font-size:15px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.posterResultTitle{min-width:0;margin:0;font-size:12.5px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
 .posterResultTitle small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
-.posterResultWall span{flex:none;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.posterResultWall span{justify-self:end;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
 .posterQuizResult .shareButton{width:100%}.posterQuizResult .restartButton{display:block;margin:8px auto}
 .footer{margin-top:20px}
 .posterEffect{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -129,11 +129,12 @@ html[data-theme="light"] .specialCard{background:#fffefa;color:#242521;border-co
 .posterQuiz[data-typing="true"] .posterQuizContent{flex:1;min-height:0;padding:0}
 .posterQuiz[data-typing="true"] .posterFrame{flex:1 1 0;min-height:0;width:auto;min-width:0;max-width:100%}
 .posterQuiz[data-typing="true"] .posterQuizControls{flex:none;padding-top:8px}
-.posterQuiz[data-typing="true"] .posterFeedback{margin:0 0 6px;font-size:13px}
+.posterQuiz[data-typing="true"] .posterFeedback{margin:0 0 6px;font-size:13px;line-height:18px;height:18px;overflow:hidden;white-space:nowrap}
 .posterQuiz[data-typing="true"] .posterAnswerForm{flex-wrap:wrap}
-.posterQuiz[data-typing="true"] .posterAnswerSuggestions{position:static;order:3;flex:0 0 100%;display:flex;gap:6px;border:0;overflow-x:auto;overflow-y:hidden;background:transparent}
-.posterQuiz[data-typing="true"] .posterAnswerSuggestions[hidden]{display:none}
-.posterQuiz[data-typing="true"] .posterAnswerSuggestion{flex:0 0 auto;width:auto;max-width:70vw;border:1px solid var(--muted);border-radius:4px;line-height:1.3}
+.posterQuiz[data-typing="true"] .posterAnswerSuggestions{position:static;order:3;flex:0 0 100%;display:flex;gap:6px;height:60px;margin:0;padding:0;border:0;overflow-x:auto;overflow-y:hidden;background:transparent}
+.posterQuiz[data-typing="true"] .posterAnswerSuggestions[hidden]{display:flex;visibility:hidden}
+.posterQuiz[data-typing="true"] .posterAnswerSuggestion{flex:0 0 auto;width:auto;max-width:70vw;height:100%;overflow:hidden;border:1px solid var(--muted);border-radius:4px;line-height:1.3}
+.posterQuiz[data-typing="true"] .posterAnswerSuggestion span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .posterQuiz[data-typing="true"] .posterAnswerSuggestion small{display:block;margin:2px 0 0}
 .posterQuiz[data-typing="true"] .posterAnswerSuggestionNote{padding:4px 0}
 </style><style id="cls-guard">main{min-height:100vh}</style>
@@ -166,6 +167,6 @@ html[data-theme="light"] .specialCard{background:#fffefa;color:#242521;border-co
 
 <main class="posterMain"><section class="posterHero" aria-labelledby="posterTitle"><h1 id="posterTitle">映画ポスタークイズ</h1></section><section class="posterQuiz" id="posterQuiz" aria-label="ポスタークイズ"></section><footer class="footer">Cinelva</footer></main>
 <script>(()=>{const b=document.getElementById("gMenuBtn"),d=document.getElementById("gDrawer"),m=document.getElementById("gDrawerMask"),x=document.getElementById("gDrawerClose");if(!b||!d||!m)return;const open=()=>{d.classList.add("show");m.classList.add("show")},close=()=>{d.classList.remove("show");m.classList.remove("show")};b.addEventListener("click",open);m.addEventListener("click",close);x&&x.addEventListener("click",close);document.addEventListener("keydown",e=>{if(e.key==="Escape")close()})})();</script>
-<script src="js/cinelva-poster-quiz.js?v=20261214-share1"></script><script>(()=>{const quiz=document.getElementById("posterQuiz");quiz.textContent="問題を準備しています…";fetch("data/poster-quiz-catalog.json?v=20261214-main",{cache:"no-cache"}).then(response=>{if(!response.ok)throw new Error("catalog unavailable");return response.json()}).then(catalog=>{if(!Array.isArray(catalog.questions)||catalog.questions.length<10)throw new Error("catalog incomplete");window.CinelvaPosterQuiz.mount(quiz,catalog.questions,{count:10})}).catch(()=>{quiz.textContent="問題を読み込めませんでした。時間をおいて再度お試しください。"})})();</script>
+<script src="js/cinelva-poster-quiz.js?v=20261214-photo3"></script><script>(()=>{const quiz=document.getElementById("posterQuiz");quiz.textContent="問題を準備しています…";fetch("data/poster-quiz-catalog.json?v=20261214-main",{cache:"no-cache"}).then(response=>{if(!response.ok)throw new Error("catalog unavailable");return response.json()}).then(catalog=>{if(!Array.isArray(catalog.questions)||catalog.questions.length<10)throw new Error("catalog incomplete");window.CinelvaPosterQuiz.mount(quiz,catalog.questions,{count:10})}).catch(()=>{quiz.textContent="問題を読み込めませんでした。時間をおいて再度お試しください。"})})();</script>
 <footer class="cinelvaLegalFooter" style="max-width:860px;margin:0 auto;padding:24px 18px 50px;color:#8b9099;font-size:12px;line-height:1.7;overflow-wrap:anywhere">This product uses the TMDB API but is not endorsed or certified by TMDB.<br>IMAX、Dolby Cinema、Dolby Atmos、4DX、ScreenXなどの名称は各社の商標または登録商標です。Cinelvaは各社と提携・承認関係にありません。<br><a href="credits.html" style="color:#9dc8ff">Credits / Data Sources</a></footer>
 <script src="js/cinelva-phrase-break.js?v=20261211"></script></body></html>

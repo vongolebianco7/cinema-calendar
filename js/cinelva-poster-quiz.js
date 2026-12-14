@@ -250,6 +250,8 @@
   }
 
   const RANK_NAMES = { SSS: '覚醒した救世主', SS: 'ファミリーの首領', S: '光の剣の達人', A: '空飛ぶ車の発明者', B: '恐竜の島の生き残り', C: '銀スプレーの戦士', D: 'お化け退治の専門業者', E: '9と3/4番線の前で迷子の人' };
+  // The share picture breaks each name between phrases.
+  const RANK_LINES = { SSS: ['覚醒した', '救世主'], SS: ['ファミリーの', '首領'], S: ['光の剣の', '達人'], A: ['空飛ぶ車の', '発明者'], B: ['恐竜の島の', '生き残り'], C: ['銀スプレーの', '戦士'], D: ['お化け退治の', '専門業者'], E: ['9と3/4番線の前で', '迷子の人'] };
 
   // The share image has no posters, and names only the films that were answered correctly.
   // Keeps a whole title: one line, shrinking a little, otherwise two lines broken between phrases.
@@ -326,20 +328,21 @@
     text('映画ポスタークイズ 判定', W / 2, 92, 34, '#c9c6be', 700);
     const rankGold = '#ffd66b';
     const rank = verdictFor(score, maxScore);
-    // Left: the rank picture with its name under it. Right: the rank letter and the score.
-    if (art) ctx.drawImage(art, 190, 118, 270, 270);
-    const name = RANK_NAMES[rank];
-    ctx.font = '700 44px ' + sans;
-    const nameLines = ctx.measureText(name).width > 500 ? name.split(/(?<=前で)/) : [name];
-    nameLines.forEach((line, n) => text(line, 325, (nameLines.length === 1 ? 462 : 438) + n * 54, 44, '#f4f1ea', 700));
-    ctx.fillStyle = 'rgba(255,214,107,.45)';
-    ctx.fillRect(620, 150, 2, 350);
-    text(rank, 830, 262, 150, rankGold, 800);
-    text(String(score).replace('-', '−'), 830, 424, 120, rankGold, 800);
-    text('/ ' + maxScore + ' 点', 830, 478, 36, '#c9c6be', 600);
+    // Left: the rank picture with its name under it. Right: the rank letter and the score, level with the middle of the left group.
+    if (art) ctx.drawImage(art, 205, 125, 270, 270);
+    RANK_LINES[rank].forEach((line, n) => text(line, 340, 448 + n * 52, 44, '#f4f1ea', 700));
+    text(rank, 750, 271, 120, rankGold, 800);
+    text(String(score).replace('-', '−'), 750, 399, 112, rankGold, 800);
+    text('/ ' + maxScore + ' 点', 750, 450, 36, '#c9c6be', 600);
 
     // One strip of film down the card, one row per question.
-    const stripLeft = 90;
+    // The strip and its longest title are centred together.
+    const titles = outcomes.map(item => fitTitle(ctx, item?.state === 'correct' && item.title ? item.title : '—', 800, sans));
+    const widest = Math.max(...titles.map(({ lines, size }) => {
+      ctx.font = '700 ' + (lines.length === 1 ? size : Math.min(size, 26)) + 'px ' + sans;
+      return Math.max(...lines.map(line => ctx.measureText(line).width));
+    }));
+    const stripLeft = Math.round(Math.min(230, (W - 156 - widest) / 2));
     const rowTop = 538;
     const rowHeight = 66;
     ctx.fillStyle = '#1b1b1e';

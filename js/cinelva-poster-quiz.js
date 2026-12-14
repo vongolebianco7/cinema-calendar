@@ -312,7 +312,16 @@
     const rank = verdictFor(score, maxScore);
     if (art) ctx.drawImage(art, W / 2 - 165, 108, 330, 330);
     text(RANK_NAMES[rank], W / 2, 492, 50, ink, 800);
-    text(String(score).replace('-', '−') + ' / ' + maxScore + ' 点', W / 2, 568, 66, accent, 850);
+    // The score in gold, what it is out of in black, centred as one line.
+    const big = String(score).replace('-', '−');
+    const tail = ' / ' + maxScore + ' 点';
+    ctx.font = '850 66px ' + sans;
+    const bigWidth = ctx.measureText(big).width;
+    const lineStart = (W - bigWidth - ctx.measureText(tail).width) / 2;
+    ctx.textAlign = 'left';
+    text(big, lineStart, 568, 66, accent, 850);
+    text(tail, lineStart + bigWidth, 568, 66, ink, 850);
+    ctx.textAlign = 'center';
 
     // One strip of film down the card, one row per question.
     // The film is only as wide as its longest title needs, and sits in the middle.
@@ -325,24 +334,24 @@
     const bandLeft = Math.round((W - band) / 2);
     const rowTop = 590;
     const rowHeight = 61;
-    ctx.fillStyle = '#1b1b1e';
+    ctx.fillStyle = '#ffffff';
     ctx.fillRect(bandLeft, rowTop, band, rowHeight * outcomes.length + 6);
     outcomes.forEach((outcome, row) => {
       const item = outcome || { state: 'skip', points: 0 };
       const y = rowTop + 6 + row * rowHeight;
       const level = scoreTier(item.points);
-      ctx.fillStyle = '#0b0b0c';
+      ctx.fillStyle = '#d6d3ca';
       for (const x of [bandLeft + 10, bandLeft + band - 22]) {
         ctx.fillRect(x, y + 9, 12, 13);
         ctx.fillRect(x, y + 33, 12, 13);
       }
-      ctx.fillStyle = TIER_FILL[level];
+      ctx.fillStyle = level === 'miss' ? '#eceae3' : TIER_FILL[level];
       ctx.fillRect(bandLeft + 36, y, 80, rowHeight - 6);
-      text(String(item.points), bandLeft + 76, y + 37, 26, TIER_INK[level], 800);
+      text(String(item.points), bandLeft + 76, y + 37, 26, level === 'miss' ? muted : TIER_INK[level], 800);
       ctx.textAlign = 'left';
       const title = item.state === 'correct' && item.title ? item.title : '—';
       const { lines, size } = fitTitle(ctx, title, 720, sans);
-      const color = item.state === 'correct' ? '#f4f1ea' : '#77746d';
+      const color = item.state === 'correct' ? ink : muted;
       // The list is set a step smaller than the room would allow.
       const fit = Math.round(size * (lines.length === 1 ? 0.75 : 0.7));
       lines.forEach((line, n) => text(line, bandLeft + 140, lines.length === 1 ? y + 37 : y + 23 + n * 25, fit, color, 700));

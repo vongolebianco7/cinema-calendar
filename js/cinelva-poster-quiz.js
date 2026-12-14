@@ -249,7 +249,7 @@
     return (floors.find(([, floor]) => rate >= floor) || ['E'])[0];
   }
 
-  const RANK_NAMES = { SSS: 'ジェダイ・マスター', SS: 'ジェダイ', S: 'アベンジャーズ', A: '魔法使い', B: 'ワトソン', C: 'ミニオン', D: 'ストームトルーパー', E: 'マグル' };
+  const RANK_NAMES = { SSS: 'ジェダイ・マスター', SS: '救世主', S: '主席連合', A: '銀河の守護者', B: '闇祓い', C: 'レプリカント', D: 'ストームトルーパー', E: 'ミニオン' };
 
   // The share image has no posters, and names only the films that were answered correctly.
   // Keeps a whole title: one line, shrinking a little, otherwise two lines broken between phrases.

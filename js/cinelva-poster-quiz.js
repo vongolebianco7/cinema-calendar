@@ -285,7 +285,7 @@
     return { lines: [title], size };
   }
 
-  function drawShareCard(canvas, outcomes, score, maxScore, icon, background) {
+  function drawShareCard(canvas, outcomes, score, maxScore, icon, background, art) {
     const W = canvas.width = 1080;
     const H = canvas.height = 1350;
     const ctx = canvas.getContext('2d');
@@ -326,10 +326,13 @@
     text('映画ポスタークイズ 判定', W / 2, 92, 34, '#c9c6be', 700);
     const scoreColor = { perfect: '#ffd66b', great: '#f2d38a', good: '#f4f1ea', close: '#c9c6be', miss: '#8d8a83' }[tier];
     const rank = verdictFor(score, maxScore);
-    text(rank + 'ランク', W / 2, 184, 90, scoreColor, 800);
-    text(RANK_NAMES[rank], W / 2, 242, 42, '#f4f1ea', 700);
-    text(String(score).replace('-', '−'), W / 2, 350, 108, scoreColor, 800);
-    text('/ ' + maxScore + ' 点', W / 2, 390, 30, '#a8a49c', 600);
+    // With the rank picture the words move right of it; without it they stay centred.
+    const column = art ? 700 : W / 2;
+    if (art) ctx.drawImage(art, 62, 110, 290, 290);
+    text(rank + 'ランク', column, 196, 90, scoreColor, 800);
+    text(RANK_NAMES[rank], column, 254, 42, '#f4f1ea', 700);
+    text(String(score).replace('-', '−'), column, 352, 100, scoreColor, 800);
+    text('/ ' + maxScore + ' 点', column, 390, 30, '#a8a49c', 600);
 
     // One strip of film down the card, one row per question.
     const stripLeft = 90;
@@ -767,6 +770,10 @@
       const verdict = el('p', 'posterQuizVerdict', rank);
       verdict.prepend(el('small', '', 'あなたのランク'));
       verdict.append(el('span', '', RANK_NAMES[rank]));
+      const art = el('img', 'posterQuizRankArt');
+      art.alt = '';
+      art.width = art.height = 200;
+      art.src = 'assets/quiz/ranks/' + rank.toLowerCase() + '.svg';
       const wall = el('ul', 'posterResultWall');
       questions.forEach((movie, index) => {
         const outcome = outcomes[index] || { state: 'skip', points: 0 };
@@ -801,7 +808,7 @@
       background.src = 'assets/quiz/share-bg.jpg';
       const render = () => {
         if (!card.getContext || !drawShareCard(card, outcomes, totalScore, maxScore,
-          loaded(brandIcon) ? brandIcon : null, loaded(background) ? background : null)) return;
+          loaded(brandIcon) ? brandIcon : null, loaded(background) ? background : null, loaded(art) ? art : null)) return;
         preview.src = card.toDataURL('image/png');
         card.toBlob(blob => {
           if (blob && typeof File === 'function') file = new File([blob], 'cinelva-poster-quiz.png', { type: 'image/png' });
@@ -809,7 +816,7 @@
       };
       // Draw at once so sharing never waits, then again when the photo and mark have arrived.
       render();
-      Promise.all([settled(brandIcon), settled(background)]).then(render);
+      Promise.all([settled(brandIcon), settled(background), settled(art)]).then(render);
       share.addEventListener('click', async () => {
         try {
           if (file && navigator.canShare?.({ files: [file] })) {
@@ -826,7 +833,7 @@
         }
       });
       restart.addEventListener('click', () => mount(container, candidates, opts));
-      result.append(verdict, total, correct, wall, preview, share, status, restart);
+      result.append(art, verdict, total, correct, wall, preview, share, status, restart);
       container.append(result);
     }
 

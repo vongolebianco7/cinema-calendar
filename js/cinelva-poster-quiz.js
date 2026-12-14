@@ -308,10 +308,10 @@
     const ink = '#242420';
     const muted = '#66645e';
     const accent = '#d9a93c';
-    text('映画ポスタークイズ', W / 2, 86, 46, ink, 850);
+    text('映画ポスタークイズ', W / 2, 94, 46, ink, 850);
     const rank = verdictFor(score, maxScore);
-    if (art) ctx.drawImage(art, W / 2 - 200, 106, 400, 400);
-    text(RANK_NAMES[rank], W / 2, 562, 50, '#8a2e2a', 800);
+    if (art) ctx.drawImage(art, W / 2 - 190, 126, 380, 380);
+    text(RANK_NAMES[rank], W / 2, 574, 50, '#4a4945', 800);
     // The score in gold, what it is out of in black, centred as one line.
     const big = String(score).replace('-', '−');
     const tail = ' / ' + maxScore + ' 点';
@@ -320,8 +320,8 @@
     ctx.font = '850 44px ' + sans;
     const lineStart = (W - bigWidth - ctx.measureText(tail).width) / 2;
     ctx.textAlign = 'left';
-    text(big, lineStart, 662, 112, accent, 850);
-    text(tail, lineStart + bigWidth, 662, 44, ink, 850);
+    text(big, lineStart, 684, 112, accent, 850);
+    text(tail, lineStart + bigWidth, 684, 44, ink, 850);
     ctx.textAlign = 'center';
 
     // One row per question, straight on the page.
@@ -333,29 +333,29 @@
     }));
     const band = Math.max(480, Math.ceil(widest) + 108);
     const bandLeft = Math.round((W - band) / 2);
-    const rowTop = 682;
-    const rowHeight = 52;
+    const rowTop = 728;
+    const rowHeight = 50;
     outcomes.forEach((outcome, row) => {
       const item = outcome || { state: 'skip', points: 0 };
       const y = rowTop + 6 + row * rowHeight;
       const level = scoreTier(item.points);
       ctx.fillStyle = level === 'miss' ? '#eceae3' : TIER_FILL[level];
       ctx.fillRect(bandLeft, y, 80, rowHeight - 6);
-      text(String(item.points), bandLeft + 40, y + 33, 26, level === 'miss' ? muted : TIER_INK[level], 800);
+      text(String(item.points), bandLeft + 40, y + 32, 26, level === 'miss' ? muted : TIER_INK[level], 800);
       ctx.textAlign = 'left';
       const title = item.state === 'correct' && item.title ? item.title : '—';
       const { lines, size } = fitTitle(ctx, title, 720, sans);
       const color = item.state === 'correct' ? ink : muted;
       // The list is set a step smaller than the room would allow.
       const fit = Math.round(size * (lines.length === 1 ? 0.75 : 0.7));
-      lines.forEach((line, n) => text(line, bandLeft + 104, lines.length === 1 ? y + 33 : y + 20 + n * 22, fit, color, 700));
+      lines.forEach((line, n) => text(line, bandLeft + 104, lines.length === 1 ? y + 32 : y + 19 + n * 21, fit, color, 700));
       ctx.textAlign = 'center';
     });
 
     // Small signature at the foot, in the header's proportions (33px mark, 5px gap, 21px word, -.045em).
     // Letters are placed one by one because Safari's canvas ignores ctx.letterSpacing.
     const word = 'Cinelva';
-    const wordSize = 44;
+    const wordSize = 34;
     const tracking = -0.045 * wordSize;
     ctx.font = '600 ' + wordSize + 'px ' + serif;
     const letterX = i => ctx.measureText(word.slice(0, i)).width + i * tracking;
@@ -363,7 +363,7 @@
     const iconSize = icon ? wordSize * 33 / 21 : 0;
     const gap = icon ? wordSize * 5 / 21 : 0;
     const left = (W - iconSize - gap - wordWidth) / 2;
-    const middle = 1270;
+    const middle = 1284;
     if (icon) {
       ctx.drawImage(icon, left, middle - iconSize / 2, iconSize, iconSize);
       // The mark's own gold rim is under a pixel wide at this size, so it is drawn again to stay visible.

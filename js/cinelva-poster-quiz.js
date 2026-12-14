@@ -326,9 +326,9 @@
     text('映画ポスタークイズ 判定', W / 2, 92, 34, '#c9c6be', 700);
     const scoreColor = { perfect: '#ffd66b', great: '#f2d38a', good: '#f4f1ea', close: '#c9c6be', miss: '#8d8a83' }[tier];
     const rank = verdictFor(score, maxScore);
-    // With the rank picture the words move right of it; without it they stay centred.
-    const column = art ? 700 : W / 2;
-    if (art) ctx.drawImage(art, 62, 110, 290, 290);
+    // The words stay centred; the rank picture sits in the space to their left, clear of the longest name.
+    const column = W / 2;
+    if (art) ctx.drawImage(art, 58, 140, 232, 232);
     text(rank + 'ランク', column, 196, 90, scoreColor, 800);
     text(RANK_NAMES[rank], column, 254, 42, '#f4f1ea', 700);
     text(String(score).replace('-', '−'), column, 352, 100, scoreColor, 800);

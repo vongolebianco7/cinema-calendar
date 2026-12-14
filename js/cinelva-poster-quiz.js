@@ -904,6 +904,10 @@
       input.value = '';
       select(null);
       hideSuggestions();
+      // The next guess can be typed at once: leaving and re-entering the field inside this tap resets
+      // the phone keyboard, which otherwise can stop responding after the value is cleared.
+      input.blur?.();
+      input.focus?.();
       // Restart the shake on every miss.
       figure.classList.remove('isShaking');
       void figure.offsetWidth;

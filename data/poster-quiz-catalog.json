@@ -10,7 +10,7 @@
       "2010s": 179,
       "2020s": 60
     },
-    "japanese_films": 100,
+    "japanese_films": 99,
     "game": "10 random unique questions per play"
   },
   "questions": [
@@ -2142,7 +2142,7 @@
       "title": "スパイダーマン2",
       "year": "2004",
       "poster": "https://image.tmdb.org/t/p/w342/i2iuWp4G5MGYdlhKqCsDQOm73o7.jpg",
-      "voteCount": 17356,
+      "voteCount": 17357,
       "voteAverage": 7.344,
       "market": "洋画",
       "animation": false,
@@ -3755,7 +3755,7 @@
       "title": "アバウト・タイム ～愛おしい時間について～",
       "year": "2013",
       "poster": "https://image.tmdb.org/t/p/w342/lDuqLnrTbbAx9R1oYLClwOyMDze.jpg",
-      "voteCount": 9760,
+      "voteCount": 9761,
       "voteAverage": 7.898,
       "market": "洋画",
       "animation": false
@@ -4060,7 +4060,7 @@
       "title": "A.I.",
       "year": "2001",
       "poster": "https://image.tmdb.org/t/p/w342/5Ujgx3U0AkmzAejz7V4gQJ58RpA.jpg",
-      "voteCount": 7055,
+      "voteCount": 7057,
       "voteAverage": 7.078,
       "market": "洋画",
       "animation": false,
@@ -4334,7 +4334,7 @@
       "title": "ドクター・ストレンジ/マルチバース・オブ・マッドネス",
       "year": "2022",
       "poster": "https://image.tmdb.org/t/p/w342/du5PijUU5ZO64WrY9VhcLjQt87B.jpg",
-      "voteCount": 11300,
+      "voteCount": 11302,
       "voteAverage": 7.212,
       "market": "洋画",
       "animation": false,
@@ -4959,17 +4959,6 @@
       "animation": false
     },
     {
-      "tmdbId": 366170,
-      "title": "遊戯王 THE DARK SIDE OF DIMENSIONS",
-      "year": "2016",
-      "poster": "https://image.tmdb.org/t/p/w342/m5ngFF2YW9JMV3Hge1NO4K94h2.jpg",
-      "voteCount": 477,
-      "voteAverage": 7.544,
-      "market": "邦画",
-      "animation": true,
-      "japanGross": 10.0
-    },
-    {
       "tmdbId": 954,
       "title": "ミッション：インポッシブル",
       "year": "1996",
@@ -5356,6 +5345,17 @@
       "market": "洋画",
       "animation": false,
       "japanGross": 13.5
+    },
+    {
+      "tmdbId": 116745,
+      "title": "LIFE!",
+      "year": "2014",
+      "poster": "https://image.tmdb.org/t/p/w342/AoA3agbAhBXPb8lrS22JAjTPzu0.jpg",
+      "voteCount": 8698,
+      "voteAverage": 7.238,
+      "market": "洋画",
+      "animation": false,
+      "japanGross": 10.1
     }
   ]
 }

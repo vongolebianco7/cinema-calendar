@@ -245,11 +245,11 @@
   // The verdict is the headline of the result and of the shared image.
   function verdictFor(score, maxScore) {
     const rate = maxScore ? score / maxScore : 0;
-    const floors = [['SSS', 1], ['SS', 0.9], ['S', 0.8], ['A', 0.7], ['B', 0.6], ['C', 0.45], ['D', 0.3], ['E', 0.15]];
-    return (floors.find(([, floor]) => rate >= floor) || ['F'])[0];
+    const floors = [['SSS', 1], ['SS', 0.9], ['S', 0.8], ['A', 0.65], ['B', 0.5], ['C', 0.35], ['D', 0.2]];
+    return (floors.find(([, floor]) => rate >= floor) || ['E'])[0];
   }
 
-  const RANK_NAMES = { SSS: '救世主', SS: 'ジェダイ・マスター', S: '銀河の守護者', A: 'キングスマン', B: 'ブレードランナー', C: 'ウォー・ボーイズ', D: '新米警官', E: 'マグル', F: 'ミニオン' };
+  const RANK_NAMES = { SSS: '救世主', SS: '銀河の守護者', S: '主席連合', A: '闇祓い', B: 'レプリカント', C: 'ウォーボーイズ', D: 'パダワン', E: 'マグル' };
 
   // The share image has no posters, and names only the films that were answered correctly.
   // Keeps a whole title: one line, shrinking a little, otherwise two lines broken between phrases.

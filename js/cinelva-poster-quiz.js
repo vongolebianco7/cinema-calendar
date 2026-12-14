@@ -249,7 +249,7 @@
     return (floors.find(([, floor]) => rate >= floor) || ['E'])[0];
   }
 
-  const RANK_NAMES = { SSS: '選ばれし者', SS: '最高評議会', S: 'アベンジャーズ', A: '銀河のはみ出し者', B: '杖の捜査官', C: '銀スプレーの戦士', D: '光の剣の見習い', E: '9と3/4番線の前で迷子' };
+  const RANK_NAMES = { SSS: '選ばれし者', SS: '最高評議会', S: 'アベンジャーズ', A: '銀河のはみ出し者', B: '溶鉱炉で親指を立てる者', C: '銀スプレーの戦士', D: '光の剣の見習い', E: '9と3/4番線の前で迷子' };
 
   // The share image has no posters, and names only the films that were answered correctly.
   // Keeps a whole title: one line, shrinking a little, otherwise two lines broken between phrases.
@@ -773,7 +773,7 @@
       const art = el('img', 'posterQuizRankArt');
       art.alt = '';
       art.width = art.height = 200;
-      art.src = 'assets/quiz/ranks/' + rank.toLowerCase() + '.svg';
+      art.src = 'assets/quiz/ranks/' + rank.toLowerCase() + '.svg?v=2';
       const wall = el('ul', 'posterResultWall');
       questions.forEach((movie, index) => {
         const outcome = outcomes[index] || { state: 'skip', points: 0 };

@@ -560,7 +560,7 @@
       potentialScore.textContent = '正解 +' + points + ' 点 ／ 不正解で −' + WRONG_PENALTY + ' 点';
       // A hint never takes the last point away.
       const spent = revealCount >= REVEAL_STEPS || points <= 1;
-      reveal.textContent = spent ? 'ヒントはここまで' : mode === 'tiles' ? 'おまかせで開く −1点' : 'ヒント −1点';
+      reveal.textContent = spent ? 'ヒントはここまで' : 'ヒント −1点';
       reveal.disabled = spent;
     }
 
@@ -718,7 +718,7 @@
       canvas.getContext?.('2d')?.clearRect(0, 0, canvas.width, canvas.height);
       canvas.hidden = false;
       canvas.setAttribute('aria-label', MODE_LABELS[mode] + 'で隠された映画ポスター');
-      modeLabel.textContent = mode === 'tiles' ? 'タイル：開けたい場所をタップ' : MODE_LABELS[mode];
+      modeLabel.textContent = MODE_LABELS[mode];
       image.hidden = false;
       image.alt = '';
       image.src = movie.poster;
@@ -882,17 +882,6 @@
     input.addEventListener('blur', () => view?.setTimeout(() => { if (doc.activeElement !== input) setTyping(false); }, 150));
     // Tapping these must not close the keyboard first, or the layout moves from under the finger.
     for (const node of [submit, suggestions]) node.addEventListener('mousedown', event => event.preventDefault());
-    // Only tiles are tapped while typing; on other posters a tap closes the keyboard.
-    canvas.addEventListener('mousedown', event => { if (mode === 'tiles') event.preventDefault(); });
-    canvas.addEventListener('click', event => {
-      if (mode !== 'tiles') return;
-      const box = canvas.getBoundingClientRect();
-      const column = Math.min(TILE_COLUMNS - 1, Math.floor((event.clientX - box.left) / box.width * TILE_COLUMNS));
-      const row = Math.min(TILE_ROWS - 1, Math.floor((event.clientY - box.top) / box.height * TILE_ROWS));
-      const tile = row * TILE_COLUMNS + column;
-      if (tile >= 0 && !openTiles.has(tile)) useHint(tile);
-    });
-
     form.addEventListener('submit', event => {
       event.preventDefault();
       if (answered) return;
@@ -911,10 +900,10 @@
       input.value = '';
       select(null);
       hideSuggestions();
-      // The next guess can be typed at once: leaving and re-entering the field inside this tap resets
-      // the phone keyboard, which otherwise can stop responding after the value is cleared.
+      // On iPhone the keyboard stops taking input once the field is cleared under it (seen with Japanese input),
+      // and refocusing inside the same tap does not bring it back. Close it, as the keyboard's done key would.
       input.blur?.();
-      input.focus?.();
+      setTyping(false);
       // Restart the shake on every miss.
       figure.classList.remove('isShaking');
       void figure.offsetWidth;

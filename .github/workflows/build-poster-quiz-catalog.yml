@@ -25,3 +25,4 @@ jobs:
           git add data/poster-quiz-catalog.json data/poster-quiz-titles.json
           git diff --cached --quiet || git commit -m '映画ポスタークイズ: 名作中心の500本に入れ替え'
           git push
+# rerun: 遊戯王を除外

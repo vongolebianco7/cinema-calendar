@@ -381,9 +381,9 @@
     if (icon) {
       ctx.drawImage(icon, left, middle - iconSize / 2, iconSize, iconSize);
       // The mark's own gold rim is under a pixel wide at this size, so it is drawn again to stay visible.
-      const x = left + 1;
-      const y = middle - iconSize / 2 + 1;
-      const side = iconSize - 2;
+      const x = left + 0.5;
+      const y = middle - iconSize / 2 + 0.5;
+      const side = iconSize - 1;
       const radius = side * 0.23;
       ctx.beginPath();
       ctx.moveTo(x + radius, y);
@@ -392,8 +392,8 @@
       ctx.arcTo(x, y + side, x, y, radius);
       ctx.arcTo(x, y, x + side, y, radius);
       ctx.closePath();
-      ctx.strokeStyle = '#e6c583';
-      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#d9b878';
+      ctx.lineWidth = 1;
       ctx.stroke();
     }
     const wordLeft = left + iconSize + gap;

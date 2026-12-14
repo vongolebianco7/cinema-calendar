@@ -328,12 +328,11 @@
     text('映画ポスタークイズ 判定', W / 2, 94, 46, '#f4f1ea', 700);
     const rankGold = '#ffd66b';
     const rank = verdictFor(score, maxScore);
-    // Two columns mirrored about the centre, sharing one top and bottom edge: picture and name, then rank and score.
+    // Two columns mirrored about the centre, sharing one top and bottom edge: picture and name, then the score.
     if (art) ctx.drawImage(art, 265, 125, 270, 270);
     RANK_LINES[rank].forEach((line, n) => text(line, 400, 436 + n * 42, 32, '#f4f1ea', 700));
-    text(rank, 735, 254, 96, rankGold, 800);
-    text(String(score).replace('-', '−'), 735, 364, 88, rankGold, 800);
-    text('/ ' + maxScore + ' 点', 735, 408, 26, '#c9c6be', 600);
+    text(String(score).replace('-', '−'), 735, 290, 96, rankGold, 800);
+    text('/ ' + maxScore + ' 点', 735, 340, 28, '#c9c6be', 600);
 
     // One strip of film down the card, one row per question.
     // The film is only as wide as its longest title needs, and sits in the middle.
@@ -791,7 +790,7 @@
       const total = el('p', 'posterQuizResultScore', totalScore + ' / ' + maxScore + ' 点');
       result.dataset.tier = scoreTier(totalScore, maxScore);
       const correct = el('p', 'posterQuizCorrectCount', correctCount + ' / ' + questions.length + ' 問正解');
-      const verdict = el('p', 'posterQuizVerdict', rank);
+      const verdict = el('p', 'posterQuizVerdict');
       verdict.prepend(el('small', '', 'あなたの判定'));
       verdict.append(el('span', '', RANK_NAMES[rank]));
       const art = el('img', 'posterQuizRankArt');

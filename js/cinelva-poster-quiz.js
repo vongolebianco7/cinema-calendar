@@ -781,7 +781,7 @@
     function showResults() {
       const maxScore = questions.length * POINTS_PER_POSTER;
       const rank = verdictFor(totalScore, maxScore);
-      const shareText = '映画ポスタークイズ ' + totalScore + '／' + maxScore + '点\n判定は「' + RANK_NAMES[rank] + '」\n#Cinelva\nhttps://cinelva.app/poster-quiz';
+      const shareText = '映画ポスタークイズ ' + totalScore + '／' + maxScore + '点\n判定は「' + RANK_NAMES[rank] + '」\n#映画ポスタークイズ #Cinelva\nhttps://cinelva.app/poster-quiz';
       container.replaceChildren();
       const result = el('section', 'posterQuizResult');
       const total = el('p', 'posterQuizResultScore', totalScore + ' / ' + maxScore + ' 点');

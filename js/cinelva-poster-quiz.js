@@ -854,7 +854,7 @@
       const next = el('nav', 'posterQuizNext');
       next.setAttribute('aria-label', '映画をもっと楽しむ');
       next.append(el('h2', '', '映画をもっと楽しむ'));
-      [['index.html', '今週末の映画を探す'], ['discover.html', 'テーマごとに映画を探す'], ['rankings.html', 'ランキング・受賞作・興行収入'], ['my-best10.html', 'My Best 10をつくる'], ['specials.html', '他のクイズ・診断で遊ぶ']].forEach(([href, label]) => {
+      [['discover.html', '今週末・テーマごとの映画を探す'], ['rankings.html', 'ランキング・受賞作・興行収入'], ['my-best10.html', 'My Best 10をつくる']].forEach(([href, label]) => {
         const link = el('a', '', label);
         link.href = href;
         next.append(link);

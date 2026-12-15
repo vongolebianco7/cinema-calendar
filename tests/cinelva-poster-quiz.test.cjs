@@ -168,12 +168,13 @@ test('入力中はポスターと候補をキーボードより上に収める',
   assert.match(script, /visualViewport/);
 });
 
-test('シェア画像にはポスターを描かず、題名は正解した作品だけ', () => {
+test('シェア画像にはポスターを描かず、0点の作品名も薄いグレーで載せる', () => {
   const script = fs.readFileSync(path.join(__dirname, '../js/cinelva-poster-quiz.js'), 'utf8');
   const card = script.slice(script.indexOf('function drawShareCard'), script.indexOf('function mount'));
   assert.doesNotMatch(card, /\.poster/);
-  assert.match(card, /item\.state === 'correct' && item\.title/);
-  assert.match(script, /title: correct \? movie\.title : ''/);
+  assert.match(card, /item\.title \|\| '—'/);
+  assert.match(card, /item\.state === 'correct' \? ink : '#a3a19a'/);
+  assert.match(script, /title: movie\.title \}/);
   assert.deepEqual(card.match(/drawImage\([^,]+/g), ['drawImage(art', 'drawImage(icon']);
   assert.match(script, /files: \[file\]/);
 });

@@ -288,92 +288,90 @@
     return { lines: [title], size };
   }
 
-  function drawShareCard(canvas, outcomes, score, maxScore, icon, background, art) {
+  const CARD_FONT = '"Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif';
+
+  function drawShareCard(canvas, outcomes, score, maxScore, icon, art) {
     const W = canvas.width = 1080;
     const H = canvas.height = 1350;
     const ctx = canvas.getContext('2d');
     if (!ctx) return false;
-    const sans = '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif';
+    const sans = CARD_FONT;
     const serif = 'Georgia, "Times New Roman", serif';
     const text = (value, x, y, size, color, weight, family) => {
       ctx.font = (weight || 700) + ' ' + size + 'px ' + (family || sans);
       ctx.fillStyle = color;
       ctx.fillText(value, x, y);
     };
-    ctx.fillStyle = '#0b0b0c';
+    // Laid out like the result screen in the light theme: a plain page, the picture first, one centred column.
+    ctx.fillStyle = '#f7f6f1';
     ctx.fillRect(0, 0, W, H);
-    // A theatre photo, darkened slightly so the results read over it; the projector and seats stay visible.
-    if (background) {
-      ctx.drawImage(background, 0, 0, W, H);
-      const veil = ctx.createLinearGradient(0, 0, 0, H);
-      veil.addColorStop(0, 'rgba(8,7,12,.2)');
-      veil.addColorStop(0.45, 'rgba(8,7,12,.35)');
-      veil.addColorStop(1, 'rgba(8,7,12,.1)');
-      ctx.fillStyle = veil;
-      ctx.fillRect(0, 0, W, H);
-    }
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    // The frame and score colour change with the total.
-    const tier = scoreTier(score, maxScore);
-    const frame = { perfect: '#ffd66b', great: '#e5b64d', good: '#8f8a80' }[tier];
-    if (frame) {
-      ctx.strokeStyle = frame;
-      ctx.lineWidth = tier === 'perfect' ? 10 : 4;
-      ctx.strokeRect(26, 26, W - 52, H - 52);
-      if (tier === 'perfect') {
-        ctx.lineWidth = 2;
-        ctx.strokeRect(46, 46, W - 92, H - 92);
-      }
-    }
-    text('映画ポスタークイズ 判定', W / 2, 94, 46, '#f4f1ea', 700);
-    const rankGold = '#ffd66b';
+    const ink = '#242420';
+    const muted = '#66645e';
+    const accent = '#d9a93c';
+    // A fine double rule in gold with stepped corners frames the page.
+    const framed = (inset, step, width) => {
+      const [l, t, r, b] = [inset, inset, W - inset, H - inset];
+      ctx.beginPath();
+      [[l + step, t], [r - step, t], [r - step, t + step], [r, t + step], [r, b - step], [r - step, b - step], [r - step, b],
+        [l + step, b], [l + step, b - step], [l, b - step], [l, t + step], [l + step, t + step]]
+        .forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      ctx.closePath();
+      ctx.strokeStyle = '#b8945a';
+      ctx.lineWidth = width;
+      ctx.stroke();
+    };
+    framed(24, 30, 3);
+    framed(36, 24, 1);
+    text('映画ポスタークイズ', W / 2, 108, 46, ink, 700);
     const rank = verdictFor(score, maxScore);
-    // Two columns mirrored about the centre, sharing one top and bottom edge: picture and name, then the score.
-    if (art) ctx.drawImage(art, 265, 125, 270, 270);
-    RANK_LINES[rank].forEach((line, n) => text(line, 400, 436 + n * 42, 32, '#f4f1ea', 700));
-    text(String(score).replace('-', '−'), 735, 290, 96, rankGold, 800);
-    text('/ ' + maxScore + ' 点', 735, 340, 28, '#c9c6be', 600);
+    if (art) ctx.drawImage(art, W / 2 - 190, 126, 380, 380);
+    text(RANK_NAMES[rank], W / 2, 574, 50, '#4a4945', 700);
+    // The score in gold, what it is out of in black, centred as one line.
+    const big = String(score).replace('-', '−');
+    const tail = ' / ' + maxScore + ' 点';
+    ctx.font = '700 112px ' + sans;
+    const bigWidth = ctx.measureText(big).width;
+    ctx.font = '700 44px ' + sans;
+    const lineStart = (W - bigWidth - ctx.measureText(tail).width) / 2;
+    ctx.textAlign = 'left';
+    text(big, lineStart, 684, 112, accent, 700);
+    text(tail, lineStart + bigWidth, 684, 44, ink, 700);
+    ctx.textAlign = 'center';
 
-    // One strip of film down the card, one row per question.
-    // The film is only as wide as its longest title needs, and sits in the middle.
+    // One row per question, straight on the page.
+    // The list is only as wide as its longest title needs, and sits in the middle.
     const widest = Math.max(...outcomes.map(item => {
       const { lines, size } = fitTitle(ctx, item?.state === 'correct' && item.title ? item.title : '—', 720, sans);
       ctx.font = '700 ' + Math.round(size * (lines.length === 1 ? 0.75 : 0.7)) + 'px ' + sans;
       return Math.max(...lines.map(line => ctx.measureText(line).width));
     }));
-    const band = Math.max(560, Math.ceil(widest) + 180);
+    const band = Math.max(480, Math.ceil(widest) + 108);
     const bandLeft = Math.round((W - band) / 2);
-    const rowTop = 538;
-    const rowHeight = 66;
-    ctx.fillStyle = 'rgba(27,27,30,.62)';
-    ctx.fillRect(bandLeft, rowTop, band, rowHeight * outcomes.length + 6);
+    const rowTop = 728;
+    const rowHeight = 50;
     outcomes.forEach((outcome, row) => {
       const item = outcome || { state: 'skip', points: 0 };
       const y = rowTop + 6 + row * rowHeight;
       const level = scoreTier(item.points);
-      ctx.fillStyle = '#0b0b0c';
-      for (const x of [bandLeft + 10, bandLeft + band - 22]) {
-        ctx.fillRect(x, y + 10, 12, 13);
-        ctx.fillRect(x, y + 37, 12, 13);
-      }
-      ctx.fillStyle = TIER_FILL[level];
-      ctx.fillRect(bandLeft + 36, y, 80, rowHeight - 6);
-      text(String(item.points), bandLeft + 76, y + 40, 26, TIER_INK[level], 800);
+      ctx.fillStyle = level === 'miss' ? '#eceae3' : TIER_FILL[level];
+      ctx.fillRect(bandLeft, y, 80, rowHeight - 6);
+      text(String(item.points), bandLeft + 40, y + 32, 26, level === 'miss' ? muted : TIER_INK[level], 700);
       ctx.textAlign = 'left';
       const title = item.state === 'correct' && item.title ? item.title : '—';
       const { lines, size } = fitTitle(ctx, title, 720, sans);
-      const color = item.state === 'correct' ? '#f4f1ea' : '#77746d';
+      const color = item.state === 'correct' ? ink : muted;
       // The list is set a step smaller than the room would allow.
       const fit = Math.round(size * (lines.length === 1 ? 0.75 : 0.7));
-      lines.forEach((line, n) => text(line, bandLeft + 140, lines.length === 1 ? y + 40 : y + 26 + n * 26, fit, color, 700));
+      lines.forEach((line, n) => text(line, bandLeft + 104, lines.length === 1 ? y + 32 : y + 19 + n * 21, fit, color, 700));
       ctx.textAlign = 'center';
     });
 
     // Small signature at the foot, in the header's proportions (33px mark, 5px gap, 21px word, -.045em).
     // Letters are placed one by one because Safari's canvas ignores ctx.letterSpacing.
     const word = 'Cinelva';
-    const wordSize = 44;
+    const wordSize = 34;
     const tracking = -0.045 * wordSize;
     ctx.font = '600 ' + wordSize + 'px ' + serif;
     const letterX = i => ctx.measureText(word.slice(0, i)).width + i * tracking;
@@ -382,9 +380,6 @@
     const gap = icon ? wordSize * 5 / 21 : 0;
     const left = (W - iconSize - gap - wordWidth) / 2;
     const middle = 1268;
-    // A dark plate keeps the signature readable over the popcorn.
-    ctx.fillStyle = 'rgba(8,7,12,.8)';
-    ctx.fillRect(left - 20, middle - 44, iconSize + gap + wordWidth + 40, 88);
     if (icon) {
       ctx.drawImage(icon, left, middle - iconSize / 2, iconSize, iconSize);
       // The mark's own gold rim is under a pixel wide at this size, so it is drawn again to stay visible.
@@ -824,15 +819,13 @@
       preview.alt = 'シェア用の結果画像';
       let file = null;
       const loaded = image => image.complete && image.naturalWidth > 0;
-      const background = el('img');
       const settled = image => loaded(image) ? Promise.resolve() : new Promise(resolve => {
         image.addEventListener('load', resolve, { once: true });
         image.addEventListener('error', resolve, { once: true });
       });
-      background.src = 'assets/quiz/share-bg.jpg?v=2';
       const render = () => {
         if (!card.getContext || !drawShareCard(card, outcomes, totalScore, maxScore,
-          loaded(brandIcon) ? brandIcon : null, loaded(background) ? background : null, loaded(art) ? art : null)) return;
+          loaded(brandIcon) ? brandIcon : null, loaded(art) ? art : null)) return;
         preview.src = card.toDataURL('image/png');
         card.toBlob(blob => {
           if (blob && typeof File === 'function') file = new File([blob], 'cinelva-poster-quiz.png', { type: 'image/png' });
@@ -840,7 +833,11 @@
       };
       // Draw at once so sharing never waits, then again when the photo and mark have arrived.
       render();
-      Promise.all([settled(brandIcon), settled(background), settled(art)]).then(render);
+      // The card's typeface comes in slices, so ask for the ones these words need.
+      const words = '映画ポスタークイズ点／—−0123456789 /' + RANK_NAMES[verdictFor(totalScore, maxScore)]
+        + outcomes.map(item => item?.title || '').join('');
+      const lettered = Promise.resolve(doc.fonts?.load('700 40px ' + CARD_FONT, words)).catch(() => {});
+      Promise.all([settled(brandIcon), settled(art), lettered]).then(render);
       share.addEventListener('click', async () => {
         try {
           if (file && navigator.canShare?.({ files: [file] })) {

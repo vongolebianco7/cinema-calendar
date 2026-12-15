@@ -1,39 +1,17 @@
 {
-  "generated_at": "2026-12-14T19:03:11.001695+00:00",
+  "generated_at": "2026-12-15T00:07:18.587273+00:00",
   "refresh_policy": {
     "near_term": [
-      "2026-11-14",
-      "2027-04-13"
+      "2026-11-15",
+      "2027-04-14"
     ],
     "background_slice": [
-      "2026-08-11",
-      "2026-10-09"
+      "2026-10-11",
+      "2026-12-09"
     ],
     "max_detail_requests": 40
   },
   "movies": [
-    {
-      "id": 1649826,
-      "title": "礼真琴コンサート『Flare』",
-      "original_title": "礼真琴コンサート『Flare』",
-      "date": "2025-12-14",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/p6e7AZTv6tUWwKRpG5XMrRBCcDP.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1649826",
-      "director": null,
-      "director_id": null,
-      "cast": [
-        "礼真琴"
-      ],
-      "countries": [],
-      "runtime": 120,
-      "genres": [],
-      "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
-    },
     {
       "id": 1046758,
       "title": "世界一不運なお針子の人生最悪な1日",
@@ -20562,6 +20540,30 @@
       ],
       "checked_at": "2026-11-29T06:02:53.851260+00:00",
       "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
+    },
+    {
+      "id": 1849481,
+      "title": "土俵際",
+      "original_title": "土俵際",
+      "date": "2026-11-01",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/mMIeuY6HcfQopKYa9wWhbhwUqsE.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1849481",
+      "director": null,
+      "director_id": null,
+      "cast": [],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 74,
+      "genres": [],
+      "keywords": [],
+      "checked_at": "2026-12-15T00:07:18.587273+00:00",
+      "overview_checked_at": "2026-12-15T00:12:30.445082+00:00"
     },
     {
       "id": 1381071,

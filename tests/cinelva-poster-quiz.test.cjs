@@ -9,7 +9,7 @@ const diagnosis = require('../js/house-diagnosis.js');
 test('ポスタークイズは古い画面部品を再利用しないようHTMLを再検証し、実行部品とカタログを版指定する', () => {
   const html = fs.readFileSync(path.join(__dirname, '../poster-quiz.html'), 'utf8');
   const headers = fs.readFileSync(path.join(__dirname, '../_headers'), 'utf8');
-  assert.match(html, /cinelva-poster-quiz\.js\?v=20261215-next/);
+  assert.match(html, /cinelva-poster-quiz\.js\?v=20261215-missed/);
   assert.match(html, /poster-quiz-catalog\.json\?v=20261215-years/);
   assert.match(html, /\.posterCanvas/);
   assert.match(html, /cache:"no-cache"/);
@@ -168,12 +168,13 @@ test('入力中はポスターと候補をキーボードより上に収める',
   assert.match(script, /visualViewport/);
 });
 
-test('シェア画像にはポスターを描かず、題名は正解した作品だけ', () => {
+test('シェア画像にはポスターを描かず、0点の作品名も薄いグレーで載せる', () => {
   const script = fs.readFileSync(path.join(__dirname, '../js/cinelva-poster-quiz.js'), 'utf8');
   const card = script.slice(script.indexOf('function drawShareCard'), script.indexOf('function mount'));
   assert.doesNotMatch(card, /\.poster/);
-  assert.match(card, /item\.state === 'correct' && item\.title/);
-  assert.match(script, /title: correct \? movie\.title : ''/);
+  assert.match(card, /item\.title \|\| '—'/);
+  assert.match(card, /item\.state === 'correct' \? ink : '#a3a19a'/);
+  assert.match(script, /title: movie\.title \}/);
   assert.deepEqual(card.match(/drawImage\([^,]+/g), ['drawImage(art', 'drawImage(icon']);
   assert.match(script, /files: \[file\]/);
 });

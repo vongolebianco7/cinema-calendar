@@ -343,7 +343,7 @@
     // One row per question, straight on the page.
     // The list is only as wide as its longest title needs, and sits in the middle.
     const widest = Math.max(...outcomes.map(item => {
-      const { lines, size } = fitTitle(ctx, item?.state === 'correct' && item.title ? item.title : '—', 720, sans);
+      const { lines, size } = fitTitle(ctx, item?.title || '—', 720, sans);
       ctx.font = '700 ' + Math.round(size * (lines.length === 1 ? 0.75 : 0.7)) + 'px ' + sans;
       return Math.max(...lines.map(line => ctx.measureText(line).width));
     }));
@@ -359,9 +359,10 @@
       ctx.fillRect(bandLeft, y, 80, rowHeight - 6);
       text(String(item.points), bandLeft + 40, y + 32, 26, level === 'miss' ? muted : TIER_INK[level], 800);
       ctx.textAlign = 'left';
-      const title = item.state === 'correct' && item.title ? item.title : '—';
+      // A missed poster still names its film, in a lighter grey, so no row is left blank.
+      const title = item.title || '—';
       const { lines, size } = fitTitle(ctx, title, 720, sans);
-      const color = item.state === 'correct' ? ink : muted;
+      const color = item.state === 'correct' ? ink : '#a3a19a';
       // The list is set a step smaller than the room would allow.
       const fit = Math.round(size * (lines.length === 1 ? 0.75 : 0.7));
       lines.forEach((line, n) => text(line, bandLeft + 104, lines.length === 1 ? y + 32 : y + 19 + n * 21, fit, color, 700));
@@ -746,7 +747,7 @@
       const earned = correct ? scoreForAnswer(revealCount, wrongCount) : 0;
       if (correct) correctCount++;
       totalScore += earned;
-      outcomes[questionIndex] = { state: correct ? 'correct' : missed ? 'wrong' : 'skip', points: earned, title: correct ? movie.title : '' };
+      outcomes[questionIndex] = { state: correct ? 'correct' : missed ? 'wrong' : 'skip', points: earned, title: movie.title };
       figure.dataset.complete = 'true';
       const tier = scoreTier(earned);
       figure.dataset.tier = tier;

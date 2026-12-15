@@ -38,6 +38,7 @@
 
   const TITLE_ALIASES = new Map([
     [278, ['The Shawshank Redemption']],
+    [85, ['インディ・ジョーンズ／レイダース／失われたアーク', 'インディ・ジョーンズ 失われたアーク', 'インディ・ジョーンズ 聖櫃', 'Indiana Jones and the Raiders of the Lost Ark']],
     [129, ['Spirited Away']],
     [157336, ['Interstellar']],
     [361743, ['Top Gun: Maverick']],

@@ -9,7 +9,7 @@ const diagnosis = require('../js/house-diagnosis.js');
 test('ポスタークイズは古い画面部品を再利用しないようHTMLを再検証し、実行部品とカタログを版指定する', () => {
   const html = fs.readFileSync(path.join(__dirname, '../poster-quiz.html'), 'utf8');
   const headers = fs.readFileSync(path.join(__dirname, '../_headers'), 'utf8');
-  assert.match(html, /cinelva-poster-quiz\.js\?v=20261215-screenfont/);
+  assert.match(html, /cinelva-poster-quiz\.js\?v=20261215-raiders/);
   assert.match(html, /poster-quiz-catalog\.json\?v=20261215-years/);
   assert.match(html, /\.posterCanvas/);
   assert.match(html, /cache:"no-cache"/);
@@ -41,6 +41,7 @@ test('候補検索はクイズ外の映画も含め、邦題・原題で絞り�
   };
   assert.deepEqual(quiz.movieSuggestions(payload, 'Dune').map(movie => movie.title), ['デューン 砂の惑星 PART2']);
   assert.equal(quiz.movieSuggestions(payload, 'Dune').length, 1);
+  assert.equal(quiz.movieSuggestions({ movies: [{ tmdbId: 85, title: 'レイダース／失われたアーク《聖櫃》', year: '1981' }] }, 'インディジョーンズ').length, 1);
   assert.deepEqual(quiz.movieSuggestions(payload, '砂の惑星').map(movie => movie.title), ['デューン 砂の惑星 PART2']);
   assert.deepEqual(quiz.movieSuggestions(payload, 'godfather').map(movie => movie.title), ['ゴッドファーザー']);
 });

@@ -850,7 +850,14 @@
         }
       });
       restart.addEventListener('click', () => mount(container, candidates, opts));
-      result.append(art, verdict, total, correct, wall, preview, share, status, restart);
+      const next = el('nav', 'posterQuizNext');
+      next.setAttribute('aria-label', '次に見る');
+      [['index.html', '今週末の映画を探す'], ['experience.html', 'IMAXなど上映方式の違いを見る'], ['specials.html', '他のクイズ・診断で遊ぶ']].forEach(([href, label]) => {
+        const link = el('a', '', label);
+        link.href = href;
+        next.append(link);
+      });
+      result.append(art, verdict, total, correct, wall, preview, share, status, restart, next);
       container.append(result);
     }
 

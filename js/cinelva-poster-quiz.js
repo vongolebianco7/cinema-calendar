@@ -288,14 +288,13 @@
     return { lines: [title], size };
   }
 
-  const CARD_FONT = '"Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif';
-
   function drawShareCard(canvas, outcomes, score, maxScore, icon, art) {
     const W = canvas.width = 1080;
     const H = canvas.height = 1350;
     const ctx = canvas.getContext('2d');
     if (!ctx) return false;
-    const sans = CARD_FONT;
+    // The same stack as the page, so the picture reads like the result screen.
+    const sans = '-apple-system, BlinkMacSystemFont, "Helvetica Neue", "Hiragino Sans", "Yu Gothic", sans-serif';
     const serif = 'Georgia, "Times New Roman", serif';
     const text = (value, x, y, size, color, weight, family) => {
       ctx.font = (weight || 700) + ' ' + size + 'px ' + (family || sans);
@@ -324,20 +323,20 @@
     };
     framed(24, 30, 3);
     framed(36, 24, 1);
-    text('映画ポスタークイズ', W / 2, 108, 46, ink, 700);
+    text('映画ポスタークイズ', W / 2, 108, 46, ink, 850);
     const rank = verdictFor(score, maxScore);
     if (art) ctx.drawImage(art, W / 2 - 190, 126, 380, 380);
-    text(RANK_NAMES[rank], W / 2, 574, 50, '#4a4945', 700);
+    text(RANK_NAMES[rank], W / 2, 574, 50, '#4a4945', 800);
     // The score in gold, what it is out of in black, centred as one line.
     const big = String(score).replace('-', '−');
     const tail = ' / ' + maxScore + ' 点';
-    ctx.font = '700 112px ' + sans;
+    ctx.font = '850 112px ' + sans;
     const bigWidth = ctx.measureText(big).width;
-    ctx.font = '700 44px ' + sans;
+    ctx.font = '850 44px ' + sans;
     const lineStart = (W - bigWidth - ctx.measureText(tail).width) / 2;
     ctx.textAlign = 'left';
-    text(big, lineStart, 684, 112, accent, 700);
-    text(tail, lineStart + bigWidth, 684, 44, ink, 700);
+    text(big, lineStart, 684, 112, accent, 850);
+    text(tail, lineStart + bigWidth, 684, 44, ink, 850);
     ctx.textAlign = 'center';
 
     // One row per question, straight on the page.
@@ -357,7 +356,7 @@
       const level = scoreTier(item.points);
       ctx.fillStyle = level === 'miss' ? '#eceae3' : TIER_FILL[level];
       ctx.fillRect(bandLeft, y, 80, rowHeight - 6);
-      text(String(item.points), bandLeft + 40, y + 32, 26, level === 'miss' ? muted : TIER_INK[level], 700);
+      text(String(item.points), bandLeft + 40, y + 32, 26, level === 'miss' ? muted : TIER_INK[level], 800);
       ctx.textAlign = 'left';
       const title = item.state === 'correct' && item.title ? item.title : '—';
       const { lines, size } = fitTitle(ctx, title, 720, sans);
@@ -833,11 +832,7 @@
       };
       // Draw at once so sharing never waits, then again when the photo and mark have arrived.
       render();
-      // The card's typeface comes in slices, so ask for the ones these words need.
-      const words = '映画ポスタークイズ点／—−0123456789 /' + RANK_NAMES[verdictFor(totalScore, maxScore)]
-        + outcomes.map(item => item?.title || '').join('');
-      const lettered = Promise.resolve(doc.fonts?.load('700 40px ' + CARD_FONT, words)).catch(() => {});
-      Promise.all([settled(brandIcon), settled(art), lettered]).then(render);
+      Promise.all([settled(brandIcon), settled(art)]).then(render);
       share.addEventListener('click', async () => {
         try {
           if (file && navigator.canShare?.({ files: [file] })) {

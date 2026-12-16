@@ -854,9 +854,17 @@
       const next = el('nav', 'posterQuizNext');
       next.setAttribute('aria-label', '映画をもっと楽しむ');
       next.append(el('h2', '', '映画をもっと楽しむ'));
-      [['index.html', '今週末の映画を探す'], ['discover.html', 'テーマごとに映画を探す'], ['rankings.html', 'ランキング・受賞作・興行収入'], ['my-best10.html', 'My Best 10をつくる']].forEach(([href, label]) => {
-        const link = el('a', '', label);
+      [
+        ['index.html', '今週末の映画を探す', 'https://image.tmdb.org/t/p/w342/AoKSltQdb6DKwUFfP4rIVTU6G0N.jpg'],
+        ['discover.html', 'テーマごとに映画を探す', 'https://image.tmdb.org/t/p/w342/kBZcZMFLqmfwoV0cDnP3nebiuql.jpg'],
+        ['rankings.html', 'ランキング・受賞作・興行収入', 'https://image.tmdb.org/t/p/w342/wlHBBD5wBYfgTxJzhLhzmz5ODUV.jpg'],
+        ['my-best10.html', 'My Best 10をつくる', 'https://image.tmdb.org/t/p/w342/ofhCnW6i7mQIiLSSucBHqZQ7XT7.jpg'],
+      ].forEach(([href, label, poster]) => {
+        const link = el('a', 'posterQuizTile', '');
         link.href = href;
+        const shade = el('span', 'posterQuizTileShade', label);
+        link.style.backgroundImage = 'url(' + poster + ')';
+        link.append(shade);
         next.append(link);
       });
       result.append(art, verdict, total, correct, wall, preview, share, status, restart, next);

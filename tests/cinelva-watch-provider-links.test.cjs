@@ -27,3 +27,11 @@ test('provider controls are used by both shared detail routes before long work i
 test('U-NEXT uses the official freeword search route',()=>{const out=render({id:42,title:'短い作品'},{flatrate:['U-NEXT']});assert.ok(out.includes('https://video.unext.jp/freeword?query='));});
 
 test('compact three columns use the shared service tags and retain free labels',()=>{const out=render({id:42,title:'作品'},{flatrate:['Netflix'],free:['YouTube'],rent:['Amazon Video'],logos:{Netflix:'/logo.png',YouTube:'https://evil.example/a.png'}});assert.match(out,/>視聴可能なサービス</);assert.equal((out.match(/class="watchProviderGroup"/g)||[]).length,3);assert.match(out,/class="svcTag netflix">Netflix</);assert.ok(!out.includes('<img'));assert.ok(!out.includes('evil.example'));assert.match(out,/<small>無料<\/small>/);assert.match(out,/aria-label="Netflixで検索"/);});
+
+test('same service under different raw names (ad tiers, Prime aliases) appears once per column',()=>{
+ const out=render({id:42,title:'作品'},{flatrate:['Netflix','Netflix Standard with Ads','Prime Video','Amazon Prime Video','Amazon Prime Video with Ads','HBO Max on U-Next'],ads:['Netflix Standard with Ads']});
+ assert.equal((out.match(/svcTag netflix/g)||[]).length,1);
+ assert.equal((out.match(/svcTag prime/g)||[]).length,1);
+ assert.ok(out.includes('HBO Max on U-Next'));
+ assert.ok(!out.includes('広告付き無料'));
+});

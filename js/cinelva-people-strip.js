@@ -8,7 +8,7 @@
  function href(value,role){const p=person(value),id=p.id||p.person_id||p.tmdb_id,name=String(p.name||'');return 'search.html?'+new URLSearchParams(validId(id)?{person:String(id),role,search:name}:{search:name,type:'person'});}
  function list(values,role){const seen=new Set(),items=(values||[]).map(person).filter(p=>{const key=String(p.id||p.name||'');if(!p.name||seen.has(key))return false;seen.add(key);return true;});
   if(!items.length)return '';
-  return '<div class="peopleStrip">'+items.map(p=>'<a class="infoPerson peopleFace" href="'+E(href(p,role))+'"><span class="peopleFacePhoto">'+(photo(p.profile_path)?'<img src="'+E(photo(p.profile_path))+'" alt="" loading="lazy" decoding="async">':'<span aria-hidden="true">'+E(Array.from(p.name)[0])+'</span>')+'</span><span class="peopleFaceName">'+E(p.name)+'</span></a>').join('')+'</div>';
+  return '<div class="peopleStrip">'+items.map(p=>'<a class="infoPerson peopleFace" href="'+E(href(p,role))+'"><span class="peopleFacePhoto">'+(photo(p.profile_path)?'<img src="'+E(photo(p.profile_path))+'" alt="" loading="lazy" decoding="async">':'<span aria-hidden="true">'+E(Array.from(p.name)[0])+'</span>')+'</span><span class="peopleFaceName">'+E(p.name)+'</span></a>').join('')+'</div>'+(items.some(p=>photo(p.profile_path))?'<p class="peopleCredit"><a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">人物写真：TMDB</a></p>':'');
  }
  // Calendar rows carry names only; ids and photos come from the movie detail.
  function fromMovie(m){const directors=m?.dna?.directors?.length?m.dna.directors:m?.director?[{id:m.director_id,name:m.director}]:[];return {directors,cast:(m?.cast_people?.length?m.cast_people:m?.cast||[]).slice(0,12)};}

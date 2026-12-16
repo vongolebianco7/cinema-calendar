@@ -855,10 +855,10 @@
       next.setAttribute('aria-label', '映画をもっと楽しむ');
       next.append(el('h2', '', '映画をもっと楽しむ'));
       [
-        ['index.html', '今週末の映画を探す', 'assets/quiz/tiles/calendar.jpg'],
-        ['discover.html', 'テーマごとに映画を探す', 'assets/quiz/tiles/theme.jpg'],
-        ['rankings.html', 'ランキング・受賞作・興行収入', 'assets/quiz/tiles/ranking.jpg'],
-        ['my-best10.html', 'My Best 10をつくる', 'assets/quiz/tiles/best10.jpg'],
+        ['index.html', '今週末の映画を探す', 'assets/quiz/tiles/calendar.svg'],
+        ['discover.html', 'テーマごとに映画を探す', 'assets/quiz/tiles/theme.svg'],
+        ['rankings.html', 'ランキング・受賞作・興行収入', 'assets/quiz/tiles/ranking.svg'],
+        ['my-best10.html', 'My Best 10をつくる', 'assets/quiz/tiles/best10.svg'],
       ].forEach(([href, label, image]) => {
         const link = el('a', 'posterQuizTile', '');
         link.href = href;

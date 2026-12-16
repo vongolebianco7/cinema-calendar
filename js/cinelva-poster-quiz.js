@@ -855,15 +855,16 @@
       next.setAttribute('aria-label', '映画をもっと楽しむ');
       next.append(el('h2', '', '映画をもっと楽しむ'));
       [
-        ['index.html', '今週末の映画を探す', 'assets/quiz/tiles/calendar.svg'],
-        ['discover.html', 'テーマごとに映画を探す', 'assets/quiz/tiles/theme.svg'],
-        ['rankings.html', 'ランキング・受賞作・興行収入', 'assets/quiz/tiles/ranking.svg'],
-        ['my-best10.html', 'My Best 10をつくる', 'assets/quiz/tiles/best10.svg'],
+        ['index.html', '今週末の映画', 'assets/quiz/tiles/calendar.svg'],
+        ['discover.html', 'テーマごとの映画', 'assets/quiz/tiles/theme.svg'],
+        ['rankings.html', 'ランキング・受賞作', 'assets/quiz/tiles/ranking.svg'],
+        ['my-best10.html', 'My Best 10', 'assets/quiz/tiles/best10.svg'],
       ].forEach(([href, label, image]) => {
         const link = el('a', 'posterQuizTile', '');
         link.href = href;
-        link.style.backgroundImage = 'url(' + image + ')';
-        link.append(el('span', 'posterQuizTileShade', label));
+        const art = el('span', 'posterQuizTileArt');
+        art.style.backgroundImage = 'url(' + image + ')';
+        link.append(art, el('span', 'posterQuizTileLabel', label));
         next.append(link);
       });
       result.append(art, verdict, total, correct, wall, preview, share, status, restart, next);

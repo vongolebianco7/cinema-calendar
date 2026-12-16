@@ -311,11 +311,11 @@ function watchProvidersHtml(m,av={}){
  };
  let source='';
  try{const u=new URL(av.source_url),id=Number(m.tmdbId||m.id);if(u.protocol==='https:'&&u.hostname==='www.themoviedb.org'&&!u.username&&!u.password&&id>0&&new RegExp('^/movie/'+id+'(?:-[^/]+)?/watch/?$').test(u.pathname))source=u.href}catch{}
- const names=key=>[...new Set((Array.isArray(av[key])?av[key]:[]).filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim()))];
+ const names=(key,seen=new Set())=>(Array.isArray(av[key])?av[key]:[]).filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim()).filter(n=>{const k=CinelvaServiceTags.label(n);if(seen.has(k))return false;seen.add(k);return true});
  const link=(name,badge='')=>{const entry=providers[name],href=entry?entry[0]+(entry[1]?query:''):source,label=entry?(entry[1]?name+'で検索':name+'公式サイトへ'):name+'の配信情報';
  const body='<span class="watchProviderCaption">'+CinelvaServiceTags.chip(name)+'</span>'+(badge?'<small>'+E(badge)+'</small>':'');
  return href?'<a class="watchProviderLink" href="'+E(href)+'" aria-label="'+E(label)+'" title="'+E(label)+'" target="_blank" rel="noopener noreferrer">'+body+'</a>':'<span class="watchProviderName">'+body+'</span>'};
- const groups=[['flatrate','見放題'],['rent','レンタル'],['buy','購入']].map(([key,label])=>{let body=names(key).map(n=>link(n)).join('');if(key==='flatrate')body+=names('ads').map(n=>link(n,'広告付き無料')).join('')+names('free').map(n=>link(n,'無料')).join('');return '<div class="watchProviderGroup"><h4>'+label+'</h4><div class="watchProviderButtons">'+(body||'<span class="small">—</span>')+'</div></div>'}).join('');
+ const groups=[['flatrate','見放題'],['rent','レンタル'],['buy','購入']].map(([key,label])=>{const seen=new Set();let body=names(key,seen).map(n=>link(n)).join('');if(key==='flatrate')body+=names('ads',seen).map(n=>link(n,'広告付き無料')).join('')+names('free',seen).map(n=>link(n,'無料')).join('');return '<div class="watchProviderGroup"><h4>'+label+'</h4><div class="watchProviderButtons">'+(body||'<span class="small">—</span>')+'</div></div>'}).join('');
  const hasProviders=['flatrate','rent','buy','ads','free'].some(key=>names(key).length);
  if(!hasProviders)return '';
  return '<section class="section watchProviders" aria-label="視聴可能なサービス"><h3>視聴可能なサービス</h3><div class="watchProviderColumns">'+groups+'</div><p class="small">配信情報：JustWatch</p></section>';

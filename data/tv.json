@@ -2,28 +2,9 @@
   "generated_at": "2026-12-05",
   "note": "Partial television schedule coverage: curated records plus anime-related movie broadcasts from a public feed. This is not a nationwide all-channel listing; schedules may change and source links are retained per item.",
   "automation_source": "syoboi_calendar",
-  "automation_generated_at": "2026-12-17T01:34:53.836442Z",
-  "automation_checked_at": "2026-12-17T01:34:53.866875Z",
+  "automation_generated_at": "2026-12-17T22:24:27.205410Z",
+  "automation_checked_at": "2026-12-17T22:24:27.232919Z",
   "automated_movies": [
-    {
-      "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
-      "date": "2026-12-17",
-      "time": "23:30",
-      "event": "tv",
-      "service": "TOKYO MX",
-      "program": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
-      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
-      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
-      "source_id": "syoboi_calendar",
-      "collection_method": "automated_public_api",
-      "source_program_id": "721785",
-      "source_title_id": "7738",
-      "original_title": "Girls und Panzer: Motto Love Love Sakusen Desu!",
-      "release_year": 2025,
-      "year": 2025,
-      "poster": "https://image.tmdb.org/t/p/w500/dugOSr2KtXpPzjt8XEK1kGErFPU.jpg",
-      "poster_match_status": "fuzzy_tmdb_search_fallback"
-    },
     {
       "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
       "date": "2026-12-20",
@@ -100,6 +81,25 @@
       "runtime": 68,
       "poster": "https://image.tmdb.org/t/p/w500/e0uQlGBDFobKqr5BCtN9dAUvtT3.jpg",
       "poster_match_status": "matched"
+    },
+    {
+      "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
+      "date": "2026-12-24",
+      "time": "23:30",
+      "event": "tv",
+      "service": "TOKYO MX",
+      "program": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
+      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
+      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
+      "source_id": "syoboi_calendar",
+      "collection_method": "automated_public_api",
+      "source_program_id": "721786",
+      "source_title_id": "7738",
+      "original_title": "Girls und Panzer: Motto Love Love Sakusen Desu!",
+      "release_year": 2025,
+      "year": 2025,
+      "poster": "https://image.tmdb.org/t/p/w500/dugOSr2KtXpPzjt8XEK1kGErFPU.jpg",
+      "poster_match_status": "fuzzy_tmdb_search_fallback"
     }
   ],
   "movies": [
@@ -1672,25 +1672,6 @@
     },
     {
       "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
-      "date": "2026-12-17",
-      "time": "23:30",
-      "event": "tv",
-      "service": "TOKYO MX",
-      "program": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
-      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
-      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
-      "source_id": "syoboi_calendar",
-      "collection_method": "automated_public_api",
-      "source_program_id": "721785",
-      "source_title_id": "7738",
-      "original_title": "Girls und Panzer: Motto Love Love Sakusen Desu!",
-      "release_year": 2025,
-      "year": 2025,
-      "poster": "https://image.tmdb.org/t/p/w500/dugOSr2KtXpPzjt8XEK1kGErFPU.jpg",
-      "poster_match_status": "fuzzy_tmdb_search_fallback"
-    },
-    {
-      "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
       "date": "2026-12-20",
       "time": "00:00",
       "event": "tv",
@@ -1765,6 +1746,25 @@
       "runtime": 68,
       "poster": "https://image.tmdb.org/t/p/w500/e0uQlGBDFobKqr5BCtN9dAUvtT3.jpg",
       "poster_match_status": "matched"
+    },
+    {
+      "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
+      "date": "2026-12-24",
+      "time": "23:30",
+      "event": "tv",
+      "service": "TOKYO MX",
+      "program": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
+      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
+      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
+      "source_id": "syoboi_calendar",
+      "collection_method": "automated_public_api",
+      "source_program_id": "721786",
+      "source_title_id": "7738",
+      "original_title": "Girls und Panzer: Motto Love Love Sakusen Desu!",
+      "release_year": 2025,
+      "year": 2025,
+      "poster": "https://image.tmdb.org/t/p/w500/dugOSr2KtXpPzjt8XEK1kGErFPU.jpg",
+      "poster_match_status": "fuzzy_tmdb_search_fallback"
     }
   ],
   "source_cache_control": "max-age=180, s-maxage=180"

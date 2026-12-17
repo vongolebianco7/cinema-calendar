@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T15:06:34.993765+00:00",
+  "generated_at": "2026-12-17T22:06:25.922583+00:00",
   "source": "TMDB watch/providers (JustWatch)",
   "country": "JP",
   "note": "日本向け配信先の観測。配信開始日ではありません。更新日は作品ごとのchecked_atを参照。",
@@ -962,7 +962,7 @@
         "Netflix",
         "Netflix Standard with Ads"
       ],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1575337-chao-kaguya-ji/watch?locale=JP",
       "flatrate": [
         "Netflix",
@@ -3066,7 +3066,7 @@
         }
       ],
       "services": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1586876/watch",
       "flatrate": [],
       "rent": [],
@@ -9334,7 +9334,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1291712/watch",
       "poster": "https://image.tmdb.org/t/p/w500/4REOKysSY44CAy6wqxMxt3pjggf.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -9486,7 +9486,7 @@
       "buy": [
         "Amazon Video"
       ],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1185806-paw-patrol-the-dino-movie/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/qnin56Syy5rbG7KCaxWY7SPuy6p.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -9549,7 +9549,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1741921/watch",
       "poster": "https://image.tmdb.org/t/p/w500/uvagwUTiF2QX7gTIblZKlglMrRA.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -9580,7 +9580,7 @@
         "U-NEXT"
       ],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1706714-kai-zhan-qian-ye/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/AbcD20BVFrBO3DgPAQ2p4BgrRiu.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -9619,7 +9619,7 @@
       "buy": [
         "Amazon Video"
       ],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1683000-tokiyonaitofuoru/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/9GffL9j2Mn5tV6XVBYBQPF7cPd3.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -9637,7 +9637,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1598766/watch",
       "poster": "https://image.tmdb.org/t/p/w500/15iwqqJVgFfeFh4Y1f8gg9yi2Fw.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -9657,7 +9657,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1760686/watch",
       "poster": "https://image.tmdb.org/t/p/w500/rVaFQ0AYwrXSAlU2Rb3KNzXEZlL.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52003,7 +52003,7 @@
         "Amazon Video",
         "Apple TV Store"
       ],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/40079-dong-jing-tawa-okantobokuto-shi-oton/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/erv4neBI0knvGbTWg6N9l4VvQWs.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52033,10 +52033,29 @@
             "Apple TV Store"
           ],
           "buy": []
+        },
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "European Channel Amazon Channel",
+            "FOD",
+            "FOD Channel Amazon Channel",
+            "Prime Video",
+            "U-NEXT"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store"
+          ],
+          "buy": []
         }
       ],
       "services": [
         "Amazon Prime Video with Ads",
+        "European Channel Amazon Channel",
         "FOD",
         "FOD Channel Amazon Channel",
         "Prime Video",
@@ -52044,6 +52063,7 @@
       ],
       "flatrate": [
         "Amazon Prime Video with Ads",
+        "European Channel Amazon Channel",
         "FOD",
         "FOD Channel Amazon Channel",
         "Prime Video",
@@ -52054,7 +52074,7 @@
         "Apple TV Store"
       ],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/40423-orfeu-negro/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/iaYmiZJwicSO5R1DQ2q6lKLAXEi.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52074,7 +52094,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/41050/watch",
       "poster": "https://image.tmdb.org/t/p/w342/32Z0Vsrt9LGAiBBwTKR8L9B3ICa.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52094,7 +52114,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/41764/watch",
       "poster": "https://image.tmdb.org/t/p/w500/8NPTfk1BBougihXlbYSyXWCRs0s.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52113,7 +52133,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/42011/watch",
       "poster": "https://image.tmdb.org/t/p/w500/z9d6Rih5Sk2qNU4Kh23cAYFFJ2G.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52133,7 +52153,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/42095/watch",
       "poster": "https://image.tmdb.org/t/p/w500/jIHpdBKFLBXmorfILe7kzLk0NY5.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52153,7 +52173,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/42096/watch",
       "poster": "https://image.tmdb.org/t/p/w500/25qR06N9pGJiJidAyZO5BEUHu5c.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52202,7 +52222,7 @@
         "Amazon Video",
         "Apple TV Store"
       ],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/42113-you-shan-jie-kao/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/2byJZOG95MeNuMsC2YrQHpT0AU2.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52222,7 +52242,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/42142/watch",
       "poster": "https://image.tmdb.org/t/p/w500/uZNIAskMafXCYq9KIkghV9Q2zAR.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52278,7 +52298,7 @@
         "Amazon Video",
         "Apple TV Store"
       ],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/42170-fu-chou-suruha-wo-niari/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/wsmP8RasUoqo8cUgQbBNKj6OzRJ.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52315,7 +52335,7 @@
         "FOD"
       ],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/42222-julia/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w342/qHtPzs9eVCilp88c1arq73gH6xk.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52335,7 +52355,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/42225/watch",
       "poster": "https://image.tmdb.org/t/p/w342/1FcdB0ANZrWZe105rSVnuOZTGXn.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52367,7 +52387,7 @@
       ],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/42233-buffalo-bill-and-the-indians-or-sitting-bull-s-history-lesson/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/zyQZAJogUOECWM46v4N6wGDHd20.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52387,7 +52407,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/42451/watch",
       "poster": "https://image.tmdb.org/t/p/w342/wizmy0hFKs7lsn2ljHMctj86KEN.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52406,7 +52426,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/42726/watch",
       "poster": "https://image.tmdb.org/t/p/w500/hqDRMfvdq6pNZDFeQzExOlsc6oi.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52426,7 +52446,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/42744/watch",
       "poster": "https://image.tmdb.org/t/p/w500/xO2dJcCISY6lujaU4Qew3RzSErJ.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52460,7 +52480,7 @@
       "buy": [
         "Amazon Video"
       ],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/43100-il-generale-della-rovere/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/cQc1g3dKNH08mPQnKP564rk8vaG.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52479,7 +52499,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/43103/watch",
       "poster": "https://image.tmdb.org/t/p/w342/uuyruoqh7oBtjwN1mJyOF04CPjO.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52517,7 +52537,7 @@
         "Amazon Video",
         "Apple TV Store"
       ],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/43121-wu-fa-song-no-yi-sheng/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w342/zA9jxPFLow63kHW8PN4c5Af7MKR.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52554,7 +52574,7 @@
       "buy": [
         "Apple TV Store"
       ],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/43232-les-girls/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w342/78ot7b75r5yWKt0rW9XjXqH7GY1.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52573,7 +52593,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/43258/watch",
       "poster": "https://image.tmdb.org/t/p/w342/mhsdObvFHoOfgaKAVJUOeK3LiOP.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52630,7 +52650,7 @@
         "Amazon Video",
         "Apple TV Store"
       ],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/43266-how-green-was-my-valley/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/vaRLVHB337SMR2GDcMD1gFggtYc.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52683,7 +52703,7 @@
         "Amazon Video",
         "Apple TV Store"
       ],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/43278-the-life-of-emile-zola/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/gsEa6ZU1zHhjTYneNNBQApzl8Vu.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52703,7 +52723,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/43323/watch",
       "poster": "https://image.tmdb.org/t/p/w342/tOYoNkOa8vGEmdDKAC26VgAuKUg.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52733,17 +52753,38 @@
           "buy": [
             "Amazon Video"
           ]
+        },
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "Hulu",
+            "My Theater Plus Amazon Channel",
+            "Prime Video",
+            "U-NEXT"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video"
+          ]
         }
       ],
       "services": [
         "Amazon Prime Video with Ads",
         "Hulu",
+        "My Theater Plus Amazon Channel",
         "Prime Video",
         "U-NEXT"
       ],
       "flatrate": [
         "Amazon Prime Video with Ads",
         "Hulu",
+        "My Theater Plus Amazon Channel",
         "Prime Video",
         "U-NEXT"
       ],
@@ -52754,7 +52795,7 @@
       "buy": [
         "Amazon Video"
       ],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/44018-sans-toit-ni-loi/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/gO0tQwLlEkGR6z7WgXkrc9dwsd2.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52774,7 +52815,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/44160/watch",
       "poster": "https://image.tmdb.org/t/p/w500/zW3eKAHk7sPyYSoZJjCO32VJVAi.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52793,7 +52834,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/45938/watch",
       "poster": "https://image.tmdb.org/t/p/w342/7q1h3M1vDlsHDKRhoPOzKjmFCVq.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52812,7 +52853,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/46592/watch",
       "poster": "https://image.tmdb.org/t/p/w500/sDepZ2WIaVSIqNwjONjPmN0NqaN.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52831,7 +52872,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/47211/watch",
       "poster": "https://image.tmdb.org/t/p/w342/7CbZ7n4Lqjc6lazvXcp0MRyJHx3.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52850,7 +52891,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/47310/watch",
       "poster": "https://image.tmdb.org/t/p/w342/8DrVPRBKNhfUFpPM3yiu8PWuvbR.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52869,7 +52910,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/48035/watch",
       "poster": "https://image.tmdb.org/t/p/w342/e3oh96Zrqdaku8DoD10pXZHLZoU.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52904,7 +52945,7 @@
       ],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/49046-im-westen-nichts-neues/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/3pSipLgb1qon3ll5KLSfxmuATVd.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52934,7 +52975,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/49427-heartland/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/cNLBqiPJE5jpo6PPHKuTFDFfxtj.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52955,7 +52996,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/49982/watch",
       "poster": "https://image.tmdb.org/t/p/w342/z1faXoN8IR48V8IvgzrkvQV8DIq.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -52986,7 +53027,7 @@
         "FOD"
       ],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/50030-la-ronde/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/2SXZ3nXou8p9bEHmlWy5wzdw8bT.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53006,7 +53047,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/50183/watch",
       "poster": "https://image.tmdb.org/t/p/w342/lWioTDPDhz0KHlm83FJnv0MIrok.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53025,7 +53066,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/51044/watch",
       "poster": "https://image.tmdb.org/t/p/w342/5Vo4NeE7dlXBUaikbGnUOmUNHJ3.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53077,7 +53118,7 @@
         "Amazon Video",
         "Apple TV Store"
       ],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/51581-shikofunjiyatta/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/3CTimXaczi5F4PW3kzzXBqjtefc.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53118,7 +53159,7 @@
       "buy": [
         "Amazon Video"
       ],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/51619-the-sound-barrier/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w342/cExgxdISr0gEvVr74mmpEL4yLh4.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53137,7 +53178,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/52109/watch",
       "poster": "https://image.tmdb.org/t/p/w342/aE6GjNUX49BSKAqSPvaUKBMMipi.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53156,7 +53197,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/52327/watch",
       "poster": "https://image.tmdb.org/t/p/w342/neFrkGrwWYGUvIG5bGmd9UIx3Jr.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53188,7 +53229,7 @@
       ],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/52555-chronique-des-annees-de-braise/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/rMIDJSkgX2A40jNRluXxExYeomo.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53207,7 +53248,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/52556/watch",
       "poster": "https://image.tmdb.org/t/p/w342/1UaAS707iiNxoH7bDAx26crZxyy.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53226,7 +53267,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/52726/watch",
       "poster": "https://image.tmdb.org/t/p/w342/lyE99xFGW1bHGvDRYLrpTO5oFej.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53240,13 +53281,28 @@
     },
     "54898": {
       "title": "緑の光線",
-      "changes": [],
-      "services": [],
-      "flatrate": [],
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Nikkatsu Plus Amazon Channel"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [],
+          "buy": []
+        }
+      ],
+      "services": [
+        "Nikkatsu Plus Amazon Channel"
+      ],
+      "flatrate": [
+        "Nikkatsu Plus Amazon Channel"
+      ],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
-      "source_url": "https://www.themoviedb.org/movie/54898/watch",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/54898-le-rayon-vert/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w342/cvC5az3i2kIHn3YgeNcRRp1kTXy.jpg",
       "poster_source": "TMDB canonical movie catalog",
       "free": [],
@@ -53264,7 +53320,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/54990/watch",
       "poster": "https://image.tmdb.org/t/p/w500/m9ypxPu19raCyAtk3JlhncKc03.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53284,7 +53340,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/55368/watch",
       "poster": "https://image.tmdb.org/t/p/w342/6UEsBovuiDfJFloCnk0mmHL9f6c.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53303,7 +53359,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/56231/watch",
       "poster": "https://image.tmdb.org/t/p/w500/8OWORT3ldccCnuyMsHrSkYjwiwN.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53335,7 +53391,7 @@
       ],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/56719-hon-dansade-en-sommar/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/lpwyrAdkYU2dtfCj1D0EOinPAlC.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53354,7 +53410,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/58098/watch",
       "poster": "https://image.tmdb.org/t/p/w500/ogxRxlySGgEWU530ViBoQfYlyaa.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53374,7 +53430,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/58383/watch",
       "poster": "https://image.tmdb.org/t/p/w500/dZ1uoMEDTQXnJ9OibRx4udoeX5i.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53393,7 +53449,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/58897/watch",
       "poster": "https://image.tmdb.org/t/p/w500/pcBmB15oFTYnP1n4mFKQFOPcs32.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53412,7 +53468,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/59990/watch",
       "poster": "https://image.tmdb.org/t/p/w342/wqxzal8qzNi97iaSSSBQVAsNsyl.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53431,7 +53487,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/60234/watch",
       "poster": "https://image.tmdb.org/t/p/w500/x1V5crwN7uqhApqwTcyoTYwHq10.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53451,7 +53507,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/61280/watch",
       "poster": "https://image.tmdb.org/t/p/w342/cf1ZIx7zTHYcDWZRGIvsZPm1FbB.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53497,7 +53553,7 @@
         "Amazon Video",
         "Apple TV Store"
       ],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/61703-orokbefogadas/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/dknlQ4a7sT788CcZCLnqfCPOINU.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53516,7 +53572,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/62382/watch",
       "poster": "https://image.tmdb.org/t/p/w342/vJRI66CCv4VG2SNrpEwTXdyk1Lq.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53559,7 +53615,7 @@
       "buy": [
         "Amazon Video"
       ],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/65787-with-a-song-in-my-heart/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w342/KePfsUc63Z9J0xEKxwydlzNOkP.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53604,7 +53660,7 @@
       "buy": [
         "Amazon Video"
       ],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/67731-justice-est-faite/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/nC0OX6oJeZN5vOzv4VoDvU9xiBe.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53656,7 +53712,7 @@
         "Amazon Video",
         "Apple TV Store"
       ],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/68837-zhi-dao-yuan/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/s2DushiPv86SjeBWhvzUZJfNLcy.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53697,7 +53753,7 @@
       "buy": [
         "Amazon Video"
       ],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/74643-the-artist/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/m2GHSghIo81WWM0WvBkHU7abm1P.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53717,7 +53773,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/77560/watch",
       "poster": "https://image.tmdb.org/t/p/w500/91J0oGT1nIVea6TSnLanQhYQujZ.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53736,7 +53792,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/79706/watch",
       "poster": "https://image.tmdb.org/t/p/w342/iqF0rpEqVefmQYV0qXLUvYns0Yw.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53755,7 +53811,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/80382/watch",
       "poster": "https://image.tmdb.org/t/p/w500/xlhaEmOMWFFmCx4O8oPUMlPqEpo.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53774,7 +53830,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/80557/watch",
       "poster": "https://image.tmdb.org/t/p/w500/gRkJGXO5ZSt5XTBfAL8mORaJ0Ab.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53793,7 +53849,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/83419/watch",
       "poster": "https://image.tmdb.org/t/p/w500/tCQ6LAPKxjnjKtGQ7zCuCu2zGuW.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53832,7 +53888,7 @@
       ],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/88417-wu-hou-no-yi-yan-zhuang/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/zk0Xzhcm13qPBtuqWIVFCxVpheW.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53882,7 +53938,7 @@
         "Amazon Video",
         "Apple TV Store"
       ],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/90299-wu-shi-dao-can-ku-wu-yu/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/pwnGulHZJMnk6Eq86Be2YT9dMjt.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53902,7 +53958,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/92432/watch",
       "poster": "https://image.tmdb.org/t/p/w500/usLsMyLnF9o6pInfc32VDzpU9iY.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53938,7 +53994,7 @@
       ],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/92784-romeo-and-juliet/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w342/8dazSg9J6CxC8mUMKs5AMj12eqF.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -53997,7 +54053,7 @@
         "Amazon Video",
         "Apple TV Store"
       ],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/94054-ba-ri-mu-no-chan/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/yrhbwBBWI2BSUDp3hiy8PmulCqG.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -54017,7 +54073,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/96821/watch",
       "poster": "https://image.tmdb.org/t/p/w500/5C8hxmO1S49qFTk7XeHlwWOXM65.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -54036,7 +54092,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/104435/watch",
       "poster": "https://image.tmdb.org/t/p/w342/uJUO2vceur1qsSH7EyfIPzzMs2r.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -54055,7 +54111,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/110390/watch",
       "poster": "https://image.tmdb.org/t/p/w500/o6ptacmRRebwOiBw5ZwUigpZc2r.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -54101,7 +54157,7 @@
         "Amazon Video",
         "Apple TV Store"
       ],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/110899-tsuigoineruwaizen/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/y0bflLTYBkYbnyoh8OWwzWdMAKw.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -54121,7 +54177,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/113012/watch",
       "poster": "https://image.tmdb.org/t/p/w500/2aUCvsx2K89J0xGoq4nkDLuvztg.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -54160,7 +54216,7 @@
         "Amazon Video",
         "Apple TV Store"
       ],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/115221-station/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/ztgGJkEgrFc1ugoCQQ2p0j4AWHl.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -54191,7 +54247,7 @@
         "FOD"
       ],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/117478-due-soldi-di-speranza/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/mNc5vYniHUbpCWddBLRnWQn9LIv.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -54210,7 +54266,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/122671/watch",
       "poster": "https://image.tmdb.org/t/p/w500/1cTJolneucjkCbhKXCVGLghhZAp.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -54257,7 +54313,7 @@
       "buy": [
         "Amazon Video"
       ],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/123377-pieta/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/yHCDehUkjAlT6MAo7zfacNiVyZA.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -54305,7 +54361,7 @@
       "buy": [
         "Amazon Video"
       ],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/123617-dun-huang/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/uytyIfMMQUilZuoDKTkmXrd1DDe.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -54325,7 +54381,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/130544/watch",
       "poster": "https://image.tmdb.org/t/p/w500/oasIw6YqAJ9BssUcDgActphDDw6.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -54344,7 +54400,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/131349/watch",
       "poster": "https://image.tmdb.org/t/p/w500/uv3UfQceKtEooXdtTiVAr5a4SmO.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -54363,7 +54419,7 @@
       "flatrate": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/131836/watch",
       "poster": "https://image.tmdb.org/t/p/w500/wdarAOFLB9GUJP6UsvHbNYCmh2x.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -54409,7 +54465,7 @@
       "buy": [
         "Amazon Video"
       ],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/132332-manon/watch?locale=JP",
       "poster": "https://image.tmdb.org/t/p/w500/p79IXZjS89zzqKJTOijQgV2fuHz.jpg",
       "poster_source": "TMDB canonical movie catalog",
@@ -71329,7 +71385,7 @@
       "ads": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1551110/watch",
       "poster_checked_at": "2026-11-10T01:33:48.040263+00:00",
       "poster": "https://image.tmdb.org/t/p/w500/xPwqUYCUvUj6cIhIxD3r5AmeB0q.jpg",
@@ -229149,7 +229205,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-11T07:49:15.869902+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1807-elephant/watch?locale=JP",
       "runtime": 81,
       "year": "2003",
@@ -229839,7 +229895,7 @@
       "ads": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T07:49:15.869902+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1847501/watch",
       "poster_checked_at": "2026-11-29T06:07:43.771361+00:00",
       "poster": "https://image.tmdb.org/t/p/w500/j9bSIVfOYQ9iZg9HPrnsUFumyy.jpg",
@@ -229858,7 +229914,7 @@
       "ads": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T07:49:15.869902+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1058424/watch",
       "poster_checked_at": "2026-11-29T06:07:43.771361+00:00",
       "poster": "https://image.tmdb.org/t/p/w500/lsXPOJ8f6EIgMZItWsvUhtEcjpW.jpg",
@@ -298056,7 +298112,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/375012-zyr-syh/watch?locale=JP",
       "runtime": 84,
       "year": "2016",
@@ -298107,7 +298163,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1310682-shi-yi-ren-no-zei-jun/watch?locale=JP",
       "runtime": 155,
       "jp_release_date": "2024-11-01",
@@ -298162,7 +298218,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/404114-december-sky/watch?locale=JP",
       "runtime": 70,
       "jp_release_date": "2016-06-25",
@@ -298200,7 +298256,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1180199-kureijikuruzu/watch?locale=JP",
       "runtime": 127,
       "jp_release_date": "2023-11-16",
@@ -298213,6 +298269,7 @@
       "title": "映画 中二病でも恋がしたい! -Take On Me-",
       "flatrate": [
         "Anime Times Amazon Channel",
+        "My Theater Plus Amazon Channel",
         "Netflix",
         "Netflix Standard with Ads",
         "Toei Animation Channel  Amazon Channel",
@@ -298228,6 +298285,7 @@
       "buy": [],
       "services": [
         "Anime Times Amazon Channel",
+        "My Theater Plus Amazon Channel",
         "Netflix",
         "Netflix Standard with Ads",
         "Toei Animation Channel  Amazon Channel",
@@ -298253,9 +298311,28 @@
             "FOD"
           ],
           "buy": []
+        },
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Anime Times Amazon Channel",
+            "My Theater Plus Amazon Channel",
+            "Netflix",
+            "Netflix Standard with Ads",
+            "Toei Animation Channel  Amazon Channel",
+            "dAnime Amazon Channel"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store",
+            "FOD"
+          ],
+          "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/460399-take-on-me/watch?locale=JP",
       "runtime": 94,
       "jp_release_date": "2018-01-06",
@@ -298293,7 +298370,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/767896-de-familie-claus/watch?locale=JP",
       "runtime": 96,
       "year": "2020",
@@ -298333,7 +298410,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/399248-beirut/watch?locale=JP",
       "runtime": 109,
       "year": "2018",
@@ -298370,7 +298447,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/401743-the-most-hated-woman-in-america/watch?locale=JP",
       "runtime": 91,
       "year": "2017",
@@ -298407,7 +298484,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/823754-bo-burnham-inside/watch?locale=JP",
       "runtime": 88,
       "year": "2021",
@@ -298444,7 +298521,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/975088-norm-macdonald-nothing-special/watch?locale=JP",
       "runtime": 87,
       "year": "2022",
@@ -298481,7 +298558,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/658777-freaks-du-bist-eine-von-uns/watch?locale=JP",
       "runtime": 93,
       "year": "2020",
@@ -298518,7 +298595,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1522377-iki-dunya-bir-dilek/watch?locale=JP",
       "runtime": 118,
       "year": "2025",
@@ -298726,7 +298803,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/383709-wonderstruck/watch?locale=JP",
       "runtime": 116,
       "year": "2017",
@@ -298780,7 +298857,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/334522-alone-in-berlin/watch?locale=JP",
       "runtime": 103,
       "year": "2016",
@@ -298828,7 +298905,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/84188-compliance/watch?locale=JP",
       "runtime": 90,
       "jp_release_date": "2013-06-29",
@@ -298952,7 +299029,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/24803-julie-julia/watch?locale=JP",
       "runtime": 123,
       "year": "2009",
@@ -299003,7 +299080,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/76649-pompeii/watch?locale=JP",
       "runtime": 105,
       "year": "2014",
@@ -299054,7 +299131,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/458253-missing-link/watch?locale=JP",
       "runtime": 94,
       "year": "2019",
@@ -299102,7 +299179,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/502425-escape-from-pretoria/watch?locale=JP",
       "runtime": 106,
       "year": "2020",
@@ -299183,7 +299260,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/398181-you-were-never-really-here/watch?locale=JP",
       "runtime": 89,
       "jp_release_date": "2018-06-01",
@@ -299270,7 +299347,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/54684-kings-ransom/watch?locale=JP",
       "runtime": 53,
       "year": "2009",
@@ -299304,7 +299381,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/190262-when-the-cat-s-away/watch?locale=JP",
       "runtime": 7,
       "year": "1929",
@@ -299338,7 +299415,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/670075-jaguar-vs-krokodille/watch?locale=JP",
       "runtime": 50,
       "year": "2017",
@@ -299372,7 +299449,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/247720-ghosts-of-ole-miss/watch?locale=JP",
       "runtime": 51,
       "year": "2012",
@@ -299382,18 +299459,14 @@
     },
     "1553666": {
       "title": "Bruce Springsteen: Nebraska Live",
-      "flatrate": [
-        "Disney+"
-      ],
+      "flatrate": [],
       "free": [],
       "ads": [],
       "rent": [],
       "buy": [
         "Apple TV Store"
       ],
-      "services": [
-        "Disney+"
-      ],
+      "services": [],
       "poster": "https://image.tmdb.org/t/p/w500/uCKxBd8hdoZn88LKophzVZk9cXz.jpg",
       "poster_source": "TMDB Japan provider discovery",
       "changes": [
@@ -299408,9 +299481,19 @@
           "buy": [
             "Apple TV Store"
           ]
+        },
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [],
+          "free": [],
+          "ads": [],
+          "rent": [],
+          "buy": [
+            "Apple TV Store"
+          ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1553666-bruce-springsteen-nebraska-live/watch?locale=JP",
       "runtime": 45,
       "year": "2025",
@@ -299447,7 +299530,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1428806-waga-jia-ha-le-shi/watch?locale=JP",
       "runtime": 95,
       "year": "2025",
@@ -299481,7 +299564,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/214167-stonehenge-decoded/watch?locale=JP",
       "runtime": 44,
       "year": "2008",
@@ -299515,7 +299598,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/574089-loop/watch?locale=JP",
       "runtime": 10,
       "year": "2020",
@@ -299549,7 +299632,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/55510-dragon-around/watch?locale=JP",
       "runtime": 7,
       "jp_release_date": "1976-07-24",
@@ -299584,7 +299667,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/950818-operation-orangutan/watch?locale=JP",
       "runtime": 44,
       "year": "2015",
@@ -299618,7 +299701,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/425436-this-was-the-xfl/watch?locale=JP",
       "runtime": 77,
       "year": "2017",
@@ -299676,7 +299759,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/572751-seized/watch?locale=JP",
       "runtime": 85,
       "year": "2020",
@@ -299731,7 +299814,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1039690-desperation-road/watch?locale=JP",
       "runtime": 112,
       "year": "2023",
@@ -299789,7 +299872,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/255157-the-forger/watch?locale=JP",
       "runtime": 95,
       "year": "2014",
@@ -299850,7 +299933,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/519141-matthias-maxime/watch?locale=JP",
       "runtime": 120,
       "jp_release_date": "2020-09-25",
@@ -299905,7 +299988,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/209451-jersey-boys/watch?locale=JP",
       "runtime": 134,
       "jp_release_date": "2014-09-27",
@@ -299958,7 +300041,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/384127-namgwa-yeo/watch?locale=JP",
       "runtime": 115,
       "year": "2016",
@@ -300012,7 +300095,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/121674-great-expectations/watch?locale=JP",
       "runtime": 129,
       "year": "2012",
@@ -300200,7 +300283,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/109443-anchorman-2-the-legend-continues/watch?locale=JP",
       "runtime": 119,
       "year": "2013",
@@ -300251,7 +300334,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/82633-lawless/watch?locale=JP",
       "runtime": 115,
       "jp_release_date": "2013-06-29",
@@ -300300,7 +300383,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/43593-piranha-3d/watch?locale=JP",
       "runtime": 88,
       "jp_release_date": "2011-08-27",
@@ -300435,7 +300518,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1790935-instadocs-ai-gone-wild/watch?locale=JP",
       "runtime": 27,
       "year": "2026",
@@ -300472,7 +300555,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/557968-libenjyeo/watch?locale=JP",
       "runtime": 102,
       "year": "2018",
@@ -300532,7 +300615,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/61888-e-ren/watch?locale=JP",
       "runtime": 140,
       "jp_release_date": "2010-09-11",
@@ -300588,7 +300671,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/128887-kureyonshinchiyan-otakebe-kasukabe-ye-sheng-wang-guo/watch?locale=JP",
       "runtime": 98,
       "jp_release_date": "2009-04-18",
@@ -300626,7 +300709,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1065890-chris-rock-selective-outrage/watch?locale=JP",
       "runtime": 69,
       "year": "2023",
@@ -300663,7 +300746,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1325482-zgon-przed-weselem/watch?locale=JP",
       "runtime": 106,
       "year": "2025",
@@ -300700,7 +300783,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/665828-bigbug/watch?locale=JP",
       "runtime": 110,
       "year": "2022",
@@ -300737,7 +300820,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/706503-balle-perdue/watch?locale=JP",
       "runtime": 92,
       "year": "2020",
@@ -300774,7 +300857,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/763073-trees-of-peace/watch?locale=JP",
       "runtime": 97,
       "year": "2021",
@@ -300914,7 +300997,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/331962-exposed/watch?locale=JP",
       "runtime": 102,
       "jp_release_date": "2016-07-25",
@@ -300952,7 +301035,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/303903-xy/watch?locale=JP",
       "runtime": 76,
       "jp_release_date": "2014-07-19",
@@ -301060,7 +301143,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/745611-delicieux/watch?locale=JP",
       "runtime": 112,
       "year": "2021",
@@ -301072,7 +301155,9 @@
       "title": "ガール・イン・ザ・ミラー",
       "flatrate": [
         "Amazon Prime Video with Ads",
-        "Prime Video"
+        "Prime Video",
+        "Shigeki Strong SP Amazon Channel",
+        "U-NEXT"
       ],
       "free": [],
       "ads": [],
@@ -301087,7 +301172,9 @@
       ],
       "services": [
         "Amazon Prime Video with Ads",
-        "Prime Video"
+        "Prime Video",
+        "Shigeki Strong SP Amazon Channel",
+        "U-NEXT"
       ],
       "poster": "https://image.tmdb.org/t/p/w500/i2w8Gk0XrUjARD3oFaj7YDwAojH.jpg",
       "poster_source": "TMDB Japan provider discovery",
@@ -301109,9 +301196,29 @@
             "Amazon Video",
             "Apple TV Store"
           ]
+        },
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "Prime Video",
+            "Shigeki Strong SP Amazon Channel",
+            "U-NEXT"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/526051-look-away/watch?locale=JP",
       "runtime": 103,
       "year": "2018",
@@ -301204,7 +301311,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/33839-cheaper-by-the-dozen/watch?locale=JP",
       "runtime": 85,
       "year": "1950",
@@ -301255,7 +301362,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/718135-breeder/watch?locale=JP",
       "runtime": 107,
       "year": "2020",
@@ -301303,7 +301410,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/26205-the-desert-fox-the-story-of-rommel/watch?locale=JP",
       "runtime": 88,
       "jp_release_date": "1952-07-08",
@@ -301357,7 +301464,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/77805-lovelace/watch?locale=JP",
       "runtime": 92,
       "year": "2013",
@@ -301408,7 +301515,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/440161-the-sisters-brothers/watch?locale=JP",
       "runtime": 121,
       "jp_release_date": "2019-07-05",
@@ -301539,7 +301646,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1631800-huz-drawn-to-life/watch?locale=JP",
       "runtime": 56,
       "year": "2026",
@@ -301573,7 +301680,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/175495-there-s-no-place-like-home/watch?locale=JP",
       "runtime": 61,
       "year": "2012",
@@ -301607,7 +301714,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/999368-dickie-v/watch?locale=JP",
       "runtime": 80,
       "year": "2022",
@@ -301639,7 +301746,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/776553-playing-with-sharks/watch?locale=JP",
       "runtime": 95,
       "year": "2021",
@@ -301673,7 +301780,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/574091-wind/watch?locale=JP",
       "runtime": 8,
       "year": "2019",
@@ -301683,16 +301790,12 @@
     },
     "428843": {
       "title": "海底に沈む第二次世界大戦の真実",
-      "flatrate": [
-        "Disney+"
-      ],
+      "flatrate": [],
       "free": [],
       "ads": [],
       "rent": [],
       "buy": [],
-      "services": [
-        "Disney+"
-      ],
+      "services": [],
       "poster": "https://image.tmdb.org/t/p/w500/8iYKRIrq4bX1JZ16vKStQyHGAaJ.jpg",
       "poster_source": "TMDB Japan provider discovery",
       "changes": [
@@ -301705,10 +301808,18 @@
           "ads": [],
           "rent": [],
           "buy": []
+        },
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [],
+          "free": [],
+          "ads": [],
+          "rent": [],
+          "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
-      "source_url": "https://www.themoviedb.org/movie/428843-drain-the-ocean-wwii/watch?locale=JP",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/428843/watch",
       "runtime": 45,
       "year": "2016",
       "votes": 6,
@@ -301741,7 +301852,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/137070-roll-tide-war-eagle/watch?locale=JP",
       "runtime": 53,
       "year": "2011",
@@ -301775,7 +301886,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1703603-hannah-berner-none-of-my-business/watch?locale=JP",
       "runtime": 52,
       "year": "2026",
@@ -301809,7 +301920,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/68501-pluto-junior/watch?locale=JP",
       "runtime": 7,
       "year": "1942",
@@ -301843,7 +301954,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1143429-beautiful-fl/watch?locale=JP",
       "runtime": 20,
       "year": "2023",
@@ -301877,7 +301988,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1528167-the-last-rhinos-a-new-hope/watch?locale=JP",
       "runtime": 44,
       "year": "2025",
@@ -301911,7 +302022,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/841673-orca-vs-great-white/watch?locale=JP",
       "runtime": 44,
       "year": "2021",
@@ -301945,7 +302056,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/913821-aftershock/watch?locale=JP",
       "runtime": 86,
       "year": "2022",
@@ -301979,7 +302090,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1300132-protecting-paradise-the-story-of-niue/watch?locale=JP",
       "runtime": 45,
       "year": "2024",
@@ -302033,7 +302144,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/22501-les-maitres-du-temps/watch?locale=JP",
       "runtime": 80,
       "jp_release_date": "1983-09-18",
@@ -302085,7 +302196,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/311054-hua-toarisu-sha-ren-shi-jian/watch?locale=JP",
       "runtime": 100,
       "jp_release_date": "2015-02-20",
@@ -302132,7 +302243,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/559974-chai-dan-zhuan-jia-2/watch?locale=JP",
       "runtime": 120,
       "year": "2020",
@@ -302177,7 +302288,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/746131-les-olympiades/watch?locale=JP",
       "runtime": 106,
       "year": "2021",
@@ -302189,7 +302300,8 @@
       "title": "枯れ葉",
       "flatrate": [
         "Cinefil Wow Plus Amazon Channel",
-        "Hulu"
+        "Hulu",
+        "KING RECORDS Film Division Amazon Channel"
       ],
       "free": [],
       "ads": [],
@@ -302202,7 +302314,8 @@
       ],
       "services": [
         "Cinefil Wow Plus Amazon Channel",
-        "Hulu"
+        "Hulu",
+        "KING RECORDS Film Division Amazon Channel"
       ],
       "poster": "https://image.tmdb.org/t/p/w500/6FR6Jo3EUPPfEkUCukCALKc7uAk.jpg",
       "poster_source": "TMDB Japan provider discovery",
@@ -302222,9 +302335,26 @@
           "buy": [
             "Amazon Video"
           ]
+        },
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Cinefil Wow Plus Amazon Channel",
+            "Hulu",
+            "KING RECORDS Film Division Amazon Channel"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video"
+          ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/986280-kuolleet-lehdet/watch?locale=JP",
       "runtime": 80,
       "year": "2023",
@@ -302279,7 +302409,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/319373-an/watch?locale=JP",
       "runtime": 113,
       "jp_release_date": "2015-05-30",
@@ -302385,7 +302515,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/495601-chernovik/watch?locale=JP",
       "runtime": 116,
       "year": "2018",
@@ -302436,7 +302566,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/20342-bu-neng-shuo-de-mi-mi/watch?locale=JP",
       "runtime": 101,
       "year": "2007",
@@ -302485,7 +302615,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/463116-vykradena-pryntsesa-ruslan-i-liudmyla/watch?locale=JP",
       "runtime": 85,
       "jp_release_date": "2023-09-22",
@@ -302591,7 +302721,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/46919-sedmikrasky/watch?locale=JP",
       "runtime": 76,
       "year": "1966",
@@ -302644,7 +302774,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/583833-palma/watch?locale=JP",
       "runtime": 110,
       "jp_release_date": "2021-05-28",
@@ -302917,7 +303047,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/14752-dil-cahta-hai/watch?locale=JP",
       "runtime": 183,
       "year": "2001",
@@ -303335,7 +303465,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/12232-the-thief-of-bagdad/watch?locale=JP",
       "runtime": 107,
       "jp_release_date": "1951-12-21",
@@ -303430,7 +303560,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/15212-species-the-awakening/watch?locale=JP",
       "runtime": 98,
       "year": "2007",
@@ -303566,7 +303696,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/16559-the-picture-of-dorian-gray/watch?locale=JP",
       "runtime": 111,
       "jp_release_date": "1949-05-24",
@@ -303724,7 +303854,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/438-cube-zero/watch?locale=JP",
       "runtime": 97,
       "year": "2004",
@@ -303827,7 +303957,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/9869-patriot-games/watch?locale=JP",
       "runtime": 117,
       "year": "1992",
@@ -303875,7 +304005,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/9604-red-heat/watch?locale=JP",
       "runtime": 104,
       "jp_release_date": "1988-09-17",
@@ -303924,7 +304054,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1646-freedom-writers/watch?locale=JP",
       "runtime": 123,
       "jp_release_date": "2007-07-21",
@@ -304008,7 +304138,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/10796-the-one/watch?locale=JP",
       "runtime": 87,
       "year": "2001",
@@ -304042,7 +304172,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/10400-the-hurricane/watch?locale=JP",
       "runtime": 146,
       "year": "1999",
@@ -304554,7 +304684,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/10347-dobermann/watch?locale=JP",
       "runtime": 103,
       "year": "1997",
@@ -304614,7 +304744,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/30617-ju-chang-ban-fan-mian-raidadeikeido-oruraida-dui-da-shiyotka/watch?locale=JP",
       "runtime": 66,
       "year": "2009",
@@ -304712,7 +304842,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/15859-nae-meoli-sogui-jiugae/watch?locale=JP",
       "runtime": 117,
       "year": "2004",
@@ -304818,7 +304948,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/662-la-jetee/watch?locale=JP",
       "runtime": 29,
       "year": "1962",
@@ -304912,7 +305042,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/936-the-pink-panther/watch?locale=JP",
       "runtime": 115,
       "jp_release_date": "1964-02-29",
@@ -304945,7 +305075,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/11372-the-eagle-has-landed/watch?locale=JP",
       "runtime": 137,
       "year": "1976",
@@ -304993,7 +305123,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/8975-the-marine/watch?locale=JP",
       "runtime": 92,
       "year": "2006",
@@ -305041,7 +305171,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/41216-legend-of-the-guardians-the-owls-of-ga-hoole/watch?locale=JP",
       "runtime": 97,
       "year": "2010",
@@ -305765,7 +305895,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/34689-the-barefoot-contessa/watch?locale=JP",
       "runtime": 128,
       "jp_release_date": "1954-11-11",
@@ -305827,7 +305957,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/20246-the-stranger/watch?locale=JP",
       "runtime": 95,
       "year": "1946",
@@ -305909,7 +306039,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/34000-the-million-pound-note/watch?locale=JP",
       "runtime": 90,
       "year": "1954",
@@ -305952,7 +306082,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/27854-for-whom-the-bell-tolls/watch?locale=JP",
       "runtime": 170,
       "jp_release_date": "1952-10-01",
@@ -306112,7 +306242,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/940-the-lady-vanishes/watch?locale=JP",
       "runtime": 96,
       "jp_release_date": "1976-11-20",
@@ -306471,7 +306601,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/11003-the-wedding-singer/watch?locale=JP",
       "runtime": 97,
       "year": "1998",
@@ -307051,7 +307181,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/2002-une-vieille-maitresse/watch?locale=JP",
       "runtime": 115,
       "year": "2007",
@@ -307648,7 +307778,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/913-the-thomas-crown-affair/watch?locale=JP",
       "runtime": 113,
       "year": "1999",
@@ -307950,7 +308080,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/9924-the-hard-corps/watch?locale=JP",
       "runtime": 110,
       "year": "2005",
@@ -308715,7 +308845,6 @@
       "flatrate": [
         "Amazon Prime Video with Ads",
         "FOD",
-        "MUBI",
         "Prime Video"
       ],
       "free": [],
@@ -308731,7 +308860,6 @@
       "services": [
         "Amazon Prime Video with Ads",
         "FOD",
-        "MUBI",
         "Prime Video"
       ],
       "poster": "https://image.tmdb.org/t/p/w500/jOJiaOhwrDdwqTRZvZOhbndqHGp.jpg",
@@ -308755,9 +308883,27 @@
             "Amazon Video",
             "Apple TV Store"
           ]
+        },
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "FOD",
+            "Prime Video"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/5708-control/watch?locale=JP",
       "runtime": 122,
       "jp_release_date": "2008-03-15",
@@ -308771,6 +308917,7 @@
       "flatrate": [
         "Amazon Prime Video with Ads",
         "Prime Video",
+        "Shigeki Strong SP Amazon Channel",
         "U-NEXT"
       ],
       "free": [],
@@ -308786,6 +308933,7 @@
       "services": [
         "Amazon Prime Video with Ads",
         "Prime Video",
+        "Shigeki Strong SP Amazon Channel",
         "U-NEXT"
       ],
       "poster": "https://image.tmdb.org/t/p/w500/ayXZaT2wDRg26c7YUUvkARAWx1C.jpg",
@@ -308808,9 +308956,28 @@
             "Amazon Video",
             "Apple TV Store"
           ]
+        },
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "Prime Video",
+            "Shigeki Strong SP Amazon Channel",
+            "U-NEXT"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/43939-i-m-still-here/watch?locale=JP",
       "runtime": 107,
       "year": "2010",
@@ -308912,7 +309079,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/10297-how-to-marry-a-millionaire/watch?locale=JP",
       "runtime": 96,
       "jp_release_date": "1954-03-11",
@@ -308959,7 +309126,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/35552-les-aventures-extraordinaires-d-adele-blanc-sec/watch?locale=JP",
       "runtime": 107,
       "year": "2010",
@@ -309111,7 +309278,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/4518-elizabeth/watch?locale=JP",
       "runtime": 123,
       "year": "1998",
@@ -309452,7 +309619,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/54167-beezy-bear/watch?locale=JP",
       "runtime": 7,
       "year": "1955",
@@ -310079,7 +310246,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/7291-36-quai-des-orfevres/watch?locale=JP",
       "runtime": 111,
       "jp_release_date": "2006-12-16",
@@ -310127,7 +310294,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/37986-god-speed-love/watch?locale=JP",
       "runtime": 66,
       "jp_release_date": "2006-08-05",
@@ -310165,7 +310332,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/39340-interno-di-un-convento/watch?locale=JP",
       "runtime": 95,
       "year": "1978",
@@ -310297,7 +310464,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/18248-the-foreigner/watch?locale=JP",
       "runtime": 96,
       "year": "2003",
@@ -310352,7 +310519,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/13807-fang-zhu/watch?locale=JP",
       "runtime": 108,
       "year": "2006",
@@ -310400,7 +310567,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/50618-brestskaya-krepost/watch?locale=JP",
       "runtime": 139,
       "year": "2010",
@@ -310503,7 +310670,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/14245-sniper-2/watch?locale=JP",
       "runtime": 91,
       "year": "2002",
@@ -310641,7 +310808,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/983-the-man-who-would-be-king/watch?locale=JP",
       "runtime": 129,
       "jp_release_date": "1976-06-12",
@@ -310768,7 +310935,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/11249-seed-of-chucky/watch?locale=JP",
       "runtime": 86,
       "year": "2004",
@@ -364958,7 +365125,7 @@
       "ads": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1847695/watch",
       "poster_checked_at": "2026-12-05T10:40:34.556056+00:00",
       "poster": "https://image.tmdb.org/t/p/w500/uT2na49HN4A6IZZTb9kPHG743Pt.jpg",
@@ -364976,7 +365143,7 @@
       "ads": [],
       "rent": [],
       "buy": [],
-      "checked_at": "2026-12-11T11:08:44.759794+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1847717/watch",
       "poster_checked_at": "2026-12-05T10:40:34.556056+00:00",
       "poster": "https://image.tmdb.org/t/p/w500/uT2na49HN4A6IZZTb9kPHG743Pt.jpg",
@@ -479111,7 +479278,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/674865-el-cuaderno-de-tomy/watch?locale=JP",
       "runtime": 83,
       "year": "2020",
@@ -479148,7 +479315,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/377579-jiao-tou/watch?locale=JP",
       "runtime": 104,
       "year": "2015",
@@ -479185,7 +479352,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1098164-lewis-capaldi-how-i-m-feeling-now/watch?locale=JP",
       "runtime": 96,
       "year": "2023",
@@ -479222,7 +479389,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/817889-askin-kiyameti/watch?locale=JP",
       "runtime": 100,
       "year": "2022",
@@ -479259,7 +479426,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/509903-the-legend-of-cocaine-island/watch?locale=JP",
       "runtime": 83,
       "year": "2018",
@@ -479296,7 +479463,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/433245-take-the-10/watch?locale=JP",
       "runtime": 80,
       "year": "2017",
@@ -479308,6 +479475,7 @@
       "title": "余命1ヶ月の花嫁",
       "flatrate": [
         "Amazon Prime Video with Ads",
+        "My Theater Plus Amazon Channel",
         "Prime Video",
         "U-NEXT"
       ],
@@ -479324,6 +479492,7 @@
       ],
       "services": [
         "Amazon Prime Video with Ads",
+        "My Theater Plus Amazon Channel",
         "Prime Video",
         "U-NEXT"
       ],
@@ -479348,9 +479517,29 @@
             "Amazon Video",
             "Apple TV Store"
           ]
+        },
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "My Theater Plus Amazon Channel",
+            "Prime Video",
+            "U-NEXT"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/55749-yu-ming-1ka-yue-no-hua-jia/watch?locale=JP",
       "runtime": 129,
       "jp_release_date": "2009-05-09",
@@ -479442,7 +479631,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/332485-pikachiyuu-korenannokagi/watch?locale=JP",
       "runtime": 21,
       "jp_release_date": "2014-07-19",
@@ -479497,7 +479686,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/506775-nekrotronic/watch?locale=JP",
       "runtime": 97,
       "year": "2018",
@@ -479552,7 +479741,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/616982-faith-based/watch?locale=JP",
       "runtime": 92,
       "year": "2020",
@@ -479634,7 +479823,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/639247-dreamkatcher/watch?locale=JP",
       "runtime": 85,
       "year": "2020",
@@ -479733,7 +479922,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/414030-le-livre-d-image/watch?locale=JP",
       "runtime": 88,
       "year": "2018",
@@ -479785,7 +479974,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/532938-les-crevettes-pailletees/watch?locale=JP",
       "runtime": 103,
       "year": "2019",
@@ -479822,7 +480011,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/850880-sayen-la-ruta-seca/watch?locale=JP",
       "runtime": 94,
       "year": "2023",
@@ -479869,7 +480058,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/508444-falling-for-figaro/watch?locale=JP",
       "runtime": 104,
       "year": "2021",
@@ -479917,7 +480106,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/560008-minamata/watch?locale=JP",
       "runtime": 115,
       "jp_release_date": "2021-09-23",
@@ -479981,6 +480170,7 @@
         "FOD",
         "Hulu",
         "Plus GAGA Amazon Channel",
+        "Shigeki Strong SP Amazon Channel",
         "U-NEXT"
       ],
       "free": [],
@@ -479997,6 +480187,7 @@
         "FOD",
         "Hulu",
         "Plus GAGA Amazon Channel",
+        "Shigeki Strong SP Amazon Channel",
         "U-NEXT"
       ],
       "poster": "https://image.tmdb.org/t/p/w500/j8Vky3Gr3jQOsTbc4IBnyD0icvv.jpg",
@@ -480020,9 +480211,29 @@
             "Amazon Video",
             "Apple TV Store"
           ]
+        },
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "FOD",
+            "Hulu",
+            "Plus GAGA Amazon Channel",
+            "Shigeki Strong SP Amazon Channel",
+            "U-NEXT"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/960258-shark-bait/watch?locale=JP",
       "runtime": 87,
       "year": "2022",
@@ -480056,7 +480267,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/877188-marvel-studios-2021-disney-day-special/watch?locale=JP",
       "runtime": 14,
       "year": "2021",
@@ -480100,7 +480311,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/253353-hannah-montana-miley-cyrus-best-of-both-worlds-concert/watch?locale=JP",
       "runtime": 82,
       "year": "2008",
@@ -480134,7 +480345,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/762879-christmas-again/watch?locale=JP",
       "runtime": 94,
       "year": "2021",
@@ -480190,7 +480401,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/51900-nodamekantabire-zui-zhong-le-zhang-hou-bian/watch?locale=JP",
       "runtime": 123,
       "jp_release_date": "2010-04-17",
@@ -480249,7 +480460,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/751519-kinemano-shen-yang/watch?locale=JP",
       "runtime": 125,
       "jp_release_date": "2021-04-16",
@@ -480303,7 +480514,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/43713-e-meng-tan-zhen/watch?locale=JP",
       "runtime": 106,
       "jp_release_date": "2007-01-13",
@@ -480338,7 +480549,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/435821-jaesim/watch?locale=JP",
       "runtime": 119,
       "year": "2017",
@@ -480386,7 +480597,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1051192-garuzu-pantsua-zui-zhong-zhang-di-4-hua/watch?locale=JP",
       "runtime": 54,
       "jp_release_date": "2023-10-06",
@@ -480441,7 +480652,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/566057-vs-vs/watch?locale=JP",
       "runtime": 55,
       "jp_release_date": "2019-05-03",
@@ -480493,7 +480704,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1306337-hai-no-shen-mo/watch?locale=JP",
       "runtime": 112,
       "jp_release_date": "2024-11-22",
@@ -480546,7 +480757,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/869399-la-pasajera/watch?locale=JP",
       "runtime": 91,
       "year": "2022",
@@ -480600,7 +480811,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/386353-cao-yuan-no-yi-zi/watch?locale=JP",
       "runtime": 139,
       "jp_release_date": "2013-02-23",
@@ -480643,7 +480854,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/518604-printsessa-i-drakon/watch?locale=JP",
       "runtime": 75,
       "year": "2018",
@@ -480677,7 +480888,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/360607-soreike-anpanman-hong-nopiramitdo/watch?locale=JP",
       "runtime": 56,
       "jp_release_date": "1997-07-26",
@@ -480689,7 +480900,8 @@
     "719088": {
       "title": "イエスかノーか半分か",
       "flatrate": [
-        "Hulu"
+        "Hulu",
+        "U-NEXT"
       ],
       "free": [],
       "ads": [],
@@ -480701,7 +480913,8 @@
         "Apple TV Store"
       ],
       "services": [
-        "Hulu"
+        "Hulu",
+        "U-NEXT"
       ],
       "poster": "https://image.tmdb.org/t/p/w500/sH8xCXLEbihNNVDbewddzkYnNPF.jpg",
       "poster_source": "TMDB Japan provider discovery",
@@ -480720,9 +480933,25 @@
           "buy": [
             "Apple TV Store"
           ]
+        },
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Hulu",
+            "U-NEXT"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Apple TV Store",
+            "FOD"
+          ],
+          "buy": [
+            "Apple TV Store"
+          ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/719088-iesukanoka-ban-fen-ka/watch?locale=JP",
       "runtime": 53,
       "jp_release_date": "2020-12-11",
@@ -480783,7 +481012,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/394314-dian-li-xi-degozaru/watch?locale=JP",
       "runtime": 129,
       "jp_release_date": "2016-05-14",
@@ -480842,7 +481071,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/359592-tian-kong-no-feng/watch?locale=JP",
       "runtime": 138,
       "jp_release_date": "2015-09-12",
@@ -480927,7 +481156,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/501841-a-journal-for-jordan/watch?locale=JP",
       "runtime": 131,
       "year": "2021",
@@ -481029,7 +481258,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T15:34:02.358353+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/42888-how-do-you-know/watch?locale=JP",
       "runtime": 121,
       "jp_release_date": "2011-02-11",
@@ -481664,7 +481893,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/26461-trailer-park-boys-say-goodnight-to-the-bad-guys/watch?locale=JP",
       "runtime": 60,
       "year": "2008",
@@ -482066,7 +482295,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/50571-pi-li-shi-jie/watch?locale=JP",
       "runtime": 90,
       "year": "1985",
@@ -482514,7 +482743,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/23966-deadgirl/watch?locale=JP",
       "runtime": 101,
       "year": "2008",
@@ -482565,7 +482794,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/13909-she-wore-a-yellow-ribbon/watch?locale=JP",
       "runtime": 104,
       "year": "1949",
@@ -482775,7 +483004,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/1958-8-femmes/watch?locale=JP",
       "runtime": 111,
       "year": "2002",
@@ -482843,7 +483072,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/50479-avalon-high/watch?locale=JP",
       "runtime": 91,
       "year": "2011",
@@ -483293,7 +483522,7 @@
           "buy": []
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/40211-baegmanjangjaui-cheossalang/watch?locale=JP",
       "runtime": 116,
       "year": "2006",
@@ -483472,7 +483701,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/10934-under-the-tuscan-sun/watch?locale=JP",
       "runtime": 113,
       "year": "2003",
@@ -483520,7 +483749,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/41515-yogi-bear/watch?locale=JP",
       "runtime": 81,
       "year": "2010",
@@ -483558,7 +483787,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/8398-the-hitcher/watch?locale=JP",
       "runtime": 84,
       "year": "2007",
@@ -483609,7 +483838,7 @@
           ]
         }
       ],
-      "checked_at": "2026-12-09T22:37:35.233253+00:00",
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
       "source_url": "https://www.themoviedb.org/movie/6415-three-kings/watch?locale=JP",
       "runtime": 114,
       "year": "1999",
@@ -666340,10 +666569,1849 @@
       "votes": 11,
       "score": 6.4,
       "details_checked_at": "2026-12-17T15:08:28.814840+00:00"
+    },
+    "1012906": {
+      "title": "An Inconvenient Love",
+      "flatrate": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [],
+      "buy": [],
+      "services": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/tebE0Buh9kH2xuPF9kjwf074LBJ.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Netflix",
+            "Netflix Standard with Ads"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/1012906-an-inconvenient-love/watch?locale=JP",
+      "runtime": 124,
+      "year": "2022",
+      "votes": 7,
+      "score": 5.4,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "1019436": {
+      "title": "そして僕は途方に暮れる",
+      "flatrate": [
+        "Hulu",
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store",
+        "FOD"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "services": [
+        "Hulu",
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/yL0PN2YS6Oxf8xI0gVdUYPc9C8K.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Hulu",
+            "Netflix",
+            "Netflix Standard with Ads"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/1019436-soshite-pu-ha-tu-fang-ni-mu-reru/watch?locale=JP",
+      "runtime": 122,
+      "jp_release_date": "2023-01-13",
+      "year": "2023",
+      "votes": 4,
+      "score": 7.2,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "1072077": {
+      "title": "Lật Mặt 6: Tấm Vé Định Mệnh",
+      "flatrate": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [],
+      "buy": [],
+      "services": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/9F0L1Ksfe2pqCRIvCdaA7Uvnr9W.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Netflix",
+            "Netflix Standard with Ads"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/1072077-l-t-m-t-6-t-m-ve-d-nh-m-nh/watch?locale=JP",
+      "runtime": 132,
+      "year": "2023",
+      "votes": 7,
+      "score": 6.286,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "1506130": {
+      "title": "Vale la pena, de Dani Rovira",
+      "flatrate": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [],
+      "buy": [],
+      "services": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/6zXHrZ1wuOM4QRrEwzmYPQfZsUF.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Netflix",
+            "Netflix Standard with Ads"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/1506130-vale-la-pena-de-dani-rovira/watch?locale=JP",
+      "runtime": 81,
+      "year": "2025",
+      "votes": 4,
+      "score": 8.9,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "1173370": {
+      "title": "로보카폴리 사막 구조대 이야기",
+      "flatrate": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [],
+      "buy": [],
+      "services": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/aTqfIPS3GjmFnwJEzaElcYeXlZT.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Netflix",
+            "Netflix Standard with Ads"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/1173370-lobokapolli-samag-gujodae-iyagi/watch?locale=JP",
+      "runtime": 49,
+      "year": "2025",
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "1204920": {
+      "title": "Netflixカップ",
+      "flatrate": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [],
+      "buy": [],
+      "services": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/qVINoDajuDcOSv6Yrks6i3EQAKy.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Netflix",
+            "Netflix Standard with Ads"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/1204920-the-netflix-cup/watch?locale=JP",
+      "runtime": 155,
+      "year": "2023",
+      "votes": 3,
+      "score": 5.7,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "263111": {
+      "title": "ジム・ガフィガンの趣味: 食べること",
+      "flatrate": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [],
+      "buy": [],
+      "services": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/seaGy4VUA5guc1L0VodDjIGaTAT.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Netflix",
+            "Netflix Standard with Ads"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/263111-jim-gaffigan-obsessed/watch?locale=JP",
+      "runtime": 70,
+      "year": "2014",
+      "votes": 76,
+      "score": 6.9,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "479269": {
+      "title": "Jack Whitehall: At Large",
+      "flatrate": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [],
+      "buy": [],
+      "services": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/AogLjcJoA8Jw11uLuQ62qyKkHZb.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Netflix",
+            "Netflix Standard with Ads"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/479269-jack-whitehall-at-large/watch?locale=JP",
+      "runtime": 67,
+      "year": "2017",
+      "votes": 69,
+      "score": 6.9,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "728133": {
+      "title": "मील पत्थर",
+      "flatrate": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [],
+      "buy": [],
+      "services": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/6eTNCuQJtCxNQaiJZpRFybBPVjJ.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Netflix",
+            "Netflix Standard with Ads"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/728133-mil-ptthr/watch?locale=JP",
+      "runtime": 98,
+      "year": "2020",
+      "votes": 22,
+      "score": 6.1,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "1227624": {
+      "title": "Mejor viuda que mal acompañada",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [],
+      "buy": [],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/ur1asYaaZFrMVxkV69gQHP5Kmjo.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "Prime Video"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/1227624-mejor-viuda-que-mal-acompanada/watch?locale=JP",
+      "runtime": 95,
+      "year": "2024",
+      "votes": 59,
+      "score": 7.2,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "66306": {
+      "title": "குப்பத்து ராஜா",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video"
+      ],
+      "buy": [
+        "Amazon Video"
+      ],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/gVVvH82xRlTmtL0eSJVhzs8LjFr.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "Prime Video"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video"
+          ],
+          "buy": [
+            "Amazon Video"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/66306-kuppttu-raja/watch?locale=JP",
+      "runtime": 134,
+      "year": "1979",
+      "votes": 3,
+      "score": 6.7,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "21550": {
+      "title": "ニライカナイからの手紙",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "Prime Video",
+        "U-NEXT"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Apple TV Store"
+      ],
+      "buy": [
+        "Apple TV Store"
+      ],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "Prime Video",
+        "U-NEXT"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/cjhSexZeQOu8BxQ6a4yXgBErnGY.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "Prime Video",
+            "U-NEXT"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Apple TV Store"
+          ],
+          "buy": [
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/21550-niraikanaikarano-shou-zhi/watch?locale=JP",
+      "runtime": 113,
+      "jp_release_date": "2005-05-28",
+      "year": "2005",
+      "votes": 4,
+      "score": 6.8,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "1417790": {
+      "title": "ミーツ・ザ・ワールド",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "FOD"
+      ],
+      "buy": [],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/3aE1YSXz8B2CpOs2dIslKKTti8K.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "Prime Video"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "FOD"
+          ],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/1417790-mitsu-za-warudo/watch?locale=JP",
+      "runtime": 126,
+      "jp_release_date": "2025-10-24",
+      "year": "2025",
+      "votes": 3,
+      "score": 7.0,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "101976": {
+      "title": "櫻の園",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "FOD",
+        "Prime Video"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "FOD",
+        "Prime Video"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/ehU5Bd2iP07frAKpBucjyn7mxaU.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "FOD",
+            "Prime Video"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/101976-ying-no-yuan/watch?locale=JP",
+      "runtime": 96,
+      "jp_release_date": "1990-11-03",
+      "year": "1990",
+      "votes": 11,
+      "score": 4.364,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "49695": {
+      "title": "草迷宮",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video"
+      ],
+      "buy": [
+        "Amazon Video"
+      ],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/kUz8lcCCirKXvD511FkUJ19ATGX.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "Prime Video"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video"
+          ],
+          "buy": [
+            "Amazon Video"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/49695-cao-mi-gong/watch?locale=JP",
+      "runtime": 42,
+      "jp_release_date": "1983-11-12",
+      "year": "1979",
+      "votes": 37,
+      "score": 7.162,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "76950": {
+      "title": "Tarzan and the Green Goddess",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "Artiflix",
+        "Prime Video"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "FOD"
+      ],
+      "buy": [
+        "Amazon Video"
+      ],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "Artiflix",
+        "Prime Video"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/fkDjW6Rn45QYc8qmf3k1AMmv2Vf.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "Artiflix",
+            "Prime Video"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/76950-tarzan-and-the-green-goddess/watch?locale=JP",
+      "runtime": 72,
+      "year": "1938",
+      "votes": 14,
+      "score": 4.9,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "255160": {
+      "title": "Na mlečnom putu",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store",
+        "FOD"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/ksrb3PmFvsNY7G1jimxci4LBoF1.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "Prime Video"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/255160-na-mlecnom-putu/watch?locale=JP",
+      "runtime": 125,
+      "year": "2016",
+      "votes": 119,
+      "score": 6.462,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "1359153": {
+      "title": "戦慄ダイアリー ～屋根裏の秘密～",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [],
+      "buy": [],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/plqa8Eyd4r3aWH5xk7vMPC3IUvr.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "Prime Video"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/1359153-el-diario/watch?locale=JP",
+      "runtime": 82,
+      "year": "2024",
+      "votes": 87,
+      "score": 5.879,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "46043": {
+      "title": "お遊さま",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "free": [],
+      "ads": [
+        "Plex"
+      ],
+      "rent": [
+        "Amazon Video"
+      ],
+      "buy": [
+        "Amazon Video"
+      ],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/3LCGGGg3nTdG6ucTg0dg4MLftiW.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "Prime Video"
+          ],
+          "free": [],
+          "ads": [
+            "Plex"
+          ],
+          "rent": [
+            "Amazon Video"
+          ],
+          "buy": [
+            "Amazon Video"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/46043-o-you-sama/watch?locale=JP",
+      "runtime": 94,
+      "jp_release_date": "1951-06-22",
+      "year": "1951",
+      "votes": 65,
+      "score": 7.238,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "587217": {
+      "title": "ブルーアワーにぶっ飛ばす",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "Asia Premium Amazon Channel",
+        "Prime Video"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store",
+        "FOD"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "Asia Premium Amazon Channel",
+        "Prime Video"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/gf8GnwlXiC8zqeVsA7AdDUgSKqa.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "Asia Premium Amazon Channel",
+            "Prime Video"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/587217-buruawanibut-fei-basu/watch?locale=JP",
+      "runtime": 92,
+      "jp_release_date": "2019-03-28",
+      "year": "2019",
+      "votes": 12,
+      "score": 6.9,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "372752": {
+      "title": "デジモンアドベンチャー tri. 第2章「決意」",
+      "flatrate": [
+        "Hulu",
+        "Toei Animation Channel  Amazon Channel",
+        "U-NEXT"
+      ],
+      "free": [
+        "FOD"
+      ],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "services": [
+        "Hulu",
+        "Toei Animation Channel  Amazon Channel",
+        "U-NEXT"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/9MgRXRB8RiLlPewunhcDgkYNt30.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Hulu",
+            "Toei Animation Channel  Amazon Channel",
+            "U-NEXT"
+          ],
+          "free": [
+            "FOD"
+          ],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/372752-tri-2/watch?locale=JP",
+      "runtime": 84,
+      "jp_release_date": "2016-03-12",
+      "year": "2016",
+      "votes": 69,
+      "score": 6.9,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "467169": {
+      "title": "交響詩篇エウレカセブン ハイエボリューション1",
+      "flatrate": [
+        "U-NEXT",
+        "dAnime Amazon Channel"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video"
+      ],
+      "buy": [],
+      "services": [
+        "U-NEXT",
+        "dAnime Amazon Channel"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/r95fcsW69mkij8seCOFZb33CLci.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "U-NEXT",
+            "dAnime Amazon Channel"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video"
+          ],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/467169-jiao-xiang-shi-pian-eurekasebun-haieboriyushiyon1/watch?locale=JP",
+      "runtime": 93,
+      "jp_release_date": "2017-09-16",
+      "year": "2017",
+      "votes": 15,
+      "score": 6.3,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "1101179": {
+      "title": "片思い世界",
+      "flatrate": [
+        "U-NEXT"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "FOD"
+      ],
+      "buy": [
+        "Amazon Video"
+      ],
+      "services": [
+        "U-NEXT"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/cDhsDnxBZQ9aajmcobBPj7veMQu.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "U-NEXT"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/1101179-pian-si-i-shi-jie/watch?locale=JP",
+      "runtime": 126,
+      "jp_release_date": "2025-04-04",
+      "year": "2025",
+      "votes": 17,
+      "score": 7.765,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "135865": {
+      "title": "GUN CRAZY Episode3：叛逆者の狂詩曲＜ラプソディー＞",
+      "flatrate": [
+        "U-NEXT"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "FOD"
+      ],
+      "buy": [],
+      "services": [
+        "U-NEXT"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/hrtzip6UgAMNv0tzWxT4Xq5Q15F.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "U-NEXT"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "FOD"
+          ],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/135865-gun-crazy-episode3/watch?locale=JP",
+      "runtime": 70,
+      "jp_release_date": "2003-10-05",
+      "year": "2003",
+      "votes": 3,
+      "score": 5.3,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "25501": {
+      "title": "After Dark, My Sweet",
+      "flatrate": [
+        "U-NEXT"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store",
+        "FOD"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "services": [
+        "U-NEXT"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/6fWrEcIEoFuwYt4MUY4RtZwuMo9.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "U-NEXT"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/25501-after-dark-my-sweet/watch?locale=JP",
+      "runtime": 114,
+      "year": "1990",
+      "votes": 88,
+      "score": 5.7,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "246594": {
+      "title": "メガ・シャークVSメカ・シャーク",
+      "flatrate": [
+        "Shigeki Strong SP Amazon Channel",
+        "U-NEXT"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [],
+      "buy": [],
+      "services": [
+        "Shigeki Strong SP Amazon Channel",
+        "U-NEXT"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/rUCNz12ZezKkT3jzvMhz9eiVXnS.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Shigeki Strong SP Amazon Channel",
+            "U-NEXT"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/246594-mega-shark-vs-mecha-shark/watch?locale=JP",
+      "runtime": 86,
+      "year": "2014",
+      "votes": 148,
+      "score": 4.1,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "66969": {
+      "title": "Cette sacrée gamine",
+      "flatrate": [
+        "Cultpix",
+        "Hulu",
+        "KING RECORDS Film Division Amazon Channel",
+        "U-NEXT"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "FOD"
+      ],
+      "buy": [
+        "Amazon Video"
+      ],
+      "services": [
+        "Cultpix",
+        "Hulu",
+        "KING RECORDS Film Division Amazon Channel",
+        "U-NEXT"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/oVqgfQz8TAVHLvSeo7322kaHPWz.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Cultpix",
+            "Hulu",
+            "KING RECORDS Film Division Amazon Channel",
+            "U-NEXT"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/66969-cette-sacree-gamine/watch?locale=JP",
+      "runtime": 86,
+      "jp_release_date": "1958-05-09",
+      "year": "1956",
+      "votes": 28,
+      "score": 5.9,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "632088": {
+      "title": "ストライクウィッチーズ 劇場版 501部隊発進しますっ!",
+      "flatrate": [
+        "Anime Times Amazon Channel",
+        "Hulu",
+        "dAnime Amazon Channel"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "FOD"
+      ],
+      "buy": [],
+      "services": [
+        "Anime Times Amazon Channel",
+        "Hulu",
+        "dAnime Amazon Channel"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/hjYBgV7LebZPpuaAUp7HWLxu5dF.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Anime Times Amazon Channel",
+            "Hulu",
+            "dAnime Amazon Channel"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "FOD"
+          ],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/632088-sutoraikuuitchizu-ju-chang-ban-501-bu-dui-fa-jin-shimasut/watch?locale=JP",
+      "runtime": 32,
+      "jp_release_date": "2019-10-04",
+      "year": "2019",
+      "votes": 5,
+      "score": 5.8,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "1432129": {
+      "title": "サラリーマン金太郎【魁】編",
+      "flatrate": [
+        "FOD",
+        "Hulu",
+        "My Theater Plus Amazon Channel",
+        "U-NEXT"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store",
+        "FOD"
+      ],
+      "buy": [
+        "Amazon Video"
+      ],
+      "services": [
+        "FOD",
+        "Hulu",
+        "My Theater Plus Amazon Channel",
+        "U-NEXT"
+      ],
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "FOD",
+            "Hulu",
+            "My Theater Plus Amazon Channel",
+            "U-NEXT"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/1432129-sarariman-jin-tai-lang-kui-bian/watch?locale=JP",
+      "poster_checked_at": "2026-12-17T22:08:20.785288+00:00",
+      "runtime": 95,
+      "jp_release_date": "2025-02-07",
+      "year": "2025",
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "391854": {
+      "title": "聖女伝説",
+      "flatrate": [
+        "FOD",
+        "FOD Channel Amazon Channel",
+        "Hulu",
+        "Plus Shochiku Amazon Channel"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "services": [
+        "FOD",
+        "FOD Channel Amazon Channel",
+        "Hulu",
+        "Plus Shochiku Amazon Channel"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/plJR2qDuA1yapgdeY5nBywdQA6P.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "FOD",
+            "FOD Channel Amazon Channel",
+            "Hulu",
+            "Plus Shochiku Amazon Channel"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/391854-sheng-nu-yun-shuo/watch?locale=JP",
+      "runtime": 122,
+      "jp_release_date": "1985-03-23",
+      "year": "1985",
+      "votes": 2,
+      "score": 7.0,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "314967": {
+      "title": "地雷を踏んだらサヨウナラ",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "FOD",
+        "FOD Channel Amazon Channel",
+        "Hulu",
+        "Prime Video",
+        "U-NEXT"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "FOD",
+        "FOD Channel Amazon Channel",
+        "Hulu",
+        "Prime Video",
+        "U-NEXT"
+      ],
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "FOD",
+            "FOD Channel Amazon Channel",
+            "Hulu",
+            "Prime Video",
+            "U-NEXT"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/314967-de-lei-o-ta-ndarasayounara/watch?locale=JP",
+      "poster_checked_at": "2026-12-17T22:08:20.785288+00:00",
+      "runtime": 111,
+      "jp_release_date": "1999-12-04",
+      "year": "1999",
+      "votes": 2,
+      "score": 7.0,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "481104": {
+      "title": "くじけないで",
+      "flatrate": [
+        "FOD",
+        "FOD Channel Amazon Channel",
+        "Hulu",
+        "Plus Shochiku Amazon Channel"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "services": [
+        "FOD",
+        "FOD Channel Amazon Channel",
+        "Hulu",
+        "Plus Shochiku Amazon Channel"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/wzOs2AWDf05R6pm6cjwqzQKEuOP.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "FOD",
+            "FOD Channel Amazon Channel",
+            "Hulu",
+            "Plus Shochiku Amazon Channel"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/481104-kujikenaide/watch?locale=JP",
+      "runtime": 128,
+      "jp_release_date": "2013-11-16",
+      "year": "2013",
+      "votes": 1,
+      "score": 8.0,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "576289": {
+      "title": "反逆のメロディー",
+      "flatrate": [
+        "Hulu",
+        "U-NEXT"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "FOD"
+      ],
+      "buy": [],
+      "services": [
+        "Hulu",
+        "U-NEXT"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/p7Lpe7pfiJcyu9dt8P95exTHpZ3.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Hulu",
+            "U-NEXT"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "FOD"
+          ],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/576289-fan-ni-nomerodei/watch?locale=JP",
+      "runtime": 84,
+      "jp_release_date": "1970-07-22",
+      "year": "1970",
+      "votes": 2,
+      "score": 6.5,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "600336": {
+      "title": "五億円のじんせい",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "Hulu",
+        "Prime Video"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store",
+        "FOD"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "Hulu",
+        "Prime Video"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/krgXubsaA8RxKa3J72xITHbS8M5.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "Hulu",
+            "Prime Video"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/600336-wu-yi-yuan-nojinsei/watch?locale=JP",
+      "runtime": 112,
+      "jp_release_date": "2019-07-20",
+      "year": "2019",
+      "votes": 1,
+      "score": 6.0,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "647456": {
+      "title": "クレッシェンド　音楽の架け橋",
+      "flatrate": [
+        "FOD",
+        "FOD Channel Amazon Channel",
+        "Hulu"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "services": [
+        "FOD",
+        "FOD Channel Amazon Channel",
+        "Hulu"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/8oBxxOtvfm6gwX69KpWw7iZ7iwo.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "FOD",
+            "FOD Channel Amazon Channel",
+            "Hulu"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/647456-crescendo/watch?locale=JP",
+      "runtime": 107,
+      "year": "2020",
+      "votes": 18,
+      "score": 6.1,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "434351": {
+      "title": "25 NIJYU-GO",
+      "flatrate": [
+        "Hulu"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Apple TV Store",
+        "FOD"
+      ],
+      "buy": [
+        "Apple TV Store"
+      ],
+      "services": [
+        "Hulu"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/eBhBhj16jI4y4KUfgcLZmElGy7l.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "Hulu"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Apple TV Store",
+            "FOD"
+          ],
+          "buy": [
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/434351-25-nijyu-go/watch?locale=JP",
+      "runtime": 102,
+      "jp_release_date": "2014-11-01",
+      "year": "2014",
+      "votes": 1,
+      "score": 5.0,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "15489": {
+      "title": "Snow Day",
+      "flatrate": [],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store",
+        "FOD"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "services": [],
+      "poster": "https://image.tmdb.org/t/p/w500/myTnHKy178rrd1oUG3GkEvc641G.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/15489-snow-day/watch?locale=JP",
+      "runtime": 89,
+      "year": "2000",
+      "votes": 234,
+      "score": 5.147,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "1303799": {
+      "title": "KYOTO BLACK３ 白い悪魔",
+      "flatrate": [
+        "FOD",
+        "Road to King Amazon Channel",
+        "U-NEXT"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video"
+      ],
+      "buy": [
+        "Amazon Video"
+      ],
+      "services": [
+        "FOD",
+        "Road to King Amazon Channel",
+        "U-NEXT"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/nIRTC9OOCyhiIvw1RPPU3SV8osv.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [
+            "FOD",
+            "Road to King Amazon Channel",
+            "U-NEXT"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video"
+          ],
+          "buy": [
+            "Amazon Video"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/1303799-kyoto-black/watch?locale=JP",
+      "runtime": 90,
+      "jp_release_date": "2019-10-25",
+      "year": "2019",
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "8270": {
+      "title": "ルックアウト／見張り",
+      "flatrate": [],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "FOD"
+      ],
+      "buy": [
+        "Amazon Video"
+      ],
+      "services": [],
+      "poster": "https://image.tmdb.org/t/p/w500/wTYyXCoIBy2TDxetoGS4Sc0VBP1.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/8270-the-lookout/watch?locale=JP",
+      "runtime": 99,
+      "year": "2007",
+      "votes": 756,
+      "score": 6.644,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "19931": {
+      "title": "ジョイ・ラック・クラブ",
+      "flatrate": [],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "FOD"
+      ],
+      "buy": [
+        "Amazon Video"
+      ],
+      "services": [],
+      "poster": "https://image.tmdb.org/t/p/w500/fpy4HXgbLwucFtTyTVEETsZLHQ4.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-17T22:06:25.922583+00:00",
+          "flatrate": [],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/19931-the-joy-luck-club/watch?locale=JP",
+      "runtime": 139,
+      "year": "1993",
+      "votes": 177,
+      "score": 7.167,
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
+    },
+    "823271": {
+      "title": "CHERRY AND VIRGIN",
+      "changes": [],
+      "services": [],
+      "flatrate": [],
+      "free": [],
+      "ads": [],
+      "rent": [],
+      "buy": [],
+      "checked_at": "2026-12-17T22:06:25.922583+00:00",
+      "source_url": "https://www.themoviedb.org/movie/823271/watch",
+      "poster_checked_at": "2026-12-17T22:08:20.785288+00:00",
+      "poster": "https://image.tmdb.org/t/p/w500/t58awGW0ZN37GXbVi645O7QHjp.jpg",
+      "poster_source": "TMDB movie details",
+      "runtime": 87,
+      "jp_release_date": "2027-03-19",
+      "year": "2027",
+      "details_checked_at": "2026-12-17T22:08:22.198309+00:00"
     }
   },
   "provider_discovery": {
-    "provider_list_checked_at": "2026-12-17T15:06:35.261527+00:00",
+    "provider_list_checked_at": "2026-12-17T22:06:26.313722+00:00",
     "missing_services": [
       "ABEMA",
       "WOWOWオンデマンド",
@@ -666354,45 +668422,45 @@
     "service_pages": {
       "Netflix": {
         "provider_ids": "8|1796",
-        "next_page": 235,
+        "next_page": 236,
         "total_pages": 273,
-        "last_page_at": "2026-12-17T15:06:35.261527+00:00"
+        "last_page_at": "2026-12-17T22:06:26.313722+00:00"
       },
       "Prime Video": {
         "provider_ids": "9|2100",
-        "next_page": 235,
+        "next_page": 236,
         "total_pages": 503,
-        "last_page_at": "2026-12-17T15:06:35.261527+00:00"
+        "last_page_at": "2026-12-17T22:06:26.313722+00:00"
       },
       "U-NEXT": {
         "provider_ids": "84",
-        "next_page": 235,
+        "next_page": 236,
         "total_pages": 511,
-        "last_page_at": "2026-12-17T15:06:35.261527+00:00"
+        "last_page_at": "2026-12-17T22:06:26.313722+00:00"
       },
       "Disney+": {
         "provider_ids": "337",
-        "next_page": 39,
+        "next_page": 40,
         "total_pages": 91,
-        "last_page_at": "2026-12-17T15:06:35.261527+00:00"
+        "last_page_at": "2026-12-17T22:06:26.313722+00:00"
       },
       "Hulu": {
         "provider_ids": "15",
-        "next_page": 235,
+        "next_page": 236,
         "total_pages": 311,
-        "last_page_at": "2026-12-17T15:06:35.261527+00:00"
+        "last_page_at": "2026-12-17T22:06:26.313722+00:00"
       },
       "FOD": {
         "provider_ids": "2683",
-        "next_page": 235,
+        "next_page": 236,
         "total_pages": 1001,
-        "last_page_at": "2026-12-17T15:06:35.261527+00:00"
+        "last_page_at": "2026-12-17T22:06:26.313722+00:00"
       },
       "Apple TV+": {
         "provider_ids": "350",
-        "next_page": 5,
+        "next_page": 6,
         "total_pages": 7,
-        "last_page_at": "2026-12-17T15:06:35.261527+00:00"
+        "last_page_at": "2026-12-17T22:06:26.313722+00:00"
       }
     },
     "next_service_index": 0,

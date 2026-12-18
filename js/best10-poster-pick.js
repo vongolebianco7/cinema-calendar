@@ -37,5 +37,7 @@
       layer.append(b);
     });
   }
+  /* The page-level ポスター setting means "all films": choosing it clears the per-film choices so both controls agree. */
+  document.addEventListener('change',e=>{if(e.target?.id!=='artworkPosterLang')return;if(picks.some(m=>m.posterLang)){picks.forEach(m=>{delete m.posterLang});persist()}sig=''});
   setInterval(sync,250);window.addEventListener('resize',()=>{sig=''});
 })();

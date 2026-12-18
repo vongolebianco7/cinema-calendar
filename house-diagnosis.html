@@ -299,7 +299,7 @@ html body .action.primary:not(:disabled),html[data-theme="light"] body .action.p
     const status = document.createElement('span'); status.className = 'shareStatus'; status.setAttribute('aria-live', 'polite');
     const shareActions = document.createElement('div'); shareActions.className = 'shareActions';
     const shareLink = 'https://cinelva.app/house-diagnosis';
-    const shareText = '組分け帽子診断の結果は「' + profile.house + '」でした。あなたはどの寮？ ' + shareLink + ' #組分け帽子診断 #Cinelva';
+    const shareText = '組分け帽子診断の結果は「' + profile.house + '」でした。\nあなたはどの寮？\n#組分け帽子診断 #Cinelva\n' + shareLink;
     const makeShareFile = async () => {
       const canvas = document.createElement('canvas'); canvas.width = 1080; canvas.height = 1350;
       const ctx = canvas.getContext('2d'); if (!ctx) throw Error('canvas');
@@ -402,7 +402,7 @@ html body .action.primary:not(:disabled),html[data-theme="light"] body .action.p
     const shareToSocial = async target => {
       try {
         const file = await shareFilePromise, isX = target === 'x';
-        const caption = isX ? shareText : '組分け帽子診断の結果は「' + profile.house + '」でした。 ' + shareLink + ' #組分け帽子診断 #Cinelva';
+        const caption = isX ? shareText : '組分け帽子診断の結果は「' + profile.house + '」でした。\nあなたはどの寮？\n#組分け帽子診断 #Cinelva\n' + shareLink;
         const copied = navigator.clipboard?.writeText ? navigator.clipboard.writeText(caption).then(() => true, () => false) : Promise.resolve(false);
         const payload = isX ? {files:[file], text:caption} : {files:[file]};
         if (typeof navigator.share === 'function' && navigator.canShare?.(payload)) {
@@ -411,7 +411,7 @@ html body .action.primary:not(:disabled),html[data-theme="light"] body .action.p
           return;
         }
         downloadShareFile(file);
-        if (isX) { window.open('https://x.com/intent/post?text=' + encodeURIComponent(shareText.replace(' ' + shareLink, '')) + '&url=' + encodeURIComponent(shareLink), '_blank', 'noopener'); status.textContent = '画像を保存しました。開いたXの投稿画面で、保存した画像を添付してください。'; }
+        if (isX) { window.open('https://x.com/intent/post?text=' + encodeURIComponent(shareText.replace('\n' + shareLink, '')) + '&url=' + encodeURIComponent(shareLink), '_blank', 'noopener'); status.textContent = '画像を保存しました。開いたXの投稿画面で、保存した画像を添付してください。'; }
         else status.textContent = '画像を保存しました' + ((await copied) ? '（キャプションもコピー済み）' : '') + '。Instagramはスマホのアプリから投稿してください。';
       } catch (error) { if (error.name !== 'AbortError') status.textContent = '共有できませんでした。「写真に保存」から保存して投稿してください。'; }
     };

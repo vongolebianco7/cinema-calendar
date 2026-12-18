@@ -10,7 +10,7 @@
   const ghost=document.createElement('div'),slot=document.createElement('div'),hint=document.createElement('p'),trash=document.createElement('div');
   const ghostCanvas=document.createElement('canvas'),badge=document.createElement('span');
   ghost.className='cvGhost';ghost.append(ghostCanvas,badge);badge.className='cvBadge';
-  slot.className='cvSlot';hint.className='cvHint';hint.textContent='画像の作品を長押しして、ドラッグで順位を入れ替え・下のゴミ箱で削除。タップでポスターを日本語版／英語版に切り替え';
+  slot.className='cvSlot';hint.className='cvHint';hint.textContent='画像の作品を長押しして、ドラッグで順位を入れ替え・下のゴミ箱で削除。ポスター右上のJP/ENで日本語版・英語版を切り替え';
   trash.className='cvTrash';trash.textContent='ここで離すと削除';trash.setAttribute('aria-hidden','true');
   ghost.hidden=slot.hidden=trash.hidden=true;wrap.append(slot);wrap.after(hint);document.body.append(ghost,trash);
   let press=null,drag=null,frame=0;

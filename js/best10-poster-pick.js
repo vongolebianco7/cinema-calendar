@@ -37,5 +37,14 @@
   }
   /* The page-level ポスター setting means "all films": choosing it clears the per-film choices so both controls agree. */
   document.addEventListener('change',e=>{if(e.target?.id!=='artworkPosterLang')return;if(picks.some(m=>m.posterLang)){picks.forEach(m=>{delete m.posterLang});persist()}sig=''});
+  /* Tapping anywhere outside the posters (and the 個別 button) turns the chips off again. */
+  document.addEventListener('click',e=>{
+    if(!on)return;const t=e.target;
+    if(t.closest?.('.ppChip,[aria-label="ポスターを作品ごとに変更"]'))return;
+    if(t===canvas){const r=canvas.getBoundingClientRect(),k=canvas.width/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k;
+      if((window.artworkCells||[]).slice(0,picks.length).some(c=>x>=c.x&&x<=c.x+c.w&&y>=c.y&&y<=c.y+c.h))return}
+    on=false;sig='';sync();
+    document.querySelectorAll('[aria-label="ポスターを作品ごとに変更"]').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false')});
+  });
   setInterval(sync,250);window.addEventListener('resize',()=>{sig=''});
 })();

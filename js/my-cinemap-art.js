@@ -250,7 +250,8 @@ async function recoverPoster(movie,failedUrl){
   try{const response=await fetch('https://cinelva-api.vongole-bianco-7.workers.dev/api/movie-detail?id='+id);if(!response.ok)return;const data=await response.json(),poster=data?.movie?.poster;if(!poster||poster===movie.poster)return;movie.poster=poster;artworkImages.delete(failedUrl);drawArtwork(artworkMovies)}catch{}finally{posterRecoveryRequests.delete(id)}
 }
 function posterArtworkUrl(movie){
-  if(artValue('artworkPosterLang')==='english'){const en=window.CinelvaPosterLang?.get(movie);if(en)return 'https://image.tmdb.org/t/p/w342'+en}
+  const wantEn=movie.posterLang==='en'||(movie.posterLang!=='ja'&&artValue('artworkPosterLang')==='english');
+  if(wantEn){const en=window.CinelvaPosterLang?.get(movie);if(en)return 'https://image.tmdb.org/t/p/w342'+en}
   for(const value of [movie.poster,movie.posterUrl,movie.poster_path]){
     const raw=String(value||'').trim();
     const match=raw.match(/^(?:(?:https:)?\/\/image\.tmdb\.org\/t\/p\/(?:w\d+|original)|(?:w\d+|original))?\/([\w.-]+\.(?:jpg|jpeg|png|webp))(?:\?[^#\s]*)?$/i);

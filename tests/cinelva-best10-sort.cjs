@@ -1,0 +1,45 @@
+// 公開作から選ぶ一覧の並び順: 人気順（既定）/ 公開日順 / MY評価順（評価がある端末のみ）。
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{spawn}=require('node:child_process');
+const {chromium}=require('playwright');
+const {waitForLocalServer}=require('./helpers/local-server.cjs');
+(async()=>{
+ const port=8797,server=spawn('python3',['-m','http.server',String(port)],{stdio:'ignore'});
+ try{
+  await waitForLocalServer(port);
+  const index=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','best10-candidates.json'),'utf8'));
+  const year=index.default_year||index.years[0].year;
+  const films=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','best10-candidates',year+'.json'),'utf8')).films;
+  const dateOf=f=>String(f.date||'')||(f.year?f.year+'-12-31':'9999-12-31');
+  const earliest=[...films].map((f,i)=>[f,i]).sort((a,b)=>dateOf(a[0]).localeCompare(dateOf(b[0]))||a[1]-b[1])[0][0].title;
+  const opts=process.env.CINELVA_CHROMIUM_EXECUTABLE?{executablePath:process.env.CINELVA_CHROMIUM_EXECUTABLE,args:['--no-sandbox']}:{};
+  const browser=await chromium.launch(opts);
+  const open=async seed=>{
+   const page=await browser.newPage({viewport:{width:390,height:844}});
+   if(seed)await page.addInitScript(r=>{try{localStorage.setItem('cinelva-library-records-v2',JSON.stringify(r))}catch(e){}},seed);
+   await page.route(/workers\.dev|image\.tmdb\.org/,r=>r.fulfill({status:200,contentType:'application/json',body:'{"movies":[]}'}));
+   await page.goto(`http://localhost:${port}/my-best10.html`);
+   await page.waitForSelector('.qpItem',{timeout:15000});
+   return page;
+  };
+  const firstTitles=(page,n)=>page.$$eval('.qpItem',(els,n)=>els.slice(0,n).map(e=>e.title),n);
+  // 評価なし: MY評価順は出ず、既定は人気順（ファイル順）。
+  let page=await open(null);
+  assert.equal(await page.locator('.qpSort [data-sort=mine]').isHidden(),true,'MY rating sort is hidden without ratings');
+  assert.equal(await page.locator('.qpSort [data-sort=pop]').getAttribute('aria-pressed'),'true');
+  assert.deepEqual(await firstTitles(page,3),films.slice(0,3).map(f=>f.title));
+  await page.click('.qpSort [data-sort=date]');
+  assert.equal((await firstTitles(page,1))[0],earliest,'date sort starts with the earliest release');
+  assert.equal(await page.locator('.qpSort [data-sort=date]').getAttribute('aria-pressed'),'true');
+  await page.click('.qpSort [data-sort=pop]');
+  assert.deepEqual(await firstTitles(page,3),films.slice(0,3).map(f=>f.title),'popularity order comes back');
+  await page.close();
+  // 評価あり: MY評価順が出て、評価の高い順に並ぶ。
+  const rec={};[[4,5],[20,4.5],[2,3]].forEach(([i,r])=>{const id=films[i].tmdbId;rec[id]={id:Number(id),tmdbId:Number(id),title:films[i].title,year:Number(year),rating:r,watched:true,watchedAt:year+'-02-01'}});
+  page=await open(rec);
+  await page.locator('.qpSort [data-sort=mine]').waitFor({state:'visible',timeout:3000});
+  await page.click('.qpSort [data-sort=mine]');
+  assert.deepEqual(await firstTitles(page,3),[4,20,2].map(i=>films[i].title),'rated films come first, highest first');
+  console.log('並び順: 人気順/公開日順/MY評価順OK');
+  await browser.close();
+ }finally{server.kill()}
+})().catch(e=>{console.error(e);process.exit(1)});

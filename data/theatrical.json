@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-17T22:03:14.917137+00:00",
+  "generated_at": "2026-12-18T05:25:13.019450+00:00",
   "refresh_policy": {
     "near_term": [
-      "2026-11-17",
-      "2027-04-16"
+      "2026-11-18",
+      "2027-04-17"
     ],
     "background_slice": [
-      "2027-02-10",
-      "2027-04-10"
+      "2027-04-12",
+      "2027-06-10"
     ],
     "max_detail_requests": 40
   },
@@ -25389,8 +25389,8 @@
         "music documentary",
         "rock musicians"
       ],
-      "checked_at": "2026-12-11T04:31:31.383698+00:00",
-      "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
+      "checked_at": "2026-12-18T05:25:13.019450+00:00",
+      "overview_checked_at": "2026-12-18T05:30:11.772569+00:00"
     },
     {
       "id": 1257420,
@@ -26060,8 +26060,8 @@
         "action",
         "indie film"
       ],
-      "checked_at": "2026-12-11T01:05:17.748193+00:00",
-      "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
+      "checked_at": "2026-12-18T05:25:13.019450+00:00",
+      "overview_checked_at": "2026-12-18T05:30:11.772569+00:00"
     },
     {
       "id": 1772119,
@@ -28026,6 +28026,44 @@
         "ファンタジー"
       ],
       "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
+    },
+    {
+      "id": 1220552,
+      "title": "劇場版 陰の実力者になりたくて！ 残響編",
+      "original_title": "劇場版 陰の実力者になりたくて！ 残響編",
+      "date": "2027-05-01",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/jxrLc5uCK3s7qlb4aJU4aNTOJZR.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1220552",
+      "director": "中西和也",
+      "director_id": 2041769,
+      "cast": [
+        "山下誠一郎"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 0,
+      "genres": [
+        "アニメーション",
+        "コメディ",
+        "アドベンチャー",
+        "ファンタジー"
+      ],
+      "keywords": [
+        "secret organization",
+        "reincarnation",
+        "parody",
+        "anime",
+        "isekai",
+        "based on light novel"
+      ],
+      "checked_at": "2026-12-18T05:25:13.019450+00:00",
+      "overview_checked_at": "2026-12-18T05:30:11.772569+00:00"
     },
     {
       "id": 1824414,

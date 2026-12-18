@@ -6,7 +6,7 @@
   if(!root)return;
   const bar=root.querySelector('.qpBar'),grid=root.querySelector('.qpGrid'),filter=root.querySelector('.qpFilter'),more=root.querySelector('.qpMore'),status=root.querySelector('.qpStatus');
   const expand=root.querySelector('.qpExpand'),hintEl=root.querySelector('.qpHint'),mini=root.querySelector('.qpMini');
-  let films=[],shown=PAGE,wide=false;
+  let films=[],shown=PAGE,wide=false,sortKey='pop',orderedCache=null;
   const norm=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[\s・:：\-－!！?？、。,.]/g,'');
   const keyOf=m=>String(m.tmdbId||m.tmdb_id||m.id||'')||norm(m.title)+'-'+String(m.year||'');
   const rankOf=m=>{const k=keyOf(m);return picks.findIndex(p=>keyOf(p)===k)};
@@ -15,7 +15,9 @@
   function loadRatings(){
     const next=new Map();
     try{(window.CinelvaLibraryRecords?.all?.()||[]).forEach(r=>{const v=Number(r?.rating),id=String(r?.tmdbId||r?.tmdb_id||r?.id||'');if(id&&v>0)next.set(id,v)})}catch(e){}
-    ratings=next;
+    ratings=next;orderedCache=null;
+    const mineBtn=root.querySelector('.qpSort [data-sort="mine"]');
+    if(mineBtn){mineBtn.hidden=next.size===0;if(next.size===0&&sortKey==='mine')setSort('pop',true)}
   }
   const myRating=m=>{const v=ratings.get(String(m.tmdbId||m.tmdb_id||m.id||''));return v>0?(Number.isInteger(v)?String(v):v.toFixed(1)):null};
   function message(text){const msg=document.getElementById('msg');if(msg)msg.textContent=text}
@@ -25,9 +27,25 @@
     if(list.length>=10){message('ランキングは10作品までです。外したい作品をタップしてください。');return}
     const {votes,...movie}=film;list.push(movie);persist();window.hydrateBest10Posters?.();message('「'+film.title+'」を'+list.length+'位に追加しました。');
   }
-  function visible(){const q=norm(filter.value);return q?films.filter(f=>norm(f.title).includes(q)||norm(f.original_title).includes(q)||norm(f.director).includes(q)):films}
+  /* Sort keys: the file order is by popularity; the others are derived here and kept stable for ties. */
+  const dateOf=f=>String(f.date||'')||(f.year?String(f.year)+'-12-31':'9999-12-31');
+  function ordered(){
+    if(orderedCache&&orderedCache.films===films&&orderedCache.key===sortKey)return orderedCache.list;
+    let list=films;
+    if(sortKey==='date')list=films.map((f,i)=>[f,i]).sort((a,b)=>dateOf(a[0]).localeCompare(dateOf(b[0]))||a[1]-b[1]).map(x=>x[0]);
+    else if(sortKey==='mine')list=films.map((f,i)=>[f,i,Number(ratings.get(String(f.tmdbId||f.tmdb_id||f.id||'')))||0]).sort((a,b)=>b[2]-a[2]||a[1]-b[1]).map(x=>x[0]);
+    orderedCache={films,key:sortKey,list};return list;
+  }
+  function setSort(key,silent){
+    sortKey=key;orderedCache=null;
+    root.querySelectorAll('.qpSort button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sort===key?'true':'false'));
+    if(!silent){shown=PAGE;grid.scrollLeft=0;paint()}
+  }
+  root.querySelectorAll('.qpSort button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.sort!==sortKey)setSort(b.dataset.sort)}));
+  function visible(){const q=norm(filter.value),all=ordered();return q?all.filter(f=>norm(f.title).includes(q)||norm(f.original_title).includes(q)||norm(f.director).includes(q)):all}
   function paint(from=0){
-    const list=visible();if(!from){grid.replaceChildren();loadRatings()}
+    if(!from)loadRatings();
+    const list=visible();if(!from)grid.replaceChildren();
     list.slice(from,shown).forEach(film=>{
       const b=document.createElement('button');b.type='button';b.className='qpItem';
       const r=rankOf(film);if(r>=0){b.classList.add('on');b.dataset.rank=String(r+1)}

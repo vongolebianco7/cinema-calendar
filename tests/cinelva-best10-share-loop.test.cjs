@@ -74,7 +74,7 @@ test('quick picker toggles picks through the shared page state and caps at ten',
  const html='<div id="quickPicker"></div>';void html;
  const els={},make=(cls)=>{const el={className:cls,children:[],hidden:false,textContent:'',dataset:{},classList:{add(c){el.className+=' '+c}},append(...c){el.children.push(...c)},replaceChildren(){el.children=[]},setAttribute(k,v){el[k]=v},addEventListener(t,f){el['on'+t]=f},querySelector:()=>null};return el};
  const grid=make('qpGrid'),filter=make('qpFilter'),more=make('qpMore'),status=make('qpStatus'),year=make('qpYear');filter.value='';year.replaceChildren=(...o)=>{year.options=o};
- const root={querySelector:s=>({'.qpGrid':grid,'.qpFilter':filter,'.qpMore':more,'.qpStatus':status,'.qpYear':year})[s]};
+ const root={querySelector:s=>({'.qpGrid':grid,'.qpFilter':filter,'.qpMore':more,'.qpStatus':status,'.qpYear':year})[s],querySelectorAll:()=>[]};
  const films=Array.from({length:12},(_,i)=>({id:String(i),tmdbId:String(i),title:'作品'+i,year:'2026',poster:'',votes:12-i}));
  let persisted=0;
  const context={document:{getElementById:id=>id==='quickPicker'?root:id==='msg'?els.msg||(els.msg={textContent:''}):null,createElement:()=>make('')},

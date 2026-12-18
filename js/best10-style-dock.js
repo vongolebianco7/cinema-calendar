@@ -76,7 +76,10 @@
       const sel=(id,label,names)=>{const el=$(id);if(!el)return;group(label,[...el.options].map((o,i)=>[names[i]||o.textContent,el.value===o.value,()=>{el.value=o.value;fire(el)}]))};
       const flag=(id,label)=>{const el=$(id);if(!el)return;group(label,[['表示',el.checked,()=>{el.checked=true;fire(el)}],['非表示',!el.checked,()=>{el.checked=false;fire(el)}]])};
       sel('artworkTitleMode','タイトル',['邦題','原題']);
-      sel('artworkPosterLang','ポスター',['日本語版','英語版']);
+      {const el=$('artworkPosterLang'),api=window.CinelvaPosterPick;
+        if(el&&api){const each=api.isOn(),en=el.value===el.options[1]?.value;
+          group('ポスター',[['全てJP版',!each&&!en,()=>{api.setEach(false);el.value=el.options[0].value;fire(el)}],['全てEN版',!each&&en,()=>{api.setEach(false);el.value=el.options[1].value;fire(el)}],['個別',each,()=>api.setEach(true)]])}
+        else sel('artworkPosterLang','ポスター',['日本語版','英語版'])}
       flag('showRank','順位');
       flag('showMyRating','MY Rating');
     }

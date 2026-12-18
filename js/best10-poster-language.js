@@ -21,11 +21,14 @@
       if(!posters||typeof posters!=='object'){cache.set(id,'');return}/* API without the posters view yet: do not remember a miss */
       const en=posters.en,p=okPath(en)?en:'';
       cache.set(id,p);save(id,p);
-      if((document.getElementById('artworkPosterLang')?.value||'')==='english')window.drawArtwork?.(typeof artworkMovies!=='undefined'?artworkMovies:[]);
+      const movies=typeof artworkMovies!=='undefined'?artworkMovies:[];
+      if((document.getElementById('artworkPosterLang')?.value||'')==='english'||movies.some(m=>m&&m.posterLang==='en'))window.drawArtwork?.(movies);
     }catch{cache.set(id,'')}/* offline or no API: keep the current poster, retry on the next visit */
     finally{pending.delete(id)}
   }
   window.CinelvaPosterLang={
+    /* True once the answer for a film is known (even when it is "no English poster"). */
+    known(movie){const id=idOf(movie);return !!id&&(cache.has(id)||stored(id)!==null)},
     /* English poster path for a film, or '' while unknown / unavailable. */
     get(movie){
       const id=idOf(movie);if(!id)return '';

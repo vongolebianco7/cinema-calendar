@@ -77,6 +77,7 @@
       const flag=(id,label)=>{const el=$(id);if(!el)return;group(label,[['表示',el.checked,()=>{el.checked=true;fire(el)}],['非表示',!el.checked,()=>{el.checked=false;fire(el)}]])};
       sel('artworkTitleMode','タイトル',['邦題','原題']);
       sel('artworkPosterLang','ポスター',['日本語版','英語版']);
+      {const row=rail.lastElementChild,api=()=>window.CinelvaPosterPick;if(row&&api()){const b=choice('個別',api().isOn(),()=>{},null,true);b.onclick=()=>{const on=api().toggle();b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')};b.setAttribute('aria-label','ポスターを作品ごとに変更');row.append(b)}}
       flag('showRank','順位');
       flag('showMyRating','MY Rating');
     }

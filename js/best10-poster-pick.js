@@ -1,4 +1,4 @@
-/* My Best 10: after tapping 「ポスターを個別に変更」 a small JP / EN chip sits on each poster of the preview image; one tap switches that film's poster
+/* My Best 10: after turning on 「個別」 in the ポスター row of the 表示 tab, a small JP / EN chip sits on each poster of the preview image; one tap switches that film's poster
    between the Japanese and the English release. The chips are page overlays, never part of the saved image.
    The choice lives on the pick (`posterLang`: 'en' | 'ja'); without one, a film follows the page-level ポスター setting.
    Films with no English poster on TMDB get no chip. */
@@ -7,9 +7,7 @@
   if(!canvas||!wrap)return;
   const layer=document.createElement('div');layer.className='ppLayer';wrap.append(layer);
   let sig='',on=false;
-  const link=document.createElement('button');link.type='button';link.className='ppLink';link.textContent='ポスターを個別に変更';
-  link.setAttribute('aria-pressed','false');wrap.insertAdjacentElement('afterend',link);
-  link.onclick=()=>{on=!on;link.setAttribute('aria-pressed',String(on));link.textContent=on?'個別変更を閉じる':'ポスターを個別に変更';sig='';sync()};
+  window.CinelvaPosterPick={isOn:()=>on,toggle(){on=!on;sig='';sync();return on}};
   function globalLang(){return document.getElementById('artworkPosterLang')?.value==='english'?'en':'ja'}
   function current(m){return m.posterLang==='en'||m.posterLang==='ja'?m.posterLang:globalLang()}
   function toggle(i){

@@ -126,6 +126,9 @@ assert.match(diagnosisHtml, /class="gSearchForm"/);
     assert.equal(await page.locator('.movie .replace').count(), 0, 'watched replacement copy and controls are removed');
     const saved = await page.evaluate(() => Object.fromEntries(['cinelva-library-records-v2','cinemap-viewing-records-v1','cinelva-want-to-watch-v1'].map(key => [key, localStorage.getItem(key)])));
     assert.deepEqual(saved, preserved, 'diagnosis leaves existing records, legacy records and bookmarks untouched');
+    const nextTiles = page.locator('#result nav.posterQuizNext a.posterQuizTile');
+    assert.equal(await nextTiles.count(), 4, 'result ends with the same four next-step tiles as the poster quiz');
+    assert.deepEqual(await nextTiles.evaluateAll(links => links.map(a => a.getAttribute('href'))), ['my-best10.html', 'index.html', 'discover.html', 'rankings.html']);
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 844 });
       const layout = await page.evaluate(() => ({ width: innerWidth, scrollWidth: document.documentElement.scrollWidth }));

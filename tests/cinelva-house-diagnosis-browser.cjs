@@ -98,7 +98,7 @@ assert.match(diagnosisHtml, /class="gSearchForm"/);
     assert.match(shared.text, /組分け帽子診断/);
     assert.doesNotMatch(shared.text, /おすすめ映画/, 'the X post does not list the recommended films');
     assert.match(shared.text, /https:\/\/cinelva\.app\/house-diagnosis/);
-    assert.equal(shared.url, 'https://cinelva.app/house-diagnosis');
+    assert.equal(shared.url, undefined, 'file shares carry the link in the text only; url/title make iOS and in-app browsers reject the share');
     assert.equal(shared.files.length, 1);
     assert.equal(shared.files[0].name, 'house-diagnosis.png');
     assert.equal(shared.files[0].type, 'image/png');

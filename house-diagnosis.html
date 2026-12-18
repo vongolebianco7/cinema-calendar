@@ -299,7 +299,7 @@ html body .action.primary:not(:disabled),html[data-theme="light"] body .action.p
     const status = document.createElement('span'); status.className = 'shareStatus'; status.setAttribute('aria-live', 'polite');
     const shareActions = document.createElement('div'); shareActions.className = 'shareActions';
     const shareLink = 'https://cinelva.app/house-diagnosis';
-    const shareText = '組分け帽子診断の結果は「' + profile.house + '」でした。あなたはどの寮？ ' + shareLink + ' #ハリポタ #組分け帽子診断 #Cinelva';
+    const shareText = '組分け帽子診断の結果は「' + profile.house + '」でした。あなたはどの寮？ ' + shareLink + ' #組分け帽子診断 #Cinelva';
     const makeShareFile = async () => {
       const canvas = document.createElement('canvas'); canvas.width = 1080; canvas.height = 1350;
       const ctx = canvas.getContext('2d'); if (!ctx) throw Error('canvas');
@@ -402,7 +402,7 @@ html body .action.primary:not(:disabled),html[data-theme="light"] body .action.p
     const shareToSocial = async target => {
       try {
         const file = await shareFilePromise, isX = target === 'x';
-        const caption = isX ? shareText : '組分け帽子診断の結果は「' + profile.house + '」でした。 ' + shareLink + ' #ハリポタ #組分け帽子診断 #Cinelva';
+        const caption = isX ? shareText : '組分け帽子診断の結果は「' + profile.house + '」でした。 ' + shareLink + ' #組分け帽子診断 #Cinelva';
         const copied = navigator.clipboard?.writeText ? navigator.clipboard.writeText(caption).then(() => true, () => false) : Promise.resolve(false);
         const payload = isX ? {files:[file], text:caption} : {files:[file]};
         if (typeof navigator.share === 'function' && navigator.canShare?.(payload)) {

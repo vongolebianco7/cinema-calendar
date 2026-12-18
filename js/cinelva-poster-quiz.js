@@ -448,8 +448,13 @@
     let outcomes = [];
 
     // Until the larger list arrives (or if it fails), the quiz films alone are offered.
+    // The list is large (about 200 KB compressed), so it is fetched once the first poster has
+    // appeared, or when the player first focuses the answer field, or after a short delay.
     let pool = candidates;
-    if (typeof fetch === 'function') {
+    let titlesRequested = false;
+    function loadTitleList() {
+      if (titlesRequested || typeof fetch !== 'function') return;
+      titlesRequested = true;
       fetch('data/poster-quiz-titles.json')
         .then(response => response.ok ? response.json() : null)
         .then(list => {
@@ -457,6 +462,15 @@
           if (!selected) updateSuggestions();
         })
         .catch(() => {});
+    }
+    setTimeout(loadTitleList, 4000);
+    // Fetch the next poster ahead of time so the next question appears without waiting.
+    function prefetchNextPoster() {
+      const upcoming = questions[questionIndex + 1];
+      if (!upcoming || !upcoming.poster || typeof Image !== 'function') return;
+      const warm = new Image();
+      warm.referrerPolicy = 'no-referrer';
+      warm.src = upcoming.poster;
     }
     const brandIcon = el('img');
     brandIcon.src = 'assets/cinelva-icon.png';
@@ -888,7 +902,7 @@
       container.quizFit = [['resize', fitViewport], ['scroll', fitViewport]];
       container.quizFit.forEach(([type, fn]) => viewport.addEventListener(type, fn));
     }
-    input.addEventListener('focus', () => setTyping(true));
+    input.addEventListener('focus', () => { loadTitleList(); setTyping(true); });
     input.addEventListener('blur', () => view?.setTimeout(() => { if (doc.activeElement !== input) setTyping(false); }, 150));
     // Tapping these must not close the keyboard first, or the layout moves from under the finger.
     for (const node of [submit, suggestions]) node.addEventListener('mousedown', event => event.preventDefault());
@@ -947,6 +961,8 @@
       figure.classList.remove('posterLoadFailed');
       figure.dataset.ready = 'true';
       if (!answered) draw();
+      loadTitleList();
+      prefetchNextPoster();
     });
     renderQuestion();
     return { questions, get score() { return totalScore; }, get correctCount() { return correctCount; } };

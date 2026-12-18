@@ -1,4 +1,4 @@
-/* My Best 10: after turning on 「個別」 in the ポスター row of the 表示 tab, a small JP / EN chip sits on each poster of the preview image; one tap switches that film's poster
+/* My Best 10: when 「個別」 is chosen in the ポスター row of the 表示 tab, a small JP / EN chip sits on each poster of the preview image; one tap switches that film's poster
    between the Japanese and the English release. The chips are page overlays, never part of the saved image.
    The choice lives on the pick (`posterLang`: 'en' | 'ja'); without one, a film follows the page-level ポスター setting.
    Films with no English poster on TMDB get no chip. */
@@ -6,8 +6,9 @@
   const canvas=document.getElementById('artCanvas'),wrap=document.getElementById('art');
   if(!canvas||!wrap)return;
   const layer=document.createElement('div');layer.className='ppLayer';wrap.append(layer);
-  let sig='',on=false;
-  window.CinelvaPosterPick={isOn:()=>on,toggle(){on=!on;sig='';sync();return on}};
+  let sig='',on=false,inited=false;
+  window.CinelvaPosterPick={isOn:()=>{init();return on},setEach(v){inited=true;on=!!v;if(!on&&picks.some(m=>m.posterLang)){picks.forEach(m=>{delete m.posterLang});persist()}sig='';sync()}};
+  function init(){if(!inited&&picks.length){inited=true;on=picks.some(m=>m.posterLang)}}
   function globalLang(){return document.getElementById('artworkPosterLang')?.value==='english'?'en':'ja'}
   function current(m){return m.posterLang==='en'||m.posterLang==='ja'?m.posterLang:globalLang()}
   function toggle(i){
@@ -16,6 +17,7 @@
     const msg=document.getElementById('msg');if(msg)msg.textContent='「'+m.title+'」のポスターを'+(next==='en'?'英語版':'日本語版')+'にしました。';
   }
   function sync(){
+    init();
     const cells=window.artworkCells||[],r=canvas.getBoundingClientRect(),w=wrap.getBoundingClientRect();
     const api=window.CinelvaPosterLang;
     const state=picks.map(m=>{const en=api?api.get(m):'';return current(m)+(en?'+':api?.known?.(m)?'-':'?')}).join(',');
@@ -36,15 +38,6 @@
     });
   }
   /* The page-level ポスター setting means "all films": choosing it clears the per-film choices so both controls agree. */
-  document.addEventListener('change',e=>{if(e.target?.id!=='artworkPosterLang')return;if(picks.some(m=>m.posterLang)){picks.forEach(m=>{delete m.posterLang});persist()}sig=''});
-  /* Tapping anywhere outside the posters (and the 個別 button) turns the chips off again. */
-  document.addEventListener('click',e=>{
-    if(!on)return;const t=e.target;
-    if(t.closest?.('.ppChip,[aria-label="ポスターを作品ごとに変更"]'))return;
-    if(t===canvas){const r=canvas.getBoundingClientRect(),k=canvas.width/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k;
-      if((window.artworkCells||[]).slice(0,picks.length).some(c=>x>=c.x&&x<=c.x+c.w&&y>=c.y&&y<=c.y+c.h))return}
-    on=false;sig='';sync();
-    document.querySelectorAll('[aria-label="ポスターを作品ごとに変更"]').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false')});
-  });
+  document.addEventListener('change',e=>{if(e.target?.id!=='artworkPosterLang')return;window.CinelvaPosterPick.setEach(false)});
   setInterval(sync,250);window.addEventListener('resize',()=>{sig=''});
 })();

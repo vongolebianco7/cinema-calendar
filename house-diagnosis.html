@@ -365,9 +365,16 @@ html body .action.primary:not(:disabled),html[data-theme="light"] body .action.p
     const share = async () => {
       try {
         const file = await shareFilePromise;
-        const payload = {files:[file], title:'組分け帽子診断', text:shareText, url:shareLink};
-        const supportsFileShare = typeof navigator.share === 'function' && (typeof navigator.canShare !== 'function' || navigator.canShare({files:[file]}));
-        if (supportsFileShare) { await navigator.share(payload); status.textContent = '共有メニューからSNSを選べます。画像と診断リンクを共有します。'; return; }
+        /* iOS and in-app browsers (e.g. the X app) reject file shares that also carry url/title, so try the same
+           image + text payload as "Xに投稿" (shareText already holds the link), then image only. */
+        const payloads = [{files:[file], text:shareText}, {files:[file]}];
+        if (typeof navigator.share === 'function') {
+          for (const payload of payloads) {
+            if (typeof navigator.canShare === 'function' && !navigator.canShare(payload)) continue;
+            try { await navigator.share(payload); status.textContent = '共有メニューからSNSを選べます。画像と診断リンクを共有します。'; return; }
+            catch (error) { if (error.name === 'AbortError') return; }
+          }
+        }
         downloadShareFile(file);
         try { await navigator.clipboard.writeText(shareText); } catch {}
         status.textContent = '結果画像を保存し、投稿文と診断リンクをコピーしました。SNSの投稿画面に貼り付けてください。';

@@ -47,6 +47,17 @@
       ]
     },
     {
+      "path": "chain-quiz.html",
+      "surface": "public",
+      "purpose": "movie chain game linking films through shared cast",
+      "data_owner": "Wikidata cast snapshot (data/chain-quiz-game.json)",
+      "count_contract": "three lives, score is the number of films chained",
+      "primary_cta": "pick the film that shares a cast member",
+      "source_refs": [
+        "tmdb"
+      ]
+    },
+    {
       "path": "poster-quiz.html",
       "surface": "public",
       "purpose": "five-round movie poster guessing game",

@@ -28,12 +28,12 @@
     const {votes,...movie}=film;list.push(movie);persist();window.hydrateBest10Posters?.();message('「'+film.title+'」を'+list.length+'位に追加しました。');
   }
   /* Sort keys: the file order is by popularity; the others are derived here and kept stable for ties (films without a date always come last). */
-  const dateOf=f=>String(f.date||'')||(f.year?String(f.year)+'-12-31':'9999-12-31');
+  const dateOf=f=>String(f.date||'');
   function ordered(){
     if(orderedCache&&orderedCache.films===films&&orderedCache.key===sortKey)return orderedCache.list;
     let list=films;
     if(sortKey==='old'||sortKey==='new'){
-      const sign=sortKey==='new'?-1:1,undated=f=>!(f.date||f.year);
+      const sign=sortKey==='new'?-1:1,undated=f=>!f.date;
       list=films.map((f,i)=>[f,i]).sort((a,b)=>(undated(a[0])-undated(b[0]))||sign*dateOf(a[0]).localeCompare(dateOf(b[0]))||a[1]-b[1]).map(x=>x[0]);
     }
     else if(sortKey==='mine')list=films.map((f,i)=>[f,i,Number(ratings.get(String(f.tmdbId||f.tmdb_id||f.id||'')))||0]).sort((a,b)=>b[2]-a[2]||a[1]-b[1]).map(x=>x[0]);

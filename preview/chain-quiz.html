@@ -426,8 +426,8 @@ function ringSVG(){const n=chain.length,cx=180,cy=160,R=128,TAU=Math.PI*2,slot=T
  {const ix=RANKS.findIndex(x=>x[2]==TIER(streak)[1]),nm=RANKS[ix][2],L=(BRK[nm]!=null?BRK[nm]:nm.length>9?Math.ceil(nm.length/2):nm.length),ls=L<nm.length?[nm.slice(0,L),nm.slice(L)]:[nm];o+=ILLS(ix)+ls.map((t,i)=>'<text x="'+cx+'" y="'+(cy+28+i*16)+'" text-anchor="middle" font-weight="800" font-size="13" fill="currentColor">'+t+'</text>').join('')+'</svg>'}
  return o}
 let cardFile=null,cardImgs=new Map();
-function shareInfo(){const ix=RANKS.findIndex(x=>x[2]==TIER(streak)[1]),nm=RANKS[ix][2];const nxt=ix>0?'あと'+(RANKS[ix-1][0]-streak)+'本で次の判定だった…':'最高の判定！';
- return {ix,nm,nxt,text:'『映画数珠つなぎクイズ』'+streak+'本つながった🔗\n判定は「'+nm+'」\n'+nxt+'\n#映画数珠つなぎクイズ #Cinelva\nhttps://cinelva.app/'}}
+function shareInfo(){const ix=RANKS.findIndex(x=>x[2]==TIER(streak)[1]),nm=RANKS[ix][2];const nxt='';
+ return {ix,nm,nxt,text:'『映画数珠つなぎクイズ』'+streak+'本つながった🔗\n判定は「'+nm+'」\n#映画数珠つなぎクイズ #Cinelva\nhttps://cinelva.app/'}}
 function ctxStar(c,x,y,r){const pts=(a,b)=>{c.beginPath();for(let i=0;i<10;i++){const rr=i%2?b:a,t=-Math.PI/2+i*Math.PI/5;i?c.lineTo(x+rr*Math.cos(t),y+rr*Math.sin(t)):c.moveTo(x+rr*Math.cos(t),y+rr*Math.sin(t))}c.closePath()};
  pts(r,r*.44);c.fillStyle='#d9b45a';c.fill();pts(r*.86,r*.37);c.fillStyle='#c2506b';c.fill();c.beginPath();c.arc(x,y,r*.2,0,7);c.fillStyle='#d9b45a';c.fill()}
 function drawCard(cv,ill){const W=cv.width=1080,H=cv.height=1350,c=cv.getContext('2d');if(!c)return false;
@@ -455,7 +455,6 @@ function drawCard(cv,ill){const W=cv.width=1080,H=cv.height=1350,c=cv.getContext
  if(ill&&ill.complete&&ill.naturalWidth)c.drawImage(ill,cx-125,cy-210,250,250);
  const nm=info.nm,L=(BRK[nm]!=null?BRK[nm]:nm.length>9?Math.ceil(nm.length/2):nm.length),ls=L<nm.length?[nm.slice(0,L),nm.slice(L)]:[nm];
  ls.forEach((t,i)=>tx(t,cx,cy+96+i*44,36,'#f4f4f4',800));
- {let fs=38;c.font='800 '+fs+'px '+sans;while(c.measureText(info.nxt).width>W-200&&fs>22){fs--;c.font='800 '+fs+'px '+sans}tx(info.nxt,W/2,1210,fs,'#e5b64d',800)}
  tx('cinelva.app',W/2,1290,34,'#999',700,'Georgia,"Times New Roman",serif');return true}
 function illImg(ix){const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="500" height="500">'+ZW(ix)+'</svg>');return im}
 function buildCard(){const cv=document.createElement('canvas'),ill=illImg(shareInfo().ix);cardFile=null;

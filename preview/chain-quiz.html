@@ -301,7 +301,7 @@ function fly(){return new Promise(res=>{const src=document.querySelector('.opt.o
  requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transform='translate('+(b.left-a.left)+'px,'+(b.top-a.top)+'px) scale('+(b.width/a.width)+')'}));setTimeout(()=>{c.remove();res()},620)})}
 function confetti(x,y,n,spread){const pal=['#ffd66b','#e5b64d','#d96b5f','#5d9bd5','#69b578','#fff3cf'];for(let i=0;i<n;i++){const p=document.createElement('i'),sz=6+Math.random()*8,an=Math.random()*6.283,ds=(spread||160)*(.4+Math.random());p.style.cssText='position:fixed;left:'+x+'px;top:'+y+'px;width:'+sz+'px;height:'+(sz*(Math.random()<.5?1:.45))+'px;background:'+pal[i%6]+';border-radius:'+(i%4?'1px':'50%')+';pointer-events:none;z-index:60';document.body.append(p);
  p.animate([{transform:'translate(-50%,-50%) rotate(0)',opacity:1},{transform:'translate(calc(-50% + '+Math.cos(an)*ds+'px),calc(-50% + '+(Math.sin(an)*ds-40)+'px)) rotate('+(Math.random()*720-360)+'deg)',opacity:1,offset:.45},{transform:'translate(calc(-50% + '+Math.cos(an)*ds*1.2+'px),calc(-50% + '+(Math.sin(an)*ds+260)+'px)) rotate('+(Math.random()*900)+'deg)',opacity:0}],{duration:1500+Math.random()*900,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>p.remove()}}
-const RANKS=[[50,'perfect','宝石を集める宇宙の支配者'],[42,'perfect','戻ることに定評のある未来のロボット'],[36,'great','数年ごとに集まるヒーローたち'],[30,'great','超能力学園の校長'],[25,'great','夢に潜り込む侵入チーム'],[20,'good','スパイが得意な仕立て屋'],[16,'good','観葉植物を愛する殺し屋'],[12,'good','ローマで1日遊ぶ王女'],[8,'close','BGMと共に来る巨大ザメ'],[4,'close','悪党に仕える黄色い手下'],[0,'miss','罠だらけの家の泥棒コンビ']];
+const RANKS=[[50,'perfect','宝石を集める宇宙の支配者'],[42,'perfect','戻ることに定評のある未来のロボット'],[36,'great','数年ごとに集まるヒーローたち'],[30,'great','超能力学園の校長'],[25,'great','スパイが得意な仕立て屋'],[20,'good','観葉植物を愛する殺し屋'],[16,'good','ローマで1日遊ぶ王女'],[12,'good','動物街の新米警察官'],[8,'close','BGMと共に来る巨大ザメ'],[4,'close','悪党に仕える小さな手下'],[0,'miss','罠だらけの家の泥棒コンビ']];
 const TIER=n=>{const r=RANKS.find(x=>n>=x[0]);return [r[1],r[2]]};
 const G='<defs><radialGradient id="ig" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#fbe3a0"/><stop offset=".65" stop-color="#d4ac55"/><stop offset="1" stop-color="#8a6a2a"/></radialGradient><clipPath id="ic"><circle cx="50" cy="50" r="50"/></clipPath></defs>';
 const gem=(x,y,r,c)=>'<polygon points="'+x+','+(y-r)+' '+(x+r*.75)+','+y+' '+x+','+(y+r*1.1)+' '+(x-r*.75)+','+y+'" fill="'+c+'" stroke="#0b0b0c" stroke-width="1.2"/><polygon points="'+x+','+(y-r)+' '+(x+r*.75)+','+y+' '+x+','+y+'" fill="#fff" opacity=".35"/>';
@@ -346,61 +346,264 @@ const Z_PP=(x,y,s,o)=>{o=o||{};const A=o.a||['-14 24 -30 54 -30 80','14 24 30 54
  return '<g transform="translate('+x+' '+y+') scale('+s+')">'+(o.back||'')+L.map(p=>pl(p).replace('%W%','17')).join('')+'<path d="'+(o.torso||'M-17 18Q0 10 17 18L14 84H-14Z')+'" fill="'+Z_K+'"/>'+A.map(p=>pl(p).replace('%W%','12')).join('')+'<circle r="16" fill="'+Z_K+'"/>'+(o.head||'')+(o.front||'')+'</g>'};
 const Z_dia=(x,y,r,f)=>'<path d="M'+x+' '+(y-r)+'L'+(x+r*.72)+' '+y+'L'+x+' '+(y+r*1.15)+'L'+(x-r*.72)+' '+y+'Z" fill="'+f+'" stroke="'+Z_K+'" stroke-width="2.5" stroke-linejoin="round"/>';
 const Z_CAPE='<path d="M-20 18C-58 30 -84 70 -126 82C-96 98 -104 128 -130 150C-74 144 -50 162 -38 170C-22 130 -16 90 0 40L20 18Z" fill="'+Z_K+'"/>';
-const ILLN=[
+const ILLN=(()=>{
+const K='#0b0b0c',MO='#fdeec0',GD='#fbe3a0',GL='#c9a24c',RY='#fff0bd';
+const ln=(d,w,c,o)=>'<path d="'+d+'" fill="none" stroke="'+(c||K)+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"'+(o?' opacity="'+o+'"':'')+'/>';
+const rays=(cx,cy,n)=>{return '';let o='';for(let i=0;i<n;i++){const a=i*2*Math.PI/n;o+='<path d="M'+cx+' '+cy+'L'+(cx+420*Math.cos(a)).toFixed(0)+' '+(cy+420*Math.sin(a)).toFixed(0)+'" stroke="'+RY+'" stroke-width="'+(i%2?3:7)+'" opacity=".5"/>'}return o};
+const sun=(x,y,r)=>'<circle cx="150" cy="112" r="60" fill="#fdeec0" opacity=".9"/>';
+const WAVE='<path d="M0 262Q60 244 130 258T300 250V300H0Z" fill="'+K+'"/>';
+const heads=(xs)=>xs.map(([x,y,s])=>'<g transform="translate('+x+' '+y+') scale('+s+')"><circle cy="-30" r="13" fill="'+K+'"/><path d="M-18 34Q-18 -16 0 -16Q18 -16 18 34Z" fill="'+K+'"/></g>').join('');
+// person: head at (0,0)
+const PP=(x,y,s,o)=>{o=o||{};const A=o.a||['-14 24 -30 54 -30 80','14 24 30 54 30 80'],L=o.l||['-8 80 -12 150','8 80 12 150'];
+ const seg=(p,w1,w2)=>{const n=p.trim().split(/\s+/).map(Number);const pts=[];for(let k=0;k<n.length;k+=2)pts.push([n[k],n[k+1]]);let o='';for(let k=0;k<pts.length-1;k++){const w=w1+(w2-w1)*k/(pts.length-1);o+='<path d="M'+pts[k][0]+' '+pts[k][1]+'L'+pts[k+1][0]+' '+pts[k+1][1]+'" stroke="'+K+'" stroke-width="'+w+'" stroke-linecap="round" fill="none"/>'}o+='<circle cx="'+pts[pts.length-1][0]+'" cy="'+pts[pts.length-1][1]+'" r="'+(w2/2+.5)+'" fill="'+K+'"/>';return o};
+ return '<g transform="translate('+x+' '+y+') scale('+s+')">'+(o.back||'')+L.map(p=>seg(p,(o.lw||[17,11])[0],(o.lw||[17,11])[1])).join('')+'<path d="'+(o.torso||'M-21 20Q0 8 21 20L13 86H-13Z')+'" fill="'+K+'"/>'+A.map(p=>seg(p,(o.aw||[12,8])[0],(o.aw||[12,8])[1])).join('')+'<path d="M-5 10H5L4 22H-4Z" fill="'+K+'"/>'+(o.nh?'':'<ellipse rx="12.5" ry="15" fill="'+K+'"/>')+''+(o.head||'')+(o.front||'')+'</g>'};
+const dia=(x,y,r,f)=>'<path d="M'+x+' '+(y-r)+'L'+(x+r*.72)+' '+y+'L'+x+' '+(y+r*1.15)+'L'+(x-r*.72)+' '+y+'Z" fill="'+f+'" stroke="'+K+'" stroke-width="2.5" stroke-linejoin="round"/>';
+const CAPE='<path d="M-20 18C-58 30 -84 70 -126 82C-96 98 -104 128 -130 150C-74 144 -50 162 -38 170C-22 130 -16 90 0 40L20 18Z" fill="'+K+'"/>';
+const ILL2=[
 // 1 muscular ruler with gauntlet
-Z_sun(150,52,24)+[0,1,2,3,4,5].map(i=>{const a=Math.PI*(1.1+i*.16);return Z_dia(150+110*Math.cos(a),118+86*Math.sin(a),10,Z_GD)}).join('')+Z_WAVE+
-Z_PP(150,92,1.1,{torso:'M-38 22Q0 4 38 22L28 82L20 92H-20L-28 82Z',a:['-34 28 -62 40 -66 4','34 28 56 56 40 84'],l:['-12 84 -20 156','12 84 20 156'],front:'<g transform="translate(-66 -6)"><rect x="-17" y="-30" width="34" height="46" rx="10" fill="'+Z_K+'" stroke="'+Z_GD+'" stroke-width="3"/><path d="M-20 14H20L22 30H-22Z" fill="'+Z_K+'" stroke="'+Z_GD+'" stroke-width="3"/><circle cx="-8" cy="-16" r="4.6" fill="'+Z_GD+'"/><circle cx="8" cy="-16" r="4.6" fill="'+Z_GD+'"/><circle cx="-8" cy="-2" r="4.6" fill="'+Z_GD+'"/><circle cx="8" cy="-2" r="4.6" fill="'+Z_GD+'"/><circle cx="0" cy="-30" r="0"/></g>'})
+sun(150,52,24)+[0,1,2,3,4,5].map(i=>{const a=Math.PI*(1.1+i*.16);return dia(150+110*Math.cos(a),118+86*Math.sin(a),10,GD)}).join('')+WAVE+
+PP(150,92,1.1,{torso:'M-38 22Q0 4 38 22L28 82L20 92H-20L-28 82Z',a:['-34 28 -62 40 -66 4','34 28 56 56 40 84'],l:['-12 84 -20 156','12 84 20 156'],front:'<g transform="translate(-66 -6)"><rect x="-17" y="-30" width="34" height="46" rx="10" fill="'+K+'" stroke="'+GD+'" stroke-width="3"/><path d="M-20 14H20L22 30H-22Z" fill="'+K+'" stroke="'+GD+'" stroke-width="3"/><circle cx="-8" cy="-16" r="4.6" fill="'+GD+'"/><circle cx="8" cy="-16" r="4.6" fill="'+GD+'"/><circle cx="-8" cy="-2" r="4.6" fill="'+GD+'"/><circle cx="8" cy="-2" r="4.6" fill="'+GD+'"/><circle cx="0" cy="-30" r="0"/></g>'})
 ,
 // 2 muscular android with shades, thumbs up
-Z_sun(150,60,22)+Z_WAVE+Z_PP(144,92,1.1,{torso:'M-38 22Q0 4 38 22L28 82L20 92H-20L-28 82Z',a:['-34 28 -54 58 -36 84','34 28 64 30 66 -4'],l:['-12 84 -20 156','12 84 20 156'],head:'<rect x="-14" y="-6" width="28" height="9" rx="4.5" fill="'+Z_GD+'"/><rect x="-1.5" y="-5" width="3" height="7" fill="'+Z_K+'"/>',front:'<rect x="56" y="-30" width="20" height="30" rx="8" fill="'+Z_K+'"/><rect x="63" y="-56" width="10" height="30" rx="5" fill="'+Z_K+'"/>'})
+sun(150,60,22)+WAVE+PP(144,92,1.1,{torso:'M-38 22Q0 4 38 22L28 82L20 92H-20L-28 82Z',a:['-34 28 -54 58 -36 84','34 28 64 30 66 -4'],l:['-12 84 -20 156','12 84 20 156'],head:'<rect x="-14" y="-6" width="28" height="9" rx="4.5" fill="'+GD+'"/><rect x="-1.5" y="-5" width="3" height="7" fill="'+K+'"/>',front:'<rect x="56" y="-30" width="20" height="30" rx="8" fill="'+K+'"/><rect x="63" y="-56" width="10" height="30" rx="5" fill="'+K+'"/>'})
 ,
 // 3 heroes
-Z_sun(150,40,22)+Z_WAVE+
-Z_PP(150,100,.95,{back:'<path d="M-18 18C-44 40 -56 110 -62 160L-28 150L0 168L28 150L62 160C56 110 44 40 18 18Z" fill="'+Z_K+'"/>',a:['-14 24 -32 50 -22 62','14 24 32 50 22 62'],head:'<path d="M-16 -4Q0 -26 16 -4Z" fill="'+Z_K+'"/>'})+
-Z_PP(62,126,.72,{a:['-14 24 -36 46 -22 66','14 24 30 54 30 80'],front:'<circle cx="-34" cy="58" r="28" fill="'+Z_K+'" stroke="'+Z_GD+'" stroke-width="3"/><circle cx="-34" cy="58" r="13" fill="none" stroke="'+Z_GD+'" stroke-width="3"/>'})+
-Z_PP(238,128,.7,{a:['-14 24 -36 30 -52 28','14 24 30 56 24 82'],front:'<path d="M-58 -14Q-86 40 -58 94" fill="none" stroke="'+Z_K+'" stroke-width="5"/><path d="M-58 -14L-58 94" stroke="'+Z_GD+'" stroke-width="2"/>'})+
-'<g transform="translate(222 60) rotate(8)"><circle cx="-34" cy="0" r="9" fill="'+Z_K+'"/><path d="M-26 0L30 -2" stroke="'+Z_K+'" stroke-width="15" stroke-linecap="round"/><path d="M30 -2L60 6M30 -2L62 -14" stroke="'+Z_K+'" stroke-width="9" stroke-linecap="round"/><path d="M-30 -6L-60 -14" stroke="'+Z_K+'" stroke-width="9" stroke-linecap="round"/></g>'
+sun(150,40,22)+WAVE+
+PP(150,100,.95,{back:'<path d="M-18 18C-44 40 -56 110 -62 160L-28 150L0 168L28 150L62 160C56 110 44 40 18 18Z" fill="'+K+'"/>',a:['-14 24 -32 50 -22 62','14 24 32 50 22 62'],head:'<path d="M-16 -4Q0 -26 16 -4Z" fill="'+K+'"/>'})+
+PP(62,126,.72,{a:['-14 24 -36 46 -22 66','14 24 30 54 30 80'],front:'<circle cx="-34" cy="58" r="28" fill="'+K+'" stroke="'+GD+'" stroke-width="3"/><circle cx="-34" cy="58" r="13" fill="none" stroke="'+GD+'" stroke-width="3"/>'})+
+PP(238,128,.7,{a:['-14 24 -36 30 -52 28','14 24 30 56 24 82'],front:'<path d="M-58 -14Q-86 40 -58 94" fill="none" stroke="'+K+'" stroke-width="5"/><path d="M-58 -14L-58 94" stroke="'+GD+'" stroke-width="2"/>'})+
+'<g transform="translate(222 60) rotate(8)"><circle cx="-34" cy="0" r="9" fill="'+K+'"/><path d="M-26 0L30 -2" stroke="'+K+'" stroke-width="15" stroke-linecap="round"/><path d="M30 -2L60 6M30 -2L62 -14" stroke="'+K+'" stroke-width="9" stroke-linecap="round"/><path d="M-30 -6L-60 -14" stroke="'+K+'" stroke-width="9" stroke-linecap="round"/></g>'
 ,
 // 4 principal in headmaster chair
-Z_sun(188,60,0)+Z_WAVE+
-'<path d="M92 66Q92 40 122 40H178Q208 40 208 66V200H92Z" fill="'+Z_K+'"/><path d="M70 156Q70 140 88 140H110V214H70Z" fill="'+Z_K+'"/><path d="M230 156Q230 140 212 140H190V214H230Z" fill="'+Z_K+'"/><rect x="78" y="200" width="144" height="40" rx="8" fill="'+Z_K+'"/><rect x="92" y="238" width="14" height="24" fill="'+Z_K+'"/><rect x="194" y="238" width="14" height="24" fill="'+Z_K+'"/>'+
-'<g stroke="'+Z_GD+'" stroke-width="2.5"><path d="M116 122Q150 108 184 122L188 202H112Z" fill="'+Z_K+'"/><circle cx="150" cy="92" r="20" fill="'+Z_K+'"/></g>'+Z_ln('M116 134L128 176L152 186',12,Z_K)+Z_ln('M184 134L172 176L148 186',12,Z_K)+
-'<g fill="'+Z_GD+'"><rect x="132" y="86" width="14" height="4" rx="2"/><rect x="154" y="86" width="14" height="4" rx="2"/></g>'+Z_ln('M142 114L150 136L158 114',2.5,Z_GD)
+sun(188,60,0)+WAVE+
+'<path d="M92 66Q92 40 122 40H178Q208 40 208 66V200H92Z" fill="'+K+'"/><path d="M70 156Q70 140 88 140H110V214H70Z" fill="'+K+'"/><path d="M230 156Q230 140 212 140H190V214H230Z" fill="'+K+'"/><rect x="78" y="200" width="144" height="40" rx="8" fill="'+K+'"/><rect x="92" y="238" width="14" height="24" fill="'+K+'"/><rect x="194" y="238" width="14" height="24" fill="'+K+'"/>'+
+'<g stroke="'+GD+'" stroke-width="2.5"><path d="M116 122Q150 108 184 122L188 202H112Z" fill="'+K+'"/><circle cx="150" cy="92" r="20" fill="'+K+'"/></g>'+ln('M116 134L128 176L152 186',12,K)+ln('M184 134L172 176L148 186',12,K)+
+'<g fill="'+GD+'"><rect x="132" y="86" width="14" height="4" rx="2"/><rect x="154" y="86" width="14" height="4" rx="2"/></g>'+ln('M142 114L150 136L158 114',2.5,GD)
 ,
 // 5 spinning top + folded city
-Z_rays(150,150,20)+'<g fill="'+Z_K+'">'+[[0,38,60],[34,26,92],[66,30,56],[236,26,84],[262,30,56],[282,22,100]].map(a=>'<rect x="'+a[0]+'" y="'+(130-a[2])+'" width="'+a[1]+'" height="'+a[2]+'"/>').join('')+[[0,38,60],[34,26,92],[66,30,56],[236,26,84],[262,30,56],[282,22,100]].map(a=>'<rect x="'+a[0]+'" y="130" width="'+a[1]+'" height="'+a[2]+'"/>').join('')+'</g>'+Z_WAVE+
-Z_PP(104,124,.82,{a:['-14 24 -26 56 -10 70','14 24 44 4 70 -22'],l:['-8 80 -16 150','8 80 20 150']})+
-'<g transform="translate(176 78) scale(.5)"><path d="M-34 -4Q0 -26 34 -4L0 56Z" fill="'+Z_K+'"/><rect x="-5" y="-40" width="10" height="36" rx="3" fill="'+Z_K+'"/><rect x="-16" y="-46" width="32" height="9" rx="4" fill="'+Z_K+'"/><path d="M-26 6Q0 18 26 6" fill="none" stroke="'+Z_GD+'" stroke-width="4"/><path d="M-46 -14Q0 -38 46 -14" fill="none" stroke="'+Z_GD+'" stroke-width="3" opacity=".9"/></g>'
+rays(150,150,20)+'<g fill="'+K+'">'+[[0,38,60],[34,26,92],[66,30,56],[236,26,84],[262,30,56],[282,22,100]].map(a=>'<rect x="'+a[0]+'" y="'+(130-a[2])+'" width="'+a[1]+'" height="'+a[2]+'"/>').join('')+[[0,38,60],[34,26,92],[66,30,56],[236,26,84],[262,30,56],[282,22,100]].map(a=>'<rect x="'+a[0]+'" y="130" width="'+a[1]+'" height="'+a[2]+'"/>').join('')+'</g>'+WAVE+
+PP(104,124,.82,{a:['-14 24 -26 56 -10 70','14 24 44 4 70 -22'],l:['-8 80 -16 150','8 80 20 150']})+
+'<g transform="translate(176 78) scale(.5)"><path d="M-34 -4Q0 -26 34 -4L0 56Z" fill="'+K+'"/><rect x="-5" y="-40" width="10" height="36" rx="3" fill="'+K+'"/><rect x="-16" y="-46" width="32" height="9" rx="4" fill="'+K+'"/><path d="M-26 6Q0 18 26 6" fill="none" stroke="'+GD+'" stroke-width="4"/><path d="M-46 -14Q0 -38 46 -14" fill="none" stroke="'+GD+'" stroke-width="3" opacity=".9"/></g>'
 ,
 // 6 suit and umbrella
-Z_sun(206,64,26)+Z_WAVE+
-Z_PP(140,96,1,{torso:'M-19 18Q0 10 19 18L16 90H-16Z',a:['-14 24 -30 54 -18 82','14 24 40 56 56 70'],l:['-8 84 -12 154','8 84 12 154'],front:'<path d="M-9 20L0 44L9 20L0 29Z" fill="'+Z_GD+'"/><path d="M0 44V86" stroke="'+Z_GD+'" stroke-width="2"/>'})+
-Z_ln('M196 120V250',6)+'<path d="M196 90L204 120H188Z" fill="'+Z_K+'"/>'+Z_ln('M196 250Q196 266 214 262',6)
+sun(206,64,26)+WAVE+
+PP(140,96,1,{torso:'M-19 18Q0 10 19 18L16 90H-16Z',a:['-14 24 -30 54 -18 82','14 24 40 56 56 70'],l:['-8 84 -12 154','8 84 12 154'],front:'<path d="M-9 20L0 44L9 20L0 29Z" fill="'+GD+'"/><path d="M0 44V86" stroke="'+GD+'" stroke-width="2"/>'})+
+ln('M196 120V250',6)+'<path d="M196 90L204 120H188Z" fill="'+K+'"/>'+ln('M196 250Q196 266 214 262',6)
 ,
 // 7 hitman + plant
-Z_rays(210,70,20)+Z_sun(210,70,0)+'<circle cx="150" cy="110" r="0"/>'+Z_WAVE+
-Z_PP(104,96,1,{torso:'M-19 18Q0 10 19 18L16 90H-16Z',a:['-14 24 -24 54 -14 80','14 24 24 54 14 80'],head:'<rect x="-13" y="-6" width="11" height="7" rx="3" fill="'+Z_GD+'"/><rect x="2" y="-6" width="11" height="7" rx="3" fill="'+Z_GD+'"/>',front:'<path d="M-6 20L0 52L6 20Z" fill="'+Z_GD+'"/>'})+
-'<path d="M206 262L196 214H252L242 262Z" fill="'+Z_K+'"/><rect x="190" y="204" width="68" height="14" rx="4" fill="'+Z_K+'"/><path d="M224 206C188 196 180 156 200 134C218 148 224 176 224 206ZM224 206C262 198 272 162 252 138C234 152 228 178 224 206ZM224 206C212 174 216 142 230 112C246 146 234 178 224 206Z" fill="'+Z_K+'"/>'
+rays(210,70,20)+sun(210,70,0)+'<circle cx="150" cy="110" r="0"/>'+WAVE+
+PP(104,96,1,{torso:'M-19 18Q0 10 19 18L16 90H-16Z',a:['-14 24 -24 54 -14 80','14 24 24 54 14 80'],head:'<rect x="-13" y="-6" width="11" height="7" rx="3" fill="'+GD+'"/><rect x="2" y="-6" width="11" height="7" rx="3" fill="'+GD+'"/>',front:'<path d="M-6 20L0 52L6 20Z" fill="'+GD+'"/>'})+
+'<path d="M206 262L196 214H252L242 262Z" fill="'+K+'"/><rect x="190" y="204" width="68" height="14" rx="4" fill="'+K+'"/><path d="M224 206C188 196 180 156 200 134C218 148 224 176 224 206ZM224 206C262 198 272 162 252 138C234 152 228 178 224 206ZM224 206C212 174 216 142 230 112C246 146 234 178 224 206Z" fill="'+K+'"/>'
 ,
 // 8 princess + gelato in Rome
-Z_rays(150,70,20)+Z_sun(150,70,26)+'<path d="M0 262V190Q0 180 10 180H290Q300 180 300 190V262Z" fill="'+Z_K+'"/>'+[0,1,2,3,4,5].map(i=>'<path d="M'+(10+i*48)+' 262V218A14 18 0 0 1 '+(38+i*48)+' 218V262Z" fill="'+Z_GD+'" opacity=".9"/>').join('')+Z_WAVE+
-Z_PP(140,92,1,{torso:'M-17 18Q0 10 17 18L34 168H-34Z',a:['-14 24 -34 56 -22 80','14 24 36 6 60 -14'],l:[],head:'<path d="M-13 -9Q0 -25 13 -9" fill="none" stroke="#fbe3a0" stroke-width="3.5" stroke-linecap="round"/><circle cy="-19" r="3.2" fill="#fbe3a0"/>',front:'<g transform="translate(66 -20)"><path d="M-8 0L0 40L8 0Z" fill="'+Z_GD+'" stroke="'+Z_K+'" stroke-width="3"/><circle cy="-8" r="13" fill="'+Z_MO+'" stroke="'+Z_K+'" stroke-width="3.5"/><circle cx="14" cy="-2" r="11" fill="'+Z_GD+'" stroke="'+Z_K+'" stroke-width="3.5"/></g>'})
+rays(150,70,20)+sun(150,70,26)+'<path d="M0 262V190Q0 180 10 180H290Q300 180 300 190V262Z" fill="'+K+'"/>'+[0,1,2,3,4,5].map(i=>'<path d="M'+(10+i*48)+' 262V218A14 18 0 0 1 '+(38+i*48)+' 218V262Z" fill="'+GD+'" opacity=".9"/>').join('')+WAVE+
+PP(140,92,1,{torso:'M-17 18Q0 10 17 18L34 168H-34Z',a:['-14 24 -34 56 -22 80','14 24 36 6 60 -14'],l:[],head:'<path d="M-13 -9Q0 -25 13 -9" fill="none" stroke="#fbe3a0" stroke-width="3.5" stroke-linecap="round"/><circle cy="-19" r="3.2" fill="#fbe3a0"/>',front:'<g transform="translate(66 -20)"><path d="M-8 0L0 40L8 0Z" fill="'+GD+'" stroke="'+K+'" stroke-width="3"/><circle cy="-8" r="13" fill="'+MO+'" stroke="'+K+'" stroke-width="3.5"/><circle cx="14" cy="-2" r="11" fill="'+GD+'" stroke="'+K+'" stroke-width="3.5"/></g>'})
 ,
 // 9 shark
-Z_rays(86,70,20)+Z_sun(86,70,30)+'<path d="M100 254C112 194 146 140 206 86C206 144 222 204 252 254Z" fill="'+Z_K+'"/><path d="M0 250Q75 236 150 250T300 250V300H0Z" fill="'+Z_K+'"/>'+Z_ln('M30 270Q90 260 150 270T270 270',3,Z_GL,.85)+Z_heads([[46,278,.6],[84,284,.5]])
+rays(86,70,20)+sun(86,70,30)+'<path d="M100 254C112 194 146 140 206 86C206 144 222 204 252 254Z" fill="'+K+'"/><path d="M0 250Q75 236 150 250T300 250V300H0Z" fill="'+K+'"/>'+ln('M30 270Q90 260 150 270T270 270',3,GL,.85)+heads([[46,278,.6],[84,284,.5]])
 ,
 // 10 henchmen
-Z_rays(150,60,20)+Z_sun(150,60,24)+Z_WAVE+'<rect x="238" y="70" width="5" height="190" fill="'+Z_K+'"/><path d="M243 72H290L278 88L290 104H243Z" fill="'+Z_K+'"/>'+Z_ln('M254 80L278 96M278 80L254 96',3,Z_GD)+
-[[56,130,.62],[150,106,.8],[216,134,.62]].map(([x,y,s],i)=>Z_PP(x,y,s,{a:i==1?['-14 24 -34 4 -30 -20','14 24 34 4 30 -20']:undefined,head:'<path d="M-14 -4Q0 -30 14 -4Z" fill="'+Z_GD+'" stroke="'+Z_K+'" stroke-width="3"/><rect x="-18" y="-6" width="36" height="6" rx="3" fill="'+Z_GD+'" stroke="'+Z_K+'" stroke-width="3"/>'})).join('')
+rays(150,60,20)+sun(150,60,24)+WAVE+'<rect x="238" y="70" width="5" height="190" fill="'+K+'"/><path d="M243 72H290L278 88L290 104H243Z" fill="'+K+'"/>'+ln('M254 80L278 96M278 80L254 96',3,GD)+
+[[56,130,.62],[150,106,.8],[216,134,.62]].map(([x,y,s],i)=>PP(x,y,s,{a:i==1?['-14 24 -34 4 -30 -20','14 24 34 4 30 -20']:undefined,head:'<path d="M-14 -4Q0 -30 14 -4Z" fill="'+GD+'" stroke="'+K+'" stroke-width="3"/><rect x="-18" y="-6" width="36" height="6" rx="3" fill="'+GD+'" stroke="'+K+'" stroke-width="3"/>'})).join('')
 ,
 // 11 burglars
-Z_rays(150,56,20)+Z_sun(150,56,22)+Z_ln('M150 0V60',3)+'<path d="M132 60H168L162 90H138Z" fill="'+Z_K+'"/>'+Z_ln('M138 70H162',2.5,Z_GD)+Z_WAVE+
-[[84,114,.86,1],[216,114,.86,-1]].map(([x,y,s,d])=>Z_PP(x,y,s,{a:['-14 24 -34 40 -22 62','14 24 '+(34*d)+' 4 '+(48*d)+' -16'].map((p,i)=>i?p:p),l:['-8 80 -26 116 -12 156','8 80 22 116 34 156'],head:'<path d="M-15 -4Q0 -32 15 -4Z" fill="'+Z_K+'"/><rect x="-15" y="-6" width="30" height="7" fill="'+Z_GD+'"/>',front:[30,42,54,66].map(y=>'<rect x="-16" y="'+y+'" width="32" height="3.5" fill="'+Z_GD+'"/>').join('')})).join('')
+rays(150,56,20)+sun(150,56,22)+ln('M150 0V60',3)+'<path d="M132 60H168L162 90H138Z" fill="'+K+'"/>'+ln('M138 70H162',2.5,GD)+WAVE+
+[[84,114,.86,1],[216,114,.86,-1]].map(([x,y,s,d])=>PP(x,y,s,{a:['-14 24 -34 40 -22 62','14 24 '+(34*d)+' 4 '+(48*d)+' -16'].map((p,i)=>i?p:p),l:['-8 80 -26 116 -12 156','8 80 22 116 34 156'],head:'<path d="M-15 -4Q0 -32 15 -4Z" fill="'+K+'"/><rect x="-15" y="-6" width="30" height="7" fill="'+GD+'"/>',front:[30,42,54,66].map(y=>'<rect x="-16" y="'+y+'" width="32" height="3.5" fill="'+GD+'"/>').join('')})).join('')
 ];
+
+const EX=[
+// 12 新米警察官 (動物街)
+sun(150,60,22)+WAVE+PP(150,92,1,{a:['-14 24 -30 54 -18 80','14 24 40 52 58 40'],head:'<path d="M-18 -6Q0 -30 18 -6Z" fill="'+K+'"/><rect x="-22" y="-8" width="44" height="6" rx="3" fill="'+K+'"/><ellipse cx="-10" cy="-30" rx="5" ry="16" transform="rotate(-8 -10 -30)" fill="'+K+'"/><ellipse cx="10" cy="-30" rx="5" ry="16" transform="rotate(8 10 -30)" fill="'+K+'"/>',front:'<path d="M-8 28L0 24L8 28L6 42L0 46L-6 42Z" fill="'+GD+'"/>'})+'<g transform="translate(220 150)"><circle r="22" fill="'+K+'"/><circle r="22" fill="none" stroke="'+GD+'" stroke-width="3"/><circle cx="0" cy="4" r="6" fill="'+GD+'"/><circle cx="-9" cy="-6" r="3" fill="'+GD+'"/><circle cx="0" cy="-10" r="3" fill="'+GD+'"/><circle cx="9" cy="-6" r="3" fill="'+GD+'"/></g>',
+// 13 聖歌隊
+sun(150,60,22)+WAVE+PP(150,96,1,{torso:'M-17 18Q0 10 17 18L38 168H-38Z',a:['-14 24 -46 12 -68 -6','14 24 46 12 68 -6'],l:[],head:'<path d="M-20 4Q-20 -26 0 -26Q20 -26 20 4L24 40L-24 40Z" fill="'+K+'"/><circle r="12" fill="'+MO+'"/>',front:'<rect x="-4" y="40" width="8" height="30" fill="'+GD+'" opacity=".0"/>'})+heads([[40,282,.9],[78,290,.8],[222,282,.9],[262,290,.8],[116,296,.7],[184,296,.7]])+ln('M24 130Q40 112 56 130M244 130Q260 112 276 130',3,GL,.0),
+// 14 雪山のホテル
+sun(220,60,0)+'<path d="M0 220L70 120L120 180L170 90L240 190L300 130V300H0Z" fill="'+K+'" opacity=".9"/><path d="M96 262V150H204V262Z" fill="'+K+'"/><path d="M84 150L150 100L216 150Z" fill="'+K+'"/><rect x="146" y="76" width="8" height="30" fill="'+K+'"/>'+[0,1,2].map(r=>[0,1,2].map(c=>'<rect x="'+(112+c*30)+'" y="'+(166+r*26)+'" width="14" height="16" fill="'+(r==1&&c==1?GD:K)+'" stroke="'+GD+'" stroke-width="'+(r==1&&c==1?0:1.5)+'"/>').join('')).join('')+'<path d="M0 252Q150 232 300 252V300H0Z" fill="'+K+'"/>'+[[40,40],[250,60],[70,100],[220,110],[150,40],[270,150],[30,160]].map(a=>'<circle cx="'+a[0]+'" cy="'+a[1]+'" r="3" fill="#fff6d5"/>').join('')+PP(150,236,.28,{}),
+// 15 チーズバーガー殺し屋
+sun(150,60,22)+WAVE+PP(120,96,1,{torso:'M-19 18Q0 10 19 18L16 90H-16Z',a:['-14 24 -30 54 -18 82','14 24 40 40 58 22'],head:'<rect x="-14" y="-6" width="28" height="9" rx="4.5" fill="'+GD+'"/>',front:'<path d="M-9 20L0 44L9 20L0 29Z" fill="'+GD+'"/>'})+'<g transform="translate(194 112)"><path d="M-30 -6Q0 -34 30 -6Z" fill="'+K+'"/><rect x="-32" y="-3" width="64" height="7" rx="3" fill="'+GD+'"/><rect x="-30" y="5" width="60" height="9" rx="4" fill="'+K+'"/><path d="M-28 14H28Q24 28 0 28Q-24 28 -28 14Z" fill="'+K+'"/></g>',
+// 16 渋滞で踊る
+sun(150,60,22)+'<rect x="0" y="212" width="300" height="12" fill="'+K+'"/>'+WAVE+[0,1,2,3].map(i=>'<g transform="translate('+(18+i*72)+' 190)"><rect x="0" y="0" width="64" height="26" rx="8" fill="'+K+'"/><path d="M10 0Q14 -16 30 -16H44Q52 -16 56 0Z" fill="'+K+'"/><circle cx="14" cy="28" r="8" fill="'+K+'" stroke="'+GD+'" stroke-width="2"/><circle cx="50" cy="28" r="8" fill="'+K+'" stroke="'+GD+'" stroke-width="2"/></g>').join('')+PP(80,86,.6,{a:['-14 24 -40 4 -52 -22','14 24 36 -6 50 -30'],l:['-8 80 -22 120 -10 150','8 80 26 112 40 150']})+PP(160,92,.62,{a:['-14 24 -30 -2 -22 -34','14 24 44 20 62 8'],l:['-8 80 -10 150','8 80 28 124 40 150']})+PP(236,86,.6,{a:['-14 24 -42 30 -56 14','14 24 36 -8 30 -36'],l:['-8 80 -26 116 -18 150','8 80 12 150']}),
+// 17 帝国兵
+sun(150,60,22)+WAVE+PP(110,98,1,{torso:'M-19 18Q0 8 19 18L16 90H-16Z',a:['-14 24 -34 40 -10 60','14 24 44 46 74 48'],head:'<path d="M-20 -2Q-20 -32 0 -32Q20 -32 20 -2L16 10H-16Z" fill="'+K+'"/><rect x="-14" y="-12" width="28" height="7" rx="3" fill="'+GD+'"/>',front:'<rect x="40" y="38" width="48" height="8" rx="3" fill="'+K+'"/>'})+ln('M100 50H20M130 70H10M110 30H30',4,GD,.9)+ln('M214 148H292M220 164H286',3,GD,.0)
+];
+for(const e of EX)ILL2.push(e);
+
+const OV={};
+// 1 muscular, no cape, gauntlet raised
+OV[0]=sun(150,60,22)+[0,1,2,3,4,5].map(i=>{const a=Math.PI*(1.1+i*.16);return dia(150+112*Math.cos(a),128+90*Math.sin(a),10,GD)}).join('')+WAVE+
+PP(150,86,1.05,{torso:'M-42 22Q0 4 42 22L30 52L12 94H-12L-30 52Z',a:['-38 26 -64 46 -50 14','38 26 66 44 46 70'],aw:[20,15],l:['-9 90 -24 128 -20 170','9 90 24 128 20 170'],lw:[19,13],front:'<g transform="translate(-50 6)"><path d="M-14 -26Q0 -34 14 -26L16 8H-16Z" fill="'+K+'" stroke="'+GD+'" stroke-width="2.5"/><rect x="-18" y="6" width="36" height="12" rx="4" fill="'+K+'" stroke="'+GD+'" stroke-width="2.5"/><circle cx="-6" cy="-16" r="3.6" fill="'+GD+'"/><circle cx="6" cy="-16" r="3.6" fill="'+GD+'"/><circle cx="0" cy="-5" r="3.6" fill="'+GD+'"/></g>'});
+// 2 android, boxy head with visor, thumb up
+OV[1]=sun(150,60,22)+WAVE+
+PP(146,86,1.05,{nh:1,torso:'M-40 22Q0 6 40 22L26 52L14 94H-14L-26 52Z',a:['-36 26 -56 56 -34 82','36 26 66 36 62 -2'],aw:[19,14],l:['-9 90 -16 130 -14 170','9 90 16 130 14 170'],lw:[18,13],head:'<rect x="-19" y="-24" width="38" height="40" rx="9" fill="'+K+'"/><rect x="-14" y="-10" width="28" height="7" rx="3.5" fill="'+GD+'"/><path d="M-9 8H9" stroke="'+GD+'" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="3 3"/>',front:'<rect x="52" y="-34" width="20" height="26" rx="8" fill="'+K+'"/><rect x="58" y="-56" width="9" height="26" rx="4.5" fill="'+K+'"/>'});
+// 6 gentleman with umbrella
+OV[5]=sun(150,60,22)+WAVE+
+PP(136,92,1.0,{torso:'M-21 20Q0 8 21 20L15 52L11 90H-11L-15 52Z',a:['-17 24 -28 54 -12 74','17 24 34 54 22 72'],l:['-6 88 -4 132 -6 172','6 88 8 130 14 170'],lw:[15,10],front:'<path d="M-8 22L0 40L8 22L0 28Z" fill="'+GD+'"/>'})+
+'<path d="M160 150L172 266" stroke="'+K+'" stroke-width="6" stroke-linecap="round"/><path d="M160 150Q160 134 148 136" stroke="'+K+'" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M172 266Q173 276 164 276" stroke="'+K+'" stroke-width="5" stroke-linecap="round" fill="none"/>';
+// 7 hitman holding potted plant at side
+OV[6]=sun(150,60,22)+WAVE+
+PP(122,92,1.0,{torso:'M-21 20Q0 8 21 20L15 52L11 90H-11L-15 52Z',a:['-17 24 -26 54 -8 74','17 24 40 54 64 56'],l:['-6 88 -6 130 -6 170','6 88 6 130 6 170'],lw:[15,10],front:'<path d="M-8 22L0 40L8 22L0 28Z" fill="'+GD+'"/>'})+
+'<g transform="translate(200 170)"><path d="M-18 26L-14 4H14L18 26Z" fill="'+K+'" stroke="'+GD+'" stroke-width="1.6"/><path d="M0 4C-28 -2 -32 -28 -19 -44C-6 -32 -2 -14 0 4ZM0 4C28 -2 32 -28 19 -44C6 -32 2 -14 0 4ZM0 4C-9 -16 -5 -38 0 -58C9 -38 7 -16 0 4Z" fill="'+K+'"/></g>';
+// 9 shark with face
+OV[8]=sun(150,60,22)+'<path d="M0 250Q80 232 150 246T300 240V300H0Z" fill="'+K+'"/>'+
+'<path d="M30 252L90 150Q120 112 180 104Q230 100 270 126L286 150Q250 140 200 150Q150 156 120 200L100 252Z" fill="'+K+'"/>'+
+'<path d="M182 104L196 66L222 104Z" fill="'+K+'"/>'+
+'<path d="M168 156Q220 158 286 150L292 190Q250 176 198 190Q176 190 168 156Z" fill="'+K+'"/>'+
+'<g fill="'+MO+'">'+[0,1,2,3,4,5].map(i=>'<path d="M'+(196+i*15)+' 152L'+(203+i*15)+' 170L'+(210+i*15)+' 152Z"/>').join('')+[0,1,2,3,4].map(i=>'<path d="M'+(206+i*15)+' 186L'+(213+i*15)+' 170L'+(220+i*15)+' 186Z"/>').join('')+'</g>'+
+'<circle cx="226" cy="128" r="7" fill="'+GD+'"/><circle cx="228" cy="128" r="3" fill="'+K+'"/>'+ln('M20 270Q80 258 150 270T280 266',3,GL,.85);
+// 13 choir
+OV[12]=sun(150,60,22)+WAVE+
+[[70,176,.78],[110,176,.78],[150,176,.78],[190,176,.78],[230,176,.78],[90,212,.9],[130,212,.9],[170,212,.9],[210,212,.9],[110,252,1],[150,252,1],[190,252,1]].map(([x,y,s],i)=>'<g transform="translate('+x+' '+y+') scale('+s+')"><path d="M-17 28Q-17 -2 0 -2Q17 -2 17 28L21 62H-21Z" fill="'+K+'"/><circle cy="-18" r="12" fill="'+K+'"/><ellipse cy="-14" rx="3.6" ry="4.6" fill="'+GD+'"/></g>').join('')+
+'<g stroke="'+GD+'" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".95"><path d="M30 112Q40 98 52 108"/><path d="M252 100Q262 86 274 96"/></g>'+'<g transform="translate(150 96)"><circle r="0"/></g>';
+// 15 cool man with burger
+OV[14]=sun(150,60,22)+WAVE+
+PP(128,90,1.0,{torso:'M-22 20Q0 8 22 20L16 56L11 92H-11L-16 56Z',a:['-18 24 -28 56 -8 70','18 24 40 38 64 20'],l:['-6 90 -8 132 -8 172','6 90 10 132 12 172'],lw:[15,10],front:'<path d="M-8 22L0 42L8 22L0 28Z" fill="'+GD+'"/>'})+
+'<g transform="translate(198 90)"><path d="M-24 -4Q0 -28 24 -4Z" fill="'+K+'"/><rect x="-26" y="-2" width="52" height="6" rx="3" fill="'+GD+'"/><rect x="-24" y="6" width="48" height="8" rx="4" fill="'+K+'"/><path d="M-23 15H23Q20 28 0 28Q-20 28 -23 15Z" fill="'+K+'"/></g>';
+// 12 animal police pair (generic)
+OV[11]=sun(150,60,22)+WAVE+
+PP(104,92,1.0,{torso:'M-21 20Q0 8 21 20L15 52L11 90H-11L-15 52Z',a:['-17 24 -26 54 -16 78','17 24 28 50 40 40'],l:['-6 88 -6 130 -6 170','6 88 6 130 6 170'],lw:[15,10],head:'<ellipse cx="-6" cy="-34" rx="4.5" ry="19" transform="rotate(-6 -6 -34)" fill="'+K+'"/><ellipse cx="7" cy="-34" rx="4.5" ry="19" transform="rotate(8 7 -34)" fill="'+K+'"/><rect x="-14" y="-12" width="28" height="5" rx="2.5" fill="'+K+'" stroke="'+GD+'" stroke-width="1.6"/>',front:'<path d="M-6 28L0 24L6 28L5 38L0 42L-5 38Z" fill="'+GD+'"/>'})+
+PP(200,98,.94,{torso:'M-21 20Q0 8 21 20L15 52L11 90H-11L-15 52Z',a:['-17 24 -30 50 -40 40','17 24 26 54 16 78'],l:['-6 88 -6 130 -6 170','6 88 6 130 6 170'],lw:[15,10],back:'<path d="M6 120Q50 130 54 170Q40 160 14 150Z" fill="'+K+'"/>',head:'<path d="M-12 -8L-14 -34L-3 -16Z" fill="'+K+'"/><path d="M12 -8L14 -34L3 -16Z" fill="'+K+'"/><rect x="-14" y="-10" width="28" height="5" rx="2.5" fill="'+K+'" stroke="'+GD+'" stroke-width="1.6"/>',front:'<path d="M-6 28L0 24L6 28L5 38L0 42L-5 38Z" fill="'+GD+'"/>'});
+for(const k in OV)ILL2[+k]=OV[k];
+
+const N={};
+const MOON=sun();
+const arcPt=(cx,cy,r,a)=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];
+// 0 gauntlet
+N[0]=MOON+[0,1,2,3,4,5].map(i=>{const a=Math.PI*(1.15+i*.14);return dia(150+118*Math.cos(a),150+96*Math.sin(a),11,GD)}).join('')+WAVE+
+`<rect x="108" y="212" width="84" height="46" rx="8" fill="${K}"/><rect x="108" y="222" width="84" height="5" fill="${GD}"/>`+
+`<path d="M104 214V150Q104 118 150 118Q196 118 196 150V214Z" fill="${K}"/>`+
+[0,1,2,3].map(i=>`<rect x="${108+i*21}" y="112" width="19" height="52" rx="9.5" fill="${K}" stroke="${GD}" stroke-width="2"/>`).join('')+
+`<path d="M104 176Q100 150 124 166L168 188Q184 198 172 206L120 208Z" fill="${K}" stroke="${GD}" stroke-width="2"/>`+
+[0,1,2,3,4,5].map(i=>`<circle cx="${118+i*13}" cy="238" r="4.5" fill="${GD}"/>`).join('');
+// 1 robot in clock ring
+{const a0=-45,a1=-345,[x0,y0]=arcPt(150,140,100,a0),[x1,y1]=arcPt(150,140,100,a1);const th=a1*Math.PI/180,tx=Math.sin(th),ty=-Math.cos(th),px=-ty,py=tx;
+N[1]=MOON+`<path d="M${x0} ${y0}A100 100 0 1 0 ${x1} ${y1}" fill="none" stroke="${K}" stroke-width="9" stroke-linecap="round"/>`+
+`<path d="M${x1+tx*22} ${y1+ty*22}L${x1+px*15} ${y1+py*15}L${x1-px*15} ${y1-py*15}Z" fill="${K}"/>`+
+[...Array(12)].map((_,i)=>{const [a,b]=arcPt(150,140,84,i*30),[c,d]=arcPt(150,140,76,i*30);return ln(`M${a} ${b}L${c} ${d}`,i%3?2:4,GL)}).join('')+WAVE+
+`<rect x="106" y="92" width="88" height="96" rx="22" fill="${K}"/><rect x="118" y="124" width="64" height="14" rx="7" fill="${GD}"/>`+
+[0,1,2,3].map(i=>ln(`M${126+i*16} 158V176`,4,GD)).join('')+`<rect x="136" y="64" width="28" height="30" rx="6" fill="${K}"/><rect x="128" y="186" width="44" height="22" rx="5" fill="${K}"/>`}
+// 2 heroes emblems
+N[2]=MOON+WAVE+
+`<g transform="translate(150 150)"><circle r="46" fill="${K}"/><circle r="36" fill="none" stroke="${GD}" stroke-width="4"/><circle r="26" fill="${GD}"/><circle r="19" fill="${K}"/><path d="M0 -15L4.4 -4.6L15 -4.6L6.5 2L9.5 13L0 6.5L-9.5 13L-6.5 2L-15 -4.6L-4.4 -4.6Z" fill="${GD}"/></g>`+
+`<g transform="translate(66 154) rotate(-28)"><rect x="-3.5" y="-6" width="7" height="86" rx="3" fill="${K}"/><rect x="-26" y="-34" width="52" height="34" rx="7" fill="${K}"/><rect x="-26" y="-22" width="52" height="4" fill="${GD}"/></g>`+
+`<g transform="translate(234 154)"><path d="M-12 -70Q36 -10 -12 70" fill="none" stroke="${K}" stroke-width="7" stroke-linecap="round"/><path d="M-12 -70L-12 70" stroke="${GD}" stroke-width="1.8"/><path d="M-12 0H-60" stroke="${K}" stroke-width="3.5"/><path d="M-60 0L-48 -8V8Z" fill="${K}"/></g>`+
+`<g transform="translate(150 62)"><path d="M-30 14L-8 -4L0 -22L8 -4L30 14L8 6L0 20L-8 6Z" fill="${K}"/></g>`+
+`<path d="M96 232Q150 214 204 232" fill="none" stroke="${GD}" stroke-width="2.5" opacity=".8"/>`;
+// 3 principal: profile with telepathy rings
+N[3]=MOON+[44,64,84].map((r,i)=>`<path d="M${176+r*Math.cos(-.9)} ${108+r*Math.sin(-.9)}A${r} ${r} 0 0 1 ${176+r*Math.cos(.9)} ${108+r*Math.sin(.9)}" fill="none" stroke="${GL}" stroke-width="3.5" stroke-linecap="round" opacity="${.95-i*.2}"/>`).join('')+WAVE+
+`<path d="M82 262V226Q82 196 114 186L138 176Q118 150 120 118Q122 66 168 58Q214 58 224 100Q230 120 226 136L238 154Q242 160 234 162L226 164Q230 176 222 182Q216 194 200 196V222Q244 232 252 262Z" fill="${K}"/>`+
+`<path d="M170 100Q184 96 196 102" stroke="${GD}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+// 5 umbrella + tailor
+N[5]=MOON+WAVE+
+`<g transform="translate(130 150) rotate(38)"><path d="M0 -118Q22 -60 18 8Q6 14 0 14Q-6 14 -18 8Q-22 -60 0 -118Z" fill="${K}"/><path d="M-14 6H14L10 30H-10Z" fill="${K}"/><rect x="-3" y="30" width="6" height="40" rx="3" fill="${K}"/><path d="M0 70V108" stroke="${GD}" stroke-width="4"/><path d="M0 108V116" stroke="${GD}" stroke-width="2"/><rect x="-6" y="106" width="12" height="10" rx="2" fill="${K}"/><path d="M0 116V140Q0 158 -20 158Q-34 158 -34 146" fill="none" stroke="${K}" stroke-width="8" stroke-linecap="round"/><path d="M-8 -60Q0 -20 -8 6M8 -60Q0 -20 8 6" fill="none" stroke="${GD}" stroke-width="1.6"/></g>`+
+`<g transform="translate(224 214)"><circle r="30" fill="${K}"/><circle r="22" fill="none" stroke="${GD}" stroke-width="3"/><circle r="7" fill="${GD}"/><path d="M22 6Q50 6 60 -20" fill="none" stroke="${K}" stroke-width="9" stroke-linecap="round"/>${[0,1,2,3,4].map(i=>`<path d="M${30+i*6} ${2-i*6}l5 -2" stroke="${GD}" stroke-width="1.6"/>`).join('')}</g>`;
+// 6 plant + two figures
+N[6]=MOON+WAVE+
+`<g transform="translate(150 232)"><path d="M-30 0L-24 -42H24L30 0Z" fill="${K}"/><rect x="-28" y="-50" width="56" height="10" rx="3" fill="${K}" stroke="${GD}" stroke-width="2"/><path d="M0 -50C-56 -56 -64 -110 -40 -146C-12 -124 -2 -86 0 -50ZM0 -50C56 -56 64 -110 40 -146C12 -124 2 -86 0 -50ZM0 -50C-18 -96 -10 -140 0 -176C10 -140 18 -96 0 -50ZM0 -50C-38 -50 -80 -66 -92 -96C-58 -98 -22 -80 0 -50ZM0 -50C38 -50 80 -66 92 -96C58 -98 22 -80 0 -50Z" fill="${K}"/></g>`+
+`<g transform="translate(64 256)"><circle cy="-80" r="8" fill="${K}"/><path d="M-12 -70H12L16 -20H-16Z" fill="${K}"/><path d="M-9 -22L-9 0M9 -22L9 0" stroke="${K}" stroke-width="7" stroke-linecap="round"/><rect x="18" y="-26" width="16" height="22" rx="2" fill="${K}"/></g>`+
+`<g transform="translate(238 256)"><circle cy="-52" r="6.5" fill="${K}"/><path d="M-9 -44H9L10 -14H-10Z" fill="${K}"/><path d="M-5 -14V0M5 -14V0" stroke="${K}" stroke-width="5" stroke-linecap="round"/></g>`;
+// 7 vespa + arches
+N[7]=MOON+`<path d="M10 262V176H290V262Z" fill="${K}" opacity=".34"/>`+[0,1,2,3,4].map(i=>`<path d="M${24+i*54} 262V212Q${24+i*54} 190 ${46+i*54} 190Q${68+i*54} 190 ${68+i*54} 212V262Z" fill="${MO}" opacity=".6"/>`).join('')+WAVE+
+`<circle cx="86" cy="226" r="28" fill="${K}"/><circle cx="86" cy="226" r="9" fill="${GD}"/><circle cx="218" cy="226" r="28" fill="${K}"/><circle cx="218" cy="226" r="9" fill="${GD}"/>`+
+`<path d="M54 218Q54 172 100 166L146 168L176 200L194 210V224H110Q92 214 70 222Z" fill="${K}"/><path d="M178 112L196 108L214 206L192 212Z" fill="${K}"/><path d="M204 108L186 82M170 84L214 78" stroke="${K}" stroke-width="7" stroke-linecap="round"/><path d="M96 150H146Q154 150 154 158V166H88V158Q88 150 96 150Z" fill="${K}"/><path d="M200 210L218 226" stroke="${K}" stroke-width="7" stroke-linecap="round"/><circle cx="208" cy="150" r="0" fill="${K}"/><path d="M176 120L184 120" stroke="${GD}" stroke-width="3"/>`;
+// 9 henchmen: row of hardhat heads + volcano
+N[9]=MOON+`<path d="M20 262L96 120L124 140L152 96L176 130L204 112L280 262Z" fill="${K}" opacity=".3"/><path d="M140 100Q150 84 160 100" stroke="${GD}" stroke-width="3" fill="none"/>`+WAVE+
+[0,1,2,3,4].map(i=>`<g transform="translate(${58+i*46} ${226-((i*7)%3)*3}) scale(1.15)"><circle cy="-26" r="11" fill="${K}"/><path d="M-14 -30Q0 -50 14 -30Z" fill="${K}" stroke="${GD}" stroke-width="2.5"/><rect x="-16" y="-31" width="32" height="5" rx="2" fill="${K}"/><path d="M-12 -16H12L14 20H-14Z" fill="${K}"/></g>`).join('');
+// 11 fox & rabbit profiles + badge
+N[11]=MOON+WAVE+
+`<g transform="translate(84 150)"><path d="M-36 100Q-40 50 -20 28Q-30 -10 -26 -70Q-24 -112 -12 -112Q-2 -112 0 -70Q2 -52 6 -42Q34 -40 48 -14Q54 -2 44 4Q54 10 46 18Q30 30 24 40L28 100Z" fill="${K}"/><circle cx="26" cy="-6" r="3" fill="${GD}"/></g>`+
+`<g transform="translate(216 150) scale(-1 1)"><path d="M-40 100Q-44 52 -24 30Q-34 -4 -30 -40L-26 -92L-8 -50Q4 -46 18 -38Q46 -20 58 4Q60 12 50 14Q40 20 40 30Q32 38 30 46L34 100Z" fill="${K}"/><circle cx="24" cy="-14" r="3" fill="${GD}"/></g>`+
+`<g transform="translate(150 78)"><path d="M0 -16L5 -5L17 -5L7 3L11 15L0 8L-11 15L-7 3L-17 -5L-5 -5Z" fill="${K}" stroke="${GD}" stroke-width="2.5" stroke-linejoin="round"/></g>`;
+// 12 choir in arch
+N[12]=MOON+`<path d="M50 262V130Q50 40 150 40Q250 40 250 130V262" fill="none" stroke="${K}" stroke-width="10"/><path d="M150 44V262M50 150H250" stroke="${K}" stroke-width="4" opacity=".4"/>`+WAVE+
+[[88,204,.82],[128,204,.82],[172,204,.82],[212,204,.82],[108,234,.98],[150,234,.98],[192,234,.98]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-17 28Q-18 -6 0 -6Q18 -6 18 28L22 56H-22Z" fill="${K}"/><circle cy="-16" r="12" fill="${K}"/><ellipse cy="-13" rx="4" ry="5" fill="${GD}"/><ellipse cy="-12.5" rx="2" ry="2.6" fill="${K}"/></g>`).join('');
+// 14 burger + case
+N[14]=MOON+WAVE+
+`<g transform="translate(120 190)"><path d="M-62 -6Q-60 -70 0 -72Q60 -70 62 -6Z" fill="${K}"/>${[-30,-8,14,36].map(x=>`<ellipse cx="${x}" cy="-44" rx="5" ry="2.6" fill="${GD}"/>`).join('')}<rect x="-68" y="-2" width="136" height="9" rx="4.5" fill="${GD}"/><rect x="-62" y="10" width="124" height="12" rx="6" fill="${K}"/><path d="M-66 24H66Q60 48 0 48Q-60 48 -66 24Z" fill="${K}"/></g>`+
+`<g transform="translate(236 226)"><rect x="-26" y="-36" width="52" height="38" rx="5" fill="${K}"/><path d="M-12 -36Q-12 -48 0 -48Q12 -48 12 -36" fill="none" stroke="${K}" stroke-width="5"/><rect x="-26" y="-22" width="52" height="3" fill="${GD}"/><circle r="0"/></g>`+
+`<g stroke="${GD}" stroke-width="2.4" stroke-linecap="round" opacity=".9"><path d="M214 188l-8 -14M236 184V166M258 188l8 -14"/></g>`;
+
+// === people (coat silhouettes) ===
+const LIM=(pts,w1,w2)=>{let o='';for(let k=0;k<pts.length-1;k++){const w=w1+(w2-w1)*k/(pts.length-1);o+=`<path d="M${pts[k][0]} ${pts[k][1]}L${pts[k+1][0]} ${pts[k+1][1]}" stroke="${K}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`}return o};
+const MAN=(x,y,s,o)=>{o=o||{};const L=o.long,hl=o.hand||[30,-70],el=o.elbow||[30,-98],lh=o.lhand||[-26,-64];
+ return `<g transform="translate(${x} ${y}) scale(${s})">`+
+ `<path d="M-12 ${L?-30:-40}L-3 ${L?-30:-40}L-4 -3L-13 -3Z M12 ${L?-30:-40}L3 ${L?-30:-40}L4 -3L13 -3Z" fill="${K}"/><ellipse cx="-9" cy="-1" rx="9" ry="3.6" fill="${K}"/><ellipse cx="9" cy="-1" rx="9" ry="3.6" fill="${K}"/>`+
+ LIM([[-17,-124],[-24,-92],lh],11,8)+LIM([[17,-124],el,hl],11,8)+
+ `<path d="M-19 -130Q0 -140 19 -130L21 -80L${L?27:23} ${L?-12:-38}L${L?-27:-23} ${L?-12:-38}L-21 -80Z" fill="${K}"/><path d="M-5 -134H5L4 -142H-4Z" fill="${K}"/><ellipse cx="0" cy="-150" rx="10.5" ry="12.5" fill="${K}"/>`+
+ (o.tie===0?'':`<path d="M-7 -130L0 -108L7 -130L0 -124Z" fill="${GD}"/>`)+(o.extra||'')+`</g>`};
+// 5 umbrella gentleman
+N[5]=MOON+WAVE+MAN(112,262,1.12,{hand:[34,-66],elbow:[32,-96],lhand:[-28,-60],extra:`<path d="M34 -72V-4" stroke="${K}" stroke-width="5" stroke-linecap="round"/><path d="M34 -72Q34 -86 22 -84" stroke="${K}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-12 -128Q-24 -96 -14 -76" stroke="${GD}" stroke-width="2.4" fill="none"/>`})+
+`<g transform="translate(222 232)"><circle r="30" fill="${K}"/><circle r="22" fill="none" stroke="${GD}" stroke-width="3"/><circle r="7" fill="${GD}"/><path d="M22 6Q50 6 60 -20" fill="none" stroke="${K}" stroke-width="9" stroke-linecap="round"/></g>`;
+// 6 hitman + girl + plant
+N[6]=MOON+WAVE+
+`<g transform="translate(206 250) scale(.9)"><path d="M-30 0L-24 -42H24L30 0Z" fill="${K}"/><rect x="-28" y="-50" width="56" height="10" rx="3" fill="${K}" stroke="${GD}" stroke-width="2"/><path d="M0 -50C-56 -56 -64 -110 -40 -146C-12 -124 -2 -86 0 -50ZM0 -50C56 -56 64 -110 40 -146C12 -124 2 -86 0 -50ZM0 -50C-18 -96 -10 -140 0 -176C10 -140 18 -96 0 -50Z" fill="${K}"/></g>`+
+MAN(88,262,1.1,{long:1,hand:[-27,-30],lhand:[-27,-30],elbow:[-30,-90],extra:`<rect x="-42" y="-34" width="22" height="30" rx="3" fill="${K}"/>`})+MAN(142,262,.6,{tie:0,long:1,hand:[24,-62],elbow:[26,-90],lhand:[-22,-64]});
+// 7 princess + gelato + arches
+N[7]=MOON+`<path d="M0 262V190H300V262Z" fill="${K}" opacity=".3"/>`+[0,1,2,3,4,5].map(i=>`<path d="M${4+i*52} 262V222Q${4+i*52} 202 ${28+i*52} 202Q${52+i*52} 202 ${52+i*52} 222V262Z" fill="${MO}" opacity=".55"/>`).join('')+WAVE+
+`<g transform="translate(150 262) scale(1.15)">${LIM([[14,-126],[32,-150],[40,-178]],10,7)}${LIM([[-14,-126],[-26,-100],[-14,-80]],10,7)}<path d="M-14 -130Q0 -138 14 -130L10 -98L54 -4Q0 10 -54 -4L-10 -98Z" fill="${K}"/><path d="M-4 -134H4L3 -140H-3Z" fill="${K}"/><ellipse cy="-150" rx="10" ry="12" fill="${K}"/><path d="M-9 -161L-6 -172L-2 -164L0 -175L2 -164L6 -172L9 -161Z" fill="${K}"/><path d="M34 -186L48 -186L41 -164Z" fill="${K}"/><circle cx="35" cy="-194" r="8" fill="${K}"/><circle cx="47" cy="-196" r="7" fill="${K}"/><circle cx="40" cy="-204" r="6" fill="${K}"/></g>`;
+// 14 burger man
+N[14]=MOON+WAVE+MAN(110,262,1.12,{hand:[40,-132],elbow:[38,-108],lhand:[-24,-62],extra:`<g transform="translate(42 -148)"><path d="M-22 0Q0 -22 22 0Z" fill="${K}"/><rect x="-24" y="2" width="48" height="6" rx="3" fill="${GD}"/><rect x="-22" y="10" width="44" height="8" rx="4" fill="${K}"/><path d="M-21 20H21Q18 30 0 30Q-18 30 -21 20Z" fill="${K}"/></g>`})+
+`<g transform="translate(226 258)"><rect x="-28" y="-40" width="56" height="40" rx="5" fill="${K}"/><path d="M-12 -40Q-12 -52 0 -52Q12 -52 12 -40" fill="none" stroke="${K}" stroke-width="5"/><rect x="-28" y="-24" width="56" height="3" fill="${GD}"/></g>`;
+
+// === shark (side view, leaping) ===
+N[8]=MOON+
+`<g transform="translate(150 150) rotate(-18) scale(1.02)">`+
+`<path d="M-122 12C-104 -30 -44 -50 16 -42C66 -36 100 -22 128 -8L150 -50C146 -18 150 -2 160 10C150 24 150 42 170 66L128 24C90 40 30 50 -30 44C-82 42 -112 30 -122 12Z" fill="${K}"/>`+
+`<path d="M-34 -44L8 -100C14 -68 34 -46 52 -38Z" fill="${K}"/>`+
+`<path d="M-44 34L-78 86Q-30 70 4 40Z" fill="${K}"/>`+
+`<path d="M60 36L92 64Q74 66 40 44Z" fill="${K}"/>`+
+`<path d="M-122 12Q-92 34 -52 26" fill="none" stroke="${GD}" stroke-width="2.6" stroke-linecap="round"/>`+
+[0,1,2,3,4,5].map(i=>`<path d="M${-116+i*10} ${16+i*2.4}L${-111+i*10} ${28+i*2.4}L${-106+i*10} ${17+i*2.4}Z" fill="${GD}"/>`).join('')+
+[0,1,2].map(i=>`<path d="M${-32+i*9} -6Q${-38+i*9} 8 ${-32+i*9} 22" fill="none" stroke="${GD}" stroke-width="2.2" stroke-linecap="round"/>`).join('')+
+`<circle cx="-92" cy="-8" r="4" fill="${GD}"/><circle cx="-92" cy="-8" r="1.8" fill="${K}"/>`+
+`<path d="M-100 34Q-40 54 30 52" fill="none" stroke="${GD}" stroke-width="2" opacity=".5"/>`+
+`</g>`+
+`<path d="M0 266Q50 246 100 262T200 258T300 262V300H0Z" fill="${K}"/>`+
+`<g fill="none" stroke="${GD}" stroke-width="3" stroke-linecap="round" opacity=".9"><path d="M40 236Q30 214 48 204"/><path d="M262 232Q276 212 258 198"/><path d="M70 250Q64 236 76 230"/></g>`;
+// === muscular figures ===
+const MUS=(x,y,s,o)=>{o=o||{};return `<g transform="translate(${x} ${y}) scale(${s})">`+
+ LIM([[-12,-60],[-22,-32],[-30,-2]],19,13)+LIM([[12,-60],[22,-32],[30,-2]],19,13)+
+ `<ellipse cx="-30" cy="0" rx="13" ry="4.5" fill="${K}"/><ellipse cx="30" cy="0" rx="13" ry="4.5" fill="${K}"/>`+
+ `<path d="M-8 -64H8L7 -66H-7Z" fill="${K}"/><path d="M-40 -122Q0 -140 40 -122L24 -86L16 -52Q0 -46 -16 -52L-24 -86Z" fill="${K}"/><path d="M-14 -56L-18 -70H18L14 -56Z" fill="${K}"/>`+
+ (o.arms||'')+(o.head||`<ellipse cx="0" cy="-150" rx="12" ry="14" fill="${K}"/>`)+`<path d="M-9 -138H9L8 -128H-8Z" fill="${K}"/>`+(o.extra||'')+`</g>`};
+// 0: raised gauntlet
+N[0]=MOON+[0,1,2,3,4,5].map(i=>{const a=Math.PI*(1.12+i*.15);return dia(150+120*Math.cos(a),130+100*Math.sin(a),10,GD)}).join('')+WAVE+
+MUS(128,262,1.05,{arms:LIM([[-34,-120],[-58,-96],[-44,-66]],21,16)+LIM([[34,-120],[62,-140],[52,-176]],21,16)+`<g transform="translate(52 -190)"><rect x="-17" y="14" width="34" height="14" rx="4" fill="${K}"/><rect x="-17" y="19" width="34" height="3" fill="${GD}"/><path d="M-17 14V-12Q-17 -24 0 -24Q17 -24 17 -12V14Z" fill="${K}"/>${[0,1,2,3].map(i=>`<rect x="${-16+i*8.4}" y="-26" width="7.4" height="22" rx="3.7" fill="${K}" stroke="${GD}" stroke-width="1.4"/>`).join('')}<circle cx="-6" cy="22" r="2.2" fill="${GD}"/><circle cx="0" cy="22" r="2.2" fill="${GD}"/><circle cx="6" cy="22" r="2.2" fill="${GD}"/></g>`});
+// 1: android with visor, thumb up
+N[1]=MOON+WAVE+
+MUS(146,262,1.05,{head:`<rect x="-15" y="-168" width="30" height="34" rx="8" fill="${K}"/><rect x="-11" y="-156" width="22" height="6" rx="3" fill="${GD}"/>`,arms:LIM([[-34,-120],[-56,-92],[-40,-62]],21,16)+LIM([[34,-120],[64,-116],[84,-150]],21,16)+`<rect x="74" y="-176" width="20" height="26" rx="8" fill="${K}"/><rect x="80" y="-198" width="9" height="26" rx="4.5" fill="${K}"/>`});
+
+// 2 heroes lineup
+N[2]=MOON+WAVE+
+`<g transform="translate(150 58)"><path d="M-34 16L-10 -2L0 -24L10 -2L34 16L10 8L0 22L-10 8Z" fill="${K}"/></g>`+
+`<path d="M136 138C108 150 96 210 90 262H210C204 210 192 150 164 138Z" fill="${K}"/>`+
+MAN(150,262,1.0,{hand:[26,-60],lhand:[-26,-60],tie:0,extra:`<path d="M-6 -140H6V-126H-6Z" fill="${K}"/>`})+
+MAN(74,262,.86,{hand:[-6,-96],elbow:[-30,-94],lhand:[-26,-62],tie:0,extra:`<circle cx="-30" cy="-90" r="26" fill="${K}" stroke="${GD}" stroke-width="3"/><circle cx="-30" cy="-90" r="16" fill="none" stroke="${GD}" stroke-width="3"/><circle cx="-30" cy="-90" r="6" fill="${GD}"/>`})+
+MAN(228,262,.86,{hand:[40,-100],elbow:[30,-110],lhand:[-14,-110],tie:0,extra:`<path d="M30 -170Q64 -100 30 -30" fill="none" stroke="${K}" stroke-width="5" stroke-linecap="round"/><path d="M30 -170V-30" stroke="${GD}" stroke-width="1.6"/>`});
+// 3 principal standing with telepathy
+N[3]=MOON+[40,58,76].map((r,i)=>`<circle cx="150" cy="84" r="${r}" fill="none" stroke="${GL}" stroke-width="3.5" opacity="${.9-i*.22}" stroke-dasharray="${10+i*4} ${8+i*3}"/>`).join('')+WAVE+
+MAN(150,262,1.1,{hand:[16,-150],elbow:[34,-128],lhand:[-24,-62],extra:`<rect x="-5" y="-176" width="0" height="0"/>`});
+// 9 henchmen big hard hats
+N[9]=MOON+`<path d="M20 262L96 120L124 140L152 96L176 130L204 112L280 262Z" fill="${K}" opacity=".3"/>`+WAVE+
+[[70,.88,0],[150,1.0,1],[230,.88,0]].map(([x,sc,c])=>MAN(x,262,sc,{tie:0,hand:c?[34,-150]:[26,-62],elbow:c?[36,-128]:[30,-98],lhand:[-26,-62],extra:`<path d="M-15 -156Q0 -178 15 -156Z" fill="${K}" stroke="${GD}" stroke-width="2.5"/><rect x="-17" y="-158" width="34" height="6" rx="3" fill="${K}"/><rect x="-3" y="-176" width="6" height="8" rx="2" fill="${GD}"/>`})).join('');
+// 11 rabbit & fox officers
+N[11]=MOON+WAVE+
+MAN(100,262,1.08,{hand:[20,-158],elbow:[34,-132],lhand:[-24,-62],tie:0,extra:`<ellipse cx="-5" cy="-190" rx="4.6" ry="22" transform="rotate(-8 -5 -190)" fill="${K}"/><ellipse cx="7" cy="-190" rx="4.6" ry="22" transform="rotate(8 7 -190)" fill="${K}"/><path d="M-6 -96L0 -104L6 -96L4 -86L0 -82L-4 -86Z" fill="${GD}"/><rect x="-11" y="-162" width="22" height="4" rx="2" fill="${GD}"/>`})+
+MAN(204,262,1.0,{hand:[-6,-96],elbow:[-30,-92],lhand:[6,-96],tie:0,extra:`<path d="M-11 -160L-17 -190L-3 -168Z" fill="${K}"/><path d="M11 -160L17 -190L3 -168Z" fill="${K}"/><path d="M14 -28Q56 -34 62 -8Q46 -16 18 -14Z" fill="${K}"/><path d="M-6 -90L0 -98L6 -90L4 -80L0 -76L-4 -80Z" fill="${GD}"/>`});
+// 12 choir big faces
+N[12]=MOON+`<path d="M50 262V130Q50 40 150 40Q250 40 250 130V262" fill="none" stroke="${K}" stroke-width="10"/>`+WAVE+
+[[86,214,.86],[214,214,.86],[150,240,1.12]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-30 30Q-28 -22 0 -22Q28 -22 30 30L36 80H-36Z" fill="${K}"/><circle cy="-40" r="22" fill="${K}"/><ellipse cy="-38" rx="11" ry="14" fill="${GD}"/><ellipse cy="-33" rx="4.4" ry="5.4" fill="${K}"/><circle cx="-4.5" cy="-44" r="1.8" fill="${K}"/><circle cx="4.5" cy="-44" r="1.8" fill="${K}"/><path d="M-12 8L0 22L12 8" fill="none" stroke="${GD}" stroke-width="3"/></g>`).join('');
+for(const k in N)ILL2[+k]=N[k];
+
+N[10]=MOON+`<path d="M150 0V70" stroke="${K}" stroke-width="3"/><path d="M130 66H170L162 98H138Z" fill="${K}"/><path d="M138 78H162" stroke="${GD}" stroke-width="2.5"/>`+WAVE+
+[[84,1],[216,-1]].map(([x,d])=>`<g transform="translate(${x} 262) scale(${d} 1)">`+MAN(0,0,.98,{tie:0,hand:[34,-146],elbow:[34,-120],lhand:[-30,-72],extra:`<path d="M-15 -156Q0 -176 15 -156Z" fill="${K}"/><rect x="-6" y="-156" width="12" height="5" fill="${GD}"/>`+[-110,-98,-86,-74,-62].map(y=>`<rect x="-20" y="${y}" width="40" height="3.4" fill="${GD}"/>`).join('')+`<rect x="-10" y="-153" width="20" height="4" fill="${GD}"/>`})+`</g>`).join('');
+for(const k in N)ILL2[+k]=N[k];
+return [0,1,2,3,5,6,7,11,8,9,10].map(i=>ILL2[i]);
+
+})();
+
 
 const ZW=i=>'<defs><radialGradient id="jg"><stop offset="0" stop-color="#fbe3a0"/><stop offset=".6" stop-color="#c9a24c"/><stop offset=".85" stop-color="#7d612a" stop-opacity=".85"/><stop offset="1" stop-color="#7d612a" stop-opacity="0"/></radialGradient><clipPath id="jc"><circle cx="150" cy="150" r="150"/></clipPath></defs><g clip-path="url(#jc)"><circle cx="150" cy="150" r="150" fill="url(#jg)"/>'+ILLN[i]+'</g>';
 const ILLS=i=>'<svg x="138" y="70" width="84" height="84" viewBox="0 0 300 300">'+ZW(i)+'</svg>';
-const BRK={'宝石を集める宇宙の支配者':6,'戻ることに定評のある未来のロボット':10,'数年ごとに集まるヒーローたち':5,'夢に潜り込む侵入チーム':6,'観葉植物を愛する殺し屋':5,'ローマで1日遊ぶ王女':4,'BGMと共に来る巨大ザメ':6,'悪党に仕える黄色い手下':6,'罠だらけの家の泥棒コンビ':7,'スパイが得意な仕立て屋':7};
+const BRK={'宝石を集める宇宙の支配者':6,'戻ることに定評のある未来のロボット':10,'数年ごとに集まるヒーローたち':5,'スパイが得意な仕立て屋':7,'観葉植物を愛する殺し屋':5,'ローマで1日遊ぶ王女':4,'動物街の新米警察官':4,'BGMと共に来る巨大ザメ':6,'悪党に仕える小さな手下':6,'罠だらけの家の泥棒コンビ':7};
 function ringSVG(){const n=chain.length,cx=180,cy=160,R=128,TAU=Math.PI*2,slot=TAU*R/n,w=Math.min(46,Math.max(10,slot*.5)),h=w*1.5,sw=Math.max(1,w/16);
  const sp=(r1,r2)=>{let s='';for(let i=0;i<10;i++){const r=i%2?r2:r1,a=-Math.PI/2+i*Math.PI/5;s+=(r*Math.cos(a)).toFixed(1)+','+(r*Math.sin(a)).toFixed(1)+' '}return s};
  const star=(r)=>'<polygon points="'+sp(r,r*.44)+'" fill="#d9b45a"/><polygon points="'+sp(r*.86,r*.37)+'" fill="#c2506b"/><circle r="'+(r*.2)+'" fill="#d9b45a"/>';

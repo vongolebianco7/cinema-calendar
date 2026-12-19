@@ -1,4 +1,4 @@
-// 公開作から選ぶ一覧の並び順: 人気順（既定）/ 公開日順 / MY評価順（評価がある端末のみ）。
+// 公開作から選ぶ一覧の並び順: 話題順（既定）/ 公開日順 / MY評価順（評価がある端末のみ）。
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{spawn}=require('node:child_process');
 const {chromium}=require('playwright');
 const {waitForLocalServer}=require('./helpers/local-server.cjs');
@@ -24,7 +24,7 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
    return page;
   };
   const firstTitles=(page,n)=>page.$$eval('.qpItem',(els,n)=>els.slice(0,n).map(e=>e.title),n);
-  // 評価なし: MY評価順は出ず、既定は人気順（ファイル順）。
+  // 評価なし: MY評価順は出ず、既定は話題順（ファイル順）。
   let page=await open(null);
   assert.equal(await page.locator('.qpSort [data-sort=mine]').isHidden(),true,'MY rating sort is hidden without ratings');
   assert.equal(await page.locator('.qpSort [data-sort=pop]').getAttribute('aria-pressed'),'true');
@@ -44,6 +44,11 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
   assert.equal(await page.locator('.qpSort [data-sort=old]').getAttribute('aria-pressed'),'false');
   await page.click('.qpSort [data-sort=pop]');
   assert.deepEqual(await firstTitles(page,3),films.slice(0,3).map(f=>f.title),'popularity order comes back');
+  // 選んだ作品の番号バッジは楕円ではなく円（10番も同じ幅と高さ）。
+  for(let i=0;i<10;i++)await page.locator('.qpItem').nth(i).click();
+  const badge=await page.$$eval('.qpItem.on',els=>els.map(e=>{const c=getComputedStyle(e,'::after');return [c.width,c.height,c.borderTopLeftRadius]}));
+  assert.equal(badge.length,10,'ten films selected');
+  badge.forEach(([w,h,r])=>{assert.equal(w,h,'rank badge is a circle');assert.equal(r,'50%')});
   await page.close();
   // 評価あり: MY評価順が出て、評価の高い順に並ぶ。
   const rec={};[[4,5],[20,4.5],[2,3]].forEach(([i,r])=>{const id=films[i].tmdbId;rec[id]={id:Number(id),tmdbId:Number(id),title:films[i].title,year:Number(year),rating:r,watched:true,watchedAt:year+'-02-01'}});
@@ -51,7 +56,7 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
   await page.locator('.qpSort [data-sort=mine]').waitFor({state:'visible',timeout:3000});
   await page.click('.qpSort [data-sort=mine]');
   assert.deepEqual(await firstTitles(page,3),[4,20,2].map(i=>films[i].title),'rated films come first, highest first');
-  console.log('並び順: 人気順/新しい順/古い順/MY評価順OK');
+  console.log('並び順: 話題順/新しい順/古い順/MY評価順OK');
   await browser.close();
  }finally{server.kill()}
 })().catch(e=>{console.error(e);process.exit(1)});

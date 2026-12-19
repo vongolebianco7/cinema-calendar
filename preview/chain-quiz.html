@@ -214,7 +214,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
 <div id="tbw"><div id="tb"><i id="tbi"></i></div><div id="tn">30</div><button class="posterQuizButton" id="hint">ヒント 3</button></div>
 <div id="opts"></div><div class="posterFeedback" id="msg"></div>
 </section>
-<section class="posterQuizResult" id="end" hidden><p class="posterQuizResultScore" id="v"></p><p class="posterQuizCorrectCount" id="sub"></p><div id="ring"></div><div class="posterQuizVerdict"><small>あなたの判定</small><span id="tier"></span><em id="nx"></em></div><ul class="posterResultWall" id="wall"></ul><img id="pv" alt="結果の画像" style="display:block;width:100%;max-width:340px;margin:18px auto 6px;border-radius:6px"><button class="posterQuizButton shareButton" id="share">結果をシェア</button><button class="posterQuizButton restartButton" id="next">もう1回</button></section>
+<section class="posterQuizResult" id="end" hidden><p class="posterQuizResultScore" id="v"></p><p class="posterQuizCorrectCount" id="sub"></p><div id="ring"></div><div class="posterQuizVerdict"><small>あなたの判定</small><span id="tier"></span><em id="nx"></em></div><img id="pv" alt="結果の画像" style="display:block;width:100%;max-width:340px;margin:18px auto 6px;border-radius:6px"><button class="posterQuizButton shareButton" id="share">結果をシェア</button><button class="posterQuizButton restartButton" id="next">もう1回</button></section>
 <footer class="footer">Cinelva</footer></main>
 <script>(()=>{const b=document.getElementById("gMenuBtn"),d=document.getElementById("gDrawer"),m=document.getElementById("gDrawerMask"),x=document.getElementById("gDrawerClose");if(!b||!d||!m)return;const open=()=>{d.classList.add("show");m.classList.add("show")},close=()=>{d.classList.remove("show");m.classList.remove("show")};b.addEventListener("click",open);m.addEventListener("click",close);x&&x.addEventListener("click",close);document.addEventListener("keydown",e=>{if(e.key==="Escape")close()})})();</script>
 <script>fetch("/data/chain-quiz-game.json?v=20261219",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(D=>{
@@ -461,7 +461,7 @@ function illImg(ix){const im=new Image();im.src='data:image/svg+xml;charset=utf-
 function buildCard(){const cv=document.createElement('canvas'),ill=illImg(shareInfo().ix);cardFile=null;
  const render=()=>{if(!drawCard(cv,ill))return;try{$('pv').src=cv.toDataURL('image/png');cv.toBlob(b=>{if(b&&typeof File=='function')cardFile=new File([b],'cinelva-chain-quiz.png',{type:'image/png'})},'image/png')}catch(e){cardFile=null}};
  cardImgs=new Map();const settle=im=>im.complete?Promise.resolve():new Promise(r=>{im.onload=im.onerror=r});
- const ps=[settle(ill)];chain.forEach(f=>{if(FL[f][2]&&!cardImgs.has(f)){const im=new Image();im.crossOrigin='anonymous';im.src='https://image.tmdb.org/t/p/w342'+FL[f][2];cardImgs.set(f,im);ps.push(settle(im))}});
+ const ps=[settle(ill)];chain.forEach(f=>{if(FL[f][2]&&!cardImgs.has(f)){const im=new Image();im.crossOrigin='anonymous';const u='https://image.tmdb.org/t/p/w342'+FL[f][2];im.src=u;cardImgs.set(f,im);ps.push(new Promise(r=>{let done=false;const fin=()=>{if(!done){done=true;r()}};im.onload=fin;im.onerror=()=>{fetch(u,{mode:'cors',cache:'reload'}).then(x=>x.blob()).then(b=>{const im2=new Image();im2.onload=()=>{cardImgs.set(f,im2);fin()};im2.onerror=fin;im2.src=URL.createObjectURL(b)}).catch(fin)};setTimeout(fin,9000);if(im.complete&&im.naturalWidth)fin()}))}});
  render();ps[0].then(render);Promise.all(ps).then(render)}
 function snap(){const e=$('game');document.querySelectorAll('#track .fn,#track .an,#track .cord').forEach(x=>{x.style.setProperty('--dx',(Math.random()*160-80).toFixed(0)+'px');x.style.setProperty('--dy',(160+Math.random()*260).toFixed(0)+'px');x.style.setProperty('--r',(Math.random()*540-270).toFixed(0)+'deg');x.classList.add('snapP')});
  const o=document.createElement('div');o.className='snapOv';document.body.appendChild(o);e.classList.add('shake');setTimeout(()=>e.classList.remove('shake'),400);setTimeout(()=>{o.remove();over()},1500)}
@@ -471,7 +471,6 @@ function over(why){ended=true;clearInterval(tm);$('game').hidden=true;track(true
  const v=$('v');v.textContent='0 本';let k=0;const iv=setInterval(()=>{k=Math.min(streak,k+1);v.textContent=k+' 本';if(k>=streak)clearInterval(iv)},50);
  $('sub').textContent=(why?why+'　':'')+'ミス3回で終了'+(isBest&&streak?'　ベスト更新！':'');
  $('ring').innerHTML=ringSVG();buildCard();
- $('wall').innerHTML=chain.map((f,i)=>'<li>'+pimg(f)+'<p>'+FL[f][0]+'<small>'+(i==0?'スタート':brk.has(i)?'シャッフル':'出演：'+A[acts[i-1]]+(ms.has(i)?'（ミス）':''))+'</small></p></li>').join('');
  scrollTo(0,0)}
 $('hint').onclick=()=>{if(busy||ended||hintsL<1)return;const bs=[...document.querySelectorAll('.opt:not(.gone)')].filter(b=>+b.dataset.g!=q.g);if(bs.length<2)return;hintsL--;bs[Math.floor(rnd()*bs.length)].classList.add('gone');hud()};
 $('next').onclick=()=>{$('end').hidden=true;$('game').hidden=false;newGame();scrollTo(0,0)};

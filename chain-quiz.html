@@ -773,7 +773,7 @@ function drawCard(cv,ill){const W=cv.width=1080,H=cv.height=1350,c=cv.getContext
  frame(24,30,3);frame(36,24,1);
  tx('映画数珠つなぎ',W/2,106,44,'#f4f4f4',850);
  c.font='850 118px '+sans;const bw=c.measureText(String(streak)).width;c.font='850 46px '+sans;const tw=c.measureText(' 本').width,st=(W-bw-tw)/2;c.textAlign='left';tx(String(streak),st,228,118,'#e5b64d',850);tx(' 本',st+bw,228,46,'#f4f4f4',850);c.textAlign='center';
- const cx=W/2,cy=640,R=330,n=chain.length,TAU=Math.PI*2,slot=TAU*R/n,rb=Math.min(96,Math.max(18,slot*.27)),br=Math.min(9,Math.max(3.5,slot*.05)),sr=Math.min(24,Math.max(8,slot*.13));
+ const cx=W/2,cy=640,R=330,n=chain.length,TAU=Math.PI*2,slot=TAU*R/n,rb=Math.min(74,Math.max(18,slot*.27)),br=Math.min(9,Math.max(3.5,slot*.05)),sr=Math.min(24,Math.max(8,slot*.13));
  const pt=(a,r)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)],th=i=>Math.PI/2+TAU*(i+.5)/n;
  c.beginPath();c.arc(cx,cy,R+1.5,0,7);c.strokeStyle='#6e6355';c.lineWidth=6;c.stroke();c.beginPath();c.arc(cx,cy,R-1.5,0,7);c.strokeStyle='#a89a85';c.lineWidth=1.5;c.stroke();
  const bead=(x,y,r)=>{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle='#c8382c';c.fill()};
@@ -789,8 +789,14 @@ function drawCard(cv,ill){const W=cv.width=1080,H=cv.height=1350,c=cv.getContext
   c.fillStyle='#d9b45a';c.fillRect(mx-15,my+68,30,10)}
  if(ill&&ill.complete&&ill.naturalWidth)c.drawImage(ill,cx-125,cy-210,250,250);
  const nm=info.nm,L=(BRK[nm]!=null?BRK[nm]:nm.length>9?Math.ceil(nm.length/2):nm.length),ls=L<nm.length?[nm.slice(0,L),nm.slice(L)]:[nm];
- ls.forEach((t,i)=>tx(t,cx,cy+96+i*44,36,'#f4f4f4',800));
- tx('cinelva.app',W/2,1290,34,'#999',700,'Georgia,"Times New Roman",serif');return true}
+ c.strokeStyle='#b8945a';c.lineWidth=2;c.beginPath();c.moveTo(cx-150,cy+66);c.lineTo(cx-62,cy+66);c.moveTo(cx+62,cy+66);c.lineTo(cx+150,cy+66);c.stroke();
+ tx('判定',cx,cy+76,30,'#e5b64d',800);
+ ls.forEach((t,i)=>tx(t,cx,cy+126+i*46,40,'#f4f4f4',850));
+ {const lx=W/2-118,ly=1160,s=64;c.save();c.translate(lx,ly);c.beginPath();c.roundRect?c.roundRect(0,0,s,s,15):c.rect(0,0,s,s);c.fillStyle='#0a0c0f';c.fill();c.strokeStyle='#ebe3d6';c.lineWidth=2;c.stroke();c.fillStyle='#fbf6ed';c.textAlign='center';c.textBaseline='alphabetic';c.font='400 50px Georgia,"Times New Roman",serif';c.fillText('C',s/2-2,s-14);c.restore();
+  c.textAlign='left';tx('Cinelva',lx+s+18,ly+36,38,'#f4f4f4',700,'Georgia,"Times New Roman",serif');tx('cinelva.app',lx+s+18,ly+62,22,'#a8a8a8',600);c.textAlign='center'}
+ tx('Poster images: TMDB · © respective rights holders',W/2,1266,19,'#8d8d8d',500);
+ tx('出演者データ：Wikidata（CC0）。This product uses the TMDB API but is not endorsed or certified by TMDB.',W/2,1292,17,'#7a7a7a',500);
+ return true}
 function illImg(ix){const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="500" height="500">'+ZW(ix)+'</svg>');return im}
 function buildCard(){const cv=document.createElement('canvas'),ill=illImg(shareInfo().ix);cardFile=null;
  const render=()=>{if(!drawCard(cv,ill))return;try{$('pv').src=cv.toDataURL('image/png');cv.toBlob(b=>{if(b&&typeof File=='function')cardFile=new File([b],'cinelva-chain-quiz.png',{type:'image/png'})},'image/png')}catch(e){cardFile=null}};
@@ -813,5 +819,5 @@ $('share').onclick=async()=>{const t=shareInfo().text;
 newGame();
 
 }).catch(()=>{document.getElementById("game").textContent="問題を読み込めませんでした。時間をおいて再度お試しください。"});</script>
-<footer class="cinelvaLegalFooter" style="max-width:860px;margin:0 auto;padding:24px 18px 50px;color:#8b9099;font-size:12px;line-height:1.7;overflow-wrap:anywhere">出演者データ：Wikidata（CC0）。This product uses the TMDB API but is not endorsed or certified by TMDB.<br>IMAX、Dolby Cinema、Dolby Atmos、4DX、ScreenXなどの名称は各社の商標または登録商標です。Cinelvaは各社と提携・承認関係にありません。<br><a href="credits.html" style="color:#9dc8ff">Credits / Data Sources</a></footer>
+<footer class="cinelvaLegalFooter" style="max-width:860px;margin:0 auto;padding:24px 18px 50px;color:#8b9099;font-size:12px;line-height:1.7;overflow-wrap:anywhere">This product uses the TMDB API but is not endorsed or certified by TMDB.<br>IMAX、Dolby Cinema、Dolby Atmos、4DX、ScreenXなどの名称は各社の商標または登録商標です。Cinelvaは各社と提携・承認関係にありません。<br><a href="credits.html" style="color:#9dc8ff">Credits / Data Sources</a></footer>
 <script src="js/cinelva-phrase-break.js?v=20261211"></script></body></html>

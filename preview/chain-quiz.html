@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a0c0f">
-<title>映画数珠つなぎクイズ | Cinelva</title><meta name="description" content="映画の出演者をたどって、映画を数珠のようにつなげるクイズ。ミス3回まで。最後に判定が出ます。"><meta name="robots" content="noindex">
+<title>映画数珠つなぎ | Cinelva</title><meta name="description" content="映画の出演者をたどって、映画を数珠のようにつなげる映画ゲーム。ミス3回まで。最後に判定が出ます。"><meta name="robots" content="noindex">
 <meta property="og:image" content="https://cinelva.app/assets/cinelva-og.png?v=20261201-icon"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://cinelva.app/assets/cinelva-og.png?v=20261201-icon"><link rel="icon" href="/assets/cinelva-icon.png?v=20261201-icon" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261201-fullbleed"><link rel="manifest" href="/manifest.webmanifest"><link rel="stylesheet" href="/assets/theme.css?v=20261211-lock"><script src="/js/theme.js?v=20261211-drawer4"></script><script src="/js/cinelva-search-rank.js?v=20261210-perf"></script>
 <style>
 
@@ -179,7 +179,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
 .rg{opacity:0;animation:rgin .45s cubic-bezier(.3,1.6,.5,1) both;transform-box:fill-box;transform-origin:center}@keyframes rgin{from{opacity:0;transform:scale(0)}to{opacity:1;transform:none}}.rg.sw{animation:rgin .45s cubic-bezier(.3,1.6,.5,1) both,sway 3.2s 2.8s ease-in-out infinite alternate;transform-origin:50% 0}@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}.pls{opacity:0;transform-box:fill-box;transform-origin:center;animation:pls 1s ease-out both}@keyframes pls{from{opacity:.8;transform:scale(.6)}to{opacity:0;transform:scale(3)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.rg{opacity:1}}
 #nx{display:block;margin-top:10px;font-style:normal;font-size:13px;color:#d9b45a;letter-spacing:.04em}#nx b{font-size:17px;color:#ffd66b}.posterQuizVerdict small,#tier{display:none}.cast.rev .cf{opacity:.32;transition:opacity .25s,transform .25s}.cast.rev .cf.hit{opacity:1;transform:scale(1.07)}.cf.hit .fg svg{filter:drop-shadow(0 0 7px #ffd66b)}.cf.hit .nt{color:#ffd66b}.cf.hit .nt:after{content:'出演！';display:block;font-size:11px;color:#ffd66b;letter-spacing:.08em}#hint{min-height:34px;padding:4px 10px;font-size:13px;white-space:nowrap;margin-left:10px;border-color:#6b5a2a;color:var(--gold)}#hint:disabled{opacity:.4}.snapOv{position:fixed;inset:0;z-index:50;pointer-events:none;background:rgba(0,0,0,.55);animation:snF 1.6s forwards}.snapOv b{position:absolute;left:0;right:0;top:40%;text-align:center;font-size:30px;letter-spacing:.12em;color:#f4e6c8;font-weight:800;text-shadow:0 2px 12px #000;animation:snT 2s forwards}.snapOv small{display:block;margin-top:6px;font-size:13px;letter-spacing:.08em;font-weight:600;color:#d8c9a4}@keyframes snF{0%{opacity:0}12%{opacity:1}85%{opacity:1}100%{opacity:0}}@keyframes snT{0%{opacity:0;transform:scale(1.4)}22%{opacity:1;transform:scale(1)}85%{opacity:1}100%{opacity:0}}.snapP{animation:snP 1.3s cubic-bezier(.3,.1,.7,1) forwards!important;position:relative}@keyframes snP{0%{transform:none;opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
-</style><style id="cls-guard">main{min-height:100vh}</style>
+.gSub{margin:2px 0 0;font-size:12px;color:var(--muted);letter-spacing:.04em}</style><style id="cls-guard">main{min-height:100vh}</style>
 <style id="pc-poster-fit">@media(min-width:621px){.posterQuizContent{grid-template-columns:clamp(200px,calc((100svh - 300px)*.667),300px) minmax(0,1fr)}}</style>
 </head><body>
 <header class="gTop"><div class="wrap gNav">
@@ -207,7 +207,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
  <a href="/feedback.html">ご意見・ご要望</a>
 </aside>
 
-<main class="posterMain"><section class="posterHero"><h1>映画数珠つなぎクイズ</h1></section>
+<main class="posterMain"><section class="posterHero"><h1>映画数珠つなぎ</h1><p class="gSub">出演者でつなぐ映画ゲーム</p></section>
 <section id="game"><div class="posterQuizTop"><span>つながった <span class="posterQuizScore" id="st">0</span> 本</span><span class="hudR"><span id="lvh" aria-label="ライフ"></span></span></div>
 <div class="posterQuizProgress" id="seg"></div>
 <div id="track"></div><div id="cq"></div>
@@ -427,7 +427,7 @@ function ringSVG(){const n=chain.length,cx=180,cy=160,R=128,TAU=Math.PI*2,slot=T
  return o}
 let cardFile=null,cardImgs=new Map();
 function shareInfo(){const ix=RANKS.findIndex(x=>x[2]==TIER(streak)[1]),nm=RANKS[ix][2];const nxt='';
- return {ix,nm,nxt,text:'『映画数珠つなぎクイズ』'+streak+'本つながった🔗\n判定は「'+nm+'」\n#映画数珠つなぎクイズ #Cinelva\nhttps://cinelva.app/'}}
+ return {ix,nm,nxt,text:'『映画数珠つなぎ』'+streak+'本つながった🔗\n判定は「'+nm+'」\n#映画数珠つなぎ #Cinelva\nhttps://cinelva.app/'}}
 function ctxStar(c,x,y,r){const pts=(a,b)=>{c.beginPath();for(let i=0;i<10;i++){const rr=i%2?b:a,t=-Math.PI/2+i*Math.PI/5;i?c.lineTo(x+rr*Math.cos(t),y+rr*Math.sin(t)):c.moveTo(x+rr*Math.cos(t),y+rr*Math.sin(t))}c.closePath()};
  pts(r,r*.44);c.fillStyle='#d9b45a';c.fill();pts(r*.86,r*.37);c.fillStyle='#c2506b';c.fill();c.beginPath();c.arc(x,y,r*.2,0,7);c.fillStyle='#d9b45a';c.fill()}
 function drawCard(cv,ill){const W=cv.width=1080,H=cv.height=1350,c=cv.getContext('2d');if(!c)return false;
@@ -436,7 +436,7 @@ function drawCard(cv,ill){const W=cv.width=1080,H=cv.height=1350,c=cv.getContext
  c.fillStyle='#090909';c.fillRect(0,0,W,H);c.textAlign='center';c.textBaseline='alphabetic';
  const frame=(i,st,lw)=>{const l=i,t=i,r=W-i,b=H-i;c.beginPath();[[l+st,t],[r-st,t],[r-st,t+st],[r,t+st],[r,b-st],[r-st,b-st],[r-st,b],[l+st,b],[l+st,b-st],[l,b-st],[l,t+st],[l+st,t+st]].forEach(([x,y],k)=>k?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.strokeStyle='#b8945a';c.lineWidth=lw;c.stroke()};
  frame(24,30,3);frame(36,24,1);
- tx('映画数珠つなぎクイズ',W/2,106,44,'#f4f4f4',850);
+ tx('映画数珠つなぎ',W/2,106,44,'#f4f4f4',850);
  c.font='850 118px '+sans;const bw=c.measureText(String(streak)).width;c.font='850 46px '+sans;const tw=c.measureText(' 本').width,st=(W-bw-tw)/2;c.textAlign='left';tx(String(streak),st,228,118,'#e5b64d',850);tx(' 本',st+bw,228,46,'#f4f4f4',850);c.textAlign='center';
  const cx=W/2,cy=640,R=330,n=chain.length,TAU=Math.PI*2,slot=TAU*R/n,rb=Math.min(96,Math.max(18,slot*.27)),br=Math.min(9,Math.max(3.5,slot*.05)),sr=Math.min(24,Math.max(8,slot*.13));
  const pt=(a,r)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)],th=i=>Math.PI/2+TAU*(i+.5)/n;

@@ -8,7 +8,7 @@ test('Cloudflare Pages headers and redirects are read from their deployed files'
  assert.equal(headers['x-content-type-options'],'nosniff');
  assert.equal(headers['referrer-policy'],'strict-origin');
  assert.ok(headers['content-security-policy'].includes('https://cinelva-api.vongole-bianco-7.workers.dev'));
- assert.deepEqual(config.headers.slice(1).map(group=>group.source),['/poster-quiz.html','/poster-quiz']);
+ assert.deepEqual(config.headers.slice(1).map(group=>group.source),['/poster-quiz.html','/poster-quiz','/chain-quiz.html','/chain-quiz']);
  assert.ok(config.headers.slice(1).every(group=>group.headers.some(header=>header.key==='Cache-Control'&&header.value==='no-cache, must-revalidate')));
  assert.deepEqual(config.redirects,[{source:'/best10',destination:'/my-best10',permanent:false},{source:'/best10/',destination:'/my-best10',permanent:false},{source:'/cinelva/:path*',destination:'/:splat',permanent:false},{source:'/streaming.html',destination:'/discover.html?view=streaming',permanent:true},{source:'/streaming',destination:'/discover?view=streaming',permanent:true},{source:'/preview/ocean',destination:'/my-cinelva/',permanent:true},{source:'/preview/ocean/:path*',destination:'/my-cinelva/',permanent:true},{source:'/vivant-diagnosis.html',destination:'/house-diagnosis',permanent:true},{source:'/vivant-diagnosis',destination:'/house-diagnosis',permanent:true}]);
 });

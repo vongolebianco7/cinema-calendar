@@ -641,7 +641,7 @@ const CHI=(x,y,s,o)=>`<g transform="translate(${x} ${y}) scale(${s})">`+(o.back|
 `<rect x="-14" y="-10" width="10" height="12" rx="4" fill="${K}"/><rect x="4" y="-10" width="10" height="12" rx="4" fill="${K}"/><ellipse cx="-9" cy="2" rx="9" ry="4" fill="${K}"/><ellipse cx="9" cy="2" rx="9" ry="4" fill="${K}"/>`+
 `<path d="M-22 -8Q-24 -58 0 -60Q24 -58 22 -8Z" fill="${K}"/>`+LIM(o.la||[[-20,-48],[-34,-34],[-38,-20]],9,7)+LIM(o.ra||[[20,-48],[34,-34],[38,-20]],9,7)+
 (o.pre||'')+`<circle cy="-92" r="34" fill="${K}"/>`+(o.head||'')+
-`<ellipse cx="-12" cy="-94" rx="6" ry="7.5" fill="${GD}"/><ellipse cx="12" cy="-94" rx="6" ry="7.5" fill="${GD}"/><circle cx="-11" cy="-93" r="2.6" fill="${K}"/><circle cx="13" cy="-93" r="2.6" fill="${K}"/><path d="M-9 -78Q0 -70 9 -78" fill="none" stroke="${GD}" stroke-width="2.6" stroke-linecap="round"/>`+(o.extra||'')+`</g>`;
+``+(o.extra||'')+`</g>`;
 // cute original henchmen
 N[9]=MOON+WAVE+
 [[66,.9,-1],[150,1.05,1],[236,.9,-1]].map(([x,s,d],i)=>CHI(x,258,s,{ra:i==1?[[20,-48],[40,-60],[44,-84]]:undefined,
@@ -651,12 +651,12 @@ N[9]=MOON+WAVE+
 N[11]=MOON+WAVE+
 CHI(100,258,1.12,{ra:[[20,-48],[40,-66],[34,-90]],
  pre:`<ellipse cx="-14" cy="-134" rx="9" ry="30" transform="rotate(-10 -14 -134)" fill="${K}"/><ellipse cx="14" cy="-134" rx="9" ry="30" transform="rotate(10 14 -134)" fill="${K}"/><ellipse cx="-14" cy="-132" rx="3.6" ry="19" transform="rotate(-10 -14 -132)" fill="${GD}" opacity=".6"/><ellipse cx="14" cy="-132" rx="3.6" ry="19" transform="rotate(10 14 -132)" fill="${GD}" opacity=".6"/>`,
- head:`<path d="M-2 -86L2 -86L0 -83Z" fill="${GD}"/>`,
+ 
  extra:`<path d="M0 -42L4 -33L13 -33L6 -27L9 -18L0 -24L-9 -18L-6 -27L-13 -33L-4 -33Z" fill="${GD}"/>`})+
 CHI(192,258,1.0,{la:[[-20,-48],[-38,-40],[-24,-26]],ra:[[20,-48],[38,-40],[24,-26]],
  back:`<path d="M16 -20Q70 -28 78 -62Q82 -34 62 -8Q40 8 18 -4Z" fill="${K}"/><path d="M72 -48Q80 -50 78 -62Q82 -34 72 -26Z" fill="${MO}"/>`,
  pre:`<path d="M-30 -112L-26 -152L-6 -122Z M30 -112L26 -152L6 -122Z" fill="${K}"/>`,
- head:`<ellipse cx="0" cy="-80" rx="19" ry="13" fill="${MO}"/><path d="M-3 -88H3L0 -84Z" fill="${K}"/><path d="M-30 -104L-33 -112M30 -104L33 -112" stroke="${K}" stroke-width="3"/>`,
+ 
  extra:`<path d="M0 -42L4 -33L13 -33L6 -27L9 -18L0 -24L-9 -18L-6 -27L-13 -33L-4 -33Z" fill="${GD}"/>`});
 // singing in the rain man at lamppost
 N[18]=MOON+`<g stroke="${GD}" stroke-width="2" stroke-linecap="round" opacity=".7">${[...Array(16)].map((_,i)=>`<path d="M${20+i*17} ${30+(i*37)%90}l-8 18"/>`).join('')}</g>`+WAVE+

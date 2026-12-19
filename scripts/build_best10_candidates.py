@@ -51,6 +51,21 @@ def load(path: str):
     return json.loads((ROOT / path).read_text(encoding="utf-8"))
 
 
+RECENT_DAYS = 30
+POPULARITY_VOTES = 10
+
+
+def recent_rank(votes: float, date: str, today: dt.date, popularity: float) -> float:
+    """Vote count, raised for big releases of the last RECENT_DAYS whose votes have not built up yet."""
+    try:
+        age = (today - dt.date.fromisoformat(date)).days
+    except ValueError:
+        return votes
+    if 0 <= age <= RECENT_DAYS and popularity > 0:
+        return max(votes, popularity * POPULARITY_VOTES)
+    return votes
+
+
 def collect(today: dt.date) -> dict[str, list[dict]]:
     years: dict[str, dict[str, dict]] = {}
 
@@ -71,7 +86,15 @@ def collect(today: dt.date) -> dict[str, list[dict]]:
             add(film(row.get("tmdbId"), row.get("title"), str(year), str(row.get("tmdb_release_date") or "")[:10],
                      original_title=row.get("original_title"), poster=row.get("poster"), rank=1_000_000 - i))
 
-    # Theatrical releases already open, by TMDB vote count.
+    # Theatrical releases already open, by TMDB vote count. A release from the last RECENT_DAYS has
+    # not had time to collect votes, so a big new one (judged by TMDB popularity among the films now
+    # playing in Japan) is ranked as if it had POPULARITY_VOTES votes per popularity point.
+    popularity: dict[str, float] = {}
+    try:
+        for row in load("data/now_playing.json").get("movies", []):
+            popularity[str(row.get("tmdbId") or row.get("id"))] = float(row.get("popularity") or 0)
+    except (OSError, ValueError):
+        pass
     source = load("data/movies.json")
     for movie in source["movies"] if isinstance(source, dict) else source:
         date = str(movie.get("date") or "")[:10]
@@ -79,7 +102,7 @@ def collect(today: dt.date) -> dict[str, list[dict]]:
             continue
         add(film(movie.get("id"), movie.get("title"), date[:4], date, original_title=movie.get("original_title"),
                  poster=movie.get("poster"), director=movie.get("director"), runtime=movie.get("runtime"),
-                 rank=float(movie.get("votes") or 0)))
+                 rank=recent_rank(float(movie.get("votes") or 0), date, today, popularity.get(str(movie.get("id")), 0.0))))
 
     # Popular films of each year from the decade rankings.
     for path in sorted((ROOT / "data/rankings").glob("*.json")):

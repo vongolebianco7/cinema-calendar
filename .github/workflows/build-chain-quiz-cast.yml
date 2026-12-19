@@ -27,9 +27,20 @@ jobs:
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: python scripts/build_chain_quiz_cast.py --films "${{ inputs.films }}"
+      - name: Keep a copy of the snapshot as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: chain-quiz-cast
+          path: data/chain-quiz-cast.json
       - name: Commit the snapshot to the selected branch
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add data/chain-quiz-cast.json
-          if git diff --cached --quiet; then echo 'No change'; else git commit -m 'Refresh chain quiz cast snapshot' && git push; fi
+          if git diff --cached --quiet; then echo 'No change'; exit 0; fi
+          git commit -m 'Refresh chain quiz cast snapshot'
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0
+            sleep $((attempt * 5))
+          done
+          exit 1

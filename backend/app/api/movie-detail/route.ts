@@ -2,6 +2,7 @@ import FilmMedium from "../../../../js/cinelva-film-medium.js";
 const { isFilmMedium, filmMediumMetadata } = FilmMedium;
 import PersonNameJa from "../../../../js/cinelva-person-name-ja.js";
 import { json, rateLimited, options } from "../../../lib/http";
+import { pickPoster } from "../../../lib/poster-pick";
 import featureIndex from "../../../../data/director-feature-index.json";
 export const dynamic="force-dynamic";
 const BASE="https://api.themoviedb.org/3";
@@ -17,9 +18,9 @@ export async function GET(request:Request){const limited=rateLimited(request,60)
   const headers=auth(url);if(!headers)return json({error:"TMDB not configured"},{status:503});
   const r=await fetch(url,{headers,next:{revalidate:86400}});if(!r.ok)return json({error:"movie not found"},{status:r.status});
   const m:any=await r.json();
-  /* Language variants of the poster (Japanese / English release art), best-voted per language. */
-  if(postersView){const ps:any[]=m.images?.posters||[];const best=(lang:string)=>ps.filter((x:any)=>x.iso_639_1===lang&&x.file_path).sort((a:any,b:any)=>(b.vote_average||0)-(a.vote_average||0))[0]?.file_path||null;
-   return json({movie:{id:m.id,tmdbId:m.id,original_language:m.original_language||null,posters:{ja:best("ja"),en:best("en")}}})}
+  /* Language variants of the poster (Japanese / English release art): the most voted one per language. posterRule marks this rule so clients can ignore answers cached under the old one. */
+  if(postersView){const ps:any[]=m.images?.posters||[];
+   return json({movie:{id:m.id,tmdbId:m.id,original_language:m.original_language||null,posterRule:2,posters:{ja:pickPoster(ps,"ja"),en:pickPoster(ps,"en")}}})}
   if(posterOnly)return json({movie:{
    id:m.id,tmdbId:m.id,title:m.title,original_title:m.original_title,
    release_date:m.release_date,year:(m.release_date||"").slice(0,4),runtime:m.runtime||null,score:m.vote_average,votes:m.vote_count,

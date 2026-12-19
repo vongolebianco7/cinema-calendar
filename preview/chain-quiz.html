@@ -708,6 +708,25 @@ LIM([[-15,-124],[-34,-98],[-26,-70]],13,10)+LIM([[15,-124],[40,-134],[58,-160]],
 `<path d="M-17 -164Q0 -158 17 -164L3 -194Q1 -200 -3 -198Z" fill="${K}"/><ellipse cx="0" cy="-163" rx="21" ry="4.5" fill="${K}"/>`+
 `<path d="M58 -160L80 -194" stroke="${K}" stroke-width="3.6" stroke-linecap="round"/><circle cx="83" cy="-199" r="5.5" fill="${GD}"/><g stroke="${GD}" stroke-width="2.2" stroke-linecap="round"><path d="M83 -214V-208M97 -204l-5 4M99 -192l-6 0M69 -206l5 4"/></g>`+
 `</g>`;
+
+N[0]=MOON+
+`<g opacity=".3">`+
+`<path d="M20 262V204Q150 182 290 204V262Z" fill="${K}"/>`+
+[[58,26,156],[104,34,118],[196,28,148],[240,36,112],[276,22,160]].map(([x,w,top])=>TW(x,w,top)).join('')+
+`<path d="M132 204V128L150 100L168 128V204Z" fill="${K}"/><path d="M128 128L150 70L172 128Z" fill="${K}"/>`+
+`</g>`+
+`<g fill="${GD}" opacity=".9">${[[58,176],[104,150],[104,182],[196,172],[240,150],[240,184],[276,182],[145,150],[145,176]].map(([x,y])=>`<rect x="${x-2}" y="${y}" width="4" height="8"/>`).join('')}</g>`+WAVE+
+`<g transform="translate(150 262) scale(1.08)">`+
+`<path d="M60 0V-190" stroke="${K}" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="-198" r="9" fill="${GD}"/><circle cx="60" cy="-198" r="15" fill="none" stroke="${GD}" stroke-width="2" opacity=".7"/>`+
+LIM([[-22,-126],[-42,-96],[-38,-62]],15,11)+LIM([[22,-126],[46,-108],[58,-90]],15,11)+
+`<path d="M-24 -128Q0 -142 24 -128L46 0H-46Z" fill="${K}"/>`+
+`<path d="M-9 -136L0 -108L9 -136" fill="none" stroke="${GD}" stroke-width="2.2"/><path d="M-22 -70H22" stroke="${GD}" stroke-width="3"/>`+
+`<circle cx="58" cy="-88" r="6.5" fill="${K}"/>`+
+`<rect x="-5" y="-148" width="10" height="14" fill="${K}"/><ellipse cx="0" cy="-156" rx="11.5" ry="14" fill="${K}"/>`+
+`<path d="M-11 -160Q-22 -130 -16 -90Q-12 -120 -8 -146Z M11 -160Q22 -130 16 -90Q12 -120 8 -146Z" fill="${MO}"/>`+
+`<path d="M-10 -148Q0 -138 10 -148L13 -100Q7 -66 0 -42Q-7 -66 -13 -100Z" fill="${MO}" stroke="${K}" stroke-width="1"/>`+
+`<path d="M-18 -166Q0 -160 18 -166L4 -198Q1 -204 -3 -201Z" fill="${K}"/><ellipse cx="0" cy="-165" rx="22" ry="4.6" fill="${K}"/>`+
+`</g>`;
 for(const k in N)ILL2[+k]=N[k];
 return [0,1,7,2,18,17,15,5,6,11,8,9,10].map(i=>ILL2[i]);
 

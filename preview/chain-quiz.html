@@ -530,12 +530,12 @@ const MAN=(x,y,s,o)=>{o=o||{};const L=o.long,hl=o.hand||[30,-70],el=o.elbow||[30
  `<path d="M-19 -130Q0 -140 19 -130L21 -80L${L?27:23} ${L?-12:-38}L${L?-27:-23} ${L?-12:-38}L-21 -80Z" fill="${K}"/><path d="M-5 -134H5L4 -142H-4Z" fill="${K}"/><ellipse cx="0" cy="-150" rx="10.5" ry="12.5" fill="${K}"/>`+
  (o.tie===0?'':`<path d="M-7 -130L0 -108L7 -130L0 -124Z" fill="${GD}"/>`)+(o.extra||'')+`</g>`};
 // 5 umbrella gentleman
-N[5]=MOON+WAVE+MAN(112,262,1.12,{hand:[34,-66],elbow:[32,-96],lhand:[-28,-60],extra:`<path d="M34 -72V-4" stroke="${K}" stroke-width="5" stroke-linecap="round"/><path d="M34 -72Q34 -86 22 -84" stroke="${K}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-12 -128Q-24 -96 -14 -76" stroke="${GD}" stroke-width="2.4" fill="none"/>`})+
+N[5]=MOON+WAVE+MAN(150,262,1.12,{hand:[34,-66],elbow:[32,-96],lhand:[-28,-60],extra:`<path d="M34 -72V-4" stroke="${K}" stroke-width="5" stroke-linecap="round"/><path d="M34 -72Q34 -86 22 -84" stroke="${K}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-12 -128Q-24 -96 -14 -76" stroke="${GD}" stroke-width="2.4" fill="none"/>`})+
 ``;
 // 6 hitman + girl + plant
 N[6]=MOON+WAVE+
 `<g transform="translate(206 250) scale(.9)"><path d="M-30 0L-24 -42H24L30 0Z" fill="${K}"/><rect x="-28" y="-50" width="56" height="10" rx="3" fill="${K}" stroke="${GD}" stroke-width="2"/><path d="M0 -50C-56 -56 -64 -110 -40 -146C-12 -124 -2 -86 0 -50ZM0 -50C56 -56 64 -110 40 -146C12 -124 2 -86 0 -50ZM0 -50C-18 -96 -10 -140 0 -176C10 -140 18 -96 0 -50Z" fill="${K}"/></g>`+
-MAN(88,262,1.1,{long:1,hand:[-27,-30],lhand:[-27,-30],elbow:[-30,-90],extra:`<rect x="-42" y="-34" width="22" height="30" rx="3" fill="${K}"/>`})+MAN(142,262,.6,{tie:0,long:1,hand:[24,-62],elbow:[26,-90],lhand:[-22,-64]});
+MAN(66,262,1.1,{long:1,hand:[-27,-30],lhand:[-27,-30],elbow:[-30,-90],extra:`<rect x="-42" y="-34" width="22" height="30" rx="3" fill="${K}"/>`})+MAN(142,262,.6,{tie:0,long:1,hand:[24,-62],elbow:[26,-90],lhand:[-22,-64]});
 // 7 princess + gelato + arches
 N[7]=MOON+`<path d="M0 262V190H300V262Z" fill="${K}" opacity=".3"/>`+[0,1,2,3,4,5].map(i=>`<path d="M${4+i*52} 262V222Q${4+i*52} 202 ${28+i*52} 202Q${52+i*52} 202 ${52+i*52} 222V262Z" fill="${MO}" opacity=".55"/>`).join('')+WAVE+
 `<g transform="translate(150 262) scale(1.15)">${LIM([[14,-126],[32,-150],[40,-178]],10,7)}${LIM([[-14,-126],[-26,-100],[-14,-80]],10,7)}<path d="M-14 -130Q0 -138 14 -130L10 -98L54 -4Q0 10 -54 -4L-10 -98Z" fill="${K}"/><path d="M-4 -134H4L3 -140H-3Z" fill="${K}"/><ellipse cy="-150" rx="10" ry="12" fill="${K}"/><path d="M-9 -161L-6 -172L-2 -164L0 -175L2 -164L6 -172L9 -161Z" fill="${K}"/><path d="M34 -186L48 -186L41 -164Z" fill="${K}"/><circle cx="35" cy="-194" r="8" fill="${K}"/><circle cx="47" cy="-196" r="7" fill="${K}"/><circle cx="40" cy="-204" r="6" fill="${K}"/></g>`;
@@ -666,6 +666,28 @@ N[18]=MOON+`<g stroke="${GD}" stroke-width="2" stroke-linecap="round" opacity=".
 `<rect x="203" y="86" width="6" height="176" fill="${K}"/><rect x="194" y="248" width="24" height="14" rx="3" fill="${K}"/><path d="M190 82H222L216 66H196Z" fill="${K}"/><rect x="198" y="52" width="16" height="16" rx="4" fill="${GD}"/><path d="M206 52L206 44" stroke="${K}" stroke-width="4"/>`+
 MAN(150,262,1.0,{tie:0,hand:[54,-116],elbow:[36,-126],lhand:[-30,-168],extra:`<path d="M-62 -178Q-30 -214 2 -178Z" fill="${K}"/><path d="M-30 -178V-160" stroke="${K}" stroke-width="3"/>`})+
 `<g stroke="${GD}" stroke-width="2.4" fill="none" opacity=".8"><ellipse cx="120" cy="262" rx="30" ry="5"/><ellipse cx="60" cy="268" rx="20" ry="4"/></g>`;
+
+// plant (recognisable) + hitman & girl
+const LF=(x,y,a,L,W)=>`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M0 0C${W} ${-L*.28} ${W} ${-L*.72} 0 ${-L}C${-W} ${-L*.72} ${-W} ${-L*.28} 0 0Z" fill="${K}"/><path d="M0 -6V${-L+10}" stroke="${GD}" stroke-width="1.8" opacity=".85"/>${[.3,.5,.7].map(f=>`<path d="M0 ${-L*f}l${W*.62} ${-L*.1}M0 ${-L*f}l${-W*.62} ${-L*.1}" stroke="${GD}" stroke-width="1.1" opacity=".55"/>`).join('')}</g>`;
+N[6]=MOON+WAVE+
+`<g transform="translate(214 262) scale(.92)">`+
+[[-62,80,30],[-34,104,32],[0,126,34],[34,104,32],[62,80,30]].map(([a,L,W])=>LF(0,-54,a,L,W)).join('')+
+`<path d="M-34 0L-28 -52H28L34 0Z" fill="${K}" stroke="${GD}" stroke-width="2"/><rect x="-32" y="-60" width="64" height="12" rx="4" fill="${K}" stroke="${GD}" stroke-width="2"/></g>`+
+MAN(66,262,1.1,{long:1,hand:[-27,-30],lhand:[-27,-30],elbow:[-30,-90],extra:`<rect x="-42" y="-34" width="22" height="30" rx="3" fill="${K}"/>`})+MAN(116,262,.6,{tie:0,long:1,hand:[24,-62],elbow:[26,-90],lhand:[-22,-64]});
+// shorter corn henchmen
+N[9]=MOON+WAVE+
+[[70,.95,0],[150,1.1,1],[232,.95,0]].map(([x,s,w])=>`<g transform="translate(${x} 258) scale(${s})">`+
+`<rect x="-14" y="-12" width="9" height="14" rx="4" fill="${K}"/><rect x="5" y="-12" width="9" height="14" rx="4" fill="${K}"/><ellipse cx="-10" cy="2" rx="9" ry="4" fill="${K}"/><ellipse cx="10" cy="2" rx="9" ry="4" fill="${K}"/>`+
+LIM([[-26,-62],[-44,-50],[-48,-32]],9,7)+LIM(w?[[26,-62],[46,-78],[48,-104]]:[[26,-62],[44,-50],[48,-32]],9,7)+
+`<path d="M0 -112C32 -112 36 -74 32 -46C30 -24 15 -14 0 -14C-15 -14 -30 -24 -32 -46C-36 -74 -32 -112 0 -112Z" fill="${K}"/>`+
+`<path d="M-24 -104Q0 -136 24 -104Z" fill="${K}" stroke="${GD}" stroke-width="2.6"/><rect x="-30" y="-108" width="60" height="8" rx="4" fill="${K}"/>`+
+`</g>`).join('');
+// burglars with traps
+N[10]=MOON+WAVE+
+[[60,240],[92,254],[132,246],[54,258]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5.5" fill="${K}" stroke="${GD}" stroke-width="2"/>`).join('')+
+`<g transform="translate(112 262) rotate(-24)">`+MAN(0,0,.95,{tie:0,hand:[-48,-166],elbow:[-30,-140],lhand:[50,-150],extra:`<path d="M-15 -156Q0 -178 15 -156Z" fill="${K}"/><rect x="-11" y="-153" width="22" height="4" fill="${GD}"/>`+[-112,-100,-88,-76,-64].map(y=>`<rect x="-20" y="${y}" width="40" height="3.4" fill="${GD}"/>`).join('')})+`</g>`+
+MAN(214,262,1.0,{tie:0,hand:[14,-178],elbow:[24,-150],lhand:[-14,-178],extra:`<path d="M-17 -196L17 -196L13 -166L-13 -166Z" fill="${K}" stroke="${GD}" stroke-width="2.4"/><path d="M-19 -198H19" stroke="${GD}" stroke-width="3"/><path d="M-10 -166V-148M0 -166V-140M9 -166V-152" stroke="${GD}" stroke-width="2.6" stroke-linecap="round"/>`+[-110,-98,-86,-74,-62].map(y=>`<rect x="-20" y="${y}" width="40" height="3.4" fill="${GD}"/>`).join('')})+
+`<g fill="${GD}">${[[180,66,9],[246,60,7],[214,34,8]].map(([x,y,r])=>`<path d="M${x} ${y-r}l${r*.3} ${r*.7}l${r*.8} ${r*.1}l${-r*.6} ${r*.5}l${r*.2} ${r*.8}l${-r*.7}${-r*.4}l${-r*.7} ${r*.4}l${r*.2}${-r*.8}l${-r*.6}${-r*.5}l${r*.8}${-r*.1}z"/>`).join('')}</g>`;
 for(const k in N)ILL2[+k]=N[k];
 return [0,1,7,2,18,17,15,5,6,11,8,9,10].map(i=>ILL2[i]);
 

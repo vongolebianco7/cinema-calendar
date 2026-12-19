@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-18T22:21:49.226Z",
+  "generated_at": "2026-12-19T06:32:03.703Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -16,8 +16,8 @@
       "coverage": "Japan observations for configured providers; 7-day UI freshness is evaluated per movie checked_at. Successful observations become due after6days; daily capacity adapts from60 to200 with a hard cap and six-minute batch deadline, proportional to the eligible catalogue. API failures and overflow remain explicit; not a complete provider catalogue.",
       "observations": {
         "total": 14969,
-        "fresh": 11958,
-        "stale": 3011,
+        "fresh": 10210,
+        "stale": 4759,
         "unknown": 0
       }
     },
@@ -41,7 +41,7 @@
       "status": "automated",
       "source": "Netflix・Amazon Japan・Apple TV Pressの公式RSS/Atom",
       "source_url": null,
-      "source_observed_at": "2026-12-18T06:48:13.786Z",
+      "source_observed_at": "2026-12-19T06:32:03.479Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/refresh-official-streaming.yml",
@@ -183,7 +183,7 @@
       "source_url": null,
       "source_observed_at": "2026-12-05T00:00:00.000Z",
       "max_age_hours": 336,
-      "freshness": "within_window",
+      "freshness": "stale",
       "workflow": ".github/workflows/update-film-events.yml",
       "trigger": "手動実行。既存の確認済み入力を統合するのみで、外部情報は取得しない。",
       "coverage": "登録済みイベントのみ。全国全イベントを網羅しない。",
@@ -225,7 +225,7 @@
       "source_url": null,
       "source_observed_at": "2026-12-05T00:00:00.000Z",
       "max_age_hours": 336,
-      "freshness": "within_window",
+      "freshness": "stale",
       "workflow": ".github/workflows/update-movies.yml",
       "trigger": "作品情報を日次照合。上映イベントの新規取得は手動。",
       "coverage": "記録済みの確認済みイベントのみ。全国全件を網羅しない。",

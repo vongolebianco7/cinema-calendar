@@ -301,7 +301,7 @@ function fly(){return new Promise(res=>{const src=document.querySelector('.opt.o
  requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transform='translate('+(b.left-a.left)+'px,'+(b.top-a.top)+'px) scale('+(b.width/a.width)+')'}));setTimeout(()=>{c.remove();res()},620)})}
 function confetti(x,y,n,spread){const pal=['#ffd66b','#e5b64d','#d96b5f','#5d9bd5','#69b578','#fff3cf'];for(let i=0;i<n;i++){const p=document.createElement('i'),sz=6+Math.random()*8,an=Math.random()*6.283,ds=(spread||160)*(.4+Math.random());p.style.cssText='position:fixed;left:'+x+'px;top:'+y+'px;width:'+sz+'px;height:'+(sz*(Math.random()<.5?1:.45))+'px;background:'+pal[i%6]+';border-radius:'+(i%4?'1px':'50%')+';pointer-events:none;z-index:60';document.body.append(p);
  p.animate([{transform:'translate(-50%,-50%) rotate(0)',opacity:1},{transform:'translate(calc(-50% + '+Math.cos(an)*ds+'px),calc(-50% + '+(Math.sin(an)*ds-40)+'px)) rotate('+(Math.random()*720-360)+'deg)',opacity:1,offset:.45},{transform:'translate(calc(-50% + '+Math.cos(an)*ds*1.2+'px),calc(-50% + '+(Math.sin(an)*ds+260)+'px)) rotate('+(Math.random()*900)+'deg)',opacity:0}],{duration:1500+Math.random()*900,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>p.remove()}}
-const RANKS=[[50,'perfect','宝石を集める宇宙の支配者'],[42,'perfect','戻ることに定評のある未来のロボット'],[36,'great','数年ごとに集まるヒーローたち'],[30,'great','超能力学園の校長'],[25,'great','スパイが得意な仕立て屋'],[20,'good','観葉植物を愛する殺し屋'],[16,'good','ローマで1日遊ぶ王女'],[12,'good','動物街の新米警察官'],[8,'close','BGMと共に来る巨大ザメ'],[4,'close','悪党に仕える小さな手下'],[0,'miss','罠だらけの家の泥棒コンビ']];
+const RANKS=[[50,'perfect','魔法学校を見守る長い髭の老魔法使い'],[42,'perfect','戻ることに定評のある未来のロボット'],[36,'great','数年ごとに集まるヒーローたち'],[30,'great','渋滞の高速道路で踊り出す人たち'],[25,'great','スパイが得意な仕立て屋'],[20,'good','観葉植物を愛する殺し屋'],[16,'good','ローマで1日遊ぶ王女'],[12,'good','動物街の新米警察官'],[8,'close','BGMと共に来る巨大ザメ'],[4,'close','悪党に仕える小さな手下'],[0,'miss','罠だらけの家の泥棒コンビ']];
 const TIER=n=>{const r=RANKS.find(x=>n>=x[0]);return [r[1],r[2]]};
 const G='<defs><radialGradient id="ig" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#fbe3a0"/><stop offset=".65" stop-color="#d4ac55"/><stop offset="1" stop-color="#8a6a2a"/></radialGradient><clipPath id="ic"><circle cx="50" cy="50" r="50"/></clipPath></defs>';
 const gem=(x,y,r,c)=>'<polygon points="'+x+','+(y-r)+' '+(x+r*.75)+','+y+' '+x+','+(y+r*1.1)+' '+(x-r*.75)+','+y+'" fill="'+c+'" stroke="#0b0b0c" stroke-width="1.2"/><polygon points="'+x+','+(y-r)+' '+(x+r*.75)+','+y+' '+x+','+y+'" fill="#fff" opacity=".35"/>';
@@ -595,15 +595,29 @@ for(const k in N)ILL2[+k]=N[k];
 
 N[10]=MOON+`<path d="M150 0V70" stroke="${K}" stroke-width="3"/><path d="M130 66H170L162 98H138Z" fill="${K}"/><path d="M138 78H162" stroke="${GD}" stroke-width="2.5"/>`+WAVE+
 [[84,1],[216,-1]].map(([x,d])=>`<g transform="translate(${x} 262) scale(${d} 1)">`+MAN(0,0,.98,{tie:0,hand:[34,-146],elbow:[34,-120],lhand:[-30,-72],extra:`<path d="M-15 -156Q0 -176 15 -156Z" fill="${K}"/><rect x="-6" y="-156" width="12" height="5" fill="${GD}"/>`+[-110,-98,-86,-74,-62].map(y=>`<rect x="-20" y="${y}" width="40" height="3.4" fill="${GD}"/>`).join('')+`<rect x="-10" y="-153" width="20" height="4" fill="${GD}"/>`})+`</g>`).join('');
+N[0]=MOON+WAVE+
+MUS(140,262,1.05,{head:`<path d="M-14 -166Q0 -176 14 -166L14 -142Q14 -132 0 -128Q-14 -132 -14 -142Z" fill="${K}"/><path d="M-10 -154H10L8 -148H-8Z" fill="${GD}"/><path d="M-26 -124Q-40 -128 -42 -116L-34 -104L-20 -110Z M26 -124Q40 -128 42 -116L34 -104L20 -110Z" fill="${K}"/>`,
+arms:LIM([[-34,-120],[-52,-94],[-46,-66]],21,16)+`<circle cx="-46" cy="-60" r="10" fill="${K}"/>`+LIM([[34,-120],[62,-124],[98,-124]],21,16)+`<g transform="translate(106 -124)"><circle r="15" fill="${K}"/><circle r="9" fill="${GD}"/><circle r="4" fill="${MO}"/></g><g stroke="${GD}" stroke-width="2.4" stroke-linecap="round" opacity=".9"><path d="M128 -142l14 -8M130 -124h18M128 -106l14 8"/></g>`,
+extra:`<g transform="translate(0 -96)"><circle r="12" fill="${K}" stroke="${GD}" stroke-width="2.4"/><circle r="6" fill="${GD}"/></g><path d="M-22 -50H22" stroke="${GD}" stroke-width="2.2"/>`});
+N[0]=MOON+
+`<g fill="${K}" opacity=".5"><rect x="214" y="150" width="16" height="112"/><path d="M212 150L222 122L232 150Z"/><rect x="238" y="176" width="22" height="86"/><path d="M236 176L249 148L262 176Z"/><rect x="190" y="196" width="26" height="66"/><rect x="262" y="206" width="30" height="56"/></g>`+
+`<g fill="${GD}">${[[222,168],[249,198],[203,214],[276,226]].map(([x,y])=>`<rect x="${x-2}" y="${y}" width="4" height="7"/>`).join('')}</g>`+WAVE+
+`<g transform="translate(120 262) scale(1.08)">`+
+LIM([[-16,-124],[-34,-96],[-30,-66]],12,9)+LIM([[16,-124],[44,-136],[58,-170]],12,9)+
+`<path d="M-20 -130Q0 -140 20 -130L34 -4H-34Z" fill="${K}"/><path d="M-20 -130L-34 -4M20 -130L34 -4" stroke="${GD}" stroke-width="1.6" opacity=".7"/>`+
+`<ellipse cx="0" cy="-148" rx="11" ry="13" fill="${K}"/><path d="M-26 -156Q0 -170 26 -156L0 -228Z" fill="${K}"/><path d="M-30 -156Q0 -148 30 -156" stroke="${K}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M-2 -204l2 -6l2 6l6 1l-5 4l1 6l-6 -3l-6 3l1 -6l-5 -4z" fill="${GD}"/>`+
+`<path d="M-10 -142Q0 -118 -12 -84Q-8 -62 -4 -44Q4 -62 8 -84Q14 -118 10 -142Q0 -134 -10 -142Z" fill="${K}" stroke="${GD}" stroke-width="2"/><path d="M-4 -118Q-2 -84 -3 -56M4 -118Q3 -84 2 -60" stroke="${GD}" stroke-width="1.4" fill="none" opacity=".8"/>`+
+`<path d="M58 -170L76 -204" stroke="${K}" stroke-width="4" stroke-linecap="round"/><circle cx="78" cy="-208" r="6" fill="${GD}"/><g stroke="${GD}" stroke-width="2.2" stroke-linecap="round"><path d="M78 -224V-218M92 -214l-5 4M94 -202l-6 0M64 -214l5 4"/></g></g>`+
+`<g fill="${GD}">${[[52,70,3],[40,128,2],[262,84,2.6],[90,44,2]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`;
 for(const k in N)ILL2[+k]=N[k];
-return [0,1,2,3,5,6,7,11,8,9,10].map(i=>ILL2[i]);
+return [0,1,2,15,5,6,7,11,8,9,10].map(i=>ILL2[i]);
 
 })();
 
 
 const ZW=i=>'<defs><radialGradient id="jg"><stop offset="0" stop-color="#fbe3a0"/><stop offset=".6" stop-color="#c9a24c"/><stop offset=".85" stop-color="#7d612a" stop-opacity=".85"/><stop offset="1" stop-color="#7d612a" stop-opacity="0"/></radialGradient><clipPath id="jc"><circle cx="150" cy="150" r="150"/></clipPath></defs><g clip-path="url(#jc)"><circle cx="150" cy="150" r="150" fill="url(#jg)"/>'+ILLN[i]+'</g>';
 const ILLS=i=>'<svg x="138" y="70" width="84" height="84" viewBox="0 0 300 300">'+ZW(i)+'</svg>';
-const BRK={'宝石を集める宇宙の支配者':6,'戻ることに定評のある未来のロボット':10,'数年ごとに集まるヒーローたち':5,'スパイが得意な仕立て屋':7,'観葉植物を愛する殺し屋':5,'ローマで1日遊ぶ王女':4,'動物街の新米警察官':4,'BGMと共に来る巨大ザメ':6,'悪党に仕える小さな手下':6,'罠だらけの家の泥棒コンビ':7};
+const BRK={'渋滞の高速道路で踊り出す人たち':8,'魔法学校を見守る長い髭の老魔法使い':8,'戻ることに定評のある未来のロボット':10,'数年ごとに集まるヒーローたち':5,'スパイが得意な仕立て屋':7,'観葉植物を愛する殺し屋':5,'ローマで1日遊ぶ王女':4,'動物街の新米警察官':4,'BGMと共に来る巨大ザメ':6,'悪党に仕える小さな手下':6,'罠だらけの家の泥棒コンビ':7};
 function ringSVG(){const n=chain.length,cx=180,cy=160,R=128,TAU=Math.PI*2,slot=TAU*R/n,w=Math.min(46,Math.max(10,slot*.5)),h=w*1.5,sw=Math.max(1,w/16);
  const sp=(r1,r2)=>{let s='';for(let i=0;i<10;i++){const r=i%2?r2:r1,a=-Math.PI/2+i*Math.PI/5;s+=(r*Math.cos(a)).toFixed(1)+','+(r*Math.sin(a)).toFixed(1)+' '}return s};
  const star=(r)=>'<polygon points="'+sp(r,r*.44)+'" fill="#d9b45a"/><polygon points="'+sp(r*.86,r*.37)+'" fill="#c2506b"/><circle r="'+(r*.2)+'" fill="#d9b45a"/>';

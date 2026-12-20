@@ -766,20 +766,21 @@ function shareInfo(){const ix=RANKS.findIndex(x=>x[2]==TIER(streak)[1]),nm=RANKS
  return {ix,nm,nxt,text:'『映画数珠つなぎ』'+streak+'本つながった🔗\n判定は「'+nm+'」\n#映画数珠つなぎ #Cinelva\nhttps://cinelva.app/'}}
 function ctxStar(c,x,y,r){const pts=(a,b)=>{c.beginPath();for(let i=0;i<10;i++){const rr=i%2?b:a,t=-Math.PI/2+i*Math.PI/5;i?c.lineTo(x+rr*Math.cos(t),y+rr*Math.sin(t)):c.moveTo(x+rr*Math.cos(t),y+rr*Math.sin(t))}c.closePath()};
  pts(r,r*.44);c.fillStyle='#d9b45a';c.fill();pts(r*.86,r*.37);c.fillStyle='#c2506b';c.fill();c.beginPath();c.arc(x,y,r*.2,0,7);c.fillStyle='#d9b45a';c.fill()}
+const emblem=new Image();emblem.src='assets/cinelva-icon.png?v=20261201-icon';
 function drawCard(cv,ill){const W=cv.width=1080,H=cv.height=1350,c=cv.getContext('2d');if(!c)return false;
- const sans='-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Yu Gothic",sans-serif',info=shareInfo();
+ const sans='-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Yu Gothic",sans-serif',info=shareInfo(),light=document.documentElement.dataset.theme==='light',P=light?{bg:'#f6f4ef',fg:'#242521',gold:'#9a7022',rim:'#fffefa',sub:'#6b6c66',word:'#b18e60'}:{bg:'#090909',fg:'#f4f4f4',gold:'#e5b64d',rim:'#efe6d2',sub:'#8d8d8d',word:'#f2dfbb'},ring=chain.filter((f,i)=>i>0&&acts[i-1]!=null);
  const tx=(v,x,y,sz,col,w,fam)=>{c.font=(w||700)+' '+sz+'px '+(fam||sans);c.fillStyle=col;c.fillText(v,x,y)};
- c.fillStyle='#090909';c.fillRect(0,0,W,H);c.textAlign='center';c.textBaseline='alphabetic';
+ c.fillStyle=P.bg;c.fillRect(0,0,W,H);c.textAlign='center';c.textBaseline='alphabetic';
  const frame=(i,st,lw)=>{const l=i,t=i,r=W-i,b=H-i;c.beginPath();[[l+st,t],[r-st,t],[r-st,t+st],[r,t+st],[r,b-st],[r-st,b-st],[r-st,b],[l+st,b],[l+st,b-st],[l,b-st],[l,t+st],[l+st,t+st]].forEach(([x,y],k)=>k?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.strokeStyle='#b8945a';c.lineWidth=lw;c.stroke()};
  frame(24,30,3);frame(36,24,1);
- tx('映画数珠つなぎ',W/2,106,44,'#f4f4f4',850);
- c.font='850 118px '+sans;const bw=c.measureText(String(streak)).width;c.font='850 46px '+sans;const tw=c.measureText(' 本').width,st=(W-bw-tw)/2;c.textAlign='left';tx(String(streak),st,228,118,'#e5b64d',850);tx(' 本',st+bw,228,46,'#f4f4f4',850);c.textAlign='center';
- const cx=W/2,cy=640,R=330,n=chain.length,TAU=Math.PI*2,slot=TAU*R/n,rb=Math.min(74,Math.max(18,slot*.27)),br=Math.min(17,Math.max(5,slot*.085)),sr=Math.min(24,Math.max(8,slot*.13));
+ tx('映画数珠つなぎ',W/2,106,44,P.fg,850);
+ c.font='850 118px '+sans;const bw=c.measureText(String(streak)).width;c.font='850 46px '+sans;const tw=c.measureText(' 本').width,st=(W-bw-tw)/2;c.textAlign='left';tx(String(streak),st,228,118,P.gold,850);tx(' 本',st+bw,228,46,P.fg,850);c.textAlign='center';
+ const cx=W/2,cy=640,R=330,n=ring.length,TAU=Math.PI*2,slot=TAU*R/n,rb=Math.min(74,Math.max(18,slot*.27)),br=Math.min(17,Math.max(5,slot*.085)),sr=Math.min(24,Math.max(8,slot*.13));
  const pt=(a,r)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)],th=i=>Math.PI/2+TAU*(i+.5)/n;
  c.beginPath();c.arc(cx,cy,R,0,7);c.strokeStyle='#8a7660';c.lineWidth=5;c.stroke();
  const bead=(x,y,r)=>{const g=c.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);g.addColorStop(0,'#ff9b84');g.addColorStop(.5,'#d23b2e');g.addColorStop(1,'#5a120d');c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=g;c.fill()};
- for(let i=0;i<n;i++){const a0=th(i),a1=th(i+1),[x,y]=pt(a0,R),f=chain[i];
-  c.save();c.translate(x,y);c.beginPath();c.arc(0,0,rb+3,0,7);c.fillStyle='#efe6d2';c.fill();c.shadowColor='transparent';
+ for(let i=0;i<n;i++){const a0=th(i),a1=th(i+1),[x,y]=pt(a0,R),f=ring[i];
+  c.save();c.translate(x,y);c.beginPath();c.arc(0,0,rb+3,0,7);c.fillStyle=P.rim;c.fill();c.shadowColor='transparent';
   c.beginPath();c.arc(0,0,rb,0,7);c.fillStyle='hsl('+hue(f)+',26%,26%)';c.fill();c.save();c.clip();const im=cardImgs.get(f);if(im&&im.complete&&im.naturalWidth)c.drawImage(im,-rb,-rb*1.3,2*rb,3*rb);else{const ti=FL[f][0],fs=Math.max(10,rb*.3);c.fillStyle='#f4f1ea';c.font='700 '+fs+'px '+sans;c.textAlign='center';c.textBaseline='middle';const ln=[];for(let p=0;p<ti.length&&ln.length<4;p+=6)ln.push(ti.slice(p,p+6));ln.forEach((s,k)=>c.fillText(s,0,(k-(ln.length-1)/2)*fs*1.25))}c.restore();
   c.restore();
   if(i<n-1){const at=t=>pt(a0+(a1-a0)*t,R),[mx,my]=at(.5);{const off=(rb+3+br+2)/R,span=(a1-a0)-2*off,k=Math.max(1,Math.min(5,Math.floor(((a1-a0)*R-2*(rb+5))/(2*br+3))));for(let j=1;j<=k;j++){const [bx,by]=pt(a0+off+span*j/(k+1),R);bead(bx,by,br)}}
@@ -791,18 +792,17 @@ function drawCard(cv,ill){const W=cv.width=1080,H=cv.height=1350,c=cv.getContext
  if(ill&&ill.complete&&ill.naturalWidth)c.drawImage(ill,cx-125,cy-210,250,250);
  const nm=info.nm,L=(BRK[nm]!=null?BRK[nm]:nm.length>9?Math.ceil(nm.length/2):nm.length),ls=L<nm.length?[nm.slice(0,L),nm.slice(L)]:[nm];
  c.strokeStyle='#b8945a';c.lineWidth=2;c.beginPath();c.moveTo(cx-150,cy+66);c.lineTo(cx-62,cy+66);c.moveTo(cx+62,cy+66);c.lineTo(cx+150,cy+66);c.stroke();
- tx('判定',cx,cy+76,30,'#e5b64d',800);
- ls.forEach((t,i)=>tx(t,cx,cy+126+i*46,40,'#f4f4f4',850));
- {const lx=W/2-118,ly=1160,s=64;c.save();c.translate(lx,ly);c.beginPath();c.roundRect?c.roundRect(0,0,s,s,15):c.rect(0,0,s,s);c.fillStyle='#0a0c0f';c.fill();c.strokeStyle='#ebe3d6';c.lineWidth=2;c.stroke();c.fillStyle='#fbf6ed';c.textAlign='center';c.textBaseline='alphabetic';c.font='400 50px Georgia,"Times New Roman",serif';c.fillText('C',s/2-2,s-14);c.restore();
-  c.textAlign='left';tx('Cinelva',lx+s+18,ly+36,38,'#f4f4f4',700,'Georgia,"Times New Roman",serif');tx('cinelva.app',lx+s+18,ly+62,22,'#a8a8a8',600);c.textAlign='center'}
- tx('Poster images: TMDB · © respective rights holders',W/2,1266,19,'#8d8d8d',500);
- tx('出演者データ：Wikidata（CC0）。This product uses the TMDB API but is not endorsed or certified by TMDB.',W/2,1292,17,'#7a7a7a',500);
+ tx('判定',cx,cy+76,30,P.gold,800);
+ ls.forEach((t,i)=>tx(t,cx,cy+126+i*46,40,P.fg,850));
+ {const tile=64,gap=14,word=190,x=(W-tile-gap-word)/2,y=1150;if(emblem.complete&&emblem.naturalWidth)c.drawImage(emblem,x,y,tile,tile);
+  c.fillStyle=P.word;c.textAlign='left';c.textBaseline='middle';c.font='600 56px Georgia,"Times New Roman",serif';c.fillText('Cinelva',x+tile+gap,y+tile/2+2);c.textAlign='center';c.textBaseline='alphabetic'}
+ tx('Poster images: TMDB',W/2,1284,20,P.sub,500);
  return true}
 function illImg(ix){const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="500" height="500">'+ZW(ix)+'</svg>');return im}
 function buildCard(){const cv=document.createElement('canvas'),ill=illImg(shareInfo().ix);cardFile=null;
  const render=()=>{if(!drawCard(cv,ill))return;try{$('pv').src=cv.toDataURL('image/png');cv.toBlob(b=>{if(b&&typeof File=='function')cardFile=new File([b],'cinelva-chain-quiz.png',{type:'image/png'})},'image/png')}catch(e){cardFile=null}};
  cardImgs=new Map();const settle=im=>im.complete?Promise.resolve():new Promise(r=>{im.onload=im.onerror=r});
- const ps=[settle(ill)];chain.forEach(f=>{if(FL[f][2]&&!cardImgs.has(f)){ps.push(new Promise(r=>{const sz=['w500','w300','w780'];let k=0,done=false;const fin=()=>{if(!done){done=true;r()}};const go=()=>{if(k>=sz.length){fin();return}const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{cardImgs.set(f,im);fin()};im.onerror=()=>go();im.src='https://image.tmdb.org/t/p/'+sz[k++]+FL[f][2]};go();setTimeout(fin,10000)}))}});
+ const ps=[settle(ill),settle(emblem)];chain.forEach(f=>{if(FL[f][2]&&!cardImgs.has(f)){ps.push(new Promise(r=>{const sz=['w500','w300','w780'];let k=0,done=false;const fin=()=>{if(!done){done=true;r()}};const go=()=>{if(k>=sz.length){fin();return}const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{cardImgs.set(f,im);fin()};im.onerror=()=>go();im.src='https://image.tmdb.org/t/p/'+sz[k++]+FL[f][2]};go();setTimeout(fin,10000)}))}});
  render();ps[0].then(render);Promise.all(ps).then(render)}
 function snap(){const e=$('game');document.querySelectorAll('#track .fn,#track .an,#track .cord').forEach(x=>{x.style.setProperty('--dx',(Math.random()*160-80).toFixed(0)+'px');x.style.setProperty('--dy',(160+Math.random()*260).toFixed(0)+'px');x.style.setProperty('--r',(Math.random()*540-270).toFixed(0)+'deg');x.classList.add('snapP')});
  const o=document.createElement('div');o.className='snapOv';document.body.appendChild(o);e.classList.add('shake');setTimeout(()=>e.classList.remove('shake'),400);setTimeout(()=>{o.remove();over()},1500)}

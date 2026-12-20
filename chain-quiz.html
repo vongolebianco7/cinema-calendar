@@ -758,7 +758,7 @@ function ringSVG(){const rf=chain.filter((f,i)=>i>0&&acts[i-1]!=null),n=rf.lengt
  for(let s=-4;s<=4;s++)o+='<path d="M'+(mx+s*1.15)+' '+(my+17)+'q'+(s*.9)+' 14 '+(s*2.1)+' 40" stroke="#c8382c" stroke-width="2.1" fill="none" stroke-linecap="round"/>';
  o+='<rect x="'+(mx-6.5)+'" y="'+(my+27)+'" width="13" height="4.5" fill="#d9b45a"/></g>';
  o+='<circle class="pls" cx="'+mx+'" cy="'+my+'" r="12" fill="none" stroke="#ffd66b" stroke-width="2" style="animation-delay:'+Math.min(2.8,.4+k*.07)+'s"/>';
- {const ix=RANKS.findIndex(x=>x[2]==TIER(streak)[1]),nm=RANKS[ix][2],L=(BRK[nm]!=null?BRK[nm]:nm.length>9?Math.ceil(nm.length/2):nm.length),ls=L<nm.length?[nm.slice(0,L),nm.slice(L)]:[nm];o+=ILLS(ix)+ls.map((t,i)=>'<text x="'+cx+'" y="'+(cy+62+i*21)+'" text-anchor="middle" font-weight="800" font-size="'+Math.max(10,Math.min(18,(2*Math.sqrt(Math.max(1,Math.pow(R-rb-6,2)-Math.pow(62+i*21-8,2)))-8)/t.length))+'" fill="currentColor">'+t+'</text>').join('')+'</svg>'}
+ {const ix=RANKS.findIndex(x=>x[2]==TIER(streak)[1]),nm=RANKS[ix][2],L=(BRK[nm]!=null?BRK[nm]:nm.length>9?Math.ceil(nm.length/2):nm.length),ls=L<nm.length?[nm.slice(0,L),nm.slice(L)]:[nm];o+=ILLS(ix)+ls.map((t,i)=>'<text x="'+cx+'" y="'+(cy+62+i*21)+'" text-anchor="middle" font-weight="800" font-size="'+Math.max(9,Math.min(15,(2*Math.sqrt(Math.max(1,Math.pow(R-rb-6,2)-Math.pow(62+i*21-8,2)))-8)/t.length))+'" fill="currentColor">'+t+'</text>').join('')+'</svg>'}
  return o}
 let cardFile=null,cardImgs=new Map();
 function shareInfo(){const ix=RANKS.findIndex(x=>x[2]==TIER(streak)[1]),nm=RANKS[ix][2];const nxt='';
@@ -800,8 +800,8 @@ function drawCard(cv,ill){const W=cv.width=1080,H=cv.height=1350,c=cv.getContext
  c.beginPath();c.arc(cx,my0,146,0,7);c.strokeStyle='#b8945a';c.lineWidth=3;c.stroke();c.beginPath();c.arc(cx,my0,155,0,7);c.strokeStyle='#b8945a';c.globalAlpha=.4;c.lineWidth=1.5;c.stroke();c.globalAlpha=1;
  const nm=info.nm,L=(BRK[nm]!=null?BRK[nm]:nm.length>9?Math.ceil(nm.length/2):nm.length),ls=L<nm.length?[nm.slice(0,L),nm.slice(L)]:[nm];
   c.strokeStyle='#b8945a';c.lineWidth=2;c.beginPath();c.moveTo(cx-150,cy+112);c.lineTo(cx-62,cy+112);c.moveTo(cx+62,cy+112);c.lineTo(cx+150,cy+112);c.stroke();
-  tx('判定',cx,cy+122,30,P.gold,800);
-  ls.forEach((t,i)=>{const yy=cy+176+i*58,half=Math.sqrt(Math.max(1,Math.pow(R-rb-14,2)-Math.pow(yy-cy-24,2))),sz=Math.max(24,Math.min(52,(2*half-16)/t.length));tx(t,cx,yy,sz,P.fg,850)});
+  tx('判定',cx,cy+122,26,P.gold,800);
+  ls.forEach((t,i)=>{const yy=cy+172+i*50,half=Math.sqrt(Math.max(1,Math.pow(R-rb-14,2)-Math.pow(yy-cy-24,2))),sz=Math.max(22,Math.min(42,(2*half-16)/t.length));tx(t,cx,yy,sz,P.fg,850)});
  {const tile=50,gap=12,word=156,x=(W-tile-gap-word)/2,y=1158;if(emblem.complete&&emblem.naturalWidth)c.drawImage(emblem,x,y,tile,tile);
   c.fillStyle=P.word;c.textAlign='left';c.textBaseline='middle';c.font='600 42px '+serif;c.fillText('Cinelva',x+tile+gap,y+tile/2+2);c.textAlign='center';c.textBaseline='alphabetic'}
  return true}

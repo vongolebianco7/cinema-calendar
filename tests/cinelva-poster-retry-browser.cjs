@@ -59,7 +59,7 @@ const { chromium, webkit } = require("playwright"),
     assert.equal(await page.locator("#poster img").isVisible(), true, "a stale error cannot hide successfully loaded replacement art");
     assert.match(await page.locator("#poster img").getAttribute("src"), /good.png$/);
     assert.equal(
-      await page.locator("#poster [data-poster-fallback]").isVisible(),
+      await page.locator("#poster [data-poster-fallback]").evaluateAll((nodes) => nodes.some((n) => !n.hidden && n.getClientRects().length > 0)),
       false,
     );
     assert.equal(await page.locator('#poster').innerText(),'','recovered artwork removes the stale fallback label');

@@ -72,3 +72,11 @@ test('poster hydration serves card-sized w342 artwork and loads the detail thumb
   assert.match(src, /sizedPoster\(posterFor\(m\), image\)/);
   assert.match(src, /\.movieDetailPoster"\) \|\| container\.matches\?\.\("\.movieDetailPoster"\) \? "eager" : "lazy"/);
 });
+
+test('closing a deep-linked detail returns to the site root the user came from instead of the discover page', () => {
+  const html = read('search.html');
+  const body = html.slice(html.indexOf('function exitDetail'));
+  assert.match(body, /ref\.pathname==='\/'/, 'a referrer of "/" (the production calendar) must count as returnable');
+  assert.match(body, /history\.back\(\)/);
+  assert.match(body, /location\.assign\("discover\.html"\)/, 'direct entries without a usable referrer still go to discover');
+});

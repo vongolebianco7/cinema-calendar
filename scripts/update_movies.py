@@ -1,6 +1,7 @@
 import unicodedata
 import os,json,urllib.request,urllib.parse,datetime,re,html,difflib,time
 from atomic_json import write_json_atomic
+from manual_theatrical import load_manual,valid_entries,needs_fetch,pick_title
 KEY=os.environ["TMDB_API_KEY"]; BASE="https://api.themoviedb.org/3"
 MAX_TMDB_REQUESTS=180
 TMDB_REQUESTS=0
@@ -81,30 +82,9 @@ def needs_refresh(row):
  except Exception:
   return True
 
-for mid,m in sorted(discovered.items(),key=lambda kv:(0 if kv[0] not in items else 1,kv[1].get("release_date") or "")):
- existing=items.get(mid)
- if not needs_refresh(existing):
-  continue
- if detail_requests>=MAX_DETAIL_REQUESTS:
-  break
- if not m.get("poster_path") and not existing:
-  continue
- try:
-  d=details(mid)
- except Exception:
-  continue
- detail_requests+=1
- jp=next((x for x in d.get("release_dates",{}).get("results",[]) if x.get("iso_3166_1")=="JP"),None)
- dates=[]
- if jp:
-  for x in jp.get("release_dates",[]):
-   if x.get("type") in (2,3) and x.get("release_date"):dates.append(x["release_date"][:10])
- valid=[x for x in dates if str(start)<=x<=str(end)]
- if not valid:
-  continue
- date=min(valid)
+def build_row(mid,d,m,date,existing):
  poster_path=d.get("poster_path") or m.get("poster_path")
- items[mid]={
+ return {
   "id":mid,
   "title":d.get("title") or m.get("title"),
   "original_title":d.get("original_title"),
@@ -125,6 +105,51 @@ for mid,m in sorted(discovered.items(),key=lambda kv:(0 if kv[0] not in items el
   "keywords":[x.get("name") for x in d.get("keywords",{}).get("keywords",[])[:30] if x.get("name")],
   "checked_at":now_iso,
  }
+
+manual_entries=valid_entries(load_manual(),start,end)
+manual_ids={e["id"] for e in manual_entries}
+for e in manual_entries:
+ mid=e["id"]
+ existing=items.get(mid)
+ if not needs_fetch(existing,e["date"]):
+  continue
+ if detail_requests>=MAX_DETAIL_REQUESTS:
+  break
+ try:
+  d=details(mid)
+ except Exception:
+  continue
+ detail_requests+=1
+ row=build_row(mid,d,{},e["date"],existing)
+ row["title"]=pick_title(row.get("title"),e.get("title_hint"))
+ row["manual_source"]=e.get("source")
+ items[mid]=row
+
+for mid,m in sorted(discovered.items(),key=lambda kv:(0 if kv[0] not in items else 1,kv[1].get("release_date") or "")):
+ existing=items.get(mid)
+ if mid in manual_ids:
+  continue
+ if not needs_refresh(existing):
+  continue
+ if detail_requests>=MAX_DETAIL_REQUESTS:
+  break
+ if not m.get("poster_path") and not existing:
+  continue
+ try:
+  d=details(mid)
+ except Exception:
+  continue
+ detail_requests+=1
+ jp=next((x for x in d.get("release_dates",{}).get("results",[]) if x.get("iso_3166_1")=="JP"),None)
+ dates=[]
+ if jp:
+  for x in jp.get("release_dates",[]):
+   if x.get("type") in (2,3) and x.get("release_date"):dates.append(x["release_date"][:10])
+ valid=[x for x in dates if str(start)<=x<=str(end)]
+ if not valid:
+  continue
+ date=min(valid)
+ items[mid]=build_row(mid,d,m,date,existing)
 
 theatrical=sorted(items.values(),key=lambda x:x["date"])
 with open("data/theatrical.json","w",encoding="utf-8") as fh:

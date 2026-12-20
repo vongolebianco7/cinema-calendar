@@ -1,282 +1,17 @@
 {
-  "generated_at": "2026-12-19T21:16:15.597838+00:00",
+  "generated_at": "2026-12-20T01:43:44.724767+00:00",
   "refresh_policy": {
     "near_term": [
-      "2026-11-19",
-      "2027-04-18"
+      "2026-11-20",
+      "2027-04-19"
     ],
     "background_slice": [
-      "2027-06-12",
-      "2027-08-10"
+      "2027-08-12",
+      "2027-10-10"
     ],
     "max_detail_requests": 40
   },
   "movies": [
-    {
-      "id": 1046758,
-      "title": "世界一不運なお針子の人生最悪な1日",
-      "original_title": "Sew Torn",
-      "date": "2025-12-19",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/6N3bJq0VInPhifYml7cZ0TjRrXb.jpg",
-      "score": 6.5,
-      "votes": 61,
-      "overview": "スイス山中の小さな町でお針子をしているバーバラ。亡き母から譲り受けた店は倒産寸前で、相談できる友人も恋人もいない。ある日、常連客との約束に遅刻した上にミスをして激怒させてしまった彼女は、その帰り道に麻薬取引現場に遭遇する。売人の男たちは血まみれとなって道路に倒れており、周囲には破れた白い粉入りの紙袋と拳銃、そして大金の入ったトランクケースが置かれている。バーバラの脳裏には「完全犯罪（横取り）」「通報」「見て見ぬふり」という3つの選択肢がよぎるが……。",
-      "tmdb": "https://www.themoviedb.org/movie/1046758",
-      "director": "フレディ・マクドナルド",
-      "director_id": 2393875,
-      "cast": [
-        "イヴ・コノリー",
-        "ケイラム・ワーシー",
-        "ジョン・リンチ",
-        "Ｋ・カラン"
-      ],
-      "countries": [
-        "Switzerland",
-        "United States of America"
-      ],
-      "runtime": 100,
-      "genres": [
-        "スリラー",
-        "コメディ",
-        "犯罪"
-      ]
-    },
-    {
-      "id": 1241921,
-      "title": "ビューティフル・ジャーニー ふたりの時空旅行",
-      "original_title": "A Big Bold Beautiful Journey",
-      "date": "2025-12-19",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/y0eo1A4EPKSg380hm4mYNQPuU3O.jpg",
-      "score": 6.147,
-      "votes": 442,
-      "overview": "友人の結婚式で出会った男女がレンタカーのカーナビに導かれてたどり着いた、奇妙な“ドア”。通り抜けると＜人生で一番やり直したい日＞へとタイムスリップしていた…。【最悪な思い出】から【最高の愛】を見つけるための、ふたりの時空旅行がはじまる─。",
-      "tmdb": "https://www.themoviedb.org/movie/1241921",
-      "director": "コゴナダ",
-      "director_id": 1555636,
-      "cast": [
-        "コリン・ファレル",
-        "マーゴット・ロビー",
-        "ケヴィン・クライン",
-        "フィービー・ウォーラー＝ブリッジ"
-      ],
-      "countries": [
-        "United States of America",
-        "Ireland"
-      ],
-      "runtime": 109,
-      "genres": [
-        "ロマンス",
-        "ファンタジー",
-        "ドラマ"
-      ]
-    },
-    {
-      "id": 83533,
-      "title": "アバター：ファイヤー・アンド・アッシュ",
-      "original_title": "Avatar: Fire and Ash",
-      "date": "2025-12-19",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/2FeKkhkVmItXsh9fK50HN7GpAvF.jpg",
-      "score": 7.643,
-      "votes": 4366,
-      "overview": "舞台は、神秘の星パンドラ──地球滅亡の危機に瀕した人類はこの星への侵略を開始。アバターとして潜入した元海兵隊員のジェイクは、パンドラの先住民ナヴィの女性ネイティリと家族を築き、人類と戦う決意をする。しかし、同じナヴィでありながら、パンドラの支配を目論むアッシュ族のヴァランは、人類と手を組み復讐を果たそうとしていた。パンドラの知られざる真実が明らかになる時、かつてない衝撃の\"炎の決戦\"が始まる！",
-      "tmdb": "https://www.themoviedb.org/movie/83533",
-      "director": "ジェームズ・キャメロン",
-      "director_id": 2710,
-      "cast": [
-        "サム・ワーシントン",
-        "ゾーイ・サルダナ",
-        "シガニー・ウィーバー",
-        "スティーヴン・ラング"
-      ],
-      "countries": [
-        "United States of America"
-      ],
-      "runtime": 198,
-      "genres": [
-        "サイエンスフィクション",
-        "アドベンチャー",
-        "ファンタジー"
-      ]
-    },
-    {
-      "id": 1567504,
-      "title": "見え見え",
-      "original_title": "見え見え",
-      "date": "2025-12-19",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/tjDtdRG7RFemaP4jut9OBlyxQtg.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1567504",
-      "director": "Katsutoshi Furuya",
-      "director_id": 5767946,
-      "cast": [
-        "Yuzuki Oguro",
-        "Hirano Riku",
-        "Yuhi",
-        "Motoe Katsura"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 97,
-      "genres": [
-        "ファンタジー",
-        "ロマンス"
-      ],
-      "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
-    },
-    {
-      "id": 1543138,
-      "title": "星と月は天の穴",
-      "original_title": "星と月は天の穴",
-      "date": "2025-12-19",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/okIg9BoXmSyEZxQdN4xDctngqEY.jpg",
-      "score": 5.333,
-      "votes": 3,
-      "overview": "小説家の矢添（綾野 剛）は、妻に逃げられ結婚に失敗して以来、独身のまま40代を迎えていた。心に空いた穴を埋めるように 娼婦・千枝子（田中麗奈）と時折り体を交え、捨てられた過去を引きずりながらやり過ごしていた。そして彼には恋愛に尻込みするもう一つの理由があった。それは、誰にも知られたくない自身の“秘密”にコンプレックスを抱えているからだ。そんな矢添は、自身が執筆する恋愛小説の主人公に自分自身を投影することで「精神的な愛の可能性」を自問するように探求するのが日課だった。ところがある日、画廊で偶然出会った大学生の瀬川紀子（咲耶）と彼女の粗相をきっかけに奇妙な情事へと至り、矢添の日常と心が揺れ始める。",
-      "tmdb": "https://www.themoviedb.org/movie/1543138",
-      "director": "荒井晴彦",
-      "director_id": 1061130,
-      "cast": [
-        "綾野剛",
-        "咲耶",
-        "田中麗奈",
-        "柄本佑"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 122,
-      "genres": [
-        "ドラマ"
-      ]
-    },
-    {
-      "id": 1514614,
-      "title": "楓",
-      "original_title": "楓",
-      "date": "2025-12-19",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/8tWsJmmLrcFfDKIB60wzclA5cX1.jpg",
-      "score": 5.333,
-      "votes": 3,
-      "overview": "須永恵（福士蒼汰）と恋人の木下亜子（福原遥）は、共通の趣味の天文の本や望遠鏡に囲まれながら、幸せに暮らしていた。しかし朝、亜子を見送ると、恵は眼鏡を外し、髪を崩す。実は、彼は双子の弟のフリをした、兄・須永涼だった。  １ヶ月前、ニュージーランドで事故に遭い、恵はこの世を去る。ショックで混乱した亜子は、目の前に現れた涼を恵だと思い込んでしまうが、涼は本当のことを言えずにいた。  幼馴染の梶野（宮沢氷魚）だけが真実を知り涼を見守っていたが、涼を慕う後輩の日和（石井杏奈）、亜子の行きつけの店の店長・雄介（宮近海斗）が、違和感を抱き始める。  二重の生活に戸惑いながらも、明るく真っ直ぐな亜子に惹かれていく涼。いつしか彼にとって、亜子は一番大事な人になっていた。一方、亜子にもまた、打ち明けられない秘密があったー。",
-      "tmdb": "https://www.themoviedb.org/movie/1514614",
-      "director": "行定勲",
-      "director_id": 84990,
-      "cast": [
-        "福士蒼汰",
-        "福原遥",
-        "宮沢氷魚",
-        "石井杏奈"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 120,
-      "genres": [
-        "ロマンス",
-        "ドラマ"
-      ]
-    },
-    {
-      "id": 1499017,
-      "title": "ロカ",
-      "original_title": "ロカ",
-      "date": "2025-12-19",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/eI4rlGev3HbrAqEEBCghAh0Mpaq.jpg",
-      "score": 8.0,
-      "votes": 1,
-      "overview": "文明が崩壊した世界で生きる２人の少女が、\r 電車に乗って旅をする日常譚―。",
-      "tmdb": "https://www.themoviedb.org/movie/1499017",
-      "director": "Yuta Uchiya",
-      "director_id": 5544977,
-      "cast": [
-        "織野りお",
-        "中村日向"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 20,
-      "genres": [
-        "アニメーション",
-        "アドベンチャー",
-        "サイエンスフィクション"
-      ]
-    },
-    {
-      "id": 1481412,
-      "title": "新解釈・幕末伝",
-      "original_title": "新解釈・幕末伝",
-      "date": "2025-12-19",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/Avaj2wXVa9XopNCwEs3e8FvpL51.jpg",
-      "score": 5.0,
-      "votes": 1,
-      "overview": "1800年代中期、260年続いた江戸時代は終わりを迎えようとしていた。日本の未来を変えるべく立ち上がったのは、のちに「幕末のヒーロー」と呼ばれる坂本龍馬と西郷隆盛だった。大きな時代の波とともに、数々の革命的な出来事が繰り返され、やがて明治という新たな時代が幕を開ける。その裏には、誰もが想像できなかった戦いと友情の物語があった。\r 革命の志士・坂本龍馬役をムロツヨシ、幕末の英雄・西郷隆盛役を佐藤二朗が演じる。さらに山田孝之、広瀬アリス、渡部篤郎、岩田剛典、矢本悠馬、松山ケンイチ、染谷将太ら豪華キャストが集結し、「幕末」の新解釈を講義する歴史学者役で市村正親が出演する。",
-      "tmdb": "https://www.themoviedb.org/movie/1481412",
-      "director": "福田雄一",
-      "director_id": 133704,
-      "cast": [
-        "ムロツヨシ",
-        "佐藤二朗",
-        "広瀬アリス",
-        "岩田剛典"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 0,
-      "genres": [
-        "コメディ"
-      ]
-    },
-    {
-      "id": 25538,
-      "title": "ヤンヤン 夏の想い出",
-      "original_title": "一一",
-      "date": "2025-12-19",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/5bLAw5S6RkEMT27hm6oKnEZtU4L.jpg",
-      "score": 8.0,
-      "votes": 727,
-      "overview": "8歳のヤンヤンは、祖母と両親と姉と台北のマンションで暮している。しかし、祖母が脳卒中で倒れ昏睡状態に陥ったのを機に家族の空気が変わり始める。看病に疲れた母は家を出、偶然昔の恋人と再会した父は過去を思い出し、姉は恋に思い煩う。そんな家族の姿をヤンヤンは冷静に見守り…。",
-      "tmdb": "https://www.themoviedb.org/movie/25538",
-      "director": "エドワード・ヤン",
-      "director_id": 143035,
-      "cast": [
-        "ウー・ニェンツェン",
-        "イッセー尾形",
-        "エイレン・チン",
-        "ケリー・リー"
-      ],
-      "countries": [
-        "Taiwan",
-        "Japan"
-      ],
-      "runtime": 174,
-      "genres": [
-        "ドラマ"
-      ],
-      "checked_at": "2026-11-14T00:47:44.589398+00:00"
-    },
     {
       "id": 53016,
       "title": "新ドイツ零年",
@@ -26301,10 +26036,10 @@
       "date": "2027-02-11",
       "event": "theatrical",
       "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/yrqR0qquy4JOfqZCsFJV7vJoOSh.jpg",
+      "poster": "https://image.tmdb.org/t/p/w500/DuNa7LRXtUKaokpMUYTQX77lE7.jpg",
       "score": 0.0,
       "votes": 0,
-      "overview": "",
+      "overview": "ロンドンに住むディゴリーとポリーは、魔術研究をしているアンドリュー伯父により異世界へと飛ばされ、滅びの都チャーンの女王を目覚めさせてしまった。ロンドンまでついてきた彼女をもとの世界に戻そうと奮闘するふたりが迷い込んだのは、また別の世界。そこでは一頭のライオンが新しい国を創造しようとしていた。",
       "tmdb": "https://www.themoviedb.org/movie/1147572",
       "director": "グレタ・ガーウィグ",
       "director_id": 45400,
@@ -26320,17 +26055,22 @@
       ],
       "runtime": 120,
       "genres": [
+        "アクション",
         "ファンタジー",
-        "アドベンチャー",
         "ファミリー"
       ],
       "keywords": [
         "based on novel or book",
-        "remake",
-        "based on children's book"
+        "based on children's book",
+        "imaginative",
+        "snow queen",
+        "heartfelt",
+        "portals",
+        "young children",
+        "otherworldly visitations",
+        "london"
       ],
-      "checked_at": "2026-12-13T00:37:09.634630+00:00",
-      "overview_checked_at": "2026-12-13T00:42:12.755546+00:00"
+      "checked_at": "2026-12-20T01:43:44.724767+00:00"
     },
     {
       "id": 1752217,
@@ -26363,10 +26103,21 @@
       "keywords": [
         "survival",
         "based on manga",
+        "moral dilemma",
+        "classmates",
         "near future",
-        "2100s"
+        "spaceship",
+        "human nature",
+        "teenage",
+        "death game",
+        "survival thriller",
+        "confined spaces",
+        "2100s",
+        "psychological pressure",
+        "space survival",
+        "survival game"
       ],
-      "checked_at": "2026-12-13T00:37:09.634630+00:00"
+      "checked_at": "2026-12-20T01:43:44.724767+00:00"
     },
     {
       "id": 1495141,
@@ -26401,7 +26152,7 @@
         "anime",
         "near future"
       ],
-      "checked_at": "2026-12-13T00:37:09.634630+00:00"
+      "checked_at": "2026-12-20T01:43:44.724767+00:00"
     },
     {
       "id": 1765609,
@@ -26429,8 +26180,8 @@
       "keywords": [
         "compilation"
       ],
-      "checked_at": "2026-12-13T00:37:09.634630+00:00",
-      "overview_checked_at": "2026-12-13T00:42:12.755546+00:00"
+      "checked_at": "2026-12-20T01:43:44.724767+00:00",
+      "overview_checked_at": "2026-12-20T01:47:56.152743+00:00"
     },
     {
       "id": 1329016,
@@ -26440,9 +26191,9 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/9K3oAdknMn2uy3NwNmbRLQsPGJ8.jpg",
-      "score": 7.2,
-      "votes": 295,
-      "overview": "",
+      "score": 7.16,
+      "votes": 310,
+      "overview": "1975年、19歳の小説家志望のトニーは、奨学金の不合格通知を受けて家を飛び出し、片思いのナンシーを追って東海岸のリゾート地へ向かう。酔いつぶれて一文無しになった彼は、海沿いのレストランで皿洗いとして働き始め、シェフや仲間たちとの出会いを通じて、料理の世界と自分自身を見つめ直す。",
       "tmdb": "https://www.themoviedb.org/movie/1329016",
       "director": "Matt Johnson",
       "director_id": 1144092,
@@ -26484,8 +26235,7 @@
         "biographical comedy",
         "biopic"
       ],
-      "checked_at": "2026-12-13T00:37:09.634630+00:00",
-      "overview_checked_at": "2026-12-13T00:42:12.755546+00:00"
+      "checked_at": "2026-12-20T01:43:44.724767+00:00"
     },
     {
       "id": 1294380,
@@ -27890,6 +27640,35 @@
         "sonic cinematic universe"
       ],
       "checked_at": "2026-12-09T15:05:09.776726+00:00"
+    },
+    {
+      "id": 1802309,
+      "title": "サタデー・ナイト・シアター",
+      "original_title": "サタデー・ナイト・シアター",
+      "date": "2027-04-02",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/21gR3ltnyRmDLPQEL9GxRCAKJ7D.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "サタデー・ナイト・シアター",
+      "tmdb": "https://www.themoviedb.org/movie/1802309",
+      "director": "遠藤泰己",
+      "director_id": 6562449,
+      "cast": [
+        "坂東龍汰",
+        "髙石あかり"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 0,
+      "genres": [
+        "ドラマ",
+        "ロマンス"
+      ],
+      "keywords": [],
+      "checked_at": "2026-12-20T01:43:44.724767+00:00"
     },
     {
       "id": 1397972,

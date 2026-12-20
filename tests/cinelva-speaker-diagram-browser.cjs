@@ -16,13 +16,13 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     const errors = []; page.on('pageerror', e => errors.push(String(e)));
     await page.route('**/*', r => r.request().url().startsWith(`http://127.0.0.1:${port}`) ? r.continue() : r.abort());
     await page.goto(`http://127.0.0.1:${port}/experience.html#visual`);
-    await page.waitForSelector('.spkNote');
-    assert.match(await page.innerText('.spkNote'), /略図.*劇場で変わ/);
+    await page.waitForSelector('[data-speakers]', { state: 'attached' });
+    assert.equal(await page.locator('.spkNote').count(), 0);
     const count = async v => { await page.click(`.ratioPresets button[data-v="${v}"]`); await page.waitForTimeout(400); return Number(await page.$eval("[data-speakers]", e => e.dataset.speakers)); };
     // 通常・4DX・MX4D・ScreenX = 7.1の略図(13点)、IMAXデジタル = 5.1(正面3+うしろ4=7点)、IMAXレーザー/GT = 12ch(14点)、Dolby Cinema = Atmos(23点)
     const expected = { 0: 13, 1: 23, 2: 7, 3: 14, 4: 14, 5: 13, 6: 13, 7: 13 };
     for (const [v, n] of Object.entries(expected)) assert.equal(await count(v), n, `speakers for preset ${v}`);
     assert.deepEqual(errors, []);
-    console.log('speaker diagram: counts per format and the schematic note are as expected');
+    console.log('speaker diagram: counts per format and no schematic note are as expected');
   } finally { await browser.close(); server.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

@@ -11,7 +11,8 @@
  }
  function bind(rail){
   if(bound.has(rail))return;bound.add(rail);
-  var last=key(rail),hidden=!rail.clientWidth;
+  /* No clientWidth read here: it forced a full layout for every newly seen rail. The ResizeObserver below reports the first size anyway. */
+  var last=key(rail),hidden=false;
   new MutationObserver(function(){var next=key(rail);if(next!==last){last=next;rail.scrollLeft=0}}).observe(rail,{childList:true});
   if(window.ResizeObserver)new ResizeObserver(function(){if(!rail.clientWidth){hidden=true}else if(hidden){hidden=false;rail.scrollLeft=0}}).observe(rail);
  }

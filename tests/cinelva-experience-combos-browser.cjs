@@ -18,6 +18,11 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     await page.goto(`http://127.0.0.1:${port}/experience.html#visual`);
     await page.waitForSelector('#ratioSlider');
     const visibleLinks = () => page.$$eval('#fmtLinks a', a => a.filter(x => !x.hidden).map(x => x.dataset.fmt));
+    assert.equal(await page.isHidden('#ratioCombos'), true, 'combos are collapsed by default');
+    assert.equal(await page.getAttribute('#comboToggle', 'aria-expanded'), 'false');
+    await page.click('#comboToggle');
+    assert.equal(await page.isVisible('#ratioCombos'), true);
+    assert.equal(await page.getAttribute('#comboToggle', 'aria-expanded'), 'true');
     await page.click('.ratioCombos button[data-c="ultra4dx"]');
     assert.equal(await page.innerText('#ratioSliderName'), 'ULTRA 4DX');
     assert.deepEqual((await visibleLinks()).sort(), ['4DX', 'SCREENX']);
@@ -31,6 +36,8 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     assert.equal(await page.innerText('#ratioSliderName'), '4DX');
     assert.equal(await page.isHidden('#fmtComboNote'), true);
     assert.equal(await page.$$eval('.ratioCombos button[aria-pressed="true"]', b => b.length), 0);
+    await page.click('#comboToggle');
+    assert.equal(await page.isHidden('#ratioCombos'), true, 'toggle collapses again');
     assert.deepEqual(errors, []);
     console.log('experience combos: ULTRA 4DX and ScreenX with Dolby Atmos switch label, links, price and clear on a base preset');
   } finally { await browser.close(); server.close(); }

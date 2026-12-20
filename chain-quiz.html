@@ -793,8 +793,8 @@ function drawCard(cv,ill){const W=cv.width=1080,H=cv.height=1350,c=cv.getContext
  c.strokeStyle='#b8945a';c.lineWidth=2;c.beginPath();c.moveTo(cx-150,cy+66);c.lineTo(cx-62,cy+66);c.moveTo(cx+62,cy+66);c.lineTo(cx+150,cy+66);c.stroke();
  tx('判定',cx,cy+76,30,P.gold,800);
  ls.forEach((t,i)=>tx(t,cx,cy+126+i*46,40,P.fg,850));
- {const tile=64,gap=14,word=190,x=(W-tile-gap-word)/2,y=1150;if(emblem.complete&&emblem.naturalWidth)c.drawImage(emblem,x,y,tile,tile);
-  c.fillStyle=P.word;c.textAlign='left';c.textBaseline='middle';c.font='600 56px Georgia,"Times New Roman",serif';c.fillText('Cinelva',x+tile+gap,y+tile/2+2);c.textAlign='center';c.textBaseline='alphabetic'}
+ {const tile=50,gap=12,word=156,x=(W-tile-gap-word)/2,y=1158;if(emblem.complete&&emblem.naturalWidth)c.drawImage(emblem,x,y,tile,tile);
+  c.fillStyle=P.word;c.textAlign='left';c.textBaseline='middle';c.font='600 42px Georgia,"Times New Roman",serif';c.fillText('Cinelva',x+tile+gap,y+tile/2+2);c.textAlign='center';c.textBaseline='alphabetic'}
  tx('Poster images: TMDB',W/2,1284,20,P.sub,500);
  return true}
 function illImg(ix){const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="500" height="500">'+ZW(ix)+'</svg>');return im}

@@ -740,18 +740,19 @@ function ringSVG(){const n=chain.length,cx=180,cy=160,R=128,TAU=Math.PI*2,slot=T
  const sp=(r1,r2)=>{let s='';for(let i=0;i<10;i++){const r=i%2?r2:r1,a=-Math.PI/2+i*Math.PI/5;s+=(r*Math.cos(a)).toFixed(1)+','+(r*Math.sin(a)).toFixed(1)+' '}return s};
  const star=(r)=>'<polygon points="'+sp(r,r*.44)+'" fill="#d9b45a"/><polygon points="'+sp(r*.86,r*.37)+'" fill="#c2506b"/><circle r="'+(r*.2)+'" fill="#d9b45a"/>';
  let o='<svg viewBox="0 0 360 340" role="img" aria-label="つながった数珠"><defs><radialGradient id="bd" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff9b84"/><stop offset=".5" stop-color="#d23b2e"/><stop offset="1" stop-color="#5a120d"/></radialGradient><radialGradient id="sh" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient><radialGradient id="gd" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff0b8"/><stop offset=".5" stop-color="#d9b45a"/><stop offset="1" stop-color="#7a5a12"/></radialGradient><linearGradient id="tz" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e5584a"/><stop offset="1" stop-color="#8f1d14"/></linearGradient><filter id="ps" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.8" flood-color="#000" flood-opacity=".7"/></filter></defs>';
- o+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(R+.6)+'" fill="none" stroke="#6e6355" stroke-width="2.6"/><circle cx="'+cx+'" cy="'+(cy)+'" r="'+(R-.6)+'" fill="none" stroke="#a89a85" stroke-width=".7" opacity=".7"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(R-34)+'" fill="none" stroke="#222" stroke-width="1"/>';
+ o+='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="#8a7660" stroke-width="2.2"/>';
  let k=0;const dl=()=>'style="animation-delay:'+Math.min(2.6,.2+(k++)*Math.min(.07,2.2/(n*4)))+'s"';
  const pt=(a,r)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)],th=i=>Math.PI/2+TAU*(i+.5)/n,deg=a=>(a*180/Math.PI+90).toFixed(1);
- const rb=Math.min(34,Math.max(7,slot*.27)),br=Math.min(3.6,Math.max(1.3,slot*.05)),sr=Math.min(9,Math.max(3,slot*.13));
- const bead=(x,y,r)=>'<g class="rg" '+dl()+'><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r+'" fill="#c8382c"/></g>';
+ const rb=Math.min(34,Math.max(7,slot*.36)),br=Math.min(6.2,Math.max(1.8,slot*.085)),sr=Math.min(9,Math.max(3,slot*.13));
+ const bead=(x,y,r)=>'<g class="rg" '+dl()+'><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r+'" fill="url(#bd)"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r+'" fill="url(#sh)"/></g>';
  for(let i=0;i<n;i++){const a0=th(i),a1=th(i+1),[x,y]=pt(a0,R),f=chain[i];
   o+='<g class="rg" '+dl()+'><g transform="translate('+x.toFixed(1)+','+y.toFixed(1)+')"><clipPath id="cb'+i+'"><circle r="'+rb+'"/></clipPath><circle r="'+(rb+sw+.6)+'" fill="#efe6d2"/><circle r="'+rb+'" fill="hsl('+hue(f)+',26%,26%)"/>'+(FL[f][2]?'<image clip-path="url(#cb'+i+')" href="https://image.tmdb.org/t/p/w154'+FL[f][2]+'" x="'+(-rb)+'" y="'+(-rb*1.3)+'" width="'+(2*rb)+'" height="'+(3*rb)+'" preserveAspectRatio="xMidYMid slice" onerror="this.remove()"/>':'')+'</g></g>';
   if(i<n-1){const at=f=>pt(a0+(a1-a0)*f,R);
-   const [b1x,b1y]=at(.3),[b2x,b2y]=at(.7),[mx,my]=at(.5);
-   o+=bead(b1x,b1y,br)+bead(b2x,b2y,br);
-   if(brk.has(i+1))o+='<g class="rg" '+dl()+'><rect x="'+(mx-4)+'" y="'+(my-4)+'" width="8" height="8" fill="#111" stroke="#8b7f6c" stroke-width="1.2" transform="rotate(45 '+mx.toFixed(1)+' '+my.toFixed(1)+')"/></g>';
-   else{const am=(a0+a1)/2;o+='<g class="rg" '+dl()+'><g transform="translate('+mx.toFixed(1)+','+my.toFixed(1)+') rotate('+deg(am)+')">'+star(sr)+'</g></g>'}}}
+   const [mx,my]=at(.5);
+   {const off=(rb+sw+1.2+br)/R,span=(a1-a0)-2*off,k=Math.max(1,Math.min(4,Math.floor(((a1-a0)*R-2*(rb+sw+1))/(2*br+1.4))));
+    for(let j=1;j<=k;j++){const [bx,by]=pt(a0+off+span*j/(k+1),R);o+=bead(bx,by,br)}}
+   if(false)o+='<g class="rg" '+dl()+'><rect x="'+(mx-4)+'" y="'+(my-4)+'" width="8" height="8" fill="#111" stroke="#8b7f6c" stroke-width="1.2" transform="rotate(45 '+mx.toFixed(1)+' '+my.toFixed(1)+')"/></g>';
+   }}
  const [mx,my]=pt(Math.PI/2,R);
  o+='<g class="rg" '+dl()+'><circle cx="'+mx+'" cy="'+my+'" r="12" fill="#d9b45a" stroke="#5a420c" stroke-width="1"/><circle cx="'+(mx-4)+'" cy="'+(my-4)+'" r="3.2" fill="#fff" opacity=".7"/></g>';
  o+='<g class="rg sw" '+dl()+'><rect x="'+(mx-5)+'" y="'+(my+11)+'" width="10" height="6" fill="#d9b45a"/>';
@@ -773,24 +774,30 @@ function drawCard(cv,ill){const W=cv.width=1080,H=cv.height=1350,c=cv.getContext
  frame(24,30,3);frame(36,24,1);
  tx('映画数珠つなぎ',W/2,106,44,'#f4f4f4',850);
  c.font='850 118px '+sans;const bw=c.measureText(String(streak)).width;c.font='850 46px '+sans;const tw=c.measureText(' 本').width,st=(W-bw-tw)/2;c.textAlign='left';tx(String(streak),st,228,118,'#e5b64d',850);tx(' 本',st+bw,228,46,'#f4f4f4',850);c.textAlign='center';
- const cx=W/2,cy=640,R=330,n=chain.length,TAU=Math.PI*2,slot=TAU*R/n,rb=Math.min(96,Math.max(18,slot*.27)),br=Math.min(9,Math.max(3.5,slot*.05)),sr=Math.min(24,Math.max(8,slot*.13));
+ const cx=W/2,cy=640,R=330,n=chain.length,TAU=Math.PI*2,slot=TAU*R/n,rb=Math.min(74,Math.max(18,slot*.27)),br=Math.min(17,Math.max(5,slot*.085)),sr=Math.min(24,Math.max(8,slot*.13));
  const pt=(a,r)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)],th=i=>Math.PI/2+TAU*(i+.5)/n;
- c.beginPath();c.arc(cx,cy,R+1.5,0,7);c.strokeStyle='#6e6355';c.lineWidth=6;c.stroke();c.beginPath();c.arc(cx,cy,R-1.5,0,7);c.strokeStyle='#a89a85';c.lineWidth=1.5;c.stroke();
- const bead=(x,y,r)=>{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle='#c8382c';c.fill()};
+ c.beginPath();c.arc(cx,cy,R,0,7);c.strokeStyle='#8a7660';c.lineWidth=5;c.stroke();
+ const bead=(x,y,r)=>{const g=c.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);g.addColorStop(0,'#ff9b84');g.addColorStop(.5,'#d23b2e');g.addColorStop(1,'#5a120d');c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=g;c.fill()};
  for(let i=0;i<n;i++){const a0=th(i),a1=th(i+1),[x,y]=pt(a0,R),f=chain[i];
   c.save();c.translate(x,y);c.beginPath();c.arc(0,0,rb+3,0,7);c.fillStyle='#efe6d2';c.fill();c.shadowColor='transparent';
   c.beginPath();c.arc(0,0,rb,0,7);c.fillStyle='hsl('+hue(f)+',26%,26%)';c.fill();c.save();c.clip();const im=cardImgs.get(f);if(im&&im.complete&&im.naturalWidth)c.drawImage(im,-rb,-rb*1.3,2*rb,3*rb);else{const ti=FL[f][0],fs=Math.max(10,rb*.3);c.fillStyle='#f4f1ea';c.font='700 '+fs+'px '+sans;c.textAlign='center';c.textBaseline='middle';const ln=[];for(let p=0;p<ti.length&&ln.length<4;p+=6)ln.push(ti.slice(p,p+6));ln.forEach((s,k)=>c.fillText(s,0,(k-(ln.length-1)/2)*fs*1.25))}c.restore();
   c.restore();
-  if(i<n-1){const at=t=>pt(a0+(a1-a0)*t,R),[b1x,b1y]=at(.3),[b2x,b2y]=at(.7),[mx,my]=at(.5);bead(b1x,b1y,br);bead(b2x,b2y,br);
-   if(brk.has(i+1)){c.save();c.translate(mx,my);c.rotate(Math.PI/4);c.fillStyle='#111';c.fillRect(-9,-9,18,18);c.strokeStyle='#8b7f6c';c.lineWidth=2.5;c.strokeRect(-9,-9,18,18);c.restore()}else ctxStar(c,mx,my,sr)}}
+  if(i<n-1){const at=t=>pt(a0+(a1-a0)*t,R),[mx,my]=at(.5);{const off=(rb+3+br+2)/R,span=(a1-a0)-2*off,k=Math.max(1,Math.min(5,Math.floor(((a1-a0)*R-2*(rb+5))/(2*br+3))));for(let j=1;j<=k;j++){const [bx,by]=pt(a0+off+span*j/(k+1),R);bead(bx,by,br)}}
+   if(false){c.save();c.translate(mx,my);c.rotate(Math.PI/4);c.fillStyle='#111';c.fillRect(-9,-9,18,18);c.strokeStyle='#8b7f6c';c.lineWidth=2.5;c.strokeRect(-9,-9,18,18);c.restore()}}}
  {const [mx,my]=pt(Math.PI/2,R);
   c.beginPath();c.arc(mx,my,30,0,7);c.fillStyle='#d9b45a';c.fill();c.strokeStyle='#5a420c';c.lineWidth=2;c.stroke();
   c.fillStyle='#d9b45a';c.fillRect(mx-12,my+28,24,14);for(let s=-4;s<=4;s++){c.beginPath();c.moveTo(mx+s*2.8,my+42);c.quadraticCurveTo(mx+s*5,my+78,mx+s*5.6,my+112);c.strokeStyle='#c2362b';c.lineWidth=5;c.lineCap='round';c.stroke()}
   c.fillStyle='#d9b45a';c.fillRect(mx-15,my+68,30,10)}
  if(ill&&ill.complete&&ill.naturalWidth)c.drawImage(ill,cx-125,cy-210,250,250);
  const nm=info.nm,L=(BRK[nm]!=null?BRK[nm]:nm.length>9?Math.ceil(nm.length/2):nm.length),ls=L<nm.length?[nm.slice(0,L),nm.slice(L)]:[nm];
- ls.forEach((t,i)=>tx(t,cx,cy+96+i*44,36,'#f4f4f4',800));
- tx('cinelva.app',W/2,1290,34,'#999',700,'Georgia,"Times New Roman",serif');return true}
+ c.strokeStyle='#b8945a';c.lineWidth=2;c.beginPath();c.moveTo(cx-150,cy+66);c.lineTo(cx-62,cy+66);c.moveTo(cx+62,cy+66);c.lineTo(cx+150,cy+66);c.stroke();
+ tx('判定',cx,cy+76,30,'#e5b64d',800);
+ ls.forEach((t,i)=>tx(t,cx,cy+126+i*46,40,'#f4f4f4',850));
+ {const lx=W/2-118,ly=1160,s=64;c.save();c.translate(lx,ly);c.beginPath();c.roundRect?c.roundRect(0,0,s,s,15):c.rect(0,0,s,s);c.fillStyle='#0a0c0f';c.fill();c.strokeStyle='#ebe3d6';c.lineWidth=2;c.stroke();c.fillStyle='#fbf6ed';c.textAlign='center';c.textBaseline='alphabetic';c.font='400 50px Georgia,"Times New Roman",serif';c.fillText('C',s/2-2,s-14);c.restore();
+  c.textAlign='left';tx('Cinelva',lx+s+18,ly+36,38,'#f4f4f4',700,'Georgia,"Times New Roman",serif');tx('cinelva.app',lx+s+18,ly+62,22,'#a8a8a8',600);c.textAlign='center'}
+ tx('Poster images: TMDB · © respective rights holders',W/2,1266,19,'#8d8d8d',500);
+ tx('出演者データ：Wikidata（CC0）。This product uses the TMDB API but is not endorsed or certified by TMDB.',W/2,1292,17,'#7a7a7a',500);
+ return true}
 function illImg(ix){const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="500" height="500">'+ZW(ix)+'</svg>');return im}
 function buildCard(){const cv=document.createElement('canvas'),ill=illImg(shareInfo().ix);cardFile=null;
  const render=()=>{if(!drawCard(cv,ill))return;try{$('pv').src=cv.toDataURL('image/png');cv.toBlob(b=>{if(b&&typeof File=='function')cardFile=new File([b],'cinelva-chain-quiz.png',{type:'image/png'})},'image/png')}catch(e){cardFile=null}};
@@ -813,5 +820,5 @@ $('share').onclick=async()=>{const t=shareInfo().text;
 newGame();
 
 }).catch(()=>{document.getElementById("game").textContent="問題を読み込めませんでした。時間をおいて再度お試しください。"});</script>
-<footer class="cinelvaLegalFooter" style="max-width:860px;margin:0 auto;padding:24px 18px 50px;color:#8b9099;font-size:12px;line-height:1.7;overflow-wrap:anywhere">出演者データ：Wikidata（CC0）。This product uses the TMDB API but is not endorsed or certified by TMDB.<br>IMAX、Dolby Cinema、Dolby Atmos、4DX、ScreenXなどの名称は各社の商標または登録商標です。Cinelvaは各社と提携・承認関係にありません。<br><a href="credits.html" style="color:#9dc8ff">Credits / Data Sources</a></footer>
+<footer class="cinelvaLegalFooter" style="max-width:860px;margin:0 auto;padding:24px 18px 50px;color:#8b9099;font-size:12px;line-height:1.7;overflow-wrap:anywhere">This product uses the TMDB API but is not endorsed or certified by TMDB.<br>IMAX、Dolby Cinema、Dolby Atmos、4DX、ScreenXなどの名称は各社の商標または登録商標です。Cinelvaは各社と提携・承認関係にありません。<br><a href="credits.html" style="color:#9dc8ff">Credits / Data Sources</a></footer>
 <script src="js/cinelva-phrase-break.js?v=20261211"></script></body></html>

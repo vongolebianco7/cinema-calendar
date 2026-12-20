@@ -6,7 +6,7 @@ lists such films (TMDB id + verified Japanese release date) and the importer
 merges them in. Pure helpers live here so they can be unit-tested without the
 TMDB API key that update_movies.py needs.
 """
-# Manual list is read by scripts/update_movies.py (see data/manual-theatrical.json).
+# Manual list is read by scripts/update_movies.py (see data/manual-theatrical.json); keep it in sync with TMDB JP dates.
 import json
 import re
 

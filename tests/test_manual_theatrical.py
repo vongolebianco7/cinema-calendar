@@ -37,6 +37,7 @@ class ManualTheatricalTests(unittest.TestCase):
         self.assertEqual(pick_title("I Was a Stranger", "アイ・ワズ・ア・ストレンジャー"), "アイ・ワズ・ア・ストレンジャー")
         self.assertEqual(pick_title("アイ・ワズ・ア・ストレンジャー", "別名"), "アイ・ワズ・ア・ストレンジャー")
         self.assertEqual(pick_title("I Was a Stranger", None), "I Was a Stranger")
+        self.assertEqual(pick_title("长安的荔枝", "長安のライチ"), "長安のライチ")
 
     def test_load_manual_tolerates_missing_or_broken_file(self):
         with tempfile.TemporaryDirectory() as tmp:

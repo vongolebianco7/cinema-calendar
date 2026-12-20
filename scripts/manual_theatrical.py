@@ -44,7 +44,7 @@ def needs_fetch(existing, date):
     return not existing or existing.get("date") != date
 
 
-JA_RE = re.compile(r"[\u3040-\u30ff\u3400-\u9fff]")
+JA_RE = re.compile(r"[\u3040-\u30ff]")  # kana only: kanji-only TMDB titles may be Chinese
 
 
 def pick_title(tmdb_title, hint):

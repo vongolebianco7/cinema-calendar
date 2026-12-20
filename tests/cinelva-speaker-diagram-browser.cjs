@@ -22,6 +22,8 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     // 通常・4DX・MX4D・ScreenX = 7.1の略図(13点)、IMAXデジタル = 5.1(正面3+うしろ4=7点)、IMAXレーザー/GT = 12ch(14点)、Dolby Cinema = Atmos(23点)
     const expected = { 0: 13, 1: 23, 2: 7, 3: 14, 4: 14, 5: 13, 6: 13, 7: 13 };
     for (const [v, n] of Object.entries(expected)) assert.equal(await count(v), n, `speakers for preset ${v}`);
+    await page.click('#comboToggle'); await page.click('.ratioCombos button[data-c="ultra4dx"]'); await page.waitForTimeout(400);
+    assert.equal(Number(await page.$eval('[data-speakers]', e => e.dataset.speakers)), 13, 'ULTRA 4DX uses the 7.1 sketch');
     assert.deepEqual(errors, []);
     console.log('speaker diagram: counts per format and no schematic note are as expected');
   } finally { await browser.close(); server.close(); }

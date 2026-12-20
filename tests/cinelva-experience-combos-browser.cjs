@@ -25,10 +25,13 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     assert.equal(await page.getAttribute('#comboToggle', 'aria-expanded'), 'true');
     await page.click('.ratioCombos button[data-c="ultra4dx"]');
     assert.equal(await page.innerText('#ratioSliderName'), 'ULTRA 4DX');
+    assert.equal(await page.getAttribute('.ratioStage', 'data-v'), '8', 'ULTRA 4DX has its own scene: ScreenX side walls + 4DX seats');
+    assert.ok(await page.$eval('.ratioStage', e => e.classList.contains('is4dx')), '4DX effects stay on');
     assert.deepEqual((await visibleLinks()).sort(), ['4DX', 'SCREENX']);
     assert.match(await page.innerText('#fmtSeatPrice'), /1,500円/);
     assert.equal(await page.isHidden('#fmtComboNote'), false);
     await page.click('.ratioCombos button[data-c="sxatmos"]');
+    assert.equal(await page.getAttribute('.ratioStage', 'data-v'), '7');
     assert.equal(await page.innerText('#ratioSliderName'), 'ScreenX with Dolby Atmos');
     assert.deepEqual(await visibleLinks(), ['SCREENX']);
     assert.equal(await page.getAttribute('.ratioCombos button[data-c="ultra4dx"]', 'aria-pressed'), 'false');

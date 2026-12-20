@@ -1,0 +1,28 @@
+'use strict';
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require('playwright');
+const root = path.join(__dirname, '..');
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
+(async () => {
+  const server = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0].split('#')[0])); fs.readFile(f, (e, d) => { if (e) { r.statusCode = 404; r.end(); } else { r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); r.end(d); } }); });
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
+    const errors = []; page.on('pageerror', e => errors.push(String(e)));
+    await page.route('**/*', r => r.request().url().startsWith(`http://127.0.0.1:${port}`) ? r.continue() : r.abort());
+    await page.goto(`http://127.0.0.1:${port}/experience.html#visual`);
+    await page.waitForSelector('.spkNote');
+    assert.match(await page.innerText('.spkNote'), /略図.*劇場で変わ/);
+    const count = async v => { await page.click(`.ratioPresets button[data-v="${v}"]`); await page.waitForTimeout(400); return Number(await page.$eval("[data-speakers]", e => e.dataset.speakers)); };
+    // 通常・4DX・MX4D・ScreenX = 7.1の略図(13点)、IMAXデジタル = 5.1(正面3+うしろ4=7点)、IMAXレーザー/GT = 12ch(14点)、Dolby Cinema = Atmos(23点)
+    const expected = { 0: 13, 1: 23, 2: 7, 3: 14, 4: 14, 5: 13, 6: 13, 7: 13 };
+    for (const [v, n] of Object.entries(expected)) assert.equal(await count(v), n, `speakers for preset ${v}`);
+    assert.deepEqual(errors, []);
+    console.log('speaker diagram: counts per format and the schematic note are as expected');
+  } finally { await browser.close(); server.close(); }
+})().catch(e => { console.error(e); process.exit(1); });

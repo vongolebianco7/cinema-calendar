@@ -730,7 +730,7 @@
           ]
         },
         {
-          "label": "MOVIE WALKER PRESS — Dolby Cinema・4DX・MX4D上映決定",
+          "label": "MOVIE WALKER PRESS — Dolby Cinema（Dolby Atmos）・4DX・MX4D上映決定",
           "url": "https://press.moviewalker.jp/news/article/1446323/",
           "formats": [
             "dolby_cinema",
@@ -740,7 +740,8 @@
       ],
       "dolby_cinema_release": true,
       "official_4dx": true,
-      "official_mx4d": true
+      "official_mx4d": true,
+      "dolby_atmos_mix": true
     },
     "Project Hail Mary|2026": {
       "imax_camera": "imax_certified_digital",

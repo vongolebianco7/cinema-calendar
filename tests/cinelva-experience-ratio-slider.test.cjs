@@ -25,3 +25,13 @@ test('画角は3Dのスクリーンの形で表し、黒帯を使わず、追加
   const block = html.slice(html.indexOf('id="ratioSlider"'), html.indexOf('class="fgHowTo"'));
   assert.ok(!/https?:\/\//.test(block));
 });
+
+test('ULTRA 4DXとScreenX with Dolby Atmosを「組み合わせ」として選べる', () => {
+  assert.match(html, /class="ratioCombos"/);
+  for (const c of ['ultra4dx', 'sxatmos']) assert.match(html, new RegExp(`data-c="${c}"`));
+  assert.ok(html.includes("label:'ULTRA 4DX'") && html.includes("label:'ScreenX with Dolby Atmos'"));
+  assert.ok(html.includes('id="fmtComboNote"'));
+  assert.match(html, /id="comboToggle"[^>]*aria-expanded="false"/);
+  assert.match(html, /id="ratioCombos"[^>]*hidden/);
+  assert.ok(!/https?:\/\//.test(html.slice(html.indexOf('class="ratioCombos"'), html.indexOf('class="fgHowTo"'))));
+});

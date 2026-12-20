@@ -29,6 +29,7 @@ run(['python','-m','unittest','discover','-s','tests','-p','test_streaming_sirat
 run(['python','-m','unittest','tests.test_streaming_coverage_audit'])
 run(['python','-m','unittest','tests.test_atomic_streaming_publish'])
 run(['python','-m','unittest','tests.test_manual_theatrical'])
+run(['python','-m','unittest','tests.test_godzilla_zero_dolby_evidence'])
 run(['python','-m','unittest','tests.test_streaming_event_normalization'])
 run(['python','-m','unittest','tests.test_streaming_quality_gate_contract'])
 run(['python','-m','unittest','tests.test_external_data_registry','tests.test_film_event_refresh','tests.test_outdoor_event_refresh','tests.test_syoboi_tv_movies'])

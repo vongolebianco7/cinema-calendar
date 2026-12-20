@@ -505,9 +505,9 @@ function attachInlineScore(button,movie) {
    for(const write of writes)write();
    for(const [el,st] of entries){if(st.same>=3||st.frames>90){pending.delete(el);el.__cinelvaReveal&&el.__cinelvaReveal()}}
    if(pending.size)requestAnimationFrame(tick)};requestAnimationFrame(tick)}}
- // Measure every card mounted in this pass before writing any, so layout runs once instead of once per card.
+ // Measure every card mounted before the next frame in one pass (reads first, writes after), so layout runs at most once per frame even when cards arrive in several batches.
  const queue=window.__cinelvaFitQueue||(window.__cinelvaFitQueue=[]);
- if(queue.push(measureActions)===1)queueMicrotask(()=>{const writes=queue.splice(0).map(measure=>measure());for(const write of writes)write?.()});
+ if(queue.push(measureActions)===1)requestAnimationFrame(()=>{const writes=queue.splice(0).map(measure=>measure());for(const write of writes)write?.()});
  if(typeof ResizeObserver==='function'){controls.__cinelvaMeasureActions=measureActions;(window.__cinelvaActionResize||(window.__cinelvaActionResize=new ResizeObserver(entries=>{const targets=entries.map(entry=>entry.target);requestAnimationFrame(()=>{/* Read every card before writing any, so layout runs once. */const writes=targets.map(target=>target.__cinelvaMeasureActions?.());for(const write of writes)write?.()})}))).observe(controls);}
  root.addEventListener('cinelva-record-updated',updatePersonal);
  updatePersonal();

@@ -115,5 +115,8 @@ document.querySelectorAll("[data-kind]").forEach(button=>button.addEventListener
 // Cards scroll sideways so the page height stays fixed; the next batch loads near the end of the row.
 {const grid=$("streamingGrid");grid.addEventListener("scroll",()=>{if(!$("streamingMore").hidden&&grid.scrollLeft+grid.clientWidth*2>=grid.scrollWidth)render("streaming",false);},{passive:true});}
 $("streamingMore").addEventListener("click",()=>render("streaming",false));
-load();
+// The shelf sits below the first screens, so its data (availability, catalog) is fetched and parsed once the section is about to be seen.
+{const host=document.getElementById("watchNow");
+ if(host&&"IntersectionObserver" in window){const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();load()}},{rootMargin:"700px 0px"});observer.observe(host)}
+ else load();}
 })();

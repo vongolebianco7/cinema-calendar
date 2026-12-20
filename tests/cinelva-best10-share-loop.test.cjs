@@ -55,7 +55,7 @@ test('the page is reachable at /best10 with a large link preview',()=>{
  assert.equal(firstOg,'https://cinelva.app/assets/og-best10.png');
  assert.match(html,/name="twitter:card" content="summary_large_image"/);
  assert.ok(fs.statSync('assets/og-best10.png').size>1000);
- assert.match(html,/id="postX"/);assert.match(html,/https:\/\/cinelva\.app\/best10";await navigator\.clipboard/);
+ assert.match(html,/id="postX"/);assert.doesNotMatch(html,/id="copy"/,'text-only copy button stays removed so shares carry the image');
  assert.match(html,/js\/best10-quick-picker\.js\?v=/);assert.match(html,/id="quickPicker"/);
 });
 test('quick-pick candidates are per-year TMDB lists with an index for the year switcher',()=>{

@@ -35,7 +35,7 @@ test('every cinema template renders the ranking without errors',()=>{
   const texts=[];
   const ctx=new Proxy({save(){},restore(){},createLinearGradient(){return {addColorStop(){}}},measureText(s){return {width:String(s).length*22}},fillText(s){texts.push(String(s))},drawImage(){}},{get(o,k){return k in o?o[k]:(()=>{})},set(o,k,v){o[k]=v;return true}});
   const canvas={getContext:()=>ctx,setAttribute(){},toBlob(cb){cb({})}};
-  const elements={artCanvas:canvas,postSns:{},msg:{},format:{value:'portrait'},layout:{value:'single'},theme:{value:theme},fontSize:{value:'medium'},fontStyle:{value:'modern'},title:{value:'My Best 10 of 2026'},sub:{value:''},cinemaBackground:{value:'none'},artworkTitleMode:{value:'japanese'},showMyRating:{checked:false}};
+  const elements={artCanvas:canvas,share:{},msg:{},format:{value:'portrait'},layout:{value:'single'},theme:{value:theme},fontSize:{value:'medium'},fontStyle:{value:'modern'},title:{value:'My Best 10 of 2026'},sub:{value:''},cinemaBackground:{value:'none'},artworkTitleMode:{value:'japanese'},showMyRating:{checked:false}};
   class Image{set src(v){this._src=v}get src(){return this._src}}
   const context={document:{getElementById:id=>elements[id]||null},Image,File:function(){},URL:{},fetch:async()=>({ok:false}),setTimeout(){return 1},clearTimeout(){},requestAnimationFrame(){return 1},navigator:{},picks:[]};
   context.window=context;context.addEventListener=()=>{};

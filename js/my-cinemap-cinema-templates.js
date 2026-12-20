@@ -91,11 +91,11 @@
   }
 
   function scheduleArtworkBlob(c){
-    artworkFile=null;document.getElementById('postSns').disabled=true;
+    artworkFile=null;document.getElementById('share').disabled=true;
     const revision=++artworkRevision;
     clearTimeout(blobTimer);
     blobTimer=setTimeout(()=>{
-      c.toBlob(blob=>{if(!blob||revision!==artworkRevision||!artworkReady())return;artworkFile=new File([blob],'my-cinelva.png',{type:'image/png'});document.getElementById('postSns').disabled=false},'image/png');
+      c.toBlob(blob=>{if(!blob||revision!==artworkRevision||!artworkReady())return;artworkFile=new File([blob],'my-cinelva.png',{type:'image/png'});document.getElementById('share').disabled=false},'image/png');
     },220);
   }
 

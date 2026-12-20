@@ -736,7 +736,7 @@ return [0,1,7,2,18,17,15,5,6,11,8,9,10].map(i=>ILL2[i]);
 const ZW=i=>'<defs><radialGradient id="jg"><stop offset="0" stop-color="#fbe3a0"/><stop offset=".6" stop-color="#c9a24c"/><stop offset=".85" stop-color="#7d612a" stop-opacity=".85"/><stop offset="1" stop-color="#7d612a" stop-opacity="0"/></radialGradient><clipPath id="jc"><circle cx="150" cy="150" r="150"/></clipPath></defs><g clip-path="url(#jc)"><circle cx="150" cy="150" r="150" fill="url(#jg)"/>'+ILLN[i]+'</g>';
 const ILLS=i=>'<svg x="138" y="70" width="84" height="84" viewBox="0 0 300 300">'+ZW(i)+'</svg>';
 const BRK={'雨の街角で歌い踊る陽気な男':6,'魔法使い学校の校長':6,'宇宙の果てで娘に手を伸ばす父':6,'戻ることに定評のある未来のロボット':10,'数年ごとに集まるヒーローたち':5,'雨の街角で歌い踊る陽気な男':4,'火星でジャガイモを育てる植物学者':9,'渋滞の高速道路で踊り出す人たち':8,'希望を捨てずに壁を掘り続けた囚人':7,'スパイが得意な仕立て屋':7,'観葉植物を愛する殺し屋':5,'ローマで1日遊ぶ王女':4,'動物街の新米警察官':4,'BGMと共に来る巨大ザメ':6,'悪党に仕える小さな手下':6,'罠だらけの家の泥棒コンビ':7};
-function ringSVG(){const n=chain.length,cx=180,cy=160,R=128,TAU=Math.PI*2,slot=TAU*R/n,w=Math.min(46,Math.max(10,slot*.5)),h=w*1.5,sw=Math.max(1,w/16);
+function ringSVG(){const rf=chain.filter((f,i)=>i>0&&acts[i-1]!=null),n=rf.length,cx=180,cy=160,R=128,TAU=Math.PI*2,slot=TAU*R/n,w=Math.min(46,Math.max(10,slot*.5)),h=w*1.5,sw=Math.max(1,w/16);
  const sp=(r1,r2)=>{let s='';for(let i=0;i<10;i++){const r=i%2?r2:r1,a=-Math.PI/2+i*Math.PI/5;s+=(r*Math.cos(a)).toFixed(1)+','+(r*Math.sin(a)).toFixed(1)+' '}return s};
  const star=(r)=>'<polygon points="'+sp(r,r*.44)+'" fill="#d9b45a"/><polygon points="'+sp(r*.86,r*.37)+'" fill="#c2506b"/><circle r="'+(r*.2)+'" fill="#d9b45a"/>';
  let o='<svg viewBox="0 0 360 340" role="img" aria-label="つながった数珠"><defs><radialGradient id="bd" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff9b84"/><stop offset=".5" stop-color="#d23b2e"/><stop offset="1" stop-color="#5a120d"/></radialGradient><radialGradient id="sh" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient><radialGradient id="gd" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff0b8"/><stop offset=".5" stop-color="#d9b45a"/><stop offset="1" stop-color="#7a5a12"/></radialGradient><linearGradient id="tz" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e5584a"/><stop offset="1" stop-color="#8f1d14"/></linearGradient><filter id="ps" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.8" flood-color="#000" flood-opacity=".7"/></filter></defs>';
@@ -745,12 +745,11 @@ function ringSVG(){const n=chain.length,cx=180,cy=160,R=128,TAU=Math.PI*2,slot=T
  const pt=(a,r)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)],th=i=>Math.PI/2+TAU*(i+.5)/n,deg=a=>(a*180/Math.PI+90).toFixed(1);
  const rb=Math.min(34,Math.max(7,slot*.36)),br=Math.min(6.2,Math.max(1.8,slot*.085)),sr=Math.min(9,Math.max(3,slot*.13));
  const bead=(x,y,r)=>'<g class="rg" '+dl()+'><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r+'" fill="url(#bd)"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r+'" fill="url(#sh)"/></g>';
- for(let i=0;i<n;i++){const a0=th(i),a1=th(i+1),[x,y]=pt(a0,R),f=chain[i];
+ for(let i=0;i<n;i++){const a0=th(i),a1=th(i+1),[x,y]=pt(a0,R),f=rf[i];
   o+='<g class="rg" '+dl()+'><g transform="translate('+x.toFixed(1)+','+y.toFixed(1)+')"><clipPath id="cb'+i+'"><circle r="'+rb+'"/></clipPath><circle r="'+(rb+sw+.6)+'" fill="#efe6d2"/><circle r="'+rb+'" fill="hsl('+hue(f)+',26%,26%)"/>'+(FL[f][2]?'<image clip-path="url(#cb'+i+')" href="https://image.tmdb.org/t/p/w154'+FL[f][2]+'" x="'+(-rb)+'" y="'+(-rb*1.3)+'" width="'+(2*rb)+'" height="'+(3*rb)+'" preserveAspectRatio="xMidYMid slice" onerror="this.remove()"/>':'')+'</g></g>';
   if(i<n-1){const at=f=>pt(a0+(a1-a0)*f,R);
    const [mx,my]=at(.5);
-   {const off=(rb+sw+1.2+br)/R,span=(a1-a0)-2*off,k=Math.max(1,Math.min(4,Math.floor(((a1-a0)*R-2*(rb+sw+1))/(2*br+1.4))));
-    for(let j=1;j<=k;j++){const [bx,by]=pt(a0+off+span*j/(k+1),R);o+=bead(bx,by,br)}}
+   {const sr2=Math.min(11,Math.max(2.4,Math.min(slot*.17,(slot-2*rb-5)/2.2)));o+='<g class="rg" '+dl()+'><g transform="translate('+mx.toFixed(1)+','+my.toFixed(1)+')">'+star(sr2)+'</g></g>'}
    if(false)o+='<g class="rg" '+dl()+'><rect x="'+(mx-4)+'" y="'+(my-4)+'" width="8" height="8" fill="#111" stroke="#8b7f6c" stroke-width="1.2" transform="rotate(45 '+mx.toFixed(1)+' '+my.toFixed(1)+')"/></g>';
    }}
  const [mx,my]=pt(Math.PI/2,R);
@@ -783,7 +782,7 @@ function drawCard(cv,ill){const W=cv.width=1080,H=cv.height=1350,c=cv.getContext
   c.save();c.translate(x,y);c.beginPath();c.arc(0,0,rb+3,0,7);c.fillStyle=P.rim;c.fill();c.shadowColor='transparent';
   c.beginPath();c.arc(0,0,rb,0,7);c.fillStyle='hsl('+hue(f)+',26%,26%)';c.fill();c.save();c.clip();const im=cardImgs.get(f);if(im&&im.complete&&im.naturalWidth)c.drawImage(im,-rb,-rb*1.3,2*rb,3*rb);else{const ti=FL[f][0],fs=Math.max(10,rb*.3);c.fillStyle='#f4f1ea';c.font='700 '+fs+'px '+sans;c.textAlign='center';c.textBaseline='middle';const ln=[];for(let p=0;p<ti.length&&ln.length<4;p+=6)ln.push(ti.slice(p,p+6));ln.forEach((s,k)=>c.fillText(s,0,(k-(ln.length-1)/2)*fs*1.25))}c.restore();
   c.restore();
-  if(i<n-1){const at=t=>pt(a0+(a1-a0)*t,R),[mx,my]=at(.5);{const off=(rb+3+br+2)/R,span=(a1-a0)-2*off,k=Math.max(1,Math.min(5,Math.floor(((a1-a0)*R-2*(rb+5))/(2*br+3))));for(let j=1;j<=k;j++){const [bx,by]=pt(a0+off+span*j/(k+1),R);bead(bx,by,br)}}
+  if(i<n-1){const at=t=>pt(a0+(a1-a0)*t,R),[mx,my]=at(.5);ctxStar(c,mx,my,Math.min(30,Math.max(5,Math.min(slot*.17,(slot-2*rb-10)/2.2))))
    if(false){c.save();c.translate(mx,my);c.rotate(Math.PI/4);c.fillStyle='#111';c.fillRect(-9,-9,18,18);c.strokeStyle='#8b7f6c';c.lineWidth=2.5;c.strokeRect(-9,-9,18,18);c.restore()}}}
  {const [mx,my]=pt(Math.PI/2,R);
   c.beginPath();c.arc(mx,my,30,0,7);c.fillStyle='#d9b45a';c.fill();c.strokeStyle='#5a420c';c.lineWidth=2;c.stroke();

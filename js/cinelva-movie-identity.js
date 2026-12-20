@@ -407,6 +407,9 @@
       if (entry.poster === broken) byId.set(key, { ...entry, poster: "" });
     save();
   }
+  // Cards and thumbnails are at most ~130 CSS px wide: w342 is sharp on 3x screens at about half the
+  // bytes of w500, and it is the URL the list cards already loaded, so the detail view reuses the cache.
+  const sizedPoster = (url, el) => (!url || el?.closest?.(".hero") ? url : String(url).replace("/t/p/w500/", "/t/p/w342/"));
   function hydratePoster(image, m) {
     if(image?.parentElement&&id(m))image.parentElement.dataset.nowFilmId=id(m);
     if (!image || !m) return;
@@ -417,7 +420,7 @@
       previous.movie = m;
       if (changed) {
         delete image.dataset.posterRetry;
-        const url = posterFor(m);
+        const url = sizedPoster(posterFor(m), image);
         if (url) image.src = url;
       }
       return;
@@ -477,7 +480,7 @@
         image.src = next.poster;
       } else fail();
     });
-    const url = posterFor(m);
+    const url = sizedPoster(posterFor(m), image);
     if (url && normalizePoster(image.getAttribute("src")) !== url)
       image.src = url;
     if (image.complete && image.naturalWidth > 0) show();
@@ -527,12 +530,14 @@
     }
     if (!("posterAwaiting" in fallback.dataset)) fallback.hidden = false;
     if(id(m))container.dataset.nowFilmId=id(m);
-    const apply = (url) => {
-      if (!url || !container.isConnected) return;
+    const apply = (rawUrl) => {
+      if (!rawUrl || !container.isConnected) return;
+      const url = sizedPoster(rawUrl, container);
       let image = container.querySelector("img");
       if (!image) {
         image = document.createElement("img");
-        image.loading = "lazy";
+        // The detail thumbnail is the first thing seen after a tap, so it must not wait for lazy-loading.
+        image.loading = container.closest?.(".movieDetailPoster") || container.matches?.(".movieDetailPoster") ? "eager" : "lazy";
         image.alt = String(m.title || "映画") + "のポスター";
         if (container.matches?.(".hero")) image.className = "poster";
         else image.style.cssText = "display:block;width:100%;height:100%;object-fit:cover";

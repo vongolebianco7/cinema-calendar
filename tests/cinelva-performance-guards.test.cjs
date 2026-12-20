@@ -65,3 +65,10 @@ test('every page carries the no-double-tap-zoom style exactly once',()=>{
  const files=require('node:child_process').execSync("git ls-files '*.html' scripts/build-movie-pages.cjs",{cwd:path.join(__dirname,'..')}).toString().trim().split('\n').filter(f=>!/^(tests|node_modules)\//.test(f));
  for(const file of files)assert.equal((read(file).match(/id=\\?"cinelvaNoDoubleTapZoom\\?"/g)||[]).length,1,file);
 });
+
+test('poster hydration serves card-sized w342 artwork and loads the detail thumbnail eagerly', () => {
+  const src = read('js/cinelva-movie-identity.js');
+  assert.match(src, /const sizedPoster = \(url, el\) =>[^\n]*\/t\/p\/w500\/[^\n]*\/t\/p\/w342\//);
+  assert.match(src, /sizedPoster\(posterFor\(m\), image\)/);
+  assert.match(src, /\.movieDetailPoster"\) \|\| container\.matches\?\.\("\.movieDetailPoster"\) \? "eager" : "lazy"/);
+});

@@ -44,6 +44,25 @@ test('the format animation caps its pixel ratio and skips frames when drawing is
  assert.match(source,/skipNext = drawCost > 14/);
 });
 
+test('discover builds long shelves in idle batches and waits for the availability file',()=>{
+ const html=read('discover.html');
+ assert.match(html,/const FIRST=30,BATCH=24/);
+ assert.match(html,/grid\.__renderToken!==token/);
+ assert.match(html,/requestIdleCallback\(\(\)=>availabilityStart\(\)/);
+ assert.match(html,/loadAvailability\(true\)/);
+});
+
+test('the streaming shelf loads its data when it is about to be seen',()=>{
+ const source=read('js/cinelva-watch-now.js');
+ assert.match(source,/rootMargin:"700px 0px"/);
+});
+
+test('experience reserves the room it fills later',()=>{
+ const html=read('experience.html');
+ assert.match(html,/#fmtSeatPrice\{min-height:172px\}/);
+ assert.match(html,/html body \.modeTabs\{margin:6px 0 10px\}/);
+});
+
 test('every page carries the no-double-tap-zoom style exactly once',()=>{
  const files=require('node:child_process').execSync("git ls-files '*.html' scripts/build-movie-pages.cjs",{cwd:path.join(__dirname,'..')}).toString().trim().split('\n').filter(f=>!/^(tests|node_modules)\//.test(f));
  for(const file of files)assert.equal((read(file).match(/id=\\?"cinelvaNoDoubleTapZoom\\?"/g)||[]).length,1,file);

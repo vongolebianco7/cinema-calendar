@@ -10,6 +10,7 @@ on:
       - "js/cinelva-*.js"
       - "assets/format-guide.css"
       - "tests/cinelva-format-guide-browser.cjs"
+      - "tests/cinelva-experience-combos-browser.cjs"
       - "js/data-backup.js"
       - "my-cinelva/**"
       - "scripts/continuous-visual-qa.mjs"
@@ -243,6 +244,7 @@ jobs:
           CINELVA_BROWSER=webkit NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-experience-recommend-browser.cjs
           NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-format-guide-browser.cjs
           CINELVA_BROWSER=webkit NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-format-guide-browser.cjs
+          NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-experience-combos-browser.cjs
           node --test tests/cinelva-ocean-workflow-retirement.test.cjs
           NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-my-page-record-entry-browser.cjs
           CINELVA_BROWSER=webkit NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-my-page-record-entry-browser.cjs

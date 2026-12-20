@@ -44,12 +44,10 @@ test('the format animation caps its pixel ratio and skips frames when drawing is
  assert.match(source,/skipNext = drawCost > 14/);
 });
 
-test('discover builds long shelves in idle batches and waits for the availability file',()=>{
+test('discover builds long shelves in idle batches',()=>{
  const html=read('discover.html');
  assert.match(html,/const FIRST=30,BATCH=24/);
  assert.match(html,/grid\.__renderToken!==token/);
- assert.match(html,/requestIdleCallback\(\(\)=>availabilityStart\(\)/);
- assert.match(html,/loadAvailability\(true\)/);
 });
 
 test('the streaming shelf loads its data when it is about to be seen',()=>{

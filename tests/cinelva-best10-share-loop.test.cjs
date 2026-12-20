@@ -76,8 +76,8 @@ test('quick picker toggles picks through the shared page state and caps at ten',
  const grid=make('qpGrid'),filter=make('qpFilter'),more=make('qpMore'),status=make('qpStatus'),year=make('qpYear');filter.value='';year.replaceChildren=(...o)=>{year.options=o};
  const root={querySelector:s=>({'.qpGrid':grid,'.qpFilter':filter,'.qpMore':more,'.qpStatus':status,'.qpYear':year})[s],querySelectorAll:()=>[]};
  const films=Array.from({length:12},(_,i)=>({id:String(i),tmdbId:String(i),title:'作品'+i,year:'2026',poster:'',votes:12-i}));
- let persisted=0;
- const context={document:{getElementById:id=>id==='quickPicker'?root:id==='msg'?els.msg||(els.msg={textContent:''}):null,createElement:()=>make('')},
+ let persisted=0;const swapModals=[];
+ const context={document:{getElementById:id=>id==='quickPicker'?root:id==='msg'?els.msg||(els.msg={textContent:''}):null,head:{append(){}},body:{append(el){swapModals.push(el)}},createElement:()=>Object.assign(make(''),{addEventListener(){},showModal(){},close(){},remove(){}})},
   Option:function(t,v){this.text=t;this.value=v},fetch:async url=>({ok:true,json:async()=>String(url).includes('/2026.json')?{year:2026,films}:{default_year:2026,years:[{year:2026,count:12}]}}),picks:[],persist(){persisted++}};
  context.window=context;vm.createContext(context);
  vm.runInContext('var picks=[];function persist(){window.persistCount=(window.persistCount||0)+1}',context);
@@ -87,6 +87,7 @@ test('quick picker toggles picks through the shared page state and caps at ten',
  for(let i=0;i<11;i++){grid.children[i].onclick()}
  const picks=vm.runInContext('picks',context);
  assert.equal(picks.length,10,'capped at ten');
+ assert.equal(swapModals.length,1,'the 11th tap opens the swap modal instead of adding');
  assert.equal(picks[0].title,'作品0');assert.ok(!('votes' in picks[0]),'internal fields are not stored');
  grid.children[0].onclick();
  assert.equal(vm.runInContext('picks.length',context),9,'tapping a picked film removes it');

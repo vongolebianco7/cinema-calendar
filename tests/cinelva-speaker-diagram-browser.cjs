@@ -24,6 +24,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     for (const [v, n] of Object.entries(expected)) assert.equal(await count(v), n, `speakers for preset ${v}`);
     await page.click('#comboToggle'); await page.click('.ratioCombos button[data-c="ultra4dx"]'); await page.waitForTimeout(400);
     assert.equal(Number(await page.$eval('[data-speakers]', e => e.dataset.speakers)), 13, 'ULTRA 4DX uses the 7.1 sketch');
+    for (const c of ['bakuon', 'ultira', 'premium', 'film', 'cheer', 'live']) { await page.click(`.ratioCombos button[data-c="${c}"]`); await page.waitForTimeout(250); assert.equal(Number(await page.$eval('[data-speakers]', e => e.dataset.speakers)), 13, `${c} uses the 7.1 sketch`); }
     assert.deepEqual(errors, []);
     console.log('speaker diagram: counts per format and no schematic note are as expected');
   } finally { await browser.close(); server.close(); }

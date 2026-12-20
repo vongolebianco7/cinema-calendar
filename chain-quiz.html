@@ -762,7 +762,7 @@ function ringSVG(){const rf=chain.filter((f,i)=>i>0&&acts[i-1]!=null),n=rf.lengt
  return o}
 let cardFile=null,cardImgs=new Map();
 function shareInfo(){const ix=RANKS.findIndex(x=>x[2]==TIER(streak)[1]),nm=RANKS[ix][2];const nxt='';
- return {ix,nm,nxt,text:'『映画数珠つなぎ』'+streak+'本つながった🔗\n判定は「'+nm+'」\n#映画数珠つなぎ #Cinelva\nhttps://cinelva.app/'}}
+ return {ix,nm,nxt,text:'『映画数珠つなぎ』'+streak+'本つながった\n判定は「'+nm+'」\n#映画数珠つなぎ #Cinelva\nhttps://cinelva.app/'}}
 function ctxStar(c,x,y,r){const pts=(a,b)=>{c.beginPath();for(let i=0;i<10;i++){const rr=i%2?b:a,t=-Math.PI/2+i*Math.PI/5;i?c.lineTo(x+rr*Math.cos(t),y+rr*Math.sin(t)):c.moveTo(x+rr*Math.cos(t),y+rr*Math.sin(t))}c.closePath()};
  pts(r,r*.44);c.fillStyle='#d9b45a';c.fill();pts(r*.86,r*.37);c.fillStyle='#c2506b';c.fill();c.beginPath();c.arc(x,y,r*.2,0,7);c.fillStyle='#d9b45a';c.fill()}
 const emblem=new Image();emblem.src='assets/cinelva-icon.png?v=20261201-icon';

@@ -39,3 +39,18 @@ test('reject non-string honeypot payloads and discard legacy contact emails',()=
  for(const email of ['a\u0000b@example.com','a\u007fb@example.com'])assert.equal(f.validate({kind:'bug',body:'valid report',email}).email,null);
  assert.equal(f.validate({kind:'bug',body:'valid report',website:''}).body,'valid report');
 });
+
+test('ntfy notice: secret topic only, short body, no contact data, and a failing notifier never blocks the submission',async()=>{
+ assert.equal(f.createNtfyNotifier(undefined),null);assert.equal(f.createNtfyNotifier('short'),null);assert.equal(f.createNtfyNotifier('has space has space'),null);
+ const calls=[];const topic='cinelva_Zx83kQ-private';
+ const notify=f.createNtfyNotifier(topic,async(url,init)=>{calls.push({url,init});return new Response('ok');});
+ const rows=[];const handle=f.createHandler({adminToken:token,rateSecret:'b'.repeat(40),origins:[origin],notify,store:{submit:async d=>{rows.push(d);return true;},list:async()=>[],update:async()=>true}});
+ const long='あ'.repeat(150);
+ assert.equal((await handle(req('feedback','POST',{kind:'bug',body:long,email:'me@example.com'}))).status,201);
+ assert.equal(calls.length,1);assert.equal(calls[0].url,'https://ntfy.sh/'+topic);
+ assert.match(calls[0].init.body,/^\[不具合\] あ{100}…$/);assert.doesNotMatch(calls[0].init.body,/example\.com/);
+ const broken=f.createHandler({adminToken:token,rateSecret:'b'.repeat(40),origins:[origin],notify:f.createNtfyNotifier(topic,async()=>{throw new Error('down');}),store:{submit:async()=>true,list:async()=>[],update:async()=>true}});
+ assert.equal((await broken(req('feedback','POST',{kind:'idea',body:'ありがとう'}))).status,201);
+ const limited=f.createHandler({adminToken:token,rateSecret:'b'.repeat(40),origins:[origin],notify,store:{submit:async()=>false,list:async()=>[],update:async()=>true}});
+ const before=calls.length;assert.equal((await limited(req('feedback','POST',{kind:'idea',body:'ありがとう'}))).status,429);assert.equal(calls.length,before,'rate-limited posts do not notify');
+});

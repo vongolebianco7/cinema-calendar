@@ -31,7 +31,19 @@ function rateKey(request,secret,now=Date.now()){
  const ip=request.headers.get('x-forwarded-for')?.split(',')[0].trim()||'unknown';
  return createHmac('sha256',secret).update(Math.floor(now/86400000)+':'+ip).digest('hex');
 }
-function createHandler({store,adminToken,rateSecret,origins=[]}){
+const kindLabels={bug:'不具合',idea:'要望',comment:'感想'};
+// Push a short notice (kind + first 100 characters, never contact data) to the owner's ntfy topic.
+// The topic is a secret; a failure or a slow server must never affect the visitor's submission.
+function createNtfyNotifier(topic,fetchImpl=globalThis.fetch){
+ if(typeof topic!=='string'||!/^[A-Za-z0-9_-]{16,64}$/.test(topic))return null;
+ return async({kind,body})=>{
+  try{
+   const text=Array.from(body).slice(0,100).join('')+(Array.from(body).length>100?'…':'');
+   await fetchImpl('https://ntfy.sh/'+topic,{method:'POST',headers:{'Title':'Cinelva feedback','Tags':'speech_balloon','Priority':'default','Click':'https://cinelva.app/admin-feedback.html','Content-Type':'text/plain; charset=utf-8'},body:'['+(kindLabels[kind]||'ご意見')+'] '+text,signal:AbortSignal.timeout(2500)});
+  }catch(_){}
+ };
+}
+function createHandler({store,adminToken,rateSecret,origins=[],notify=null}){
  return async request=>{
   const origin=request.headers.get('origin'),allowed=origins.includes(origin);
   const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Vary':'Origin',...(allowed?{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'GET,POST,PATCH,OPTIONS','Access-Control-Allow-Headers':'Content-Type,Authorization'}:{})};
@@ -58,10 +70,11 @@ function createHandler({store,adminToken,rateSecret,origins=[]}){
     const data=validate(await readBody(request));
     if(typeof rateSecret!=='string'||rateSecret.length<32)return response({error:'現在受付できません。時間をおいて再度お試しください。'},503);
     const saved=await store.submit(data,rateKey(request,rateSecret));
+    if(saved&&notify)await notify(data);
     return saved?response({ok:true},201):response({error:'送信回数の上限です。時間をおいてお試しください。'},429,{'Retry-After':'3600'});
    }
    return response({error:'Method not allowed'},405);
   }catch(e){const status=[400,408,413,415].includes(e.status)?e.status:503;return response({error:status===503?'現在受付できません。時間をおいて再度お試しください。':'入力内容を確認してください。'},status);}
  };
 }
-module.exports={validate,authorized,rateKey,createHandler,readBody};
+module.exports={createNtfyNotifier,validate,authorized,rateKey,createHandler,readBody};

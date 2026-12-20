@@ -24,7 +24,7 @@
   function toggle(film){
     const list=picks,idx=rankOf(film);
     if(idx>=0){list.splice(idx,1);persist();message('「'+film.title+'」を外しました。');return}
-    if(list.length>=10){message('ランキングは10作品までです。外したい作品をタップしてください。');return}
+    if(list.length>=10){swapSheet(film);return}
     const {votes,...movie}=film;list.push(movie);persist();window.hydrateBest10Posters?.();message('「'+film.title+'」を'+list.length+'位に追加しました。');
   }
   /* Sort keys: the file order is by popularity; the others are derived here and kept stable for ties (films without a date always come last). */
@@ -46,6 +46,51 @@
   }
   root.querySelectorAll('.qpSort button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.sort!==sortKey)setSort(b.dataset.sort)}));
   function visible(){const q=norm(filter.value),all=ordered();return q?all.filter(f=>norm(f.title).includes(q)||norm(f.original_title).includes(q)||norm(f.director).includes(q)):all}
+  /* The ranking is full: let the viewer pick which current entry the new film replaces, keeping that rank. */
+  function swapSheet(film){
+    if(!document.getElementById('qpSwapStyle')){
+      const st=document.createElement('style');st.id='qpSwapStyle';
+      st.textContent='.qpSwap{width:min(86vw,300px);max-height:80dvh;margin:auto;padding:0;border:0;border-radius:16px;background:var(--panel,#fff);color:var(--ink,#292821);overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,.35)}.qpSwap::backdrop{background:rgba(0,0,0,.45)}.qpSwap[open]{display:flex;flex-direction:column}'
+      +'.qpSwapHead{padding:14px 16px 6px}.qpSwapHead h3{margin:0 0 2px;font-size:14px;line-height:1.4}.qpSwapHead p{margin:0;font-size:12px;line-height:1.5;color:var(--muted,#706d63);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+      +'.qpSwapList{list-style:none;margin:0;padding:8px 16px 8px;overflow:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 6px}.qpSwapList li{margin:0;min-width:0}'
+      +'.qpSwap .qpSwapRow{display:block;position:relative;width:100%;padding:0;border:0;background:transparent!important;color:var(--ink,#292821)!important;font:inherit;text-align:left;cursor:pointer}'
+      +'.qpSwapThumb{display:block;position:relative;width:100%;aspect-ratio:2/3;border-radius:6px;background:var(--line,#dcd6c9) center/cover no-repeat;box-shadow:0 1px 4px rgba(0,0,0,.25)}.qpSwap .qpSwapRow:active .qpSwapThumb,.qpSwap .qpSwapRow:focus-visible .qpSwapThumb{outline:3px solid var(--brand,#762f3d);outline-offset:1px}'
+      +'.qpSwapRank{position:absolute;left:2px;top:2px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:var(--brand,#762f3d);color:#fff;font:800 10px/15px system-ui,-apple-system,sans-serif;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.4)}'
+      +'.qpSwapTitle{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}'
+      +'.qpSwapFoot{padding:2px 16px 12px;text-align:center}.qpSwap .qpSwapCancel{min-height:40px;padding:0 22px;border:0;border-radius:10px;background:transparent!important;color:var(--ink,#292821)!important;font:700 13px/1.3 inherit;text-decoration:underline;cursor:pointer}';
+      document.head.append(st);
+    }
+    document.getElementById('qpSwap')?.remove();
+    const {votes,...movie}=film;
+    const dlg=document.createElement('dialog');dlg.id='qpSwap';dlg.className='qpSwap';dlg.setAttribute('aria-label','入れ替える作品を選ぶ');
+    const head=document.createElement('div');head.className='qpSwapHead';
+    const h=document.createElement('h3');h.textContent='入れ替える作品をタップ';
+    const p=document.createElement('p');p.textContent='「'+film.title+'」を入れます';
+    head.append(h,p);
+    const ol=document.createElement('ol');ol.className='qpSwapList';
+    picks.forEach((m,i)=>{
+      const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.className='qpSwapRow';
+      b.setAttribute('aria-label',(i+1)+'位「'+m.title+'」と入れ替える');b.title=m.title;
+      const thumb=document.createElement('span');thumb.className='qpSwapThumb';
+      if(m.poster)thumb.style.backgroundImage='url("'+String(m.poster).replace('/w342/','/w185/').replace(/"/g,'')+'")';
+      const rank=document.createElement('span');rank.className='qpSwapRank';rank.textContent=String(i+1);thumb.append(rank);
+      const t=document.createElement('span');t.className='qpSwapTitle';t.textContent=m.title;
+      b.append(thumb,t);
+      b.onclick=()=>{
+        const old=picks[i];picks[i]=movie;persist();window.hydrateBest10Posters?.();
+        dlg.close();message('「'+film.title+'」を'+(i+1)+'位に入れました（「'+old.title+'」と入れ替え）。');
+      };
+      li.append(b);ol.append(li);
+    });
+    const foot=document.createElement('div');foot.className='qpSwapFoot';
+    const cancel=document.createElement('button');cancel.type='button';cancel.className='qpSwapCancel';cancel.textContent='やめる';cancel.onclick=()=>dlg.close();
+    foot.append(cancel);
+    dlg.append(head,ol,foot);
+    dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+    dlg.addEventListener('close',()=>dlg.remove());
+    document.body.append(dlg);
+    if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
+  }
   function paint(from=0){
     if(!from)loadRatings();
     const list=visible();if(!from)grid.replaceChildren();

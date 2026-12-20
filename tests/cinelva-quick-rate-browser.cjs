@@ -95,6 +95,8 @@ const { chromium, webkit } = require("playwright"),
     );
     await page.reload();
     await eye.waitFor();
+    // The personal rating is mounted a moment after the card; wait for it instead of reading once.
+    await page.waitForFunction(()=>/4\.1/.test(document.querySelector('#grid .cinelva-rating-personal')?.innerText||''));
     assert.match(
       await page.locator("#grid .cinelva-rating-personal").first().innerText(),
       /4.1/,
@@ -134,6 +136,7 @@ const { chromium, webkit } = require("playwright"),
     assert.equal(await eye.evaluate(el=>el.classList.contains('is-watched')),true);
     await page.reload();
     await eye.waitFor();
+    await page.waitForFunction(()=>/0\.0/.test(document.querySelector('#grid .cinelva-rating-personal')?.innerText||''));
     assert.match(await page.locator('#grid .cinelva-rating-personal').first().innerText(),/0\.0/);
     assert.equal(await eye.evaluate(el=>el.classList.contains('is-watched')),true);
     fs.mkdirSync('artifacts/route-audit/zero-rating',{recursive:true});

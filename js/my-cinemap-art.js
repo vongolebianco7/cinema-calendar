@@ -335,27 +335,26 @@ function openXPost(){
   const url='https://x.com/intent/post?text='+encodeURIComponent(best10ShortShareText())+'&url='+encodeURIComponent(CINELVA_BEST10_URL);
   window.open(url,'_blank','noopener');
 }
-function best10InstagramCaption(){return best10ShareText()+'\n'+CINELVA_BEST10_URL.replace('https://','')}
-/* Post to X / Instagram with the image always attached.
-   Web intents cannot attach images (and Instagram has none), so the PNG goes through the OS share sheet,
-   where the user picks the X or Instagram app. Without a share sheet, the image is saved first. */
-async function shareToSocial(target){
+/* One "post to SNS" action for every app (X, Threads, Instagram, LINE, Facebook, TikTok ...).
+   Web intents cannot attach images, so the PNG goes through the OS share sheet, where the user picks the app.
+   Without a share sheet the image is saved first and the X composer opens. */
+async function shareToSocial(){
   const msg=document.getElementById('msg'),file=artworkFile;
   if(!file||!artworkReady()){msg.textContent='画像を準備中です。少し待ってからもう一度押してください。';return}
-  const isX=target==='x',caption=isX?best10ShortShareText()+'\n'+CINELVA_BEST10_URL:best10InstagramCaption();
+  const caption=best10ShortShareText()+'\n'+CINELVA_BEST10_URL;
   const copied=navigator.clipboard?.writeText?navigator.clipboard.writeText(caption).then(()=>true,()=>false):Promise.resolve(false);
-  const payload=isX?{files:[file],text:caption}:{files:[file]};
+  const payload={files:[file],text:caption};
   if(navigator.canShare?.(payload)&&navigator.share){
     try{
       await navigator.share(payload);
-      countExport(isX?'share-x':'share-ig');
-      msg.textContent=isX?'Xを選ぶと、画像付きで投稿できます。':(await copied?'キャプションをコピーしました。Instagramの投稿画面で貼り付けてください。':'Instagramを選んで投稿してください。');
+      countExport('share-sns');
+      msg.textContent='投稿したいアプリを選ぶと、画像付きで投稿できます。';
     }catch(e){if(e?.name!=='AbortError')msg.textContent='共有できませんでした。「写真に保存」から保存して投稿してください。'}
     return;
   }
   downloadArtwork(file);
-  if(isX){openXPost();msg.textContent='画像を保存しました。開いたXの投稿画面で、保存した画像を添付してください。'}
-  else msg.textContent='画像を保存しました'+(await copied?'（キャプションもコピー済み）':'')+'。Instagramはスマホのアプリから投稿してください。';
+  openXPost();
+  msg.textContent='画像を保存しました'+(await copied?'（投稿文もコピー済み）':'')+'。開いたXの投稿画面や各SNSで、保存した画像を添付してください。';
 }
 /* One list area for every template, so switching templates never moves the content. */
 const ART_LIST_TOP=270,ART_LIST_BOTTOM=1840;
@@ -417,14 +416,13 @@ function drawArtwork(movies){
   drawShareFooter(ctx,w,h,p);
   c.setAttribute('aria-label',title+'。'+items.map((m,i)=>(i+1)+'位 '+artworkMovieTitle(m)).join('、'));
   if(window.__artThumbDraw)return;
-  artworkFile=null;clearTimeout(window.__shareLock);window.__shareLock=setTimeout(()=>{document.getElementById('share').disabled=true},450);
+  artworkFile=null;clearTimeout(window.__shareLock);window.__shareLock=setTimeout(()=>{document.getElementById('postSns').disabled=true},450);
   const revision=++artworkRevision;
-  c.toBlob(blob=>{if(!blob||revision!==artworkRevision||!artworkReady())return;artworkFile=new File([blob],'my-cinelva.png',{type:'image/png'});clearTimeout(window.__shareLock);document.getElementById('share').disabled=false},'image/png');
+  c.toBlob(blob=>{if(!blob||revision!==artworkRevision||!artworkReady())return;artworkFile=new File([blob],'my-cinelva.png',{type:'image/png'});clearTimeout(window.__shareLock);document.getElementById('postSns').disabled=false},'image/png');
 }
 function downloadArtwork(file){if(artworkURL)URL.revokeObjectURL(artworkURL);artworkURL=URL.createObjectURL(file);const a=document.createElement('a');a.href=artworkURL;a.download='my-cinelva.png';document.body.append(a);a.click();a.remove();countExport('download')}
 async function saveArtwork(){if(!artworkReady()){document.getElementById('msg').textContent='画像を準備中です。少し待ってからお試しください。';return}const msg=document.getElementById('msg');try{const file=artworkFile||await new Promise((resolve,reject)=>document.getElementById('artCanvas').toBlob(b=>b?resolve(new File([b],'my-cinelva.png',{type:'image/png'})):reject(new Error('encode')),'image/png'));downloadArtwork(file);msg.textContent='PNGをダウンロードしました。iPhoneでは「写真に保存」から画像を長押ししてください。'}catch{msg.textContent='画像を保存できませんでした。もう一度お試しください。'}}
 async function openImageForSaving(){if(!artworkReady()){document.getElementById('msg').textContent='画像を準備中です。少し待ってからお試しください。';return}const msg=document.getElementById('msg');try{const file=artworkFile||await new Promise((resolve,reject)=>document.getElementById('artCanvas').toBlob(b=>b?resolve(new File([b],'my-cinelva.png',{type:'image/png'})):reject(new Error('encode')),'image/png'));if(navigator.canShare?.({files:[file]})&&navigator.share){await navigator.share({files:[file],title:artValue('title')});countExport('share-sheet');msg.textContent='共有メニューから「写真に保存」を選べます。';return}}catch(e){if(e.name==='AbortError')return}const dialog=document.getElementById('saveImageDialog'),image=document.getElementById('saveImagePreview');image.src=document.getElementById('artCanvas').toDataURL('image/png');if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','')}
-async function shareArtwork(){const msg=document.getElementById('msg'),file=artworkFile;if(!file){msg.textContent='画像を準備中です。少し待ってからお試しください。';return}try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:artValue('title'),text:best10ShortShareText()+'\n'+CINELVA_BEST10_URL});countExport('share');msg.textContent='共有しました。'}else{downloadArtwork(file);msg.textContent='画像の共有に対応していないため、PNGを保存しました。'}}catch(e){if(e.name!=='AbortError')msg.textContent='共有できませんでした。「PNGを保存」をお試しください。'}}
 window.addEventListener('DOMContentLoaded',()=>{
   const s=document.createElement('script');
   s.src='js/my-cinemap-tools.js?v=20261218-pick';

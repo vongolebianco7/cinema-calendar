@@ -3,7 +3,7 @@ function renderer(){
  const calls={text:[],shares:[],opened:[]};
  const ctx=new Proxy({save(){},restore(){},createLinearGradient(){return {addColorStop(){}}},measureText(s){return {width:String(s).length*22}},fillText(s){calls.text.push(String(s))},drawImage(){}},{get(o,k){return k in o?o[k]:(()=>{})},set(o,k,v){o[k]=v;return true}});
  const canvas={getContext:()=>ctx,setAttribute(){},toBlob(cb){cb({})}};
- const elements={artCanvas:canvas,share:{},msg:{},format:{value:'portrait'},layout:{value:'double'},theme:{value:'minimal'},fontSize:{value:'medium'},fontStyle:{value:'modern'},title:{value:'私の2026年ベスト10'},sub:{value:''},cinemaBackground:{value:'none'},artworkTitleMode:{value:'japanese'},showMyRating:{checked:false}};
+ const elements={artCanvas:canvas,postSns:{},msg:{},format:{value:'portrait'},layout:{value:'double'},theme:{value:'minimal'},fontSize:{value:'medium'},fontStyle:{value:'modern'},title:{value:'私の2026年ベスト10'},sub:{value:''},cinemaBackground:{value:'none'},artworkTitleMode:{value:'japanese'},showMyRating:{checked:false}};
  class Image{set src(v){this._src=v}get src(){return this._src}}
  const context={document:{getElementById:id=>elements[id]||null},Image,File:function(parts,name){this.name=name},URL:{},fetch:async()=>({ok:false}),setTimeout(){return 1},clearTimeout(){},requestAnimationFrame(){return 1},
   navigator:{canShare:()=>true,share:async data=>{calls.shares.push(data)}},picks:[]};
@@ -19,7 +19,7 @@ test('export image credits TMDB posters without a "made with" URL line',()=>{
 test('sharing carries text, hashtags and the best10 URL, not only the image',async()=>{
  const r=renderer();r.context.drawArtwork([{title:'映画A'},{title:'映画B'}]);
  vm.runInContext('artworkFile={name:"my-cinelva.png"};artworkReady=()=>true;',r.context);
- await r.context.shareArtwork();
+ await r.context.shareToSocial();
  const data=r.calls.shares[0];
  assert.ok(data&&data.files,'image is shared');
  assert.match(data.text,/^2026年の映画 My Best 10\n/);assert.doesNotMatch(data.text,/1位は/);assert.match(data.text,/#映画ベスト10/);assert.match(data.text,/https:\/\/cinelva\.app\/best10/);
@@ -32,20 +32,19 @@ test('the post headline follows the title field',()=>{
  r.elements.title.value='ALL-TIME BEST 10';assert.match(r.context.best10ShortShareText(),/^映画 All-Time Best 10\n/);
  r.elements.title.value='夏に観た10本';assert.match(r.context.best10ShortShareText(),/^夏に観た10本\n/);
 });
-test('X and Instagram buttons always attach the image',async()=>{
+test('the single SNS button always attaches the image and the post text',async()=>{
  const r=renderer();r.context.drawArtwork([{title:'映画A'}]);
  const copies=[];r.context.navigator.clipboard={writeText:async t=>{copies.push(t)}};
  vm.runInContext('artworkFile={name:"my-cinelva.png"};artworkReady=()=>true;',r.context);
- await r.context.shareToSocial('x');
- assert.equal(r.calls.shares[0].files[0].name,'my-cinelva.png','X share carries the PNG');assert.match(r.calls.shares[0].text,/cinelva\.app\/best10/);
- await r.context.shareToSocial('instagram');
- assert.equal(r.calls.shares[1].files[0].name,'my-cinelva.png','Instagram share carries the PNG');
- assert.match(copies[1],/#映画ベスト10/,'Instagram caption is copied for pasting');
+ await r.context.shareToSocial();
+ assert.equal(r.calls.shares[0].files[0].name,'my-cinelva.png','share sheet carries the PNG');assert.match(r.calls.shares[0].text,/cinelva\.app\/best10/);
+ assert.match(r.calls.shares[0].text,/#映画ベスト10/);
  /* No share sheet: the image is saved before opening the X composer. */
- const saved=[];r.context.navigator.canShare=()=>false;vm.runInContext('downloadArtwork=f=>window.__saved=(window.__saved||[]).concat(f.name)',r.context);
- await r.context.shareToSocial('x');
- assert.deepEqual([...r.context.__saved],['my-cinelva.png']);assert.equal(r.calls.opened.length,1,'X composer opens after the image is saved');void saved;
- const html=fs.readFileSync('my-best10.html','utf8');assert.match(html,/id="postInsta"/);assert.match(html,/shareToSocial\("instagram"\)/);
+ r.context.navigator.canShare=()=>false;vm.runInContext('downloadArtwork=f=>window.__saved=(window.__saved||[]).concat(f.name)',r.context);
+ await r.context.shareToSocial();
+ assert.deepEqual([...r.context.__saved],['my-cinelva.png']);assert.equal(r.calls.opened.length,1,'X composer opens after the image is saved');
+ const html=fs.readFileSync('my-best10.html','utf8');assert.match(html,/id="postSns"/);assert.match(html,/shareToSocial\(\)/);
+ assert.doesNotMatch(html,/id="postX"|id="postInsta"|id="share"/,'per-app buttons are merged into one');
 });
 test('the page is reachable at /best10 with a large link preview',()=>{
  const redirects=fs.readFileSync('_redirects','utf8'),html=fs.readFileSync('my-best10.html','utf8');
@@ -55,7 +54,7 @@ test('the page is reachable at /best10 with a large link preview',()=>{
  assert.equal(firstOg,'https://cinelva.app/assets/og-best10.png');
  assert.match(html,/name="twitter:card" content="summary_large_image"/);
  assert.ok(fs.statSync('assets/og-best10.png').size>1000);
- assert.match(html,/id="postX"/);assert.doesNotMatch(html,/id="copy"/,'text-only copy button stays removed so shares carry the image');
+ assert.match(html,/id="postSns"/);assert.doesNotMatch(html,/id="copy"/,'text-only copy button stays removed so shares carry the image');
  assert.match(html,/js\/best10-quick-picker\.js\?v=/);assert.match(html,/id="quickPicker"/);
 });
 test('quick-pick candidates are per-year TMDB lists with an index for the year switcher',()=>{

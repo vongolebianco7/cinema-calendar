@@ -41,7 +41,9 @@ test('the lighter availability copy keeps every title and every field discovery 
  assert.deepEqual(Object.keys(lite.movies),Object.keys(full.movies));
  for(const [id,entry] of Object.entries(full.movies)){
   const slim=lite.movies[id];
-  for(const key of ['title','checked_at','source_url','poster','flatrate','rent','buy','free','ads'])assert.deepEqual(slim[key],entry[key]);
+  for(const key of ['title','poster','flatrate','rent','buy','free','ads'])assert.deepEqual(slim[key],entry[key]);
+  assert.equal(Date.parse(slim.checked_at),Math.floor(Date.parse(entry.checked_at)/1000)*1000,'checked_at keeps the same second');
+  assert.equal(slim.source_url,entry.source_url.replace(/(\/movie\/\d+)-[^/?#]*(?=\/)/,'$1'),'source_url keeps the same movie id, only the slug may go');
   assert.deepEqual(slim.flatrate||slim.services,entry.flatrate||entry.services);
  }
 });

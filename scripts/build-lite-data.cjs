@@ -33,6 +33,9 @@ function availabilityLite(full){
  const movies={};
  for(const [id,entry] of Object.entries(full.movies||{})){
   const {changes,poster_source,poster_checked_at,details_checked_at,services,...slim}=entry;
+  // Same moment, fewer bytes: drop the fractional seconds and the title slug (TMDB resolves /movie/<id>/watch).
+  if(typeof slim.checked_at==='string')slim.checked_at=slim.checked_at.replace(/\.\d+(?=(Z|[+-]\d\d:?\d\d)$)/,'');
+  if(typeof slim.source_url==='string')slim.source_url=slim.source_url.replace(/(\/movie\/\d+)-[^/?#]*(?=\/)/,'$1');
   if(services!==undefined&&JSON.stringify(services)!==JSON.stringify(slim.flatrate))slim.services=services;
   movies[id]=slim;
  }

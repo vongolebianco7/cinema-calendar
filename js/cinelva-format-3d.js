@@ -670,7 +670,7 @@ function draw() {
   if (!shown) shown = viewRatio(v);
   stage.dataset.wide = '1';
   stage.style.aspectRatio = String(shown);
-  const rect = box.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1);
+  const rect = box.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1); /* 3倍は画素が2.25倍になるだけで、動く映像では違いが分からない */
   if (!rect.width || !rect.height) return;
   if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) { canvas.width = Math.round(rect.width * dpr); canvas.height = Math.round(rect.height * dpr); }
   const W = rect.width, H = rect.height; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -692,11 +692,17 @@ function draw() {
   /* 水色の凡例は天井のある方式だけ */
   room3d.querySelector('.keyTop').hidden = !overheadOf(fmt);
 }
+/* 1コマが重い端末では1コマおきに描く。毎フレーム描いて指の操作が遅れるより、30fpsで滑らかな方がよい */
+let drawCost = 0, skipNext = false;
 function tick() {
   frame = 0;
+  if (skipNext) { skipNext = false; if (visible) frame = requestAnimationFrame(tick); return; }
   const target = viewRatio(v), moving = !still.matches && Math.abs(target - shown) >= .005;
   shown = moving ? lerp(shown, target, .18) : target;
+  const began = performance.now();
   draw();
+  drawCost = drawCost ? drawCost * .8 + (performance.now() - began) * .2 : performance.now() - began;
+  skipNext = drawCost > 14;
   if (visible && !frame && (!still.matches || moving)) frame = requestAnimationFrame(tick);
 }
 const wakeDraw = () => { if (!frame) frame = requestAnimationFrame(tick); };

@@ -364,6 +364,9 @@ css+=`
 .streamingWeekMovies>.streamMovie>.cinelva-rating-controls{margin-top:4px!important}
 .streamingWeekMovies>.streamMovie>.cinelva-rate-button{display:none!important}
 `;
+// matchMedia answers from the viewport without forcing a synchronous layout, unlike window.innerWidth read after every card mount.
+let narrowQuery;
+function narrowViewport(){if(typeof window==='undefined')return false;if(!narrowQuery&&typeof window.matchMedia==='function')narrowQuery=window.matchMedia('(max-width:639.98px)');return narrowQuery?narrowQuery.matches:window.innerWidth<640}
 function attachInlineScore(button,movie) {
  const id=canonicalId(movie);
  if(!validId(id))return;
@@ -491,7 +494,7 @@ function attachInlineScore(button,movie) {
  const showControls=()=>{controls.__cinelvaShown=true;controls.style.removeProperty('visibility')};controls.__cinelvaReveal=showControls;
  const measureActions=()=>{const width=controls.getBoundingClientRect().width;if(!width)return null;const wide=width>=125;return controls.dataset.actionLayout!==(wide?'wide':'stacked')?()=>applyActionGeometry(wide):null};
  // On phones the cards are narrow, so start in that layout instead of building the wide one and rebuilding it a moment later.
- applyActionGeometry(!(typeof window!=='undefined'&&window.innerWidth<640));controls.style.setProperty('visibility','hidden','important');
+ applyActionGeometry(!narrowViewport());controls.style.setProperty('visibility','hidden','important');
  // Late CSS can still change a card's width right after it is mounted; reveal once the width has stayed the same for three frames (or after 1.5s).
  {const pending=window.__cinelvaSettle||(window.__cinelvaSettle=new Map());pending.set(controls,{width:-1,same:0,frames:0});
   if(pending.size===1){const tick=()=>{const entries=[...pending.entries()].map(([el,st])=>[el,st,el.getBoundingClientRect().width]);

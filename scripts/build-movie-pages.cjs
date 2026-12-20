@@ -81,7 +81,7 @@ function renderPage(work) {
   };
   const detail = `/search.html?id=${work.id}`;
   return `<!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style id="cinelvaNoDoubleTapZoom">html{touch-action:manipulation}</style><style id="cinelvaNoDoubleTapZoom">html{touch-action:manipulation}</style>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style id="cinelvaNoDoubleTapZoom">html{touch-action:manipulation}</style>
 <title>${esc(pageTitle)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${url}">

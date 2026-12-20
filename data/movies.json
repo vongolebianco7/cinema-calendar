@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T22:08:35.666056+00:00",
+  "generated_at": "2026-12-20T22:37:42.609933+00:00",
   "note": "Calendar events only: verified Japan theatrical releases plus separately curated official streaming premiere dates. Current-availability snapshots are excluded.",
   "movies": [
     {
@@ -2839,6 +2839,44 @@
       "runtime": 0,
       "genres": [],
       "checked_at": "2026-09-25T18:28:36.466139+00:00"
+    },
+    {
+      "id": 1398359,
+      "title": "ツーリストファミリー",
+      "original_title": "டூரிஸ்ட் ஃபாமிலி",
+      "date": "2026-02-06",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/rEffPihtdQXiXfRdfq7pPM5JDqa.jpg",
+      "score": 7.781,
+      "votes": 57,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1398359",
+      "director": "Abishan Jeevinth",
+      "director_id": 5102140,
+      "cast": [
+        "M. Sasikumar",
+        "シムラン",
+        "Mithun Jai Sankar",
+        "Kamalesh Jegan"
+      ],
+      "countries": [
+        "India"
+      ],
+      "runtime": 128,
+      "genres": [
+        "コメディ",
+        "ドラマ",
+        "ファミリー"
+      ],
+      "keywords": [
+        "illegal immigration",
+        "xenophobia",
+        "protect humanity"
+      ],
+      "checked_at": "2026-12-20T22:36:33.175795+00:00",
+      "manual_source": "https://spaceboxjapan.jp/touristfamily/",
+      "overview_checked_at": "2026-12-20T22:40:43.475711+00:00"
     },
     {
       "id": 27432,
@@ -17755,6 +17793,44 @@
       "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
     },
     {
+      "id": 1508564,
+      "title": "冴えないボクと映えるキミ",
+      "original_title": "வித் லவ்",
+      "date": "2026-09-04",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/mKVSozOhy9to5AFfIX1tsDDFrFK.jpg",
+      "score": 6.8,
+      "votes": 36,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1508564",
+      "director": "Madhan",
+      "director_id": 5390749,
+      "cast": [
+        "Abishan Jeevinth",
+        "അനശ്വര രാജൻ",
+        "Harish Kumar",
+        "Kavya Anil"
+      ],
+      "countries": [
+        "India"
+      ],
+      "runtime": 141,
+      "genres": [
+        "ロマンス",
+        "コメディ"
+      ],
+      "keywords": [
+        "friends to lovers",
+        "modern love",
+        "unlikely romance",
+        "introvert boy extrovert girl"
+      ],
+      "checked_at": "2026-12-20T22:36:33.175795+00:00",
+      "manual_source": "https://eiga.com/news/20260602/11",
+      "overview_checked_at": "2026-12-20T22:40:43.475711+00:00"
+    },
+    {
       "title": "Mayday",
       "date": "2026-09-04",
       "event": "streaming",
@@ -23858,7 +23934,7 @@
       "event": "streaming",
       "service": "Prime Video",
       "score": 7.093,
-      "votes": 5132,
+      "votes": 5133,
       "overview": "徹底した科学トレーニングで作り上げられたソ連最強のボクサー、ドラゴが訪米。そのトレーナーである妻ルドミラは挑発的な発言を繰り返し、刺激を受けた元チャンピオンのアポロはロッキーをセコンドにエキシビションマッチに臨む。だが、恐るべき破壊力を持ったドラゴのパンチを受け、アポロはリング上で絶命してしまう。親友の死を目の当たりにしたロッキーは仇討ちを誓い、タイトルを返上して敵地モスクワへと乗り込む。",
       "poster": "https://image.tmdb.org/t/p/w500/6QucDJwxsGMyZV3KAJsG5H448Iu.jpg",
       "source": "Prime Video公式配信予定",
@@ -39355,10 +39431,12 @@
       "score": 0,
       "votes": 0,
       "overview": "",
-      "poster": null,
+      "poster": "https://image.tmdb.org/t/p/w500/ikx0nF6P1XBsOHvNaFjGHexlowI.jpg",
       "source": "Netflix公式「新作情報」映画タブ（2026年12月）",
       "source_url": "https://about.netflix.com/ja/new-to-watch",
-      "checked_at": "2026-11-29T13:25:30.534842+00:00"
+      "checked_at": "2026-11-29T13:25:30.534842+00:00",
+      "poster_match_status": "fuzzy_search_fallback",
+      "poster_match_query": "ゼムスタ: 私たちの倍返し"
     },
     {
       "title": "見えない娘 the invisibles",

@@ -32,12 +32,13 @@ const F = [
   { name: 'IMAX GT', look: 'bright', ratio: 1.43, sp: S12, mode: 'channel' },
   { name: '4DX', chips: 1, ratio: 2.39, sp: S71, mode: 'channel' },
   { name: 'MX4D', chips: 1, ratio: 2.39, sp: S71, mode: 'channel' },
-  { name: 'ScreenX', ratio: 2.39, sp: S71, mode: 'channel', sides: 1 }
+  { name: 'ScreenX', ratio: 2.39, sp: S71, mode: 'channel', sides: 1 },
+  { name: 'ULTRA 4DX', chips: 1, ratio: 2.39, sp: S71, mode: 'channel', sides: 1 }
 ];
 /* 音の迫力(弾ける光の大きさ)。通常を控えめに、音響を売りにする方式ほど大きく見せる */
-[.5, 1, .75, 1, 1, .65, .65, .55].forEach((p, i) => { F[i].power = p; });
+[.5, 1, .75, 1, 1, .65, .65, .55, .65].forEach((p, i) => { F[i].power = p; });
 /* 客席の大きさと数は方式でそろえる。4DXとMX4Dは座席が大きく数が少ないので別にする */
-[.74, .74, .62, .62, .62, 1, 1, .74].forEach((k, i) => { F[i].seat = k; });
+[.74, .74, .62, .62, .62, 1, 1, .74, 1].forEach((k, i) => { F[i].seat = k; });
 const rowsOf = k => {
   const sizes = (k < .7 ? [.052, .062, .076, .094] : [.058, .074, .094]).map(n => n * k);
   let y = .022 + sizes[0] * .35;
@@ -108,7 +109,8 @@ const GUIDE = [
   [['映像', '4Kレーザー2台の大型画面'], ['音響', '頭上まで使った大迫力の音']],
   [['体感', '座席の動きと風・水・香り'], ['音響', '音は劇場の設備で鳴る']],
   [['体感', '座席の動きと風・霧・香り'], ['音響', '音は劇場の設備で鳴る']],
-  [['映像', '左右の壁まで映る(一部の場面)'], ['音響', '音の設備は劇場によって違う']]
+  [['映像', '左右の壁まで映る(一部の場面)'], ['音響', '音の設備は劇場によって違う']],
+  [['体感', '座席の動きと左右の壁の映像'], ['音響', '音は劇場の設備で鳴る']]
 ];
 const note = document.createElement('dl');
 note.className = 'fmtGuide';
@@ -130,7 +132,7 @@ let v = Number(stage.dataset.v || 4), visible = true, frame = 0;
 let shown = 0;
 /* 客席は常に表示する。客席は低くまとめて、スクリーンを主役にする */
 let motion = { roll: 0, bob: 0 };
-const is4D = () => v === 5 || v === 6;
+const is4D = () => v === 5 || v === 6 || v === 8;
 /* 画面はほぼ横幅いっぱい。ScreenXだけは左右の壁に広がる分をあける */
 const wideFit = fmt => (fmt.sides ? { sw: .58, top: .11 } : { sw: .93, top: .085 });
 const wideHeight = fmt => wideFit(fmt).top + wideFit(fmt).sw / fmt.ratio + seatsHeight(fmt.seat) + (fmt.sides ? -.012 : 0) + (fmt.chips || fmt.blow ? .12 : 0); /* 横幅を1とした高さ */

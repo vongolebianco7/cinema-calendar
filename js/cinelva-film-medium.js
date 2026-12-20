@@ -3,7 +3,8 @@
  'use strict';
  const fields=['type','media_type','mediaType','format','work_type','workType'];
  const classificationFields=[...fields,'genre_ids','genres','genre_names','is_tv','isTV','is_episode','isEpisode','is_series','isSeries','number_of_episodes','number_of_seasons','first_air_date','episode_number','season_number','release_dates','theatrical_release_verified','theatrical_release_source'];
- const normal=value=>String(value??'').normalize('NFKC').trim().toLowerCase().replace(/[\s_-]+/g,' ');
+ const normalCache=new Map();
+ const normal=value=>{const text=String(value??'');let result=normalCache.get(text);if(result===undefined){result=text.normalize('NFKC').trim().toLowerCase().replace(/[\s_-]+/g,' ');if(normalCache.size<20000)normalCache.set(text,result)}return result};
  const seriesType=value=>/^(?:tv|television|tv series|television series|series|tv drama|tv anime|anime series|tv animation|テレビ|テレビドラマ|テレビアニメ|連続ドラマ|連続テレビドラマ|episode|tv episode|season|miniseries|mini series|テレビシリーズ|エピソード)$/.test(normal(value));
  const televisionMovie=value=>/^(?:tv movie|television movie|tv film|telefilm|tv special|television special|テレビ映画|テレビムービー|テレビスペシャル|テレビドラマ|テレビアニメ)$/.test(normal(value));
  function hasTheatricalRelease(work){

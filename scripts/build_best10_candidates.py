@@ -115,7 +115,7 @@ def collect(today: dt.date) -> dict[str, list[dict]]:
     for year, bucket in years.items():
         if not year.isdigit() or int(year) < FIRST_YEAR or int(year) > today.year:
             continue
-        cap = 800 if int(year) == today.year else MAX_FILMS
+        cap = 2000 if int(year) == today.year else MAX_FILMS  # all released films of the current year (low-vote ones were being cut)
         films = sorted(bucket.values(), key=lambda f: (-f["rank"], f["title"]))[:cap]
         if len(films) >= MIN_FILMS:
             out[year] = [{k: v for k, v in f.items() if k != "rank"} for f in films]

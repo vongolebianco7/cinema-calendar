@@ -47,7 +47,7 @@ const F = [
 /* 音の迫力(弾ける光の大きさ)。通常を控えめに、音響を売りにする方式ほど大きく見せる */
 [.5, 1, .75, 1, 1, .65, .65, .55, .65, 1.25, .8, .5, .5, .6, .7, 1].forEach((p, i) => { F[i].power = p; });
 /* 客席の大きさと数は方式でそろえる。4DXとMX4Dは座席が大きく数が少ないので別にする */
-[.74, .74, .62, .62, .62, 1, 1, .74, 1, .74, .74, 1, .74, .74, .74, .74].forEach((k, i) => { F[i].seat = k; });
+[.74, .74, .62, .62, .62, 1, 1, .74, 1, .74, .74, .74, .74, .74, .74, .74].forEach((k, i) => { F[i].seat = k; });
 const rowsOf = k => {
   const sizes = (k < .7 ? [.052, .062, .076, .094] : [.058, .074, .094]).map(n => n * k);
   let y = .022 + sizes[0] * .35;
@@ -126,7 +126,7 @@ const GUIDE = [
   [['映像', '温かい色味とやわらかい映像'], ['上映', 'イベントや特集が中心']],
   [['観客', '声援・ペンライトOKの回'], ['音響', 'みんなで盛り上がる前提']],
   [['映像', 'コンサートや舞台の生中継'], ['観客', '配信ではなく劇場で一緒に観る']],
-  [['映像', '左右の壁まで映る(一部の場面)'], ['音響', 'Dolby Atmos、天井にもスピーカー']]
+  [['映像', '左右の壁まで映る(一部の場面)'], ['音響', 'Dolby Atmos、スピーカーを1つずつ鳴らし分ける']]
 ];
 const note = document.createElement('dl');
 note.className = 'fmtGuide';
@@ -379,14 +379,14 @@ function chair(cx, y, s, is4d, guest) {
   /* 脚 */
   fill(shade(Y(1), Y(1.3), ['#1a1c21', '#060709']), () => { ctx.moveTo(X(-.14), Y(.98)); ctx.lineTo(X(.14), Y(.98)); ctx.lineTo(X(.2), Y(1.26)); ctx.lineTo(X(-.2), Y(1.26)); });
   /* 背もたれの外殻: 肩が丸く、腰に向かって少し細くなる */
-  fill(shade(Y(.2), Y(1.05), ['#1d1f25', '#0a0b0e']), () => {
+  fill(shade(Y(.2), Y(1.05), wine ? ['#7a2a3c', '#2c0d16'] : ['#1d1f25', '#0a0b0e']), () => {
     ctx.moveTo(X(-.37), Y(1.04)); ctx.bezierCurveTo(X(-.42), Y(.7), X(-.45), Y(.42), X(-.36), Y(.28));
     ctx.bezierCurveTo(X(-.24), Y(.18), X(.24), Y(.18), X(.36), Y(.28)); ctx.bezierCurveTo(X(.45), Y(.42), X(.42), Y(.7), X(.37), Y(1.04)); });
   line('rgba(215,225,240,.16)', Math.max(1, s * .016), () => { ctx.moveTo(X(-.34), Y(.29)); ctx.bezierCurveTo(X(-.22), Y(.2), X(.22), Y(.2), X(.34), Y(.29)); });
   /* 縫い目 */
   for (const k of [-.23, .23]) line('rgba(255,255,255,.13)', Math.max(1, s * .014), () => { ctx.moveTo(X(k), Y(.3)); ctx.quadraticCurveTo(X(k * 1.18), Y(.62), X(k), Y(.66)); });
   /* 頭の部分: 左右の張り出しと中央のクッション */
-  fill(shade(Y(0), Y(.3), ['#30333b', '#14161b']), () => {
+  fill(shade(Y(0), Y(.3), wine ? ['#9a3a50', '#3e1220'] : ['#30333b', '#14161b']), () => {
     ctx.moveTo(X(-.27), Y(.27)); ctx.bezierCurveTo(X(-.34), Y(.06), X(-.24), Y(-.01), X(-.15), Y(.03));
     ctx.quadraticCurveTo(X(0), Y(-.02), X(.15), Y(.03)); ctx.bezierCurveTo(X(.24), Y(-.01), X(.34), Y(.06), X(.27), Y(.27)); ctx.quadraticCurveTo(X(0), Y(.21), X(-.27), Y(.27)); });
   for (const k of [-.15, .15]) line('rgba(255,255,255,.12)', Math.max(1, s * .012), () => { ctx.moveTo(X(k), Y(.05)); ctx.lineTo(X(k * 1.08), Y(.22)); });
@@ -395,7 +395,7 @@ function chair(cx, y, s, is4d, guest) {
   for (const [k, a] of [[0, 0], [.24, .13], [.45, 0], [.76, .06], [1, 0]]) gloss.addColorStop(k, 'rgba(190,210,240,' + a + ')');
   fill(gloss, () => ctx.roundRect(X(-.36), Y(.3), s * .72, s * .36, s * .08));
   /* 背面の下側は樹脂のカバー。4D系はここに風と水の噴き出し口がある */
-  fill(shade(Y(.66), Y(1.06), ['#15171c', '#08090c']), () => { ctx.roundRect(X(-.34), Y(.68), s * .68, s * .38, [s * .1, s * .1, s * .04, s * .04]); });
+  fill(shade(Y(.66), Y(1.06), wine ? ['#4a1824', '#1c070d'] : ['#15171c', '#08090c']), () => { ctx.roundRect(X(-.34), Y(.68), s * .68, s * .38, [s * .1, s * .1, s * .04, s * .04]); });
   if (is4d) for (const k of [-.13, .13]) {
     fill('#0a0c10', () => ctx.arc(X(k), Y(.8), s * .042, 0, 7));
     fill('#7f8998', () => ctx.arc(X(k), Y(.8), s * .016, 0, 7));
@@ -536,21 +536,10 @@ function liveStage(x, y, w, h) {
   ctx.fillText('LIVE', x + w * .035 + Math.max(34, w * .12) / 2, y + h * .07 + Math.max(15, h * .12) / 2 + .5);
   ctx.restore();
 }
-/* フィルム上映: 温かい色味・四隅の暗がり・両端の穴。動きを減らす設定では静止 */
 function filmGrain(x, y, w, h) {
-  /* フィルム上映: ざらつきは置かず、あたたかい色味・四隅の落ち込み・両端のパーフォレーション・ゆっくり揺れる光で表す */
+  /* フィルム上映: 他の画面よりほんの少し温かい色味にするだけ */
   ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-  ctx.fillStyle = 'rgba(255,170,70,.09)'; ctx.fillRect(x, y, w, h);
-  const r = ctx.createRadialGradient(x + w / 2, y + h / 2, h * .3, x + w / 2, y + h / 2, w * .62); r.addColorStop(0, 'rgba(0,0,0,0)'); r.addColorStop(1, 'rgba(20,10,0,.42)');
-  ctx.fillStyle = r; ctx.fillRect(x, y, w, h);
-  const t = still.matches ? 0 : performance.now() / 1000, flick = .035 + .03 * Math.sin(t * 9) * Math.sin(t * 2.3);
-  ctx.fillStyle = 'rgba(255,240,210,' + Math.max(0, flick).toFixed(3) + ')'; ctx.fillRect(x, y, w, h);
-  const hole = Math.max(3, h * .045), gap = hole * 2.1, bw = hole * 2.2, off = still.matches ? 0 : (t * h * .12) % gap;
-  for (const bx of [x, x + w - bw]) {
-    ctx.fillStyle = 'rgba(8,6,4,.78)'; ctx.fillRect(bx, y, bw, h);
-    ctx.fillStyle = 'rgba(255,236,200,.82)';
-    for (let yy = y - gap + off; yy < y + h; yy += gap) ctx.beginPath(), ctx.roundRect(bx + bw * .22, yy, bw * .56, hole, hole * .25), ctx.fill();
-  }
+  ctx.fillStyle = 'rgba(255,170,70,.07)'; ctx.fillRect(x, y, w, h);
   ctx.restore();
 }
 /* 応援上映: 客席のあちこちで色とりどりのペンライトが揺れる */
@@ -568,22 +557,10 @@ function penLights(W, ground, size) {
 }
 /* 自分は前から3列目。前の2列は端から端まで観客が並び、列は画面の外まで続く。
  * 段床は奥(スクリーン側)が低く、段の縁と左右の通路に足元灯を置く */
-/* プレミアシート: 席の間に仕切りの壁があり、足を伸ばすフットレストが付く(席そのものが広い) */
-function lounge(cx, y, s, pitch) {
-  const X = k => cx + s * k, Y = k => y + s * k;
-  for (const k of [-1, 1]) {
-    const px = cx + k * pitch / 2;
-    fill(shade(y, y + s * 1.1, ['#3a404c', '#14171d']), () => ctx.roundRect(px - s * .06, y - s * .02, s * .12, s * 1.1, s * .05));
-    line('rgba(215,225,240,.28)', Math.max(1, s * .02), () => { ctx.moveTo(px - s * .06, y + s * .03); ctx.lineTo(px + s * .06, y + s * .03); });
-  }
-  fill(shade(Y(.5), Y(1.2), ['#262a33', '#101216']), () => ctx.roundRect(X(-.62), Y(.62), s * 1.24, s * .5, s * .14));
-}
-function loungeFront(cx, y, s) {
-  const X = k => cx + s * k, Y = k => y + s * k;
-  fill(shade(Y(1.04), Y(1.34), ['#4a5160', '#1b1e25']), () => ctx.roundRect(X(-.3), Y(1.04), s * .6, s * .24, s * .1));
-  line('rgba(255,210,130,.55)', Math.max(1, s * .02), () => { ctx.moveTo(X(-.26), Y(1.07)); ctx.lineTo(X(.26), Y(1.07)); });
-}
+/* プレミアシートは席の数と並びを変えず、革の色だけ変える */
+let wine = false;
 function seats(W, H, floor, moving, size, span = 1, premium = 0) {
+  wine = !!premium;
   const rows = rowsOf(size), aisles = [.13, .87];
   rows.forEach((row, i) => {
     const top = floor + W * (row.y + row.s * 1.12);
@@ -597,7 +574,7 @@ function seats(W, H, floor, moving, size, span = 1, premium = 0) {
   /* 観客の有無と髪型は席の番号で決める(0は空席) */
   const guest = n => ((n * 7 + 3) % 10 < 7 ? 1 + (n * 5) % 7 : 0);
   rows.forEach((row, r) => {
-    const s = W * row.s, y = floor + W * row.y, pitch = s * (premium ? 2.1 : 1.04);
+    const s = W * row.s, y = floor + W * row.y, pitch = s * 1.04;
     if (moving) {
       const wide = pitch * 4 + s * .3, units = Math.ceil(W / 2 / wide);
       for (let u = -units; u <= units; u++) unit(W / 2 + u * wide, y, s, true, [0, 1, 2, 3].map(i => guest(r * 60 + (u + 6) * 4 + i)));
@@ -608,9 +585,7 @@ function seats(W, H, floor, moving, size, span = 1, premium = 0) {
       const cx = W / 2 + (i + (r ? .5 : 0)) * pitch;
       if (aisles.some(k => Math.abs(cx - W * k) < pitch * .5) || /* ScreenXは手前の列だけ左右に1席ずつ広げる */
           Math.abs(cx - W / 2) > W * span / 2 - pitch * .5 + (span < 1 && r === rows.length - 1 ? pitch : 0)) continue;
-      if (premium) lounge(cx, y, s, pitch);
       chair(cx, y, s, false, guest(r * 60 + i + half));
-      if (premium) loungeFront(cx, y, s);
     }
   });
 }

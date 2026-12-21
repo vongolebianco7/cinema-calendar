@@ -19,6 +19,13 @@ test('mosaic/tiers posters are shown whole unless they are already ~2:3',()=>{
   assert.match(mosaic,/Math\.min\(w\/iw,h\/ih\)/);
 });
 
+test('leftover bars around a whole poster are filled with the poster\'s own edge pixels, not a flat dark colour',()=>{
+  assert.match(mosaic,/ctx\.drawImage\(img,0,0,iw,2,x,y,w,dy-y\+1\)/,'top bar');
+  assert.match(mosaic,/ctx\.drawImage\(img,0,ih-2,iw,2,/,'bottom bar');
+  assert.match(mosaic,/ctx\.drawImage\(img,0,0,2,ih,x,y,dx-x\+1,h\)/,'left bar');
+  assert.match(mosaic,/ctx\.drawImage\(img,iw-2,0,2,ih,/,'right bar');
+});
+
 test('original titles are looked up when 原題 is chosen and when a pick is added',()=>{
   assert.match(page,/getElementById\("artworkTitleMode"\)\.onchange=\(\)=>\{render\(\);if\(document\.getElementById\("artworkTitleMode"\)\.value==="original"\)hydrateBest10Posters\(\)\}/);
   assert.match(fs.readFileSync('js/best10-quick-picker.js','utf8'),/list\.push\(movie\);persist\(\);window\.hydrateBest10Posters\?\.\(\)/);

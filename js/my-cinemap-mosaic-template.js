@@ -12,8 +12,12 @@
       const iw=img.naturalWidth,ih=img.naturalHeight,ratio=(iw/ih)/(w/h);
       if(Math.abs(ratio-1)<=.03){/* ~2:3 like most TMDB posters: a hairline trim is invisible */
         const s=Math.max(w/iw,h/ih),sw=w/s,sh=h/s;ctx.drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,x,y,w,h)}
-      else{/* other shapes (e.g. B-series 1:1.414 posters): show the whole poster; the cell colour fills the thin leftover bars */
-        const s=Math.min(w/iw,h/ih),dw=iw*s,dh=ih*s;ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh)}
+      else{/* other shapes (e.g. B-series 1:1.414 posters): show the whole poster; its own edge pixels fill the thin leftover bars */
+        const s=Math.min(w/iw,h/ih),dw=iw*s,dh=ih*s,dx=x+(w-dw)/2,dy=y+(h-dh)/2;
+        /* extend the poster's own edge pixels into the leftover bars so they read as part of the poster, not as a dark margin */
+        if(dy>y+.5){ctx.drawImage(img,0,0,iw,2,x,y,w,dy-y+1);ctx.drawImage(img,0,ih-2,iw,2,x,dy+dh-1,w,y+h-(dy+dh)+1)}
+        if(dx>x+.5){ctx.drawImage(img,0,0,2,ih,x,y,dx-x+1,h);ctx.drawImage(img,iw-2,0,2,ih,dx+dw-1,y,x+w-(dx+dw)+1,h)}
+        ctx.drawImage(img,dx,dy,dw,dh)}
     }
     if(!(img?.complete&&img.naturalWidth)){const t=artworkMovieTitle(m);ctx.fillStyle=pal.fg;ctx.textAlign='center';ctx.textBaseline='middle';const fit=fittedLines(ctx,t,w-40,4,w>400?54:34,22,artSans,700);writeLines(ctx,t,x+w/2,y+h/2-fit.lines.length*fit.size*.55,w-40,4,w>400?54:34,22,artSans,700,1.12)}
     ctx.restore();

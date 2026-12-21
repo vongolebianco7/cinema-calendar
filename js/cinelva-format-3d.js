@@ -585,10 +585,17 @@ function seats(W, H, floor, moving, size, span = 1, premium = 0) {
       const cx = W / 2 + (i + (r ? .5 : 0)) * pitch;
       if (aisles.some(k => Math.abs(cx - W * k) < pitch * .5) || /* ScreenXは手前の列だけ左右に1席ずつ広げる */
           Math.abs(cx - W / 2) > W * span / 2 - pitch * .5 + (span < 1 && r === rows.length - 1 ? pitch : 0)) continue;
-      /* プレミアシートは後ろの列の真ん中に数席だけ。ほかは通常席 */
-      wine = !!premium && r === rows.length - 1 && Math.abs(cx - W / 2) < pitch * 2;
+      /* プレミアシートは後ろの列の真ん中に2席だけ。大きく、席のあいだと両端に仕切りがある。ほかは通常席 */
+      const m = Math.round((cx - (W / 2 + (r ? .5 : 0) * pitch)) / pitch);
+      if (premium && r === rows.length - 1 && Math.abs(m) <= 2) {
+        if (m % 2) { wine = true; chair(cx, y - s * .06, s * 1.3, false, guest(r * 60 + i + half)); wine = false; }
+        else {
+          fill(shade(y, y + s * 1.3, ['#5a4a60', '#1c1522']), () => ctx.roundRect(cx - s * .1, y - s * .1, s * .2, s * 1.3, s * .06));
+          line('rgba(255,225,235,.35)', Math.max(1, s * .02), () => { ctx.moveTo(cx, y - s * .06); ctx.lineTo(cx, y + s * 1.1); });
+        }
+        continue;
+      }
       chair(cx, y, s, false, guest(r * 60 + i + half));
-      wine = false;
     }
   });
 }

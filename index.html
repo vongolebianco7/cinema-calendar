@@ -1019,7 +1019,7 @@ function openMovie(m){
 }
 /* While the sheet is open the person usually reads it for a second or two before opening the full work page. Ask the API for that work now so its answer is already in the edge cache when the work page asks (the answer is not used here). */
 const warmedWorks=new Set();
-function warmWorkDetail(m){if(location.hostname!=='cinelva.app')return;const id=Number(m&&(m.tmdbId||m.id));if(!Number.isSafeInteger(id)||id<1||warmedWorks.has(id))return;warmedWorks.add(id);fetch("https://cinelva-api.vongole-bianco-7.workers.dev/api/movie-detail?id="+id,{cache:"no-store",credentials:"omit"}).catch(()=>{})}
+function warmWorkDetail(m){if(location.hostname!=='cinelva.app')return;const id=Number(m&&(m.tmdbId||m.id));if(!Number.isSafeInteger(id)||id<1||warmedWorks.has(id))return;warmedWorks.add(id);for(const part of ["core","extras"])fetch("https://cinelva-api.vongole-bianco-7.workers.dev/api/movie-detail?part="+part+"&id="+id,{cache:"no-store",credentials:"omit"}).catch(()=>{})}
 function streamServiceColor(name){
  const colors={
   "Netflix":"#b51f1f","Prime Video":"#2385c7","Disney+":"#4b63d8","U-NEXT":"#8b59c5","Hulu":"#2c9a63",

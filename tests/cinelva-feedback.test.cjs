@@ -54,3 +54,11 @@ test('ntfy notice: secret topic only, short body, no contact data, and a failing
  const limited=f.createHandler({adminToken:token,rateSecret:'b'.repeat(40),origins:[origin],notify,store:{submit:async()=>false,list:async()=>[],update:async()=>true}});
  const before=calls.length;assert.equal((await limited(req('feedback','POST',{kind:'idea',body:'ありがとう'}))).status,429);assert.equal(calls.length,before,'rate-limited posts do not notify');
 });
+
+test('feedback form offers three kind chips (default 改善要望), a counter, and no self-link injected by the theme',()=>{
+ const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../feedback.html'),'utf8');
+ assert.match(html,/<input type="radio" name="kind" value="idea" checked>/);
+ for(const v of ['bug','comment'])assert.match(html,new RegExp('<input type="radio" name="kind" value="'+v+'">'));
+ assert.match(html,/id="feedbackCount"/);assert.match(html,/<body class="feedbackPage">/);
+ assert.match(require('node:fs').readFileSync(require('node:path').join(__dirname,'../js/theme.js'),'utf8'),/feedbackPage/);
+});

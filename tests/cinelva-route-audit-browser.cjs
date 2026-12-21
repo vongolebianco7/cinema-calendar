@@ -23,7 +23,7 @@ async function freePort() {
   const root = path.resolve(__dirname, '..');
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'quality', 'route-manifest.json'), 'utf8'));
   const allRoutes = manifest.routes.map(route => route.path).sort();
-  assert.equal(allRoutes.length, 23, 'route audit covers all current non-Ocean HTML pages');
+  assert.equal(allRoutes.length, 24, 'route audit covers all current non-Ocean HTML pages');
   // CINELVA_ROUTE_SHARD=i/n audits every n-th route starting at i, so the full matrix can be split across
   // invocations that each stay under CI's 240-second per-test limit. The shards together cover every route.
   const shardSpec = process.env.CINELVA_ROUTE_SHARD || '1/1';

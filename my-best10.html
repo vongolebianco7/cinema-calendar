@@ -230,7 +230,7 @@ let best10SuggestTimer,best10TitlesPromise;
 const best10Fold=value=>best10Normalize(String(value||"").normalize("NFKC").replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96))).normalize("NFD").replace(/[\u3099\u309A]/g,"").normalize("NFC").replace(/ー/g,"");
 /* The per-year picker lists hold many older titles that the recent catalog lacks. */
 function best10Titles(){
- const get=url=>fetch(url).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()});
+ const get=url=>fetch(url,{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()});
  if(!best10TitlesPromise)best10TitlesPromise=get("data/best10-candidates.json").then(index=>Promise.all((index.years||[]).map(y=>get("data/best10-candidates/"+y.year+".json").then(d=>d.films||[]).catch(()=>[])))).then(lists=>lists.flat()).catch(()=>{best10TitlesPromise=null;return[];});
  return best10TitlesPromise;
 }

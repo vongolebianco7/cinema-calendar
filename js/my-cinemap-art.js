@@ -342,18 +342,19 @@ function best10InstagramCaption(){return best10ShareText()+'\n'+CINELVA_BEST10_U
 async function shareToSocial(target){
   const msg=document.getElementById('msg'),file=artworkFile;
   if(!file||!artworkReady()){msg.textContent='画像を準備中です。少し待ってからもう一度押してください。';return}
-  const isX=target==='x',caption=isX?best10ShortShareText()+'\n'+CINELVA_BEST10_URL:best10InstagramCaption();
+  const isX=target==='x',isOther=target==='other',caption=(isX||isOther)?best10ShortShareText()+'\n'+CINELVA_BEST10_URL:best10InstagramCaption();
   const copied=navigator.clipboard?.writeText?navigator.clipboard.writeText(caption).then(()=>true,()=>false):Promise.resolve(false);
-  const payload=isX?{files:[file],text:caption}:{files:[file]};
+  const payload=(isX||isOther)?{files:[file],text:caption}:{files:[file]};
   if(navigator.canShare?.(payload)&&navigator.share){
     try{
       await navigator.share(payload);
-      countExport(isX?'share-x':'share-ig');
-      msg.textContent=isX?'Xを選ぶと、画像付きで投稿できます。':(await copied?'キャプションをコピーしました。Instagramの投稿画面で貼り付けてください。':'Instagramを選んで投稿してください。');
+      countExport(isX?'share-x':isOther?'share-other':'share-ig');
+      msg.textContent=isX?'Xを選ぶと、画像付きで投稿できます。':isOther?'投稿したいアプリを選ぶと、画像付きで投稿できます。':(await copied?'キャプションをコピーしました。Instagramの投稿画面で貼り付けてください。':'Instagramを選んで投稿してください。');
     }catch(e){if(e?.name!=='AbortError')msg.textContent='共有できませんでした。「写真に保存」から保存して投稿してください。'}
     return;
   }
   downloadArtwork(file);
+  if(isOther){msg.textContent='画像を保存しました'+(await copied?'（投稿文もコピー済み）':'')+'。投稿したいSNSで、保存した画像を添付してください。';return}
   if(isX){openXPost();msg.textContent='画像を保存しました。開いたXの投稿画面で、保存した画像を添付してください。'}
   else msg.textContent='画像を保存しました'+(await copied?'（キャプションもコピー済み）':'')+'。Instagramはスマホのアプリから投稿してください。';
 }
@@ -424,7 +425,6 @@ function drawArtwork(movies){
 function downloadArtwork(file){if(artworkURL)URL.revokeObjectURL(artworkURL);artworkURL=URL.createObjectURL(file);const a=document.createElement('a');a.href=artworkURL;a.download='my-cinelva.png';document.body.append(a);a.click();a.remove();countExport('download')}
 async function saveArtwork(){if(!artworkReady()){document.getElementById('msg').textContent='画像を準備中です。少し待ってからお試しください。';return}const msg=document.getElementById('msg');try{const file=artworkFile||await new Promise((resolve,reject)=>document.getElementById('artCanvas').toBlob(b=>b?resolve(new File([b],'my-cinelva.png',{type:'image/png'})):reject(new Error('encode')),'image/png'));downloadArtwork(file);msg.textContent='PNGをダウンロードしました。iPhoneでは「写真に保存」から画像を長押ししてください。'}catch{msg.textContent='画像を保存できませんでした。もう一度お試しください。'}}
 async function openImageForSaving(){if(!artworkReady()){document.getElementById('msg').textContent='画像を準備中です。少し待ってからお試しください。';return}const msg=document.getElementById('msg');try{const file=artworkFile||await new Promise((resolve,reject)=>document.getElementById('artCanvas').toBlob(b=>b?resolve(new File([b],'my-cinelva.png',{type:'image/png'})):reject(new Error('encode')),'image/png'));if(navigator.canShare?.({files:[file]})&&navigator.share){await navigator.share({files:[file],title:artValue('title')});countExport('share-sheet');msg.textContent='共有メニューから「写真に保存」を選べます。';return}}catch(e){if(e.name==='AbortError')return}const dialog=document.getElementById('saveImageDialog'),image=document.getElementById('saveImagePreview');image.src=document.getElementById('artCanvas').toDataURL('image/png');if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','')}
-async function shareArtwork(){const msg=document.getElementById('msg'),file=artworkFile;if(!file){msg.textContent='画像を準備中です。少し待ってからお試しください。';return}try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:artValue('title'),text:best10ShortShareText()+'\n'+CINELVA_BEST10_URL});countExport('share');msg.textContent='共有しました。'}else{downloadArtwork(file);msg.textContent='画像の共有に対応していないため、PNGを保存しました。'}}catch(e){if(e.name!=='AbortError')msg.textContent='共有できませんでした。「PNGを保存」をお試しください。'}}
 window.addEventListener('DOMContentLoaded',()=>{
   const s=document.createElement('script');
   s.src='js/my-cinemap-tools.js?v=20261218-pick';

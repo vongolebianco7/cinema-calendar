@@ -19,7 +19,7 @@ test('export image credits TMDB posters without a "made with" URL line',()=>{
 test('sharing carries text, hashtags and the best10 URL, not only the image',async()=>{
  const r=renderer();r.context.drawArtwork([{title:'映画A'},{title:'映画B'}]);
  vm.runInContext('artworkFile={name:"my-cinelva.png"};artworkReady=()=>true;',r.context);
- await r.context.shareArtwork();
+ await r.context.shareToSocial('other');
  const data=r.calls.shares[0];
  assert.ok(data&&data.files,'image is shared');
  assert.match(data.text,/^2026年の映画 My Best 10\n/);assert.doesNotMatch(data.text,/1位は/);assert.match(data.text,/#映画ベスト10/);assert.match(data.text,/https:\/\/cinelva\.app\/best10/);
@@ -45,7 +45,17 @@ test('X and Instagram buttons always attach the image',async()=>{
  const saved=[];r.context.navigator.canShare=()=>false;vm.runInContext('downloadArtwork=f=>window.__saved=(window.__saved||[]).concat(f.name)',r.context);
  await r.context.shareToSocial('x');
  assert.deepEqual([...r.context.__saved],['my-cinelva.png']);assert.equal(r.calls.opened.length,1,'X composer opens after the image is saved');void saved;
- const html=fs.readFileSync('my-best10.html','utf8');assert.match(html,/id="postInsta"/);assert.match(html,/shareToSocial\("instagram"\)/);
+ const html=fs.readFileSync('my-best10.html','utf8');assert.match(html,/id="postInsta"/);assert.match(html,/shareToSocial\("instagram"\)/);assert.match(html,/id="share"[^>]*>その他のSNSに投稿/);assert.match(html,/shareToSocial\("other"\)/);
+});
+test('the other-SNS button shares the image and never opens the X composer',async()=>{
+ const r=renderer();r.context.drawArtwork([{title:'映画A'}]);
+ r.context.navigator.clipboard={writeText:async()=>{}};
+ vm.runInContext('artworkFile={name:"my-cinelva.png"};artworkReady=()=>true;downloadArtwork=f=>window.__saved=(window.__saved||[]).concat(f.name)',r.context);
+ await r.context.shareToSocial('other');
+ assert.equal(r.calls.shares[0].files[0].name,'my-cinelva.png');assert.match(r.calls.shares[0].text,/cinelva\.app\/best10/);
+ r.context.navigator.canShare=()=>false;
+ await r.context.shareToSocial('other');
+ assert.deepEqual([...r.context.__saved],['my-cinelva.png']);assert.equal(r.calls.opened.length,0,'no X composer for other SNS');
 });
 test('the page is reachable at /best10 with a large link preview',()=>{
  const redirects=fs.readFileSync('_redirects','utf8'),html=fs.readFileSync('my-best10.html','utf8');

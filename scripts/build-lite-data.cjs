@@ -62,10 +62,20 @@ function availabilityForIds(lite,ids){
  return {...lite,movies};
 }
 
+// One work's page needs one availability entry, so the full lite file (1MB+) is also written in
+// AVAILABILITY_SHARDS pieces keyed by tmdb id modulo the shard count. search.html uses the same number.
+const AVAILABILITY_SHARDS=64;
+const shardOf=id=>/^\d+$/.test(String(id))?Number(id)%AVAILABILITY_SHARDS:null;
+function availabilityShards(lite){
+ const shards=Array.from({length:AVAILABILITY_SHARDS},()=>({}));
+ for(const [id,entry] of Object.entries(lite.movies||{})){const n=shardOf(id);if(n!==null)shards[n][id]=entry;}
+ return shards.map(movies=>({...lite,movies}));
+}
+
 function writeLiteData(sourceRoot,outputRoot){
  const source=name=>path.join(sourceRoot,'data',name);
  const read=name=>JSON.parse(fs.readFileSync(source(name),'utf8'));
- const write=(name,value)=>fs.writeFileSync(path.join(outputRoot,'data',name),JSON.stringify(value)+'\n');
+ const write=(name,value)=>{const file=path.join(outputRoot,'data',name);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(value)+'\n');};
  // A fixture without a source gets no copy; pages then use the source files.
  if(fs.existsSync(source('directors-mobile.json'))){
   const {core,extras}=directorFiles(read('directors-mobile.json'));
@@ -77,6 +87,7 @@ function writeLiteData(sourceRoot,outputRoot){
  if(fs.existsSync(source('availability.json'))){
   const lite=availabilityLite(read('availability.json'));
   write('availability-lite.json',lite);
+  availabilityShards(lite).forEach((shard,n)=>write('availability-shards/'+n+'.json',shard));
   // Only when at least one calendar data file exists; otherwise the page falls back to the lite copy.
   const ids=new Set();let found=false;
   for(const name of CALENDAR_ID_FILES){
@@ -86,6 +97,6 @@ function writeLiteData(sourceRoot,outputRoot){
   if(found)write('availability-calendar.json',availabilityForIds(lite,ids));
  }
 }
-module.exports={directorFiles,moviesLite,availabilityLite,availabilityForIds,idsInRows,CALENDAR_ID_FILES,writeLiteData,workUrl};
+module.exports={directorFiles,moviesLite,availabilityLite,availabilityForIds,availabilityShards,shardOf,AVAILABILITY_SHARDS,idsInRows,CALENDAR_ID_FILES,writeLiteData,workUrl};
 // Cloudflare Pages build command: add the copies next to the sources it serves.
 if(require.main===module){const root=path.resolve(__dirname,'..'),output=path.resolve(process.argv[2]||root);writeLiteData(root,output);}

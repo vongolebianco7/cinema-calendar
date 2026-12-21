@@ -40,6 +40,7 @@ const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to acce
   await pick(films.imax);
   assert.match(await best.locator('.sfxHead b').innerText(),/IMAX/);
   assert.ok(await page.locator('#formatResult .sfxLinks a[href="https://www.imax.com/movie/test"]').count()===1);
+  assert.doesNotMatch(await page.locator('#formatResult .sfxLinks a[href="https://www.imax.com/movie/test"]').innerText(),/公式情報/,'出典リンクは出典の実際の名前で出す(ニュース記事を公式と呼ばない)');
   // 2b) IMAXで上映されていても、撮影・拡張画角の根拠がなければ★3にとどまり、一押しにならない。
   await pick(films.dmr);
   assert.doesNotMatch(await best.locator('.sfxHead b').innerText(),/IMAX/);

@@ -361,9 +361,9 @@
     const grid=list=>list.length?`<div class="sfxGrid">${list.map(card).join('')}</div>`:'';
     const group=(label,list)=>list.length?`<h4 class="sfxGroup">${label}</h4>${grid(list)}`:'';
     const seen=new Set();
-    const links=all.filter(r=>r.released!==false).flatMap(r=>(r.sources||[]).filter(s=>/^https?:\/\//.test(String(s.url||''))).map(s=>[r.name,s.url]))
+    const links=all.filter(r=>r.released!==false).flatMap(r=>(r.sources||[]).filter(s=>/^https?:\/\//.test(String(s.url||''))).map(s=>[String(s.label||'').trim()||r.name+'の情報',s.url]))
       .filter(([,url])=>!seen.has(url)&&seen.add(url))
-      .map(([name,url])=>`<a target="_blank" rel="noopener noreferrer" href="${escapeHtml(url)}">${escapeHtml(name)}の公式情報 ↗</a>`).join('');
+      .map(([name,url])=>`<a target="_blank" rel="noopener noreferrer" href="${escapeHtml(url)}">${escapeHtml(name)} ↗</a>`).join('');
     return `<section class="section detailSection sfx" data-screening-section><h3>劇場で観るなら、どの上映方式？</h3>${releasePickHtml(release)}${grid(all.filter(r=>r.released!==false))}${group('公開未確認',all.filter(r=>r.released===false&&!r.unavailable))}${group('この方式での公開なし',all.filter(r=>r.released===false&&r.unavailable))}<p class="sfxNote">料金は割増の目安（2026年12月時点）</p><div class="sfxLinks">${links}<a href="experience.html">上映方式の違いを見る →</a></div></section>`;
   }
   return {detailSection,ORDER,LABELS,stars,normTitle,evidenceFor,extractedTraits,scoreMovie,pickBest,unconfirmedNote,affinityHints,renderReason};

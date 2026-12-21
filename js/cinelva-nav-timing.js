@@ -11,9 +11,23 @@
  if(!on)return;
  var onWork=/\/search(\.html)?$/.test(location.pathname);
  if(!onWork){
+  /* Calendar side: how long the page took to react to a finger, and how long the sheet took to open. */
+  var last=null,sheetMs=null,maxDelay=0,stall=[],prev=Date.now();
+  setInterval(function(){var n=Date.now();stall.push([n,n-prev-50]);prev=n;while(stall.length&&n-stall[0][0]>10000)stall.shift()},50);
+  document.addEventListener('pointerdown',function(e){
+   var d=performance.now()-e.timeStamp;if(d>maxDelay)maxDelay=d;
+   last={down:performance.timeOrigin+e.timeStamp,delay:d,at:performance.now()};
+  },true);
+  var modal=document.getElementById('modal');
+  if(modal)new MutationObserver(function(){
+   if(modal.classList.contains('show')&&last&&sheetMs==null){sheetMs=performance.now()-(last.at-last.delay)}
+   if(!modal.classList.contains('show'))sheetMs=null;
+  }).observe(modal,{attributes:true,attributeFilter:['class']});
   document.addEventListener('click',function(e){
    var a=e.target&&e.target.closest&&e.target.closest('a[href]');
-   if(a&&/(^|\/)search(\.html)?\?/.test(a.getAttribute('href')||''))try{sessionStorage.setItem(TAP,String(Date.now()))}catch(_){}
+   if(!a||!/(^|\/)search(\.html)?\?/.test(a.getAttribute('href')||''))return;
+   var now=Date.now(),worst=0;stall.forEach(function(x){if(x[1]>worst)worst=x[1]});
+   try{sessionStorage.setItem(TAP,JSON.stringify({down:last?last.down:now,click:now,inputDelay:last?last.delay:null,clickDelay:performance.now()-e.timeStamp,sheetMs:sheetMs,stall10s:worst}))}catch(_){}
   },true);
   return;
  }
@@ -23,9 +37,12 @@
  function ms(n){return n==null||isNaN(n)?'-':Math.round(n)+'ms'}
  function render(){
   var nav=(performance.getEntriesByType('navigation')||[])[0]||{},fcp=(performance.getEntriesByName('first-contentful-paint')||[])[0];
-  var origin=performance.timeOrigin||(performance.timing&&performance.timing.navigationStart)||0,tap=Number(sessionStorage.getItem(TAP))||0;
+  var origin=performance.timeOrigin||(performance.timing&&performance.timing.navigationStart)||0;var t={};try{t=JSON.parse(sessionStorage.getItem(TAP)||'{}')||{}}catch(_){}var tap=t.down||0;
   var slow=(performance.getEntriesByType('resource')||[]).slice().sort(function(a,b){return b.responseEnd-a.responseEnd}).slice(0,4);
   var lines=[
+   'card tap -> sheet  '+ms(t.sheetMs),
+   'busy before tap   '+ms(t.stall10s)+' (worst 10s stall)',
+   'finger->handler   '+ms(t.inputDelay)+' / click '+ms(t.clickDelay),
    'tap -> page start  '+(tap?ms(origin-tap):'(no tap)'),
    'redirects         '+(nav.redirectCount||0)+' ('+ms(nav.redirectEnd-nav.redirectStart)+')',
    'connect+request   '+ms(nav.requestStart-nav.fetchStart)+'  '+(nav.nextHopProtocol||''),

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T13:49:20.565828+00:00",
+  "generated_at": "2026-12-21T21:18:02.199498+00:00",
   "note": "出典付きの公開・配信開始・テレビ放映予定の掲載履歴。実際の上映・放映を保証する記録ではありません。",
   "records": [
     {
@@ -26338,6 +26338,32 @@
       "program": "映画 おしりたんてい カレーなる じけん",
       "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
       "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
+      "record_type": "掲載した予定日（実施確認なし）"
+    },
+    {
+      "kind": "streaming",
+      "title": "パンタナールのジャガー",
+      "id": 1487852,
+      "original_title": "March of the Jaguars",
+      "date": "2026-12-22",
+      "service": "Netflix",
+      "time": null,
+      "program": null,
+      "source": "Netflix公式「新作情報」映画タブ（2026年12月）",
+      "source_url": "https://about.netflix.com/ja/new-to-watch",
+      "record_type": "掲載した予定日（実施確認なし）"
+    },
+    {
+      "kind": "tv",
+      "title": "フールズ・ゴールド／カリブ海に沈んだ恋の宝石",
+      "id": null,
+      "original_title": null,
+      "date": "2026-12-22",
+      "service": "テレビ東京",
+      "time": "13:40",
+      "program": "午後のロードショー",
+      "source": "テレビ東京 午後のロードショー（公式2026年12月ラインナップ）",
+      "source_url": "https://www.tv-tokyo.co.jp/telecine/oa_afr_load/smp/",
       "record_type": "掲載した予定日（実施確認なし）"
     }
   ]

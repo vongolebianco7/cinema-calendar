@@ -20,7 +20,7 @@ test('the second look at a work is answered from the edge cache without asking T
  const b=await r.get(req('id=99&utm=x'));assert.equal(b.status,200);
  assert.equal(r.tmdb(),calls,'no TMDB request on a repeat');assert.equal(b.headers.get('X-Cinelva-Edge'),'hit');
  assert.deepEqual(await b.json(),first);
- assert.match(b.headers.get('Cache-Control'),/max-age=300/,'the visitor is not told to keep it for half an hour');
+ assert.match(b.headers.get('Cache-Control'),/max-age=300/,'the stored copy never makes a visitor keep it longer than five minutes');
 });
 test('different works and different views are cached separately',async()=>{
  const {caches}=fakeCaches(),r=route({caches});

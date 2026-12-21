@@ -152,6 +152,25 @@ for mid,m in sorted(discovered.items(),key=lambda kv:(0 if kv[0] not in items el
  date=min(valid)
  items[mid]=build_row(mid,d,m,date,existing)
 
+# 日本語ポスターを優先したい作品(data/poster-ja.json のid一覧)。TMDBの標準ポスターが外国版のとき用。
+# 日本語のポスターが登録されていればそれを使い、無ければ標準のまま。結果は行に残し、行が作り直されるまで再取得しない。
+try:
+ with open("data/poster-ja.json",encoding="utf-8") as fh:
+  poster_ja_ids=[int(x) for x in json.load(fh).get("ids",[])]
+except FileNotFoundError:
+ poster_ja_ids=[]
+for mid in poster_ja_ids:
+ row=items.get(mid)
+ if not row or "poster_ja" in row:continue
+ try:
+  imgs=get(f"/movie/{mid}/images",{"include_image_language":"ja","language":"ja"})
+ except Exception:
+  continue
+ cands=[x for x in imgs.get("posters",[]) if x.get("iso_639_1")=="ja" and x.get("file_path")]
+ cands.sort(key=lambda x:(x.get("vote_average") or 0,x.get("width") or 0),reverse=True)
+ if cands:row["poster"]="https://image.tmdb.org/t/p/w500"+cands[0]["file_path"]
+ row["poster_ja"]=bool(cands)
+
 theatrical=sorted(items.values(),key=lambda x:x["date"])
 with open("data/theatrical.json","w",encoding="utf-8") as fh:
  json.dump({

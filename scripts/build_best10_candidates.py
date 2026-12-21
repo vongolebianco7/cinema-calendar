@@ -119,7 +119,27 @@ def collect(today: dt.date) -> dict[str, list[dict]]:
         films = sorted(bucket.values(), key=lambda f: (-f["rank"], f["title"]))[:cap]
         if len(films) >= MIN_FILMS:
             out[year] = [{k: v for k, v in f.items() if k != "rank"} for f in films]
+    add_manual(out)
     return out
+
+
+def add_manual(out: dict[str, list[dict]]) -> None:
+    """Append hand-added works (data/best10-manual-additions.json) that the ranking sources lack."""
+    try:
+        extra = load("data/best10-manual-additions.json").get("films", [])
+    except OSError:
+        return
+    for row in extra:
+        item = film(row.get("tmdbId"), row.get("title"), str(row.get("year") or ""), str(row.get("date") or ""),
+                    original_title=row.get("original_title"), poster=row.get("poster"),
+                    director=row.get("director"), runtime=row.get("runtime"))
+        year = str(row.get("year") or "")
+        if not item or year not in out or any(f["id"] == item["id"] for f in out[year]):
+            continue
+        item.pop("rank", None)
+        if row.get("aliases"):
+            item["aliases"] = [str(a) for a in row["aliases"]]
+        out[year].append(item)
 
 
 def main() -> None:

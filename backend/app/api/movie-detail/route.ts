@@ -7,7 +7,7 @@ import featureIndex from "../../../../data/director-feature-index.json";
 export const dynamic="force-dynamic";
 const BASE="https://api.themoviedb.org/3";
 function auth(url:URL){const token=process.env.TMDB_READ_ACCESS_TOKEN||process.env.TMDB_API_TOKEN,key=process.env.TMDB_API_KEY;const headers:Record<string,string>={accept:"application/json"};if(token)headers.Authorization=`Bearer ${token}`;else if(key)url.searchParams.set("api_key",key);return token||key?headers:null}
-export async function GET(request:Request){const limited=rateLimited(request,60);if(limited)return limited;
+async function loadDetail(request:Request){const limited=rateLimited(request,60);if(limited)return limited;
  const params=new URL(request.url).searchParams;
  const id=Number(params.get("id"));if(!Number.isSafeInteger(id)||id<1)return json({error:"invalid id"},{status:400});
  try{
@@ -45,6 +45,17 @@ export async function GET(request:Request){const limited=rateLimited(request,60)
   const providers=(xs:any[]=[])=>[...new Set(xs.map((x:any)=>x.provider_name).filter(Boolean))];
   return json({movie:{...filmMediumMetadata(m),id:m.id,tmdbId:m.id,title:m.title,original_title:m.original_title,overview:m.overview,date:m.release_date,release_date:m.release_date||"",release_date_source:"tmdb_primary",year:(m.release_date||"").slice(0,4),runtime:m.runtime||null,genres:(m.genres||[]).map((x:any)=>x.name),countries:(m.production_countries||[]).map((x:any)=>x.name),director,director_original_name:directorOriginalName,director_is_japanese:directorIsJapanese,director_id:directorObj?.id||null,director_works:directorWorks,dna,cast_people:castPeople,cast:castPeople.map((x:any)=>x.name),related,score:m.vote_average,votes:m.vote_count,poster:m.poster_path?`https://image.tmdb.org/t/p/w500${m.poster_path}`:null,backdrop:m.backdrop_path?`https://image.tmdb.org/t/p/w780${m.backdrop_path}`:null,tmdb:`https://www.themoviedb.org/movie/${m.id}`,trailer_url:trailer?`https://www.youtube.com/watch?v=${trailer.key}`:null,event:"catalog",source:"tmdb",catalog:true,availability:{logos:Object.fromEntries([...(jp.flatrate||[]),...(jp.ads||[]),...(jp.free||[]),...(jp.rent||[]),...(jp.buy||[])].filter((x:any)=>x.provider_name&&typeof x.logo_path==="string"&&/^\/[a-zA-Z0-9_-]+\.(png|jpg|webp)$/.test(x.logo_path)).map((x:any)=>[x.provider_name,x.logo_path])),ads:providers(jp.ads),free:providers(jp.free),flatrate:providers(jp.flatrate),rent:providers(jp.rent),buy:providers(jp.buy),source_url:jp.link||null}}});
  }catch(e){console.warn("TMDB detail unavailable");return json({error:"detail unavailable"},{status:502})}
+}
+/* Every look at a work used to go to TMDB again (about one to two seconds, and it swings). The Worker now keeps each finished answer in Cloudflare's free edge cache for half an hour and serves repeats from there. Only successful answers are kept, and the cache is skipped where it does not exist (local tests). */
+const EDGE_SECONDS=1800;
+export async function GET(request:Request){
+ const edge=(globalThis as any).caches?.default,q=new URL(request.url).searchParams,id=q.get("id")||"",view=q.get("view")||"";
+ if(!edge||!/^\d{1,9}$/.test(id)||!/^[a-z]{0,12}$/.test(view))return loadDetail(request);
+ const key=new Request(`https://edge-cache.cinelva.invalid/movie-detail/${id}/${view}`);
+ try{const hit=await edge.match(key);if(hit){const h=new Headers(hit.headers);h.set("Cache-Control","public, max-age=300, s-maxage=300, stale-while-revalidate=600");h.set("X-Cinelva-Edge","hit");return new Response(hit.body,{status:200,headers:h})}}catch{}
+ const res=await loadDetail(request);
+ if(res.status===200){try{const h=new Headers(res.headers);h.set("Cache-Control",`public, max-age=${EDGE_SECONDS}`);await edge.put(key,new Response(res.clone().body,{status:200,headers:h}))}catch{}}
+ return res;
 }
 export async function OPTIONS(request:Request){return options(request)}
 

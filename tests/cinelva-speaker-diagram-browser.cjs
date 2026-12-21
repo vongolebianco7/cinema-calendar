@@ -19,8 +19,8 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     await page.waitForSelector('[data-speakers]', { state: 'attached' });
     assert.equal(await page.locator('.spkNote').count(), 0);
     const count = async v => { await page.click(`.ratioPresets button[data-v="${v}"]`); await page.waitForTimeout(400); return Number(await page.$eval("[data-speakers]", e => e.dataset.speakers)); };
-    // 通常・4DX・MX4D・ScreenX = 7.1の略図(13点)、IMAXデジタル = 5.1(正面3+うしろ4=7点)、IMAXレーザー/GT = 12ch(14点)、Dolby Cinema = Atmos(23点)
-    const expected = { 0: 13, 1: 23, 2: 7, 3: 14, 4: 14, 5: 13, 6: 13, 7: 13 };
+    // 通常・4DX・MX4D・ScreenX = 7.1の略図(13点、サラウンドは壁のスピーカー列)、IMAXデジタル = 専用6ch(正面3+画面の上1+うしろの隅2=6点)、IMAXレーザー/GT = 12ch(6+横2+天井4=12点)、Dolby Cinema = Atmos(23点)
+    const expected = { 0: 13, 1: 23, 2: 6, 3: 12, 4: 12, 5: 13, 6: 13, 7: 13 };
     for (const [v, n] of Object.entries(expected)) assert.equal(await count(v), n, `speakers for preset ${v}`);
     await page.click('#comboToggle'); await page.click('.ratioCombos button[data-c="ultra4dx"]'); await page.waitForTimeout(400);
     assert.equal(Number(await page.$eval('[data-speakers]', e => e.dataset.speakers)), 13, 'ULTRA 4DX uses the 7.1 sketch');

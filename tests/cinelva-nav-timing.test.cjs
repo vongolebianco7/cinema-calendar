@@ -7,7 +7,7 @@ function run(search,pathname,store={}){
   location:{search,pathname},
   localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>{delete store[k]}},
   sessionStorage:{getItem:()=>null,setItem(){}},
-  document:{addEventListener:(t)=>listeners.push(t),querySelector:()=>null,createElement:()=>({style:{},addEventListener(){}}),body:{appendChild:n=>added.push(n)}},
+  setInterval:()=>listeners.push('timer'),document:{getElementById:()=>null,addEventListener:(t)=>listeners.push(t),querySelector:()=>null,createElement:()=>({style:{},addEventListener(){}}),body:{appendChild:n=>added.push(n)}},
   performance:{now:()=>0,getEntriesByType:()=>[],getEntriesByName:()=>[]},
   MutationObserver:class{observe(){listeners.push('mutation')}disconnect(){}},addEventListener:t=>listeners.push('win:'+t)};
  vm.createContext(ctx);vm.runInContext(code,ctx);
@@ -17,7 +17,7 @@ test('the timing probe does nothing until it is switched on',()=>{
  for(const p of ['/index.html','/search.html','/']){const {listeners,store}=run('',p);assert.deepEqual(listeners,[]);assert.deepEqual(store,{})}
 });
 test('?perf=1 switches it on and ?perf=0 off, and the calendar then listens for taps',()=>{
- let r=run('?perf=1','/index.html');assert.equal(r.store['cinelva.perf'],'1');assert.deepEqual(r.listeners,['click']);
+ let r=run('?perf=1','/index.html');assert.equal(r.store['cinelva.perf'],'1');assert.deepEqual(r.listeners,['timer','pointerdown','click']);
  r=run('?perf=0','/index.html',{'cinelva.perf':'1'});assert.equal(r.store['cinelva.perf'],undefined);assert.deepEqual(r.listeners,[]);
 });
 test('the work page observes its own display and load only while switched on',()=>{

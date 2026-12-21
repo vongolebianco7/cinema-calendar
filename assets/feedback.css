@@ -53,3 +53,25 @@
   .feedbackAdmin .feedbackToolbar { grid-template-columns: minmax(0, 1fr) auto; }
   .feedbackFilter { grid-column: 1 / -1; }
 }
+
+/* Feedback form page */
+.feedbackPage .feedbackLead{margin:0 0 20px;font-size:17px;line-height:1.7}
+.feedbackPage form{padding:20px 18px 22px}
+.feedbackPage .feedbackKinds{border:0;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.feedbackPage .feedbackKinds legend{padding:0;margin:0 0 10px;font-weight:650;float:none;width:100%}
+.feedbackPage .feedbackKind{display:block;margin:0;position:relative}
+.feedbackPage .feedbackKind input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;margin:0;cursor:pointer}
+.feedbackPage .feedbackKind span{display:flex;align-items:center;justify-content:center;min-height:52px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);font-weight:650;text-align:center;line-height:1.3;padding:6px}
+.feedbackPage .feedbackKind input:checked+span{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--bg));color:var(--text);box-shadow:inset 0 0 0 1px var(--accent)}
+.feedbackPage .feedbackKind input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.feedbackPage .feedbackField{margin:0 0 8px;font-weight:650}
+.feedbackPage textarea{min-height:168px;line-height:1.6;border-radius:12px}
+.feedbackPage .feedbackCount{margin:6px 0 0;text-align:right;color:var(--muted);font-size:14px}
+.feedbackPage .feedbackHelp{margin:10px 0 0}
+.feedbackPage button[type=submit]{width:100%;min-height:54px;margin-top:18px;border:0;border-radius:14px;font-size:17px;background:var(--accent);color:var(--bg)}
+.feedbackPage .feedbackMessage:empty{display:none}
+.feedbackPage .feedbackMessage{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 14%,var(--bg));font-weight:600}
+.feedbackPage .feedbackBack{display:inline-block;margin-top:4px;padding:10px 0;text-decoration:none}
+html[data-theme=light] .feedbackPage button[type=submit]{background:#762f3d!important;color:#fff!important;border:0!important}
+html[data-theme=light] .feedbackPage .feedbackKind input:checked+span{border-color:#762f3d;background:#f3e7e9;box-shadow:inset 0 0 0 1px #762f3d}
+html[data-theme=light] .feedbackPage .feedbackMessage{background:#f3e7e9}

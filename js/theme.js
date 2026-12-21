@@ -62,7 +62,7 @@
     if (experienceLink) experienceLink.after(specialsLink);
     else host.append(specialsLink);
   }
-    if (![...host.querySelectorAll('a[href]')].some(link => link.href === feedbackHref)) {
+    if (!document.body?.classList?.contains('feedbackPage') && ![...host.querySelectorAll('a[href]')].some(link => link.href === feedbackHref)) {
       const feedbackLink = document.createElement('a');
       feedbackLink.href = feedbackHref;
       feedbackLink.textContent = 'ご意見・ご要望';

@@ -144,3 +144,12 @@ model FeatureMetric {
 
   @@id([day, event])
 }
+
+// Opt-in only: title-like search terms with no result, daily counts. No visitor IDs.
+model SearchMiss {
+  day DateTime @default(dbgenerated("CURRENT_DATE")) @db.Date
+  term String
+  count Int
+
+  @@id([day, term])
+}

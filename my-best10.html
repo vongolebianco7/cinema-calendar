@@ -253,6 +253,7 @@ async function search(){
  const localTask=Promise.all([best10Titles(),best10Catalog().then(movies=>{successes++;return movies;}).catch(()=>[]),window.CinelvaSearchRank?.load()]).then(([titles,movies])=>{if(folded)collect(best10LocalMatches([...titles,...movies],folded));});
  const remoteTask=(async()=>{const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),15000);try{const response=await fetch(API+"/api/movies?q="+encodeURIComponent(term)+"&limit=100",{signal:ctrl.signal,cache:"no-store"});if(!response.ok)throw Error("Remote movie search HTTP "+response.status);const data=await response.json();successes++;collect([...(Array.isArray(data.movies)?data.movies:[]),...(Array.isArray(data.external)?data.external:[])]);}catch{}finally{clearTimeout(timer);}})();
  await Promise.all([localTask,remoteTask]);
+ if(seq===best10SearchSeq&&!unique.size&&successes){try{window.CinelvaAnalytics?.miss(term)}catch{}}
  if(seq===best10SearchSeq&&!unique.size)best10Status(successes?"該当する映画が見つかりませんでした。別の表記でもお試しください。":"検索サーバーに接続できませんでした。時間をおいてお試しください。");
 }
 q.oninput=()=>{clearTimeout(best10SuggestTimer);best10SearchSeq++;best10SuggestTimer=setTimeout(search,250);};

@@ -15,9 +15,11 @@ const LCR = [[-3.6, 3, -7.7], [0, 3, -7.7], [3.6, 3, -7.7]];
 const side = x => [[x, 3.5, -2.5], [x, 3.7, .8], [x, 3.9, 4.1]];
 const rear = k => [[k * 4.6, 4, 7.8], [k * 1.8, 4, 7.8]];
 const S71 = [...single(0, LCR), ...group(3, side(-6.8)), ...group(4, side(6.8)), ...group(5, rear(-1)), ...group(6, rear(1))];
-/* IMAXデジタルは5.1。正面は左・中央・右の3つ、うしろは左右の組（低音用の1台は図に描かない） */
-const S6 = [...single(0, LCR), ...group(3, rear(-1)), ...group(4, rear(1))];
-const S12 = [...single(0, [...LCR, [0, 7.4, -7.7]]), ...group(4, rear(-1)), ...group(5, rear(1)), ...single(6, [[-6.8, 4.4, 1], [6.8, 4.4, 1], [-2.8, 8.8, -2], [2.8, 8.8, -2], [-2.8, 8.8, 3.5], [2.8, 8.8, 3.5]])];
+/* IMAXデジタルは専用の6チャンネル。正面は左・中央・右と画面の上の1つ、うしろは左右の隅に1つずつ(低音用の1チャンネルはない) */
+const IMAX_REAR = k => [[k * 6.4, 4, 7.8]];
+const S6 = [...single(0, [...LCR, [0, 7.4, -7.7]]), ...group(4, IMAX_REAR(-1)), ...group(5, IMAX_REAR(1))];
+/* IMAXの12チャンネル: 6チャンネルに、横の壁の左右1つずつと、天井の4つを足す */
+const S12 = [...S6, ...single(6, [[-6.8, 4.4, 1], [6.8, 4.4, 1], [-2.8, 8.8, -2], [2.8, 8.8, -2], [-2.8, 8.8, 3.5], [2.8, 8.8, 3.5]])];
 const ATMOS = single(0, [...LCR,
   ...[-6.8, 6.8].flatMap(x => [-3, -.5, 2, 4.5].map(z => [x, 3.8, z])),
   ...[-4.4, -1.6, 1.6, 4.4].map(x => [x, 4, 7.8]),
@@ -33,12 +35,18 @@ const F = [
   { name: '4DX', chips: 1, ratio: 2.39, sp: S71, mode: 'channel' },
   { name: 'MX4D', chips: 1, ratio: 2.39, sp: S71, mode: 'channel' },
   { name: 'ScreenX', ratio: 2.39, sp: S71, mode: 'channel', sides: 1 },
-  { name: 'ULTRA 4DX', chips: 1, ratio: 2.39, sp: S71, mode: 'channel', sides: 1 }
+  { name: 'ULTRA 4DX', chips: 1, ratio: 2.39, sp: S71, mode: 'channel', sides: 1 },
+  { name: '轟音・爆音上映', look: 'dim', ratio: 2.39, sp: S71, mode: 'channel' },
+  { name: 'ULTIRA', look: 'bright', ratio: 2.39, sp: S71, mode: 'channel', big: 1 },
+  { name: 'プレミアシート', ratio: 2.39, sp: S71, mode: 'channel' },
+  { name: 'フィルム上映', look: 'dim', soft: 1, ratio: 1.85, sp: S71, mode: 'channel', grain: 1 },
+  { name: '応援上映・絶叫上映', ratio: 2.39, sp: S71, mode: 'channel', pens: 1 },
+  { name: 'ライブビューイング', ratio: 2.39, sp: S71, mode: 'channel', live: 1 }
 ];
 /* 音の迫力(弾ける光の大きさ)。通常を控えめに、音響を売りにする方式ほど大きく見せる */
-[.5, 1, .75, 1, 1, .65, .65, .55, .65].forEach((p, i) => { F[i].power = p; });
+[.5, 1, .75, 1, 1, .65, .65, .55, .65, 1.25, .8, .5, .5, .6, .7].forEach((p, i) => { F[i].power = p; });
 /* 客席の大きさと数は方式でそろえる。4DXとMX4Dは座席が大きく数が少ないので別にする */
-[.74, .74, .62, .62, .62, 1, 1, .74, 1].forEach((k, i) => { F[i].seat = k; });
+[.74, .74, .62, .62, .62, 1, 1, .74, 1, .74, .74, 1, .74, .74, .74].forEach((k, i) => { F[i].seat = k; });
 const rowsOf = k => {
   const sizes = (k < .7 ? [.052, .062, .076, .094] : [.058, .074, .094]).map(n => n * k);
   let y = .022 + sizes[0] * .35;
@@ -102,15 +110,21 @@ let ctx = screenCtx, stands = null;
 /* ---------- 方式の解説(番号は画角ボタンの data-v と同じ) ---------- */
 /* 解説は映像(体感)と音響を1行ずつ */
 const GUIDE = [
-  [['映像', '劇場の標準スクリーン'], ['音響', '正面と左右・後ろから包む']],
-  [['映像', '黒が深く明暗の差が大きい'], ['音響', 'Dolby Atmos、音が頭上を移動']],
-  [['映像', '2K2台、画角は最大1.90:1'], ['音響', '専用に調整した大迫力の音']],
-  [['映像', '4Kレーザーで精細・明るい'], ['音響', '横と天井のスピーカーが増える']],
-  [['映像', '4Kレーザー2台の大型画面'], ['音響', '頭上まで使った大迫力の音']],
+  [['映像', '劇場の標準スクリーン'], ['音響', '壁に並んだスピーカーで包む']],
+  [['映像', '黒が深く明暗の差が大きい'], ['音響', 'Dolby Atmos、スピーカーを1つずつ鳴らし分ける']],
+  [['映像', '2K2台、画角は最大1.90:1'], ['音響', '専用スピーカーの6チャンネル']],
+  [['映像', '4Kレーザーで精細・明るい'], ['音響', '12チャンネル。横と天井が増える']],
+  [['映像', '4Kレーザー2台の大型画面'], ['音響', '多くは12チャンネルで頭上まで使う']],
   [['体感', '座席の動きと風・水・香り'], ['音響', '音は劇場の設備で鳴る']],
   [['体感', '座席の動きと風・霧・香り'], ['音響', '音は劇場の設備で鳴る']],
   [['映像', '左右の壁まで映る(一部の場面)'], ['音響', '音の設備は劇場によって違う']],
-  [['体感', '座席の動きと左右の壁の映像'], ['音響', '音は劇場の設備で鳴る']]
+  [['体感', '座席の動きと左右の壁の映像'], ['音響', '音は劇場の設備で鳴る']],
+  [['音響', '低音を強くして、体に響く'], ['映像', '画面は通常の上映と同じ']],
+  [['映像', '壁いっぱいの大型スクリーン'], ['音響', '高音から低音を分けて鳴らす4ウェイ']],
+  [['座席', '広くて仕切りのある特別席'], ['料金', '追加料金。席の種類は劇場で違う']],
+  [['映像', '粒状感のあるやわらかい映像'], ['上映', 'イベントや特集が中心']],
+  [['観客', '声援・ペンライトOKの回'], ['音響', 'みんなで盛り上がる前提']],
+  [['映像', 'コンサートや舞台の生中継'], ['観客', '配信ではなく劇場で一緒に観る']]
 ];
 const note = document.createElement('dl');
 note.className = 'fmtGuide';
@@ -134,7 +148,7 @@ let shown = 0;
 let motion = { roll: 0, bob: 0 };
 const is4D = () => v === 5 || v === 6 || v === 8;
 /* 画面はほぼ横幅いっぱい。ScreenXだけは左右の壁に広がる分をあける */
-const wideFit = fmt => (fmt.sides ? { sw: .58, top: .11 } : { sw: .93, top: .085 });
+const wideFit = fmt => (fmt.sides ? { sw: .58, top: .11 } : fmt.big ? { sw: .99, top: .07 } : { sw: .93, top: .085 });
 const wideHeight = fmt => wideFit(fmt).top + wideFit(fmt).sw / fmt.ratio + seatsHeight(fmt.seat) + (fmt.sides ? -.012 : 0) + (fmt.chips || fmt.blow ? .12 : 0); /* 横幅を1とした高さ */
 /* 方式を切り替えてもページが上下に動かないよう、枠の高さはいちばん背の高い方式にそろえる */
 const viewRatio = () => 1 / Math.max(...F.map(wideHeight));
@@ -483,6 +497,8 @@ function room(src, W, H, fmt) {
     }
     if (fmt.sides) { wing(src, -1, W, x, y, sh, sh * WALL); wing(src, 1, W, x, y, sh, sh * WALL); }
   } else shape([[x, y], [x + sw, y], [x + sw, y + sh], [x, y + sh]], '#12466e');
+  if (fmt.live) liveStage(x, y, sw, sh);
+  if (fmt.grain) filmGrain(x, y, sw, sh);
   if (fmt.sides) frameWrap(W, x, y, sw, sh, sh * WALL); else frameScreen(x, y, sw, sh);
   aspectTag(W, x, y, sw, fmt.ratio);
   /* ScreenXは映像に囲まれるので、客席をスクリーンのすぐ前まで寄せる */
@@ -498,6 +514,48 @@ function room(src, W, H, fmt) {
   }
   if (is4D()) seats(W, H, ground, true, fmt.seat); else stillSeats(W, H, ground, fmt.seat, fmt.sides ? fit.sw : 1.1);
   ctx.restore();
+  if (fmt.pens) penLights(W, ground, fmt.seat);
+}
+/* ライブビューイング: スクリーンはステージ。暗い舞台に動くスポットライトと「LIVE」の印 */
+function liveStage(x, y, w, h) {
+  const t = performance.now() / 1000;
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#0b0d17'); g.addColorStop(1, '#1b1630'); ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+  ctx.globalCompositeOperation = 'screen';
+  [['rgba(255,120,170,.5)', 0], ['rgba(120,190,255,.5)', 2.1], ['rgba(255,220,120,.45)', 4.2]].forEach(([c, ph], i) => {
+    const sx = x + w * (.2 + .3 * i), tx = x + w * (.5 + .28 * Math.sin(t * .9 + ph));
+    const b = ctx.createLinearGradient(0, y, 0, y + h); b.addColorStop(0, c); b.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = b; ctx.beginPath(); ctx.moveTo(sx - w * .015, y); ctx.lineTo(sx + w * .015, y); ctx.lineTo(tx + w * .09, y + h); ctx.lineTo(tx - w * .09, y + h); ctx.fill();
+  });
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(x, y + h * .78, w, h * .22);
+  ctx.beginPath(); ctx.roundRect(x + w * .035, y + h * .07, Math.max(34, w * .12), Math.max(15, h * .12), 4); ctx.fillStyle = '#e53950'; ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = '700 ' + Math.max(9, h * .075) + 'px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('LIVE', x + w * .035 + Math.max(34, w * .12) / 2, y + h * .07 + Math.max(15, h * .12) / 2 + .5);
+  ctx.restore();
+}
+/* フィルム上映: 粒状のノイズと四隅の暗がり。動きを減らす設定では静止 */
+function filmGrain(x, y, w, h) {
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  const r = ctx.createRadialGradient(x + w / 2, y + h / 2, h * .35, x + w / 2, y + h / 2, w * .62); r.addColorStop(0, 'rgba(0,0,0,0)'); r.addColorStop(1, 'rgba(20,12,0,.38)');
+  ctx.fillStyle = r; ctx.fillRect(x, y, w, h);
+  let seed = still.matches ? 7 : Math.floor(performance.now() / 70);
+  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  for (let i = 0; i < 220; i++) { ctx.fillStyle = rnd() > .5 ? 'rgba(255,248,230,.28)' : 'rgba(0,0,0,.3)'; ctx.fillRect(x + rnd() * w, y + rnd() * h, 1.4, 1.4); }
+  ctx.restore();
+}
+/* 応援上映: 客席のあちこちで色とりどりのペンライトが揺れる */
+function penLights(W, ground, size) {
+  const t = performance.now() / 1000, cols = ['#ff4d6d', '#4dd2ff', '#ffd23f', '#7dff6a', '#c77dff'], rows = rowsOf(size);
+  rows.forEach((row, ri) => {
+    const n = 7 + ri * 2, yy = ground + W * (row.y - row.s * .2);
+    for (let i = 0; i < n; i++) {
+      const bx = W * (.1 + .8 * (i + .5 * (ri % 2)) / n), sway = Math.sin(t * 3 + i * 1.7 + ri) * W * .012 * (still.matches ? 0 : 1);
+      const px = bx + sway, c = cols[(i + ri) % cols.length];
+      glow(px, yy - row.s * 1.1, W * .028, c, 'rgba(0,0,0,0)');
+      ctx.strokeStyle = c; ctx.lineWidth = Math.max(1.5, W * .006); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(px - sway * .6, yy); ctx.lineTo(px, yy - row.s * 1.1); ctx.stroke();
+    }
+  });
 }
 /* 自分は前から3列目。前の2列は端から端まで観客が並び、列は画面の外まで続く。
  * 段床は奥(スクリーン側)が低く、段の縁と左右の通路に足元灯を置く */

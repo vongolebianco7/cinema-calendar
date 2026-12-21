@@ -38,9 +38,11 @@ test('discover keeps cards when only the service tags change',()=>{
  assert.match(html,/subscriptionChips\(movie\)/);
 });
 
-test('the format animation caps its pixel ratio and skips frames when drawing is slow',()=>{
+test('the format animation draws at 3x, drops to 2x on slow devices and skips frames when drawing is slow',()=>{
  const source=read('js/cinelva-format-3d.js');
- assert.match(source,/dpr = Math\.min\(2, window\.devicePixelRatio \|\| 1\); \/\* 3倍/);
+ assert.match(source,/dpr = Math\.min\(dprCap, window\.devicePixelRatio \|\| 1\)/);
+ assert.match(source,/dprCap = 3/);
+ assert.match(source,/drawCost > 24 && dprCap > 2\) dprCap = 2/);
  assert.match(source,/skipNext = drawCost > 14/);
 });
 

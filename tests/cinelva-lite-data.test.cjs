@@ -47,3 +47,35 @@ test('the lighter availability copy keeps every title and every field discovery 
   assert.deepEqual(slim.flatrate||slim.services,entry.flatrate||entry.services);
  }
 });
+
+test('the calendar availability copy holds exactly the films its data files list, unchanged',()=>{
+ const {availabilityLite,availabilityForIds,idsInRows,CALENDAR_ID_FILES}=require('../scripts/build-lite-data.cjs');
+ const lite=availabilityLite(read('availability.json'));
+ const ids=new Set();
+ for(const name of CALENDAR_ID_FILES)if(fs.existsSync(path.join(__dirname,'..','data',name)))for(const id of idsInRows(read(name)))ids.add(id);
+ const slim=availabilityForIds(lite,ids);
+ // Every film the calendar can list keeps its availability entry, byte for byte.
+ for(const name of ['movies.json','tv.json','special_screenings.json','revival_screenings.json','streaming-official-current.json']){
+  const file=path.join(__dirname,'..','data',name);if(!fs.existsSync(file))continue;
+  for(const id of idsInRows(read(name)))if(lite.movies[id])assert.deepEqual(slim.movies[id],lite.movies[id],`${name} ${id}`);
+ }
+ for(const [id,entry] of Object.entries(slim.movies))assert.deepEqual(entry,lite.movies[id]);
+ assert.ok(Object.keys(slim.movies).length<Object.keys(lite.movies).length*0.25,'a small fraction of the full file');
+ assert.equal(slim.generated_at,lite.generated_at);
+});
+
+test('film ids are collected from every field the data files use',()=>{
+ const {idsInRows}=require('../scripts/build-lite-data.cjs');
+ const ids=idsInRows({movies:[{tmdbId:'12'},{tmdb_id:34},{id:'56'},{tmdb:{id:78}},{tmdb:90},{id:'live-1'},null],screenings:[{id:111}]});
+ assert.deepEqual([...ids].sort(),['111','12','34','56','78','90']);
+});
+
+test('the static build writes the calendar copy',()=>{
+ const out=fs.mkdtempSync(path.join(os.tmpdir(),'cinelva-lite-calendar-'));fs.mkdirSync(path.join(out,'data'));
+ writeLiteData(path.join(__dirname,'..'),out);
+ const calendar=JSON.parse(fs.readFileSync(path.join(out,'data','availability-calendar.json'),'utf8'));
+ const lite=JSON.parse(fs.readFileSync(path.join(out,'data','availability-lite.json'),'utf8'));
+ assert.ok(Object.keys(calendar.movies).length>0);
+ assert.ok(fs.statSync(path.join(out,'data','availability-calendar.json')).size<fs.statSync(path.join(out,'data','availability-lite.json')).size/3);
+ for(const [id,entry] of Object.entries(calendar.movies))assert.deepEqual(entry,lite.movies[id]);
+});

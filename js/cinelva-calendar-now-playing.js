@@ -60,7 +60,7 @@
   function update(){queued=false;observer.disconnect();reconcile(doc,data);observer.observe(doc.body,{childList:true,subtree:true});root.clearTimeout(timer);const snapshot=data?.snapshot??data,midnight=(Math.floor((Date.now()+9*3600000)/86400000)+1)*86400000-9*3600000;const expiry=source?.snapshotState(snapshot)==='fresh'?Date.parse(snapshot.generated_at)+36*3600000+1:Infinity;timer=root.setTimeout(update,Math.max(1,Math.min(midnight,expiry)-Date.now()));}
   update();
   doc.addEventListener('visibilitychange',update);
-  const read=async name=>{try{const response=await root.fetch(base?new URL('data/'+name,base).href:'data/'+name,{cache:'no-store',signal:AbortSignal.timeout(8000)});return response.ok?await response.json():null;}catch{return null;}};
+  const read=async name=>{try{const url=base?new URL('data/'+name,base).href:'data/'+name,early=root.cinelvaEarly&&(!base||url===new URL('data/'+name,root.location.href).href)?root.cinelvaEarly.take('data/'+name,{cache:'no-cache'}):null,response=await(early||root.fetch(url,{cache:'no-store',signal:AbortSignal.timeout(8000)}));return response.ok?await response.json():null;}catch{return null;}};
   const [snapshot,special,revival]=await Promise.all(['now_playing.json','special_screenings.json','revival_screenings.json'].map(read));
   data={snapshot,screenings:[...(Array.isArray(special?.screenings)?special.screenings:[]),...(Array.isArray(revival?.screenings)?revival.screenings:[])]};
   update();

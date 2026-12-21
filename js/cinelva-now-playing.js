@@ -20,7 +20,7 @@
   const selected=(movies||[]).filter(m=>{const id=String(m.id);if(seen.has(id))return false;seen.add(id);return !term||[m.title,m.original_title].some(x=>compact(x).includes(term));});
   return selected.sort(sort==='title'?(a,b)=>a.title.localeCompare(b.title,'ja')||Number(a.id)-Number(b.id):(a,b)=>(Number(b.popularity)||0)-(Number(a.popularity)||0)||a.title.localeCompare(b.title,'ja'));
  }
- async function readSnapshot(){const r=await root.fetch('data/now_playing.json',{cache:'no-store',signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error('snapshot unavailable');return r.json();}
+ async function readSnapshot(){const early=root.cinelvaEarly?.take?.('data/now_playing.json',{cache:'no-cache'});const r=await(early||root.fetch('data/now_playing.json',{cache:'no-store',signal:AbortSignal.timeout(8000)}));if(!r.ok)throw Error('snapshot unavailable');return r.json();}
  async function isCurrentlyPlaying(identity){
   if(!positive(identity))return false;
   try{const data=await readSnapshot();if(snapshotState(data)==='fresh'&&data.movies.some(m=>String(m.id)===String(identity)))return true;}catch{return false;}

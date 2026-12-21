@@ -585,17 +585,19 @@ function seats(W, H, floor, moving, size, span = 1, premium = 0) {
       const cx = W / 2 + (i + (r ? .5 : 0)) * pitch;
       if (aisles.some(k => Math.abs(cx - W * k) < pitch * .5) || /* ScreenXは手前の列だけ左右に1席ずつ広げる */
           Math.abs(cx - W / 2) > W * span / 2 - pitch * .5 + (span < 1 && r === rows.length - 1 ? pitch : 0)) continue;
-      /* プレミアシートは後ろの1列ぜんぶ(通路から通路まで)。大きく、席のあいだに仕切りがある。ほかの列は通常席 */
-      const m = Math.round((cx - (W / 2 + (r ? .5 : 0) * pitch)) / pitch);
-      if (premium && r === rows.length - 1) {
-        if (m % 2) { wine = true; chair(cx, y - s * .06, s * 1.3, false, guest(r * 60 + i + half)); wine = false; }
-        else {
-          fill(shade(y, y + s * 1.3, ['#5a4a60', '#1c1522']), () => ctx.roundRect(cx - s * .1, y - s * .1, s * .2, s * 1.3, s * .06));
-          line('rgba(255,225,235,.35)', Math.max(1, s * .02), () => { ctx.moveTo(cx, y - s * .06); ctx.lineTo(cx, y + s * 1.1); });
-        }
-        continue;
-      }
+      /* プレミアシートは手前の1列の、通路にはさまれた内側だけ(下で左右対称にまとめて描く)。通路の外側は通常席 */
+      if (premium && r === rows.length - 1 && cx > W * aisles[0] && cx < W * aisles[1]) continue;
       chair(cx, y, s, false, guest(r * 60 + i + half));
+    }
+    if (premium && r === rows.length - 1) {
+      /* 通路の内側いっぱいに、同じ大きさの大きな席をn席。左右対称で、席のあいだと通路ぎわに仕切りを置く */
+      const L = W * aisles[0] + pitch * .5, R = W * aisles[1] - pitch * .5, n = Math.max(2, Math.round((R - L) / (s * 2.1))), slot = (R - L) / n, big = Math.min(1.45, slot / (s * 1.6));
+      for (let j = 0; j < n; j++) { wine = true; chair(L + slot * (j + .5), y - s * .06, s * big, false, guest(r * 60 + j * 3 + 1)); wine = false; }
+      for (let j = 0; j <= n; j++) {
+        const px = L + slot * j;
+        fill(shade(y, y + s * 1.3, ['#5a4a60', '#1c1522']), () => ctx.roundRect(px - s * .1, y - s * .1, s * .2, s * 1.3, s * .06));
+        line('rgba(255,225,235,.35)', Math.max(1, s * .02), () => { ctx.moveTo(px, y - s * .06); ctx.lineTo(px, y + s * 1.1); });
+      }
     }
   });
 }

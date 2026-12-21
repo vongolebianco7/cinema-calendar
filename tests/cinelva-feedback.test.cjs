@@ -62,3 +62,8 @@ test('feedback form offers three kind chips (default 改善要望), a counter, a
  assert.match(html,/id="feedbackCount"/);assert.match(html,/<body class="feedbackPage">/);
  assert.match(require('node:fs').readFileSync(require('node:path').join(__dirname,'../js/theme.js'),'utf8'),/feedbackPage/);
 });
+
+test('feedback page wires its own drawer menu button like the other shared-header pages',()=>{
+ const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../feedback.html'),'utf8');
+ assert.match(html,/getElementById\("gMenuBtn"\)[\s\S]*b\.onclick=o/);
+});

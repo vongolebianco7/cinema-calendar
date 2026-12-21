@@ -42,6 +42,26 @@ function availabilityLite(full){
  return {...full,movies};
 }
 
+// The calendar only ever looks up the films its own data files list, about a tenth of the 15,000+ titles
+// in the availability file, so it gets a copy cut down to those ids (the other pages keep the lite copy).
+const CALENDAR_ID_FILES=['movies.json','tv.json','special_screenings.json','revival_screenings.json','streaming-official-current.json','now_playing.json','theatrical.json','discover-catalog.json'];
+function idsInRows(data){
+ const rows=Array.isArray(data)?data:[...(data?.movies||[]),...(data?.screenings||[])];
+ const ids=new Set();
+ for(const row of rows){
+  if(!row||typeof row!=='object')continue;
+  for(const value of [row.tmdbId,row.tmdb_id,row.id,row.tmdb&&typeof row.tmdb==='object'?row.tmdb.id:row.tmdb]){
+   if(value!==undefined&&value!==null&&/^\d+$/.test(String(value)))ids.add(String(Number(value)));
+  }
+ }
+ return ids;
+}
+function availabilityForIds(lite,ids){
+ const movies={};
+ for(const [id,entry] of Object.entries(lite.movies||{}))if(ids.has(id))movies[id]=entry;
+ return {...lite,movies};
+}
+
 function writeLiteData(sourceRoot,outputRoot){
  const source=name=>path.join(sourceRoot,'data',name);
  const read=name=>JSON.parse(fs.readFileSync(source(name),'utf8'));
@@ -54,8 +74,18 @@ function writeLiteData(sourceRoot,outputRoot){
   write('directors-extras.json',extras);
  }
  if(fs.existsSync(source('movies.json')))write('movies-lite.json',moviesLite(read('movies.json')));
- if(fs.existsSync(source('availability.json')))write('availability-lite.json',availabilityLite(read('availability.json')));
+ if(fs.existsSync(source('availability.json'))){
+  const lite=availabilityLite(read('availability.json'));
+  write('availability-lite.json',lite);
+  // Only when at least one calendar data file exists; otherwise the page falls back to the lite copy.
+  const ids=new Set();let found=false;
+  for(const name of CALENDAR_ID_FILES){
+   if(!fs.existsSync(source(name)))continue;
+   found=true;for(const id of idsInRows(read(name)))ids.add(id);
+  }
+  if(found)write('availability-calendar.json',availabilityForIds(lite,ids));
+ }
 }
-module.exports={directorFiles,moviesLite,availabilityLite,writeLiteData,workUrl};
+module.exports={directorFiles,moviesLite,availabilityLite,availabilityForIds,idsInRows,CALENDAR_ID_FILES,writeLiteData,workUrl};
 // Cloudflare Pages build command: add the copies next to the sources it serves.
 if(require.main===module){const root=path.resolve(__dirname,'..'),output=path.resolve(process.argv[2]||root);writeLiteData(root,output);}

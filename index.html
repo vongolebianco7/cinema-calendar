@@ -2,6 +2,12 @@
 <html lang="ja" data-hide-unwatched-rating>
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>/* Start the calendar data before the blocking scripts below, and let every reader share that one download. take() hands each caller its own copy of the response; the shared entry is dropped after 20s. */
+window.cinelvaEarly={p:{},take(u,o){const r=this.p[u];return r?r.then(x=>x.clone()):fetch(u,o)}};
+(function(){const E=window.cinelvaEarly,go=u=>{const r=fetch(u,{cache:"no-cache"});r.catch(()=>{});E.p[u]=r;setTimeout(()=>{delete E.p[u]},20000)};
+const list=["data/movies.json","data/tv.json","data/events.json","data/release_history.json","data/special_screenings.json","data/revival_screenings.json","data/streaming-official-current.json","data/now_playing.json"];
+list.push("data/availability-calendar.json");
+for(const u of list)go(u)})()</script>
 <title>Cinelva</title>
 <meta name="description" content="Cinelva｜映画の劇場公開、配信開始、テレビ放映、映画祭をまとめて確認できるカレンダー。">
 <meta property="og:title" content="Cinelva｜映画の公開・配信カレンダー">
@@ -1114,10 +1120,17 @@ function patchCalendarPosters(){
 }
 async function hydrateStreamingPosters(){const rows=movies.filter(m=>m.event==="streaming"&&!m.poster),unresolved=[];let recovered=0;for(const m of rows){const shared=window.CinelvaMovieIdentity,hit=await shared?.fetchOne(m);if(hit?.poster){m.poster=shared.posterFor(hit);m.tmdbId=hit.tmdbId;recovered++}else unresolved.push({title:m.title,tmdbId:shared?.id(m)||null,reason:shared?.id(m)||shared?.year(m)?'verified source unavailable':'missing TMDB ID and release year'})}window.CinelvaStreamingPosterAudit={total:movies.filter(m=>m.event==="streaming").length,initiallyMissing:rows.length,recovered,unresolved,remaining:unresolved.length};if(recovered)patchCalendarPosters()}
 
+// The calendar-sized copy first (only the films this page lists), then the lighter shared copy, then the full file.
+async function loadCalendarAvailability(){
+ for(const path of ["data/availability-calendar.json","data/availability-lite.json","data/availability.json"]){
+  try{const response=await cinelvaEarly.take(path,{cache:"no-cache"});if(response?.ok)return response}catch(error){}
+ }
+ return null;
+}
 async function loadCalendarDetails(availabilityShown){
  const readJson=async response=>response?.ok?response.json():null;
  const [availability,locations,directory]=await Promise.all([
-  availabilityShown?null:fetch("data/availability-lite.json",{cache:"no-cache"}).then(r=>r.ok?r:fetch("data/availability.json",{cache:"no-cache"})).then(readJson).catch(()=>null),
+  availabilityShown?null:loadCalendarAvailability().then(readJson).catch(()=>null),
   fetch("data/locations.json").then(readJson).catch(()=>null),
   fetchBackendOrFallback("/api/theater-directory","data/theaters_master.json").then(readJson).catch(()=>null)
  ]);
@@ -1125,12 +1138,12 @@ async function loadCalendarDetails(availabilityShown){
  if(directory){theaterDirectory=directory.theaters||[];if($("#q")?.value.trim())renderSearchResults()}
  if(availability){availabilitySnapshot=availability}
 }
-async function boot(){try{const getStatic=path=>fetch(path,{cache:"no-cache"}).catch(()=>null);
+async function boot(){try{const getStatic=path=>cinelvaEarly.take(path,{cache:"no-cache"}).catch(()=>null);
 // Only what the first calendar paint needs. Large detail data loads afterwards.
-const getAvailability=async()=>{const lite=await getStatic("data/availability-lite.json");return lite?.ok?lite:getStatic("data/availability.json")};
+const getAvailability=loadCalendarAvailability;
 const earlyAvailability=mode==="streaming"?getAvailability():null;
 const dailyRequest=getStatic("data/streaming-official-current.json");
-let [mr,tr,er,hr,spr,rr,ar]=await Promise.all([fetch("data/movies.json",{cache:"no-cache"}),getStatic("data/tv.json"),getStatic("data/events.json"),getStatic("data/release_history.json"),getStatic("data/special_screenings.json"),getStatic("data/revival_screenings.json"),earlyAvailability]);let md=await mr.json();if(!(md.movies||[]).length){let fallback=await fetch("data/movies.json");if(fallback.ok)md=await fallback.json()}movies=md.movies||[];
+let [mr,tr,er,hr,spr,rr,ar]=await Promise.all([cinelvaEarly.take("data/movies.json",{cache:"no-cache"}),getStatic("data/tv.json"),getStatic("data/events.json"),getStatic("data/release_history.json"),getStatic("data/special_screenings.json"),getStatic("data/revival_screenings.json"),earlyAvailability]);let md=await mr.json();if(!(md.movies||[]).length){let fallback=await fetch("data/movies.json");if(fallback.ok)md=await fallback.json()}movies=md.movies||[];
 // Load the independently validated daily streaming supplement; never replace existing catalog.
 try{
   const dailyResponse=await dailyRequest;

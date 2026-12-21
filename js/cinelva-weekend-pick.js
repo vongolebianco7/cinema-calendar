@@ -82,7 +82,10 @@
   if(s>0&&Number(m.votes)>=30)return `話題作・評価 ${s.toFixed(1)}`;
   return 'いま上映中';
  }
- async function loadJson(name){const r=await root.fetch('data/'+name,{signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error(name);return r.json();}
+ async function loadJson(name){
+  // One download per file per page when the shared loader is present (read-only use below).
+  if(typeof root.cinelvaSharedJson==='function'){const data=await root.cinelvaSharedJson('data/'+name);if(data==null)throw Error(name);return data;}
+  const r=await root.fetch('data/'+name,{signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error(name);return r.json();}
  async function loadCandidates(){
   const [np,theatrical]=await Promise.all([loadJson('now_playing.json'),loadJson('theatrical.json').catch(()=>({movies:[]}))]);
   const state=root.CinelvaNowPlaying?.snapshotState?.(np);

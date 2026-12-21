@@ -29,10 +29,11 @@ test('movie details always show runtime and provide a Filmarks search link', () 
 
 test('detail timeline follows production information and related films are last', () => {
   assert.ok(search.indexOf("group('製作情報'") < search.indexOf("公開・視聴タイムライン"));
-  assert.ok(search.indexOf("公開・視聴タイムライン") < search.indexOf("作り手の別作品へ"));
+  assert.ok(search.indexOf("公開・視聴タイムライン") < search.indexOf('id="directorWorksSlot"'));
+  assert.ok(search.indexOf("function directorWorksHtml(")>=0 && search.includes("作り手の別作品へ"));
   // Check the call in the rendered detail template, not the helper's earlier
   // function declaration; declaration order does not determine section order.
-  assert.ok(search.indexOf("作り手の別作品へ") < search.indexOf("+renderMovieRelated(m)"));
+  assert.ok(search.indexOf('id="directorWorksSlot"') < search.indexOf("+renderMovieRelated(m)"));
   assert.match(calendar, /\+rating\+experienceFit\+info\+timeline\+story/);
 });
 

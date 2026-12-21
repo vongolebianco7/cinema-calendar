@@ -1,9 +1,9 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const medium=require('../js/cinelva-film-medium.js');
-function route({caches}={}){
+function route({caches,onFetch}={}){
  let tmdb=0;
  const code=require('node:module').stripTypeScriptTypes(fs.readFileSync('backend/app/api/movie-detail/route.ts','utf8'),{mode:'transform'}).replace(/^import .*;\n/gm,'').replaceAll('export ','');
- const fetch=async url=>{tmdb++;const u=String(url);const body=u.includes('/person/')?{}:u.includes('/recommendations')?{results:[]}:{id:99,title:'Feature',credits:{crew:[{id:7,name:'D',job:'Director'}],cast:[]},genres:[]};return {ok:true,json:async()=>body}};
+ const fetch=async url=>{tmdb++;onFetch&&onFetch(url);const u=String(url);const body=u.includes('/person/')?{}:u.includes('/recommendations')?{results:[]}:{id:99,title:'Feature',credits:{crew:[{id:7,name:'D',job:'Director'}],cast:[]},genres:[]};return {ok:true,json:async()=>body}};
  const ctx={...medium,FilmMedium:medium,PersonNameJa:require('../js/cinelva-person-name-ja.js'),featureIndex:require('../data/director-feature-index.json'),URL,AbortSignal,console,process:{env:{TMDB_API_KEY:'test'}},fetch,
   json:(body,init={})=>Response.json(body,init),rateLimited:()=>null,options:()=>null,Promise,setTimeout,Request,Response,Headers,caches};
  vm.runInNewContext(code+';globalThis.get=GET',ctx);
@@ -35,12 +35,29 @@ test('failed answers and bad ids are never stored, and no cache means the old be
  assert.equal((await route({caches:broken}).get(req('id=99'))).status,200,'a broken cache never breaks the page');
 });
 
-test('opening a calendar sheet warms that work\'s API answer once, only on the live site',()=>{
+test('opening a calendar sheet warms that work\'s two API answers once, only on the live site',()=>{
  const html=fs.readFileSync('index.html','utf8');
  const fn=html.match(/const warmedWorks=new Set\(\);\nfunction warmWorkDetail\(m\)\{[^\n]*\}\n/)?.[0];assert.ok(fn);
  const calls=[];const make=host=>{const ctx={location:{hostname:host},Number,Set,fetch:u=>{calls.push(u);return Promise.resolve()}};vm.runInNewContext(fn+';globalThis.w=warmWorkDetail',ctx);return ctx.w};
  make('127.0.0.1')({tmdbId:5});assert.deepEqual(calls,[]);
  const w=make('cinelva.app');w({tmdbId:5});w({tmdbId:5});w({id:'abc'});w({});w(null);
- assert.deepEqual(calls,['https://cinelva-api.vongole-bianco-7.workers.dev/api/movie-detail?id=5']);
+ assert.deepEqual(calls,['https://cinelva-api.vongole-bianco-7.workers.dev/api/movie-detail?part=core&id=5','https://cinelva-api.vongole-bianco-7.workers.dev/api/movie-detail?part=extras&id=5']);
  assert.match(html,/CinelvaPeopleStrip\.hydrate\([^\n]*\);\n warmWorkDetail\(m\);\n showModal\(\);/);
+});
+
+test('part=core needs one TMDB request and marks the lists as pending; part=extras carries only those lists; no part is unchanged',async()=>{
+ const urls=[];const r=route({caches:undefined,onFetch:u=>urls.push(String(u))});
+ const core=await(await r.get(req('id=99&part=core'))).json();
+ assert.equal(urls.length,1,'core makes a single TMDB request');assert.equal(core.movie.extras_pending,true);
+ assert.deepEqual(core.movie.related,[]);assert.deepEqual(core.movie.director_works,[]);assert.equal(core.movie.title,'Feature');
+ urls.length=0;const ex=await(await r.get(req('id=99&part=extras'))).json();
+ assert.ok(urls.length>1,'extras make the follow-up lookups');
+ assert.deepEqual(Object.keys(ex.movie).sort(),['cast','cast_people','director_works','dna','id','related','tmdbId']);
+ urls.length=0;const full=await(await r.get(req('id=99'))).json();
+ assert.equal(full.movie.extras_pending,undefined);assert.ok('related' in full.movie&&'director_works' in full.movie&&full.movie.title==='Feature');
+});
+test('core and extras are cached under different keys',async()=>{
+ const {caches}=fakeCaches(),r=route({caches});
+ await r.get(req('id=99&part=core'));const n=r.tmdb();await r.get(req('id=99&part=extras'));assert.ok(r.tmdb()>n,'extras is not answered from the core entry');
+ const m=r.tmdb();const hit=await r.get(req('id=99&part=core'));assert.equal(r.tmdb(),m);assert.equal(hit.headers.get('X-Cinelva-Edge'),'hit');
 });

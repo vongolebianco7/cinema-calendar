@@ -15,14 +15,14 @@ test('a work page starts the API, availability shard and evidence requests in th
  assert.ok(early);
  assert.ok(html.indexOf('cinelvaDetailEarly={}')<html.indexOf('<script src='),'before any external script');
  const {window,calls}=run('?id=1590160&search=x');
- assert.deepEqual(calls,['https://cinelva-api.vongole-bianco-7.workers.dev/api/movie-detail?id=1590160',`data/availability-shards/${1590160%AVAILABILITY_SHARDS}.json`,'data/screening_format_evidence.json']);
- assert.ok(window.cinelvaDetailEarly.api&&window.cinelvaDetailEarly.shard&&window.cinelvaDetailEarly.evidence);
+ assert.deepEqual(calls,['https://cinelva-api.vongole-bianco-7.workers.dev/api/movie-detail?part=core&id=1590160','https://cinelva-api.vongole-bianco-7.workers.dev/api/movie-detail?part=extras&id=1590160',`data/availability-shards/${1590160%AVAILABILITY_SHARDS}.json`,'data/screening_format_evidence.json']);
+ assert.ok(window.cinelvaDetailEarly.api&&window.cinelvaDetailEarly.extras&&window.cinelvaDetailEarly.shard&&window.cinelvaDetailEarly.evidence);
 });
 
 test('the search list and a non-numeric id start no work downloads or only the safe ones',()=>{
  assert.deepEqual(run('?search=abc').calls,[]);
  const {calls}=run('?id=abc');
- assert.equal(calls.length,2,'api and evidence, no shard for a non-numeric id');
+ assert.equal(calls.length,3,'core, extras and evidence, no shard for a non-numeric id');
  assert.ok(!calls.some(url=>url.includes('availability-shards')));
 });
 

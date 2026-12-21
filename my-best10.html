@@ -231,7 +231,7 @@ const best10Fold=value=>best10Normalize(String(value||"").normalize("NFKC").repl
 /* The per-year picker lists hold many older titles that the recent catalog lacks. */
 function best10Titles(){
  const get=url=>fetch(url,{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()});
- if(!best10TitlesPromise)best10TitlesPromise=get("data/best10-candidates.json").then(index=>Promise.all((index.years||[]).map(y=>get("data/best10-candidates/"+y.year+".json").then(d=>d.films||[]).catch(()=>[])))).then(lists=>lists.flat()).catch(()=>{best10TitlesPromise=null;return[];});
+ if(!best10TitlesPromise)best10TitlesPromise=get("data/best10-candidates.json").then(index=>Promise.all((index.years||[]).map(y=>get("data/best10-candidates/"+y.year+".json").then(d=>d.films||[]).catch(()=>[])))).then(lists=>get("data/best10-manual-additions.json").then(d=>d.films||[]).catch(()=>[]).then(extra=>[...lists.flat(),...extra.map(f=>({...f,id:f.id||f.tmdbId,tmdbId:f.tmdbId}))])).catch(()=>{best10TitlesPromise=null;return[];});
  return best10TitlesPromise;
 }
 function best10LocalMatches(movies,needle){

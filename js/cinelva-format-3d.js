@@ -38,15 +38,16 @@ const F = [
   { name: 'ULTRA 4DX', chips: 1, ratio: 2.39, sp: S71, mode: 'channel', sides: 1 },
   { name: '轟音・爆音上映', look: 'dim', ratio: 2.39, sp: S71, mode: 'channel' },
   { name: 'ULTIRA', look: 'bright', ratio: 2.39, sp: S71, mode: 'channel', big: 1 },
-  { name: 'プレミアシート', ratio: 2.39, sp: S71, mode: 'channel' },
+  { name: 'プレミアシート', ratio: 2.39, sp: S71, mode: 'channel', premium: 1 },
   { name: 'フィルム上映', look: 'dim', soft: 1, ratio: 1.85, sp: S71, mode: 'channel', grain: 1 },
   { name: '応援上映・絶叫上映', ratio: 2.39, sp: S71, mode: 'channel', pens: 1 },
-  { name: 'ライブビューイング', ratio: 2.39, sp: S71, mode: 'channel', live: 1 }
+  { name: 'ライブビューイング', ratio: 2.39, sp: S71, mode: 'channel', live: 1 },
+  { name: 'ScreenX with Dolby Atmos', ratio: 2.39, sp: ATMOS, mode: 'object', sides: 1 }
 ];
 /* 音の迫力(弾ける光の大きさ)。通常を控えめに、音響を売りにする方式ほど大きく見せる */
-[.5, 1, .75, 1, 1, .65, .65, .55, .65, 1.25, .8, .5, .5, .6, .7].forEach((p, i) => { F[i].power = p; });
+[.5, 1, .75, 1, 1, .65, .65, .55, .65, 1.25, .8, .5, .5, .6, .7, 1].forEach((p, i) => { F[i].power = p; });
 /* 客席の大きさと数は方式でそろえる。4DXとMX4Dは座席が大きく数が少ないので別にする */
-[.74, .74, .62, .62, .62, 1, 1, .74, 1, .74, .74, 1, .74, .74, .74].forEach((k, i) => { F[i].seat = k; });
+[.74, .74, .62, .62, .62, 1, 1, .74, 1, .74, .74, 1, .74, .74, .74, .74].forEach((k, i) => { F[i].seat = k; });
 const rowsOf = k => {
   const sizes = (k < .7 ? [.052, .062, .076, .094] : [.058, .074, .094]).map(n => n * k);
   let y = .022 + sizes[0] * .35;
@@ -122,9 +123,10 @@ const GUIDE = [
   [['音響', '低音を強くして、体に響く'], ['映像', '画面は通常の上映と同じ']],
   [['映像', '壁いっぱいの大型スクリーン'], ['音響', '高音から低音を分けて鳴らす4ウェイ']],
   [['座席', '広くて仕切りのある特別席'], ['料金', '追加料金。席の種類は劇場で違う']],
-  [['映像', '粒状感のあるやわらかい映像'], ['上映', 'イベントや特集が中心']],
+  [['映像', '温かい色味とやわらかい映像'], ['上映', 'イベントや特集が中心']],
   [['観客', '声援・ペンライトOKの回'], ['音響', 'みんなで盛り上がる前提']],
-  [['映像', 'コンサートや舞台の生中継'], ['観客', '配信ではなく劇場で一緒に観る']]
+  [['映像', 'コンサートや舞台の生中継'], ['観客', '配信ではなく劇場で一緒に観る']],
+  [['映像', '左右の壁まで映る(一部の場面)'], ['音響', 'Dolby Atmos、天井にもスピーカー']]
 ];
 const note = document.createElement('dl');
 note.className = 'fmtGuide';
@@ -512,7 +514,7 @@ function room(src, W, H, fmt) {
     const low = y + sh / 2 + sh * WALL / 2;
     ctx.beginPath(); ctx.moveTo(0, low + 4); ctx.lineTo(x, floor + 4); ctx.lineTo(x + sw, floor + 4); ctx.lineTo(W, low + 4); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.clip();
   }
-  if (is4D()) seats(W, H, ground, true, fmt.seat); else stillSeats(W, H, ground, fmt.seat, fmt.sides ? fit.sw : 1.1);
+  if (is4D()) seats(W, H, ground, true, fmt.seat); else stillSeats(W, H, ground, fmt.seat, fmt.sides ? fit.sw : 1.1, fmt.premium || 0);
   ctx.restore();
   if (fmt.pens) penLights(W, ground, fmt.seat);
 }
@@ -534,14 +536,21 @@ function liveStage(x, y, w, h) {
   ctx.fillText('LIVE', x + w * .035 + Math.max(34, w * .12) / 2, y + h * .07 + Math.max(15, h * .12) / 2 + .5);
   ctx.restore();
 }
-/* フィルム上映: 粒状のノイズと四隅の暗がり。動きを減らす設定では静止 */
+/* フィルム上映: 温かい色味・四隅の暗がり・両端の穴。動きを減らす設定では静止 */
 function filmGrain(x, y, w, h) {
+  /* フィルム上映: ざらつきは置かず、あたたかい色味・四隅の落ち込み・両端のパーフォレーション・ゆっくり揺れる光で表す */
   ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-  const r = ctx.createRadialGradient(x + w / 2, y + h / 2, h * .35, x + w / 2, y + h / 2, w * .62); r.addColorStop(0, 'rgba(0,0,0,0)'); r.addColorStop(1, 'rgba(20,12,0,.38)');
+  ctx.fillStyle = 'rgba(255,170,70,.09)'; ctx.fillRect(x, y, w, h);
+  const r = ctx.createRadialGradient(x + w / 2, y + h / 2, h * .3, x + w / 2, y + h / 2, w * .62); r.addColorStop(0, 'rgba(0,0,0,0)'); r.addColorStop(1, 'rgba(20,10,0,.42)');
   ctx.fillStyle = r; ctx.fillRect(x, y, w, h);
-  let seed = still.matches ? 7 : Math.floor(performance.now() / 70);
-  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
-  for (let i = 0; i < 220; i++) { ctx.fillStyle = rnd() > .5 ? 'rgba(255,248,230,.28)' : 'rgba(0,0,0,.3)'; ctx.fillRect(x + rnd() * w, y + rnd() * h, 1.4, 1.4); }
+  const t = still.matches ? 0 : performance.now() / 1000, flick = .035 + .03 * Math.sin(t * 9) * Math.sin(t * 2.3);
+  ctx.fillStyle = 'rgba(255,240,210,' + Math.max(0, flick).toFixed(3) + ')'; ctx.fillRect(x, y, w, h);
+  const hole = Math.max(3, h * .045), gap = hole * 2.1, bw = hole * 2.2, off = still.matches ? 0 : (t * h * .12) % gap;
+  for (const bx of [x, x + w - bw]) {
+    ctx.fillStyle = 'rgba(8,6,4,.78)'; ctx.fillRect(bx, y, bw, h);
+    ctx.fillStyle = 'rgba(255,236,200,.82)';
+    for (let yy = y - gap + off; yy < y + h; yy += gap) ctx.beginPath(), ctx.roundRect(bx + bw * .22, yy, bw * .56, hole, hole * .25), ctx.fill();
+  }
   ctx.restore();
 }
 /* 応援上映: 客席のあちこちで色とりどりのペンライトが揺れる */
@@ -559,7 +568,22 @@ function penLights(W, ground, size) {
 }
 /* 自分は前から3列目。前の2列は端から端まで観客が並び、列は画面の外まで続く。
  * 段床は奥(スクリーン側)が低く、段の縁と左右の通路に足元灯を置く */
-function seats(W, H, floor, moving, size, span = 1) {
+/* プレミアシート: 席の間に仕切りの壁があり、足を伸ばすフットレストが付く(席そのものが広い) */
+function lounge(cx, y, s, pitch) {
+  const X = k => cx + s * k, Y = k => y + s * k;
+  for (const k of [-1, 1]) {
+    const px = cx + k * pitch / 2;
+    fill(shade(y, y + s * 1.1, ['#3a404c', '#14171d']), () => ctx.roundRect(px - s * .06, y - s * .02, s * .12, s * 1.1, s * .05));
+    line('rgba(215,225,240,.28)', Math.max(1, s * .02), () => { ctx.moveTo(px - s * .06, y + s * .03); ctx.lineTo(px + s * .06, y + s * .03); });
+  }
+  fill(shade(Y(.5), Y(1.2), ['#262a33', '#101216']), () => ctx.roundRect(X(-.62), Y(.62), s * 1.24, s * .5, s * .14));
+}
+function loungeFront(cx, y, s) {
+  const X = k => cx + s * k, Y = k => y + s * k;
+  fill(shade(Y(1.04), Y(1.34), ['#4a5160', '#1b1e25']), () => ctx.roundRect(X(-.3), Y(1.04), s * .6, s * .24, s * .1));
+  line('rgba(255,210,130,.55)', Math.max(1, s * .02), () => { ctx.moveTo(X(-.26), Y(1.07)); ctx.lineTo(X(.26), Y(1.07)); });
+}
+function seats(W, H, floor, moving, size, span = 1, premium = 0) {
   const rows = rowsOf(size), aisles = [.13, .87];
   rows.forEach((row, i) => {
     const top = floor + W * (row.y + row.s * 1.12);
@@ -573,7 +597,7 @@ function seats(W, H, floor, moving, size, span = 1) {
   /* 観客の有無と髪型は席の番号で決める(0は空席) */
   const guest = n => ((n * 7 + 3) % 10 < 7 ? 1 + (n * 5) % 7 : 0);
   rows.forEach((row, r) => {
-    const s = W * row.s, y = floor + W * row.y, pitch = s * 1.04;
+    const s = W * row.s, y = floor + W * row.y, pitch = s * (premium ? 2.1 : 1.04);
     if (moving) {
       const wide = pitch * 4 + s * .3, units = Math.ceil(W / 2 / wide);
       for (let u = -units; u <= units; u++) unit(W / 2 + u * wide, y, s, true, [0, 1, 2, 3].map(i => guest(r * 60 + (u + 6) * 4 + i)));
@@ -584,17 +608,19 @@ function seats(W, H, floor, moving, size, span = 1) {
       const cx = W / 2 + (i + (r ? .5 : 0)) * pitch;
       if (aisles.some(k => Math.abs(cx - W * k) < pitch * .5) || /* ScreenXは手前の列だけ左右に1席ずつ広げる */
           Math.abs(cx - W / 2) > W * span / 2 - pitch * .5 + (span < 1 && r === rows.length - 1 ? pitch : 0)) continue;
+      if (premium) lounge(cx, y, s, pitch);
       chair(cx, y, s, false, guest(r * 60 + i + half));
+      if (premium) loungeFront(cx, y, s);
     }
   });
 }
 /* 動かない客席は一度だけ描いて使い回す(映像を毎回描き直すぶん、ここは軽くする) */
-function stillSeats(W, H, floor, size, span) {
-  const dpr = canvas.width / W, key = [canvas.width, canvas.height, Math.round(floor), size, span].join();
+function stillSeats(W, H, floor, size, span, premium = 0) {
+  const dpr = canvas.width / W, key = [canvas.width, canvas.height, Math.round(floor), size, span, premium].join();
   if (!stands || stands.key !== key) {
     const layer = document.createElement('canvas'); layer.width = canvas.width; layer.height = canvas.height;
     ctx = layer.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    seats(W, H, floor, false, size, span);
+    seats(W, H, floor, false, size, span, premium);
     ctx = screenCtx; stands = { key, layer };
   }
   ctx.drawImage(stands.layer, 0, 0, W, H);

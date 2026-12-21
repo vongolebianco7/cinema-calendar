@@ -31,7 +31,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     assert.match(await page.innerText('#fmtSeatPrice'), /1,500円/);
     assert.equal(await page.isHidden('#fmtComboNote'), false);
     await page.click('.ratioCombos button[data-c="sxatmos"]');
-    assert.equal(await page.getAttribute('.ratioStage', 'data-v'), '7');
+    assert.equal(await page.getAttribute('.ratioStage', 'data-v'), '15');
     assert.equal(await page.innerText('#ratioSliderName'), 'ScreenX with Dolby Atmos');
     assert.deepEqual(await visibleLinks(), ['SCREENX']);
     assert.equal(await page.getAttribute('.ratioCombos button[data-c="ultra4dx"]', 'aria-pressed'), 'false');

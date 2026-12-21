@@ -111,7 +111,7 @@ manual_ids={e["id"] for e in manual_entries}
 for e in manual_entries:
  mid=e["id"]
  existing=items.get(mid)
- if not needs_fetch(existing,e["date"]):
+ if not needs_fetch(existing,e["date"],e.get("refresh_until"),today):
   if existing:existing["title"]=pick_title(existing.get("title"),e.get("title_hint"))
   continue
  if detail_requests>=MAX_DETAIL_REQUESTS:

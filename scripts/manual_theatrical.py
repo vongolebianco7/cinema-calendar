@@ -35,13 +35,16 @@ def valid_entries(rows, start, end):
         if not DATE_RE.match(date) or not (str(start) <= date <= str(end)):
             continue
         seen.add(mid)
-        out.append({"id": mid, "date": date, "source": row.get("source"), "title_hint": row.get("title_hint")})
+        out.append({"id": mid, "date": date, "source": row.get("source"), "title_hint": row.get("title_hint"), "refresh_until": row.get("refresh_until")})
     return out
 
 
-def needs_fetch(existing, date):
-    """Fetch when the film is not cached yet or the cached date differs from the manual one."""
-    return not existing or existing.get("date") != date
+def needs_fetch(existing, date, refresh_until=None, today=None):
+    """Fetch when the film is not cached yet, the cached date differs, or a temporary refresh window is open
+    (refresh_until: ISO date; used to pick up a poster/title TMDB added after the row went stale)."""
+    if not existing or existing.get("date") != date:
+        return True
+    return bool(refresh_until and today and str(today) <= str(refresh_until))
 
 
 JA_RE = re.compile(r"[\u3040-\u30ff]")  # kana only: kanji-only TMDB titles may be Chinese

@@ -30,6 +30,10 @@ class ManualTheatricalTests(unittest.TestCase):
 
     def test_needs_fetch(self):
         self.assertTrue(needs_fetch(None, "2026-06-19"))
+        row = {"date": "2026-07-10"}
+        self.assertFalse(needs_fetch(row, "2026-07-10", "2026-12-28", "2026-12-29"))
+        self.assertTrue(needs_fetch(row, "2026-07-10", "2026-12-28", "2026-12-21"))
+        self.assertFalse(needs_fetch(row, "2026-07-10"))
         self.assertTrue(needs_fetch({"date": "2026-06-26"}, "2026-06-19"))
         self.assertFalse(needs_fetch({"date": "2026-06-19"}, "2026-06-19"))
 

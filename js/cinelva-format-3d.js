@@ -744,7 +744,7 @@ function draw() {
   if (!shown) shown = viewRatio(v);
   stage.dataset.wide = '1';
   stage.style.aspectRatio = String(shown);
-  const rect = box.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1); /* 3倍は画素が2.25倍になるだけで、動く映像では違いが分からない */
+  const rect = box.getBoundingClientRect(), dpr = Math.min(dprCap, window.devicePixelRatio || 1); /* 基本は3倍で細かく。1コマが重い端末だけ下で2倍に落とす */
   if (!rect.width || !rect.height) return;
   if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) { canvas.width = Math.round(rect.width * dpr); canvas.height = Math.round(rect.height * dpr); }
   const W = rect.width, H = rect.height; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -767,7 +767,7 @@ function draw() {
   room3d.querySelector('.keyTop').hidden = !overheadOf(fmt);
 }
 /* 1コマが重い端末では1コマおきに描く。毎フレーム描いて指の操作が遅れるより、30fpsで滑らかな方がよい */
-let drawCost = 0, skipNext = false;
+let drawCost = 0, skipNext = false, dprCap = 3, drawn = 0;
 function tick() {
   frame = 0;
   if (skipNext) { skipNext = false; if (visible) frame = requestAnimationFrame(tick); return; }
@@ -777,6 +777,8 @@ function tick() {
   draw();
   drawCost = drawCost ? drawCost * .8 + (performance.now() - began) * .2 : performance.now() - began;
   skipNext = drawCost > 14;
+  /* 最初の数十コマは画像の読み込みなどで重いので数えない。そのあとも重いままの端末だけ2倍に落とす */
+  if (++drawn > 60 && drawCost > 24 && dprCap > 2) dprCap = 2;
   if (visible && !frame && (!still.matches || moving)) frame = requestAnimationFrame(tick);
 }
 const wakeDraw = () => { if (!frame) frame = requestAnimationFrame(tick); };

@@ -539,7 +539,7 @@ function liveStage(x, y, w, h) {
 function filmGrain(x, y, w, h) {
   /* フィルム上映: 他の画面よりほんの少し温かい色味にするだけ */
   ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-  ctx.fillStyle = 'rgba(255,170,70,.07)'; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = 'rgba(255,200,130,.025)'; ctx.fillRect(x, y, w, h);
   ctx.restore();
 }
 /* 応援上映: 客席のあちこちで色とりどりのペンライトが揺れる */
@@ -557,10 +557,10 @@ function penLights(W, ground, size) {
 }
 /* 自分は前から3列目。前の2列は端から端まで観客が並び、列は画面の外まで続く。
  * 段床は奥(スクリーン側)が低く、段の縁と左右の通路に足元灯を置く */
-/* プレミアシートは席の数と並びを変えず、革の色だけ変える */
+/* プレミアシートは席の数と並びを変えず、革の色だけ変える(一部の席だけ) */
 let wine = false;
 function seats(W, H, floor, moving, size, span = 1, premium = 0) {
-  wine = !!premium;
+  wine = false;
   const rows = rowsOf(size), aisles = [.13, .87];
   rows.forEach((row, i) => {
     const top = floor + W * (row.y + row.s * 1.12);
@@ -585,7 +585,10 @@ function seats(W, H, floor, moving, size, span = 1, premium = 0) {
       const cx = W / 2 + (i + (r ? .5 : 0)) * pitch;
       if (aisles.some(k => Math.abs(cx - W * k) < pitch * .5) || /* ScreenXは手前の列だけ左右に1席ずつ広げる */
           Math.abs(cx - W / 2) > W * span / 2 - pitch * .5 + (span < 1 && r === rows.length - 1 ? pitch : 0)) continue;
+      /* プレミアシートは後ろの列の真ん中に数席だけ。ほかは通常席 */
+      wine = !!premium && r === rows.length - 1 && Math.abs(cx - W / 2) < pitch * 2;
       chair(cx, y, s, false, guest(r * 60 + i + half));
+      wine = false;
     }
   });
 }

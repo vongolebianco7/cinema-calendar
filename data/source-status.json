@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-21T14:23:31.645Z",
+  "generated_at": "2026-12-21T21:11:45.722Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -16,8 +16,8 @@
       "coverage": "Japan observations for configured providers; 7-day UI freshness is evaluated per movie checked_at. Successful observations become due after6days; daily capacity adapts from60 to200 with a hard cap and six-minute batch deadline, proportional to the eligible catalogue. API failures and overflow remain explicit; not a complete provider catalogue.",
       "observations": {
         "total": 15900,
-        "fresh": 12837,
-        "stale": 3063,
+        "fresh": 11589,
+        "stale": 4311,
         "unknown": 0
       }
     },
@@ -29,7 +29,7 @@
       "source_url": null,
       "source_observed_at": "2026-12-14T15:52:21.478Z",
       "max_age_hours": 168,
-      "freshness": "within_window",
+      "freshness": "stale",
       "workflow": ".github/workflows/update-movies.yml",
       "trigger": "日次の検証・取込と公式発表データ更新時。公式フィードの自動発見候補または手動確認した公式発表を、映画・日本向け日付・作品IDの審査後に公開。",
       "coverage": "dated premieres with citations; not current availability",
@@ -98,7 +98,7 @@
       "status": "automated",
       "source": "しょぼいカレンダー公開番組表 API（映画カテゴリ）",
       "source_url": "https://docs.cal.syoboi.jp/spec/rss2.php/",
-      "source_observed_at": "2026-12-21T14:22:20.997Z",
+      "source_observed_at": "2026-12-21T21:11:44.199Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-tv-movie-broadcasts.yml",

@@ -3,7 +3,13 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const D=require('../js/cinelva-cinema-discounts.js');
 const ui=fs.readFileSync('js/cinelva-cinema-discounts-ui.js','utf8');
-const data=JSON.parse(fs.readFileSync('data/cinema_discounts.json','utf8'));
+const rawData=JSON.parse(fs.readFileSync('data/cinema_discounts.json','utf8'));
+// The scenarios below run on clocks pinned to late October 2026, so offers re-verified later
+// are rewound to the original October check to keep those historical expectations stable.
+const data=structuredClone(rawData);for(const c of data.chains)for(const o of c.offers)if(o.verifiedAt>'2026-10-30')o.verifiedAt='2026-10-26';
+test('re-verification dates in the shipped data are real calendar dates, never in the future',()=>{
+ for(const c of rawData.chains)for(const o of c.offers){assert.match(o.verifiedAt,/^2026-(10|11|12)-\d\d$/);assert.ok(o.verifiedAt<=new Date(Date.now()+9*3600e3).toISOString().slice(0,10),c.id+'/'+o.id+' is not verified in the future');}
+});
 const now=new Date('2026-10-25T12:00:00Z');
 const rows=(date,options={},source=data,clock=now)=>D.compare(source,{date,benefits:[],...options},clock);
 const venue=(id,date,options={},source=data,clock=now)=>rows(date,options,source,clock).find(x=>x.id===id);
@@ -199,9 +205,9 @@ test('reviewed ordinary fares are theater-scoped and 109 service prices follow i
  const byTheater=new Map(wed.available.filter(o=>o.id==='wed').flatMap(o=>o.applicableTheaters.map(t=>[t,o.price])));
  assert.equal(byTheater.get('109シネマズ 港北'),1300);
  for(const t of ['109シネマズ 川崎','109シネマズ 湘南','109シネマズ ゆめが丘'])assert.equal(byTheater.get(t),1400);
- const ordinary=data.chains.flatMap(c=>c.offers.map(o=>({chain:c.id,offer:o}))).filter(x=>x.offer.id.startsWith('ordinary-'));
+ const ordinary=rawData.chains.flatMap(c=>c.offers.map(o=>({chain:c.id,offer:o}))).filter(x=>x.offer.id.startsWith('ordinary-'));
  assert.equal(ordinary.length,18);
- for(const {offer} of ordinary){assert.match(offer.sourceUrl,/^https:\/\//);assert.ok(['2026-10-23','2026-10-30','2026-11-19','2026-11-28','2026-12-13','2026-12-14'].includes(offer.verifiedAt));assert.equal(offer.repeatability,'recurring');assert.ok(offer.includedTheaters?.length||offer.theaterPrices?.length);for(const row of offer.theaterPrices||[])assert.match(row.sourceUrl,/^https:\/\//);}
+ for(const {offer} of ordinary){assert.match(offer.sourceUrl,/^https:\/\//);assert.ok(['2026-10-23','2026-10-30','2026-11-19','2026-11-28','2026-12-13','2026-12-14','2026-12-23'].includes(offer.verifiedAt));assert.equal(offer.repeatability,'recurring');assert.ok(offer.includedTheaters?.length||offer.theaterPrices?.length);for(const row of offer.theaterPrices||[])assert.match(row.sourceUrl,/^https:\/\//);}
  const kino=ordinary.find(x=>x.chain==='kino').offer;assert.equal(kino.theaterPrices.length,6);assert.ok(kino.theaterPrices.every(row=>row.price===2000));
  const tachikawa=D.regionalGuide(data,{date:'2026-10-30',prefecture:'東京都'},clock).find(c=>c.id==='kino');assert.equal(tachikawa.publicBest.price,2000);
  const toho=D.regionalGuide(data,{date:'2026-10-30',prefecture:'神奈川県'},clock).find(c=>c.id==='toho');assert.equal(toho.publicBest.price,2000);assert.match(toho.publicBest.sourceUrl,/theater\/008\/price\.html$/);assert.deepEqual(toho.publicBest.applicableTheaters,['TOHOシネマズ 小田原']);

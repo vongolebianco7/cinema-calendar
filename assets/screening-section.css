@@ -1,7 +1,7 @@
 /* Screening-format section shared by the calendar and work-search details. */
 .experienceFormatLink{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:var(--gold,#d6b45f);text-decoration:none}
 .sfx{--sfx-card:#14171c;--sfx-off:#101113;--sfx-text:#f2f0ea;--sfx-sub:#aaa79e;--sfx-line:#3a3c40;--sfx-gold:#e0b04c}
-html[data-theme="light"] .sfx{--sfx-card:#fffefa;--sfx-off:#eeeae2;--sfx-text:#242521;--sfx-sub:#5f5f58;--sfx-line:#cbc6bb;--sfx-gold:#8a6b21}
+html[data-theme="light"] .sfx{--sfx-card:#ffffff;--sfx-off:#f1f2f4;--sfx-text:#1c1d1f;--sfx-sub:#5f5f58;--sfx-line:#cbc6bb;--sfx-gold:#8a6b21}
 .sfx .sfxGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .sfx .sfxGroup{margin:10px 0 5px;font-size:12px;font-weight:700;color:var(--sfx-sub)}
 .sfx .sfxCard{display:flex;flex-direction:column;min-width:0;padding:8px;border:1px solid var(--sfx-line);border-radius:10px;background:var(--sfx-card);color:var(--sfx-text)}

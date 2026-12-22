@@ -20,7 +20,7 @@
     root.style.colorScheme = theme;
     if (select) select.value = preference;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = theme === 'dark' ? '#0a0c0f' : '#f8f6f1';
+    if (meta) meta.content = theme === 'dark' ? '#0a0c0f' : '#ffffff';
   }
   apply();
   media.addEventListener('change', apply);

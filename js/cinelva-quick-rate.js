@@ -1455,15 +1455,15 @@ css+=`
 `;
 css+=`
 /* Light-theme review dialog: readable neutral surfaces independent of dark theme. */
-html[data-theme="light"] .cinelva-rate-dialog{--cinelva-dialog-unwatched:#242521;--cinelva-dialog-rated:#765413;background:#fffefa!important;color:#242521!important;border:1px solid #d2cbc0!important;box-shadow:0 16px 46px #0004!important}
-html[data-theme="light"] .cinelva-rate-inner{color:#242521!important}
-html[data-theme="light"] .cinelva-rate-inner label,html[data-theme="light"] .cinelva-review-header strong{color:#242521!important}
-html[data-theme="light"] .cinelva-review-header button{color:#242521!important}
-html[data-theme="light"] .cinelva-rate-inner :is(input,textarea,select){background:#f5f2ec!important;color:#242521!important;border:1px solid #a9a397!important}
+html[data-theme="light"] .cinelva-rate-dialog{--cinelva-dialog-unwatched:#1c1d1f;--cinelva-dialog-rated:#765413;background:#ffffff!important;color:#1c1d1f!important;border:1px solid #d2cbc0!important;box-shadow:0 16px 46px #0004!important}
+html[data-theme="light"] .cinelva-rate-inner{color:#1c1d1f!important}
+html[data-theme="light"] .cinelva-rate-inner label,html[data-theme="light"] .cinelva-review-header strong{color:#1c1d1f!important}
+html[data-theme="light"] .cinelva-review-header button{color:#1c1d1f!important}
+html[data-theme="light"] .cinelva-rate-inner :is(input,textarea,select){background:#f5f2ec!important;color:#1c1d1f!important;border:1px solid #a9a397!important}
 html[data-theme="light"] .cinelva-rate-inner :is(input,textarea,select):focus-visible{outline:2px solid #8e7038!important;outline-offset:2px}
-html[data-theme="light"] .cinelva-review-score output{color:#242521!important}
-html[data-theme="light"] .cinelva-rate-actions button{background:#292a27!important;color:#fffefa!important;border:1px solid #292a27!important}
-html[data-theme="light"] .cinelva-rate-actions button:first-child{background:#f2eee6!important;color:#242521!important;border:1px solid #bcb4a8!important}
+html[data-theme="light"] .cinelva-review-score output{color:#1c1d1f!important}
+html[data-theme="light"] .cinelva-rate-actions button{background:#292a27!important;color:#ffffff!important;border:1px solid #292a27!important}
+html[data-theme="light"] .cinelva-rate-actions button:first-child{background:#f2eee6!important;color:#1c1d1f!important;border:1px solid #bcb4a8!important}
 html[data-theme="light"] .cinelva-rate-dialog .cinelva-rate-inner .cinelva-review-method{background:transparent!important}
 `;
 style.textContent=css;

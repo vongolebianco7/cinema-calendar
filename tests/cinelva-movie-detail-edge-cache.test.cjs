@@ -42,7 +42,7 @@ test('opening a calendar sheet warms that work\'s two API answers once, only on 
  make('127.0.0.1')({tmdbId:5});assert.deepEqual(calls,[]);
  const w=make('cinelva.app');w({tmdbId:5});w({tmdbId:5});w({id:'abc'});w({});w(null);
  assert.deepEqual(calls,['https://cinelva-api.vongole-bianco-7.workers.dev/api/movie-detail?part=core&id=5','https://cinelva-api.vongole-bianco-7.workers.dev/api/movie-detail?part=extras&id=5']);
- assert.match(html,/CinelvaPeopleStrip\.hydrate\([^\n]*\);\n warmWorkDetail\(m\);\n showModal\(\);/);
+ assert.match(html,/CinelvaPeopleStrip\.hydrate\([^\n]*\);\n rememberPosterHint\(m\);warmWorkDetail\(m\);\n showModal\(\);/);
 });
 
 test('part=core needs one TMDB request and marks the lists as pending; part=extras carries only those lists; no part is unchanged',async()=>{

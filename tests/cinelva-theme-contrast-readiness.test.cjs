@@ -3,6 +3,6 @@ test('contrast measurements ignore detached snapshot nodes and retain visible co
  const source=fs.readFileSync('tests/cinelva-theme-browser.mjs','utf8');
  const callback=source.slice(source.indexOf('evaluateAll(elements=>{')+'evaluateAll('.length,source.indexOf('\n  });',source.indexOf('const contrasts=')))+'}';
  const gone={isConnected:false,className:'calendarCoverage',getClientRects:()=>[]}, visible={isConnected:true,className:'heroAction',getClientRects:()=>[{}]};
- const checks=vm.runInNewContext('('+callback+')(elements)',{elements:[gone,visible],getComputedStyle:el=>el.isConnected?{color:'rgb(36, 37, 33)',backgroundColor:'rgb(255, 254, 250)'}:{color:'',backgroundColor:''}});
+ const checks=vm.runInNewContext('('+callback+')(elements)',{elements:[gone,visible],getComputedStyle:el=>el.isConnected?{color:'rgb(28, 29, 31)',backgroundColor:'rgb(255, 255, 255)'}:{color:'',backgroundColor:''}});
  assert.equal(checks.length,1);assert.equal(checks[0].name,'heroAction');assert.ok(checks[0].ratio>=4.5);
 });

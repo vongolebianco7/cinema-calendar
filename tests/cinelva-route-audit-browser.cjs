@@ -128,13 +128,13 @@ async function freePort() {
           // Theme controls mount at DOMContentLoaded. A redirected WebKit document
           // can expose its early html theme and main before the later meta tag is updated.
           await page.waitForFunction(() => Boolean(document.querySelector('.cinelvaTheme select')));
-          if(theme==='light')assert.equal(await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(248, 246, 241)',`${route}: light body background`);
+          if(theme==='light')assert.equal(await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)',`${route}: light body background`);
           if(width===390&&await page.locator('#gMenuBtn').count()&&await page.locator('#gDrawerClose').count()) {
             await page.locator('#gMenuBtn').click();
             await page.waitForFunction(()=>document.querySelector('#gDrawer')?.classList.contains('show'));
             // The approved gold wordmark is logotype artwork (WCAG 1.4.3 exception), not UI copy.
             await assertTextContrast(page,['#gDrawer .gBrand span:not(.gBrandWord)','#gDrawer>a','#gDrawer .cinelvaTheme span'],`${route} open menu ${theme}`);
-            if(theme==='light')assert.equal(await page.locator('#gDrawer').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 254, 250)',`${route}: open menu uses the light surface`);
+            if(theme==='light')assert.equal(await page.locator('#gDrawer').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)',`${route}: open menu uses the light surface`);
             await page.locator('#gDrawerClose').click();
           }
           await assertTextContrast(page,[

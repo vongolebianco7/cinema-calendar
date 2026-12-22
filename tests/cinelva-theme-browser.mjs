@@ -21,7 +21,7 @@ try {
   await page.goto(`${base}/${prefix}${file}`,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>Boolean(document.querySelector('.cinelvaTheme select')));
   assert.equal(await page.locator('html').getAttribute('data-theme'),'light',prefix+file+' system theme');
-  assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(248, 246, 241)',prefix+file+' light body');
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(255, 255, 255)',prefix+file+' light body');
   const overflow=await page.evaluate(()=>({width:innerWidth,offenders:[...document.body.children].filter(el=>{const r=el.getBoundingClientRect();return el.getClientRects().length>0&&!(el.matches('.gDrawer')&&!el.classList.contains('show'))&&(r.left < -2 || r.right > innerWidth + 2)}).map(el=>({tag:el.tagName,id:el.id,cls:String(el.className||''),left:Math.round(el.getBoundingClientRect().left),right:Math.round(el.getBoundingClientRect().right),html:el.outerHTML.slice(0,400)}))}));assert.equal(overflow.offenders.length,0,prefix+file+' light overflow '+JSON.stringify(overflow));
   const contrasts=await page.locator('.heroAction,.legend>span,.gDrawerClose').evaluateAll(elements=>{
    const rgb=value=>value.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});
@@ -38,7 +38,7 @@ try {
   await page.emulateMedia({colorScheme:'dark'});
   await select.selectOption('light');
   assert.equal(await page.locator('html').getAttribute('data-theme'),'light',prefix+file+' light override on dark OS');
-  assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(248, 246, 241)',prefix+file+' explicit light body on dark OS');
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(255, 255, 255)',prefix+file+' explicit light body on dark OS');
   await page.emulateMedia({colorScheme:'light'});
   await select.selectOption('dark');
   assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');

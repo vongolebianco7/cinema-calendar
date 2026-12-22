@@ -37,7 +37,7 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
     await sirat.waitFor();
     assert.equal(await sirat.locator('.streamMovieDate').innerText(),'11/05','Sirāt appears on its verified November 5 streaming date');
     assert.equal(await sirat.locator('img').getAttribute('src'),'https://image.tmdb.org/t/p/w342/wcJ4lx6arqF3WsjUmXmeGR65wOB.jpg','Sirāt uses the canonical TMDB poster');
-    await sirat.click();
+    await sirat.locator('.streamMoviePoster').click();
     const netflixLink=page.locator('#detail .links a[href="https://www.netflix.com/jp/title/82169786"]');
     await netflixLink.waitFor();
     assert.equal(await page.locator('#detail').innerText().then(text=>text.includes('115分')),true,'Sirāt runtime is shown in its movie detail');

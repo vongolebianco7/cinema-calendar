@@ -1,7 +1,7 @@
 /* 上映方式ガイド: 劇場/座席・料金・拡大上映・額縁上映の説明（js/cinelva-format-guide.js） */
 /* 色はテーマ(ライト/ダーク)に追従する */
 .wrap{--fg-card:#0f1114;--fg-ink:#e3e7ec;--fg-sub:#b4bac2;--fg-faint:#8b9099;--fg-link:#9dc8ff;--fg-gold:#e5b64d;--fg-seat:#272b31;--fg-chip-bg:#0c1620;--fg-chip-line:#2f4a63;--fg-warn-bg:#2a1d10;--fg-warn-line:#5a3d1c;--fg-warn-ink:#f0c98a;--fg-btn:#f2eee6;--fg-btn-ink:#111}
-html[data-theme="light"] .wrap{--fg-card:#fffefa;--fg-ink:#242521;--fg-sub:#4f524b;--fg-faint:#6b6c64;--fg-link:#1f5f9e;--fg-gold:#a66f00;--fg-seat:#e2ded4;--fg-chip-bg:#eef4fa;--fg-chip-line:#b9cde2;--fg-warn-bg:#fbf1e2;--fg-warn-line:#e0c08f;--fg-warn-ink:#7a4a08;--fg-btn:#242521;--fg-btn-ink:#fffefa}
+html[data-theme="light"] .wrap{--fg-card:#ffffff;--fg-ink:#1c1d1f;--fg-sub:#4f524b;--fg-faint:#6b6c64;--fg-link:#1f5f9e;--fg-gold:#a66f00;--fg-seat:#e2ded4;--fg-chip-bg:#eef4fa;--fg-chip-line:#b9cde2;--fg-warn-bg:#fbf1e2;--fg-warn-line:#e0c08f;--fg-warn-ink:#7a4a08;--fg-btn:#1c1d1f;--fg-btn-ink:#ffffff}
 .fgPanel h2,.fgPanel h3,.fgPanel b,.fgPanel dt,.fgPanel legend,.fgPanel strong{color:var(--text)}
 .expTabs{grid-template-columns:repeat(12,minmax(0,1fr));row-gap:4px}
 .expTab{grid-column:span 4}
@@ -107,7 +107,7 @@ html[data-theme="light"] .sectionSubHead h3{color:var(--text)!important}
 .ratioSlider .ratioPresets{flex-wrap:wrap}
 .ratioSlider .ratioPresets button{flex:1 1 30%}
 .ratioSlider .ratioPresets button[aria-pressed="true"]{border-color:#5bc8ff;border-width:2px}
-.ratioSlider .ratioPresets button[aria-pressed="true"]{background:#242521!important;color:#fff!important;border-color:#242521!important}
+.ratioSlider .ratioPresets button[aria-pressed="true"]{background:#1c1d1f!important;color:#fff!important;border-color:#1c1d1f!important}
 html:not([data-theme="light"]) .ratioSlider .ratioPresets button[aria-pressed="true"]{background:#f2eee6!important;color:#111!important;border-color:#f2eee6!important}
 .ratioSlider .ratioStageValue{margin:0 0 10px}
 .ratioSlider .ratioStageValue strong{font-size:19px}

@@ -176,7 +176,7 @@ async function freePort() {
           assert.ok(state.title, `${route} has a document title`);
           assert.ok(state.textLength > 10, `${route} has visible main content`);
           assert.equal(state.colorScheme, theme, `${route} applies the ${theme} color scheme`);
-          assert.equal(state.themeColor, theme === 'dark' ? '#0a0c0f' : '#f8f6f1', `${route} updates its browser theme color`);
+          assert.equal(state.themeColor, theme === 'dark' ? '#0a0c0f' : '#ffffff', `${route} updates its browser theme color`);
           // Capture the full scrollable document in the mobile/light evidence.
           // A viewport-only image cannot support review of lower sections or footers.
           let screenshot = null;

@@ -211,7 +211,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
 <section id="game"><div class="posterQuizTop"><span>つながった <span class="posterQuizScore" id="st">0</span> 本</span><span class="hudR"><span id="lvh" aria-label="ライフ"></span></span></div>
 <div class="posterQuizProgress" id="seg"></div>
 <div id="track"></div><div id="cq"></div>
-<div id="tbw"><div id="tb"><i id="tbi"></i></div><div id="tn">30</div><button class="posterQuizButton" id="hint">ヒント 3</button></div>
+<div id="tbw"><div id="tb"><i id="tbi"></i></div><div id="tn">30</div><button class="posterQuizButton" id="hint">ヒント 4</button></div>
 <div id="opts"></div><div class="posterFeedback" id="msg"></div>
 </section>
 <section class="posterQuizResult" id="end" hidden><p class="posterQuizResultScore" id="v"></p><p class="posterQuizCorrectCount" id="sub"></p><div id="ring"></div><div class="posterQuizVerdict"><small>あなたの判定</small><span id="tier"></span><em id="nx"></em></div><img id="pv" alt="結果の画像" style="display:block;width:100%;max-width:340px;margin:18px auto 6px;border-radius:6px"><button class="posterQuizButton shareButton" id="share">結果をシェア</button><button class="posterQuizButton restartButton" id="next">もう1回</button></section>
@@ -229,7 +229,8 @@ const M3=f=>RK[f].filter(a=>!usedA.has(a)).slice(0,3);
 const PF=FL.map(f=>f[0].slice(0,4)),FAM=260,AF=A.map(()=>[]);FL.forEach((f,i)=>f[4].forEach(a=>AF[a].push(i)));
 const FRP=[["MCU",new RegExp("アベンジャーズ|アイアンマン|キャプテン・アメリカ|シビル・ウォー|マイティ・ソー|ソー[：:/／ ]|ガーディアンズ|スパイダーマン[：:]|ブラックパンサー|ドクター・ストレンジ|アントマン|ブラック・ウィドウ|キャプテン・マーベル|エターナルズ|シャン・チー|デッドプール|ザ・マーベルズ|インクレディブル・ハルク|サンダーボルツ|ファンタスティック4|ヴェノム")],["HP",new RegExp("ハリー・ポッター|ファンタスティック・ビースト")],["SW",new RegExp("スター・ウォーズ|ローグ・ワン|マンダロリアン|ソロ[：:/／]")],["LOTR",new RegExp("ロード・オブ・ザ・リング|ホビット")],["POTC",new RegExp("パイレーツ・オブ・カリビアン")],["DC",new RegExp("バットマン|ダークナイト|スーパーマン|ワンダーウーマン|アクアマン|ジョーカー|ザ・フラッシュ|ジャスティス・リーグ|スーサイド・スクワッド|マン・オブ・スティール|シャザム|ブラックアダム")],["JP",new RegExp("ジュラシック")],["MI",new RegExp("ミッション[：:]インポッシブル|ミッション:インポッシブル")],["FF",new RegExp("ワイルド・スピード|ワイスピ")],["TF",new RegExp("トランスフォーマー")],["007",new RegExp("007")],["TERM",new RegExp("ターミネーター")],["MINI",new RegExp("ミニオン|怪盗グルー")],["TOY",new RegExp("トイ・ストーリー")],["MATRIX",new RegExp("マトリックス")],["AVATAR",new RegExp("アバター")],["JW",new RegExp("ジョン・ウィック")],["XM",new RegExp("X-MEN|エックスメン|ウルヴァリン")],["DUNE",new RegExp("DUNE|デューン")],["APES",new RegExp("猿の惑星")],["ALIEN",new RegExp("エイリアン|プレデター")],["FROZEN",new RegExp("アナと雪の女王")],["SHREK",new RegExp("シュレック")],["HUNGER",new RegExp("ハンガー・ゲーム")],["TWI",new RegExp("トワイライト")],["INDY",new RegExp("インディ・ジョーンズ")],["BTTF",new RegExp("バック・トゥ・ザ・フューチャー")]];const FRX=FL.map(f=>{for(const [k,r] of FRP)if(r.test(f[0]))return k;return null});
 
-const okShared=(x,y)=>M3(x).filter(a=>M5[y].has(a));
+const M3S=RK.map(r=>new Set(r.slice(0,3)));
+const okShared=(x,y)=>M3(x).filter(a=>M3S[y].has(a));
 let ms=new Set(),chain,acts,brk,used,usedA,segF,lives,hintsL,streak,cur,q,tm,tleft,busy,ended,best=0;
 try{best=+localStorage.getItem('jz_best')||0}catch(e){}
 function wp(w){let t=0;const ws=w.map(x=>(t+=x));let r=rnd()*t;for(let i=0;i<ws.length;i++)if(r<=ws[i])return i;return ws.length-1}
@@ -243,10 +244,10 @@ function makeQ(){const k=streak,minF=k<4?7:k<9?5:3,pw=k<5?.5:k<10?.3:.15;
  const yg=FL[g][1]||2000;let pool=[];for(const w of [4,7,11,16,99]){pool=dec.filter(h=>Math.abs((FL[h][1]||2000)-yg)<=w);if(pool.length>=6||w==99)break}
  const d3=[];while(d3.length<2&&pool.length){const j=wp(pool.map(h=>Math.pow(FL[h][3],.35)));d3.push(pool.splice(j,1)[0])}
  return {g,a,opts:sh([g,...d3])}}
-function startFilm(){const c=[];for(let f=0;f<NF;f++){if(used.has(f))continue;if(!M3(f).length)continue;let ok=false;for(let g=0;g<NF&&!ok;g++)if(g!=f&&!used.has(g)&&M3(f).some(a=>M5[g].has(a)))ok=true;if(ok)c.push(f)}
+function startFilm(){const c=[];for(let f=0;f<NF;f++){if(used.has(f))continue;if(!M3(f).length)continue;let ok=false;for(let g=0;g<NF&&!ok;g++)if(g!=f&&!used.has(g)&&M3(f).some(a=>M3S[g].has(a)))ok=true;if(ok)c.push(f)}
  if(!c.length)return -1;return c[wp(c.map(f=>Math.pow(FL[f][3],.5)))]}
 function newGame(){used=new Set();usedA=new Set();let tries=0,f;do{f=Math.floor(rnd()*60);tries++}while((!M3(f).length||!Array.from({length:NF},(_,g)=>g).some(g=>g!=f&&okShared(f,g).length))&&tries<200);
- hist=[];ms=new Set();cur=f;chain=[cur];acts=[];brk=new Set();used.add(cur);segF=[cur];lives=3;hintsL=3;streak=0;busy=false;ended=false;
+ hist=[];ms=new Set();cur=f;chain=[cur];acts=[];brk=new Set();used.add(cur);segF=[cur];lives=3;hintsL=4;streak=0;busy=false;ended=false;
  $('msg').textContent='';ask()}
 const FIG=[
 '<path d="M31 50C31 28 69 28 69 50C64 42 36 42 31 50Z" fill="#16171a"/>',
@@ -820,7 +821,9 @@ function over(why){ended=true;clearInterval(tm);$('game').hidden=true;track(true
  $('sub').textContent=(why?why+'　':'')+'ミス3回で終了'+(isBest&&streak?'　ベスト更新！':'');
  $('ring').innerHTML=ringSVG();buildCard();
  scrollTo(0,0)}
-$('hint').onclick=()=>{if(busy||ended||hintsL<1)return;const bs=[...document.querySelectorAll('.opt:not(.gone)')].filter(b=>+b.dataset.g!=q.g);if(bs.length<2)return;hintsL--;bs[Math.floor(rnd()*bs.length)].classList.add('gone');hud()};
+$('hint').onclick=()=>{if(busy||ended||hintsL<1)return;const bs=[...document.querySelectorAll('.opt:not(.gone)')].filter(b=>+b.dataset.g!=q.g);const c=document.querySelector('#cq .cast');
+ /* 1回目: 間違いを1つ消す。同じ問題の2回目: つなぐ俳優を光らせる */
+ if(bs.length>=2)bs[Math.floor(rnd()*bs.length)].classList.add('gone');else if(c&&!c.classList.contains('rev'))reveal();else return;hintsL--;hud()};
 $('next').onclick=()=>{$('end').hidden=true;$('game').hidden=false;newGame();scrollTo(0,0)};
 $('share').onclick=async()=>{const t=shareInfo().text;
  try{if(cardFile&&navigator.canShare&&navigator.canShare({files:[cardFile]}))await navigator.share({files:[cardFile],text:t});else if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);$('share').textContent='文面をコピーしました'}}catch(e){}};

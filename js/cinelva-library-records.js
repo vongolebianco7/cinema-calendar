@@ -89,9 +89,16 @@
     try { area.setItem(KEY,JSON.stringify(next)); }
     catch(error) { if(changed){if(priorDeleted===null&&typeof area.removeItem==='function')area.removeItem(DELETED);else area.setItem(DELETED,priorDeleted??'[]');} throw error; }
   }
+  let persistAsked=false;
+  // Ask the browser not to evict records. Firefox shows a permission prompt for this, so it is skipped there.
+  function keepStorage() {
+    if(persistAsked)return; persistAsked=true;
+    try { const nav=root.navigator; if(!/Firefox/i.test(nav?.userAgent||''))nav?.storage?.persist?.()?.catch?.(()=>{}); } catch (_) { /* Best effort only. */ }
+  }
   function save(movie,rating,watchedAt) {
     const current=load(), value=recordValue({...movie,watched:true},rating,watchedAt,current,legacy());
     writeRecords({...current,[value.id]:value},deleted().filter(id=>id!==value.id));
+    keepStorage();
     try { root.CinelvaAnalytics?.count('record_saved'); } catch (_) { /* Metrics never affect persistence. */ }
     return value;
   }

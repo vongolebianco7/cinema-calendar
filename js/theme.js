@@ -54,7 +54,7 @@
     if (!document.getElementById('cinelvaLanguageStyle')) {
       const style = document.createElement('style');
       style.id = 'cinelvaLanguageStyle';
-      style.textContent = '.gTop .gLang{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:32px;min-height:44px;color:inherit;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap}.gTop .gLang:focus-visible{outline:2px solid currentColor;outline-offset:-4px;border-radius:8px}@media(max-width:600px){html body .gTop .gNav{gap:4px!important}.gTop .gLang{margin:0 -4px}html[lang="en"] .gTop .gLang{margin:0 -4px 0 4px}.gTop .gSearch{padding-right:0!important}.gTop .gSearchBtn{width:30px!important;min-width:30px!important}}';
+      style.textContent = '.gTop .gLang{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:32px;min-height:44px;color:inherit;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap}.gTop .gLang:focus-visible{outline:2px solid currentColor;outline-offset:-4px;border-radius:8px}@media(max-width:600px){html body .gTop .gNav{gap:4px!important}.gTop .gLang{margin:0 -4px}html[lang="en"] .gTop .gLang{margin:0 -4px 0 4px}.gTop .gSearch{padding-right:0!important}.gTop .gSearchBtn{width:30px!important;min-width:30px!important}}html body .gTop .gNav:not(:has(.gSearchForm)) .gLang{margin-left:auto}';
       document.head.appendChild(style);
     }
     let link = nav.querySelector('.gLang');

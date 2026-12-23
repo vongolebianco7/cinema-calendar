@@ -35,6 +35,17 @@ const JA = '[ぁ-んァ-ヶ一-龥]';
       const left = await page.evaluate(ja => [document.title, ...[...document.querySelectorAll('h1,main>p,label,.gDrawer a,.gDrawerGroup,[role=tab],nav button')].map(e => e.textContent.trim())].filter(t => new RegExp(ja).test(t)), JA);
       assert.deepEqual(left, [], 'Japanese controls on ' + p);
     }
+    // The menu button keeps its place at the right edge on every page, in both languages, with or without a search box.
+    for (const width of [320, 390, 1200]) {
+      await page.setViewportSize({ width, height: 844 }); const gaps = {};
+      for (const p of ['/', '/rankings', '/my-best10', '/en/', '/en/rankings', '/en/my-best10']) {
+        await page.goto(origin + p, { waitUntil: 'load' }); await page.locator('.gLang').waitFor();
+        gaps[p] = await page.evaluate(() => Math.round(document.documentElement.clientWidth - document.querySelector('.gMenuLines').getBoundingClientRect().right));
+      }
+      assert.equal(new Set(Object.values(gaps)).size, 1, `menu position at ${width}px: ` + JSON.stringify(gaps));
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+
     await open('rankings?sort=x#top');
     const toggle = page.locator('.gLang'); if (await toggle.count()) { assert.equal(await toggle.innerText(), '日本語'); await toggle.click(); await page.waitForURL(u => u.pathname.startsWith('/rankings')); assert.equal(new URL(page.url()).search, '?sort=x'); assert.equal(await page.locator('.gLang').innerText(), 'EN'); await page.locator('.gLang').click(); await page.waitForURL(u => u.pathname.startsWith('/en/rankings')); }
 

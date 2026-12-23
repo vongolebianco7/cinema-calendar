@@ -131,11 +131,22 @@
     .observe(doc, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: [...ATTRS, 'href', 'action', 'src'] });
   walk(doc.documentElement);
 
-  const nativeFetch = root.fetch.bind(root), getJson = url => nativeFetch(url).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+  const nativeFetch = root.fetch.bind(root), pause = ms => new Promise(done => root.setTimeout(done, ms));
+  /* A failed or stalled download is tried again, so one bad moment does not leave Japanese names on the page. */
+  async function getJson(url) {
+    for (const wait of [500, 2000, 6000, 0]) {
+      const stop = new AbortController(), timer = root.setTimeout(() => stop.abort(), 20000);
+      try { const r = await nativeFetch(url, { signal: stop.signal }); if (r.ok) return await r.json(); } catch { /* Try again below. */ } finally { root.clearTimeout(timer); }
+      if (wait) await pause(wait);
+    }
+    return {};
+  }
   const take = d => { for (const [ja, en] of Object.entries(d.names || {})) engine.learn(ja, en); for (const [ja, en] of Object.entries(d.posters || {})) posters.set(ja, en); };
   const name = root.location.pathname.slice(base.length).replace(/\.html$/, '').replace(/\/$/, '') || 'index';
-  const core = Promise.all([getJson('/en/data/names.json'), /quiz|diagnosis/.test(name) ? getJson('/en/data/quiz-posters.json') : {}]).then(list => { list.forEach(take); again(); });
-  function loadRest() { core.then(async () => {
+  const names = Promise.all([getJson('/en/data/names.json'), /quiz|diagnosis/.test(name) ? getJson('/en/data/quiz-posters.json') : {}]).then(list => { list.forEach(take); again(); });
+  /* The page waits only briefly for names; late ones replace the Japanese when they arrive. */
+  const core = Promise.race([names, pause(2500)]);
+  function loadRest() { names.then(async () => {
     if (![...missed.keys()].some(n => n.isConnected)) { restAsked = false; return; }
     take(await getJson('/en/data/names-more.json')); again(); root.setInterval(synopses, 700);
   }); }

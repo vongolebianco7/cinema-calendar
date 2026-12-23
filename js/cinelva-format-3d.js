@@ -154,7 +154,16 @@ const wideFit = fmt => (fmt.sides ? { sw: .58, top: .11 } : fmt.big ? { sw: .99,
 const wideHeight = fmt => wideFit(fmt).top + wideFit(fmt).sw / fmt.ratio + seatsHeight(fmt.seat) + (fmt.sides ? -.012 : 0) + (fmt.chips || fmt.blow ? .12 : 0); /* 横幅を1とした高さ */
 /* 方式を切り替えてもページが上下に動かないよう、枠の高さはいちばん背の高い方式にそろえる */
 const viewRatio = () => 1 / Math.max(...F.map(wideHeight));
-const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+/* 端末で「動きを減らす」がオンのときは止めておき、「動きを再生」を押した人にだけ動かす。
+ * Windowsでアニメーション効果を切っているPCもこれに当たるので、止まった理由と再生手段を画面に出す */
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+const still = { get matches() { return calm.matches && root.dataset.motion !== 'on'; } };
+const play = document.createElement('button');
+play.type = 'button'; play.className = 'motionPlay';
+function syncPlay() { play.hidden = !calm.matches; play.textContent = still.matches ? '▶ 動きを再生' : '動きを止める'; }
+play.addEventListener('click', () => { root.dataset.motion = still.matches ? 'on' : 'off'; syncPlay(); wakeDraw(); });
+calm.addEventListener?.('change', () => { syncPlay(); wakeDraw(); });
+stage.append(play); syncPlay();
 const image = new Image();
 let imageAsked = false;
 function loadImage() {
@@ -771,14 +780,18 @@ let drawCost = 0, skipNext = false, dprCap = 3, drawn = 0;
 function tick() {
   frame = 0;
   if (skipNext) { skipNext = false; if (visible) frame = requestAnimationFrame(tick); return; }
-  const target = viewRatio(v), moving = !still.matches && Math.abs(target - shown) >= .005;
+  const target = viewRatio(v);
+  if (!shown) shown = target; /* 0から近づけると、最初の数十コマが横幅の5倍の高さになり、PCでは固まる */
+  const moving = !still.matches && Math.abs(target - shown) >= .005;
   shown = moving ? lerp(shown, target, .18) : target;
   const began = performance.now();
   draw();
   drawCost = drawCost ? drawCost * .8 + (performance.now() - began) * .2 : performance.now() - began;
   skipNext = drawCost > 14;
   /* 最初の数十コマは画像の読み込みなどで重いので数えない。そのあとも重いままの端末だけ2倍に落とす */
-  if (++drawn > 60 && drawCost > 24 && dprCap > 2) dprCap = 2;
+  /* それでも重いPCは等倍まで下げ、動きを優先する */
+  if (++drawn > 60 && drawCost > 24 && dprCap > 2) dprCap = 2, drawn = 30, drawCost = 0;
+  else if (drawn > 60 && drawCost > 24 && dprCap > 1) dprCap = 1;
   if (visible && !frame && (!still.matches || moving)) frame = requestAnimationFrame(tick);
 }
 const wakeDraw = () => { if (!frame) frame = requestAnimationFrame(tick); };

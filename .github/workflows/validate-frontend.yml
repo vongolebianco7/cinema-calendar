@@ -38,6 +38,10 @@ on:
       - "tests/cinelva-storage.test.cjs"
       - "tests/cinelva-backup.test.cjs"
       - "tests/cinelva-record-safety*"
+      - "tests/cinelva-cloud-backup*"
+      - "tests/helpers/backup-api.cjs"
+      - "functions/**"
+      - "_routes.json"
       - "tests/test_my_cinemap_three_column_export.py"
       - "backend/app/api/critic-videos/route.ts"
       - "js/critic-evidence.js"
@@ -256,6 +260,8 @@ jobs:
           CINELVA_BROWSER=webkit NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-my-page-record-entry-browser.cjs
           NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-record-safety-browser.cjs
           CINELVA_BROWSER=webkit NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-record-safety-browser.cjs
+          NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-cloud-backup-browser.cjs
+          CINELVA_BROWSER=webkit NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-cloud-backup-browser.cjs
           NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-quick-rate-browser.cjs
           NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-search-rating-theme-browser.cjs
           NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-calendar-cross-screen-browser.cjs
@@ -372,7 +378,7 @@ jobs:
           node --test tests/cinelva-data-quality.test.cjs tests/cinelva-share-image.test.cjs
           python -m unittest tests.test_availability_update tests.test_award_identity
           python scripts/check_release_data.py
-          node --test tests/cinelva-insights.test.cjs tests/cinelva-library-records.test.cjs tests/cinelva-storage.test.cjs tests/cinelva-backup.test.cjs tests/cinelva-record-safety.test.cjs tests/cinelva-my-page-contract.test.cjs tests/cinelva-my-page-record-entry.test.cjs tests/cinelva-my-page-bookmark-list.test.cjs tests/cinelva-my-page-presentation.test.cjs tests/cinelva-quick-rate.test.cjs
+          node --test tests/cinelva-insights.test.cjs tests/cinelva-library-records.test.cjs tests/cinelva-storage.test.cjs tests/cinelva-backup.test.cjs tests/cinelva-record-safety.test.cjs tests/cinelva-cloud-backup.test.cjs tests/cinelva-my-page-contract.test.cjs tests/cinelva-my-page-record-entry.test.cjs tests/cinelva-my-page-bookmark-list.test.cjs tests/cinelva-my-page-presentation.test.cjs tests/cinelva-quick-rate.test.cjs
           node --test tests/cinelva-route-manifest.test.cjs tests/cinelva-agent-redirect.test.cjs
       - name: Check My Cinelva PNG export
         if: env.HOUSE_ONLY != 'true'

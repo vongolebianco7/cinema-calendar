@@ -211,7 +211,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
 <section id="game"><div class="posterQuizTop"><span>つながった <span class="posterQuizScore" id="st">0</span> 本</span><span class="hudR"><span id="lvh" aria-label="ライフ"></span></span></div>
 <div class="posterQuizProgress" id="seg"></div>
 <div id="track"></div><div id="cq"></div>
-<div id="tbw"><div id="tb"><i id="tbi"></i></div><div id="tn">30</div><button class="posterQuizButton" id="hint">ヒント 4</button></div>
+<div id="tbw"><div id="tb"><i id="tbi"></i></div><div id="tn">20</div><button class="posterQuizButton" id="hint">ヒント 4</button></div>
 <div id="opts"></div><div class="posterFeedback" id="msg"></div>
 </section>
 <section class="posterQuizResult" id="end" hidden><p class="posterQuizResultScore" id="v"></p><p class="posterQuizCorrectCount" id="sub"></p><div id="ring"></div><div class="posterQuizVerdict"><small>あなたの判定</small><span id="tier"></span><em id="nx"></em></div><img id="pv" alt="結果の画像" style="display:block;width:100%;max-width:340px;margin:18px auto 6px;border-radius:6px"><button class="posterQuizButton shareButton" id="share">結果をシェア</button><button class="posterQuizButton restartButton" id="next">もう1回</button></section>
@@ -221,7 +221,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
 const A=D.a,FL=D.f,NA=D.n,OK=new Set(D.ok),NF=FL.length;
 const isJ=n=>n.indexOf('・')<0&&/[\u3040-\u30ff\u4e00-\u9fff]/.test(n)&&!/^[\u30a0-\u30ffー]+$/.test(n);const JPF=FL.map(f=>{const ac=f[4].map(i=>A[i]);return ac.length&&ac.filter(isJ).length/ac.length>=.5?1:0});
 const $=i=>document.getElementById(i),rnd=Math.random,sh=a=>a.map(x=>[rnd(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
-const CS=FL.map(f=>new Set(f[4])),SEC=30;
+const CS=FL.map(f=>new Set(f[4])),SEC=20;
 
 const shared=(x,y)=>{const o=[];for(const a of CS[x])if(CS[y].has(a))o.push(a);return o};
 const RK=FL.map(f=>f[4].filter(a=>OK.has(a)).sort((x,y)=>NA[y]-NA[x]||x-y)),M5=RK.map(r=>new Set(r.slice(0,5)));
@@ -748,7 +748,7 @@ function ringSVG(){const rf=chain.filter((f,i)=>i>0&&acts[i-1]!=null),n=rf.lengt
  const gloss=()=>'';
  const bead=(x,y,r)=>'<g class="rg" '+dl()+'><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r+'" fill="url(#bd)"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r+'" fill="url(#sh)"/></g>';
  for(let i=0;i<n;i++){const a0=th(i),a1=th(i+1),[x,y]=pt(a0,R),f=rf[i];
-   {const mile=(i+1)%5==0;o+='<g class="rg" '+dl()+'><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+rb+'" fill="url(#'+(mile?'gd':'bd')+')"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+rb+'" fill="url(#sh)"/>'+gloss(x,y,rb)+(mile&&rb>=8?'<text x="'+x.toFixed(1)+'" y="'+(y+rb*.34).toFixed(1)+'" text-anchor="middle" font-family="Georgia,serif" font-weight="800" font-size="'+(rb*.85).toFixed(1)+'" fill="#4a3508">'+(i+1)+'</text>':'')+'</g>'}
+   {const mile=(i+1)%5==0;o+='<g class="rg" '+dl()+'><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+rb+'" fill="url(#'+(mile?'gd':'bd')+')"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+rb+'" fill="url(#sh)"/>'+gloss(x,y,rb)+'</g>'}
   if(i<n-1){const at=f=>pt(a0+(a1-a0)*f,R);
    const [mx,my]=at(.5);
    {const sr2=Math.min(11,Math.max(2.4,Math.min(slot*.17,(slot-2*rb-5)/2.2)));o+='<g class="rg" '+dl()+'><g transform="translate('+mx.toFixed(1)+','+my.toFixed(1)+')">'+star(sr2)+'</g></g>'}
@@ -791,7 +791,6 @@ function drawCard(cv,ill){const W=cv.width=1080,H=cv.height=1350,c=cv.getContext
   const sp=c.createRadialGradient(x-r*.34,y-r*.4,0,x-r*.34,y-r*.4,r*.36);sp.addColorStop(0,'rgba(255,255,255,.26)');sp.addColorStop(1,'rgba(255,255,255,0)');c.beginPath();c.arc(x-r*.34,y-r*.4,r*.36,0,7);c.fillStyle=sp;c.fill()};
  for(let i=0;i<n;i++){const a0=th(i),a1=th(i+1),[x,y]=pt(a0,R),f=ring[i],mile=(i+1)%5==0;
   bead(x,y,rb,mile?GOLD:SILVER);
-  if(mile&&rb>=20){const fs=Math.round(rb*.8);c.textAlign='center';c.textBaseline='middle';c.font='800 '+fs+'px '+serif;c.fillStyle='rgba(255,246,214,.7)';c.fillText(String(i+1),x,y+rb*.05+1.5);c.fillStyle='#4a3508';c.fillText(String(i+1),x,y+rb*.05);c.textBaseline='alphabetic'}
   if(i<n-1){const [mx,my]=pt(a0+(a1-a0)/2,R);c.save();c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=8;c.shadowOffsetY=3;rstar(mx,my,Math.min(34,Math.max(5,Math.min(slot*.2,(slot-2*rb-8)/2.1))));c.restore()}}
  {const [mx,my]=pt(Math.PI/2,R);
   for(let s=-5;s<=5;s++){c.beginPath();c.moveTo(mx+s*2.4,my+40);c.quadraticCurveTo(mx+s*5.2,my+82,mx+s*6.2,my+126);c.strokeStyle=s%2?'#b02c30':'#7a1418';c.lineWidth=4.4;c.lineCap='round';c.stroke()}

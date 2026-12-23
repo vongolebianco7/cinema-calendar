@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T01:19:52.314988+00:00",
+  "generated_at": "2026-12-23T13:34:41.701511+00:00",
   "note": "出典付きの公開・配信開始・テレビ放映予定の掲載履歴。実際の上映・放映を保証する記録ではありません。",
   "records": [
     {
@@ -3705,6 +3705,19 @@
       "program": null,
       "source": "TMDB JP release dates",
       "source_url": "https://www.themoviedb.org/movie/1502131",
+      "record_type": "掲載した予定日（実施確認なし）"
+    },
+    {
+      "kind": "theatrical",
+      "title": "霧島聖子　saint nurse",
+      "id": 1884132,
+      "original_title": "霧島聖子　saint nurse",
+      "date": "2026-01-23",
+      "service": "劇場公開",
+      "time": null,
+      "program": null,
+      "source": "TMDB JP release dates",
+      "source_url": "https://www.themoviedb.org/movie/1884132",
       "record_type": "掲載した予定日（実施確認なし）"
     },
     {
@@ -24795,6 +24808,19 @@
     },
     {
       "kind": "theatrical",
+      "title": "或る女たらしの死",
+      "id": 1875118,
+      "original_title": "或る女たらしの死",
+      "date": "2026-12-04",
+      "service": "劇場公開",
+      "time": null,
+      "program": null,
+      "source": "TMDB JP release dates",
+      "source_url": "https://www.themoviedb.org/movie/1875118",
+      "record_type": "掲載した予定日（実施確認なし）"
+    },
+    {
+      "kind": "theatrical",
       "title": "雨のエトランゼ",
       "id": 1740230,
       "original_title": "雨のエトランゼ",
@@ -25679,6 +25705,19 @@
     },
     {
       "kind": "theatrical",
+      "title": "薬屋のひとりごと 偽りの妃と最後の舞台",
+      "id": 1875670,
+      "original_title": "薬屋のひとりごと 偽りの妃と最後の舞台",
+      "date": "2026-12-11",
+      "service": "劇場公開",
+      "time": null,
+      "program": null,
+      "source": "TMDB JP release dates",
+      "source_url": "https://www.themoviedb.org/movie/1875670",
+      "record_type": "掲載した予定日（実施確認なし）"
+    },
+    {
+      "kind": "theatrical",
       "title": "超宇宙刑事ギャバン インフィニティVSライヤ",
       "id": 1741752,
       "original_title": "超宇宙刑事ギャバン インフィニティVSライヤ",
@@ -26121,6 +26160,19 @@
     },
     {
       "kind": "theatrical",
+      "title": "HAWKS THE MOVIE 2026",
+      "id": 1887122,
+      "original_title": "HAWKS THE MOVIE 2026",
+      "date": "2026-12-18",
+      "service": "劇場公開",
+      "time": null,
+      "program": null,
+      "source": "TMDB JP release dates",
+      "source_url": "https://www.themoviedb.org/movie/1887122",
+      "record_type": "掲載した予定日（実施確認なし）"
+    },
+    {
+      "kind": "theatrical",
       "title": "アベンジャーズ／ドゥームズデイ",
       "id": 1003596,
       "original_title": "Avengers: Doomsday",
@@ -26359,6 +26411,58 @@
       "id": null,
       "original_title": null,
       "date": "2026-12-22",
+      "service": "テレビ東京",
+      "time": "13:40",
+      "program": "午後のロードショー",
+      "source": "テレビ東京 午後のロードショー（公式2026年12月ラインナップ）",
+      "source_url": "https://www.tv-tokyo.co.jp/telecine/oa_afr_load/smp/",
+      "record_type": "掲載した予定日（実施確認なし）"
+    },
+    {
+      "kind": "streaming",
+      "title": "ザ・ファーザー・ミスアドベンチャー・オブ・クリフ・ブース",
+      "id": 1457866,
+      "original_title": "THE FURTHER MIS-ADVENTURES OF CLIFF BOOTH",
+      "date": "2026-12-23",
+      "service": "Netflix",
+      "time": null,
+      "program": null,
+      "source": "Netflix Tudum release announcement; Japan Netflix title page verified",
+      "source_url": "https://www.netflix.com/tudum/articles/david-fincher-new-film-release-date",
+      "record_type": "掲載した予定日（実施確認なし）"
+    },
+    {
+      "kind": "streaming",
+      "title": "ゼムスタ: 私たちの倍返し",
+      "id": null,
+      "original_title": null,
+      "date": "2026-12-23",
+      "service": "Netflix",
+      "time": null,
+      "program": null,
+      "source": "Netflix公式「新作情報」映画タブ（2026年12月）",
+      "source_url": "https://about.netflix.com/ja/new-to-watch",
+      "record_type": "掲載した予定日（実施確認なし）"
+    },
+    {
+      "kind": "streaming",
+      "title": "見えない娘 the invisibles",
+      "id": null,
+      "original_title": null,
+      "date": "2026-12-23",
+      "service": "U-NEXT",
+      "time": null,
+      "program": null,
+      "source": "U-NEXT 2026年12月新着配信ラインナップ",
+      "source_url": "https://www.unext.co.jp/ja/press-room/2026-12-unext-lineup",
+      "record_type": "掲載した予定日（実施確認なし）"
+    },
+    {
+      "kind": "tv",
+      "title": "愛がこわれるとき",
+      "id": null,
+      "original_title": null,
+      "date": "2026-12-23",
       "service": "テレビ東京",
       "time": "13:40",
       "program": "午後のロードショー",

@@ -18,7 +18,7 @@ const aliases={
  "TELASA":n=>/^TELASA$/i.test(n)
 };
 const $=id=>document.getElementById(id);
-let all=[],kind="flatrate",shown={streaming:0};const PAGE=12;
+let all=[],rest=null,kind="flatrate",shown={streaming:0};const PAGE=12;
 const clean=s=>String(s||"").normalize("NFKC").toLocaleLowerCase("ja").trim();
 const providerNames=m=>kind==="free_ads"?[...(m?.free||[]),...(m?.ads||[])]:Array.isArray(m?.[kind])?m[kind]:kind==="flatrate"?(m?.services||[]):[];
 const matchesTarget=(name,target)=>aliases[target](name);
@@ -78,6 +78,9 @@ function filtered(section){
 }
 function mountCards(grid,rows,section){for(const slot of grid.querySelectorAll("[data-review-id]")){const row=rows.find(item=>String(item.id)===slot.dataset.reviewId);if(row)window.CinelvaQuickRate?.mountInline(slot,{...row.movie,id:Number(row.id),tmdbId:String(row.id),title:row.movie.title||row.entry?.title});}for(const card of grid.querySelectorAll(".wnCard[data-movie-id]")){const row=rows.find(item=>String(item.id)===card.dataset.movieId);const image=card.querySelector(".poster img");if(row&&image)window.CinelvaMovieIdentity?.hydratePoster(image,{...row.movie,id:Number(row.id),tmdbId:String(row.id),title:row.movie.title||row.entry?.title,poster:image.getAttribute("src")});}}
 function render(section,reset=true){
+ if(rest&&(!reset||filtered(section).slice(0,PAGE).some(row=>!row.entry.title&&!row.movie?.title))){
+  loadRest().then(()=>render(section,reset)).catch(()=>{$("streamingStatus").textContent="続きを読み込めませんでした。もう一度お試しください。"});return;
+ }
  const list=filtered(section),grid=$("streamingGrid"),count=$("streamingCount"),status=$("streamingStatus"),more=$("streamingMore");
  if(reset)shown[section]=0;const from=shown[section],visible=list.slice(0,from+PAGE);shown[section]=visible.length;
  if(reset){grid.innerHTML=visible.map(row=>cardHtml(row,section)).join("")||'<div class="wnEmpty">条件に合う作品はありません。</div>';grid.scrollLeft=0;mountCards(grid,visible,section);}
@@ -87,12 +90,29 @@ function render(section,reset=true){
   if(source){const a=days.length?md(Math.min(...days)):"",b=days.length?md(Math.max(...days)):"";source.textContent=days.length?"配信情報：TMDB／JustWatch（"+(a===b?a:a+"〜"+b)+"確認）":"";}}
  more.hidden=shown[section]>=list.length;more.textContent="さらに表示 ("+shown[section].toLocaleString("ja-JP")+" / "+list.length.toLocaleString("ja-JP")+")";
 }
+// Providers for every title, plus names and artwork for the ones the first cards of any filter can show.
+async function loadAvailability(loadJson){
+ if(window.cinelvaAvailabilityTags)try{
+  const tags=await window.cinelvaAvailabilityTags();
+  if(tags&&!tags.partial)return tags;
+  if(tags){const cards=await window.cinelvaAvailabilityCards("head"),movies={};for(const [id,entry] of Object.entries(tags.movies))movies[id]={...entry,...cards[id]};rest="waiting";return {...tags,movies};}
+ }catch{}
+ return window.cinelvaAvailability?window.cinelvaAvailability():loadJson("data/availability.json");
+}
+// The remaining names and artwork, read once a visitor goes past the first cards.
+let restLoading=null;
+function loadRest(){
+ return restLoading||(restLoading=window.cinelvaAvailabilityCards("rest").then(cards=>{
+  for(const row of all)if(cards[row.id]){Object.assign(row.entry,cards[row.id]);if(!row.movie.title)row.movie.title=cards[row.id].title;row.movie=withDetails(row.movie,row.entry);}
+  rest=null;
+ }).catch(error=>{restLoading=null;throw error}));
+}
 async function load(){
  const note=$("dataNote");
  try{
   // Shared loader: discover.html reads the same files; download/parse each once.
   const loadJson=window.cinelvaSharedJson||(url=>fetch(url).then(r=>r.ok?r.json():null));
-  const [av,moviesJson,theatricalJson]=await Promise.all([window.cinelvaAvailability?window.cinelvaAvailability():loadJson("data/availability.json"),...["data/movies.json","data/theatrical.json"].map(loadJson)]);
+  const [av,moviesJson,theatricalJson]=await Promise.all([loadAvailability(loadJson),...["data/movies.json","data/theatrical.json"].map(loadJson)]);
   if(!av||!moviesJson||!theatricalJson)throw Error("data");
   // Copy records: the parsed JSON is shared with other scripts and must stay read-only.
   const movies=Array.isArray(moviesJson)?moviesJson:(moviesJson.movies||[]),byId=new Map(movies.map(m=>[String(m.tmdbId||m.tmdb_id||m.id||""),{...m}]));

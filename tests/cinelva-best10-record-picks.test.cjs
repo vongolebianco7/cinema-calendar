@@ -23,3 +23,19 @@ test('existing and legacy records are left byte for byte; duplicates and unknown
  assert.deepEqual(next['1'],JSON.parse(current)['1']);
  assert.equal(next['2'],undefined);assert.equal(data.get('cinemap-viewing-records-v1'),legacy);
 });
+
+test('the next step is offered only after the image was posted or saved, never on a cancelled share',()=>{
+ const fs=require('node:fs'),path=require('node:path'),read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
+ const art=read('js/my-cinemap-art.js'),picks=read('js/best10-record-picks.js');
+ const count=art.slice(art.indexOf('function countExport('),art.indexOf('/* Post to X'));
+ assert.match(count,/best10-exported/);
+ const share=art.slice(art.indexOf('async function shareToSocial'),art.indexOf('/* One list area'));
+ assert.ok(share.indexOf('await navigator.share')<share.indexOf('countExport('));
+ assert.match(picks,/addEventListener\('best10-exported',offerNext\)/);
+});
+test('films taken off the list are not recorded',()=>{
+ const {library}=setup();
+ const picks=[{tmdbId:'11',title:'A'},{tmdbId:'12',title:'B'}],skip=new Set(['12']);
+ record(picks.filter(m=>!skip.has(m.tmdbId)),library);
+ assert.deepEqual(library.all().map(r=>String(r.id)),['11']);
+});

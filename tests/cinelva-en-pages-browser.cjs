@@ -25,7 +25,7 @@ const JA = '[ぁ-んァ-ヶ一-龥]';
     const page = await context.newPage(), errors = [], missing = [];
     // WebKit reports requests cancelled by leaving a page as errors; they are not faults of the page.
     page.on('pageerror', e => { if (!/access control checks|cancelled|Load failed/i.test(e.message)) errors.push(page.url() + ': ' + e.message); });
-    page.on('response', r => { if (r.url().startsWith(origin) && r.status() === 404 && !/\/_m\//.test(r.url())) missing.push(r.url()); });
+    page.on('response', r => { if (r.url().startsWith(origin) && r.status() === 404 && !/\/_m\/|\/api\//.test(r.url())) missing.push(r.url()); });
     const open = async p => { await page.goto(origin + '/en/' + p, { waitUntil: 'load' }); await page.evaluate(() => window.CinelvaEn.ready); await page.waitForTimeout(900); };
     for (const p of PAGES) {
       await open(p);

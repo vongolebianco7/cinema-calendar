@@ -24,14 +24,14 @@
       patterns.push({ re: new RegExp('^' + body + '$'), en, plain, weight, key: parts.reduce((a, b) => (b.length > a.length ? b : a), '') });
     }
     patterns.sort((a, b) => b.weight - a.weight);
-    const day = (m, d) => MONTHS[m - 1].slice(0, 3) + ' ' + Number(d);
+    const day = (m, d) => !MONTHS[m - 1] ? m + '/' + d : MONTHS[m - 1].slice(0, 3) + ' ' + Number(d);
     const numbers = s => s.replace(/（([月火水木金土日])）/g, (_, w) => ' (' + DAYS[w] + ')')
       .replace(/(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日/g, (_, y, m, d) => day(m, d) + ', ' + y)
       .replace(/(\d{4})年\s*(\d{1,2})月/g, (_, y, m) => MONTHS[m - 1] + ' ' + y)
       .replace(/(\d{1,2})月\s*(\d{1,2})日/g, (_, m, d) => day(m, d))
       .replace(/(^|[^\d])(1[0-2]|[1-9])月/g, (_, a, m) => a + MONTHS[m - 1])
       .replace(/(\d{4})年代/g, '$1s').replace(/(\d{4})年度?/g, '$1')
-      .replace(/(\d+)時間\s*(\d+)分/g, '$1h $2m').replace(/(\d+)分/g, '$1 min')
+      .replace(/(\d+)時間\s*(\d+)分/g, '$1h $2m').replace(/(\d{1,2})時\s*(\d{2})分/g, '$1:$2').replace(/(\d{1,2})時(?![間点])/g, '$1:00').replace(/(\d+)分/g, '$1 min')
       .replace(/([\d,]+)円/g, '¥$1').replace(/([\d,.]+)億円/g, '¥$1 × 100M').replace(/(\d[\d,]*)(?:作品|本)(?![ぁ-んァ-ヶ一-龥])/g, '$1 movies').replace(/(\d[\d,]*)件/g, '$1').replace(/(\d[\d,]*)館(?![ぁ-んァ-ヶ一-龥])/g, '$1 cinemas').replace(/([\d,]+)票/g, '$1 votes')
       .replace(/(\d+)位/g, '#$1').replace(/(\d+)日/g, '$1');
     function lookup(s) { const hit = exact.get(s); return hit !== undefined ? hit : s.length < 200 ? names.get(nameKey(s)) : longText.get(s); }

@@ -30,3 +30,7 @@ test('unknown Japanese stays as it is, and names match across widths', () => {
   const e = create(dict); assert.equal(e.translate('存在しない映画の題名'), '存在しない映画の題名'); assert.equal(e.translate('日本語'), '日本語');
   e.learn('ナンバー２ ザ・ムービー', 'Number Two'); assert.equal(e.translate('ナンバー2 ザ･ムービー'), 'Number Two');
 });
+
+test('English wording never shows the value marker', () => {
+  assert.deepEqual(JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../i18n/en-pages.json'), 'utf8')).filter(x => x[1].includes('¤')), []);
+});

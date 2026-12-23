@@ -1,0 +1,161 @@
+'use strict';
+// Publishes the English site under <output>/en from the Japanese pages: same HTML and scripts, English text.
+// Wording lives in i18n/en-pages.json (phrases, ¤ marks a value) and i18n/en-data.json (names in data files);
+// js/cinelva-en.js swaps text the scripts draw later. My Best 10 has its own builder (build-en-best10.cjs).
+const fs = require('node:fs'), path = require('node:path');
+const { create, styleText, JA } = require('../js/cinelva-en.js');
+const SHOWN = /[ぁ-んァ-ヶ一-龥々（）、。：｜「」『』・／]/;
+const ORIGIN = 'https://cinelva.app';
+/* The owner's screens stay Japanese. My Best 10 is built separately. */
+const EXCLUDED = new Set(['admin-feedback.html', 'my-best10.html']);
+/* The few places where a script reads back the text it has shown. */
+const PATCHES = {
+  'cinelva-movie-identity.js': [['/\\d+\\s*分/', '/\\d+\\s*(?:分|min)/']],
+  'cinelva-format-guide.js': [["/^Dolby/.test(label) ? ' ' : '対応の劇場 '", "' '"], ["n + '館 →'", "n + ' cinemas →'"]],
+  /* Visitors type English: match and sort by the title they see. */
+  'cinelva-records-page.js': [['[item.title, item.original_title, item.originalTitle, item.director].some(', '[item.title, item.original_title, item.originalTitle, item.director, EN(item.title), EN(item.director)].some(']],
+  'cinelva-search-rank.js': [['const titles=m=>[m.title,', 'const titles=m=>[EN(m.title||m.name),m.title,']],
+  'movie-grid-sort.js': [['return {title,year', 'return {title:EN(title),year']],
+  'cinelva-watch-now.js': [['clean(row.entry.title||row.movie?.title).inc', "(clean(row.entry.title||row.movie?.title)+' '+clean(EN(row.entry.title||row.movie?.title))).inc"]],
+  'theaters.html': [['[t.name,t.prefecture,t.municipality,t.address]', '[t.name,t.prefecture,t.municipality,t.address,EN(t.name),EN(t.prefecture)]']],
+};
+const HELPER = 'window.CinelvaEn.translate';
+/* EN(…) in a patch stands for the English wording; title order follows the English titles too. */
+const patch = (file, text) => {
+  for (const [from, to] of PATCHES[file] || []) { if (!text.includes(from)) throw new Error(`English patch no longer matches ${file}: ${from}`); text = text.split(from).join(to); }
+  return text.replace(/\ba\.title\.localeCompare\(b\.title(?:,\s*["']ja["'])?\)/g, `EN(a.title).localeCompare(EN(b.title),"en")`).replace(/\bEN\((?=[^)])/g, `${HELPER}(`);
+};
+const readJson = (root, name, fallback) => { try { return JSON.parse(fs.readFileSync(path.join(root, name), 'utf8')); } catch { return fallback; } };
+const latin = v => (typeof v === 'string' && v.trim() && !/[^\x00-\u024f\u1e00-\u1eff\u2010-\u2030\u2150-\u218f]/.test(v) ? v.trim() : '');
+const idOf = m => { const v = Number(m && (m.tmdb_id || m.tmdbId || m.id)); return Number.isSafeInteger(v) && v > 0 ? String(v) : ''; };
+const decode = s => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, '\u00a0').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const encode = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\u00a0/g, '&nbsp;');
+
+const pageFiles = root => [...fs.readdirSync(root).filter(f => f.endsWith('.html') && !EXCLUDED.has(f)), ...['index.html', 'watchlist.html'].map(f => 'my-cinelva/' + f).filter(f => fs.existsSync(path.join(root, f)))];
+const cleanName = file => file.replace(/\.html$/, '').replace(/(^|\/)index$/, '') ;
+const dictionary = root => [...readJson(root, 'i18n/en-pages.json', []), ...readJson(root, 'i18n/en-data.json', [])];
+
+/* Pages and scripts sit one folder deeper: shared files keep their root address. */
+const sharedPaths = text => text.replace(/(["'`(=])(?:\.\.\/|\.\/)?(data|assets|js)\/(?=[\w$-])/g, '$1/$2/')
+  .replace(/(["'`])(?:\.\.\/)?(manifest\.webmanifest|apple-touch-icon\.png|favicon\.svg|icon-\d+\.png)/g, '$1/$2');
+
+function translateHtml(html, t, changedScripts) {
+  // Scripts keep their Japanese (it is compared with data); only their file addresses change.
+  return html.split(/(<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<!--[\s\S]*?-->)/g).map(part => {
+    if (/^<!--/.test(part)) return part;
+    if (/^<style/.test(part)) return sharedPaths(styleText(part, t));
+    if (/^<script/.test(part)) {
+      if (/cinelva-phrase-break\.js/.test(part)) return '';
+      if (/application\/ld\+json/.test(part)) return part.replace(/"((?:[^"\\]|\\.)*)"/g, (all, v) => (JA.test(v) ? JSON.stringify(t(JSON.parse('"' + v + '"'))) : all));
+      return sharedPaths(part).replace(/src="\/js\/([\w-]+\.js)/g, (all, f) => (changedScripts.has(f) ? `src="/en/js/${f}` : all));
+    }
+    return part.replace(/<\/[^>]+>|<([a-z][\w-]*)((?:\s+[^\s=>"']+(?:=(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*(\/?)>|([^<]+)/gi, (all, tag, attributes, close, words) => {
+      if (all.startsWith('</')) return all;
+      if (words !== undefined) return SHOWN.test(words) ? encode(t(decode(words))) : words;
+      const isMeta = /^meta$/i.test(tag);
+      let out = attributes.replace(/([\w:-]+)=("[^"]*"|'[^']*')/g, (a, key, value) => {
+        const v = decode(value.slice(1, -1));
+        if (/^(aria-label|placeholder|title|alt|label|data-label|data-badge)$/.test(key) || (isMeta && key === 'content')) return SHOWN.test(v) ? `${key}="${encode(t(v)).replace(/"/g, '&quot;')}"` : a;
+        return a;
+      });
+      return sharedPaths('<' + tag + out + (close ? ' /' : '') + '>');
+    });
+  }).join('')
+    /* An option without a value uses its text as the value; keep the Japanese one the scripts compare with. */
+    ;
+}
+
+function keepOptionValues(html) {
+  return html.replace(/<option((?:\s+[^>]*)?)>([^<]*[ぁ-んァ-ヶ一-龥][^<]*)<\/option>/g, (all, attributes, label) => (/\svalue=/.test(attributes) ? all : `<option${attributes} value="${label.trim().replace(/"/g, '&quot;')}">${label}</option>`));
+}
+
+function renderPage(file, html, t, changedScripts) {
+  const name = cleanName(file), url = `/${name}`, en = `/en/${name}`;
+  html = translateHtml(keepOptionValues(patch(file, html)), t, changedScripts);
+  html = html.replace(/<html([^>]*?)\slang="ja"/, '<html$1 lang="en"').replace(/<html([^>]*?)lang="ja"/, '<html$1lang="en"');
+  html = html.replace(/<link rel="(?:canonical|alternate)"[^>]*>/g, '');
+  html = html.replace(/(<meta property="og:url" content=")[^"]*"/, `$1${ORIGIN}${en}"`);
+  const head = `<link rel="canonical" href="${ORIGIN}${en}"><link rel="alternate" hreflang="ja" href="${ORIGIN}${url}"><link rel="alternate" hreflang="en" href="${ORIGIN}${en}">`
+    + '<script src="/en/js/cinelva-en-dict.js"></script><script src="/js/cinelva-en.js?v=20261224"></script>';
+  // Before every other script, so nothing is drawn untranslated.
+  const at = html.search(/<script\b(?![^>]*ld\+json)/);
+  const headEnd = html.search(/<\/head>/i), spot = at >= 0 && (headEnd < 0 || at < headEnd) ? at : headEnd;
+  html = html.slice(0, spot) + head + html.slice(spot);
+  return html.replace("card.querySelector('h3')?.textContent === movie.title", "card.querySelector('h3')?.textContent === window.CinelvaEn.translate(movie.title)");
+}
+
+/* Japanese → English names of films and people, from the data the pages already use. */
+function collectNames(root) {
+  const catalog = readJson(root, 'data/en-catalog.json', {}).films || {}, best10 = readJson(root, 'data/best10-en.json', {}).films || {};
+  const titles = new Map(), people = new Map(), posters = new Map(), core = new Set();
+  const film = id => catalog[id] || best10[id] || {};
+  const person = new Map(Object.entries(readJson(root, 'data/chain-quiz-cast.json', {}).people || {}));
+  const directors = readJson(root, 'data/directors.json', {}).directors || {};
+  for (const d of Object.values(directors)) if (d && d.id && !person.has(String(d.id))) person.set(String(d.id), d.nameJa || d.name);
+  const vote = (map, ja, en, weight) => { ja = String(ja || '').replace(/\s+/g, ' ').trim(); en = latin(en); if (!ja || !en || !JA.test(ja)) return; const all = map.get(ja) || new Map(); all.set(en, (all.get(en) || 0) + weight); map.set(ja, all); };
+  for (const d of Object.values(directors)) if (d) { const other = Array.isArray(d.also_known_as) ? d.also_known_as : []; for (const ja of [d.name, d.nameJa]) vote(people, ja, latin(d.original_name) || other.map(latin).find(Boolean), 100); }
+  for (const f of Object.values(catalog)) for (const [id, en] of [...(f.directors || []), ...(f.cast || [])]) vote(people, person.get(String(id)), en, 50);
+  const walk = (node, main) => {
+    if (Array.isArray(node)) { for (const x of node) walk(x, main); return; }
+    if (!node || typeof node !== 'object') return;
+    const id = idOf(node), f = id && film(id);
+    if (f) {
+      const en = f.title || latin(node.film_title) || latin(node.original_title), weight = 1 + Math.log10(1 + (Number(node.votes) || 0));
+      for (const ja of [node.title, node.display_title, node.film_title]) { vote(titles, ja, en, weight); if (main && ja) core.add(String(ja).replace(/\s+/g, ' ').trim()); }
+      // Cast lists keep billing order, so names pair up when both lists agree on length or on a known person.
+      const cast = f.cast || [];
+      if (Array.isArray(node.cast) && node.cast.length && cast.length >= Math.min(node.cast.length, 10)) node.cast.slice(0, 10).forEach((ja, i) => { if (typeof ja === 'string') { vote(people, ja, cast[i][1], 1); if (main) core.add(ja.trim()); } });
+      if (typeof node.director === 'string' && (f.directors || []).length === 1) { vote(people, node.director, f.directors[0][1], 5); if (main) core.add(node.director.trim()); }
+      const poster = String(node.poster || '').replace(/^.*\//, '/'); if (f.poster && /^\/[\w-]+\.\w+$/.test(poster) && poster !== f.poster) posters.set(poster, f.poster);
+    }
+    for (const v of Object.values(node)) if (v && typeof v === 'object') walk(v, main);
+  };
+  const MAIN = ['movies', 'theatrical', 'now_playing', 'streaming', 'streaming-official-current', 'tv', 'special_screenings', 'revival_screenings', 'outdoor-events', 'events', 'discover-catalog', 'boxoffice-current'];
+  const dir = path.join(root, 'data');
+  const files = fs.readdirSync(dir, { recursive: true }).map(String).filter(f => f.endsWith('.json') && !/^(best10-en|en-catalog)\.json$/.test(f)).sort();
+  for (const f of files) { const data = readJson(dir, f, null); walk(data, MAIN.includes(f.replace(/\.json$/, ''))); }
+  for (const row of readJson(root, 'data/poster-quiz-titles.json', {}).titles || []) vote(titles, row[1], film(String(row[0])).title, 1);
+  for (const [id, a] of Object.entries(readJson(root, 'data/availability.json', {}).movies || {})) vote(titles, a.title, film(id).title, 1);
+  const best = map => new Map([...map].map(([ja, all]) => [ja, [...all].sort((a, b) => b[1] - a[1])[0][0]]));
+  return { titles: best(titles), people: best(people), posters, core, catalog, best10 };
+}
+
+function writeEnglishPages(root, output) {
+  if (!fs.existsSync(path.join(root, 'i18n/en-pages.json'))) return null; // partial checkouts in tests
+  const dict = dictionary(root), engine = create(dict), names = collectNames(root), base = path.join(output, 'en');
+  for (const map of [names.titles, names.people]) for (const [ja, en] of map) engine.learn(ja, en);
+  const write = (file, text) => { const to = path.join(base, file); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.writeFileSync(to, text); };
+  const changed = new Set();
+  for (const f of fs.readdirSync(path.join(root, 'js')).filter(f => f.endsWith('.js') && f !== 'cinelva-en.js')) {
+    if (fs.existsSync(path.join(base, 'js', f))) { changed.add(f); continue; } // already English, from the My Best 10 builder
+    const src = fs.readFileSync(path.join(root, 'js', f), 'utf8');
+    // Addresses relative to the page become root addresses.
+    let text = src.replace(/(["'`])(data|assets|js)\/(?=[\w$-])/g, '$1/$2/');
+    text = patch(f, text);
+write('js/' + f, text.replace(/(["'`])\.\.\/(data|assets|js)\//g, '$1/$2/')); changed.add(f);
+  }
+  const pages = pageFiles(root), missing = [];
+  for (const file of pages) {
+    const html = renderPage(file, fs.readFileSync(path.join(root, file), 'utf8'), engine.translate, changed);
+    write(file, html);
+    const visible = html.replace(/<(script|style)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g, '');
+    for (const m of visible.matchAll(/[^<>"]*[ぁ-んァ-ヶ一-龥][^<>"]*/g)) missing.push(`${file}: ${m[0].trim()}`);
+  }
+  const list = [...pages.map(cleanName).map(n => n || 'index'), 'my-best10', 'my-cinelva'];
+  write('js/cinelva-en-dict.js', `window.CINELVA_EN_PAGES=${JSON.stringify([...new Set(list)])};window.CINELVA_EN_DICT=${JSON.stringify(dict)};\n`);
+  const all = new Map([...names.people, ...names.titles]), first = {}, rest = {};
+  for (const [ja, en] of all) (names.core.has(ja) ? first : rest)[ja] = en;
+  write('data/names.json', JSON.stringify({ names: first })); write('data/names-more.json', JSON.stringify({ names: rest }));
+  /* The quiz compares typed answers with titles, so its two files carry the English ones. */
+  const titled = id => (names.catalog[id] || names.best10[id] || {}).title;
+  const quizTitles = readJson(root, 'data/poster-quiz-titles.json', null), quizFilms = readJson(root, 'data/poster-quiz-catalog.json', null);
+  if (quizTitles) write('data/poster-quiz-titles.json', JSON.stringify({ ...quizTitles, titles: quizTitles.titles.map(r => [r[0], titled(r[0]) || r[1], ...r.slice(2)]) }));
+  if (quizFilms) write('data/poster-quiz-catalog.json', JSON.stringify(quizFilms, (k, v) => (v && v.tmdbId && v.title ? { ...v, title: titled(v.tmdbId) || v.title } : v)));
+  const quiz = new Set(); for (const f of ['poster-quiz-catalog', 'chain-quiz-game', 'diagnosis-film-pool']) for (const m of JSON.stringify(readJson(root, `data/${f}.json`, {})).matchAll(/\/([\w-]+\.(?:jpg|png|webp))/g)) quiz.add('/' + m[1]);
+  write('data/quiz-posters.json', JSON.stringify({ posters: Object.fromEntries([...names.posters].filter(([p]) => quiz.has(p))) }));
+  const shards = Array.from({ length: 64 }, () => ({}));
+  for (const [id, f] of Object.entries(names.catalog)) if (f.overview || f.cast) shards[Number(id) % 64][id] = { t: f.title || '', ...(f.overview ? { o: f.overview } : {}), ...(f.directors ? { d: f.directors } : {}), ...(f.cast ? { c: f.cast } : {}) };
+  shards.forEach((s, i) => write(`data/film/${i}.json`, JSON.stringify(s)));
+  return { pages: pages.length, missing, names: all.size, translate: engine.translate, html: h => translateHtml(h, engine.translate, changed), film: id => names.catalog[id] || names.best10[id] || {} };
+}
+module.exports = { writeEnglishPages, translateHtml, renderPage, pageFiles, cleanName, dictionary, collectNames };

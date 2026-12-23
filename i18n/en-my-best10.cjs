@@ -14,7 +14,7 @@ module.exports = {
   /* Code that reads Japanese input, not text shown to anyone. */
   keep: [
     '[ぁ-ゖ]', '/ー/g', '/[゙゚]/g', "'ー・、。，．,.!?！？）)」』】〕〉》ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ々:;：；／/'", '(\\d{4})\\s*年/', '/オールタイム|',
-    '/^私の?オールタイムベスト/', '/^私の\\d{4}年ベスト10$/', '/[ 　・:：!！?？/／\\-－、,，]/', '/[ーぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ、。）」』!！?？・:：/／]/', '/[一-鿿]/', '>日本語</a>',
+    '/^私の?オールタイムベスト/', '/^私の\\d{4}年ベスト10$/', '/[ 　・:：!！?？/／\\-－、,，]/', '/[ーぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ、。）」』!！?？・:：/／]/', '/[一-鿿]/', '>日本語</a>', "'日本語'",
   ],
   files: {
     'my-best10.html': [
@@ -30,7 +30,7 @@ module.exports = {
       ['</style><meta property="og:image"', '.qpSort:has([data-sort="mine"][hidden]){display:none}</style><script src="js/best10-en.js?v=20261224"></script><meta property="og:image"'],
       [' <form class="gSearchForm" action="search.html" method="get">\n  <input class="gSearch" name="search" type="search" placeholder="映画・監督・俳優" autocomplete="off" aria-label="作品・監督・キャストを検索">\n  <button class="gSearchBtn" type="submit" aria-label="検索">⌕</button>\n </form>\n', ''],
       ['<a class="gLang" href="/en/my-best10" hreflang="en" lang="en" aria-label="English version">EN</a>', '<a class="gLang" href="/my-best10" hreflang="ja" lang="ja" aria-label="日本語版">日本語</a>'.replace('aria-label="日本語版"', 'aria-label="Japanese version"')],
-      ['<a class="gBrand" href="index.html"', '<a class="gBrand" href="/en/my-best10"'],
+      ['<a class="gBrand" href="index.html"', '<a class="gBrand" href="/en/"'],
       ['aria-label="メニュー"', 'aria-label="Menu"'], ['aria-label="閉じる"', 'aria-label="Close"'],
       [`  <div class="gDrawerGroup">見つける</div>
  <a href="index.html">カレンダー</a>
@@ -43,12 +43,18 @@ module.exports = {
  <a href="my-best10.html" aria-current="page">My Best 10</a>
  <div class="gDrawerGroup">楽しむ</div>
  <a href="specials.html">クイズ・診断</a>
- <a href="feedback.html">ご意見・ご要望</a>`, `  <div class="gDrawerGroup">English</div>
+ <a href="feedback.html">ご意見・ご要望</a>`, `  <div class="gDrawerGroup">Explore</div>
+ <a href="/en/">Calendar</a>
+ <a href="/en/discover">Find movies</a>
+ <a href="/en/theaters">Find cinemas</a>
+ <a href="/en/experience">Screening formats</a>
+ <a href="/en/rankings">Rankings</a>
+ <div class="gDrawerGroup">Track</div>
+ <a href="/en/my-cinelva/">My records</a>
  <a href="/en/my-best10" aria-current="page">My Best 10</a>
- <div class="gDrawerGroup">In Japanese</div>
- <a href="index.html">Release calendar</a>
- <a href="specials.html">Movie quizzes</a>
- <a href="feedback.html">Feedback</a>`],
+ <div class="gDrawerGroup">Play</div>
+ <a href="/en/specials">Quizzes</a>
+ <a href="/en/feedback">Feedback</a>`],
       ['完成イメージの例', 'Example of a finished image'], ['今年の公開作から選ぶ', 'Pick from this year’s releases'],
       ['★ MY評価の上位10をまとめて入れる', '★ Fill with my 10 highest-rated'], ['公開作から選ぶ', 'Pick your movies'], ['公開年を切り替え', 'Change release year'],
       ['公開作を絞り込む', 'Filter movies'], ['作品名・監督で絞り込む', 'Filter by title or director'], ['aria-label="並び順"', 'aria-label="Sort by"'], ['>話題順<', '>Popular<'], ['>MY評価順<', '>My rating<'],
@@ -93,8 +99,8 @@ module.exports = {
       ['IMAX、Dolby Cinema、Dolby Atmos、4DX、ScreenXなどの名称は各社の商標または登録商標です。Cinelvaは各社と提携・承認関係にありません。', 'Movie titles and posters belong to their respective owners. Cinelva is not affiliated with them.'],
     ],
     'js/theme.js': [
-      ["'../credits.html#data-status'", "'/credits.html#data-status'"], ["'cinelva-analytics.js'", "'/js/cinelva-analytics.js'"], ["'cinelva-global-search.js?", "'/js/cinelva-global-search.js?"], ["'cinelva-film-medium.js?", "'/js/cinelva-film-medium.js?"], ["'../feedback.html'", "'/feedback.html'"], ["'../specials.html'", "'/specials.html'"],
-      ['クイズ・診断', 'Movie quizzes'], ['ご意見・ご要望', 'Feedback'], ['情報源と収録日時', 'Data sources'], ['表示テーマ', 'Theme'], ['端末に合わせる', 'Match device'], ['ライト', 'Light'], ['ダーク', 'Dark'],
+      ["'../credits.html#data-status'", "'/en/credits#data-status'"], ["'cinelva-analytics.js'", "'/js/cinelva-analytics.js'"], ["'cinelva-global-search.js?", "'/js/cinelva-global-search.js?"], ["'cinelva-film-medium.js?", "'/js/cinelva-film-medium.js?"], ["'../feedback.html'", "'/en/feedback'"], ["'../specials.html'", "'/en/specials'"],
+      ['クイズ・診断', 'Quizzes'], ['ご意見・ご要望', 'Feedback'], ['情報源と収録日時', 'Data sources'], ['表示テーマ', 'Theme'], ['端末に合わせる', 'Match device'], ['ライト', 'Light'], ['ダーク', 'Dark'],
     ],
     'js/my-cinemap-art.js': [
       YEAR_TITLE, EMPTY_IMAGE, IMAGE_LABEL,

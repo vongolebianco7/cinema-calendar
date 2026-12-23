@@ -103,23 +103,34 @@ ${work.originalTitle && work.originalTitle !== work.title ? `<p class="orig">${e
 `;
 }
 
-function renderSitemap(works, lastmod) {
+/* English version of a work page, for films with an English title. */
+function renderEnglishPage(work, english) {
+  const film = english.film(work.id); if (!film.title) return '';
+  const html = renderPage({ ...work, title: film.title, originalTitle: '', director: (film.directors || []).map(d => d[1]).join(', ') || english.translate(work.director), cast: (film.cast || []).slice(0, 4).map(c => c[1]).concat(film.cast ? [] : work.cast.map(english.translate)) });
+  return english.html(html).replace(/(https:\/\/cinelva\.app|href=")\/(movie\/|search|experience|discover|credits)/g, '$1/en/$2').replace('href="/"', 'href="/en/"').replace(/href="\/"/g, 'href="/en/"')
+    .replace('<link rel="canonical"', `<link rel="alternate" hreflang="ja" href="${ORIGIN}/movie/${work.id}/"><link rel="canonical"`).replace('<html lang="ja"', '<html lang="en"');
+}
+
+function renderSitemap(works, lastmod, extra = []) {
   const mod = lastmod ? `<lastmod>${lastmod}</lastmod>` : '';
-  const urls = [...STATIC_ROUTES.map(route => `${ORIGIN}${route}`), ...works.map(work => `${ORIGIN}/movie/${work.id}/`)];
+  const urls = [...STATIC_ROUTES.map(route => `${ORIGIN}${route}`), ...works.map(work => `${ORIGIN}/movie/${work.id}/`), ...extra.map(route => `${ORIGIN}${route}`)];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${esc(u)}</loc>${mod}</url>`).join('\n')}\n</urlset>\n`;
 }
 
 const ROBOTS = `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`;
 
-function writeMoviePages(root, output) {
+function writeMoviePages(root, output, english = null) {
   const { works: all, generatedAt } = collectWorks(root);
   const works = all.filter(hasSubstance).sort((a, b) => Number(a.id) - Number(b.id));
+  const extra = english ? STATIC_ROUTES.filter(r => !r.startsWith('/en')).map(r => (r === '/my-best10' ? '' : `/en${r}`)).filter(Boolean) : [];
   for (const work of works) {
     const dir = path.join(output, 'movie', work.id);
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'index.html'), renderPage(work));
+    const page = english && renderEnglishPage(work, english);
+    if (page) { const to = path.join(output, 'en', 'movie', work.id); fs.mkdirSync(to, { recursive: true }); fs.writeFileSync(path.join(to, 'index.html'), page); extra.push(`/en/movie/${work.id}/`); }
   }
-  fs.writeFileSync(path.join(output, 'sitemap.xml'), renderSitemap(works, generatedAt));
+  fs.writeFileSync(path.join(output, 'sitemap.xml'), renderSitemap(works, generatedAt, extra));
   fs.writeFileSync(path.join(output, 'robots.txt'), ROBOTS);
   return { pages: works.length, skipped: all.length - works.length };
 }

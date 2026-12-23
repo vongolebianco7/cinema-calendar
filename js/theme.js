@@ -46,7 +46,32 @@
       if (norm(url.pathname) === here) link.setAttribute('aria-current', 'page');
     });
   }
+  /* EN / 日本語 switch: the same page in the other language, keeping the film or search in the address. */
+  function mountLanguage() {
+    const nav = document.querySelector('.gTop .gNav'), menu = nav?.querySelector('.gMenuBtn');
+    if (!menu) return;
+    const english = /^\/en(\/|$)/.test(location.pathname);
+    if (!document.getElementById('cinelvaLanguageStyle')) {
+      const style = document.createElement('style');
+      style.id = 'cinelvaLanguageStyle';
+      style.textContent = '.gTop .gLang{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:32px;min-height:44px;color:inherit;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap}.gTop .gLang:focus-visible{outline:2px solid currentColor;outline-offset:-4px;border-radius:8px}@media(max-width:600px){html body .gTop .gNav{gap:4px!important}.gTop .gLang{margin:0 -4px}html[lang="en"] .gTop .gLang{margin:0 -4px 0 4px}.gTop .gSearch{padding-right:0!important}.gTop .gSearchBtn{width:30px!important;min-width:30px!important}}';
+      document.head.appendChild(style);
+    }
+    let link = nav.querySelector('.gLang');
+    if (!link) {
+      link = document.createElement('a');
+      link.className = 'gLang';
+      link.lang = link.hreflang = english ? 'ja' : 'en';
+      link.textContent = english ? '日本語' : 'EN';
+      link.setAttribute('aria-label', english ? 'Japanese version' : 'English version');
+      menu.before(link);
+    }
+    const update = () => { link.href = (english ? location.pathname.slice(3) || '/' : '/en' + location.pathname) + location.search + location.hash; };
+    update();
+    link.addEventListener('pointerdown', update); link.addEventListener('click', update);
+  }
   function mount() {
+    mountLanguage();
     if (analyticsHref && !window.CinelvaAnalytics) { const analyticsScript=document.createElement('script'); analyticsScript.src=analyticsHref; document.head.appendChild(analyticsScript); }
     if (globalSearchHref && !window.CinelvaGlobalSearch && document.querySelector('.gSearchForm')) {
       if (!window.CinelvaFilmMedium) { const mediumScript=document.createElement('script');mediumScript.src=filmMediumHref;mediumScript.async=false;document.head.appendChild(mediumScript); }

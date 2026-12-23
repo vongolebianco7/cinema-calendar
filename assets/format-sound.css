@@ -105,3 +105,5 @@ html body .ratioSlider .fmtLinks a.screenLink[data-fmt="Dolby Cinema"]:not([hidd
 /* 画角はスクリーンの上に書くので、見出しの右には重ねて出さない */
 .ratioSlider #ratioSliderValue{display:none}
 .ratioSlider .fmtGuide dd{min-height:1.6em}
+
+.motionPlay{position:absolute;right:10px;top:10px;z-index:5;min-height:40px;padding:0 16px;border:1px solid rgba(255,255,255,.55);border-radius:20px;background:rgba(10,12,16,.82);color:#fff;font:700 13px/1 system-ui,sans-serif;cursor:pointer}.motionPlay[hidden]{display:none}.motionPlay:focus-visible{outline:3px solid #ffd98a;outline-offset:2px}

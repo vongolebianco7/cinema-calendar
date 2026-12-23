@@ -437,3 +437,14 @@ body .modeTabs .modeTab{flex:none;display:inline-block;font-size:13px;font-weigh
 /* Japanese text breaks between phrases (js/cinelva-phrase-break.js adds <wbr> at BudouX boundaries). */
 [data-phrase]{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
 html:has(.modal.show),html:has(.modal.show) body{overflow:hidden!important;overscroll-behavior:none}.modal{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+
+/* 小さな文字も読める濃さにする（WCAG AA 4.5:1） */
+html[data-theme=light] body :is(.cinelvaLegalFooter,footer.small,#publicVersion,.sortLabel,.conciergeLead){color:#5c626b!important}
+html[data-theme=light] body :is(.cinelvaLegalFooter,footer.small) a{color:#1f5fae!important}
+html[data-theme=dark] body .cinelvaLegalFooter{color:#a3a9b3!important}
+/* 記録・観たいのアイコンは見た目を変えずに、指で押せる範囲だけ広げる */
+@media (max-width:760px){
+  .cinelva-rate-button,.cinelva-bookmark-button{position:relative}
+  .cinelva-rate-button::before,.cinelva-bookmark-button::before{content:"";position:absolute;inset:-9px -10px 0}
+  .cinelva-bookmark-button::before{inset:0 -10px -9px}
+}

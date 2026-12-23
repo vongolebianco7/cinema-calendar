@@ -244,6 +244,7 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-best10-browser.cjs
           CINELVA_BROWSER=webkit NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-best10-browser.cjs
           NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-best10-added-work-search.cjs
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-en-best10-browser.cjs; fi
           CINELVA_BROWSER=webkit NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-best10-added-work-search.cjs
           NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-search-fallback-browser.cjs
           NODE_PATH="$RUNNER_TEMP/cinelva-e2e/node_modules" node tests/cinelva-secondary-cards-browser.cjs

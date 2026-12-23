@@ -99,7 +99,7 @@ module.exports = {
     'js/my-cinemap-art.js': [
       YEAR_TITLE, EMPTY_IMAGE, IMAGE_LABEL,
       ["new Intl.Segmenter('ja',", "new Intl.Segmenter('en',"],
-      ["'https://cinelva.app/best10'", "'https://cinelva.app/en/my-best10'"], ["'/_m/best10-export-'", "'/_m/best10-export-en-'"],
+      ["'https://cinelva.app/best10'", "'https://cinelva.app/en/my-best10'"],
       ['#映画ベスト10 #Cinelva', '#MyBest10 #Cinelva'], ["year+'年の映画 My Best 10'", "'My Best 10 Movies of '+year"], ["'映画 All-Time Best 10'", "'My All-Time Best 10 Movies'"], ["'映画 My Best 10'", "'My Best 10 Movies'"],
       ['画像を準備中です。少し待ってからもう一度押してください。', 'Your image is still loading. Please try again in a moment.'], ['画像を準備中です。少し待ってからお試しください。', 'Your image is still loading. Please try again in a moment.'],
       ['Xを選ぶと、画像付きで投稿できます。', 'Choose X to post with your image.'], ['投稿したいアプリを選ぶと、画像付きで投稿できます。', 'Choose an app to post with your image.'], ['キャプションをコピーしました。Instagramの投稿画面で貼り付けてください。', 'Caption copied. Paste it into your Instagram post.'], ['Instagramを選んで投稿してください。', 'Choose Instagram to post.'],

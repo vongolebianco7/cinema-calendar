@@ -53,6 +53,16 @@ const JA = '[ぁ-んァ-ヶ一-龥]';
     await open('search?id=496243'); await page.waitForTimeout(1500); const text = await page.locator('body').innerText();
     assert.match(text, /Parasite/); assert.doesNotMatch(text, /全員失業中|半地下の家族/);
     assert.deepEqual(errors, []); assert.deepEqual([...new Set(missing)], []);
+
+    // Names that fail to download are tried again, and names that never arrive do not hold the page back.
+    for (const [kind, end] of [['failed', r => r.fulfill({ status: 503, body: '' })], ['stalled', () => {}]]) {
+      const other = await context.newPage(); let calls = 0;
+      await other.route(/\/en\/data\/names\.json/, r => (++calls === 1 ? end(r) : r.continue()));
+      await other.goto(origin + '/en/rankings', { waitUntil: 'domcontentloaded' });
+      await other.locator('.cinelva-rate-button').first().waitFor({ timeout: 15000 });
+      if (kind === 'failed') { await other.waitForFunction(() => /The Godfather/.test(document.querySelector('main').innerText) && !/ゴッドファーザー/.test(document.querySelector('main').innerText), null, { timeout: 10000 }); assert.ok(calls > 1, 'names are requested again'); }
+      await other.close();
+    }
     console.log(`PASS ${PAGES.length} English pages at 390px`);
   } finally { await browser.close(); server.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; server.close(); });

@@ -24,8 +24,8 @@ test('the English page uses root-relative addresses, its own settings and safe l
 });
 test('scripts used untranslated on the English page hold no Japanese labels', () => {
   const { files } = buildSource(root), { keep } = require('../i18n/en-my-best10.cjs');
-  /* Stored record values ("映画館") and storage errors that the page replaces with its own message. */
-  const data = ['js/cinelva-library-records.js'];
+  /* Stored record values ("映画館") with errors the page replaces by its own message, and title matching patterns. */
+  const data = ['js/cinelva-library-records.js', 'js/cinelva-search-rank.js'];
   for (const [, src] of files['my-best10.html'].matchAll(/<script src="\/(js\/[^"?]+)/g)) if (!data.includes(src)) assert.deepEqual(leftovers(fs.readFileSync(path.join(root, src), 'utf8'), keep), [], src);
 });
 test('both pages link to each other', () => {

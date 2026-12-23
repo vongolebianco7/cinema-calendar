@@ -1,5 +1,7 @@
 const {waitForLocalServer}=require('./helpers/local-server.cjs'),{createBackupApi}=require('./helpers/backup-api.cjs'),mock=require('./helpers/mock-backend-api.cjs');
 const {chromium,webkit}=require('playwright'),{spawn}=require('child_process'),net=require('net'),assert=require('assert/strict'),fs=require('fs');
+// WebKit reports requests cancelled by leaving a page as page errors.
+const NAV_ABORTED_FETCH=/^[^\n]*(?:127\.0\.0\.1:\d+\/data\/[^\s]+\.json|cinelva-api\.vongole-bianco-7\.workers\.dev\/api\/[^\s]+) due to access control checks\.?$/;
 (async()=>{
  const socket=net.createServer();await new Promise(r=>socket.listen(0,'127.0.0.1',r));const port=socket.address().port;await new Promise(r=>socket.close(r));
  const server=spawn('python',['-m','http.server',String(port),'--bind','127.0.0.1'],{stdio:'ignore'});let browser;
@@ -7,7 +9,7 @@ const {chromium,webkit}=require('playwright'),{spawn}=require('child_process'),n
   await waitForLocalServer(port);browser=await(process.env.CINELVA_BROWSER==='webkit'?webkit:chromium).launch();
   const origin=`http://127.0.0.1:${port}`,url=origin+'/my-cinelva/index.html',api=await createBackupApi(origin),errors=[];let calls=0;
   // Each context is one device: the real server code answers, with the cookie kept outside page scripts.
-  const device=async()=>{const context=await browser.newContext({viewport:{width:390,height:844}}),page=await context.newPage(),send=api.device();page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());await mock(page);
+  const device=async()=>{const context=await browser.newContext({viewport:{width:390,height:844}}),page=await context.newPage(),send=api.device();page.on('pageerror',e=>{if(!NAV_ABORTED_FETCH.test(e.message))errors.push(e.message)});page.on('dialog',d=>d.accept());await mock(page);
    await page.route('**/api/record-backup*',async route=>{calls++;const q=route.request(),h=q.headers(),keep={};for(const k of ['content-type','x-backup-rev','x-backup-items','x-backup-consent'])if(h[k])keep[k]=h[k];const r=await send(q.method(),q.postDataBuffer(),keep,new URL(q.url()).search),out={};r.headers.forEach((v,k)=>{if(k!=='set-cookie')out[k]=v});await route.fulfill({status:r.status,headers:out,body:Buffer.from(await r.arrayBuffer())});});return page;};
   const total=page=>page.evaluate(()=>CinelvaLibraryRecords.all().length),ready=page=>page.waitForFunction(()=>window.CinelvaRecordSafety&&document.querySelector('#cloudBackup')?.onclick);
   const a=await device();await a.goto(url,{waitUntil:'domcontentloaded'});await ready(a);

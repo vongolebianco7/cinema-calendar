@@ -32,7 +32,8 @@ if (cinelvaDemo.shouldIncludeDemo(process.env)) {
 const english = require('./build-en-best10.cjs').writeEnglishBest10(root, output);
 if (english) console.log(`Built /en/my-best10: ${english.coverage.english} of ${english.coverage.films} films have an English title.`);
 if (english && (english.untranslated.length || english.unused.length)) console.warn('English My Best 10 needs attention:', JSON.stringify({ untranslated: english.untranslated, unused: english.unused }));
-const englishPages = require('./build-en-pages.cjs').writeEnglishPages(root, output);
+// Partial checkouts (test fixtures) have no wording files and build the Japanese site only.
+const englishPages = fs.existsSync(path.join(root, 'i18n/en-pages.json')) ? require('./build-en-pages.cjs').writeEnglishPages(root, output) : null;
 if (englishPages) console.log(`Built ${englishPages.pages} English pages with ${englishPages.names} names; ${englishPages.missing.length} texts still Japanese.`);
 require('./build-lite-data.cjs').writeLiteData(root, output);
 const moviePages = require('./build-movie-pages.cjs').writeMoviePages(root, output, englishPages);

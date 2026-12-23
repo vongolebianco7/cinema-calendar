@@ -87,7 +87,7 @@ function renderPage(file, html, t, changedScripts) {
 /* Japanese → English names of films and people, from the data the pages already use. */
 function collectNames(root) {
   const catalog = readJson(root, 'data/en-catalog.json', {}).films || {}, best10 = readJson(root, 'data/best10-en.json', {}).films || {};
-  const titles = new Map(), people = new Map(), posters = new Map(), core = new Set();
+  const titles = new Map(), people = new Map(), posters = new Map(), core = new Set(), openings = {};
   const film = id => catalog[id] || best10[id] || {};
   const person = new Map(Object.entries(readJson(root, 'data/chain-quiz-cast.json', {}).people || {}));
   const directors = readJson(root, 'data/directors.json', {}).directors || {};
@@ -102,6 +102,7 @@ function collectNames(root) {
     if (f) {
       const en = f.title || latin(node.film_title) || latin(node.original_title), weight = 1 + Math.log10(1 + (Number(node.votes) || 0));
       for (const ja of [node.title, node.display_title, node.film_title]) { vote(titles, ja, en, weight); if (main && ja) core.add(String(ja).replace(/\s+/g, ' ').trim()); }
+      if (typeof node.overview === 'string' && JA.test(node.overview)) openings[node.overview.replace(/\s+/g, ' ').trim().slice(0, 24)] = Number(id);
       // Cast lists keep billing order, so names pair up when both lists agree on length or on a known person.
       const cast = f.cast || [];
       if (Array.isArray(node.cast) && node.cast.length && cast.length >= Math.min(node.cast.length, 10)) node.cast.slice(0, 10).forEach((ja, i) => { if (typeof ja === 'string') { vote(people, ja, cast[i][1], 1); if (main) core.add(ja.trim()); } });
@@ -117,7 +118,7 @@ function collectNames(root) {
   for (const row of readJson(root, 'data/poster-quiz-titles.json', {}).titles || []) vote(titles, row[1], film(String(row[0])).title, 1);
   for (const [id, a] of Object.entries(readJson(root, 'data/availability.json', {}).movies || {})) vote(titles, a.title, film(id).title, 1);
   const best = map => new Map([...map].map(([ja, all]) => [ja, [...all].sort((a, b) => b[1] - a[1])[0][0]]));
-  return { titles: best(titles), people: best(people), posters, core, catalog, best10 };
+  return { titles: best(titles), people: best(people), posters, core, openings, catalog, best10 };
 }
 
 function writeEnglishPages(root, output) {
@@ -145,7 +146,7 @@ write('js/' + f, text.replace(/(["'`])\.\.\/(data|assets|js)\//g, '$1/$2/')); ch
   write('js/cinelva-en-dict.js', `window.CINELVA_EN_PAGES=${JSON.stringify([...new Set(list)])};window.CINELVA_EN_DICT=${JSON.stringify(dict)};\n`);
   const all = new Map([...names.people, ...names.titles]), first = {}, rest = {};
   for (const [ja, en] of all) (names.core.has(ja) ? first : rest)[ja] = en;
-  write('data/names.json', JSON.stringify({ names: first })); write('data/names-more.json', JSON.stringify({ names: rest }));
+  write('data/names.json', JSON.stringify({ names: first })); write('data/openings.json', JSON.stringify(names.openings)); write('data/names-more.json', JSON.stringify({ names: rest }));
   /* The quiz compares typed answers with titles, so its two files carry the English ones. */
   const titled = id => (names.catalog[id] || names.best10[id] || {}).title;
   const quizTitles = readJson(root, 'data/poster-quiz-titles.json', null), quizFilms = readJson(root, 'data/poster-quiz-catalog.json', null);

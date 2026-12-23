@@ -87,8 +87,9 @@
   const doc = root.document, engine = create(root.CINELVA_EN_DICT), T = engine.translate, ATTRS = ['aria-label', 'placeholder', 'title', 'alt', 'label', 'data-label', 'data-badge'];
   const base = '/en/', pages = new Set(root.CINELVA_EN_PAGES || []), posters = new Map();
   const SKIP = '.gLang,script,style,textarea,noscript,[contenteditable=""],[contenteditable="true"],[translate="no"]';
-  const missed = new Set(); let restAsked = false;
-  function miss(node) { if (missed.size < 5000) missed.add(node); if (!restAsked) { restAsked = true; root.setTimeout(loadRest, 0); } }
+  /* What a node said before a partial translation, to try again when more names arrive. */
+  const missed = new Map(); let restAsked = false;
+  function miss(node, was) { if (missed.size < 5000) missed.set(node, was); if (!restAsked) { restAsked = true; root.setTimeout(loadRest, 0); } }
   function text(node) {
     const old = node.data; if (!JA.test(old) && !FULL.test(old)) return;
     const host = node.parentElement;
@@ -96,7 +97,7 @@
     if (host && host.closest(SKIP)) return;
     /* <option> without a value uses its text as the value: keep the Japanese one the page's code compares with. */
     if (host && host.tagName === 'OPTION' && !host.hasAttribute('value')) host.setAttribute('value', host.text);
-    const now = T(old); if (now !== old) node.data = now; if (JA.test(now)) miss(node);
+    const now = T(old); if (now !== old) node.data = now; if (JA.test(now)) miss(node, { now, old });
   }
   function localUrl(value) {
     if (!value || value[0] === '#' || /^(mailto|tel|javascript|data|blob):/i.test(value)) return null;
@@ -107,7 +108,7 @@
   }
   function attrs(el) {
     if (el.closest(SKIP) && el.tagName !== 'TEXTAREA') return;
-    for (const a of ATTRS) { const v = el.getAttribute(a); if (v && (JA.test(v) || FULL.test(v))) { const n = T(v); if (n !== v) el.setAttribute(a, n); if (JA.test(n)) miss(el); } }
+    for (const a of ATTRS) { const v = el.getAttribute(a); if (v && (JA.test(v) || FULL.test(v))) { const n = T(v); if (n !== v) el.setAttribute(a, n); if (JA.test(n)) miss(el, { ...missed.get(el), [a]: { now: n, old: v } }); } }
     if (el.tagName === 'A' && !el.classList.contains('gLang')) { const to = localUrl(el.getAttribute('href')); if (to) el.setAttribute('href', to); }
     else if (el.tagName === 'FORM' && el.hasAttribute('action')) { const to = localUrl(el.getAttribute('action')); if (to) el.setAttribute('action', to); }
     else if (el.tagName === 'IMG' && /^(\.\.\/)?assets\//.test(el.getAttribute('src') || '')) el.setAttribute('src', el.getAttribute('src').replace(/^(\.\.\/)?/, '/'));
@@ -120,7 +121,11 @@
     const w = doc.createTreeWalker(node, 5); let n; const list = []; while ((n = w.nextNode())) list.push(n);
     for (n of list) if (n.nodeType === 3) text(n); else attrs(n);
   }
-  function again() { engine.forget(); const list = [...missed]; missed.clear(); for (const n of list) if (n.isConnected) { if (n.nodeType === 3) text(n); else attrs(n); } }
+  function again() { engine.forget(); const list = [...missed]; missed.clear();
+    for (const [n, was] of list) if (n.isConnected) {
+      if (n.nodeType === 3) { if (n.data === was.now && was.old !== was.now) n.data = was.old; text(n); }
+      else { for (const [a, w] of Object.entries(was)) if (n.getAttribute(a) === w.now && w.old !== w.now) n.setAttribute(a, w.old); attrs(n); }
+    } }
   /* Runs before the browser paints, so Japanese text does not flash. */
   new MutationObserver(records => { for (const r of records) { if (r.type === 'characterData') text(r.target); else if (r.type === 'attributes') attrs(r.target); else for (const n of r.addedNodes) walk(n); } })
     .observe(doc, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: [...ATTRS, 'href', 'action', 'src'] });
@@ -130,7 +135,19 @@
   const take = d => { for (const [ja, en] of Object.entries(d.names || {})) engine.learn(ja, en); for (const [ja, en] of Object.entries(d.posters || {})) posters.set(ja, en); };
   const name = root.location.pathname.slice(base.length).replace(/\.html$/, '').replace(/\/$/, '') || 'index';
   const core = Promise.all([getJson('/en/data/names.json'), /quiz|diagnosis/.test(name) ? getJson('/en/data/quiz-posters.json') : {}]).then(list => { list.forEach(take); again(); });
-  function loadRest() { core.then(() => { if ([...missed].some(n => n.isConnected)) return getJson('/en/data/names-more.json').then(d => { take(d); again(); }); restAsked = false; }); }
+  function loadRest() { core.then(async () => {
+    if (![...missed.keys()].some(n => n.isConnected)) { restAsked = false; return; }
+    take(await getJson('/en/data/names-more.json')); again(); root.setInterval(synopses, 700);
+  }); }
+  /* Synopses stored in the data files: find the film by the opening words, then use its English synopsis. */
+  let openings = null; const tried = new Set();
+  async function synopses() {
+    const long = [...missed].filter(([n, w]) => n.nodeType === 3 && n.isConnected && w.old && squash(w.old).length > 40 && !tried.has(squash(w.old))).map(([, w]) => squash(w.old));
+    if (!long.length) return;
+    long.forEach(s => tried.add(s)); openings = openings || getJson('/en/data/openings.json'); const index = await openings; let found = false;
+    for (const s of long) { const id = index[s.slice(0, 24)], f = id && await film(id); if (f) found = engine.learn(s, f.o || 'The synopsis is not available in English.') || found; }
+    if (found) again();
+  }
   const shards = new Map(), film = id => { const k = Number(id) % 64; if (!shards.has(k)) shards.set(k, getJson(`/en/data/film/${k}.json`)); return shards.get(k).then(d => d[id]); };
   /* The film API answers in Japanese: learn the English of whatever it returned before the page draws it. */
   async function learnFrom(data) {
@@ -156,7 +173,7 @@
   }
   root.fetch = async function (input, init) {
     /* Pages ask for data next to themselves; only the English files live under /en/. */
-    if (typeof input === 'string' || input instanceof URL) { try { const u = new URL(input, root.location.href); if (u.origin === root.location.origin && /^\/en\/(data|assets|js)\//.test(u.pathname) && !/^\/en\/data\/(names|names-more|quiz-posters|poster-quiz-titles|poster-quiz-catalog|best10-[\w-]+)(\.json|\/)|^\/en\/data\/film\//.test(u.pathname)) input = u.pathname.slice(3) + u.search; } catch { /* Use it as given. */ } }
+    if (typeof input === 'string' || input instanceof URL) { try { const u = new URL(input, root.location.href); if (u.origin === root.location.origin && /^\/en\/(data|assets|js)\//.test(u.pathname) && !/^\/en\/data\/(names|names-more|openings|quiz-posters|poster-quiz-titles|poster-quiz-catalog|best10-[\w-]+)(\.json|\/)|^\/en\/data\/film\//.test(u.pathname)) input = u.pathname.slice(3) + u.search; } catch { /* Use it as given. */ } }
     const url = String(input && input.url || input), ours = /cinelva-api\.|\/data\//.test(url) && !(init && init.method && !/^get$/i.test(init.method));
     if (!ours) return nativeFetch(input, init);
     const response = await nativeFetch(input, init);

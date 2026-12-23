@@ -140,5 +140,13 @@
   }
   const api={KEY,LEGACY,DELETED,all,save,saveUnrated,restore,remove,summary,validDate,validScore};
   root.CinelvaLibraryRecords=api;
+  // Visitors who turned on automatic backup get it on every page that can edit records. Nobody else loads it.
+  try {
+    const doc=root.document, src=doc?.currentScript?.src;
+    if(src&&JSON.parse(storage().getItem('cinelva-cloud-backup-v1')||'null')?.on===true)
+      for(const file of ['data-backup.js?v=20261223-watchlist','cinelva-cloud-backup.js?v=20261224']) {
+        const tag=doc.createElement('script'); tag.src=new URL(file,src).href; tag.async=false; doc.head.append(tag);
+      }
+  } catch (_) { /* Backup must never affect saving records. */ }
   if(typeof module!=='undefined'&&module.exports) module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

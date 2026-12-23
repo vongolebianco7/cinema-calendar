@@ -14,7 +14,7 @@ for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
     fs.copyFileSync(path.join(root, entry.name), path.join(output, entry.name));
   }
 }
-for (const file of ['_headers', '_redirects']) {
+for (const file of ['_headers', '_redirects', '_routes.json']) {
   fs.copyFileSync(path.join(root, file), path.join(output, file));
 }
 for (const directory of ['assets', 'js', 'data', 'preview', 'my-cinelva']) {

@@ -14,6 +14,7 @@ test('production build omits retired Ocean files while preserving legacy redirec
     'index.html': '<h1>CINELVA</h1>',
     '_headers': fs.readFileSync(path.join(root, '_headers'), 'utf8'),
     '_redirects': fs.readFileSync(path.join(root, '_redirects'), 'utf8'),
+    '_routes.json': fs.readFileSync(path.join(root, '_routes.json'), 'utf8'),
     'my-cinemap.html': '<h1>Records</h1>',
     'icon.png': 'icon',
     'logo.svg': '<svg/>',
@@ -40,7 +41,7 @@ test('production build omits retired Ocean files while preserving legacy redirec
   assert.equal(fs.existsSync(path.join(output, 'preview/ocean/assets/texture.png')), false, 'retired textures are not published');
   assert.equal(fs.existsSync(path.join(output, 'preview/ocean/renderer/runtime.js')), false, 'retired renderer is not published');
   assert.equal(fs.existsSync(path.join(output, 'preview/ocean/poc/old-demo.html')), false, 'retired demos are not published');
-  for (const relative of ['index.html', 'my-cinemap.html', 'icon.png', 'logo.svg', 'site.webmanifest', 'assets/poster.png', 'js/cinelva-library-records.js', 'data/movies.json', 'my-cinelva/index.html', 'preview/brand/index.html', '_headers', '_redirects']) {
+  for (const relative of ['index.html', 'my-cinemap.html', 'icon.png', 'logo.svg', 'site.webmanifest', 'assets/poster.png', 'js/cinelva-library-records.js', 'data/movies.json', 'my-cinelva/index.html', 'preview/brand/index.html', '_headers','_redirects','_routes.json']) {
     assert.equal(fs.readFileSync(path.join(output, relative), 'utf8'), files[relative], `${relative} is preserved`);
   }
 });

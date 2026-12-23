@@ -31,3 +31,6 @@ test('public pages describe themselves to search engines and unknown URLs get a 
 test('the hidden My Best 10 record box stays hidden',()=>{
  assert.match(read('my-best10.html'),/\.best10Backup\[hidden\][^}]*display:none!important/);
 });
+test('the space held for the theme shelf follows the real shelf height, not the full screen width',()=>{
+ assert.match(read('discover.html'),/\.popularShelves\{min-height:calc\(318px \+ 28vw\)\}/);
+});

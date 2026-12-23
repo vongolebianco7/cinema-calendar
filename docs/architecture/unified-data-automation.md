@@ -124,7 +124,7 @@ Concurrency is scoped to *writes*, with one serialized publication/DB promotion 
 | Resource/domain | Initial guardrail | Failure behavior |
 | --- | --- | --- |
 | GitHub Actions | One scheduled full movie observation/day; one now-playing observation/day; cap each movie run at existing 25 min and now-playing at 8 min; no more than two automatic transient retries | Abort before exceeding run deadline; no overlapping writer |
-| TMDB | Keep existing per-run adaptive availability queue hard cap of 200 titles and six-minute observation deadline; preserve provider attribution | Defer remaining IDs to later runs, mark stale |
+| TMDB | Keep existing per-run adaptive availability queue hard cap of 3,000 titles (the whole catalogue every six days) and twelve-minute observation deadline; preserve provider attribution | Defer remaining IDs to later runs, mark stale |
 | Neon Free | Preflight read-only capacity/connection/compute status and configured project free-plan limits before DB staging; no paid overage | Skip DB writes if safe capacity cannot be established; mark partial |
 | Vercel Hobby | Do not create preview/prod deployments for data-only or docs-only commits; deploy only approved application source changes | Stop at free-plan usage warning; no auto-upgrade |
 | Movie/poster data | Fail on a drop >20% from previous verified snapshot, unless an explicit reviewed removal manifest explains it; sample real poster URLs across routes | Quarantine candidate, preserve last good |

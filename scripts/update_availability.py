@@ -239,9 +239,12 @@ def finish_snapshot(old, cache, count, now):
  return {**old,"generated_at":now,"source":"TMDB watch/providers (JustWatch)","country":"JP","note":"日本向け配信先の観測。配信開始日ではありません。更新日は作品ごとのchecked_atを参照。","movies":cache}
 
 DAILY_OBSERVATION_LIMIT=60
-MAX_DAILY_OBSERVATIONS=320
-# Leave the rest of the25-minute job for other importers, checks and commit.
-MAX_BATCH_SECONDS=360
+# One request per title. Room for an 18,000-title catalogue every six days; a lower cap
+# leaves well-known films past the seven-day display limit, so they vanish from the shelves.
+MAX_DAILY_OBSERVATIONS=3000
+# Leave the rest of the 45-minute job for other importers, checks and commit.
+MAX_BATCH_SECONDS=720
+OBSERVATION_DELAY=0.05
 REFRESH_AFTER_DAYS=6
 
 def observation_budget(candidate_count):
@@ -381,9 +384,12 @@ def main():
    item["title"]=m.get("title") or item.get("title")
    cache[str(mid)]=item
    count+=1
-   time.sleep(min(0.25,max(0,deadline-time.monotonic())))
+   time.sleep(min(OBSERVATION_DELAY,max(0,deadline-time.monotonic())))
   except Exception as exc:
    failed+=1
+   if getattr(exc,"code",None)==429:
+    print("::warning title=Provider refresh rate limit::TMDB asked to slow down; unfinished titles remain due.")
+    break
    print("provider check skipped:",mid,type(exc).__name__)
 
  poster_updates,poster_failures,poster_attempted=enrich_missing_posters(cache,KEY,limit=MAX_DAILY_POSTER_LOOKUPS,deadline=batch_deadline)

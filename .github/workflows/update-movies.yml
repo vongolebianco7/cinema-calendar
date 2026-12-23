@@ -26,7 +26,7 @@ jobs:
   # Compliance-gated production update
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -46,6 +46,8 @@ jobs:
           node scripts/verify-production-release.cjs --require
       - name: Import source-reviewed official streaming premieres
         run: python scripts/import_streaming_announcements.py
+      - name: Link streaming premieres to films by matching title and poster
+        run: python scripts/link_streaming_identities.py
       - name: Validate all streaming provider feeds and provenance
         run: python scripts/check_streaming_coverage.py
       - name: Run compliance source gate
@@ -54,6 +56,10 @@ jobs:
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: python scripts/update_movies.py
+      - name: Refresh rating rankings (weekly) and the current-year list (daily)
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: python scripts/update_rankings.py
       - name: Pre-resolve community scores so visitors need no per-card API lookups
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}

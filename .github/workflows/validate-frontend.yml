@@ -89,6 +89,7 @@ on:
       - '!data/outdoor-events.json'
       - '!data/rankings.json'
       - '!data/rankings_extra.json'
+      - '!data/rankings_manifest.json'
       - '!data/rankings_year.json'
       - '!data/release_history.json'
       - '!data/revival_screenings.json'

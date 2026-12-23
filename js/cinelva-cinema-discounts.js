@@ -1,6 +1,6 @@
 (function(root){
  'use strict';
- const DAY=86400000,REVIEW_DAYS=60;
+ const DAY=86400000,REVIEW_DAYS=60,REGION_REVIEW_DAYS=180;
  function civil(value){
   if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return null;
   const time=Date.parse(value+'T00:00:00Z');
@@ -11,10 +11,12 @@
   return Number.isFinite(time)?new Date(time+9*3600000).toISOString().slice(0,10):'';
  }
  function addDays(value,n){const d=civil(value);return d&&Number.isInteger(n)?new Date(d.getTime()+n*DAY).toISOString().slice(0,10):'';}
- function fresh(venue,date,now){
+ /* Prices go stale after REVIEW_DAYS; which theaters exist in a prefecture changes far more slowly, so regional lists use REGION_REVIEW_DAYS. */
+ function fresh(venue,date,now,days=REVIEW_DAYS){
   const checked=civil(venue.verifiedAt),current=civil(today(now)),selected=civil(date);
-  return !!(checked&&current&&selected&&checked<=current&&current.getTime()-checked.getTime()<=REVIEW_DAYS*DAY&&selected>=current&&selected.getTime()-checked.getTime()<=REVIEW_DAYS*DAY);
+  return !!(checked&&current&&selected&&checked<=current&&current.getTime()-checked.getTime()<=days*DAY&&selected>=current&&selected.getTime()-checked.getTime()<=days*DAY);
  }
+ const freshRegion=(region,date,now)=>fresh(region,date,now,REGION_REVIEW_DAYS);
  function applies(offer,date,options){
   if(offer.access==='intro'||offer.repeatability==='one-time'||offer.oneTime===true)return false;
   if(!Number.isInteger(offer.price)||offer.price<=0)return false;
@@ -65,7 +67,7 @@
   return (Array.isArray(data?.chains)?data.chains:[]).filter(c=>c&&typeof c==='object'&&(!chain||c.id===chain)).map(c=>{
    const available=[],upcoming=[];
    for(const o of Array.isArray(c.offers)?c.offers:[]){
-    if(!o||typeof o!=='object'||o.access==='intro'||o.repeatability==='one-time'||o.oneTime===true||!fresh(o,date,now)||region&&!fresh(region,date,now))continue;
+    if(!o||typeof o!=='object'||o.access==='intro'||o.repeatability==='one-time'||o.oneTime===true||!fresh(o,date,now)||region&&!freshRegion(region,date,now))continue;
     if(o.excludedTheaters!==undefined&&!validNames(o.excludedTheaters)||o.includedTheaters!==undefined&&!validNames(o.includedTheaters,true))continue;
     if(theater&&(o.excludedTheaters||[]).some(name=>theater.includes(normalized(name))))continue;
     const included=o.includedTheaters;
@@ -75,7 +77,7 @@
     }
     for(let i=0;i<=REVIEW_DAYS;i++){
      const nextDate=addDays(date,i);
-     if(!fresh(o,nextDate,now)||region&&!fresh(region,nextDate,now))break;
+     if(!fresh(o,nextDate,now)||region&&!freshRegion(region,nextDate,now))break;
      // Explain all methods; do not infer visitor membership or screening availability.
      if(applies({...o,requires:[],evening:false},nextDate,{})){
       const row={...o,nextDate};(i===0?available:upcoming).push(row);break;
@@ -121,7 +123,7 @@
   if(typeof options.prefecture!=='string'||!options.prefecture)return [];
   const groups=new Map();
   for(const r of Array.isArray(data?.regionalCoverage)?data.regionalCoverage:[]){
-   if(!r||r.prefecture!==options.prefecture||!fresh(r,date,now)||!validNames(r.theaters,true))continue;
+   if(!r||r.prefecture!==options.prefecture||!freshRegion(r,date,now)||!validNames(r.theaters,true))continue;
    if(!groups.has(r.chain))groups.set(r.chain,new Set());
    r.theaters.forEach(t=>groups.get(r.chain).add(t));
   }
@@ -166,6 +168,6 @@
    return {date,publicPrice:a.price,publicChains:a.chains,publicTop3,conditionalPrice:b.price,conditionalChains:b.chains};
   });
  }
- const api={today,addDays,compare,calendar,guide,guideCalendar,regionalGuide,regionalCalendar,chainForTheater,REVIEW_DAYS};root.CinelvaCinemaDiscounts=api;
+ const api={today,addDays,compare,calendar,guide,guideCalendar,regionalGuide,regionalCalendar,chainForTheater,REVIEW_DAYS,REGION_REVIEW_DAYS};root.CinelvaCinemaDiscounts=api;
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis==='object'?globalThis:this);

@@ -211,7 +211,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
 <section id="game"><div class="posterQuizTop"><span>つながった <span class="posterQuizScore" id="st">0</span> 本</span><span class="hudR"><span id="lvh" aria-label="ライフ"></span></span></div>
 <div class="posterQuizProgress" id="seg"></div>
 <div id="track"></div><div id="cq"></div>
-<div id="tbw"><div id="tb"><i id="tbi"></i></div><div id="tn">30</div><button class="posterQuizButton" id="hint">ヒント 4</button></div>
+<div id="tbw"><div id="tb"><i id="tbi"></i></div><div id="tn">20</div><button class="posterQuizButton" id="hint">ヒント 4</button></div>
 <div id="opts"></div><div class="posterFeedback" id="msg"></div>
 </section>
 <section class="posterQuizResult" id="end" hidden><p class="posterQuizResultScore" id="v"></p><p class="posterQuizCorrectCount" id="sub"></p><div id="ring"></div><div class="posterQuizVerdict"><small>あなたの判定</small><span id="tier"></span><em id="nx"></em></div><img id="pv" alt="結果の画像" style="display:block;width:100%;max-width:340px;margin:18px auto 6px;border-radius:6px"><button class="posterQuizButton shareButton" id="share">結果をシェア</button><button class="posterQuizButton restartButton" id="next">もう1回</button></section>
@@ -221,7 +221,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
 const A=D.a,FL=D.f,NA=D.n,OK=new Set(D.ok),NF=FL.length;
 const isJ=n=>n.indexOf('・')<0&&/[\u3040-\u30ff\u4e00-\u9fff]/.test(n)&&!/^[\u30a0-\u30ffー]+$/.test(n);const JPF=FL.map(f=>{const ac=f[4].map(i=>A[i]);return ac.length&&ac.filter(isJ).length/ac.length>=.5?1:0});
 const $=i=>document.getElementById(i),rnd=Math.random,sh=a=>a.map(x=>[rnd(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
-const CS=FL.map(f=>new Set(f[4])),SEC=30;
+const CS=FL.map(f=>new Set(f[4])),SEC=20;
 
 const shared=(x,y)=>{const o=[];for(const a of CS[x])if(CS[y].has(a))o.push(a);return o};
 const RK=FL.map(f=>f[4].filter(a=>OK.has(a)).sort((x,y)=>NA[y]-NA[x]||x-y)),M5=RK.map(r=>new Set(r.slice(0,5)));

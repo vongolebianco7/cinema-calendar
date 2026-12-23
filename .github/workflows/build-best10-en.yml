@@ -1,4 +1,4 @@
-name: Build English My Best 10 titles
+name: Build English film data
 on:
   workflow_dispatch:
     inputs:
@@ -14,7 +14,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,17 +22,19 @@ jobs:
           python-version: '3.x'
       - name: Verify source permissions
         run: python scripts/check_sources.py
-      - name: Fetch English titles through the approved TMDB API
+      - name: Fetch English film data through the approved TMDB API
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
-        run: python scripts/build_best10_en.py ${{ inputs.refresh && '--refresh' || '' }}
-      - name: Commit the titles to the selected branch
+        run: |
+          python scripts/build_best10_en.py ${{ inputs.refresh && '--refresh' || '' }}
+          python scripts/build_en_catalog.py ${{ inputs.refresh && '--refresh' || '' }}
+      - name: Commit the data to the selected branch
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/best10-en.json
+          git add data/best10-en.json data/en-catalog.json
           if git diff --cached --quiet; then echo 'No change'; exit 0; fi
-          git commit -m 'Refresh English My Best 10 titles'
+          git commit -m 'Refresh English film data'
           for attempt in 1 2 3 4 5; do
             git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0
             sleep $((attempt * 5))

@@ -1,0 +1,32 @@
+name: Cinema Earth director study (preview branch only)
+on:
+  push:
+    branches: [claude/cinema-earth-preview]
+    paths: ['research/cinema-earth/fetch_directors.py', 'research/cinema-earth/film-ids.json']
+permissions:
+  contents: write
+concurrency:
+  group: cinema-earth-directors
+  cancel-in-progress: false
+jobs:
+  fetch:
+    if: github.ref == 'refs/heads/claude/cinema-earth-preview'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - run: python scripts/check_sources.py
+      - name: Fetch directors through the approved TMDB API
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: python research/cinema-earth/fetch_directors.py
+      - name: Commit the snapshot to this preview branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add research/cinema-earth/directors.json
+          git commit -m 'Add director snapshot for the Cinema Earth study'
+          git push origin HEAD:claude/cinema-earth-preview

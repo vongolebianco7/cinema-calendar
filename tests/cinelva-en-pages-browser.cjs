@@ -44,6 +44,16 @@ const JA = '[ぁ-んァ-ヶ一-龥]';
       }
       assert.equal(new Set(Object.values(gaps)).size, 1, `menu position at ${width}px: ` + JSON.stringify(gaps));
     }
+    // The search box shows its whole hint, with the button in line, on usual iPhone widths.
+    for (const width of [375, 390]) for (const p of ['/', '/my-best10', '/feedback', '/en/', '/en/feedback']) {
+      await page.setViewportSize({ width, height: 844 }); await page.goto(origin + p, { waitUntil: 'load' }); await page.locator('.gLang').waitFor();
+      const box = await page.evaluate(() => {
+        const input = document.querySelector('.gSearch'), form = document.querySelector('.gSearchForm').getBoundingClientRect(), button = document.querySelector('.gSearchBtn').getBoundingClientRect(), style = getComputedStyle(input), ink = document.createElement('canvas').getContext('2d');
+        ink.font = `${style.fontWeight} ${getComputedStyle(input, '::placeholder').fontSize} ${style.fontFamily}`;
+        return { spare: input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - ink.measureText(input.placeholder).width, height: Math.round(form.height), tilt: Math.abs((button.top + button.bottom - form.top - form.bottom) / 2) };
+      });
+      assert.ok(box.spare >= 0 && box.height === 40 && box.tilt < 1, `search box on ${p} at ${width}px: ` + JSON.stringify(box));
+    }
     await page.setViewportSize({ width: 390, height: 844 });
 
     await open('rankings?sort=x#top');

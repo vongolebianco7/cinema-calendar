@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-23T22:24:54.056Z",
+  "generated_at": "2026-12-23T22:28:30.021Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -13,7 +13,7 @@
       "freshness": "within_window",
       "workflow": ".github/workflows/update-movies.yml",
       "trigger": "daily 18:17 UTC and manual",
-      "coverage": "Japan observations for configured providers; 7-day UI freshness is evaluated per movie checked_at. Successful observations become due after6days; daily capacity adapts from60 to200 with a hard cap and six-minute batch deadline, proportional to the eligible catalogue. API failures and overflow remain explicit; not a complete provider catalogue.",
+      "coverage": "Japan observations for configured providers; 7-day UI freshness is evaluated per movie checked_at. Successful observations become due after6days; daily capacity adapts from 60 to 3,000 with a hard cap and twelve-minute batch deadline, proportional to the eligible catalogue. API failures and overflow remain explicit; not a complete provider catalogue.",
       "observations": {
         "total": 16457,
         "fresh": 12108,
@@ -147,6 +147,32 @@
       "trigger": "manual and importer changes",
       "coverage": "documented organizations/categories in dataset; not every award worldwide",
       "record_count": 728
+    },
+    {
+      "id": "rating-rankings",
+      "name": "評価ランキング",
+      "status": "automated",
+      "source": "TMDB API",
+      "source_url": "https://developer.themoviedb.org/",
+      "source_observed_at": "2026-09-24T13:05:04.032Z",
+      "max_age_hours": 240,
+      "freshness": "stale",
+      "workflow": ".github/workflows/update-movies.yml",
+      "trigger": "毎日の更新時に、前回から1週間たっていれば作り直す。",
+      "coverage": "TMDBで一定の票数を得た作品。地域・ジャンル・年代ごとに最大200作品。"
+    },
+    {
+      "id": "rating-rankings-year",
+      "name": "今年の評価ランキング",
+      "status": "automated",
+      "source": "TMDB API",
+      "source_url": "https://developer.themoviedb.org/",
+      "source_observed_at": "2026-09-24T13:06:14.875Z",
+      "max_age_hours": 72,
+      "freshness": "stale",
+      "workflow": ".github/workflows/update-movies.yml",
+      "trigger": "毎日18:17 UTC。",
+      "coverage": "今年公開され、TMDBで一定の票数を得た作品。"
     },
     {
       "id": "editorial-features",

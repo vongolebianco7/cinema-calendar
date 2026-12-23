@@ -22,18 +22,23 @@ for (const directory of ['assets', 'js', 'data', 'preview', 'my-cinelva']) {
   fs.cpSync(path.join(root, directory), path.join(output, directory), {
     recursive: true,
     // Retired Ocean is never published; its old URLs are redirected in _redirects.
-    filter: source => !/^preview\/ocean(\/|$)/.test(path.relative(root, source).split(path.sep).join('/')),
+    filter: source => !/^(preview\/ocean(\/|$)|data\/en-catalog\.json$|data\/best10-en\.json$)/.test(path.relative(root, source).split(path.sep).join('/')),
   });
 }
 if (cinelvaDemo.shouldIncludeDemo(process.env)) {
   const result = cinelvaDemo.buildDemoPageFromRoot(root, output);
   console.log(`Built isolated My Cinelva demo with ${result.records} local sample records for this preview only.`);
 }
-const english = require('./build-en-best10.cjs').writeEnglishBest10(root, output);
+// The English pages are extras: a problem in them is reported but never stops the Japanese site.
+const extra = build => { try { return build(); } catch (error) { if (process.env.CINELVA_STRICT_ENGLISH) throw error; console.error('English pages skipped:', error); return null; } };
+const english = extra(() => require('./build-en-best10.cjs').writeEnglishBest10(root, output));
 if (english) console.log(`Built /en/my-best10: ${english.coverage.english} of ${english.coverage.films} films have an English title.`);
 if (english && (english.untranslated.length || english.unused.length)) console.warn('English My Best 10 needs attention:', JSON.stringify({ untranslated: english.untranslated, unused: english.unused }));
+// Partial checkouts (test fixtures) have no wording files and build the Japanese site only.
+const englishPages = fs.existsSync(path.join(root, 'i18n/en-pages.json')) ? extra(() => require('./build-en-pages.cjs').writeEnglishPages(root, output)) : null;
+if (englishPages) console.log(`Built ${englishPages.pages} English pages with ${englishPages.names} names; ${englishPages.missing.length} texts still Japanese.`);
 require('./build-lite-data.cjs').writeLiteData(root, output);
-const moviePages = require('./build-movie-pages.cjs').writeMoviePages(root, output);
+const moviePages = require('./build-movie-pages.cjs').writeMoviePages(root, output, englishPages);
 console.log(`Built ${moviePages.pages} work pages, sitemap.xml and robots.txt (${moviePages.skipped} works skipped for lack of facts).`);
 fs.writeFileSync(path.join(output, 'data/source-status.json'), JSON.stringify(require('./source-status.cjs').fromRoot(root), null, 2) + '\n');
 // Without a 404 page Cloudflare Pages answers every unknown URL with the top page and HTTP 200.

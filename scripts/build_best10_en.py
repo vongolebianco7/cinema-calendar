@@ -29,8 +29,11 @@ class Client:
         self.key, self.interval = key, interval
         self.lock, self.last = threading.Lock(), 0.0
 
+    def query(self):
+        return urllib.parse.urlencode({'api_key': self.key, 'language': 'en-US'})
+
     def movie(self, movie_id):
-        query = urllib.parse.urlencode({'api_key': self.key, 'language': 'en-US'})
+        query = self.query()
         for attempt in range(6):
             with self.lock:
                 wait = self.interval - (time.monotonic() - self.last)

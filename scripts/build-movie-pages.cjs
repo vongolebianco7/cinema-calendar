@@ -127,7 +127,7 @@ function writeMoviePages(root, output, english = null) {
     const dir = path.join(output, 'movie', work.id);
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'index.html'), renderPage(work));
-    const page = english && renderEnglishPage(work, english);
+    let page = ''; try { page = english ? renderEnglishPage(work, english) : ''; } catch (error) { console.error('English work page skipped:', work.id, error.message); }
     if (page) { const to = path.join(output, 'en', 'movie', work.id); fs.mkdirSync(to, { recursive: true }); fs.writeFileSync(path.join(to, 'index.html'), page); extra.push(`/en/movie/${work.id}/`); }
   }
   fs.writeFileSync(path.join(output, 'sitemap.xml'), renderSitemap(works, generatedAt, extra));

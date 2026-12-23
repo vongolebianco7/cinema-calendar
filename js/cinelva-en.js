@@ -91,7 +91,7 @@
   const missed = new Map(); let restAsked = false;
   function miss(node, was) { if (missed.size < 5000) missed.set(node, was); if (!restAsked) { restAsked = true; root.setTimeout(loadRest, 0); } }
   function text(node) {
-    const old = node.data; if (!JA.test(old) && !FULL.test(old)) return;
+    const old = node.data; if (!JA.test(old) && !FULL.test(old) || missed.get(node)?.now === old) return;
     const host = node.parentElement;
     if (host && host.tagName === 'STYLE') { const css = styleText(old, T); if (css !== old) node.data = css; return; }
     if (host && host.closest(SKIP)) return;
@@ -108,7 +108,7 @@
   }
   function attrs(el) {
     if (el.closest(SKIP) && el.tagName !== 'TEXTAREA') return;
-    for (const a of ATTRS) { const v = el.getAttribute(a); if (v && (JA.test(v) || FULL.test(v))) { const n = T(v); if (n !== v) el.setAttribute(a, n); if (JA.test(n)) miss(el, { ...missed.get(el), [a]: { now: n, old: v } }); } }
+    for (const a of ATTRS) { const v = el.getAttribute(a); if (v && (JA.test(v) || FULL.test(v)) && missed.get(el)?.[a]?.now !== v) { const n = T(v); if (n !== v) el.setAttribute(a, n); if (JA.test(n)) miss(el, { ...missed.get(el), [a]: { now: n, old: v } }); } }
     if (el.tagName === 'A' && !el.classList.contains('gLang')) { const to = localUrl(el.getAttribute('href')); if (to) el.setAttribute('href', to); }
     else if (el.tagName === 'FORM' && el.hasAttribute('action')) { const to = localUrl(el.getAttribute('action')); if (to) el.setAttribute('action', to); }
     else if (el.tagName === 'IMG' && /^(\.\.\/)?assets\//.test(el.getAttribute('src') || '')) el.setAttribute('src', el.getAttribute('src').replace(/^(\.\.\/)?/, '/'));

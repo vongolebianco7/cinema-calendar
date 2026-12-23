@@ -29,11 +29,13 @@ if (cinelvaDemo.shouldIncludeDemo(process.env)) {
   const result = cinelvaDemo.buildDemoPageFromRoot(root, output);
   console.log(`Built isolated My Cinelva demo with ${result.records} local sample records for this preview only.`);
 }
-const english = require('./build-en-best10.cjs').writeEnglishBest10(root, output);
+// The English pages are extras: a problem in them is reported but never stops the Japanese site.
+const extra = build => { try { return build(); } catch (error) { if (process.env.CINELVA_STRICT_ENGLISH) throw error; console.error('English pages skipped:', error); return null; } };
+const english = extra(() => require('./build-en-best10.cjs').writeEnglishBest10(root, output));
 if (english) console.log(`Built /en/my-best10: ${english.coverage.english} of ${english.coverage.films} films have an English title.`);
 if (english && (english.untranslated.length || english.unused.length)) console.warn('English My Best 10 needs attention:', JSON.stringify({ untranslated: english.untranslated, unused: english.unused }));
 // Partial checkouts (test fixtures) have no wording files and build the Japanese site only.
-const englishPages = fs.existsSync(path.join(root, 'i18n/en-pages.json')) ? require('./build-en-pages.cjs').writeEnglishPages(root, output) : null;
+const englishPages = fs.existsSync(path.join(root, 'i18n/en-pages.json')) ? extra(() => require('./build-en-pages.cjs').writeEnglishPages(root, output)) : null;
 if (englishPages) console.log(`Built ${englishPages.pages} English pages with ${englishPages.names} names; ${englishPages.missing.length} texts still Japanese.`);
 require('./build-lite-data.cjs').writeLiteData(root, output);
 const moviePages = require('./build-movie-pages.cjs').writeMoviePages(root, output, englishPages);

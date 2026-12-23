@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict'), path = require('node:path'), fs = require('node:fs');
 const root = path.join(__dirname, '..'), { create } = require('../js/cinelva-en.js');
-const { dictionary, pageFiles, renderPage } = require('../scripts/build-en-pages.cjs');
+const { stalePatches, dictionary, pageFiles, renderPage } = require('../scripts/build-en-pages.cjs');
 const dict = dictionary(root), en = create(dict);
 
 test('every phrase written in a page has English; add missing ones to i18n/en-pages.json', () => {
@@ -11,6 +11,9 @@ test('every phrase written in a page has English; add missing ones to i18n/en-pa
     for (const m of html.matchAll(/[^<>"]*[ぁ-んァ-ヶ一-龥][^<>"]*/g)) missing.push(`${file}: ${m[0].trim()}`);
   }
   assert.deepEqual(missing, []);
+});
+test('the small code changes for English still fit the scripts; update PATCHES in scripts/build-en-pages.cjs', () => {
+  assert.deepEqual(stalePatches(root), []);
 });
 test('no phrase is listed twice and every value is used', () => {
   const seen = new Set();

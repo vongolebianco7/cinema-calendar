@@ -16,13 +16,14 @@ const PATCHES = {
   'cinelva-records-page.js': [['[item.title, item.original_title, item.originalTitle, item.director].some(', '[item.title, item.original_title, item.originalTitle, item.director, EN(item.title), EN(item.director)].some(']],
   'cinelva-search-rank.js': [['const titles=m=>[m.title,', 'const titles=m=>[EN(m.title||m.name),m.title,']],
   'movie-grid-sort.js': [['return {title,year', 'return {title:EN(title),year']],
-  'cinelva-watch-now.js': [['clean(row.entry.title||row.movie?.title).inc', "(clean(row.entry.title||row.movie?.title)+' '+clean(EN(row.entry.title||row.movie?.title))).inc"]],
   'theaters.html': [['[t.name,t.prefecture,t.municipality,t.address]', '[t.name,t.prefecture,t.municipality,t.address,EN(t.name),EN(t.prefecture)]']],
 };
 const HELPER = 'window.CinelvaEn.translate';
 /* EN(…) in a patch stands for the English wording; title order follows the English titles too. */
+/* A patch that no longer fits is skipped, so a change to a Japanese page can never stop its release; the test reports it. */
+const staleParts = new Set();
 const patch = (file, text) => {
-  for (const [from, to] of PATCHES[file] || []) { if (!text.includes(from)) throw new Error(`English patch no longer matches ${file}: ${from}`); text = text.split(from).join(to); }
+  for (const [from, to] of PATCHES[file] || []) { if (!text.includes(from)) { staleParts.add(`${file}: ${from}`); continue; } text = text.split(from).join(to); }
   return text.replace(/\ba\.title\.localeCompare\(b\.title(?:,\s*["']ja["'])?\)/g, `EN(a.title).localeCompare(EN(b.title),"en")`).replace(/\bEN\((?=[^)])/g, `${HELPER}(`);
 };
 const readJson = (root, name, fallback) => { try { return JSON.parse(fs.readFileSync(path.join(root, name), 'utf8')); } catch { return fallback; } };
@@ -159,4 +160,5 @@ write('js/' + f, text.replace(/(["'`])\.\.\/(data|assets|js)\//g, '$1/$2/')); ch
   shards.forEach((s, i) => write(`data/film/${i}.json`, JSON.stringify(s)));
   return { pages: pages.length, missing, names: all.size, translate: engine.translate, html: h => translateHtml(h, engine.translate, changed), film: id => names.catalog[id] || names.best10[id] || {} };
 }
-module.exports = { writeEnglishPages, translateHtml, renderPage, pageFiles, cleanName, dictionary, collectNames };
+const stalePatches = root => { staleParts.clear(); for (const f of Object.keys(PATCHES)) patch(f, fs.readFileSync(path.join(root, f.endsWith('.html') ? f : 'js/' + f), 'utf8').replace(/(["'`])(data|assets|js)\/(?=[\w$-])/g, '$1/$2/')); return [...staleParts]; };
+module.exports = { stalePatches, writeEnglishPages, translateHtml, renderPage, pageFiles, cleanName, dictionary, collectNames };

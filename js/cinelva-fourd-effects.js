@@ -7,7 +7,8 @@
   const canvas = document.createElement('canvas');
   canvas.className = 'fxCanvas'; canvas.setAttribute('aria-hidden', 'true'); stage.appendChild(canvas);
   const ctx = canvas.getContext('2d');
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const still = { get matches() { return calm.matches && root.dataset.motion !== 'on'; } };
   const SETS = {
     is4dx: [['tilt', '傾き・揺れ'], ['wind', '風'], ['water', '水しぶき'], ['light', '閃光'], ['smoke', '煙']],
     isMx4d: [['thump', '突き上げ'], ['air', '首元の風'], ['water', '水しぶき'], ['smoke', '煙']]
@@ -127,5 +128,6 @@
   new MutationObserver(() => { sync(); }).observe(stage, { attributes: true, attributeFilter: ['class'] });
   new MutationObserver(() => { if (kind && !root.hidden) restart(); }).observe(root, { attributes: true, attributeFilter: ['hidden'] });
   if ('IntersectionObserver' in window) new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible && kind) { cancelAnimationFrame(frame); frame = requestAnimationFrame(paint); } }).observe(stage);
+  new MutationObserver(() => { if (kind) restart(); }).observe(root, { attributes: true, attributeFilter: ['data-motion'] });
   canvas.hidden = true; sync();
 })();

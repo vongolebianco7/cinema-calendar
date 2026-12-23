@@ -54,7 +54,7 @@ module.exports = {
       ['公開作を絞り込む', 'Filter movies'], ['作品名・監督で絞り込む', 'Filter by title or director'], ['aria-label="並び順"', 'aria-label="Sort by"'], ['>話題順<', '>Popular<'], ['>MY評価順<', '>My rating<'],
       // Release dates in the data are Japanese, so date order is not offered here.
       ['<button type="button" data-sort="old" aria-pressed="false">公開が早い順</button><button type="button" data-sort="new" aria-pressed="false">公開が遅い順</button>', ''],
-      ['← 横にスワイプで他の作品', '← Swipe for more'], ['一覧を広げる', 'Show as grid'], ['もっと見る', 'Show more'], ['0/10 選択中', '0/10 picked'], ['画像を確認 ↓', 'See image ↓'],
+      ['← 横にスワイプで他の作品', '← Swipe for more'], ['矢印で他の作品を見る', 'Use the arrows for more'], ['一覧を広げる', 'Show as grid'], ['もっと見る', 'Show more'], ['0/10 選択中', '0/10 picked'], ['画像を確認 ↓', 'See image ↓'],
       ['ほかの方法で追加', 'Other ways to add'], ['一覧にない作品を追加（作品名で検索）', 'Can’t find it? Search by title'], ['追加する映画の作品名', 'Title of the movie to add'], ['作品名を入力', 'Movie title'],
       ['リスト名', 'List title'], ['ひとこと（任意）', 'Note (optional)'], ['>ひとこと<', '>Note<'], ['>ランキング <', '>Ranking <'], ['⋮⋮ をドラッグ、または ↑↓ で順位を入れ替え', 'Drag ⋮⋮ or use ↑↓ to reorder'],
       ['リストを保存', 'Save list'], ['保存済みを読み込む', 'Load saved list'], ['>クリア<', '>Clear<'], ['挿入する順位', 'Insert at'], ['>末尾<', '>End<'],
@@ -134,6 +134,7 @@ module.exports = {
       SETTINGS, ['デザインを変える', 'Change the design'], ["'レイアウト'", "'Layout'"], ["'テンプレート'", "'Template'"], ["['display','表示']", "['display','Show']"], ["'フォント'", "'Font'"], ['Aa 映画', 'Aa Film'], ["['表示',el.checked", "['Show',el.checked"], ["'非表示'", "'Hide'"],
       ["'タイトル',['邦題','原題']", "'Title',['English','Original']"], ["'ポスター'", "'Poster'"], ["'全てJP版'", "'All JP'"], ["'全てEN版'", "'All EN'"], ["'個別'", "'Per film'"], ["['日本語版','英語版']", "['Japanese','English']"], ["'順位'", "'Rank'"], ["'MY Rating'", "'My rating'"],
     ],
+    'js/cinelva-rail-nav.js': [['左の作品を見る', 'Previous movies'], ['右の作品を見る', 'More movies']],
     'js/my-cinemap-tools.js': [
       SAVE("'"), SETTINGS, ['${candidates.length}本', '${candidates.length}'], ['ランキングへ', 'Add'], ['候補から削除', 'Remove'], [' · 監督 $', ' · $'], ["textContent='編集'", "textContent='Edit'"], ['<label>監督<', '<label>Director<'], ['監督名', 'Director'], ['ひとこと（任意）', 'Note (optional)'], ['短いコメントを入れる', 'Short note'], ['この作品を差し替え', 'Replace this movie'],
       ['私のベスト10', 'My Best 10'], ['（コピー）', ' (copy)'], ['元のリストを保存し、編集用のコピーを作りました。', 'Saved the original and made a copy to edit.'], ['テンプレートで構図・質感・タイポグラフィまで変わります。', ''], ['`${i+1}位を差し替える作品を検索`', '`Search for a movie to replace #${i+1}`'], ['`${i+1}位「${picks[i]?.title||\'\'}」を差し替えます。`', '`Replacing #${i+1} “${picks[i]?.title||\'\'}”.`'], ['`あと${10-picks.length}本`', '`${10-picks.length} to go`'], ["'完成'", "'Done'"], ['候補箱', 'Shortlist'], ['0本', '0'], ['このリストを複製', 'Duplicate list'],

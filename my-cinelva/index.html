@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style id="cinelvaNoDoubleTapZoom">html{touch-action:manipulation}</style><script>/* Start the page data before blocking scripts. */window.cinelvaEarly={p:{},take(u,o){const r=this.p[u];delete this.p[u];return r||fetch(u,o)}};for(const u of ["../data/movies-lite.json","../data/awards.json?v=20261025-verified-artwork","../data/directors-core.json"]){const r=fetch(u);r.catch(()=>{});cinelvaEarly.p[u]=r}</script>
   <meta name="theme-color" content="#0a0c0f">
-  <title>鑑賞記録 — 観た映画と年間の実績 | Cinelva</title>
+  <title>鑑賞記録 — 観た映画と年間の実績 | Cinelva</title><meta name="description" content="観た映画と評価を記録し、年間の鑑賞本数や好きな監督を振り返れる鑑賞記録。登録不要、データは端末に保存されます。"><link rel="canonical" href="https://cinelva.app/my-cinelva/">
   <script src="../js/theme.js?v=20261222-neutral"></script><script src="../js/cinelva-search-rank.js?v=20261209b"></script>
-  <link rel="stylesheet" href="../assets/theme.css?v=20261222-neutral">
+  <link rel="stylesheet" href="../assets/theme.css?v=20261223-legible">
   <style>
     :root{--page:#f5f2ea;--panel:#fffdf8;--ink:#292821;--muted:#706d63;--line:#dcd6c9;--soft:#eae4d8;--brand:#762f3d;--gold:#b99c59}
     html[data-theme=dark]{--page:#171918;--panel:#212421;--ink:#f2eee4;--muted:#bab6aa;--line:#3c4039;--soft:#30352e;--brand:#e6a5ac;--gold:#d9bd7f}
@@ -1016,4 +1016,4 @@ window.addEventListener('cinelva-bookmarks-updated',render);
 render();
 })();
 </script><script src="../js/cinelva-scroll-hint.js?v=20261203-hint"></script><script>(()=>{const life=document.getElementById("csLifetime"),view=document.getElementById("summaryView");if(!life||!view)return;let card=view.querySelector(".cs-empty");function sync(){let empty=(life.textContent||"").trim()==="0";try{if(empty&&window.CinelvaLibraryRecords&&window.CinelvaLibraryRecords.all().length>0)empty=false}catch{}view.classList.toggle("is-empty",empty);if(empty&&!card){card=document.createElement("div");card.className="cs-empty";card.innerHTML='<strong>まだ鑑賞記録がありません</strong><p>観た映画を1本記録すると、年ごとの歩みや好きな作品がここに並びます。</p><div class="cs-empty-actions"><a class="primary" href="../discover.html">映画を探して記録する</a><a href="../index.html">上映中の作品から選ぶ</a><a href="#" role="button" onclick="document.getElementById(&quot;importFile&quot;).click();return false">バックアップから復元</a></div>';const top=view.querySelector(".cs-top");top.parentNode.insertBefore(card,top)}else if(!empty&&card){card.remove();card=null}}new MutationObserver(sync).observe(life,{childList:true,characterData:true,subtree:true});sync()})();</script>
-</body></html>
+<link rel="stylesheet" href="../assets/desktop-common.css?v=20261223" media="(min-width:900px)"><script src="../js/cinelva-rail-nav.js?v=20261223" defer></script></body></html>

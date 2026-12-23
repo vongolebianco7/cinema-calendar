@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict'), path = require('node:path'), fs = require('node:fs');
 const root = path.join(__dirname, '..');
-const { buildSource, buildData, JA } = require('../scripts/build-en-best10.cjs');
+const { buildSource, buildData, leftovers, JA } = require('../scripts/build-en-best10.cjs');
 globalThis.fetch ||= () => Promise.reject(Error('offline'));
 require('../js/best10-en.js');
 const En = globalThis.CinelvaBest10En;
@@ -21,6 +21,12 @@ test('the English page uses root-relative addresses, its own settings and safe l
   assert.doesNotMatch(all, /['"]cinemap-my-saved-list/);
   for (const [, src] of page.matchAll(/<script src="\/en\/([^"?]+)/g)) assert.ok(files[src], src);
   for (const [, src] of page.matchAll(/<(?:script src|link rel="[^"]+" href)="\/((?:js|assets)\/[^"?]+)/g)) assert.ok(fs.existsSync(path.join(root, src)), src);
+});
+test('scripts used untranslated on the English page hold no Japanese labels', () => {
+  const { files } = buildSource(root), { keep } = require('../i18n/en-my-best10.cjs');
+  /* Stored record values ("映画館") and storage errors that the page replaces with its own message. */
+  const data = ['js/cinelva-library-records.js'];
+  for (const [, src] of files['my-best10.html'].matchAll(/<script src="\/(js\/[^"?]+)/g)) if (!data.includes(src)) assert.deepEqual(leftovers(fs.readFileSync(path.join(root, src), 'utf8'), keep), [], src);
 });
 test('both pages link to each other', () => {
   const ja = fs.readFileSync(path.join(root, 'my-best10.html'), 'utf8');

@@ -72,6 +72,34 @@ function availabilityShards(lite){
  return shards.map(movies=>({...lite,movies}));
 }
 
+// Most screens only ask "which service has this title", so providers go in one small file for every title.
+// Names and hours are listed once and referred to by position; the hour is rounded down, never up,
+// so a title can only look slightly older than it is.
+const TAG_KINDS=['flatrate','free','ads','rent','buy','services'];
+function availabilityTags(lite){
+ const names=[],times=[],index=(list,value)=>{const at=list.indexOf(value);return at<0?list.push(value)-1:at;},movies={};
+ for(const [id,entry] of Object.entries(lite.movies||{})){
+  const checked=Date.parse(entry.checked_at||''),row=[Number.isFinite(checked)?index(times,new Date(Math.floor(checked/36e5)*36e5).toISOString().slice(0,13)):-1];
+  for(const kind of TAG_KINDS)row.push(Array.isArray(entry[kind])&&entry[kind].length?entry[kind].map(name=>index(names,name)):0);
+  while(row.length>1&&row[row.length-1]===0)row.pop();
+  movies[id]=row;
+ }
+ return {generated_at:lite.generated_at,names,times,movies};
+}
+// Titles and artwork are the heavy part. The head has the best-known titles plus the top of every
+// service and offer type, so the first cards of any filter need no more; the rest is read on demand.
+const CARD_HEAD=1500,CARD_TOP=36,POSTER='https://image.tmdb.org/t/p/w500/';
+function availabilityCards(lite){
+ const rows=Object.entries(lite.movies||{}).sort((a,b)=>(b[1].votes||0)-(a[1].votes||0)),head=new Set(rows.slice(0,CARD_HEAD).map(row=>row[0])),seen=new Map();
+ for(const [id,entry] of rows)for(const kind of TAG_KINDS)for(const name of entry[kind]||[]){
+  const key=kind+'|'+name,n=seen.get(key)||0;if(entry.poster&&n<CARD_TOP){seen.set(key,n+1);head.add(id);}
+ }
+ const card=entry=>[entry.title||'',String(entry.poster||'').startsWith(POSTER)?entry.poster.slice(POSTER.length):entry.poster||0,entry.year||0,entry.runtime||0,entry.jp_release_date||0,entry.votes||0,entry.score||0];
+ const out={head:{},rest:{}};
+ for(const [id,entry] of rows)out[head.has(id)?'head':'rest'][id]=card(entry);
+ return out;
+}
+
 function writeLiteData(sourceRoot,outputRoot){
  const source=name=>path.join(sourceRoot,'data',name);
  const read=name=>JSON.parse(fs.readFileSync(source(name),'utf8'));
@@ -87,6 +115,10 @@ function writeLiteData(sourceRoot,outputRoot){
  if(fs.existsSync(source('availability.json'))){
   const lite=availabilityLite(read('availability.json'));
   write('availability-lite.json',lite);
+  write('availability-tags.json',availabilityTags(lite));
+  const cards=availabilityCards(lite);
+  write('availability-cards-head.json',{movies:cards.head});
+  write('availability-cards-rest.json',{movies:cards.rest});
   availabilityShards(lite).forEach((shard,n)=>write('availability-shards/'+n+'.json',shard));
   // Only when at least one calendar data file exists; otherwise the page falls back to the lite copy.
   const ids=new Set();let found=false;
@@ -97,6 +129,6 @@ function writeLiteData(sourceRoot,outputRoot){
   if(found)write('availability-calendar.json',availabilityForIds(lite,ids));
  }
 }
-module.exports={directorFiles,moviesLite,availabilityLite,availabilityForIds,availabilityShards,shardOf,AVAILABILITY_SHARDS,idsInRows,CALENDAR_ID_FILES,writeLiteData,workUrl};
+module.exports={availabilityTags,availabilityCards,directorFiles,moviesLite,availabilityLite,availabilityForIds,availabilityShards,shardOf,AVAILABILITY_SHARDS,idsInRows,CALENDAR_ID_FILES,writeLiteData,workUrl};
 // Cloudflare Pages build command: add the copies next to the sources it serves.
 if(require.main===module){const root=path.resolve(__dirname,'..'),output=path.resolve(process.argv[2]||root);writeLiteData(root,output);}

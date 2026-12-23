@@ -123,9 +123,12 @@ test('stale regional theater association cannot expose a fresh chain coupon',()=
  const r=D.guide(f,{date:'2026-10-28',prefecture:'沖縄県'},new Date('2026-10-26T01:00:00Z'))[0];assert.equal(r.available.length,0);assert.equal(r.upcoming.length,0);
 });
 test('upcoming price dates cannot outlive a regional association reviewed earlier than the offer',()=>{
- const f=JSON.parse(JSON.stringify(data));f.regions.find(r=>r.prefecture==='東京都').verifiedAt='2026-10-01';
- const r=D.guide(f,{date:'2026-11-29',prefecture:'東京都'},new Date('2026-10-26T01:00:00Z'))[0];
- assert.ok(r.upcoming.every(o=>o.nextDate<='2026-11-30'));assert.ok(r.upcoming.some(o=>o.nextDate==='2026-11-30'));
+ assert.equal(D.REGION_REVIEW_DAYS,180);assert.ok(D.REGION_REVIEW_DAYS>D.REVIEW_DAYS,'theater lists are reviewed less often than prices');
+ const f=JSON.parse(JSON.stringify(data));f.regions.find(r=>r.prefecture==='東京都').verifiedAt='2026-05-01';
+ const r=D.guide(f,{date:'2026-10-26',prefecture:'東京都'},new Date('2026-10-26T01:00:00Z'))[0];
+ assert.ok(r.upcoming.length>0);assert.ok(r.upcoming.every(o=>o.nextDate<='2026-10-28'),'180 days after 2026-05-01 is 2026-10-28');
+ const stale=JSON.parse(JSON.stringify(data));stale.regions.find(r=>r.prefecture==='東京都').verifiedAt='2026-04-01';
+ assert.equal(D.guide(stale,{date:'2026-10-26',prefecture:'東京都'},new Date('2026-10-26T01:00:00Z')).length===0||D.guide(stale,{date:'2026-10-26',prefecture:'東京都'},new Date('2026-10-26T01:00:00Z'))[0].available.length===0,true,'older than 180 days is not used');
 });
 
 test('named-theater methods never leak to other cinemas, including future dates',()=>{

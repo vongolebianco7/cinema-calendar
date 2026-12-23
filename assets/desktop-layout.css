@@ -64,3 +64,13 @@
   body .nowGrid,body .nowRail.nowGrid{grid-template-columns:repeat(6,minmax(0,1fr))!important}
   body .rankGrid:not(.awardGrid),body #grid.rankGrid:not(.awardGrid),body #grid.grid:not(.awardGrid){grid-template-columns:repeat(6,minmax(0,1fr))!important}
 }
+
+/* 配信公開・テレビ放映タブもPCでは5〜6列に */
+@media (min-width:900px){
+  body .weekGroups,body .tvWeekMovies{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important}
+  body .sortSelect,body select.sort,body #movieGridSortSelect{height:32px;font-size:13px;padding:0 28px 0 10px}
+  body .tvMovie,body .streamMovie{font-size:13px}
+}
+@media (min-width:1360px){
+  body .weekGroups,body .tvWeekMovies{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+}

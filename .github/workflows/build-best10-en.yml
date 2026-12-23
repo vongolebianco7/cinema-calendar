@@ -6,9 +6,6 @@ on:
         description: Fetch every film again instead of only new ones
         type: boolean
         default: false
-  push:
-    branches: [claude/en-my-best10]
-    paths: ['.github/workflows/build-best10-en.yml']
 permissions:
   contents: write
 concurrency:

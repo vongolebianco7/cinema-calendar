@@ -13,6 +13,8 @@ const normalize=x=>String(x||'').normalize('NFKC').toLocaleLowerCase().replace(/
 const validId=x=>/^[1-9]\d*$/.test(String(x??''));
 const canonicalId=movie=>root.CinelvaMovieIdentity?.id(movie)||movie?.tmdbId||movie?.tmdb_id||movie?.id;
 let selected=null,activeCard=null;
+// Declared before any card is decorated: cards already on the page are mounted while this file is still running.
+let narrowQuery;
 // Fill missing community scores only when a card becomes visible. Strict title matching
 // avoids attributing an unrelated film's TMDB rating to a release.
 const tmdbCache=new Map();let tmdbActive=0;const tmdbQueue=[];
@@ -365,7 +367,6 @@ css+=`
 .streamingWeekMovies>.streamMovie>.cinelva-rate-button{display:none!important}
 `;
 // matchMedia answers from the viewport without forcing a synchronous layout, unlike window.innerWidth read after every card mount.
-let narrowQuery;
 function narrowViewport(){if(typeof window==='undefined')return false;if(!narrowQuery&&typeof window.matchMedia==='function')narrowQuery=window.matchMedia('(max-width:639.98px)');return narrowQuery?narrowQuery.matches:window.innerWidth<640}
 function attachInlineScore(button,movie) {
  const id=canonicalId(movie);

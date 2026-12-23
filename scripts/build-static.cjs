@@ -29,6 +29,9 @@ if (cinelvaDemo.shouldIncludeDemo(process.env)) {
   const result = cinelvaDemo.buildDemoPageFromRoot(root, output);
   console.log(`Built isolated My Cinelva demo with ${result.records} local sample records for this preview only.`);
 }
+const english = require('./build-en-best10.cjs').writeEnglishBest10(root, output);
+if (english) console.log(`Built /en/my-best10: ${english.coverage.english} of ${english.coverage.films} films have an English title.`);
+if (english && (english.untranslated.length || english.unused.length)) console.warn('English My Best 10 needs attention:', JSON.stringify({ untranslated: english.untranslated, unused: english.unused }));
 require('./build-lite-data.cjs').writeLiteData(root, output);
 const moviePages = require('./build-movie-pages.cjs').writeMoviePages(root, output);
 console.log(`Built ${moviePages.pages} work pages, sitemap.xml and robots.txt (${moviePages.skipped} works skipped for lack of facts).`);

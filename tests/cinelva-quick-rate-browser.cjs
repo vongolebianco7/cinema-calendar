@@ -97,11 +97,17 @@ const { chromium, webkit } = require("playwright"),
     await eye.waitFor();
     // The personal rating is mounted a moment after the card; wait for it instead of reading once.
     await page.waitForFunction(()=>/4\.1/.test(document.querySelector('#grid .cinelva-rating-personal')?.innerText||''));
-    assert.match(
-      await page.locator("#grid .cinelva-rating-personal").first().innerText(),
-      /4.1/,
-    );
     assert.equal(await bookmark.getAttribute("aria-pressed"), "true");
+    // Results drawn before the rating script arrives must still get their controls.
+    // This order used to abort the whole script and leave cards without any review UI.
+    await page.route("**/js/cinelva-quick-rate.js*", async (r) => {
+      await page.locator("#grid .card").first().waitFor();
+      await r.continue();
+    });
+    await page.reload();
+    await page.waitForFunction(()=>/4\.1/.test(document.querySelector('#grid .cinelva-rating-personal')?.innerText||''));
+    assert.deepEqual(errors, []);
+    await page.unroute("**/js/cinelva-quick-rate.js*");
     await page.evaluate(() => {
       const key = "cinelva-library-records-v2",
         data = JSON.parse(localStorage.getItem(key));
@@ -128,16 +134,12 @@ const { chromium, webkit } = require("playwright"),
       (await page.evaluate(() => CinelvaLibraryRecords.all())).length,
       1,
     );
-    assert.match(
-      await page.locator("#grid .cinelva-rating-personal").first().innerText(),
-      /0\.0/,
-    );
+    await page.waitForFunction(()=>/0\.0/.test(document.querySelector('#grid .cinelva-rating-personal')?.innerText||''));
     assert.equal((await page.evaluate(() => CinelvaLibraryRecords.all()))[0].rating,0);
     assert.equal(await eye.evaluate(el=>el.classList.contains('is-watched')),true);
     await page.reload();
     await eye.waitFor();
     await page.waitForFunction(()=>/0\.0/.test(document.querySelector('#grid .cinelva-rating-personal')?.innerText||''));
-    assert.match(await page.locator('#grid .cinelva-rating-personal').first().innerText(),/0\.0/);
     assert.equal(await eye.evaluate(el=>el.classList.contains('is-watched')),true);
     fs.mkdirSync('artifacts/route-audit/zero-rating',{recursive:true});
     for(const theme of ['light','dark']){

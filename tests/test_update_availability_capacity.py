@@ -15,8 +15,14 @@ def test_1602_titles_fit_inside_six_day_freshness_window():
 
 
 def test_large_catalog_remains_bounded_by_the_safe_daily_cap():
-    assert MAX_DAILY_OBSERVATIONS == 320
-    assert observation_budget(10000) == MAX_DAILY_OBSERVATIONS
+    assert MAX_DAILY_OBSERVATIONS == 3000
+    assert observation_budget(100000) == MAX_DAILY_OBSERVATIONS
+
+
+def test_the_published_catalogue_fits_inside_the_freshness_window():
+    import json
+    count = len(json.loads((ROOT / "data/availability.json").read_text(encoding="utf-8"))["movies"])
+    assert observation_budget(count) * 6 >= count
 
 
 def test_small_catalog_keeps_the_existing_minimum_daily_batch():

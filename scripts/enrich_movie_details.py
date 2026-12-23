@@ -7,7 +7,7 @@ details, matched strictly by TMDB id. Work is bounded by a time budget; what is
 left is picked up next run. A synopsis that TMDB still lacks in Japanese is
 re-checked every OVERVIEW_RECHECK_DAYS, since translations arrive later.
 """
-import datetime, json, os, sys, time, urllib.parse, urllib.request
+import datetime, json, os, re, sys, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -20,6 +20,7 @@ CALENDAR_FILES = (("movies.json", "movies"), ("theatrical.json", "movies"), ("st
 MAIN_SERVICES = ("netflix", "prime video", "u-next", "disney+", "hulu", "abema", "wowow", "fod", "apple tv+",
                  "lemino", "dmm tv", "telasa")
 REFRESH_DAYS = 30
+HANGUL = re.compile(r"[\uac00-\ud7a3]")
 OVERVIEW_RECHECK_DAYS = 14
 BUDGET_SECONDS = 420
 WORKERS = 8
@@ -54,10 +55,34 @@ def details(movie):
     return {key: value for key, value in found.items() if value}
 
 
-def fetch(movie_id, key):
-    query = urllib.parse.urlencode({"api_key": key, "language": "ja-JP", "append_to_response": "release_dates"})
+def fetch(movie_id, key, language="ja-JP"):
+    query = urllib.parse.urlencode({"api_key": key, "language": language, "append_to_response": "release_dates"})
     with urllib.request.urlopen(f"https://api.themoviedb.org/3/movie/{movie_id}?{query}", timeout=15) as response:
         return json.load(response)
+
+
+def localize_titles(root, english_title):
+    """TMDB falls back to the Korean title when it has no Japanese one; English is readable by more visitors."""
+    renamed = {}
+    for name, key in CALENDAR_FILES[:2]:
+        data = read_json(root / name)
+        changed = 0
+        for row in (data or {}).get(key, []):
+            movie_id = tmdb_id(row)
+            if not movie_id or not HANGUL.search(row.get("title") or ""):
+                continue
+            if movie_id not in renamed:
+                try:
+                    renamed[movie_id] = (english_title(movie_id) or "").strip()
+                except Exception:
+                    renamed[movie_id] = ""
+            if renamed[movie_id] and not HANGUL.search(renamed[movie_id]):
+                row.setdefault("original_title", row["title"])
+                row["title"] = renamed[movie_id]
+                changed += 1
+        if changed:
+            write_json_atomic(root / name, data)
+        print(f"{name}: Korean titles replaced {changed}")
 
 
 def due_availability(cache, now):
@@ -146,6 +171,7 @@ def main():
     if not key:
         print("TMDB_API_KEY is not set; keeping existing data", file=sys.stderr)
         return 0
+    localize_titles(ROOT, lambda movie_id: fetch(movie_id, key, "en-US").get("title"))
     enrich(ROOT, lambda movie_id: fetch(movie_id, key), datetime.datetime.now(datetime.timezone.utc))
     return 0
 

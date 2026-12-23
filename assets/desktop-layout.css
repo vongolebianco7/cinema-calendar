@@ -34,3 +34,33 @@
   /* ポスター一覧は列数を増やし、カードの巨大化と縦長化を防ぐ（rankings / revivals） */
   body .rankGrid:not(.awardGrid),body #grid.rankGrid:not(.awardGrid),body #grid.grid:not(.awardGrid){grid-template-columns:repeat(5,minmax(0,1fr))!important}
 }
+
+/* PC向けの密度とフォント（スマホ・タブレット幅には影響させない） */
+@media (min-width:900px){
+  /* 日本語を読みやすい順に。Windowsでは游ゴシックの細さを避け、UI用書体を優先 */
+  html body,html body :is(button,input,select,textarea){
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Segoe UI","Noto Sans JP","Yu Gothic UI","BIZ UDPGothic",Meiryo,sans-serif;
+    font-feature-settings:"palt" 1;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility
+  }
+  html body :is(h1,h2,h3){letter-spacing:.01em;font-weight:700}
+  body h1{font-size:22px;line-height:1.3}
+  body h2{font-size:17px}
+
+  /* トップ: 作品ポスターは5列（広い画面は6列）にして1画面で多く見せる */
+  body .nowGrid,body .nowRail.nowGrid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:14px!important}
+  /* トップ: 導線カードと切替部品を小さく */
+  body main .heroActions{gap:8px!important}
+  body main .heroAction{min-height:36px!important;height:auto!important;padding:7px 12px!important;font-size:13px!important}
+  body .viewSeg{max-width:360px;height:34px}
+  body .viewSeg button{font-size:13px;padding:0 14px}
+  body .modeTab{min-height:36px;height:auto;padding:0 14px}
+  body .chip{height:32px;padding:0 12px;font-size:13px}
+
+  /* 探す: 大きな見出しカードと選択部品を詰める */
+  body .cinelva-discover-hero,body .discoverHero{padding:14px 18px}
+}
+@media (min-width:1360px){
+  body .nowGrid,body .nowRail.nowGrid{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+  body .rankGrid:not(.awardGrid),body #grid.rankGrid:not(.awardGrid),body #grid.grid:not(.awardGrid){grid-template-columns:repeat(6,minmax(0,1fr))!important}
+}

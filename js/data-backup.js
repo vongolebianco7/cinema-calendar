@@ -1,7 +1,8 @@
 /* Additive, origin-local backup. Existing keys and records are never renamed. */
 (function(root){
  'use strict';
- const KEYS = new Set(['cinelva-library-records-v2','cinelva-library-deleted-legacy-v1','cinemap-viewing-records-v1','cinemap-ocean-demo-records-v1','cinemap:ocean:last-shown-growth','cinemap-my-list','cinemap-my-saved-list','cinemap-my-saved-lists','cinemap-my-candidates','cinemap-my-font-style','cinemap-my-cinema-theme','cinemap-my-cinema-background','cinemaNow.mode','cinemaNow.active','cinema-theater-prefecture']);
+ const KEYS = new Set(['cinelva-library-records-v2','cinelva-want-to-watch-v1','cinelva-library-deleted-legacy-v1','cinemap-viewing-records-v1','cinemap-ocean-demo-records-v1','cinemap:ocean:last-shown-growth','cinemap-my-list','cinemap-my-saved-list','cinemap-my-saved-lists','cinemap-my-candidates','cinemap-my-font-style','cinemap-my-cinema-theme','cinemap-my-cinema-background','cinemaNow.mode','cinemaNow.active','cinema-theater-prefecture']);
+ const BOOKMARK_KEY='cinelva-want-to-watch-v1';
  const LIMIT=10*1024*1024;
  function envelope(text){
   if(typeof text!=='string'||text.length>LIMIT||new TextEncoder().encode(text).length>LIMIT)throw Error('バックアップは10 MiB以内のJSONを指定してください。');
@@ -22,9 +23,10 @@
    &&['title','sub','theme','font','format','layout'].every(key=>optionalString(value[key]));
  }
  function validPayload(key,raw){
-  if(!['cinelva-library-records-v2','cinelva-library-deleted-legacy-v1','cinemap-viewing-records-v1','cinemap-ocean-demo-records-v1','cinemap:ocean:last-shown-growth','cinemap-my-list','cinemap-my-saved-list','cinemap-my-saved-lists','cinemap-my-candidates'].includes(key))return true;
+  if(!['cinelva-library-records-v2','cinelva-want-to-watch-v1','cinelva-library-deleted-legacy-v1','cinemap-viewing-records-v1','cinemap-ocean-demo-records-v1','cinemap:ocean:last-shown-growth','cinemap-my-list','cinemap-my-saved-list','cinemap-my-saved-lists','cinemap-my-candidates'].includes(key))return true;
   let value;try{value=JSON.parse(raw);}catch{return false;}
   if(key==='cinelva-library-records-v2')return object(value)&&Object.entries(value).every(([id,item])=>/^[1-9]\d*$/.test(id)&&movie(item)&&(item.rating===null||typeof item.rating==='number'&&Number.isFinite(item.rating)&&item.rating>=0&&item.rating<=5)&&(item.watchedAt==null||typeof item.watchedAt==='string'));
+  if(key===BOOKMARK_KEY)return object(value)&&Object.entries(value).every(([id,item])=>/^[1-9]\d*$/.test(id)&&movie(item));
   if(key==='cinelva-library-deleted-legacy-v1')return Array.isArray(value)&&value.every(id=>/^[1-9]\d*$/.test(String(id)));
   if(key==='cinemap-my-list'||key==='cinemap-my-candidates')return movies(value);
   if(key==='cinemap-my-saved-list')return value===null||list(value);
@@ -98,5 +100,14 @@
   catch{throw Error('保存できませんでした。元の記録は保持されています。')}
   return {added:p.added,skipped:p.skipped};
  }
- root.CinemapBackup={inspect,exportData,restore,previewRecordMerge,mergeRecords};
+ // Watchlist entries in a backup are added; films already on the list are left as they are.
+ function mergeBookmarks(storage,text){
+  const raw=inspect(text).entries[BOOKMARK_KEY];if(raw===undefined)return 0;
+  const before=storage.getItem(BOOKMARK_KEY),existing=before===null?{}:JSON.parse(before),incoming=JSON.parse(raw);
+  if(!object(existing))throw Error('見たい映画の保存データを読み取れません。既存データは変更していません。');
+  const added=Object.keys(incoming).filter(id=>!Object.prototype.hasOwnProperty.call(existing,id));
+  if(added.length)storage.setItem(BOOKMARK_KEY,JSON.stringify({...incoming,...existing}));
+  return added.length;
+ }
+ root.CinemapBackup={mergeBookmarks,inspect,exportData,restore,previewRecordMerge,mergeRecords};
 })(typeof window==='undefined'?globalThis:window);

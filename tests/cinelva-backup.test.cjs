@@ -40,3 +40,12 @@ test('backup round trip preserves unrated records and legacy deletion markers',(
  for(const [key,value]of Object.entries(original))assert.equal(target.map.get(key),value);
 });
 }
+test('watchlist is exported, validated and merged without replacing entries already saved',()=>{
+ const KEY='cinelva-want-to-watch-v1',saved={'10':{id:'10',title:'保存済み'}},file=entries=>JSON.stringify({format:'cinemap-backup',version:1,entries});
+ const s=setup({[KEY]:JSON.stringify(saved)});
+ assert.equal(s.api.exportData(s.storage).entries[KEY],JSON.stringify(saved));
+ assert.equal(s.api.mergeBookmarks(s.storage,file({[KEY]:JSON.stringify({'10':{id:'10',title:'別'},'20':{id:'20',title:'追加'}})})),1);
+ const after=JSON.parse(s.storage.getItem(KEY));assert.equal(after['10'].title,'保存済み');assert.equal(after['20'].title,'追加');
+ assert.equal(s.api.mergeBookmarks(s.storage,file({'cinemap-my-list':'[]'})),0);
+ for(const bad of ['[]','{"x":{"title":"a"}}','{"10":null}'])assert.throws(()=>s.api.mergeBookmarks(s.storage,file({[KEY]:bad})));
+});

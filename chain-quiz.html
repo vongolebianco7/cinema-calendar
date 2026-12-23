@@ -748,7 +748,7 @@ function ringSVG(){const rf=chain.filter((f,i)=>i>0&&acts[i-1]!=null),n=rf.lengt
  const gloss=()=>'';
  const bead=(x,y,r)=>'<g class="rg" '+dl()+'><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r+'" fill="url(#bd)"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r+'" fill="url(#sh)"/></g>';
  for(let i=0;i<n;i++){const a0=th(i),a1=th(i+1),[x,y]=pt(a0,R),f=rf[i];
-   {const mile=(i+1)%5==0;o+='<g class="rg" '+dl()+'><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+rb+'" fill="url(#'+(mile?'gd':'bd')+')"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+rb+'" fill="url(#sh)"/>'+gloss(x,y,rb)+(mile&&rb>=8?'<text x="'+x.toFixed(1)+'" y="'+(y+rb*.34).toFixed(1)+'" text-anchor="middle" font-family="Georgia,serif" font-weight="800" font-size="'+(rb*.85).toFixed(1)+'" fill="#4a3508">'+(i+1)+'</text>':'')+'</g>'}
+   {const mile=(i+1)%5==0;o+='<g class="rg" '+dl()+'><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+rb+'" fill="url(#'+(mile?'gd':'bd')+')"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+rb+'" fill="url(#sh)"/>'+gloss(x,y,rb)+'</g>'}
   if(i<n-1){const at=f=>pt(a0+(a1-a0)*f,R);
    const [mx,my]=at(.5);
    {const sr2=Math.min(11,Math.max(2.4,Math.min(slot*.17,(slot-2*rb-5)/2.2)));o+='<g class="rg" '+dl()+'><g transform="translate('+mx.toFixed(1)+','+my.toFixed(1)+')">'+star(sr2)+'</g></g>'}

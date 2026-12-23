@@ -4,7 +4,7 @@ test('person and movie IDs remain distinct and candidate names are encoded',()=>
  assert.equal(model.candidateKey({kind:'person',id:42,role:'director'}),'person:42:director');
  assert.notEqual(model.candidateKey({kind:'movie',id:42}),model.candidateKey({kind:'person',id:42,role:'cast'}));
  const u=new URL(model.candidateUrl({kind:'person',id:42,role:'cast',name:'名前 & <人>'},'https://example.test/search.html'));
- assert.equal(u.searchParams.get('person'),'42');assert.equal(u.searchParams.get('role'),'cast');assert.equal(u.searchParams.get('search'),'名前 & <人>');
+ assert.equal(u.searchParams.get('person'),'42');assert.equal(u.searchParams.get('role'),'cast');assert.equal(u.searchParams.has('search'),false);
 });
 test('only directors and cast are person candidates; role selection keeps exact ID',()=>{
  const x=model.peopleCandidates([{id:1,name:'監督',department:'Directing'},{id:2,name:'俳優',department:'Acting'},{id:3,name:'撮影',department:'Camera'}]);

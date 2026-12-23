@@ -5,7 +5,7 @@
  const imageUrl=(path,size='w185')=>typeof path==='string'&&/^\/[a-zA-Z0-9_-]+\.(jpg|png|webp)$/.test(path)?'https://image.tmdb.org/t/p/'+size+path:'';
  function candidateImage(x){if(x.kind==='person')return imageUrl(x.profile_path);const path=x.poster_path||String(x.poster||'').replace(/^https:\/\/image\.tmdb\.org\/t\/p\/w\d+/, '');return imageUrl(path);}
  const candidateKey=x=>x.kind+':'+x.id+(x.kind==='person'?':'+x.role:'');
- function candidateUrl(x,base){const u=new URL(base);u.search='';u.hash='';if(!validId(x.id))return u.href;u.searchParams.set(x.kind==='person'?'person':'id',String(x.id));u.searchParams.set('search',x.name||x.title||'');if(x.kind==='person')u.searchParams.set('role',x.role==='director'?'director':'cast');return u.href;}
+ function candidateUrl(x,base){const u=new URL(base);u.search='';u.hash='';if(!validId(x.id))return u.href;u.searchParams.set(x.kind==='person'?'person':'id',String(x.id));if(x.kind!=='person')u.searchParams.set('search',x.name||x.title||'');if(x.kind==='person')u.searchParams.set('role',x.role==='director'?'director':'cast');return u.href;}
  function peopleCandidates(rows){return (Array.isArray(rows)?rows:[]).filter(x=>validId(x.id)&&['Directing','Acting'].includes(x.department)).map(x=>({...x,kind:'person',role:x.department==='Directing'?'director':'cast'}));}
  const normalizeName=value=>String(value||'').normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}]+/gu,'');
  function isDirectorCredit(work, directorName, resolveName=value=>value) {

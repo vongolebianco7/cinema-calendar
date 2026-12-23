@@ -72,20 +72,26 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":
 function hasPoster(row){try{const m=row.movie||{},e=row.entry;return (m.poster||m.poster_url||m.poster_path||e?.poster||e?.poster_path||posterFor(m,e))?1:0}catch(e){return 0}}
 // Poster lookup is comparatively costly; look it up once per row, never inside the comparator.
 function postersFirst(rows,compare){const has=new Map(rows.map(row=>[row,hasPoster(row)]));return rows.sort((a,b)=>(has.get(b)-has.get(a))||compare(a,b))}
-function filtered(section){
- const q="",service=$("service").value;
- return postersFirst(all.filter(row=>{const names=providerNames(row.entry),targets=names.map(findTarget).filter(Boolean);return names.length>0&&(!q||clean(row.entry.title||row.movie?.title).includes(q))&&(!service||targets.includes(service));}),(a,b)=>(Number(b.movie?.votes||0)-Number(a.movie?.votes||0))||(a.entry.title||"").localeCompare(b.entry.title||"","ja"));
+// The order never depends on the chosen service or offer type, so thousands of titles are sorted once per data load.
+function sortAll(){postersFirst(all,(a,b)=>(Number(b.movie?.votes||0)-Number(a.movie?.votes||0))||(a.entry.title||"").localeCompare(b.entry.title||"","ja"))}
+// Services a title is offered on for the chosen offer type; null when it is not offered that way at all.
+function rowTargets(row){
+ const cache=row.targets||(row.targets={});
+ if(!(kind in cache)){const names=providerNames(row.entry);cache[kind]=names.length?new Set(names.map(findTarget).filter(Boolean)):null;}
+ return cache[kind];
 }
+function filtered(){const service=$("service").value;return all.filter(row=>{const targets=rowTargets(row);return targets&&(!service||targets.has(service))})}
 function mountCards(grid,rows,section){for(const slot of grid.querySelectorAll("[data-review-id]")){const row=rows.find(item=>String(item.id)===slot.dataset.reviewId);if(row)window.CinelvaQuickRate?.mountInline(slot,{...row.movie,id:Number(row.id),tmdbId:String(row.id),title:row.movie.title||row.entry?.title});}for(const card of grid.querySelectorAll(".wnCard[data-movie-id]")){const row=rows.find(item=>String(item.id)===card.dataset.movieId);const image=card.querySelector(".poster img");if(row&&image)window.CinelvaMovieIdentity?.hydratePoster(image,{...row.movie,id:Number(row.id),tmdbId:String(row.id),title:row.movie.title||row.entry?.title,poster:image.getAttribute("src")});}}
 function render(section,reset=true){
- if(rest&&(!reset||filtered(section).slice(0,PAGE).some(row=>!row.entry.title&&!row.movie?.title))){
+ const list=filtered();
+ if(rest&&(!reset||list.slice(0,PAGE).some(row=>!row.entry.title&&!row.movie?.title))){
   loadRest().then(()=>render(section,reset)).catch(()=>{$("streamingStatus").textContent="続きを読み込めませんでした。もう一度お試しください。"});return;
  }
- const list=filtered(section),grid=$("streamingGrid"),count=$("streamingCount"),status=$("streamingStatus"),more=$("streamingMore");
+ const grid=$("streamingGrid"),count=$("streamingCount"),status=$("streamingStatus"),more=$("streamingMore");
  if(reset)shown[section]=0;const from=shown[section],visible=list.slice(0,from+PAGE);shown[section]=visible.length;
  if(reset){grid.innerHTML=visible.map(row=>cardHtml(row,section)).join("")||'<div class="wnEmpty">条件に合う作品はありません。</div>';grid.scrollLeft=0;mountCards(grid,visible,section);}
  else{const added=visible.slice(from),box=document.createElement("div");box.innerHTML=added.map(row=>cardHtml(row,section)).join("");mountCards(box,added,section);grid.append(...box.children);}count.textContent=list.length.toLocaleString("ja-JP")+"作品";
- {const coverage=TARGETS.map(target=>{const n=list.filter(row=>providerNames(row.entry).some(name=>findTarget(name)===target)).length;return n?target+" "+n:null;}).filter(Boolean).join("・");status.textContent=list.length.toLocaleString("ja-JP")+"作品 · "+({flatrate:"見放題",free_ads:"無料・広告つき",rent:"レンタル",buy:"購入"}[kind])+" · "+(coverage||"該当なし");}
+ {const totals=new Map();for(const row of list)for(const target of rowTargets(row))totals.set(target,(totals.get(target)||0)+1);const coverage=TARGETS.map(target=>{const n=totals.get(target);return n?target+" "+n:null;}).filter(Boolean).join("・");status.textContent=list.length.toLocaleString("ja-JP")+"作品 · "+({flatrate:"見放題",free_ads:"無料・広告つき",rent:"レンタル",buy:"購入"}[kind])+" · "+(coverage||"該当なし");}
  {const days=visible.map(row=>Date.parse(row.entry.checked_at||"")).filter(Number.isFinite),md=t=>new Date(t).toLocaleDateString("ja-JP",{month:"numeric",day:"numeric"}),source=$("streamingSource");
   if(source){const a=days.length?md(Math.min(...days)):"",b=days.length?md(Math.max(...days)):"";source.textContent=days.length?"配信情報：TMDB／JustWatch（"+(a===b?a:a+"〜"+b)+"確認）":"";}}
  more.hidden=shown[section]>=list.length;more.textContent="さらに表示 ("+shown[section].toLocaleString("ja-JP")+" / "+list.length.toLocaleString("ja-JP")+")";
@@ -95,7 +101,7 @@ async function loadAvailability(loadJson){
  if(window.cinelvaAvailabilityTags)try{
   const tags=await window.cinelvaAvailabilityTags();
   if(tags&&!tags.partial)return tags;
-  if(tags){const cards=await window.cinelvaAvailabilityCards("head"),movies={};for(const [id,entry] of Object.entries(tags.movies))movies[id]={...entry,...cards[id]};rest="waiting";return {...tags,movies};}
+  if(tags){const cards=await window.cinelvaAvailabilityCards("head");rest="waiting";return {...tags,cards};}
  }catch{}
  return window.cinelvaAvailability?window.cinelvaAvailability():loadJson("data/availability.json");
 }
@@ -104,9 +110,11 @@ let restLoading=null;
 function loadRest(){
  return restLoading||(restLoading=window.cinelvaAvailabilityCards("rest").then(cards=>{
   for(const row of all)if(cards[row.id]){Object.assign(row.entry,cards[row.id]);if(!row.movie.title)row.movie.title=cards[row.id].title;row.movie=withDetails(row.movie,row.entry);}
-  rest=null;
+  sortAll();rest=null;
  }).catch(error=>{restLoading=null;throw error}));
 }
+// Lets taps and scrolling through between the steps of a long load.
+const breathe=()=>new Promise(resolve=>setTimeout(resolve,0));
 async function load(){
  const note=$("dataNote");
  try{
@@ -114,11 +122,17 @@ async function load(){
   const loadJson=window.cinelvaSharedJson||(url=>fetch(url).then(r=>r.ok?r.json():null));
   const [av,moviesJson,theatricalJson]=await Promise.all([loadAvailability(loadJson),...["data/movies.json","data/theatrical.json"].map(loadJson)]);
   if(!av||!moviesJson||!theatricalJson)throw Error("data");
+  await breathe();
   // Copy records: the parsed JSON is shared with other scripts and must stay read-only.
   const movies=Array.isArray(moviesJson)?moviesJson:(moviesJson.movies||[]),byId=new Map(movies.map(m=>[String(m.tmdbId||m.tmdb_id||m.id||""),{...m}]));
   const jpRelease=new Map((theatricalJson.movies||[]).filter(item=>item.event==="theatrical"&&/^\d{4}-\d{2}-\d{2}$/.test(item.date||"")).map(item=>[String(item.tmdbId||item.tmdb_id||item.id||""),item.date]));
   for(const [id,movie] of byId){if(jpRelease.has(id))movie.jp_release_date=jpRelease.get(id);}
-  all=Object.entries(av.movies||{}).map(([id,entry])=>({id,entry,movie:withDetails(byId.get(id)||{id:Number(id),tmdbId:id,title:entry.title},entry)})).filter(row=>{const checked=Date.parse(row.entry.checked_at||"");const age=Date.now()-checked;const providers=[...(row.entry.flatrate||row.entry.services||[]),...(row.entry.free||[]),...(row.entry.ads||[]),...(row.entry.rent||[]),...(row.entry.buy||[])];return Number.isFinite(checked)&&age>=0&&age<=7*86400000&&providers.length>0;});
+  // Drop stale and unavailable titles before building rows; most of the file ends here.
+  const now=Date.now(),usable=entry=>{const checked=Date.parse(entry.checked_at||""),age=now-checked;return Number.isFinite(checked)&&age>=0&&age<=7*86400000&&[entry.flatrate||entry.services,entry.free,entry.ads,entry.rent,entry.buy].some(names=>names?.length>0)};
+  all=Object.entries(av.movies||{}).filter(([,entry])=>usable(entry)).map(([id,source])=>{const entry=av.cards?{...source,...av.cards[id]}:source;return {id,entry,movie:withDetails(byId.get(id)||{id:Number(id),tmdbId:id,title:entry.title},entry)}});
+  await breathe();
+  sortAll();
+  await breathe();
   const services=new Set(all.flatMap(row=>[...(row.entry.flatrate||row.entry.services||[]),...(row.entry.free||[]),...(row.entry.ads||[]),...(row.entry.rent||[]),...(row.entry.buy||[])].map(findTarget).filter(Boolean)));
   $("service").innerHTML='<option value="">すべてのサービス</option>'+TARGETS.map(s=>'<option value="'+s+'">'+s+(services.has(s)?"":"（直近データなし）")+'</option>').join("");
   note.textContent="";

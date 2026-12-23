@@ -47,9 +47,10 @@ test('the format animation draws at 3x, drops to 2x then 1x on slow devices and 
  assert.match(source,/skipNext = drawCost > 14/);
 });
 
-test('discover builds long shelves in idle batches',()=>{
+test('discover builds the rest of a long shelf only as the visitor scrolls it',()=>{
  const html=read('discover.html');
- assert.match(html,/const FIRST=30,BATCH=24/);
+ assert.match(html,/const FIRST=14,BATCH=14/);
+ assert.match(html,/grid\.onscroll=/);
  assert.match(html,/grid\.__renderToken!==token/);
 });
 

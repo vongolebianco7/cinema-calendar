@@ -52,7 +52,6 @@ body .best10Sample{width:360px;max-height:none;flex:none}
 body:has(#kindChips) .section>.sectionHead>h2{display:none}
 body:has(#kindChips) .section>.sectionHead{justify-content:flex-end;margin-bottom:4px}
 body .gTop>.wrap{max-width:1180px;padding-left:18px;padding-right:18px}
-html body #summaryView #yearHeatmap.cinelva-annual-calendar{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 html body #summaryView #yearHeatmap>.cy-month{aspect-ratio:auto!important;justify-content:flex-start;gap:10px}
 html body #summaryView #yearHeatmap .cy-month-head{min-height:0;height:auto;flex:none}
 /* 作品詳細: 関連作品のポスターが大きくなりすぎないよう4列にする */

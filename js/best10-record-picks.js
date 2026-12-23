@@ -111,6 +111,7 @@
       saved=result.add.length;
       done=saved+'本を記録しました。記録はこの端末にだけ保存されます。';
       root.dispatchEvent(new root.Event('cinelva-record-updated'));
+      if(saved)root.countUse?.('record');
     }catch(error){note.hidden=false;note.textContent='記録できませんでした：'+error.message;return;}
     paint();
     if(next)box.focus({preventScroll:true});

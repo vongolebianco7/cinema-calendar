@@ -24,7 +24,7 @@ class SupportGuidanceTests(unittest.TestCase):
             credits = (ROOT / prefix / 'credits.html').read_text(encoding='utf-8')
             self.assertIn('リアルタイムですか', credits)
             self.assertIn('網羅性は保証できません', credits)
-            self.assertIn('クラウド同期はありません', credits)
+            self.assertIn('自動バックアップをオンにすると', credits)
             self.assertIn('data-backup.html', credits)
 
 if __name__ == '__main__':

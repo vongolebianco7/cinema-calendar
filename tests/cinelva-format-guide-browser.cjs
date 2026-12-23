@@ -1,7 +1,7 @@
 const {chromium,webkit}=require('playwright'),{spawn}=require('child_process'),net=require('net'),assert=require('assert/strict'),{waitForLocalServer}=require('./helpers/local-server.cjs');
 const mockBackendApi=require('./helpers/mock-backend-api.cjs');
 // WebKit reports local data fetches cancelled by a deliberate page.goto() as pageerrors; they are not defects.
-const NAV_ABORTED_FETCH=/^[^\n]*127\.0\.0\.1:\d+\/data\/[^\s]+\.json due to access control checks\.?$/;
+const NAV_ABORTED_FETCH=/^[^\n]*(?:127\.0\.0\.1:\d+\/data\/[^\s]+\.json|cinelva-api\.vongole-bianco-7\.workers\.dev\/api\/[^\s]+) due to access control checks\.?$/;
 // 上映方式ガイド: 上映中・劇場/座席・料金タブ、判定結果の共有ボタン、海中シーンの動き。
 (async()=>{
  const listener=net.createServer();await new Promise(r=>listener.listen(0,'127.0.0.1',r));const port=listener.address().port;await new Promise(r=>listener.close(r));

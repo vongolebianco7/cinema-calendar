@@ -17,7 +17,7 @@ const {chromium,webkit}=require('playwright'),{spawn}=require('child_process'),n
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   fs.mkdirSync('artifacts/record-safety',{recursive:true});
   for(const theme of ['light','dark']){await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);await page.screenshot({path:`artifacts/record-safety/${theme}-390.png`});}
-  const wait=page.waitForEvent('download');await card.getByRole('button',{name:'バックアップを保存'}).click();const stream=await(await wait).createReadStream();let text='';for await(const c of stream)text+=c;
+  const wait=page.waitForEvent('download');await card.getByRole('button',{name:'ファイルに保存'}).click();const stream=await(await wait).createReadStream();let text='';for await(const c of stream)text+=c;
   assert.equal(await card.count(),0,'saving a backup closes the prompt');
   await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.CinelvaRecordSafety);assert.equal(await card.count(),0);
   // The site data disappears; the same file brings back current records, legacy records and the watchlist.

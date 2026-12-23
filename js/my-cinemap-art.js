@@ -316,15 +316,19 @@ function best10ShareText(){
   const lines=(artworkMovies||[]).map((m,i)=>(i+1)+'. '+artworkMovieTitle(m));
   return title+'\n'+lines.join('\n')+'\n\n#映画ベスト10 #Cinelva';
 }
-/* Counts a successful export in Cloudflare's own request analytics: one same-origin HEAD to a path that
-   serves nothing (/_m/...). Nothing about the person, list or image is sent; skipped on Do Not Track and previews. */
+/* Counts one use of My Best 10 in Cloudflare's own request analytics: one same-origin HEAD to a path that
+   serves nothing (/_m/...). Nothing about the person, list or image is sent. Skipped on Do Not Track,
+   Global Privacy Control and previews. What is counted here must stay listed in privacy.html. */
+function countUse(name){
+  try{
+    if(navigator.doNotTrack==='1'||navigator.globalPrivacyControl||location.hostname!=='cinelva.app')return;
+    fetch('/_m/best10-'+String(name).replace(/[^a-z-]/g,''),{method:'HEAD',cache:'no-store',keepalive:true,credentials:'omit'}).catch(()=>{});
+  }catch{}
+}
 function countExport(kind){
   // The image has left the page (posted, shared or saved): let the page offer the next step.
   try{window.dispatchEvent(new Event('best10-exported'))}catch{}
-  try{
-    if(navigator.doNotTrack==='1'||location.hostname!=='cinelva.app')return;
-    fetch('/_m/best10-export-'+String(kind).replace(/[^a-z-]/g,''),{method:'HEAD',cache:'no-store',keepalive:true,credentials:'omit'}).catch(()=>{});
-  }catch{}
+  countUse('export-'+kind);
 }
 function best10ShortShareText(){
   // The post announces the list; the image carries the ranking. The headline follows the title field.
@@ -429,9 +433,9 @@ async function saveArtwork(){if(!artworkReady()){document.getElementById('msg').
 async function openImageForSaving(){if(!artworkReady()){document.getElementById('msg').textContent='画像を準備中です。少し待ってからお試しください。';return}const msg=document.getElementById('msg');try{const file=artworkFile||await new Promise((resolve,reject)=>document.getElementById('artCanvas').toBlob(b=>b?resolve(new File([b],'my-cinelva.png',{type:'image/png'})):reject(new Error('encode')),'image/png'));if(navigator.canShare?.({files:[file]})&&navigator.share){await navigator.share({files:[file],title:artValue('title')});countExport('share-sheet');msg.textContent='共有メニューから「写真に保存」を選べます。';return}}catch(e){if(e.name==='AbortError')return}const dialog=document.getElementById('saveImageDialog'),image=document.getElementById('saveImagePreview');image.src=document.getElementById('artCanvas').toDataURL('image/png');if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','')}
 window.addEventListener('DOMContentLoaded',()=>{
   const s=document.createElement('script');
-  s.src='js/my-cinemap-tools.js?v=20261223-next';
+  s.src='js/my-cinemap-tools.js?v=20261224-count';
   s.defer=true;
-  s.onload=()=>{const a=document.createElement('script');a.src='js/my-cinemap-art-direction.js?v=20261223-next';a.defer=true;document.body.appendChild(a)};
+  s.onload=()=>{const a=document.createElement('script');a.src='js/my-cinemap-art-direction.js?v=20261224-count';a.defer=true;document.body.appendChild(a)};
   document.body.appendChild(s)
 });
 window.addEventListener('pagehide',()=>{if(artworkURL)URL.revokeObjectURL(artworkURL)});

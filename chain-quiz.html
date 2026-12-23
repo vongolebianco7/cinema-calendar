@@ -791,7 +791,6 @@ function drawCard(cv,ill){const W=cv.width=1080,H=cv.height=1350,c=cv.getContext
   const sp=c.createRadialGradient(x-r*.34,y-r*.4,0,x-r*.34,y-r*.4,r*.36);sp.addColorStop(0,'rgba(255,255,255,.26)');sp.addColorStop(1,'rgba(255,255,255,0)');c.beginPath();c.arc(x-r*.34,y-r*.4,r*.36,0,7);c.fillStyle=sp;c.fill()};
  for(let i=0;i<n;i++){const a0=th(i),a1=th(i+1),[x,y]=pt(a0,R),f=ring[i],mile=(i+1)%5==0;
   bead(x,y,rb,mile?GOLD:SILVER);
-  if(mile&&rb>=20){const fs=Math.round(rb*.8);c.textAlign='center';c.textBaseline='middle';c.font='800 '+fs+'px '+serif;c.fillStyle='rgba(255,246,214,.7)';c.fillText(String(i+1),x,y+rb*.05+1.5);c.fillStyle='#4a3508';c.fillText(String(i+1),x,y+rb*.05);c.textBaseline='alphabetic'}
   if(i<n-1){const [mx,my]=pt(a0+(a1-a0)/2,R);c.save();c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=8;c.shadowOffsetY=3;rstar(mx,my,Math.min(34,Math.max(5,Math.min(slot*.2,(slot-2*rb-8)/2.1))));c.restore()}}
  {const [mx,my]=pt(Math.PI/2,R);
   for(let s=-5;s<=5;s++){c.beginPath();c.moveTo(mx+s*2.4,my+40);c.quadraticCurveTo(mx+s*5.2,my+82,mx+s*6.2,my+126);c.strokeStyle=s%2?'#b02c30':'#7a1418';c.lineWidth=4.4;c.lineCap='round';c.stroke()}

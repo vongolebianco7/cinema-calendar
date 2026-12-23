@@ -12,7 +12,7 @@
       "source": "TMDB watch/providers (JustWatch)",
       "source_url": "https://developer.themoviedb.org/reference/movie-watch-providers",
       "acquisition": "official API through TMDB; no scraping",
-      "coverage": "Japan observations for configured providers; 7-day UI freshness is evaluated per movie checked_at. Successful observations become due after6days; daily capacity adapts from60 to200 with a hard cap and six-minute batch deadline, proportional to the eligible catalogue. API failures and overflow remain explicit; not a complete provider catalogue.",
+      "coverage": "Japan observations for configured providers; 7-day UI freshness is evaluated per movie checked_at. Successful observations become due after6days; daily capacity adapts from 60 to 3,000 with a hard cap and twelve-minute batch deadline, proportional to the eligible catalogue. API failures and overflow remain explicit; not a complete provider catalogue.",
       "workflow": ".github/workflows/update-movies.yml",
       "trigger": "daily 18:17 UTC and manual",
       "ui_routes": [
@@ -209,6 +209,44 @@
       ],
       "name": "映画賞",
       "count_field": "awards"
+    },
+    {
+      "status": "automated",
+      "generated_at_field": "generated_at",
+      "freshness_enforced": true,
+      "source": "TMDB API",
+      "source_url": "https://developer.themoviedb.org/",
+      "acquisition": "official API; no scraping",
+      "workflow": ".github/workflows/update-movies.yml",
+      "ui_routes": [
+        "rankings.html"
+      ],
+      "id": "rating-rankings",
+      "category": "rating-rankings",
+      "name": "評価ランキング",
+      "dataset": "data/rankings_manifest.json",
+      "max_age_hours": 240,
+      "trigger": "毎日の更新時に、前回から1週間たっていれば作り直す。",
+      "coverage": "TMDBで一定の票数を得た作品。地域・ジャンル・年代ごとに最大200作品。"
+    },
+    {
+      "status": "automated",
+      "generated_at_field": "generated_at",
+      "freshness_enforced": true,
+      "source": "TMDB API",
+      "source_url": "https://developer.themoviedb.org/",
+      "acquisition": "official API; no scraping",
+      "workflow": ".github/workflows/update-movies.yml",
+      "ui_routes": [
+        "rankings.html"
+      ],
+      "id": "rating-rankings-year",
+      "category": "rating-rankings-year",
+      "name": "今年の評価ランキング",
+      "dataset": "data/rankings_year.json",
+      "max_age_hours": 72,
+      "trigger": "毎日18:17 UTC。",
+      "coverage": "今年公開され、TMDBで一定の票数を得た作品。"
     },
     {
       "id": "editorial-features",

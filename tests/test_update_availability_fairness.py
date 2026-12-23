@@ -75,7 +75,8 @@ class WatchProviderFairnessTests(unittest.TestCase):
         budget = getattr(MODULE, 'observation_budget', lambda count: MODULE.DAILY_OBSERVATION_LIMIT)
         self.assertEqual(budget(0), 60)
         self.assertEqual(budget(1114), 186)
-        self.assertEqual(budget(10000), 320)
+        self.assertEqual(budget(10000), 1667)
+        self.assertEqual(budget(100000), 3000)
 
     def test_refresh_has_headroom_before_seven_day_display_expiry(self):
         candidates = [candidate(1), candidate(2)]

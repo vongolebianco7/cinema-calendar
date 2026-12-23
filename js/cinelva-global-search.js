@@ -110,11 +110,11 @@ function creditFilms(rows,role,directorName,featureIds){const allowed=role==='di
   function peopleHost(){let host=document.getElementById('globalSearchPeople');if(!host){host=document.createElement('section');host.id='globalSearchPeople';host.className='cinelva-people-results';document.getElementById('grid')?.before(host);}return host;}
   async function loadPeople(term){const current=++sequence,host=peopleHost();host.hidden=false;host.innerHTML='';try{const d=cache.get(normalize(term))||await personMatches(term);if(current!==sequence)return;const exact=d.people.filter(p=>normalize(p.name)===normalize(term));if(exact.length===1){history.replaceState(null,'',candidateUrl(exact[0],searchUrl));return loadProfile(Number(exact[0].id),exact[0].role);}host.innerHTML=d.people.length?'<h2>監督・キャスト</h2><div class="cinelva-people-matches">'+d.people.map(x=>'<a href="'+E(candidateUrl(x,searchUrl))+'">'+(imageUrl(x.profile_path)?'<img src="'+E(imageUrl(x.profile_path))+'" alt="" loading="lazy">':'')+'<strong>'+E(x.name)+'</strong><small>'+(x.role==='director'?'監督':'キャスト')+'</small></a>').join('')+'</div><h2>作品</h2>':d.failed?'<p>人物候補を取得できませんでした。再検索してください。</p>':'';}catch{if(current===sequence)host.textContent='人物候補を取得できませんでした。';}}
   let availPromise;
-  function loadAvail(){return availPromise||(availPromise=fetch(dataUrl('availability-lite.json')).then(r=>r.ok?r:fetch(dataUrl('availability.json'))).catch(()=>fetch(dataUrl('availability.json'))).then(r=>r.ok?r.json():null).then(d=>d?.movies||null).catch(()=>null));}
+  function loadAvail(){return availPromise||(availPromise=fetch(dataUrl('availability-tags.json')).then(r=>r.ok?r:fetch(dataUrl('availability.json'))).catch(()=>fetch(dataUrl('availability.json'))).then(r=>r.ok?r.json():null).then(d=>d?.names?{get:id=>{const row=d.movies[id],pick=at=>(row?.[at]||[]).map(n=>d.names[n]);return row&&{flatrate:pick(1),ads:pick(3)}}}:d?.movies?{get:id=>d.movies[id]}:null).catch(()=>null));}
   async function tagPersonServices(host,films){
    const map=await loadAvail();if(!map||!host.isConnected)return;
    host.querySelectorAll('.cinelva-person-films article').forEach((a,i)=>{
-    const f=films[i],row=map[String(f?.id)];if(!row||a.querySelector('.personSvc'))return;
+    const f=films[i],row=map.get(String(f?.id));if(!row||a.querySelector('.personSvc'))return;
     const names=[...new Set([].concat(row.flatrate||[],row.ads||[]).filter(x=>typeof x==='string'&&x))];if(!names.length)return;
     const d=document.createElement('div');d.className='personSvc';d.innerHTML=window.CinelvaServiceTags?window.CinelvaServiceTags.list(names.slice(0,3))+(names.length>3?'<span class="personSvcMore">+'+(names.length-3)+'</span>':''):'';
     const link=a.querySelector('a');(link||a).append(d);

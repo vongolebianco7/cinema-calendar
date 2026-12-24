@@ -104,7 +104,7 @@ test('national theater matching does not confuse AEON shops or premium109 with o
  assert.equal(D.chainForTheater('MOVIX日吉津'),'smt');assert.equal(D.chainForTheater('未知の映画館'),'');
 });
 test('national facts cover broad chains and retain actionable primary provenance and fees',()=>{
- assert.equal(data.chains.length,14);
+ assert.equal(data.chains.length,10);
  for(const c of data.chains)for(const o of c.offers){assert.ok(o.sourceUrl.startsWith('https://'));assert.ok(o.feeText);assert.ok(o.condition);assert.ok(o.steps.length>=2);assert.match(o.verifiedAt,/^2026-(10-(23|26|27|29|30)|11-(19|28)|12-(13|14))$/);}
  const now=new Date('2026-10-26T01:00:00Z');
  const r=D.guide(data,{date:'2026-12-01',chain:'tjoy'},now)[0];assert.equal(r.available.some(o=>o.id==='first'),false);assert.equal(r.publicBest.price,1000);
@@ -209,10 +209,13 @@ test('reviewed ordinary fares are theater-scoped and 109 service prices follow i
  assert.equal(byTheater.get('109シネマズ 港北'),1300);
  for(const t of ['109シネマズ 川崎','109シネマズ 湘南','109シネマズ ゆめが丘'])assert.equal(byTheater.get(t),1400);
  const ordinary=rawData.chains.flatMap(c=>c.offers.map(o=>({chain:c.id,offer:o}))).filter(x=>x.offer.id.startsWith('ordinary-'));
- assert.equal(ordinary.length,25);
+ assert.equal(ordinary.length,21);
  for(const {offer} of ordinary){assert.match(offer.sourceUrl,/^https:\/\//);assert.ok(['2026-10-23','2026-10-30','2026-11-19','2026-11-28','2026-12-13','2026-12-14','2026-12-23','2026-12-24'].includes(offer.verifiedAt));assert.equal(offer.repeatability,'recurring');assert.ok(offer.includedTheaters?.length||offer.theaterPrices?.length);for(const row of offer.theaterPrices||[])assert.match(row.sourceUrl,/^https:\/\//);}
- const kino=ordinary.find(x=>x.chain==='kino').offer;assert.equal(kino.theaterPrices.length,6);assert.ok(kino.theaterPrices.every(row=>row.price===2000));
- const tachikawa=D.regionalGuide(data,{date:'2026-10-30',prefecture:'東京都'},clock).find(c=>c.id==='kino');assert.equal(tachikawa.publicBest.price,2000);
+ // The calendar covers the main chains. Theaters of the small ones stay in the directory without a price link.
+ const small=['kino','forum','os','cinemart'];
+ assert.equal(rawData.chains.some(c=>small.includes(c.id)),false);assert.ok(rawData.regionalCoverage.every(r=>rawData.chains.some(c=>c.id===r.chain)));
+ assert.deepEqual([...new Set(rawData.directoryOnly.map(r=>r.chain))].sort(),[...small].sort());
+ for(const r of rawData.directoryOnly)for(const t of r.theaters)assert.equal(D.chainForTheater(t),'',t);
  const toho=D.regionalGuide(data,{date:'2026-10-30',prefecture:'神奈川県'},clock).find(c=>c.id==='toho');assert.equal(toho.publicBest.price,2000);assert.match(toho.publicBest.sourceUrl,/theater\/008\/price\.html$/);assert.deepEqual(toho.publicBest.applicableTheaters,['TOHOシネマズ 小田原']);
 });
 test('regional tariffs bind local inclusions and theater prices before choosing chain minimum',()=>{
@@ -222,11 +225,11 @@ test('regional tariffs bind local inclusions and theater prices before choosing 
  d.regionalCoverage[0].theaters='Expensive';assert.deepEqual(D.regionalGuide(d,{date:'2026-10-28',prefecture:'神奈川県'},regionalNow),[]);
 });
 test('reviewed regional inventory covers all prefectures and applies exact local conditions',()=>{
- const groups=data.regionalCoverage,prefs=new Set(groups.map(r=>r.prefecture));assert.equal(prefs.size,47);assert.equal(new Set(groups.map(r=>r.chain)).size,14);assert.ok(groups.reduce((n,r)=>n+r.theaters.length,0)>300);
+ const groups=data.regionalCoverage,prefs=new Set(groups.map(r=>r.prefecture));assert.equal(prefs.size,47);assert.equal(new Set(groups.map(r=>r.chain)).size,10);assert.ok(groups.reduce((n,r)=>n+r.theaters.length,0)>300);
  for(const r of groups){assert.match(r.sourceUrl,/^https:\/\//);assert.equal(r.verifiedAt,'2026-10-27');assert.ok(r.theaters.length);}
  assert.ok(data.chains.every(c=>c.offers.every(o=>o.access!=='intro'&&o.repeatability==='recurring')));
  const tokyo=D.regionalGuide(data,{date:'2026-10-28',prefecture:'東京都'},regionalNow);assert.equal(tokyo.find(c=>c.id==='109').publicBest.price,1400);
- const kanagawa=D.regionalGuide(data,{date:'2026-10-28',prefecture:'神奈川県'},regionalNow);assert.equal(kanagawa.length,8);assert.equal(kanagawa.find(c=>c.id==='109').publicBest.price,1300);
+ const kanagawa=D.regionalGuide(data,{date:'2026-10-28',prefecture:'神奈川県'},regionalNow);assert.equal(kanagawa.length,7);assert.equal(kanagawa.find(c=>c.id==='109').publicBest.price,1300);
  const okinawa=D.regionalGuide(data,{date:'2026-11-01',prefecture:'沖縄県'},regionalNow);assert.equal(okinawa.length,1);assert.equal(okinawa[0].publicBest,null);
  const monday=D.regionalGuide(data,{date:'2026-11-02',prefecture:'香川県'},regionalNow).find(c=>c.id==='aeon').publicBest;assert.equal(monday.price,1200);assert.deepEqual(monday.applicableTheaters,['イオンシネマ 綾川']);
  for(const p of prefs)assert.ok(D.regionalGuide(data,{date:'2026-10-28',prefecture:p},regionalNow).length,p);

@@ -51,8 +51,8 @@ const NAV_ABORTED_FETCH=/^[^\n]*(?:127\.0\.0\.1:\d+\/data\/[^\s]+\.json|cinelva-
   await page.evaluate(()=>{document.documentElement.dataset.theme='light'});
   await page.locator('.ratioPresets button[data-v="1"]').click();
   assert.equal(await page.locator('#ratioSliderName').innerText(),'Dolby Cinema');
-  const lefts=await page.locator('.ratioPresets button').evaluateAll(b=>b.slice(2,5).map(x=>Math.round(x.getBoundingClientRect().left)));
-  assert.equal(new Set(lefts).size,1,'IMAX 3 buttons stack in one column ('+lefts+')');
+  const tops=await page.locator('.ratioPresets button').evaluateAll(b=>b.slice(0,5).map(x=>Math.round(x.getBoundingClientRect().top)));
+  assert.equal(new Set(tops).size,1,'the normal, Dolby and three IMAX buttons share one row ('+tops+')');
   await noOverflow('aspect');
   // おすすめの判定結果: 作品詳細と同じカードに共有ボタンだけを足す。
   await page.goto(base,{waitUntil:'domcontentloaded'});

@@ -56,9 +56,9 @@ const STD = { W: 13.5, r: 2.39, D: 13, fit: .84, black: .013, peak: .80, sp: 'wa
 const F = [
   { ...STD },
   { ...STD, W: 15, fit: .9, black: 0, peak: 1.62, sp: 'atmos' },
-  { W: 19, r: 1.9, D: 15, fit: .84, black: .007, peak: 1.0, sp: 'imax6', curve: 1, soft: 1 },
-  { W: 21, r: 1.9, D: 15, fit: .855, black: .002, peak: 1.25, sp: 'imax', curve: 1 },
-  { W: 25.8, r: 1.43, D: 18, fit: .885, black: .0015, peak: 1.32, sp: 'imax', curve: 1, tall: 1 },
+  { W: 19, r: 1.9, D: 15, fit: .92, black: .007, peak: 1.0, sp: 'imax6', curve: 1, soft: 1 },
+  { W: 21, r: 1.9, D: 15, fit: .94, black: .002, peak: 1.25, sp: 'imax', curve: 1 },
+  { W: 25.8, r: 1.43, D: 18, fit: .945, black: .0015, peak: 1.32, sp: 'imax', curve: 1, tall: 1 },
   { ...STD, D: 12, peak: .94, fx: 1, seat: 1 },
   { ...STD, D: 12, peak: .94, fx: 1, seat: 2 },
   { ...STD, W: 14, D: 10.5, fit: .62, black: .004, peak: 1.06, side: 1 },
@@ -262,13 +262,13 @@ const add = m => { m.frustumCulled = false; scene.add(m); return m; };
 }
 /* スクリーン */
 const SCR = `vec3 grade(vec3 c,float pk,float bk){c*=pk;float g=dot(c,vec3(.2,.7,.1)),hi=smoothstep(1.2,1.6,pk),lo=smoothstep(1.,.8,pk);c=max(mix(vec3(g),c,1.+.08*hi-.10*lo),0.);c*=mix(1.,mix(.50,1.,smoothstep(0.,.16,g)),hi);return c+bk*vec3(.80,.95,1.);}vec3 show(vec3 c){return grade(c,peak,black);}`;
-add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2, 48, 1), hallM(`out vec2 q;uniform vec4 S;uniform float curve;void main(){q=uv;vec3 p=vec3(position.x*S.x,S.z+position.y*S.y,S.w+curve*position.x*position.x*S.x*.08);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2, 48, 1), hallM(`out vec2 q;uniform vec4 S;uniform float curve;void main(){q=uv;float b=curve*position.x*position.x*S.x*.08,k=1.+b/S.w;/* 端が手前に来ても、客席から見た縦横比が変わらないようにする */vec3 p=vec3(position.x*S.x*k,S.z*k+position.y*S.y*k,S.w+b);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
   `in vec2 q;uniform float filmy,split;${SCR}float hh(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}void main(){float fr=floor(T*18.);vec2 s=(q-.5)/vec2(1.,bar);s+=filmy*(vec2(hh(vec2(fr,1.)),hh(vec2(fr,2.)))-.5)*.0009;vec2 fw=fwidth(q)*1.2;vec2 tx=max(1./vec2(textureSize(film,0)),fwidth(q)*.62);vec3 f0=texture(film,.5+s,-.8).rgb,fa=texture(film,.5+s+vec2(tx.x,0.)).rgb,fb=texture(film,.5+s-vec2(tx.x,0.)).rgb,fc=texture(film,.5+s+vec2(0.,tx.y)).rgb,fd=texture(film,.5+s-vec2(0.,tx.y)).rgb;vec3 lo=min(f0,min(min(fa,fb),min(fc,fd))),hi=max(f0,max(max(fa,fb),max(fc,fd)));f0=clamp(f0+(f0*4.-fa-fb-fc-fd)*.24*(1.-filmy),lo*.86,hi*1.14+.002);
  vec3 c=vec3(black*.6);vec3 fin=show(f0);if(split>0.){fin=mix(grade(f0,.80,.013),fin,smoothstep(split-.0015,split+.0015,q.x));fin=mix(fin,vec3(.9),smoothstep(.0022,.0008,abs(q.x-split))*step(split,.985));}c=mix(c,fin,smoothstep(.5,.5-fw.y/bar,abs(s.y)));if(filmy>.01){float l=dot(c,vec3(.2,.7,.1));vec3 w=mix(vec3(l),c,.90)*vec3(1.07,1.0,.90);w*=.985+.03*hh(vec2(fr,3.));w*=1.+(hh(floor(q*vec2(520.,300.))+fr)-.5)*.15;
    float sx=hh(vec2(floor(T*1.7),7.));w+=vec3(.022,.020,.014)*smoothstep(.0009,.0,abs(q.x-sx-.002*sin(q.y*9.)))*step(.80,hh(vec2(floor(T*1.7),9.)));w*=1.-.30*smoothstep(.006,.002,length((q-vec2(hh(vec2(fr,4.)),hh(vec2(fr,5.))))*vec2(1.85,1.)))*step(.93,hh(vec2(fr,6.)));c=mix(c,w,filmy);}
   vec2 e=smoothstep(vec2(.5),.5-fw,abs(q-.5));o=vec4(c*mix(e.x,1.,side)*e.y,1.);}`)));
 /* スクリーンの額縁: 暗い場面でも画面の大きさがわかるよう、映像の光を受けて縁が見える */
-add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2, 48, 1), hallM(`out vec2 d;uniform vec4 S;uniform float curve;void main(){vec2 h=S.xy+.24;d=position.xy*h;vec3 p=vec3(d.x,S.z+d.y,S.w-.03+curve*position.x*position.x*S.x*.08);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2, 48, 1), hallM(`out vec2 d;uniform vec4 S;uniform float curve;void main(){vec2 h=S.xy+.24;d=position.xy*h;float b=curve*position.x*position.x*S.x*.08,k=1.+b/S.w;vec3 p=vec3(d.x*k,S.z*k+d.y*k,S.w-.03+b);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
   `in vec2 d;void main(){vec2 e=abs(d)-S.xy;e.x-=side*9.;float m=max(e.x,e.y),w=fwidth(m);if(m<-.05)discard;vec3 a=vec3(0);for(int i=0;i<6;i++)a+=E[i]/6.;a=mix(vec3(dot(a,vec3(.2,.7,.1))),a,.55);
    float inner=smoothstep(.02,.06+w,m),edge=smoothstep(.055+w,.015,abs(m-.21));float top=e.y>e.x?(d.y>0.?.75:1.25):1.;
    vec3 c=(vec3(.0045,.0048,.0055)+a*.018*exp(-m*3.))*inner*top;c+=(vec3(.0100,.0108,.0125)+a*.028)*edge*top;o=vec4(c,1.);}`)));

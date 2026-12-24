@@ -2,11 +2,6 @@
   "baseCommit": "65dc9f109d93dadba74da9e4a96695b2d91575a9",
   "note": "Literal legacy namespaces, including storage keys and events. Display rename must preserve them. Canonical record and Ocean modules stay byte-identical. Ocean was retired (#239 P0-02): its files were removed and the original record API is preserved byte-for-byte as tests/fixtures/legacy-viewing-records.js.",
   "namespaces": {
-    "critic.html": [
-      "cinemap-brand-image-v3",
-      "cinemap-brand-v1",
-      "cinemap-critic-unlocked-"
-    ],
     "index.html": [
       "cinema-theater-prefecture",
       "cinemaNow.active",

@@ -21,23 +21,6 @@ const fixture = {
   related:[{id:'ci-related-1',tmdbId:'ci-related-1',title:'CI Related Film',year:2025,score:7.8,genres:['ドラマ'],cast:[],countries:['日本'],director:'Director B',availability:{},dna:emptyDna,related:[],director_works:[]}],
   director_works:[{id:'ci-director-1',tmdbId:'ci-director-1',title:'CI Director Work',year:2024,score:7.7,genres:['ドラマ'],cast:[],countries:['日本'],director:'Director A',availability:{},dna:emptyDna,related:[],director_works:[]}],
 };
-const criticEvidence={films:{
-  'ci-fixture-1':{
-    title:'CI Fixture Film',year:2026,
-    sources:[
-      {id:'s1',name:'Source One',url:'https://example.com/review/1'},
-      {id:'s2',name:'Source Two',url:'https://example.org/review/2'},
-      {id:'s3',name:'Source Three',url:'https://example.net/review/3'},
-    ],
-    overview:{text:'複数の実在出典を整理したCI用要約。',sourceIds:['s1','s2','s3']},
-    positive:[],divided:[],stances:[],
-  },
-  'ci-sparse':{
-    title:'CI Sparse Film',year:2026,
-    sources:[{id:'s4',name:'Sparse Source',url:'https://example.com/review/sparse'}],
-    positive:[],divided:[],stances:[],
-  },
-}};
 
 const browser=await browserType.launch();
 const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3});
@@ -51,7 +34,6 @@ await context.route('**/api/movie-detail?*',async route=>{
   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({movie})});
 });
 await context.route('**/api/movies*',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({results:[],movies:[]})}));
-await context.route('**/data/critic_evidence.json*',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(criticEvidence)}));
 const rows=[];
 const emit=(id,points,pass,details='',earned=pass?points:0)=>recordMetric(rows,{id,status:pass?'pass':'fail',earned,browser:browserName,details});
 
@@ -86,7 +68,7 @@ async function bodyText(page){return (await page.locator('body').innerText().cat
   const page=await context.newPage();await page.addInitScript(()=>localStorage.clear());
   const errors=attachPageErrorCollector(page),detailLoaded=await openFixture(page);
   const metadata=detailLoaded&&await page.locator('#detail').innerText().then(t=>t.includes('2026')&&t.includes('ドラマ')).catch(()=>false);
-  emit('DETAIL-01',.5,detailLoaded,`fixture detail loaded=${detailLoaded}`);emit('DETAIL-02',.5,metadata,`essential metadata=${metadata}`);
+  emit('DETAIL-01',.5,detailLoaded,`fixture detail loaded=${detailLoaded}`);emit('DETAIL-02',1,metadata,`essential metadata=${metadata}`);
   const control=recordSelector(page),controlVisible=(await control.count())>0&&await control.isVisible().catch(()=>false);
   emit('DETAIL-03',1,controlVisible,'rating/record control on detail');
   let setRating=false,immediate=false,saved=false,persisted=false,changed=false,myReflected=false;
@@ -109,28 +91,9 @@ async function bodyText(page){return (await page.locator('body').innerText().cat
   const page=await context.newPage(),errors=attachPageErrorCollector(page),detailLoaded=await openFixture(page),related=page.locator('.relatedWork').first();
   const relatedUsable=detailLoaded&&(await related.count())>0&&await related.isVisible().catch(()=>false);emit('DETAIL-08',1,relatedUsable,'related-work control usable');
   let relatedOpened=false;if(relatedUsable){await related.click();relatedOpened=((await page.locator('#detail h2').textContent().catch(()=>''))||'').includes('CI Related Film');}
-  emit('DETAIL-09',1,relatedOpened,'related work opens correct detail');emit('FLOW-RELATED',5,relatedUsable&&relatedOpened&&errors.length===0,JSON.stringify({relatedUsable,relatedOpened,errors}),(relatedUsable?2:0)+(relatedOpened?3:0));
+  emit('DETAIL-09',2,relatedOpened,'related work opens correct detail');emit('FLOW-RELATED',7.5,relatedUsable&&relatedOpened&&errors.length===0,JSON.stringify({relatedUsable,relatedOpened,errors}),(relatedUsable?3:0)+(relatedOpened?4.5:0));
   await openFixture(page);const person=page.locator('.infoPerson').first();let personOpened=false;if((await person.count())>0){await person.click();await page.waitForLoadState('domcontentloaded');personOpened=/\/search\.html\?[^#]*type=person/.test(page.url());}
-  emit('DETAIL-10',1,personOpened,'creator navigation enters discover person mode');emit('FLOW-PERSON',5,personOpened&&errors.length===0,JSON.stringify({personOpened,errors}),personOpened?5:0);await page.close();
-}
-
-// Evidence-backed critic CTA on detail.
-{
-  const page=await context.newPage(),loaded=await openFixture(page);await page.waitForTimeout(250);const cta=page.locator('.criticPreviewCta').first();
-  const criticCta=loaded&&(await cta.count())>0&&await cta.isVisible().catch(()=>false)&&((await cta.getAttribute('href'))||'').includes('critic.html?id=');emit('DETAIL-11',.5,criticCta,'critic CTA handles evidence-backed fixture');await page.close();
-}
-
-// Critic -> verified source + sparse-evidence truthfulness.
-{
-  const page=await context.newPage(),errors=attachPageErrorCollector(page);
-  await page.goto(`${base}/critic.html?id=ci-fixture-1&search=CI%20Fixture%20Film`,{waitUntil:'domcontentloaded'});await page.waitForSelector('h1',{timeout:5000}).catch(()=>{});
-  const richLoaded=((await page.locator('h1').textContent().catch(()=>''))||'').includes('CI Fixture Film');
-  const unlock=page.locator('#unlock');let unlocked=false;if((await unlock.count())>0){await unlock.click();unlocked=await page.locator('#evidence').isVisible().catch(()=>false);}else unlocked=await page.locator('#evidence').isVisible().catch(()=>false);
-  const links=page.locator('.sources a'),linkCount=await links.count(),firstHref=linkCount?await links.first().getAttribute('href'):'';const sourceCorrect=linkCount>=3&&firstHref==='https://example.com/review/1';
-  emit('CRIT-02',.5,sourceCorrect,'verified critic source links are usable');
-  await page.goto(`${base}/critic.html?id=ci-sparse&search=CI%20Sparse%20Film`,{waitUntil:'domcontentloaded'});await page.waitForTimeout(150);const sparseText=await bodyText(page),sparseHonest=sparseText.includes('まだ掲載していません')&&!sparseText.includes('賛否の傾向');
-  emit('CRIT-04',.5,sparseHonest,'sparse evidence explicitly stays insufficient');
-  const earned=(richLoaded?1:0)+(unlocked?1:0)+(sourceCorrect?2:0)+(sparseHonest?1:0),pass=earned===5&&errors.length===0;emit('FLOW-CRITIC',5,pass,JSON.stringify({richLoaded,unlocked,sourceCorrect,sparseHonest,errors}),earned);await page.close();
+  emit('DETAIL-10',2,personOpened,'creator navigation enters discover person mode');emit('FLOW-PERSON',7.5,personOpened&&errors.length===0,JSON.stringify({personOpened,errors}),personOpened?7.5:0);await page.close();
 }
 
 // Fresh-user operability.
@@ -165,7 +128,7 @@ async function bodyText(page){return (await page.locator('body').innerText().cat
   await scenario('minimal detail title','search.html?id=ci-minimal&search=CI%20Minimal%20Film',async p=>(await bodyText(p)).includes('CI Minimal Film'));
   await scenario('unknown availability','search.html?id=ci-minimal&search=CI%20Minimal%20Film',async p=>(await bodyText(p)).includes('配信情報を確認できていません'));
   await scenario('no related titles','search.html?id=ci-no-related&search=CI%20No%20Related%20Film',async p=>(await bodyText(p)).includes('関連作品の情報はまだありません'));
-  await scenario('empty critic evidence','critic.html?id=ci-none&search=CI%20None',async p=>(await bodyText(p)).includes('まだ掲載していません'));
+  await scenario('search without results','search.html?search=CI%20None',async p=>(await bodyText(p)).trim().length>20);
   await scenario('corrupt legacy local storage','my-cinemap.html',async p=>(await bodyText(p)).trim().length>20,()=>localStorage.setItem('cinemap-corrupt-test','{broken-json'));
   await scenario('HTTP 500 detail error','search.html?id=ci-error-500&search=CI%20Error',async p=>(await bodyText(p)).includes('作品情報を取得できませんでした'));
   await scenario('detail request timeout','search.html?id=ci-error-timeout&search=CI%20Timeout',async p=>(await bodyText(p)).includes('作品情報を取得できませんでした'));

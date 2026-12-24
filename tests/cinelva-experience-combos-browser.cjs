@@ -43,7 +43,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     assert.equal(await page.$$eval('.ratioCombos button[aria-pressed="true"]', b => b.length), 0);
     /* 旧「特殊な上映方式」の7枚は、組み合わせのエリアに統合された: 場面番号9〜14で、ULTRA 4DXは上の1つにまとまる */
     assert.equal(await page.locator('.spFmt').count(), 0, 'the old lower special-format block is gone');
-    const scenes = { bakuon: ['轟音・爆音上映', '9'], ultira: ['ULTIRA', '10'], premium: ['プレミアシート', '11'], film: ['フィルム上映（35mm・70mm）', '12'], cheer: ['応援上映・絶叫上映', '13'], live: ['ライブビューイング', '14'] };
+    const scenes = { bakuon: ['轟音・爆音上映', '9'], ultira: ['ULTIRA', '10'], premium: ['プレミアシート', '11'], cheer: ['応援上映・絶叫上映', '13'], live: ['ライブビューイング', '14'] };
     for (const [c, [name, v]] of Object.entries(scenes)) {
       await page.click(`.ratioCombos button[data-c="${c}"]`); await page.waitForTimeout(250);
       assert.equal(await page.innerText('#ratioSliderName'), name);

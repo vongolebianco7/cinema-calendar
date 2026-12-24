@@ -9,8 +9,9 @@ const forced = window.__cinelvaTheater === 'on', reduce = matchMedia('(prefers-r
 /* 自動テストはこれまでの図で確認し、劇場は forced で個別に確認する */
 if (!forced && (navigator.webdriver || (reduce && !/Windows/.test(navigator.userAgent)))) return;
 try { if (!forced && sessionStorage.getItem('cinelvaTheater') === 'off') return; } catch (e) { /* 保存できなくても続ける */ }
+let R = null, A = null, ended = false;
 const view = document.createElement('div');
-view.className = 'thView'; view.setAttribute('role', 'img'); view.setAttribute('aria-label', '客席から見た劇場。スクリーンに海中や宇宙の映像が映る');
+view.className = 'thView'; view.setAttribute('role', 'img'); view.setAttribute('aria-label', '客席から見た劇場。スクリーンに海中や空の映像が映る');
 const gl = (() => { try { return document.createElement('canvas').getContext('webgl2', { antialias: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !forced }); } catch (e) { return null; } })();
 if (!gl || !gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) return;
 view.innerHTML = '<p class="thCap"></p><p class="thLoad">読み込み中</p>';
@@ -18,18 +19,29 @@ const snd = document.createElement('button'), blowB = document.createElement('bu
 snd.type = blowB.type = 'button'; snd.className = 'thSnd'; blowB.className = 'thBlow'; snd.textContent = '音を出す'; snd.setAttribute('aria-pressed', 'false'); snd.hidden = blowB.hidden = true; view.append(snd, blowB);
 /* 映す場面の切り替え */
 const scenes = document.createElement('div'); scenes.className = 'thScenes'; scenes.setAttribute('role', 'group'); scenes.setAttribute('aria-label', '映す場面'); scenes.hidden = true;
-scenes.innerHTML = '<button type="button" data-s="sea">海中</button><button type="button" data-s="space">宇宙</button>'; view.append(scenes);
+scenes.innerHTML = '<button type="button" data-s="sea">海中</button><button type="button" data-s="ride">飛行</button>'; view.append(scenes);
 presets.before(view);
-let R = null, A = null, ended = false;
 /* 続けられないときは、これまでの図に戻す */
 function giveUp(remember) {
-  if (ended) return; ended = true; root.classList.remove('theaterOn'); view.remove();
+  if (ended) return; ended = true; root.classList.remove('theaterOn'); view.remove(); views.remove();
   if (remember) try { sessionStorage.setItem('cinelvaTheater', 'off'); } catch (e) { /* 保存できなくても続ける */ }
   try { if (A) A.c.close(); } catch (e) { /* 既に閉じている */ }
   try { if (R) R.dispose(); } catch (e) { /* 既に失われている */ }
 }
 const format = () => Number(stage.dataset.v) || 0;
 root.classList.add('theaterOn');
+/* 「体感」は客席からの劇場、「図解」は画角とスピーカー配置の図。どちらを見るかは覚えておく */
+const views = document.createElement('div'); views.className = 'thViews'; views.setAttribute('role', 'group'); views.setAttribute('aria-label', '見せ方');
+views.innerHTML = '<button type="button" data-w="theater">劇場で体感</button><button type="button" data-w="diagram">図解</button>';
+function show(w, keep) {
+  root.classList.toggle('theaterOn', w === 'theater'); views.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.w === w)));
+  if (A && A.on) { if (w === 'theater') A.c.resume(); else A.c.suspend(); }
+  if (keep) try { sessionStorage.setItem('cinelvaTheaterView', w); } catch (e) { /* 保存できなくても続ける */ }
+  dispatchEvent(new Event('resize'));
+}
+views.onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.w, true); };
+view.before(views);
+try { if (sessionStorage.getItem('cinelvaTheaterView') === 'diagram') show('diagram'); else show('theater'); } catch (e) { show('theater'); }
 const script = src => new Promise((ok, ng) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ng; document.head.append(s); });
 const near = new IntersectionObserver(e => { if (!e[e.length - 1].isIntersecting) return; near.disconnect(); script('/js/vendor/three-r159.min.js').then(start).catch(() => giveUp()); }, { rootMargin: '500px 0px' });
 near.observe(view);
@@ -56,7 +68,7 @@ const F = [
   { ...STD, live: 1 },
   { ...STD, W: 14, D: 10.5, fit: .62, black: .006, peak: .95, side: 1, sp: 'atmos' }
 ];
-let shown = 'sea', space = null, asked = null, cur = format(), blow = false, T = 20, call = 99, nextCall = 22, since = 0;
+let shown = 'sea', ride = null, asked = null, cur = format(), blow = false, T = 20, call = 99, nextCall = 22, since = 0;
 const upscale = () => document.querySelector('#imax-upscale [data-blow="' + (blow ? 0 : 1) + '"]');
 function label() {
   const f = F[cur], big = f.curve && blow;
@@ -65,16 +77,16 @@ function label() {
   scenes.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === shown)));
   scenes.hidden = !!F[cur].live || snd.hidden;
 }
-const inSpace = () => shown === 'space' && space && !F[cur].live;
-/* 宇宙の素材は、選ばれたときに初めて読み込む */
-function toSpace() {
-  asked = asked || script('/js/cinelva-theater-space.js?v=20261224b').then(() => window.CinelvaTheaterSpace({ THREE, load, mat, val, noise, pass }));
-  return asked.then(x => { space = x; });
+const inRide = () => shown === 'ride' && ride && !F[cur].live;
+/* 飛行の素材は、選ばれたときに初めて読み込む */
+function toRide() {
+  asked = asked || script('/js/cinelva-theater-ride.js?v=20261224').then(() => window.CinelvaTheaterRide({ THREE, R, load, mat, val, noise, pass }));
+  return asked.then(x => { ride = x; });
 }
 scenes.onclick = e => {
   const b = e.target.closest('button'); if (!b || b.dataset.s === shown) return; const go = () => { shown = b.dataset.s; dip = 1; since = 0; nextCall = T + .8; label(); };
-  if (b.dataset.s === 'sea' || space) { go(); return; }
-  b.classList.add('wait'); toSpace().then(go).catch(() => { asked = null; }).finally(() => b.classList.remove('wait'));
+  if (b.dataset.s === 'sea' || ride) { go(); return; }
+  b.classList.add('wait'); toRide().then(go).catch(() => { asked = null; }).finally(() => b.classList.remove('wait'));
 };
 /* 方式と「拡大上映」の選択は、これまでの図と同じ場所から受け取る */
 function sync() {
@@ -84,7 +96,7 @@ function sync() {
 new MutationObserver(sync).observe(stage, { attributes: true, subtree: true, attributeFilter: ['data-v', 'aria-pressed'] });
 blowB.onclick = () => upscale()?.click();
 const legacyUpscale = window.showUpscale;
-if (legacyUpscale) window.showUpscale = () => { legacyUpscale(); if (!ended) view.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+if (legacyUpscale) window.showUpscale = () => { legacyUpscale(); if (!ended && root.classList.contains('theaterOn')) view.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
 label();
 
 /* ---------- 描画の土台 ---------- */
@@ -210,7 +222,7 @@ const bitsM = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: fu,
     else if(k<2.5)o=vec4(vec3(.40,.70,.80)*a*smoothstep(1.,.2,r)*.55,0.);
     else o=vec4(vec3(.30,.70,.90)*a*(smoothstep(1.,.88,r)*(.55+.45*smoothstep(.5,.95,r)))*smoothstep(.95,.2,pp.y),0.);}}` });
 const bitsMesh = new THREE.Mesh(bits, bitsM), bitsScene = new THREE.Scene(); bitsMesh.frustumCulled = false; bitsScene.add(bitsMesh);
-function shoot(target, x0, x1, y0, y1) { if (inSpace()) { space.shoot(target, x0, x1, y0, y1); return; } fu.span.value.set(x0, x1, y0, y1); pass(raysM, rays); target.texture.generateMipmaps = false; pass(filmM, target); target.texture.generateMipmaps = true; R.setRenderTarget(target); bitsMesh.visible = !fu.live.value; R.render(bitsScene, qc); }
+function shoot(target, x0, x1, y0, y1) { if (inRide()) { ride.shoot(target, x0, x1, y0, y1); return; } fu.span.value.set(x0, x1, y0, y1); pass(raysM, rays); target.texture.generateMipmaps = false; pass(filmM, target); target.texture.generateMipmaps = true; R.setRenderTarget(target); bitsMesh.visible = !fu.live.value; R.render(bitsScene, qc); }
 
 /* ---------- 劇場 ---------- */
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(80, 1, .05, 90);
@@ -266,15 +278,15 @@ const ROWS = 15, PITCH = 1.12, RISE = .40, EYE = .40;
 /* 4DXとMX4Dの座席: 4席ひと組の台ごと傾く。列の間隔も広い */
 {
   const g = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(1, 1)), a = []; for (let r = 11; r >= 1; r--) for (let b = -3; b <= 3; b++) a.push(b * 3.62 + .40, r); g.setAttribute('at', new THREE.InstancedBufferAttribute(new Float32Array(a), 2)); g.instanceCount = a.length / 2;
-  moveSeats = add(new THREE.Mesh(g, hallM(`in vec2 at;out vec3 P;out vec2 t;flat out vec2 id;uniform vec4 S,room;uniform float fx,T,jolt,kind;void main(){id=at;float w=3.2,h=1.22;vec2 l=vec2((uv.x-.5)*w,uv.y*h);t=vec2(uv.x*4.,l.y/.96);
+  moveSeats = add(new THREE.Mesh(g, hallM(`in vec2 at;out vec3 P;out vec2 t;flat out vec2 id;uniform vec4 S,room;uniform float fx,T,jolt,kind;void main(){float bx=kind>2.5?1.5:1.;id=at;float w=3.2*bx,h=kind>2.5?1.44:1.22;vec2 l=vec2((uv.x-.5)*w,uv.y*h);t=vec2(uv.x*4.,l.y/(kind>2.5?1.42:.96));
     float ph=at.y*.10,a=fx*(kind<1.5?.075*sin(T*2.1+ph):.055*sin(T*1.7+ph)+jolt*.012*sin(T*31.));float lift=fx*(kind<1.5?.06*sin(T*3.7+ph):.03*sin(T*2.9+ph)+jolt*.05);
-    l.y-=.1;l=mat2(cos(a),sin(a),-sin(a),cos(a))*l;vec3 p=vec3(at.x+l.x,-1.2-${EYE}-.5*at.y+l.y+.06+lift,-1.4*at.y-.10);if(p.z<S.w+2.4||abs(at.x)>room.x-1.75)p*=0.;P=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+    l.y-=.1;l=mat2(cos(a),sin(a),-sin(a),cos(a))*l;vec3 p=vec3((at.x-.40)*bx*(kind>2.5?.915:1.)+(kind>2.5?0.:.40)+l.x,-1.2-${EYE}-.5*at.y+l.y+.06+lift,-1.4*at.y-.10);if(p.z<S.w+2.4||abs(p.x)>room.x+(kind>2.5?2.:-.1)||abs(at.x)>room.x-(kind>2.5?-1.:1.75))p*=0.;P=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
   `in vec3 P;in vec2 t;flat in vec2 id;uniform sampler2D seat4;uniform float kind,jolt;float h1(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
-   void main(){float k=floor(t.x),R0=id.y;vec2 f=vec2(fract(t.x),t.y),u=vec2(f.x,1.-f.y);float lod=max(0.,2.4-R0*.9),L=max(lod,log2(max(fwidth(t.y)*768.,1.))-.3);
+   void main(){if(abs(P.x)>room.x-.15)discard;float k=floor(t.x),R0=id.y;vec2 f=vec2(fract(t.x),t.y),u=vec2(f.x,1.-f.y);float lod=max(0.,2.4-R0*.9),L=max(lod,log2(max(fwidth(t.y)*768.,1.))-.3);
     vec4 s=f.y<1.?textureLod(seat4,vec2(t.x,u.y),L):vec4(0);float al=smoothstep(.25,.75,s.a);if(t.x<.02||t.x>3.98)al*=step(.4,u.y);
     float up=al*(1.-(u.y>.02?smoothstep(.25,.75,textureLod(seat4,vec2(t.x,u.y-.014-.005*lod),L+.7).a):0.));
-    vec3 l=lit(P,vec3(0.,.55,-.83)),lb=lit(P,vec3(0.,.98,-.2));float lum=pow(s.g/max(s.a,.01),2.2);vec3 c=(l*(lum*2.6+.003)+lb*up*.20)*(kind>2.5?vec3(2.1,.95,.80):vec3(1.))+s.b/max(s.a,.01)*vec3(.10,.42,.75)*(.25+.5*surge);
-    float who=h1(vec2(k+id.x*7.,R0*3.1));if(who<.45&&(R0>1.5||abs(P.x)>1.6)){vec2 h=(vec2(f.x-.5+(who-.2)*.12,t.y-1.035))*vec2(.8,.86);float r=length(h*vec2(1.,.82));float sf=.006+.012*lod;float m=smoothstep(.108+sf,.108-sf,r)*(1.-al);float rim=smoothstep(.070,.108,r)*smoothstep(-.03,.09,h.y);c=mix(l*.007+lb*rim*.11,c,al/max(al+m,.001));al=max(al,m);}
+    vec3 l=lit(P,vec3(0.,.55,-.83)),lb=lit(P,vec3(0.,.98,-.2));float lum=pow(s.g/max(s.a,.01),2.2);vec3 c=(l*(lum*2.6+.003)+lb*up*.20)*(kind>2.5?vec3(1.75,1.02,.82):vec3(1.))+s.b/max(s.a,.01)*(kind>2.5?vec3(1.,.52,.20)*.16:vec3(.10,.42,.75)*(.25+.5*surge));
+    float who=h1(vec2(k+id.x*7.,R0*3.1));if(kind<2.5&&who<.45&&(R0>1.5||abs(P.x)>1.6)){vec2 h=(vec2(f.x-.5+(who-.2)*.12,t.y-1.035))*vec2(.8,.86);float r=length(h*vec2(1.,.82));float sf=.006+.012*lod;float m=smoothstep(.108+sf,.108-sf,r)*(1.-al);float rim=smoothstep(.070,.108,r)*smoothstep(-.03,.09,h.y);c=mix(l*.007+lb*rim*.11,c,al/max(al+m,.001));al=max(al,m);}
     if(al<.5)discard;o=vec4(c,1.);}`, { side: THREE.DoubleSide })));
 }
 /* 通路の足元灯 */
@@ -322,23 +334,23 @@ const endM = mat(`uniform sampler2D t,a,b;uniform float T,dip;uniform vec2 px;fl
 /* ---------- 音: 本物のザトウクジラの歌(米国立公園局がグレイシャー湾で録音、パブリックドメイン)と、海の響き・泡 ---------- */
 let wavs = null;
 function audio() {
-  wavs = Object.fromEntries(['whale0', 'whale1', 'whale2', 'whale3', 'bubble0', 'bubble1', 'pad0', 'pad1', 'pad2', 'pad3', 'bell0', 'bell1', 'bell2', 'bell3'].map(f => [f, fetch('/assets/theater/' + f + '.mp3').then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null)]));
+  wavs = Object.fromEntries(['whale0', 'whale1', 'whale2', 'whale3', 'bubble0', 'bubble1', 'whoosh0', 'whoosh1', 'whoosh2', 'air'].map(f => [f, fetch('/assets/theater/' + f + '.mp3').then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null)]));
   const c = new (window.AudioContext || window.webkitAudioContext)(), sr = c.sampleRate, out = c.createGain(), comp = c.createDynamicsCompressor(), rev = c.createConvolver(), wet = c.createGain(), ir = c.createBuffer(2, sr * 5, sr);
   /* 海の中らしい、長く暗い残響 */
   for (let k = 0; k < 2; k++) { const x = ir.getChannelData(k); let y = 0; for (let i = 0; i < x.length; i++) { const t = i / sr; y += ((Math.random() * 2 - 1) - y) * (.30 * Math.exp(-t * 1.3) + .03); x[i] = y * Math.exp(-t * 1.05) * Math.min(1, t * 12); } }
   comp.threshold.value = -14; comp.ratio.value = 3; rev.buffer = ir; wet.gain.value = .5; out.gain.value = .8; const bass = c.createBiquadFilter(); bass.type = 'lowshelf'; bass.frequency.value = 220; out.connect(bass).connect(comp).connect(c.destination); rev.connect(wet).connect(out);
   const pan = () => { const p = c.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = 6; p.rolloffFactor = .45; p.connect(out); return p; };
   A = { c, out, bass, rev, on: true, b: {}, whale: { p: pan() }, bub: { p: pan() }, nextBub: T + 1.5, n: 0 };
-  for (const [k, p] of Object.entries(wavs)) p.then(x => x && new Promise((ok, ng) => c.decodeAudioData(x.slice(0), ok, ng))).then(x => { if (!x) return; A.b[k] = x; if (k === 'whale0') sing(); }).catch(() => {});
+  for (const [k, p] of Object.entries(wavs)) p.then(x => x && new Promise((ok, ng) => c.decodeAudioData(x.slice(0), ok, ng))).then(x => { if (!x) return; A.b[k] = x; if (k === 'whale0' && !inRide()) sing(); if (k === 'air') { const n = c.createBufferSource(), g = c.createGain(); g.gain.value = 0; n.buffer = x; n.loop = true; n.connect(g).connect(A.bub.p); n.start(); A.air = g; } }).catch(() => {});
 }
 const place = (v, x, y, z) => { if (v.p.positionX) { v.p.positionX.value = x; v.p.positionY.value = y; v.p.positionZ.value = z; } else v.p.setPosition(x, y, z); };
 function clip(k, rate, dry, wetness, to) { const x = A && A.on && A.b[k]; if (!x) return; const n = A.c.createBufferSource(), g = A.c.createGain(), w = A.c.createGain(); n.buffer = x; n.playbackRate.value = rate; g.gain.value = dry; w.gain.value = wetness; n.connect(g).connect(to.p); n.connect(w).connect(A.rev); n.start(); }
-function sing() { if (inSpace()) { chord(); return; } if (A && !F[cur].live) clip('whale' + (A.n++ % 4), .74 + Math.random() * .08, .85, .55, A.whale); }
-/* 宇宙: 静かな和音が正面で広がり、澄んだ音が宇宙ステーションと一緒に動く */
-let chordNo = 0; function chord() { if (!A) return; const k = chordNo++ % 4; clip('pad' + k, 1, .55, .35, A.bub); clip('bell' + k, 1, .55, .5, A.whale); }
-function bubbles() { if (!F[cur].live && !inSpace()) clip('bubble' + (Math.random() < .5 ? 0 : 1), .82 + Math.random() * .12, .20, .05, A.bub); }
+function sing() { if (inRide()) { whoosh(); return; } if (A && !F[cur].live) clip('whale' + (A.n++ % 4), .74 + Math.random() * .08, .85, .55, A.whale); }
+/* 飛行: 風を切る音が、左右と頭上を通り過ぎる */
+let passNo = 0; function whoosh() { if (!A) return; const k = passNo++ % 3; clip('whoosh' + k, .9 + Math.random() * .25, .55, .10, A.whale); }
+function bubbles() { if (!F[cur].live && !inRide()) clip('bubble' + (Math.random() < .5 ? 0 : 1), .82 + Math.random() * .12, .20, .05, A.bub); }
 snd.onclick = () => { if (!A) { audio(); nextCall = T + 9; call = 0; } else A.on = !A.on; A.on ? A.c.resume() : A.c.suspend(); snd.textContent = A.on ? '音を止める' : '音を出す'; snd.setAttribute('aria-pressed', String(A.on)); };
-document.addEventListener('visibilitychange', () => { if (A && A.on) document.hidden ? A.c.suspend() : A.c.resume(); });
+document.addEventListener('visibilitychange', () => { if (A && A.on && root.classList.contains('theaterOn')) document.hidden ? A.c.suspend() : A.c.resume(); });
 
 /* ---------- 毎コマ ---------- */
 const penPoints = scene.children.find(m => m.userData.pens);
@@ -366,7 +378,7 @@ function step(dt) {
   /* MX4Dは短く突き上げる。4DXは静かに2回だけ光る */
   const beat = (T * .42) % 1; jolt = seatNow === 2 && !calm ? Math.exp(-beat * 9) + (beat > .16 ? .8 * Math.exp(-(beat - .16) * 11) : 0) : 0;
   strobe = seatNow && seatNow < 3 && !calm ? .9 * Math.exp(-(((call - .5) / .07) ** 2)) + .7 * Math.exp(-(((call - .95) / .07) ** 2)) : 0;
-  call += dt; if (T > nextCall) { call = 0; nextCall = T + (inSpace() ? 9 : 12 + Math.random() * 4); sing(); }
+  call += dt; if (T > nextCall) { call = 0; nextCall = T + (inRide() ? 2.6 + Math.random() * 1.8 : 12 + Math.random() * 4); sing(); }
   if (A && A.on && T > A.nextBub) { A.nextBub = T + 5.5 + Math.random() * 1.5; bubbles(); }
   yaw += (vy - yaw) * (1 - Math.exp(-dt * 9)); pitch += (vp - pitch) * (1 - Math.exp(-dt * 9)); if (!held) { vy *= Math.exp(-dt * .8); vp *= Math.exp(-dt * .8); }
 }
@@ -377,22 +389,22 @@ function draw() {
   hu.bar.value = st.bar; hu.black.value = st.black; hu.peak.value = st.peak; hu.curve.value = st.curve; hu.side.value = st.side; hu.fx.value = fxs; hu.led.value = st.led; hu.T.value = T; fu.T.value = T; fu.surge.value = voice; fu.live.value = F[cur].live || 0; normalSeats.visible = !seatNow; moveSeats.visible = !!seatNow; hu.kind.value = seatNow; hu.jolt.value = jolt;
   { const c = seatNow === 2 ? [[.030, .045, .09], [.075, .03, .05], [.03, .075, .055]][Math.floor(T / 9) % 3] : [.07, .075, .085]; hu.strobe.value.set(...c).multiplyScalar(strobe * fxs); }
   /* クジラ: ふだんは漂い、ScreenXでは右の壁から正面を通って左の壁へ抜ける */
-  const s = Math.min(1, since / 15), home = 368 / 1500 + .030 * Math.sin(T * .16), pass_ = 1.25 - 1.95 * ((since / 26) % 1), x = home * (1 - st.side) + pass_ * st.side, craft = inSpace() ? space.frame(T, st.side, since) : 0;
+  const s = Math.min(1, since / 15), home = 368 / 1500 + .030 * Math.sin(T * .16), pass_ = 1.25 - 1.95 * ((since / 26) % 1), x = home * (1 - st.side) + pass_ * st.side, craft = inRide() ? ride.frame(T, st.side, since) : 0;
   fu.wp.value.set(x, .002 + .012 * Math.sin(T * .45) + st.side * .20, 1 + .03 * Math.sin(T * .12) + st.side * .12);
   const half = .5 * 1.43 / Math.max(1.43, Math.min(2.39, st.r / st.bar)), cy = .5 - (.5 - half) * .10;
   fit(); shoot(film, 0, 1, cy - half, cy + half);
   if (st.side > .02) { shoot(sideL, -.8, 0, cy - half, cy + half); shoot(sideR, 1, 1.8, cy - half, cy + half); }
   /* 音の位置と光るスピーカー。Atmosは1台ずつ、ほかは同じ側の壁がまとめて鳴る */
-  const kind = F[cur].sp, one = kind === 'atmos', a = st.side > .5 ? (.5 - Math.min(1, Math.max(0, ((inSpace() ? craft - .33 : x) + .33 + .8) / 2.6))) * -Math.PI : T * .62, up = kind === 'wall' || kind === 'imax6' ? 0 : Math.max(0, Math.sin(T * .8)), sx = Math.sin(a) * rw, sz = -st.D * .45 + Math.cos(a) * st.D * .42, hy = hu.room.value.y, sy = 1.5 + up * (hy - 1.5), lay = LAY[kind], src = new V3(sx, sy, sz); let snap = null, best = 1e9;
+  const kind = F[cur].sp, one = kind === 'atmos', a = st.side > .5 ? (.5 - Math.min(1, Math.max(0, ((inRide() ? craft - .33 : x) + .33 + .8) / 2.6))) * -Math.PI : T * .62, up = kind === 'wall' || kind === 'imax6' ? 0 : Math.max(0, Math.sin(T * .8)), sx = Math.sin(a) * rw, sz = -st.D * .45 + Math.cos(a) * st.D * .42, hy = hu.room.value.y, sy = 1.5 + up * (hy - 1.5), lay = LAY[kind], src = new V3(sx, sy, sz); let snap = null, best = 1e9;
   halo.forEach((m, i) => { const p = lay[i]; m.visible = !!p; if (!p) return; const top = p[1] === 1; m.position.set(p[0] * (rw - .12), top ? hy - .15 : st.side > .5 ? Math.min(yc + hh + .5, hy - .3) : Math.min(hy - 1.4, 2.4), -p[2] * st.D); m.u.sz.value = kind.startsWith('imax') ? 6 : 4 + 3 * (F[cur].loud || 0);
     const d = m.position.distanceToSquared(src); if (d < best) { best = d; snap = m.position; }
     const lvl = (1 + (F[cur].loud || 0)) * (one ? Math.exp(-d / 9) : kind.startsWith('imax') ? Math.exp(-d / 60) : .6 * Math.max(0, .5 + .5 * p[0] * Math.sin(a)) ** 2); m.u.e.value = lvl * (.22 + .55 * (F[cur].loud || 0) + .95 * voice); m.u.ph.value = T * .55 + (one ? i * .37 : 0); });
-  if (A && A.on) { const imax = kind.startsWith('imax'); A.out.gain.value += ((imax ? 2.2 : one ? 1.95 : 1.65) * (1 + .3 * (F[cur].loud || 0)) - A.out.gain.value) * .05; place(A.bub, -.6, one ? 2 + ((T * .3) % 1) * 4 : .5, -st.D * .8); one || !snap ? place(A.whale, sx, sy, sz) : imax ? place(A.whale, snap.x, snap.y, snap.z) : place(A.whale, Math.sin(a) * rw, 1.6, -3); A.bass.gain.value = (F[cur].loud || 0) * 12 + (imax ? 4 : 0) + (fxs ? 3 : 0); }
+  if (A && A.on) { const imax = kind.startsWith('imax'); A.out.gain.value += ((imax ? 2.2 : one ? 1.95 : 1.65) * (1 + .3 * (F[cur].loud || 0)) - A.out.gain.value) * .05; place(A.bub, -.6, one ? 2 + ((T * .3) % 1) * 4 : .5, -st.D * .8); one || !snap ? place(A.whale, sx, sy, sz) : imax ? place(A.whale, snap.x, snap.y, snap.z) : place(A.whale, Math.sin(a) * rw, 1.6, -3); if (A.air) A.air.gain.value += ((inRide() ? .30 + .22 * Math.abs(ride.motion().bank) * 3 : 0) - A.air.gain.value) * .04; A.bass.gain.value = (F[cur].loud || 0) * 12 + (imax ? 4 : 0) + (fxs ? 3 : 0); }
   /* 客席の視点 */
   let th = hw / st.D / st.fit, tv = th / (W / H); const need = hh / st.D / .70; if (tv < need) tv = need; cam.fov = Math.min(118, 2 * Math.atan(tv) * 180 / Math.PI);
   const aim = Math.atan2(yc, st.D) - .13 * tv;
   cam.position.set(Math.sin(T * .3) * .03, .02 + fxs * ((seatNow === 2 ? .025 * Math.sin(T * 2.9) + jolt * .045 : .06 * Math.sin(T * 3.7)) + voice * .012 * Math.sin(T * 34)), 0);
-  cam.rotation.set(aim + pitch + fxs * .025 * Math.sin(T * 1.8 + 1), yaw + (calm ? 0 : st.side * .30 * Math.sin(since * .42)), -fxs * (seatNow === 2 ? .045 * Math.sin(T * 1.7) + jolt * .006 * Math.sin(T * 31) : .065 * Math.sin(T * 2.1)), 'YXZ'); cam.updateProjectionMatrix(); pts.visible = fxs > .02; penPoints.visible = st.pens > .02; hu.filmy.value = st.film; hu.pens.value = st.pens;
+  cam.rotation.set(aim + pitch + fxs * .025 * Math.sin(T * 1.8 + 1), yaw + (calm ? 0 : st.side * .30 * Math.sin(since * .42)), (inRide() ? fxs * ride.motion().bank * .32 : 0) - (inRide() ? .35 : 1) * fxs * (seatNow === 2 ? .045 * Math.sin(T * 1.7) + jolt * .006 * Math.sin(T * 31) : .065 * Math.sin(T * 2.1)), 'YXZ'); cam.updateProjectionMatrix(); pts.visible = fxs > .02; penPoints.visible = st.pens > .02; hu.filmy.value = st.film; hu.pens.value = st.pens;
   R.setRenderTarget(hall); R.clear(); R.render(scene, cam);
   const blur = (s, d, x, y) => { du.t.value = s.texture; du.d.value.set(x, y); pass(blurM, d); };
   blur(hall, b1, 2 / W, 0); blur(b1, b2, 0, 4 / H); blur(b2, b3, 6 / W, 0); blur(b3, b4, 0, 16 / H); blur(b4, b3, 24 / W, 0); blur(b3, b4, 0, 24 / H);

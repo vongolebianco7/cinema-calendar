@@ -6,6 +6,7 @@
   const globalSearchHref = document.currentScript?.src ? new URL('cinelva-global-search.js?v=20261211-jobs', document.currentScript.src).href : '';
   const filmMediumHref = document.currentScript?.src ? new URL('cinelva-film-medium.js?v=20261204-director-features', document.currentScript.src).href : '';
   const feedbackHref = document.currentScript?.src ? new URL('../feedback.html', document.currentScript.src).href : 'feedback.html';
+  const termsHref = document.currentScript?.src ? new URL('../terms.html', document.currentScript.src).href : 'terms.html';
   const specialsHref = document.currentScript?.src ? new URL('../specials.html', document.currentScript.src).href : 'specials.html';
   const analyticsHref = document.currentScript?.src ? new URL('cinelva-analytics.js', document.currentScript.src).href : '';
   const root = document.documentElement;
@@ -92,6 +93,12 @@
       feedbackLink.href = feedbackHref;
       feedbackLink.textContent = 'ご意見・ご要望';
       host.append(feedbackLink);
+    }
+    if (![...host.querySelectorAll('a[href]')].some(link => link.href === termsHref)) {
+      const termsLink = document.createElement('a');
+      termsLink.href = termsHref;
+      termsLink.textContent = '利用規約';
+      host.append(termsLink);
     }
     const sourceLink = document.createElement('a');
     sourceLink.className = 'cinelvaSourcesLink'; sourceLink.href = sourceHref; sourceLink.textContent = '情報源と収録日時';

@@ -100,7 +100,7 @@ module.exports = {
     ],
     'js/theme.js': [
       ["'../credits.html#data-status'", "'/en/credits#data-status'"], ["'cinelva-analytics.js'", "'/js/cinelva-analytics.js'"], ["'cinelva-global-search.js?", "'/js/cinelva-global-search.js?"], ["'cinelva-film-medium.js?", "'/js/cinelva-film-medium.js?"], ["'../feedback.html'", "'/en/feedback'"], ["'../specials.html'", "'/en/specials'"],
-      ['クイズ・診断', 'Quizzes'], ['ご意見・ご要望', 'Feedback'], ['情報源と収録日時', 'Data sources'], ['表示テーマ', 'Theme'], ['端末に合わせる', 'Match device'], ['ライト', 'Light'], ['ダーク', 'Dark'],
+      ['クイズ・診断', 'Quizzes'], ['ご意見・ご要望', 'Feedback'], ['利用規約', 'Terms of use'], ["'../terms.html'", "'/terms'"], ['情報源と収録日時', 'Data sources'], ['表示テーマ', 'Theme'], ['端末に合わせる', 'Match device'], ['ライト', 'Light'], ['ダーク', 'Dark'],
     ],
     'js/my-cinemap-art.js': [
       YEAR_TITLE, EMPTY_IMAGE, IMAGE_LABEL,

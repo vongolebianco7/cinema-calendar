@@ -110,7 +110,7 @@ function hull() { const st = [[0, .78, .22, .58, .66], [.10, .88, .16, .66, .76]
   for (const [o, f] of [[0, 1], [(st.length - 1) * N, -1]]) for (let j = 1; j < N - 1; j++) ix.push(o, f > 0 ? o + j + 1 : o + j, f > 0 ? o + j : o + j + 1);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); return g; }
 /* c0: 横位置, 初めの位置, 進む速さ(道路に対して), 乱数 */
-const cars = []; for (let i = 0; i < 11; i++) cars.push([i % 3 ? 6.6 : 10.9, i * 66 + rnd() * 24, -34 - (i % 3 ? 0 : 5), rnd()]); for (let i = 0; i < 4; i++) cars.push([-3.95, i * 178 + 30, 36.5, rnd()]); cars.push([.25, 0, 0, .5]);
+const cars = []; for (let i = 0; i < 11; i++) cars.push([i % 3 ? 6.6 : 10.9, i * 66 + rnd() * 24, -34 - (i % 3 ? 0 : 5), rnd()]); for (let i = 0; i < 6; i++) cars.push([-3.95, i * 120 + 24, 30, rnd()]); cars.push([.25, 0, 0, .5]);
 const CZ = `float cz(vec4 c){if(c.z==0.)return 25.+5.*sin(T*.31);return mod(c.y+c.z*T-S,${L}.)-14.;}float cxo(vec4 c){return c.z==0.?.35+.5*sin(T*.23+1.):c.x;}`;
 add(inst(hull(), { c0: cars.flat() }, cars.length), sm(`in vec4 c0;out vec3 N,Q;flat out vec4 I;out vec3 W;${CZ}void main(){float f=c0.z<0.?-1.:1.;Q=position;N=vec3(normal.x*f,normal.y,normal.z*f);I=c0;vec3 p=position;p.z=-p.z-2.3;gl_Position=put(vec3(cxo(c0)+p.x*f,p.y,cz(c0)+p.z*f));W=P;}`, `in vec3 N,Q,W;flat in vec4 I;
  void main(){clipM();vec3 n=normalize(N),e=normalize(vec3(W.x-cx,W.y-1.05,-W.z));if(dot(n,e)>0.)n=-n;vec3 r=reflect(e,n);float fr=.05+.95*pow(1.-abs(dot(n,e)),4.);bool on=I.z<0.;
@@ -147,7 +147,7 @@ void main(){vec2 p=vec2(mix(span.x,span.y,q.x),mix(span.w,span.z,q.y));
  float l=dot(c,vec3(.25,.65,.10));c=mix(vec3(l),c,1.05);c*=mix(vec3(.78,.98,1.14),vec3(1.10,1.0,.88),smoothstep(.02,.40,l));c*=mix(.72,1.12,smoothstep(0.,.22,l));
  if(p.x>=0.&&p.x<=1.)c*=1.-.40*smoothstep(.40,1.,length((p-vec2(.5,.5))*vec2(1.,1.05)));
  o=vec4(max(c,0.)*(1.-cut),1.);}`, pu);
-const OVER = [96, 232, 298, 388, 520, 640], wrap = v => ((v % L) + L) % L, st = { bank: 0, a: Math.PI, up: 0, hits: 0, over: false }; let last = null, eul = new THREE.Euler();
+const OVER = [96, 232, 298, 388, 520, 640], wrap = v => ((v % L) + L) % L, st = { bank: 0, a: Math.PI, up: 0, rev: 1, events: [] }; let past = null, eul = new THREE.Euler();
 return {
   shoot(target, x0, x1, y0, y1) {
     const w = target.width, h = target.height; const key = x0 < 0 || x1 > 1 ? 'side' : 'front'; if (!bufs[key]) bufs[key] = [mk(w, h, { samples: 4 }), mk(w >> 1, h >> 1)]; const [buf, mir] = bufs[key]; if (buf.width !== w || buf.height !== h) { buf.setSize(w, h); mir.setSize(w >> 1, h >> 1); }
@@ -160,8 +160,11 @@ return {
   frame(T, side, since) {
     const bend = .62 * Math.sin(T * .27) + .38 * Math.sin(T * .61 + 1), x = -.35 + .55 * Math.sin(T * .19); u.T.value = pu.T.value = T; u.S.value = T * V; u.C.value.set(.00052 * bend, .00006 * Math.sin(T * .17)); u.cx.value = x;
     const j = .0011, bank = -bend * .085; st.bank = bank * 2.2;
-    { const S = T * V; let near = 1e9, ang = 0; for (const c of cars) if (c[2] < 0) { const z = wrap(c[1] + c[2] * T - S) - 14; if (z < 60 && Math.abs(z) < near) { near = Math.abs(z); ang = Math.atan2(c[0], z); } } const o = Math.min(...OVER.map(z => { const d = wrap(z - S) - 52; return d > -12 && d < 30 ? Math.abs(d) : 99; })); st.up += ((o < 99 ? 1 : 0) - st.up) * .12; st.a += (Math.PI - ang - st.a) * .25;
-      const n = cars.reduce((k, c) => (c[2] < 0 ? k + Math.floor((c[1] + c[2] * T - S - 74) / L) : k), 0), m = OVER.reduce((k, z) => k + Math.floor((z - S - 90) / L), 0); if (last && (n !== last[0] || m !== last[1])) { st.hits++; st.over = m !== last[1]; } last = [n, m]; }
+    { const S = T * V; let near = 1e9, ang = 0, chase = 0; for (const c of cars) if (c[2]) { const z = wrap(c[1] + c[2] * T - S) - 14; if (z < (c[2] < 0 ? 60 : 22) && Math.abs(z) < near) { near = Math.abs(z); ang = Math.atan2(c[0], z); } if (c[2] > 0) chase = Math.max(chase, z > 0 ? Math.exp(-((z / 16) ** 2)) : Math.exp(-((z / 7) ** 2))); }
+      const o = Math.min(...OVER.map(z => { const d = wrap(z - S) - 52; return d > -12 && d < 30 ? Math.abs(d) : 99; })); st.up += ((o < 99 ? 1 : 0) - st.up) * .12; st.a += (Math.PI - ang - st.a) * .25; st.rev = 1 + .10 * Math.sin(T * .43) + .30 * chase;   // 追い抜くときに加速する
+      /* 音の山が、真横(真上)に来る瞬間に合うよう少し前に鳴らし始める */
+      const cue = [...cars.filter(c => c[2]).map((c, i) => c[2] < 0 ? [Math.floor((c[1] + c[2] * T - S - (V - c[2]) * .55) / L), { k: 'pass' + i % 3, side: 1, lead: .55, vol: c[0] > 8 ? .16 : .42 }] : [Math.floor((c[1] + c[2] * T - S - (V - c[2]) * 1.15) / L), { k: 'over' + i % 2, side: -1, lead: 1.15, vol: .85 }]), ...OVER.map(z => z === 298 ? [Math.floor((286 - 52 - S - V * .3) / L), { k: 'gates', side: 0, lead: 1.2, vol: .42 }] : [Math.floor((z - 52 - S - V * .6) / L), { k: 'bridge', side: 0, lead: .6, vol: .60 }])];
+      if (past && Math.abs(T - past.T) < .5) cue.forEach(([n, e], i) => { if (n < past.n[i]) st.events.push(e); }); past = { T, n: cue.map(c => c[0]) }; }
     cam.position.set(x, 1.05 + .012 * Math.sin(T * 9.1) + .006 * Math.sin(T * 23), 0); eul.set(.006 + j * Math.sin(T * 31), -bend * .035 + j * .6 * Math.sin(T * 19), bank * .55 + j * Math.sin(T * 13), 'YXZ'); cam.quaternion.setFromEuler(eul);
     const d = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion.clone().invert()); pu.foe.value.set(.5 + d.x / -d.z / 1.16, .56 - d.y / -d.z / (1.16 / 1.43)); pu.cut.value = 0;
     return .33 + .6 * Math.sin(T * .55);

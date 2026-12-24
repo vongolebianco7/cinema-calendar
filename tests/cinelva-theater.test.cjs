@@ -33,5 +33,10 @@ test('未来都市の場面は選ばれたときだけ読み込み、素材が�
   assert.doesNotMatch(city, /https?:\/\//);
   assert.doesNotMatch(html, /cinelva-theater-city/, 'never part of the first load');
   assert.match(source, /function toRide\(\)[\s\S]{0,120}cinelva-theater-city\.js/);
-  for (const f of [...city.match(/city-[a-d]\.webp/g), 'air.mp3', 'whoosh0.mp3', 'whoosh1.mp3', 'whoosh2.mp3']) assert.ok(fs.existsSync(path.join(root, 'assets/theater', f)), f);
+  for (const f of [...city.match(/city-[a-d]\.webp/g), ...['over0', 'over1', 'pass0', 'pass1', 'pass2', 'bridge', 'gates'].map(k => k + '.mp3')]) assert.ok(fs.existsSync(path.join(root, 'assets/theater', f)), f);
+});
+
+test('映像を切り替えると、前の場面の音は残響ごと止まる', () => {
+  assert.match(source, /rev\.connect\(wet\)\.connect\(sea\)/);
+  assert.match(source, /if \(want !== A\.scene\)[\s\S]{0,400}A\.sea\.gain, want === 'sea' \? 1 : 0[\s\S]{0,200}x\.n\.stop/);
 });

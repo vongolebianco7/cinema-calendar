@@ -19,12 +19,16 @@ env:
 concurrency:
   group: cinema-database-write
   cancel-in-progress: false
+  queue: max
 jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+        with:
+          # A queued run starts later: read the branch as it is now, not as it was at the push.
+          ref: ${{ github.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

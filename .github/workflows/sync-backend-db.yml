@@ -19,12 +19,16 @@ permissions:
 concurrency:
   group: cinema-database-write
   cancel-in-progress: false
+  queue: max
 
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # A queued run starts later: read the branch as it is now, not as it was at the push.
+          ref: ${{ github.ref }}
 
       - name: Check database configuration
         id: db

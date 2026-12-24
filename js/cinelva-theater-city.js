@@ -1,7 +1,7 @@
 /* 上映方式ガイドの劇場に映す「未来都市」の場面。雨上がりの夜、高架の道路を車の低い視点で走り抜ける。選んだときだけ読み込む。
  * 単位はm。道路の進行方向は奥(-z)。物は L ごとに繰り返す。 */
 window.CinelvaTheaterCity = async ({ THREE, R, load, mat, val, noise, pass }) => {
-const HF = THREE.HalfFloatType, L = 720, V = 46, LEFT = -6.4, RIGHT = 13.6, MID = 3.7;
+const HF = THREE.HalfFloatType, L = 720, V = 31, LEFT = -6.4, RIGHT = 13.6, MID = 3.7;
 const walls = await Promise.all(['city-a.webp', 'city-b.webp', 'city-c.webp', 'city-d.webp'].map(load)); walls.forEach(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; });
 let seed = 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, pick = a => a[Math.floor(rnd() * a.length)];
 const u = { T: val(0), S: val(0), C: val(new THREE.Vector2()), mir: val(1), cx: val(0), noiseT: val(noise) };
@@ -63,9 +63,9 @@ add(inst(cube, { a0: signs.flatMap(b => b.slice(0, 3)), a1: signs.flatMap(b => b
    vec2 g=q*.55+R3.x*40.;float t=T*.25+R3.x*20.,n=sm(g*vec2(.8,1.1)+vec2(sm(g*1.3+t)*2.2,-t)),ln=smoothstep(.40,.50,sin(n*22.+t*2.)*.5+.5);
    float vg=pow(.5+.5*sin(f.y*5.+t*1.6),2.);vec3 s=mix(A*.05,A*.85,vg*n*1.5);s+=Bc*.55*exp(-pow((n-.55)*16.,2.))*vg;s*=.70+.30*step(.35,fract(q.y*5.))*step(.2,fract(q.x*5.));c=s*.95*smoothstep(.10,.18,min(e.x,e.y));c+=Bc*.8*smoothstep(.09,.04,abs(min(e.x,e.y)-.06));}
   o=vec4(air(c),1./max(D,1.));}`, {}));
-/* 光の門: 続けてくぐる */
-{ const g = []; for (let i = 0; i < 13; i++) { const z = 286 + i * 6.5; g.push([LEFT - .5, 0, z, .5, 7.4, .9], [RIGHT + .5, 0, z, .5, 7.4, .9], [(LEFT + RIGHT) / 2, 7.2, z, RIGHT - LEFT + 1.5, .55, .9]); }
-  add(inst(cube, { a0: g.flatMap(b => b.slice(0, 3)), a1: g.flatMap(b => b.slice(3)), a2: g.flatMap(() => [0, 0, 0]) }, g.length), sm(BV, `in vec2 q;in vec3 N,K;flat in vec3 R3,Z;void main(){clipM();vec3 c=vec3(.02,.024,.028);float inner=Z.x>2.?step(N.y,-.5):step(.5,abs(N.x))*step(0.,-N.x*sign(P.x-3.6));float e=abs(K.z+.5)*Z.z;c+=inner*vec3(.62,.90,1.)*3.2*smoothstep(.24,.14,e);if(abs(N.z)>.5)c+=vec3(.10,.15,.17)*smoothstep(8.,5.,P.y);o=vec4(air(c),1./max(D,1.));}`, {})); }
+/* 光のトンネル: 光の線は進む向きに途切れず続く。横切る枠は光らせない(くぐるたびに明滅しないように) */
+{ const g = [], mid = (LEFT + RIGHT) / 2; for (let i = 0; i < 13; i++) { const z = 286 + i * 6.5, seg = 6.52; for (const x of [LEFT - .2, RIGHT + .2]) g.push([x, 6.3, z, .16, .22, seg, 1], [x, 3.4, z, .10, .10, seg, .55]); g.push([mid - 3.2, 7.15, z, .30, .08, seg, 1], [mid + 3.2, 7.15, z, .30, .08, seg, 1]); if (i % 2 === 0) g.push([LEFT - .5, 0, z, .4, 7.5, .5, 0], [RIGHT + .5, 0, z, .4, 7.5, .5, 0], [mid, 7.3, z, RIGHT - LEFT + 1.4, .4, .5, 0]); }
+  add(inst(cube, { a0: g.flatMap(b => b.slice(0, 3)), a1: g.flatMap(b => b.slice(3, 6)), a2: g.flatMap(b => [0, b[6], 0]) }, g.length), sm(BV, `in vec2 q;in vec3 N,K;flat in vec3 R3,Z;void main(){clipM();vec3 c=R3.y>.01?vec3(.55,.84,1.)*1.7*R3.y:vec3(.030,.040,.048);o=vec4(air(c),.35/max(D,1.));}`, {})); }
 
 /* ---------- 道路 ---------- */
 const NS = 150, dist = i => -4 + 760 * Math.pow(i / NS, 2.6);
@@ -110,7 +110,7 @@ function hull() { const st = [[0, .78, .22, .58, .66], [.10, .88, .16, .66, .76]
   for (const [o, f] of [[0, 1], [(st.length - 1) * N, -1]]) for (let j = 1; j < N - 1; j++) ix.push(o, f > 0 ? o + j + 1 : o + j, f > 0 ? o + j : o + j + 1);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); return g; }
 /* c0: 横位置, 初めの位置, 進む速さ(道路に対して), 乱数 */
-const cars = []; for (let i = 0; i < 11; i++) cars.push([i % 3 ? 6.6 : 10.9, i * 66 + rnd() * 24, -34 - (i % 3 ? 0 : 5), rnd()]); for (let i = 0; i < 6; i++) cars.push([-3.95, i * 120 + 24, 30, rnd()]); cars.push([.25, 0, 0, .5]);
+const cars = []; for (let i = 0; i < 11; i++) cars.push([i % 3 ? 6.6 : 10.9, i * 66 + rnd() * 24, -25 - (i % 3 ? 0 : 4), rnd()]); for (let i = 0; i < 6; i++) cars.push([-3.95, i * 120 + 24, 16, rnd()]); cars.push([.25, 0, 0, .5]);
 const CZ = `float cz(vec4 c){if(c.z==0.)return 25.+5.*sin(T*.31);return mod(c.y+c.z*T-S,${L}.)-14.;}float cxo(vec4 c){return c.z==0.?.35+.5*sin(T*.23+1.):c.x;}`;
 add(inst(hull(), { c0: cars.flat() }, cars.length), sm(`in vec4 c0;out vec3 N,Q;flat out vec4 I;out vec3 W;${CZ}void main(){float f=c0.z<0.?-1.:1.;Q=position;N=vec3(normal.x*f,normal.y,normal.z*f);I=c0;vec3 p=position;p.z=-p.z-2.3;gl_Position=put(vec3(cxo(c0)+p.x*f,p.y,cz(c0)+p.z*f));W=P;}`, `in vec3 N,Q,W;flat in vec4 I;
  void main(){clipM();vec3 n=normalize(N),e=normalize(vec3(W.x-cx,W.y-1.05,-W.z));if(dot(n,e)>0.)n=-n;vec3 r=reflect(e,n);float fr=.05+.95*pow(1.-abs(dot(n,e)),4.);bool on=I.z<0.;

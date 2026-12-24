@@ -125,14 +125,21 @@ function pass(m, target) { quad.material = m; R.setRenderTarget(target); R.rende
 /* ---------- 映画の中身 ----------
  * 座標は元の絵の 0〜1(上が0)。ScreenXの壁は左へ -0.8、右へ 1.8 まで続く。 */
 const fu = { T: val(0), noiseT: val(noise), plate: val(tex.plate), depth: val(tex.depth), wl: val(tex.wl), wr: val(tex.wr), whale: val(tex.whale), diver: val(tex.diver), turtle: val(tex.turtle), fgl: val(tex['fg-left']), fgr: val(tex['fg-right']), fish: val(tex.fish),
-  span: val(new THREE.Vector4()), wp: val(new V3()), surge: val(0), px: val(1), live: val(0) };
+  span: val(new THREE.Vector4()), wp: val(new V3()), swim: val(new V3()), surge: val(0), px: val(1), live: val(0) };
 const WATER = `uniform float T,surge;uniform sampler2D noiseT,whale;uniform vec3 wp;const float AR=1.43;const vec2 SUN=vec2(.47,-.20);
 float n2(vec2 p){return texture(noiseT,p/256.).r;}
 float sm(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return n2(i+f+.5);}
-/* クジラ: 頭は安定させ、尾へ行くほど大きく打つ */
-vec4 whaleAt(vec2 p,float lod){vec2 u=(p-wp.xy)/(vec2(988./1500.,377./1049.)*wp.z);
- u.y-=(.11*pow(max(0.,u.x-.38),2.)/.38*sin(T*.95-u.x*2.6)+.02*max(0.,.3-u.x)*sin(T*.95));
- if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)return vec4(0);return lod<0.?texture(whale,u,-.5):textureLod(whale,u,lod+1.);}
+/* クジラ: 背骨のしなりに沿って曲げる。頭はわずかに、尾へ行くほど大きく遅れて動き、尾びれは最後にしなる。
+    s=頭から尾への位置(0〜1)、swim.x=尾の打つ位相、swim.y=体の傾き */
+ uniform vec3 swim;vec2 wu;
+ float spine(float s){float b=max(s-.30,0.),f=max(s-.785,0.),h=max(.30-s,0.);return .19*b*b*sin(swim.x-2.1*b)-.10*h*h*sin(swim.x-.5)+.33*f*sin(swim.x-2.15);}
+ vec4 whaleAt(vec2 p,float lod){const float H=.3816;vec2 v=(p-wp.xy)/(vec2(988./1500.,377./1049.)*wp.z)*vec2(1.,H);
+  vec2 c=vec2(.42,.19);float ca=cos(swim.y),sa=sin(swim.y);v=c+mat2(ca,sa,-sa,ca)*(v-c);
+  float s=v.x,n=v.y-.18;for(int i=0;i<3;i++){float y=spine(s),t=atan(spine(s+.01)-y,.01);n=(v.y-.18-y)/max(cos(t),.6);s=v.x+n*sin(t);}
+  vec2 u=vec2(s,.18+n);
+  /* 胸びれ: 付け根から先へ、体より遅れて前後にそよぐ */
+  float w=smoothstep(.235,.345,u.y)*smoothstep(.58,.50,u.x);u.x+=w*.030*sin(swim.x-1.5);u.y+=w*.010*sin(swim.x-2.2);
+  u.y/=H;wu=u;if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)return vec4(0);return lod<0.?texture(whale,u,-.5):textureLod(whale,u,lod+1.);}
 float caus(vec2 p){float a=sm(p+vec2(T*.35,T*.12)),b=sm(p*1.13+vec2(-T*.28,T*.21)+17.),c=sm(p*2.1+vec2(T*.2,-T*.33)+5.);
  float r=1.-abs(a-b)*3.6;float s=1.-abs(b-c)*3.2;return pow(max(r,0.),7.)*.75+pow(max(s,0.),9.)*.4;}
 /* 水面から差す光の筋。クジラの体が光をさえぎり、影の筋が落ちる */
@@ -182,8 +189,8 @@ void main(){
  /* カメ */
  {vec2 o=vec2(1235./1500.+.055*sin(T*.21),446./1049.+.016*sin(T*.5));vec2 z=vec2(218./1500.,160./1049.);vec2 u=(p-o)/z-.5;float a=.07*sin(T*1.1);u=mat2(cos(a),sin(a),-sin(a),cos(a))*u+.5;u.x-=.05*max(0.,u.y-.45)/.55*sin(T*2.2);vec4 t=spr(turtle,u,-.5);col=mix(col,un(t)*1.05+beam*s*.10,t.a);}
  /* クジラ */
- {vec4 w=whaleAt(p,-1.);vec2 u=(p-wp.xy)/(vec2(.6587,.3594)*wp.z);vec3 k=un(w);float up=smoothstep(.62,.12,u.y-.16*u.x);
-  k*=.52+up*(caus(p*vec2(17.,24.)+3.)*2.0+.22);k=mix(k,vec3(.012,.11,.21),.10+.16*smoothstep(.3,1.,u.x));col=mix(col,k,w.a);}
+ {vec4 w=whaleAt(p,-1.);vec2 u=wu;vec3 k=un(w);float up=smoothstep(.62,.12,u.y-.16*u.x);
+  k*=.52+up*(caus(p*vec2(17.,24.)+3.)*2.0+.22);k=mix(k,vec3(.012,.11,.21),.10+.55*swim.z+.16*smoothstep(.3,1.,u.x));col=mix(col,k,w.a);}
  /* ダイバー */
  {vec2 o=vec2(513./1500.+.018*sin(T*.41),468./1049.+.012*sin(T*.83));vec2 u=(p-o)/vec2(270./1500.,308./1049.);u.x-=.06*max(0.,u.y-.42)/.58*sin(T*3.4-u.y*5.);vec4 d=spr(diver,u,-.5);
   vec3 k=un(d);k*=1.+1.1*caus(p*30.)*smoothstep(.6,.1,u.y);col=mix(col,k,d.a);}
@@ -430,6 +437,7 @@ function size() {
 }
 new ResizeObserver(() => { if (view.clientWidth) size(); }).observe(view); size();
 function step(dt) {
+  gaze += (.33 * Math.max(-1, Math.min(1, (.17 - whaleX(T)) / .85)) - gaze) * (1 - Math.exp(-dt * .9));
   T += dt; since += dt; const f = F[cur], k = 1 - Math.exp(-dt * 2.4);
   for (const [a, b] of [['W', f.W], ['r', f.r], ['D', f.D], ['black', f.black], ['peak', f.peak], ['fit', f.fit], ['curve', f.curve || 0], ['side', f.side || 0], ['fx', f.fx || 0], ['film', f.film || 0], ['pens', f.pens || 0], ['soft', f.soft || 0], ['tall', f.tall || 0], ['sway', inRide() ? 1 : .22], ['led', f.sp === 'atmos' ? 1 : 0], ['bar', f.curve && blow ? f.r / 2.39 : 1]]) st[a] += (b - st[a]) * k;
   const want = f.seat || 0; if (want !== seatNow) { dip = Math.min(1, dip + dt * 5); if (dip >= 1) { seatNow = want; if (want) hu.seat4.value = [tex.seat4dx, tex.seatmx, tex.seatpr][want - 1]; } } else dip = Math.max(0, dip - dt * 2.2);
@@ -440,21 +448,26 @@ function step(dt) {
   if (A && A.on && T > A.nextBub) { A.nextBub = T + 5.5 + Math.random() * 1.5; bubbles(); }
   yaw += (vy - yaw) * (1 - Math.exp(-dt * 9)); pitch += (vp - pitch) * (1 - Math.exp(-dt * 9)); if (!held) { vy *= Math.exp(-dt * .8); vp *= Math.exp(-dt * .8); }
 }
-const look = () => { const p = (since / 26) % 1, e = t => t * t * (3 - 2 * t); return p < .84 ? .32 * (2 * e(Math.min(1, p / .84)) - 1) : .32 * (1 - 2 * e((p - .84) / .16)); };
+/* 尾の一打は約6.5秒。打ち下ろしを速く、戻しを遅く */
+const beat = t => t * .97 + .28 * Math.sin(t * .97), whaleX = t => { const k = ((t - 12) / 36) % 1; return 1.78 - 3.16 * (k + .0062 * Math.sin(beat(t) * 2 - 1.2)); };
+/* ScreenXでは、通り過ぎるクジラを目で追うように見渡す */
+let gaze = -.3; const look = () => gaze;
 function draw() {
   const hw = st.W / 2, hh = hw / st.r, fxs = calm ? 0 : st.fx, voice = call < 7.5 ? Math.min(1, call * 1.2, (7.5 - call) * .7) * (.72 + .28 * Math.sin(call * 2.1)) : 0;
   const yc = hh * (.03 + .18 * st.tall) + .10 * st.curve + (hh * .97 - 1.0) * st.side, rw = hw + .06 + (1 - st.side) * 1.05, rise = RISE + .09 * st.tall - .23 * st.side, floor = -1.2 - EYE - rise * (st.D / PITCH) + .2;
   hu.S.value.set(hw, hh, yc, -st.D); hu.room.value.set(rw, Math.max(yc + hh + 1.4, 4.2), floor, -st.D - .25);
   hu.bar.value = st.bar; hu.black.value = st.black; hu.peak.value = st.peak; hu.curve.value = st.curve; hu.side.value = st.side; hu.fx.value = fxs; hu.sway.value = st.sway; hu.rise.value = rise; hu.led.value = st.led; hu.T.value = T; fu.T.value = T; fu.surge.value = voice; fu.live.value = F[cur].live || 0; normalSeats.visible = !seatNow || seatNow === 3; stairs.visible = normalSeats.visible; booth.visible = seatNow === 3; moveSeats.visible = !!seatNow; hu.kind.value = seatNow; hu.jolt.value = jolt;
   { const c = seatNow === 2 ? [[.030, .045, .09], [.075, .03, .05], [.03, .075, .055]][Math.floor(T / 9) % 3] : [.07, .075, .085]; hu.strobe.value.set(...c).multiplyScalar(strobe * fxs); }
-  /* クジラ: ふだんは漂い、ScreenXでは右の壁から正面を通って左の壁へ抜ける */
-  const s = Math.min(1, since / 15), home = 368 / 1500 + .030 * Math.sin(T * .16), pass_ = 1.25 - 1.95 * ((since / 26) % 1), x = home * (1 - st.side) + pass_ * st.side, city = inRide(); if (city) { ride.frame(T, st.side, since); ride.motion().events.splice(0).forEach(passing); }
-  fu.wp.value.set(x, .002 + .012 * Math.sin(T * .45) + st.side * .20, 1 + .03 * Math.sin(T * .12) + st.side * .12);
+  /* クジラ: どの方式でも同じ道筋。右の奥から近づき、正面をゆるい弧で横切って、左の奥へ去る(ScreenXでは壁の上も通る)。
+     尾を打つたびに少し加速し、次の一打まで緩む */
+  const x = whaleX(T), city = inRide(); if (city) { ride.frame(T, st.side, since); ride.motion().events.splice(0).forEach(passing); }
+  { const mid = Math.max(0, 1 - ((x - .17) / 1.5) ** 2), y = t => .232 - .082 * Math.max(0, 1 - ((whaleX(t) - .17) / 1.5) ** 2) + .010 * Math.sin(t * .31), z = .74 + .30 * mid, ph = beat(T);
+    fu.wp.value.set(x + .33 * (1 - z), y(T) + .010 * Math.sin(ph + .6), z); fu.swim.value.set(ph, -.75 * Math.atan2(y(T + 1) - y(T - 1), 1.43 * (whaleX(T - 1) - whaleX(T + 1))) + .022 * Math.sin(ph + 1.1), 1 - mid); }
   const half = .5 * 1.43 / Math.max(1.43, Math.min(2.39, st.r / st.bar)), cy = .5 - (.5 - half) * .10;
   fit(); shoot(film, 0, 1, cy - half, cy + half);
   if (st.side > .02) { shoot(sideL, -.8, 0, cy - half, cy + half); shoot(sideR, 1, 1.8, cy - half, cy + half); }
   /* 音の位置。Atmosは1台ずつ、ほかは同じ側の壁がまとめて鳴る */
-  const kind = F[cur].sp, one = kind === 'atmos', a = city ? ride.motion().a : st.side > .5 ? (.5 - Math.min(1, Math.max(0, (x + .33 + .8) / 2.6))) * -Math.PI : T * .62, up = kind === 'wall' || kind === 'imax6' ? 0 : city ? ride.motion().up : Math.max(0, Math.sin(T * .8)), sx = Math.sin(a) * rw, sz = -st.D * .45 + Math.cos(a) * st.D * .42, hy = hu.room.value.y, sy = 1.5 + up * (hy - 1.5), lay = LAY[kind], src = new V3(sx, sy, sz); let snap = null, best = 1e9;
+  const kind = F[cur].sp, one = kind === 'atmos', a = city ? ride.motion().a : Math.PI - (Math.min(1, Math.max(0, (x + .33 + .8) / 2.6)) - .5) * Math.PI, up = kind === 'wall' || kind === 'imax6' ? 0 : city ? ride.motion().up : Math.max(0, Math.sin(T * .8)), sx = Math.sin(a) * rw, sz = -st.D * .45 + Math.cos(a) * st.D * .42, hy = hu.room.value.y, sy = 1.5 + up * (hy - 1.5), lay = LAY[kind], src = new V3(sx, sy, sz); let snap = null, best = 1e9;
   halo.forEach((m, i) => { const p = lay[i], w = waves[i]; w.visible = false; if (!p) return; const top = p[1] === 1; m.set(p[0] * (rw - .12), top ? hy - .15 : p[1] ? Math.min(hy - .6, yc + hh + .75) : yc, -p[2] * st.D); const d = m.distanceToSquared(src); if (d < best) { best = d; snap = m; }
     const loud = F[cur].loud || 0, imax = kind.startsWith('imax'), lvl = one ? (p[1] ? 1.7 * Math.exp(-d / 2.4) : 0) : imax ? .25 + .75 * Math.exp(-d / 60) : .9 * Math.max(0, .5 + .5 * p[0] * Math.sin(a)) ** 2;
     w.position.copy(m); w.u.t.value = T; w.u.to.value.set(top ? 0 : -Math.sign(p[0]) * .9, top ? -1 : -.45).normalize(); w.u.z.value = (imax ? 4.6 : one ? 2.3 : 2.9) * (1 + .75 * loud); w.u.e.value += (Math.min(1.5, lvl * (.75 + .5 * voice) * (1 + .7 * loud)) - w.u.e.value) * .12; w.visible = w.u.e.value > .02; });

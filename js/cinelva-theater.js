@@ -125,20 +125,20 @@ function pass(m, target) { quad.material = m; R.setRenderTarget(target); R.rende
 /* ---------- 映画の中身 ----------
  * 座標は元の絵の 0〜1(上が0)。ScreenXの壁は左へ -0.8、右へ 1.8 まで続く。 */
 const fu = { T: val(0), noiseT: val(noise), plate: val(tex.plate), depth: val(tex.depth), wl: val(tex.wl), wr: val(tex.wr), whale: val(tex.whale), diver: val(tex.diver), turtle: val(tex.turtle), fgl: val(tex['fg-left']), fgr: val(tex['fg-right']), fish: val(tex.fish),
-  span: val(new THREE.Vector4()), wp: val(new V3()), swim: val(new V3()), surge: val(0), px: val(1), live: val(0) };
+  span: val(new THREE.Vector4()), wp: val(new V3()), swim: val(new V3()), surge: val(0), px: val(1), live: val(0), wide: val(0) };
 const WATER = `uniform float T,surge;uniform sampler2D noiseT,whale;uniform vec3 wp;const float AR=1.43;const vec2 SUN=vec2(.47,-.20);
 float n2(vec2 p){return texture(noiseT,p/256.).r;}
 float sm(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return n2(i+f+.5);}
 /* クジラ: 背骨のしなりに沿って曲げる。頭はわずかに、尾へ行くほど大きく遅れて動き、尾びれは最後にしなる。
     s=頭から尾への位置(0〜1)、swim.x=尾の打つ位相、swim.y=体の傾き */
  uniform vec3 swim;vec2 wu;
- float spine(float s){float b=max(s-.30,0.),f=max(s-.785,0.),h=max(.30-s,0.);return .19*b*b*sin(swim.x-2.1*b)-.10*h*h*sin(swim.x-.5)+.33*f*sin(swim.x-2.15);}
+ float spine(float s){float b=max(s-.30,0.),f=max(s-.785,0.);return .040*b*b*sin(swim.x-2.1*b)+.075*f*sin(swim.x-2.15);}
  vec4 whaleAt(vec2 p,float lod){const float H=.3816;vec2 v=(p-wp.xy)/(vec2(988./1500.,377./1049.)*wp.z)*vec2(1.,H);
   vec2 c=vec2(.42,.19);float ca=cos(swim.y),sa=sin(swim.y);v=c+mat2(ca,sa,-sa,ca)*(v-c);
   float s=v.x,n=v.y-.18;for(int i=0;i<3;i++){float y=spine(s),t=atan(spine(s+.01)-y,.01);n=(v.y-.18-y)/max(cos(t),.6);s=v.x+n*sin(t);}
   vec2 u=vec2(s,.18+n);
   /* 胸びれ: 付け根から先へ、体より遅れて前後にそよぐ */
-  float w=smoothstep(.235,.345,u.y)*smoothstep(.58,.50,u.x);u.x+=w*.030*sin(swim.x-1.5);u.y+=w*.010*sin(swim.x-2.2);
+  float w=smoothstep(.235,.345,u.y)*smoothstep(.58,.50,u.x);u.x+=w*.008*sin(swim.x-1.5);
   u.y/=H;wu=u;if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)return vec4(0);return lod<0.?texture(whale,u,-.5):textureLod(whale,u,lod+1.);}
 float caus(vec2 p){float a=sm(p+vec2(T*.35,T*.12)),b=sm(p*1.13+vec2(-T*.28,T*.21)+17.),c=sm(p*2.1+vec2(T*.2,-T*.33)+5.);
  float r=1.-abs(a-b)*3.6;float s=1.-abs(b-c)*3.2;return pow(max(r,0.),7.)*.75+pow(max(s,0.),9.)*.4;}
@@ -149,7 +149,7 @@ float shafts(vec2 p,float j){vec2 d=vec2((p.x-SUN.x)*AR,p.y-SUN.y);float a=atan(
  return s*exp(-l*1.35)*exp(-oc*.42);}`;
 const rays = rt(500, 350); fu.rays = val(rays.texture);
 const raysM = mat(WATER + `uniform vec4 span;void main(){vec2 p=vec2(mix(span.x,span.y,q.x),mix(span.w,span.z,q.y));float s=0.;for(int i=0;i<5;i++)s+=whaleAt(mix(p,SUN,.10+float(i)*.12),4.5).a;o=vec4(shafts(p,.5),min(s,3.),0.,1.);}`, fu);
-const filmM = mat(WATER + `uniform sampler2D rays,plate,depth,wl,wr,diver,turtle,fgl,fgr;uniform vec4 span;uniform float px;
+const filmM = mat(WATER + `uniform sampler2D rays,plate,depth,wl,wr,diver,turtle,fgl,fgr;uniform vec4 span;uniform float px,wide;
 uniform float live;
 /* ライブビューイング: 照明の動くステージと客席の影 */
 vec3 concert(vec2 p){vec2 u=vec2((p.x-.5)*2.39,(.5-p.y)/.6*2.)/vec2(1.2,1.);float hz=.55+.75*sm(vec2(u.x*3.+T*.25,u.y*3.-T*.12))*sm(vec2(u.x*7.-T*.2,u.y*6.));
@@ -165,7 +165,7 @@ vec4 spr(sampler2D t,vec2 u,float b){if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)return ve
 void main(){
  vec2 p=vec2(mix(span.x,span.y,q.x),mix(span.w,span.z,q.y));if(live>.5){o=vec4(concert(p),1.);return;}
  /* ゆっくり寄るカメラ。近いものほど大きく動く */
- float push=.045+.030*sin(T*.11);vec2 pan=vec2(sin(T*.13),.6*sin(T*.19))*.010;
+ float push=.075+.040*sin(T*.17);vec2 pan=vec2(sin(T*.21),.45*sin(T*.29))*.017*mix(1.,smoothstep(0.,.16,p.x)*smoothstep(1.,.84,p.x),wide);
  vec2 c=vec2(.5,.52),uv=c+(p-c)/(1.+push);
  float mainp=step(0.,p.x)*step(p.x,1.);
  float dn=texture(depth,clamp(uv,0.,1.)).r*mainp;
@@ -173,7 +173,9 @@ void main(){
  /* 水のゆらぎ。水面に近いほど強い */
  float top=smoothstep(.30,.0,p.y);
  vec2 wob=vec2(sm(p*vec2(9.,14.)+vec2(0.,T*.55))-.5,sm(p*vec2(8.,17.)+vec2(T*.5,7.))-.5);
- uv+=wob*mix(.0022,.020,top)*(1.-dn*.8);
+ {float sch=smoothstep(.62,.40,p.y)*mainp*smoothstep(0.,.05,p.x)*smoothstep(1.,.95,p.x);vec2 h=vec2(sm(p*vec2(15.,11.)+vec2(T*.42,3.)),sm(p*vec2(13.,15.)+vec2(8.,T*.36)))-.5;uv+=sch*(h*vec2(.017,.013)+vec2(.006*sin(T*.5+p.y*9.),.004*sin(T*.62+p.x*11.)));
+  float weed=smoothstep(.62,.80,p.y)*mainp*smoothstep(0.,.05,p.x)*smoothstep(1.,.95,p.x);uv.x+=weed*(1.05-p.y)*.012*sin(T*1.1+p.x*17.+p.y*6.);}
+  uv+=wob*mix(.0022,.020,top)*(1.-dn*.8);
  vec3 bg;
  if(p.x<0.)bg=texture(wl,vec2(1.+uv.x/.8,uv.y)).rgb;else if(p.x>1.)bg=texture(wr,vec2((uv.x-1.)/.8,uv.y)).rgb;
  else{vec2 k=clamp(uv,.001,.999);bg=texture(plate,k,-1.).rgb;vec3 s1=textureLod(plate,k,2.2).rgb,s2=textureLod(plate,k,5.).rgb;bg=clamp(bg+(bg-s1)*.32+(s1-s2)*.16,0.,1.);}
@@ -216,12 +218,12 @@ const bits = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(1,
 const bitsM = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: fu, transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
   vertexShader: `in vec4 at;out vec2 u;out float k,a,z;out vec2 pp;uniform vec4 span;uniform float T;
   void main(){k=at.w;vec2 g=position.xy;u=uv;vec2 c,s;float r=0.;a=1.;z=at.z;
-   if(k<.5){float set=floor(at.x*3.);float dir=set==1.?-1.:1.;float sp=.020+.012*set;float t=fract(T*sp*.55+set*.37)*3.2-1.1;t=dir>0.?t:1.-t;
+   if(k<.5){float set=floor(at.x*3.);float dir=set==1.?-1.:1.;float sp=.020+.012*set;float t=fract(T*sp*.95+set*.37)*3.2-1.1;t=dir>0.?t:1.-t;
      float ph=T*(.5+.25*at.y)+at.z*6.28;vec2 off=vec2((fract(at.x*3.)-.5)*.62,(at.y-.5)*.20)+vec2(cos(ph),sin(ph)*.7)*.022;off.y+=.035*sin(off.x*9.+T*.6+set);
      c=vec2(t,.30+set*.17)+off;float sz=mix(.009,.020,at.z*at.z)*(set==2.?1.5:1.);s=vec2(sz*1.75,sz*1.43);g.x*=dir;float tail=max(0.,.5-uv.x);g.y+=tail*tail*.9*sin(T*9.+at.y*30.);r=.10*cos(ph)*dir;
      float kind=floor(at.y*3.99);vec4 F0=kind<1.?vec4(0.,110.,62.,0.):kind<2.?vec4(114.,94.,50.,0.):kind<3.?vec4(212.,92.,52.,0.):vec4(406.,88.,44.,0.);u=vec2((F0.x+uv.x*F0.y)/498.,(1.-uv.y)*F0.z/62.);a=mix(.55,1.,at.z);}
    else if(k<1.5){float t=fract(T*(.10+.05*at.y)+at.x);float burst=floor(at.z*3.)*.333;t=fract(T*.16+burst+at.x*.10);c=vec2(.455+.018*sin(T*.41)+(at.y-.5)*.022*(.3+t*2.)+.006*sin(T*3.+at.z*20.)*t,.50-t*.52);float sz=(.0022+.0062*at.y*at.y)*(.6+t);s=vec2(sz,sz*1.43);a=smoothstep(0.,.04,t)*smoothstep(1.,.75,t);}
-   else{float b=k<2.5?0.:1.;float d=mix(.3,1.,at.z);c=vec2(fract(at.x+T*.0035*d)*2.6-.8,fract(at.y-T*.0025*d+.01*sin(T*.5+at.x*20.)));float sz=b<.5?mix(.0009,.0022,at.z):mix(.010,.030,at.z);s=vec2(sz,sz*1.43);a=b<.5?.5*d:.050;}
+   else{float b=k<2.5?0.:1.;float d=mix(.3,1.,at.z);c=vec2(fract(at.x+T*.0105*d)*2.6-.8,fract(at.y-T*.0050*d+.01*sin(T*.5+at.x*20.)));float sz=b<.5?mix(.0009,.0022,at.z):mix(.010,.030,at.z);s=vec2(sz,sz*1.43);a=b<.5?.5*d:.050;}
    g=mat2(cos(r),-sin(r),sin(r),cos(r))*g;vec2 p=c+vec2(g.x,-g.y)*s;pp=p;
    gl_Position=vec4((p.x-span.x)/(span.y-span.x)*2.-1.,1.-(p.y-span.z)/(span.w-span.z)*2.,0.,1.);}`,
   fragmentShader: 'precision highp float;out vec4 o;in vec2 u;in float k,a,z;in vec2 pp;' + WATER + `uniform sampler2D fish;void main(){
@@ -437,7 +439,7 @@ function size() {
 }
 new ResizeObserver(() => { if (view.clientWidth) size(); }).observe(view); size();
 function step(dt) {
-  gaze += (.33 * Math.max(-1, Math.min(1, (.17 - whaleX(T)) / .85)) - gaze) * (1 - Math.exp(-dt * .9));
+  gaze = -.27 * Math.cos(since * .16);
   T += dt; since += dt; const f = F[cur], k = 1 - Math.exp(-dt * 2.4);
   for (const [a, b] of [['W', f.W], ['r', f.r], ['D', f.D], ['black', f.black], ['peak', f.peak], ['fit', f.fit], ['curve', f.curve || 0], ['side', f.side || 0], ['fx', f.fx || 0], ['film', f.film || 0], ['pens', f.pens || 0], ['soft', f.soft || 0], ['tall', f.tall || 0], ['sway', inRide() ? 1 : .22], ['led', f.sp === 'atmos' ? 1 : 0], ['bar', f.curve && blow ? f.r / 2.39 : 1]]) st[a] += (b - st[a]) * k;
   const want = f.seat || 0; if (want !== seatNow) { dip = Math.min(1, dip + dt * 5); if (dip >= 1) { seatNow = want; if (want) hu.seat4.value = [tex.seat4dx, tex.seatmx, tex.seatpr][want - 1]; } } else dip = Math.max(0, dip - dt * 2.2);
@@ -448,21 +450,18 @@ function step(dt) {
   if (A && A.on && T > A.nextBub) { A.nextBub = T + 5.5 + Math.random() * 1.5; bubbles(); }
   yaw += (vy - yaw) * (1 - Math.exp(-dt * 9)); pitch += (vp - pitch) * (1 - Math.exp(-dt * 9)); if (!held) { vy *= Math.exp(-dt * .8); vp *= Math.exp(-dt * .8); }
 }
-/* 尾の一打は約6.5秒。打ち下ろしを速く、戻しを遅く */
-const beat = t => t * .97 + .28 * Math.sin(t * .97), whaleX = t => { const k = ((t - 12) / 36) % 1; return 1.78 - 3.16 * (k + .0062 * Math.sin(beat(t) * 2 - 1.2)); };
-/* ScreenXでは、通り過ぎるクジラを目で追うように見渡す */
+const beat = t => t * .55, whaleX = t => .245 + .008 * Math.sin(t * .16);
+/* ScreenXでは、右の壁から左の壁へゆっくり見渡す */
 let gaze = -.3; const look = () => gaze;
 function draw() {
   const hw = st.W / 2, hh = hw / st.r, fxs = calm ? 0 : st.fx, voice = call < 7.5 ? Math.min(1, call * 1.2, (7.5 - call) * .7) * (.72 + .28 * Math.sin(call * 2.1)) : 0;
   const yc = hh * (.03 + .18 * st.tall) + .10 * st.curve + (hh * .97 - 1.0) * st.side, rw = hw + .06 + (1 - st.side) * 1.05, rise = RISE + .09 * st.tall - .23 * st.side, floor = -1.2 - EYE - rise * (st.D / PITCH) + .2;
   hu.S.value.set(hw, hh, yc, -st.D); hu.room.value.set(rw, Math.max(yc + hh + 1.4, 4.2), floor, -st.D - .25);
-  hu.bar.value = st.bar; hu.black.value = st.black; hu.peak.value = st.peak; hu.curve.value = st.curve; hu.side.value = st.side; hu.fx.value = fxs; hu.sway.value = st.sway; hu.rise.value = rise; hu.led.value = st.led; hu.T.value = T; fu.T.value = T; fu.surge.value = voice; fu.live.value = F[cur].live || 0; normalSeats.visible = !seatNow || seatNow === 3; stairs.visible = normalSeats.visible; booth.visible = seatNow === 3; moveSeats.visible = !!seatNow; hu.kind.value = seatNow; hu.jolt.value = jolt;
+  hu.bar.value = st.bar; hu.black.value = st.black; hu.peak.value = st.peak; hu.curve.value = st.curve; hu.side.value = st.side; hu.fx.value = fxs; hu.sway.value = st.sway; hu.rise.value = rise; hu.led.value = st.led; hu.T.value = T; fu.T.value = T; fu.surge.value = voice; fu.live.value = F[cur].live || 0; fu.wide.value = st.side; normalSeats.visible = !seatNow || seatNow === 3; stairs.visible = normalSeats.visible; booth.visible = seatNow === 3; moveSeats.visible = !!seatNow; hu.kind.value = seatNow; hu.jolt.value = jolt;
   { const c = seatNow === 2 ? [[.030, .045, .09], [.075, .03, .05], [.03, .075, .055]][Math.floor(T / 9) % 3] : [.07, .075, .085]; hu.strobe.value.set(...c).multiplyScalar(strobe * fxs); }
-  /* クジラ: どの方式でも同じ道筋。右の奥から近づき、正面をゆるい弧で横切って、左の奥へ去る(ScreenXでは壁の上も通る)。
-     尾を打つたびに少し加速し、次の一打まで緩む */
+  /* クジラ: どの方式でも同じ場所に、ほぼ止まって浮かぶ */
   const x = whaleX(T), city = inRide(); if (city) { ride.frame(T, st.side, since); ride.motion().events.splice(0).forEach(passing); }
-  { const mid = Math.max(0, 1 - ((x - .17) / 1.5) ** 2), y = t => .232 - .082 * Math.max(0, 1 - ((whaleX(t) - .17) / 1.5) ** 2) + .010 * Math.sin(t * .31), z = .74 + .30 * mid, ph = beat(T);
-    fu.wp.value.set(x + .33 * (1 - z), y(T) + .010 * Math.sin(ph + .6), z); fu.swim.value.set(ph, -.75 * Math.atan2(y(T + 1) - y(T - 1), 1.43 * (whaleX(T - 1) - whaleX(T + 1))) + .022 * Math.sin(ph + 1.1), 1 - mid); }
+  { const ph = beat(T); fu.wp.value.set(x, .002 + .008 * Math.sin(T * .33), 1 + .012 * Math.sin(T * .12)); fu.swim.value.set(ph, .006 * Math.sin(ph + 1.1), 0); }
   const half = .5 * 1.43 / Math.max(1.43, Math.min(2.39, st.r / st.bar)), cy = .5 - (.5 - half) * .10;
   fit(); shoot(film, 0, 1, cy - half, cy + half);
   if (st.side > .02) { shoot(sideL, -.8, 0, cy - half, cy + half); shoot(sideR, 1, 1.8, cy - half, cy + half); }

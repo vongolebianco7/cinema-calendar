@@ -71,7 +71,7 @@ const F = [
   { ...STD, live: 1 },
   { ...STD, W: 14, D: 10.5, fit: .62, black: .004, peak: 1.06, side: 1, sp: 'atmos' }
 ];
-let cmp = false, wipe = 9, shown = 'sea', ride = null, asked = null, cur = format(), blow = false, T = 20, call = 99, nextCall = 22, since = 0;
+let cmp = false, shown = 'sea', ride = null, asked = null, cur = format(), blow = false, T = 20, call = 99, nextCall = 22, since = 0;
 const upscale = () => document.querySelector('#imax-upscale [data-blow="' + (blow ? 0 : 1) + '"]');
 function label() {
   const f = F[cur], big = f.curve && blow;
@@ -94,10 +94,10 @@ scenes.onclick = e => {
 /* 方式と「拡大上映」の選択は、これまでの図と同じ場所から受け取る */
 function sync() {
   if (ended) return; const n = format(), up = (n === 2 || n === 3) && document.querySelector('#imax-upscale [data-blow="1"]')?.getAttribute('aria-pressed') === 'true';
-  if (n !== cur) { if (F[n].live || F[cur].live) dip = 1; cur = n; since = 0; cmp = false; wipe = n === 1 ? 0 : 9; nextCall = Math.min(nextCall, T + 1.5); } blow = up; label();
+  if (n !== cur) { if (F[n].live || F[cur].live) dip = 1; cur = n; since = 0; cmp = false; nextCall = Math.min(nextCall, T + 1.5); } blow = up; label();
 }
 new MutationObserver(sync).observe(stage, { attributes: true, subtree: true, attributeFilter: ['data-v', 'aria-pressed'] });
-blowB.onclick = () => { if (cur === 1) { cmp = !cmp; wipe = 9; label(); } else upscale()?.click(); };
+blowB.onclick = () => { if (cur === 1) { cmp = !cmp; label(); } else upscale()?.click(); };
 const legacyUpscale = window.showUpscale;
 if (legacyUpscale) window.showUpscale = () => { legacyUpscale(); if (!ended && root.classList.contains('theaterOn')) view.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
 label();
@@ -440,7 +440,7 @@ function size() {
 }
 new ResizeObserver(() => { if (view.clientWidth) size(); }).observe(view); size();
 function step(dt) {
-  wipe += dt; { const e = Math.max(0, Math.min(1, (wipe - 1.1) / 2.6)), to = cur !== 1 ? 0 : cmp ? .5 : wipe < 3.7 ? 1 - e * e * (3 - 2 * e) : 0; hu.split.value = wipe < 3.7 || cur !== 1 ? to : hu.split.value + (to - hu.split.value) * (1 - Math.exp(-dt * 6)); if (hu.split.value < .004) hu.split.value = 0; }
+  hu.split.value = cmp && cur === 1 ? .5 : 0;
   gaze = -.27 * Math.cos(since * .16);
   T += dt; since += dt; const f = F[cur], k = 1 - Math.exp(-dt * 2.4);
   for (const [a, b] of [['W', f.W], ['r', f.r], ['D', f.D], ['black', f.black], ['peak', f.peak], ['fit', f.fit], ['curve', f.curve || 0], ['side', f.side || 0], ['fx', f.fx || 0], ['film', f.film || 0], ['pens', f.pens || 0], ['soft', f.soft || 0], ['tall', f.tall || 0], ['sway', inRide() ? 1 : .22], ['led', f.sp === 'atmos' ? 1 : 0], ['bar', f.curve && blow ? f.r / 2.39 : 1]]) st[a] += (b - st[a]) * k;

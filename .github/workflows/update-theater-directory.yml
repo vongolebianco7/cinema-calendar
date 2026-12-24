@@ -9,6 +9,7 @@ permissions:
 concurrency:
   group: cinema-database-write
   cancel-in-progress: false
+  queue: max
 jobs:
   update:
     if: ${{ false }} # Disabled: nationwide Overpass query is too broad for unattended use

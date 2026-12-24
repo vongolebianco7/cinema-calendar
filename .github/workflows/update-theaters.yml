@@ -15,6 +15,7 @@ permissions:
 concurrency:
   group: cinema-database-write
   cancel-in-progress: false
+  queue: max
 jobs:
   update:
     # Disabled until 109 Cinemas grants publication permission (owner, 2026-12-03).

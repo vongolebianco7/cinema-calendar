@@ -63,7 +63,7 @@ Adapter modes:
 
 ### Scheduling and reliability
 
-- Separate API observation, dataset build, release verification, and DB synchronization workflows. A dataset refresh must not hold a database-write lock while calling remote APIs. DB writes alone use a serialized `cinema-database-write` concurrency group.
+- Separate API observation, dataset build, release verification, and DB synchronization workflows. A dataset refresh must not hold a database-write lock while calling remote APIs. DB writes alone use a serialized `cinema-database-write` concurrency group. The group uses `queue: max` in every member, so a waiting run is never replaced by a newer one, and queued runs check out the current branch.
 - GitHub Actions daily jobs use fixed schedules with manual dispatch. Run within GitHub/Vercel/Neon free quotas; stop cleanly at quota threshold rather than upgrading or silently charging.
 - Limit each adapter's API budget and execution time. Retry transient errors at most twice with bounded exponential backoff; no retry on 401/403/terms rejection. On partial failure, preserve last known good entries and explicitly age them out by domain TTL; never represent stale records as newly verified.
 - Incremental checkpoints and idempotent upserts permit safe reruns. No forced pushes; do not rewrite user tables. Data tables are separate from user-owned reviews/bookmarks.

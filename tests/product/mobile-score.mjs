@@ -23,7 +23,6 @@ const pages = [
   ['theaters', 'theaters.html'],
   ['experience', 'experience.html'],
   ['my-cinemap', 'my-cinemap.html'],
-  ['critic', 'critic.html'],
   ['data-backup', 'data-backup.html'],
 ];
 

@@ -56,7 +56,7 @@ class RobotsGuardTests(unittest.TestCase):
         assert src.index("ensure_allowed(") < src.index("for th in THEATERS:")
 
     def test_public_pages_carry_attribution_and_trademark_notice(self):
-        pages = ["agent", "critic", "events", "experience", "my-best10", "my-cinemap",
+        pages = ["agent", "events", "experience", "my-best10", "my-cinemap",
                  "poster-quiz", "chain-quiz", "rankings", "revivals", "search", "specials",
                  "streaming", "house-diagnosis", "index"]
         for page in pages:

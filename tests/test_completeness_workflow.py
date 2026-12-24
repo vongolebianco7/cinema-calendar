@@ -28,13 +28,11 @@ class CompletenessWorkflowTests(unittest.TestCase):
         self.assertNotIn('Ocean', text)
         self.assertNotIn('ocean', text)
 
-    def test_data_compliance_job_reuses_existing_source_and_critic_checks(self):
+    def test_data_compliance_job_reuses_existing_source_and_journey_checks(self):
         text = WORKFLOW.read_text(encoding='utf-8')
         for required in [
             'scripts/check_sources.py',
             'scripts/check_core_journey.py',
-            'scripts/check_critic_map.py',
-            'scripts/check_critic_evidence.js',
             'scripts/map_data_compliance_metrics.py',
         ]:
             self.assertIn(required, text)

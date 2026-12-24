@@ -12,7 +12,6 @@ class TouchedAreaTests(unittest.TestCase):
         self.assertEqual(classify_paths(["discover.html"]), {"discover"})
         self.assertEqual(classify_paths(["search.html"]), {"movie-detail"})
         self.assertEqual(classify_paths(["my-cinemap.html"]), {"my-cinemap"})
-        self.assertEqual(classify_paths(["critic.html", "data/critic_evidence.json"]), {"critic", "data-quality"})
         self.assertEqual(classify_paths(["js/ocean-photo-renderer.js"]), {"ocean"})
 
     def test_shared_navigation_or_unknown_product_path_is_conservative(self):

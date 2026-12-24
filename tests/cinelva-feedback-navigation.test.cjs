@@ -28,5 +28,5 @@ test('every shared drawer links to the feedback page with a route-correct relati
   assert.equal(links[0][1],relative,path.relative(root,file)+' resolves feedback.html from its route');
   menuPages.push(file);
  }
- assert.equal(menuPages.length, 21,'all main shared drawers, including house diagnosis, Specials, and poster quiz, chain quiz, are checked');
+ assert.equal(menuPages.length, 20,'all main shared drawers, including house diagnosis, Specials, and poster quiz, chain quiz, are checked');
 });

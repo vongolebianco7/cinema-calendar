@@ -12,7 +12,7 @@ const server = http.createServer((req, res) => {
   if (!file) { res.writeHead(404); res.end(); return; }
   res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res);
 });
-const PAGES = ['', 'discover', 'theaters', 'experience', 'rankings', 'my-cinelva/', 'specials', 'poster-quiz', 'chain-quiz', 'house-diagnosis', 'events', 'revivals', 'search', 'streaming', 'my-cinemap', 'credits', 'privacy', 'terms', 'feedback', 'data-backup', 'critic', 'agent'];
+const PAGES = ['', 'discover', 'theaters', 'experience', 'rankings', 'my-cinelva/', 'specials', 'poster-quiz', 'chain-quiz', 'house-diagnosis', 'events', 'revivals', 'search', 'streaming', 'my-cinemap', 'credits', 'privacy', 'terms', 'feedback', 'data-backup', 'agent'];
 const JA = '[ぁ-んァ-ヶ一-龥]';
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));

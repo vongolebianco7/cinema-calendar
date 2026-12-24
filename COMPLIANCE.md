@@ -130,14 +130,11 @@ Production Cinelva must not require OpenAI or another paid generative-AI API. Th
 Owner decision (2026-12-01): My Best 10 social export images include TMDB poster thumbnails. This was chosen knowingly by the owner despite the unverified redistribution rights for that use; it is an accepted risk, not a verified license. Every export image must keep the visible "Poster images: TMDB" credit. Do not add other third-party artwork (stills, logos, key visuals) to exports, and do not use posters in paid promotion or advertising creatives. Revisit this decision if TMDB, a rights holder, or a platform raises an objection; removing posters from exports must remain a one-line change.
 
 
-## 批評の出典と費用
+## 映画批評
 
-- 作品批評は `data/critic_evidence.json` に登録された確認済み出典の短い独自要約のみ表示する。原文、全文、引用、動画本文、コメント、サムネイルは収集・再掲しない。
-- あらすじ・作品タイトル・メタデータ・動画タイトルから批評を推測しない。AIを編集補助に使う場合も、担当者が各出典を手動で確認し、要約と出典IDをレビューしてから静的JSONを更新する。サイト利用者の操作で生成AIは起動しない。
-- 出典は利用条件を個別に確認し、許容される場合に限りリンクを登録する。サイトへの自動巡回やスクレイピングは行わない。
-- 総評は異なる出典3件以上、評価点は2件以上、対立点は両側の出典が必要。割合は個別判定した出典10件以上に限り、母数を明記する。出典不足時は情報不足を表示する。
-- YouTube検索エンドポイントは廃止し、410のみ返す。YouTube APIや有料APIへの利用者起点のアクセスはない。新しい外部サービス・課金可能なサービスは導入しない。
-- 批評の静的データはGitHub Pagesで配布し、同一データを毎回外部サイトから取得しない。
+- 批評の要約・評点・引用は掲載しない（2026-12-24に機能を終了）。作品情報や題名から批評を推測して表示することもしない。
+- 再開する場合は、出典ごとに利用条件を確認してから判断する。
+- 旧YouTube検索エンドポイントは410のみ返す。YouTube APIや有料APIへの利用者起点のアクセスはない。
 
 ## 109 Cinemas showtimes and trademarks
 

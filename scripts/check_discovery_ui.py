@@ -96,7 +96,7 @@ if not any(x.get("format") == "IMAX GT" and x.get("screen") for x in formats):
 if "format=IMAX%20GT" not in text("experience.html"):
     errors.append("Experience page does not link to IMAX GT screen directory")
 
-for page in ["index.html","search.html","rankings.html","theaters.html","experience.html","my-cinemap.html","critic.html"]:
+for page in ["index.html","search.html","rankings.html","theaters.html","experience.html","my-cinemap.html"]:
     if '<a href="agent.html">映画コンシェルジュ</a>' in text(page):
         errors.append(f"Standalone concierge nav remains in {page}")
 

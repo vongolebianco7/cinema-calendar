@@ -1,7 +1,7 @@
 {
   "version": 1,
   "sourceId": "manual_cinema_discount_facts",
-  "coverage": "全国の14系列・映画館の共通割引と劇場別の例外。未掲載の系列・割引もあります。",
+  "coverage": "全国の10系列・映画館の共通割引と劇場別の例外。未掲載の系列・割引もあります。",
   "benefits": [
     {
       "id": "tohoOne",
@@ -4922,604 +4922,6 @@
       ]
     },
     {
-      "id": "forum",
-      "name": "フォーラムシネマネットワーク",
-      "theaterUrl": "https://entm.auone.jp/",
-      "note": "全国の対象劇場で利用できます。特別興行・特別席・特殊上映は対象外または追加料金です。",
-      "offers": [
-        {
-          "id": "ponta",
-          "label": "シアター割",
-          "price": 1400,
-          "when": {
-            "kind": "always"
-          },
-          "access": "member",
-          "condition": "毎日。Pontaパスの有効会員。対象外の特別興行・席があります。",
-          "steps": [
-            "公式の映画特典ページで利用する劇場・系列を選択",
-            "Pontaパスにログインしてクーポンを取得",
-            "クーポン画面の案内に従ってチケットを購入"
-          ],
-          "sourceUrl": "https://entm.auone.jp/",
-          "feeText": "Pontaパスは月額548円。未加入なら入会が必要で、継続課金されます。鑑賞券とは別の費用です。",
-          "verifiedAt": "2026-12-24",
-          "excludedTheaters": [],
-          "repeatability": "recurring"
-        },
-        {
-          "id": "ordinary-general-verified",
-          "label": "一般通常料金",
-          "price": 2000,
-          "when": {
-            "kind": "always"
-          },
-          "access": "public",
-          "condition": "一般（大人）の通常2D席料金。特別興行・特別席・特殊上映は追加料金または対象外の場合があります。",
-          "steps": [
-            "対象劇場の公式料金ページを確認",
-            "対象上映を一般料金で購入"
-          ],
-          "sourceUrl": "https://forum-movie.net/higashine/price",
-          "feeText": "会員登録・カード申込み不要。",
-          "verifiedAt": "2026-12-24",
-          "includedTheaters": [
-            "フォーラム盛岡",
-            "フォーラム山形",
-            "ソラリス",
-            "フォーラム東根",
-            "フォーラム仙台",
-            "フォーラム福島",
-            "フォーラム那須塩原"
-          ],
-          "repeatability": "recurring",
-          "defaultTheaterPrice": 2000,
-          "theaterPrices": [
-            {
-              "theaters": [
-                "フォーラム盛岡"
-              ],
-              "price": 2000,
-              "sourceUrl": "https://forum-movie.net/morioka/price"
-            },
-            {
-              "theaters": [
-                "フォーラム山形",
-                "ソラリス"
-              ],
-              "price": 2000,
-              "sourceUrl": "https://forum-movie.net/yamagata/price"
-            },
-            {
-              "theaters": [
-                "フォーラム東根"
-              ],
-              "price": 2000,
-              "sourceUrl": "https://forum-movie.net/higashine/price"
-            },
-            {
-              "theaters": [
-                "フォーラム仙台"
-              ],
-              "price": 2000,
-              "sourceUrl": "https://forum-movie.net/sendai/price"
-            },
-            {
-              "theaters": [
-                "フォーラム福島"
-              ],
-              "price": 2000,
-              "sourceUrl": "https://forum-movie.net/fukushima/price"
-            },
-            {
-              "theaters": [
-                "フォーラム那須塩原"
-              ],
-              "price": 2000,
-              "sourceUrl": "https://forum-movie.net/nasushiobara/price"
-            }
-          ]
-        },
-        {
-          "id": "wed",
-          "label": "水曜フォーラムデイ",
-          "price": 1100,
-          "when": {
-            "kind": "weekday",
-            "days": [
-              3
-            ]
-          },
-          "access": "public",
-          "condition": "毎週水曜日。会員登録不要。料金は劇場により1,100〜1,300円。特別興行・特別席は対象外の場合があります。",
-          "steps": [
-            "水曜日の対象上映を選択",
-            "購入時にフォーラムデイ料金を確認して購入"
-          ],
-          "sourceUrl": "https://forum-movie.net/fukushima/price",
-          "feeText": "追加の会費・カード申込みは不要です。",
-          "verifiedAt": "2026-12-24",
-          "repeatability": "recurring",
-          "maxPrice": 1300,
-          "includedTheaters": [
-            "フォーラム盛岡",
-            "フォーラム山形",
-            "ソラリス",
-            "フォーラム東根",
-            "フォーラム仙台",
-            "フォーラム福島",
-            "フォーラム那須塩原"
-          ],
-          "defaultTheaterPrice": 1300,
-          "theaterPrices": [
-            {
-              "theaters": [
-                "フォーラム盛岡"
-              ],
-              "price": 1300,
-              "sourceUrl": "https://forum-movie.net/morioka/price"
-            },
-            {
-              "theaters": [
-                "フォーラム山形"
-              ],
-              "price": 1200,
-              "sourceUrl": "https://forum-movie.net/yamagata/price"
-            },
-            {
-              "theaters": [
-                "ソラリス"
-              ],
-              "price": 1200,
-              "sourceUrl": "https://forum-movie.net/yamagata/price"
-            },
-            {
-              "theaters": [
-                "フォーラム東根"
-              ],
-              "price": 1200,
-              "sourceUrl": "https://forum-movie.net/higashine/price"
-            },
-            {
-              "theaters": [
-                "フォーラム仙台"
-              ],
-              "price": 1300,
-              "sourceUrl": "https://forum-movie.net/sendai/price"
-            },
-            {
-              "theaters": [
-                "フォーラム福島"
-              ],
-              "price": 1100,
-              "sourceUrl": "https://forum-movie.net/fukushima/price"
-            },
-            {
-              "theaters": [
-                "フォーラム那須塩原"
-              ],
-              "price": 1300,
-              "sourceUrl": "https://forum-movie.net/nasushiobara/price"
-            }
-          ]
-        },
-        {
-          "id": "first",
-          "label": "ファーストデイ",
-          "price": 1100,
-          "when": {
-            "kind": "monthday",
-            "days": [
-              1
-            ]
-          },
-          "access": "public",
-          "condition": "12月を除く毎月1日。会員登録不要。料金は劇場により1,100〜1,300円。特別興行・特別席は対象外の場合があります。",
-          "steps": [
-            "毎月1日の対象上映を選択",
-            "購入時にファーストデイ料金を確認して購入"
-          ],
-          "sourceUrl": "https://forum-movie.net/fukushima/price",
-          "feeText": "追加の会費・カード申込みは不要です。",
-          "verifiedAt": "2026-12-24",
-          "repeatability": "recurring",
-          "excludedMonths": [
-            12
-          ],
-          "maxPrice": 1300,
-          "includedTheaters": [
-            "フォーラム盛岡",
-            "フォーラム山形",
-            "ソラリス",
-            "フォーラム東根",
-            "フォーラム仙台",
-            "フォーラム福島",
-            "フォーラム那須塩原"
-          ],
-          "defaultTheaterPrice": 1300,
-          "theaterPrices": [
-            {
-              "theaters": [
-                "フォーラム盛岡"
-              ],
-              "price": 1300,
-              "sourceUrl": "https://forum-movie.net/morioka/price"
-            },
-            {
-              "theaters": [
-                "フォーラム山形"
-              ],
-              "price": 1200,
-              "sourceUrl": "https://forum-movie.net/yamagata/price"
-            },
-            {
-              "theaters": [
-                "ソラリス"
-              ],
-              "price": 1200,
-              "sourceUrl": "https://forum-movie.net/yamagata/price"
-            },
-            {
-              "theaters": [
-                "フォーラム東根"
-              ],
-              "price": 1200,
-              "sourceUrl": "https://forum-movie.net/higashine/price"
-            },
-            {
-              "theaters": [
-                "フォーラム仙台"
-              ],
-              "price": 1300,
-              "sourceUrl": "https://forum-movie.net/sendai/price"
-            },
-            {
-              "theaters": [
-                "フォーラム福島"
-              ],
-              "price": 1100,
-              "sourceUrl": "https://forum-movie.net/fukushima/price"
-            },
-            {
-              "theaters": [
-                "フォーラム那須塩原"
-              ],
-              "price": 1300,
-              "sourceUrl": "https://forum-movie.net/nasushiobara/price"
-            }
-          ]
-        },
-        {
-          "id": "dec1",
-          "label": "映画の日",
-          "price": 1000,
-          "when": {
-            "kind": "annual",
-            "month": 12,
-            "day": 1
-          },
-          "access": "public",
-          "condition": "12月1日。会員登録不要。特別興行・特別席は対象外の場合があります。",
-          "steps": [
-            "12月1日の対象上映を選択",
-            "購入時に映画の日料金を確認して購入"
-          ],
-          "sourceUrl": "https://forum-movie.net/sendai/price",
-          "feeText": "追加の会費・カード申込みは不要です。",
-          "verifiedAt": "2026-12-24",
-          "repeatability": "recurring",
-          "includedTheaters": [
-            "フォーラム盛岡",
-            "フォーラム山形",
-            "ソラリス",
-            "フォーラム東根",
-            "フォーラム仙台",
-            "フォーラム福島",
-            "フォーラム那須塩原"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "kino",
-      "name": "キノシネマ",
-      "theaterUrl": "https://entm.auone.jp/",
-      "note": "全国の対象劇場で利用できます。特別興行・特別席・特殊上映は対象外または追加料金です。",
-      "offers": [
-        {
-          "id": "ponta",
-          "label": "シアター割",
-          "price": 1400,
-          "when": {
-            "kind": "always"
-          },
-          "access": "member",
-          "condition": "毎日。Pontaパスの有効会員。対象外の特別興行・席があります。",
-          "steps": [
-            "公式の映画特典ページで利用する劇場・系列を選択",
-            "Pontaパスにログインしてクーポンを取得",
-            "クーポン画面の案内に従ってチケットを購入"
-          ],
-          "sourceUrl": "https://entm.auone.jp/",
-          "feeText": "Pontaパスは月額548円。未加入なら入会が必要で、継続課金されます。鑑賞券とは別の費用です。",
-          "verifiedAt": "2026-12-24",
-          "excludedTheaters": [],
-          "repeatability": "recurring"
-        },
-        {
-          "id": "ordinary-general",
-          "label": "一般通常料金",
-          "price": 2000,
-          "when": {
-            "kind": "always"
-          },
-          "access": "public",
-          "condition": "一般・通常2D席の料金。特別興行・特別席・特殊上映は追加料金または対象外の場合があります。",
-          "steps": [
-            "公式料金表で対象劇場・上映の条件を確認",
-            "対象上映を一般料金で購入"
-          ],
-          "sourceUrl": "https://kinocinema.jp/minatomirai/price/",
-          "feeText": "会員登録・カード申込み不要。",
-          "verifiedAt": "2026-10-30",
-          "includedTheaters": [
-            "kino cinéma新宿",
-            "kino cinéma立川髙島屋S.C.館",
-            "kino cinéma横浜みなとみらい",
-            "kino cinéma神戸国際",
-            "kino cinéma天神",
-            "kino cinéma心斎橋"
-          ],
-          "repeatability": "recurring",
-          "theaterPrices": [
-            {
-              "theaters": [
-                "kino cinéma新宿"
-              ],
-              "price": 2000,
-              "sourceUrl": "https://kinocinema.jp/shinjuku/price/"
-            },
-            {
-              "theaters": [
-                "kino cinéma立川髙島屋S.C.館"
-              ],
-              "price": 2000,
-              "sourceUrl": "https://kinocinema.jp/tachikawa/price/"
-            },
-            {
-              "theaters": [
-                "kino cinéma横浜みなとみらい"
-              ],
-              "price": 2000,
-              "sourceUrl": "https://kinocinema.jp/minatomirai/price/"
-            },
-            {
-              "theaters": [
-                "kino cinéma神戸国際"
-              ],
-              "price": 2000,
-              "sourceUrl": "https://kinocinema.jp/kobekokusai/price/"
-            },
-            {
-              "theaters": [
-                "kino cinéma天神"
-              ],
-              "price": 2000,
-              "sourceUrl": "https://kinocinema.jp/tenjin/price/"
-            },
-            {
-              "theaters": [
-                "kino cinéma心斎橋"
-              ],
-              "price": 2000,
-              "sourceUrl": "https://kinocinema.jp/shinsaibashi/price/"
-            }
-          ],
-          "defaultTheaterPrice": 2000
-        }
-      ]
-    },
-    {
-      "id": "cinemart",
-      "name": "シネマート新宿",
-      "theaterUrl": "https://entm.auone.jp/",
-      "note": "全国の対象劇場で利用できます。特別興行・特別席・特殊上映は対象外または追加料金です。",
-      "offers": [
-        {
-          "id": "ponta",
-          "label": "シアター割",
-          "price": 1400,
-          "when": {
-            "kind": "always"
-          },
-          "access": "member",
-          "condition": "毎日。Pontaパスの有効会員。対象外の特別興行・席があります。",
-          "steps": [
-            "公式の映画特典ページで利用する劇場・系列を選択",
-            "Pontaパスにログインしてクーポンを取得",
-            "クーポン画面の案内に従ってチケットを購入"
-          ],
-          "sourceUrl": "https://entm.auone.jp/",
-          "feeText": "Pontaパスは月額548円。未加入なら入会が必要で、継続課金されます。鑑賞券とは別の費用です。",
-          "verifiedAt": "2026-12-24",
-          "excludedTheaters": [],
-          "repeatability": "recurring"
-        },
-        {
-          "id": "ordinary-general",
-          "label": "一般通常料金",
-          "price": 2000,
-          "when": {
-            "kind": "always"
-          },
-          "access": "public",
-          "condition": "一般・通常2D席の料金。特別興行・特別席・特殊上映は追加料金または対象外の場合があります。",
-          "steps": [
-            "公式料金表で対象劇場・上映の条件を確認",
-            "対象上映を一般料金で購入"
-          ],
-          "sourceUrl": "https://www.cinemart.co.jp/theater/shinjuku/price/",
-          "feeText": "会員登録・カード申込み不要。",
-          "verifiedAt": "2026-12-23",
-          "includedTheaters": [
-            "シネマート新宿"
-          ],
-          "repeatability": "recurring"
-        }
-      ]
-    },
-    {
-      "id": "os",
-      "name": "OSシネマズ",
-      "theaterUrl": "https://entm.auone.jp/",
-      "note": "全国の対象劇場で利用できます。特別興行・特別席・特殊上映は対象外または追加料金です。",
-      "offers": [
-        {
-          "id": "ponta",
-          "label": "水曜日のシアター割",
-          "price": 1100,
-          "when": {
-            "kind": "weekday",
-            "days": [
-              3
-            ]
-          },
-          "access": "member",
-          "condition": "毎週水曜日。Pontaパスの有効会員。",
-          "steps": [
-            "公式ページでOSシネマズを選択",
-            "クーポンを取得して案内された方法で購入"
-          ],
-          "sourceUrl": "https://entm.auone.jp/",
-          "feeText": "Pontaパスは月額548円。未加入なら入会が必要で、継続課金されます。鑑賞券とは別の費用です。",
-          "verifiedAt": "2026-12-24",
-          "repeatability": "recurring"
-        },
-        {
-          "id": "ordinary-general",
-          "label": "一般通常料金",
-          "price": 2000,
-          "when": {
-            "kind": "always"
-          },
-          "access": "public",
-          "condition": "一般・通常2D席の料金。特別興行・特別席・特殊上映は追加料金または対象外の場合があります。",
-          "steps": [
-            "公式料金表で対象劇場・上映の条件を確認",
-            "対象上映を一般料金で購入"
-          ],
-          "sourceUrl": "https://www.oscinemas.net/cgi-bin/pc/showfile.cgi?tgttmp=guide/info_service_discount",
-          "feeText": "会員登録・カード申込み不要。",
-          "verifiedAt": "2026-12-24",
-          "includedTheaters": [
-            "OSシネマズ神戸ハーバーランド",
-            "OSシネマズミント神戸"
-          ],
-          "repeatability": "recurring"
-        },
-        {
-          "id": "tuesday",
-          "label": "OSスマイルデイ",
-          "price": 1300,
-          "when": {
-            "kind": "weekday",
-            "days": [
-              2
-            ]
-          },
-          "access": "public",
-          "condition": "毎週火曜日。会員登録不要。特別興行・特別席は対象外の場合があります。",
-          "steps": [
-            "火曜日の対象上映を選択",
-            "購入時にOSスマイルデイ料金を確認して購入"
-          ],
-          "sourceUrl": "https://www.oscinemas.net/cgi-bin/pc/showfile.cgi?tgttmp=guide/info_service_discount",
-          "feeText": "追加の会費・カード申込みは不要です。",
-          "verifiedAt": "2026-12-24",
-          "repeatability": "recurring",
-          "includedTheaters": [
-            "OSシネマズ神戸ハーバーランド",
-            "OSシネマズミント神戸"
-          ]
-        },
-        {
-          "id": "first",
-          "label": "映画サービスデイ",
-          "price": 1300,
-          "when": {
-            "kind": "monthday",
-            "days": [
-              1
-            ]
-          },
-          "access": "public",
-          "condition": "12月を除く毎月1日。会員登録不要。特別興行・特別席は対象外の場合があります。",
-          "steps": [
-            "毎月1日の対象上映を選択",
-            "購入時にサービスデイ料金を確認して購入"
-          ],
-          "sourceUrl": "https://www.oscinemas.net/cgi-bin/pc/showfile.cgi?tgttmp=guide/info_service_discount",
-          "feeText": "追加の会費・カード申込みは不要です。",
-          "verifiedAt": "2026-12-24",
-          "repeatability": "recurring",
-          "excludedMonths": [
-            12
-          ],
-          "includedTheaters": [
-            "OSシネマズ神戸ハーバーランド",
-            "OSシネマズミント神戸"
-          ]
-        },
-        {
-          "id": "dec1",
-          "label": "映画の日",
-          "price": 1000,
-          "when": {
-            "kind": "annual",
-            "month": 12,
-            "day": 1
-          },
-          "access": "public",
-          "condition": "12月1日。会員登録不要。特別興行・特別席は対象外の場合があります。",
-          "steps": [
-            "12月1日の対象上映を選択",
-            "購入時に映画の日料金を確認して購入"
-          ],
-          "sourceUrl": "https://www.oscinemas.net/cgi-bin/pc/showfile.cgi?tgttmp=guide/info_service_discount",
-          "feeText": "追加の会費・カード申込みは不要です。",
-          "verifiedAt": "2026-12-24",
-          "repeatability": "recurring",
-          "includedTheaters": [
-            "OSシネマズ神戸ハーバーランド",
-            "OSシネマズミント神戸"
-          ]
-        },
-        {
-          "id": "late",
-          "label": "レイトショー",
-          "price": 1500,
-          "when": {
-            "kind": "always"
-          },
-          "access": "public",
-          "condition": "毎日20時以降に開始する対象上映。",
-          "steps": [
-            "20時以降に開始する対象上映を探す",
-            "購入時にレイトショー料金を確認"
-          ],
-          "sourceUrl": "https://www.oscinemas.net/cgi-bin/pc/showfile.cgi?tgttmp=guide/info_service_discount",
-          "feeText": "追加の会費・カード申込みは不要です。",
-          "verifiedAt": "2026-12-24",
-          "repeatability": "recurring",
-          "evening": true,
-          "includedTheaters": [
-            "OSシネマズ神戸ハーバーランド",
-            "OSシネマズミント神戸"
-          ]
-        }
-      ]
-    },
-    {
       "id": "central-miyazaki",
       "name": "セントラルシネマ宮崎",
       "theaterUrl": "https://www.mcc-9.jp/miyazaki/price/",
@@ -7411,6 +6813,48 @@
       "verifiedAt": "2026-10-27"
     },
     {
+      "chain": "ttcg",
+      "prefecture": "東京都",
+      "theaters": [
+        "ヒューマントラストシネマ有楽町",
+        "ヒューマントラストシネマ渋谷",
+        "テアトル新宿",
+        "キネカ大森"
+      ],
+      "sourceUrl": "https://www.ttcg.jp/theaters/",
+      "verifiedAt": "2026-10-27"
+    },
+    {
+      "chain": "ttcg",
+      "prefecture": "大阪府",
+      "theaters": [
+        "テアトル梅田"
+      ],
+      "sourceUrl": "https://www.ttcg.jp/theaters/",
+      "verifiedAt": "2026-10-27"
+    },
+    {
+      "chain": "ttcg",
+      "prefecture": "兵庫県",
+      "theaters": [
+        "シネ・リーブル神戸"
+      ],
+      "sourceUrl": "https://www.ttcg.jp/theaters/",
+      "verifiedAt": "2026-10-27"
+    },
+    {
+      "chain": "central-miyazaki",
+      "prefecture": "宮崎県",
+      "theaters": [
+        "セントラルシネマ宮崎"
+      ],
+      "sourceUrl": "https://www.mcc-9.jp/miyazaki/",
+      "verifiedAt": "2026-10-27"
+    }
+  ],
+  "regionalGuideVersion": 1,
+  "directoryOnly": [
+    {
       "chain": "forum",
       "prefecture": "岩手県",
       "theaters": [
@@ -7504,36 +6948,6 @@
       "verifiedAt": "2026-10-27"
     },
     {
-      "chain": "ttcg",
-      "prefecture": "東京都",
-      "theaters": [
-        "ヒューマントラストシネマ有楽町",
-        "ヒューマントラストシネマ渋谷",
-        "テアトル新宿",
-        "キネカ大森"
-      ],
-      "sourceUrl": "https://www.ttcg.jp/theaters/",
-      "verifiedAt": "2026-10-27"
-    },
-    {
-      "chain": "ttcg",
-      "prefecture": "大阪府",
-      "theaters": [
-        "テアトル梅田"
-      ],
-      "sourceUrl": "https://www.ttcg.jp/theaters/",
-      "verifiedAt": "2026-10-27"
-    },
-    {
-      "chain": "ttcg",
-      "prefecture": "兵庫県",
-      "theaters": [
-        "シネ・リーブル神戸"
-      ],
-      "sourceUrl": "https://www.ttcg.jp/theaters/",
-      "verifiedAt": "2026-10-27"
-    },
-    {
       "chain": "cinemart",
       "prefecture": "東京都",
       "theaters": [
@@ -7551,16 +6965,6 @@
       ],
       "sourceUrl": "https://www.oscinemas.net/",
       "verifiedAt": "2026-10-27"
-    },
-    {
-      "chain": "central-miyazaki",
-      "prefecture": "宮崎県",
-      "theaters": [
-        "セントラルシネマ宮崎"
-      ],
-      "sourceUrl": "https://www.mcc-9.jp/miyazaki/",
-      "verifiedAt": "2026-10-27"
     }
-  ],
-  "regionalGuideVersion": 1
+  ]
 }

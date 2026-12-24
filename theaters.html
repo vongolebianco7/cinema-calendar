@@ -284,7 +284,7 @@ html[data-theme="light"] .nearMeRow button{border-color:#998560}html[data-theme=
 <div class="note" id="osmAttribution">映画館の所在地データの一部は <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>（ODbL）を利用しています。</div>
 <div class="note">上映時刻は掲載していません。公式サイトでご確認ください。<br><a href="credits.html">Credits / Data Sources</a></div>
 </main>
-<script src="js/cinelva-cinema-discounts.js?v=20261224-prices"></script>
+<script src="js/cinelva-cinema-discounts.js?v=20261224-main"></script>
 <script src="js/cinelva-theater-quality.js?v=20261204-perf2"></script>
 <script src="js/cinelva-theater-schedule.js?v=20261017"></script>
 <script>
@@ -360,7 +360,7 @@ function renderDirectory(){
  $("#grid").innerHTML=list.length?list.map(t=>{const place=[t.prefecture,t.municipality,t.address].filter(Boolean).join(" ");return '<article class="card"><h3>'+esc(t.name||"名称未登録")+'</h3><div class="place">'+esc(place||"所在地未登録")+'</div><div class="btns">'+(t.website?'<a class="btn" target="_blank" rel="noopener noreferrer" href="'+esc(t.website)+'">公式</a>':'')+'<a class="btn" target="_blank" rel="noopener noreferrer" href="'+scheduleUrl(t)+'">上映スケジュール</a><a class="btn" target="_blank" rel="noopener noreferrer" href="'+mapsUrl(t)+'">地図</a></div></article>'}).join(""):'<div class="empty">該当する映画館がありません。</div>'
 }
 async function loadDirectory(base){
- try{const d=await cinelvaSharedJson('data/cinema_discounts.json');if(d){const venues=d.venues||[];officialCinemaTheaters=(d.regionalCoverage||[]).flatMap(region=>(region.theaters||[]).map(name=>({name,prefecture:region.prefecture,municipality:'',address:'',source:'cinema-discounts-official',source_id:region.prefecture+'-'+name,website:'',scheduleUrl:venues.find(v=>String(v.name).replace(/\s+/g,'')===String(name).replace(/\s+/g,''))?.scheduleUrl||'',source_url:region.sourceUrl})));}}catch(_){}
+ try{const d=await cinelvaSharedJson('data/cinema_discounts.json');if(d){const venues=d.venues||[];officialCinemaTheaters=[...(d.regionalCoverage||[]),...(d.directoryOnly||[])].flatMap(region=>(region.theaters||[]).map(name=>({name,prefecture:region.prefecture,municipality:'',address:'',source:'cinema-discounts-official',source_id:region.prefecture+'-'+name,website:'',scheduleUrl:venues.find(v=>String(v.name).replace(/\s+/g,'')===String(name).replace(/\s+/g,''))?.scheduleUrl||'',source_url:region.sourceUrl})));}}catch(_){}
 
  let loaded=[];
  const osmRequest=fetch("data/theaters_osm.json").then(r=>r.ok?r.json():null).catch(()=>null);

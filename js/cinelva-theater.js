@@ -22,6 +22,7 @@ const sound = on => { snd.innerHTML = '<svg viewBox="0 0 24 24" width="18" heigh
 /* 映す場面の切り替え */
 const scenes = document.createElement('div'); scenes.className = 'thScenes'; scenes.setAttribute('role', 'group'); scenes.setAttribute('aria-label', '映す場面'); scenes.hidden = true;
 scenes.innerHTML = '<button type="button" data-s="sea">海中</button><button type="button" data-s="ride">都市</button>'; view.append(scenes);
+const tags = document.createElement('div'); tags.className = 'thNames'; tags.hidden = true; tags.innerHTML = '<span>通常</span><span>Dolby Cinema</span>'; view.append(tags);
 presets.before(view);
 /* 続けられないときは、これまでの図に戻す */
 function giveUp(remember) {
@@ -51,7 +52,7 @@ near.observe(view);
 async function start() {
 const calm = reduce;
 /* 番号は方式のボタン(stage の data-v)と同じ。W: 画面の横幅(m)、r: 縦横比、D: 客席からの距離(m)、fit: 視界に占める横幅。大きさは一例 */
-const STD = { W: 13.5, r: 2.39, D: 13, fit: .84, black: .006, peak: .90, sp: 'wall' };
+const STD = { W: 13.5, r: 2.39, D: 13, fit: .84, black: .013, peak: .80, sp: 'wall' };
 const F = [
   { ...STD },
   { ...STD, W: 15, fit: .9, black: 0, peak: 1.62, sp: 'atmos' },
@@ -70,12 +71,12 @@ const F = [
   { ...STD, live: 1 },
   { ...STD, W: 14, D: 10.5, fit: .62, black: .004, peak: 1.06, side: 1, sp: 'atmos' }
 ];
-let shown = 'sea', ride = null, asked = null, cur = format(), blow = false, T = 20, call = 99, nextCall = 22, since = 0;
+let cmp = false, wipe = 9, shown = 'sea', ride = null, asked = null, cur = format(), blow = false, T = 20, call = 99, nextCall = 22, since = 0;
 const upscale = () => document.querySelector('#imax-upscale [data-blow="' + (blow ? 0 : 1) + '"]');
 function label() {
   const f = F[cur], big = f.curve && blow;
   view.querySelector('.thCap').textContent = (big ? '2.39' : f.r.toFixed(2)) + ':1　横' + Math.round(f.W) + 'm';
-  blowB.hidden = !(cur === 2 || cur === 3); blowB.textContent = blow ? '本来の画角に戻す' : '拡大上映だとこうなる'; blowB.setAttribute('aria-pressed', String(blow));
+  blowB.hidden = !(cur >= 1 && cur <= 3); blowB.textContent = cur === 1 ? (cmp ? '全面で見る' : '通常と並べる') : blow ? '本来の画角に戻す' : '拡大上映だとこうなる'; blowB.setAttribute('aria-pressed', String(cur === 1 ? cmp : blow));
   scenes.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === shown)));
   scenes.hidden = !!F[cur].live || snd.hidden;
 }
@@ -93,10 +94,10 @@ scenes.onclick = e => {
 /* 方式と「拡大上映」の選択は、これまでの図と同じ場所から受け取る */
 function sync() {
   if (ended) return; const n = format(), up = (n === 2 || n === 3) && document.querySelector('#imax-upscale [data-blow="1"]')?.getAttribute('aria-pressed') === 'true';
-  if (n !== cur) { if (F[n].live || F[cur].live) dip = 1; cur = n; since = 0; nextCall = Math.min(nextCall, T + 1.5); } blow = up; label();
+  if (n !== cur) { if (F[n].live || F[cur].live) dip = 1; cur = n; since = 0; cmp = false; wipe = n === 1 ? 0 : 9; nextCall = Math.min(nextCall, T + 1.5); } blow = up; label();
 }
 new MutationObserver(sync).observe(stage, { attributes: true, subtree: true, attributeFilter: ['data-v', 'aria-pressed'] });
-blowB.onclick = () => upscale()?.click();
+blowB.onclick = () => { if (cur === 1) { cmp = !cmp; wipe = 9; label(); } else upscale()?.click(); };
 const legacyUpscale = window.showUpscale;
 if (legacyUpscale) window.showUpscale = () => { legacyUpscale(); if (!ended && root.classList.contains('theaterOn')) view.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
 label();
@@ -237,7 +238,7 @@ function shoot(target, x0, x1, y0, y1) { if (inRide()) { ride.shoot(target, x0, 
 
 /* ---------- 劇場 ---------- */
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(80, 1, .05, 90);
-const hu = { film: val(film.texture), sL: val(sideL.texture), sR: val(sideR.texture), seat: val(tex.seat), seat4: val(tex.seat4dx), jolt: val(0), kind: val(0), filmy: val(0), pens: val(0), strobe: val(new V3()), S: val(new THREE.Vector4()), bar: val(1), room: val(new THREE.Vector4()), black: val(0), peak: val(1), side: val(0), fx: val(0), sway: val(1), rise: val(.38), T: val(0), curve: val(0), led: val(0), noiseT: val(noise), px: val(new V2()), surge: fu.surge };
+const hu = { film: val(film.texture), sL: val(sideL.texture), sR: val(sideR.texture), seat: val(tex.seat), seat4: val(tex.seat4dx), jolt: val(0), kind: val(0), filmy: val(0), split: val(0), pens: val(0), strobe: val(new V3()), S: val(new THREE.Vector4()), bar: val(1), room: val(new THREE.Vector4()), black: val(0), peak: val(1), side: val(0), fx: val(0), sway: val(1), rise: val(.38), T: val(0), curve: val(0), led: val(0), noiseT: val(noise), px: val(new V2()), surge: fu.surge };
 const LIT = `uniform sampler2D film,sL,sR,noiseT;uniform vec4 S,room;uniform float bar,black,peak,side,fx,T,led,surge;uniform vec3 strobe;
 flat in vec3 E[8];vec3 lit(vec3 p,vec3 n){vec3 c=vec3(0);float A=S.x*S.y*4./6.;
  for(int i=0;i<6;i++){vec2 g=vec2(float(i%3)-1.,float(i/3)-.5);vec3 l=vec3(g.x*S.x*.66,S.z+g.y*S.y*bar,S.w)-p;float d2=dot(l,l);l/=sqrt(d2);
@@ -260,10 +261,10 @@ const add = m => { m.frustumCulled = false; scene.add(m); return m; };
    float cy=min(P.y-room.z,room.y-P.y);vec3 c=lit(P,n)*a*(.35+.65*smoothstep(0.,2.2,cy))*1.5;o=vec4(c,1.);}`, { side: THREE.DoubleSide })));
 }
 /* スクリーン */
-const SCR = `vec3 show(vec3 c){c*=peak;float g=dot(c,vec3(.2,.7,.1));c=mix(vec3(g),c,peak>1.35?1.12:1.);return c+black*vec3(.75,.95,1.);}`;
+const SCR = `vec3 grade(vec3 c,float pk,float bk){c*=pk;float g=dot(c,vec3(.2,.7,.1)),hi=smoothstep(1.2,1.6,pk),lo=smoothstep(1.,.8,pk);c=max(mix(vec3(g),c,1.+.08*hi-.10*lo),0.);c*=mix(1.,mix(.50,1.,smoothstep(0.,.16,g)),hi);return c+bk*vec3(.80,.95,1.);}vec3 show(vec3 c){return grade(c,peak,black);}`;
 add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2, 48, 1), hallM(`out vec2 q;uniform vec4 S;uniform float curve;void main(){q=uv;vec3 p=vec3(position.x*S.x,S.z+position.y*S.y,S.w+curve*position.x*position.x*S.x*.08);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-  `in vec2 q;uniform float filmy;${SCR}float hh(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}void main(){float fr=floor(T*18.);vec2 s=(q-.5)/vec2(1.,bar);s+=filmy*(vec2(hh(vec2(fr,1.)),hh(vec2(fr,2.)))-.5)*.0009;vec2 fw=fwidth(q)*1.2;vec2 tx=max(1./vec2(textureSize(film,0)),fwidth(q)*.62);vec3 f0=texture(film,.5+s,-.8).rgb,fa=texture(film,.5+s+vec2(tx.x,0.)).rgb,fb=texture(film,.5+s-vec2(tx.x,0.)).rgb,fc=texture(film,.5+s+vec2(0.,tx.y)).rgb,fd=texture(film,.5+s-vec2(0.,tx.y)).rgb;vec3 lo=min(f0,min(min(fa,fb),min(fc,fd))),hi=max(f0,max(max(fa,fb),max(fc,fd)));f0=clamp(f0+(f0*4.-fa-fb-fc-fd)*.24*(1.-filmy),lo*.86,hi*1.14+.002);
- vec3 c=vec3(black*.6);c=mix(c,show(f0),smoothstep(.5,.5-fw.y/bar,abs(s.y)));if(filmy>.01){float l=dot(c,vec3(.2,.7,.1));vec3 w=mix(vec3(l),c,.90)*vec3(1.07,1.0,.90);w*=.985+.03*hh(vec2(fr,3.));w*=1.+(hh(floor(q*vec2(520.,300.))+fr)-.5)*.15;
+  `in vec2 q;uniform float filmy,split;${SCR}float hh(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}void main(){float fr=floor(T*18.);vec2 s=(q-.5)/vec2(1.,bar);s+=filmy*(vec2(hh(vec2(fr,1.)),hh(vec2(fr,2.)))-.5)*.0009;vec2 fw=fwidth(q)*1.2;vec2 tx=max(1./vec2(textureSize(film,0)),fwidth(q)*.62);vec3 f0=texture(film,.5+s,-.8).rgb,fa=texture(film,.5+s+vec2(tx.x,0.)).rgb,fb=texture(film,.5+s-vec2(tx.x,0.)).rgb,fc=texture(film,.5+s+vec2(0.,tx.y)).rgb,fd=texture(film,.5+s-vec2(0.,tx.y)).rgb;vec3 lo=min(f0,min(min(fa,fb),min(fc,fd))),hi=max(f0,max(max(fa,fb),max(fc,fd)));f0=clamp(f0+(f0*4.-fa-fb-fc-fd)*.24*(1.-filmy),lo*.86,hi*1.14+.002);
+ vec3 c=vec3(black*.6);vec3 fin=show(f0);if(split>0.){fin=mix(grade(f0,.80,.013),fin,smoothstep(split-.0015,split+.0015,q.x));fin=mix(fin,vec3(.9),smoothstep(.0022,.0008,abs(q.x-split))*step(split,.985));}c=mix(c,fin,smoothstep(.5,.5-fw.y/bar,abs(s.y)));if(filmy>.01){float l=dot(c,vec3(.2,.7,.1));vec3 w=mix(vec3(l),c,.90)*vec3(1.07,1.0,.90);w*=.985+.03*hh(vec2(fr,3.));w*=1.+(hh(floor(q*vec2(520.,300.))+fr)-.5)*.15;
    float sx=hh(vec2(floor(T*1.7),7.));w+=vec3(.022,.020,.014)*smoothstep(.0009,.0,abs(q.x-sx-.002*sin(q.y*9.)))*step(.80,hh(vec2(floor(T*1.7),9.)));w*=1.-.30*smoothstep(.006,.002,length((q-vec2(hh(vec2(fr,4.)),hh(vec2(fr,5.))))*vec2(1.85,1.)))*step(.93,hh(vec2(fr,6.)));c=mix(c,w,filmy);}
   vec2 e=smoothstep(vec2(.5),.5-fw,abs(q-.5));o=vec4(c*mix(e.x,1.,side)*e.y,1.);}`)));
 /* スクリーンの額縁: 暗い場面でも画面の大きさがわかるよう、映像の光を受けて縁が見える */
@@ -439,6 +440,7 @@ function size() {
 }
 new ResizeObserver(() => { if (view.clientWidth) size(); }).observe(view); size();
 function step(dt) {
+  wipe += dt; { const e = Math.max(0, Math.min(1, (wipe - 1.1) / 2.6)), to = cur !== 1 ? 0 : cmp ? .5 : wipe < 3.7 ? 1 - e * e * (3 - 2 * e) : 0; hu.split.value = wipe < 3.7 || cur !== 1 ? to : hu.split.value + (to - hu.split.value) * (1 - Math.exp(-dt * 6)); if (hu.split.value < .004) hu.split.value = 0; }
   gaze = -.27 * Math.cos(since * .16);
   T += dt; since += dt; const f = F[cur], k = 1 - Math.exp(-dt * 2.4);
   for (const [a, b] of [['W', f.W], ['r', f.r], ['D', f.D], ['black', f.black], ['peak', f.peak], ['fit', f.fit], ['curve', f.curve || 0], ['side', f.side || 0], ['fx', f.fx || 0], ['film', f.film || 0], ['pens', f.pens || 0], ['soft', f.soft || 0], ['tall', f.tall || 0], ['sway', inRide() ? 1 : .22], ['led', f.sp === 'atmos' ? 1 : 0], ['bar', f.curve && blow ? f.r / 2.39 : 1]]) st[a] += (b - st[a]) * k;
@@ -478,6 +480,9 @@ function draw() {
   cam.rotation.set(aim + pitch + fxs * st.sway * .025 * Math.sin(T * 1.8 + 1), yaw + (calm ? 0 : st.side * look()), (inRide() ? fxs * ride.motion().bank * .32 : 0) - (inRide() ? .35 : st.sway) * fxs * (seatNow === 2 ? .045 * Math.sin(T * 1.7) + jolt * .006 * Math.sin(T * 31) : .065 * Math.sin(T * 2.1)), 'YXZ'); cam.updateProjectionMatrix(); cam.projectionMatrix.elements[9] = yc / st.D / tv - .17; pts.visible = fxs > .02; penPoints.visible = st.pens > .02; hu.filmy.value = st.film; hu.pens.value = st.pens;
   /* 見回すと、音の聞こえる向きも一緒に変わる */
   if (A && A.on) { const l = A.c.listener, f = cam.getWorldDirection(new V3()), u = new V3(0, 1, 0); if (l.forwardX) { l.forwardX.value = f.x; l.forwardY.value = f.y; l.forwardZ.value = f.z; l.upX.value = u.x; l.upY.value = u.y; l.upZ.value = u.z; } else if (l.setOrientation) l.setOrientation(f.x, f.y, f.z, u.x, u.y, u.z); }
+  { /* 比べている間は、画面の下に「通常」「Dolby Cinema」と出す */
+    const x = hu.split.value, on = x > 0 && Math.abs(yaw) < .06 && Math.abs(pitch) < .06, w = hw / st.D / (tv * W / H); tags.hidden = !on;
+    if (on) { tags.style.top = (50 - 50 * (.17 - (hh + .30) / st.D / tv)) + '%'; tags.style.left = (50 - 50 * w) + '%'; tags.style.width = 100 * w + '%'; tags.firstChild.style.width = x * 100 + '%'; tags.firstChild.style.opacity = x > .16 ? 1 : 0; tags.lastChild.style.opacity = x < .72 ? 1 : 0; } }
   R.setRenderTarget(hall); R.clear(); R.render(scene, cam);
   const blur = (s, d, x, y) => { du.t.value = s.texture; du.d.value.set(x, y); pass(blurM, d); };
   blur(hall, b1, 2 / W, 0); blur(b1, b2, 0, 4 / H); blur(b2, b3, 6 / W, 0); blur(b3, b4, 0, 16 / H); blur(b4, b3, 24 / W, 0); blur(b3, b4, 0, 24 / H);

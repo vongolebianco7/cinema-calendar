@@ -82,7 +82,7 @@ function label() {
 const inRide = () => shown === 'ride' && ride && !F[cur].live;
 /* 未来都市の素材は、選ばれたときに初めて読み込む */
 function toRide() {
-  asked = asked || script('/js/cinelva-theater-city.js?v=20261224c').then(() => window.CinelvaTheaterCity({ THREE, R, load, mat, val, noise, pass }));
+  asked = asked || script('/js/cinelva-theater-city.js?v=20261224e').then(() => window.CinelvaTheaterCity({ THREE, R, load, mat, val, noise, pass }));
   return asked.then(x => { ride = x; });
 }
 scenes.onclick = e => {
@@ -326,7 +326,7 @@ let stairs;
 /* 客席の上を通る映写の光 */
 /* スピーカーの位置。箱は描かず、鳴っている所から客席へ、水面のような波が広がる */
 const LAY = { wall: [], atmos: [], imax: [], imax6: [] };
-for (const x of [-1, 1]) { for (let i = 0; i < 5; i++) { LAY.wall.push([x, .62, .12 + i * .2]); } LAY.imax6.push([x, .66, .35], [x, .66, .9]); LAY.imax.push([x, .66, .35], [x * .42, 1, .3], [x * .42, 1, .7]); }
+for (const x of [-1, 1]) { for (let i = 0; i < 5; i++) { LAY.wall.push([x, .62, .12 + i * .2]); } LAY.imax6.push([x, .66, .35], [x, .66, .9]); LAY.imax.push([x, .66, .35], [x, .66, .9], [x * .42, 1, .3], [x * .42, 1, .7]); }
 /* Dolby Atmosの映画館は最大64系統。正面5・左右24・天井26・後ろ8と低音1。1台ずつ別々に鳴らし、音がその間を渡っていく */
 for (const x of [-1, 1]) { for (let i = 0; i < 12; i++) LAY.atmos.push([x, .62, -.12 + i * .095]); for (let i = 0; i < 13; i++) LAY.atmos.push([x * .42, 1, -.16 + i * .09]); for (let i = 0; i < 4; i++) LAY.atmos.push([x * (.2 + i * .2), .62, -.22]); }
 for (const x of [-.8, -.4, 0, .4, .8, .1]) LAY.atmos.push([x, 0, .99]);
@@ -406,7 +406,7 @@ function mix() {
 }
 /* 通り過ぎる音: 左は追い抜く車、右は対向車、上は橋。前から横を通って後ろへ動く。天井に音がない方式は横まで */
 function passing({ k, side, lead, vol }) {
-  const x = A && A.on && A.b[k]; if (!x) return; const c = A.c, kind = F[cur].sp, one = kind === 'atmos', roof = one || kind === 'imax', n = c.createBufferSource(), g = c.createGain(), p = c.createPanner(), t = c.currentTime, z = side ? 5.5 : 4, y = side ? 0 : roof ? 3.5 : .8, X = side * 2.2;
+  if (forced) (window.__theaterLog = window.__theaterLog || []).push({ k, side, at: T + lead }); const x = A && A.on && A.b[k]; if (!x) return; const c = A.c, kind = F[cur].sp, one = kind === 'atmos', roof = one || kind === 'imax', n = c.createBufferSource(), g = c.createGain(), p = c.createPanner(), t = c.currentTime, z = side ? 5.5 : 4, y = side ? 0 : roof ? 3.5 : .8, X = side * 2.2;
   n.buffer = x; g.gain.value = vol; p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = 2.4; p.rolloffFactor = .35; n.connect(g).connect(p).connect(A.drive);
   if (p.positionX) { p.positionX.value = X; p.positionY.value = y; p.positionZ.setValueAtTime(-z, t); p.positionZ.linearRampToValueAtTime(-.2, t + lead); p.positionZ.linearRampToValueAtTime(one || st.side > .5 ? z : z * .35, t + lead * 1.7 + .2); } else p.setPosition(X, y, -.4);
   const it = { n, scene: 'city' }; A.live.add(it); n.onended = () => A.live.delete(it); n.start();
@@ -467,10 +467,10 @@ function draw() {
   fit(); shoot(film, 0, 1, cy - half, cy + half);
   if (st.side > .02) { shoot(sideL, -.8, 0, cy - half, cy + half); shoot(sideR, 1, 1.8, cy - half, cy + half); }
   /* 音の位置。Atmosは1台ずつ、ほかは同じ側の壁がまとめて鳴る */
-  const kind = F[cur].sp, one = kind === 'atmos', a = city ? ride.motion().a : Math.PI - (Math.min(1, Math.max(0, (x + .33 + .8) / 2.6)) - .5) * Math.PI, up = kind === 'wall' || kind === 'imax6' ? 0 : city ? ride.motion().up : Math.max(0, Math.sin(T * .8)), sx = Math.sin(a) * rw, sz = -st.D * .45 + Math.cos(a) * st.D * .42, hy = hu.room.value.y, sy = 1.5 + up * (hy - 1.5), lay = LAY[kind], src = new V3(sx, sy, sz); let snap = null, best = 1e9;
+  const kind = F[cur].sp, one = kind === 'atmos', a = city ? ride.motion().a : Math.PI - (Math.min(1, Math.max(0, (x + .33 + .8) / 2.6)) - .5) * Math.PI, up = kind === 'wall' || kind === 'imax6' ? 0 : city ? ride.motion().up : one ? .85 : .5, sx = Math.sin(a) * rw, sz = -st.D * .45 + Math.cos(a) * st.D * .42, hy = hu.room.value.y, sy0 = one ? Math.min(hy - .6, yc + hh + .75) : 1.5, sy = sy0 + up * (hy - sy0), lay = LAY[kind], src = new V3(sx, sy, sz); let snap = null, best = 1e9;
   halo.forEach((m, i) => { const p = lay[i], w = waves[i]; w.visible = false; if (!p) return; const top = p[1] === 1; m.set(p[0] * (rw - .12), top ? hy - .15 : p[1] ? Math.min(hy - .6, yc + hh + .75) : yc, -p[2] * st.D); const d = m.distanceToSquared(src); if (d < best) { best = d; snap = m; }
-    const loud = F[cur].loud || 0, imax = kind.startsWith('imax'), lvl = one ? (p[1] ? 1.7 * Math.exp(-d / 2.4) : 0) : imax ? .25 + .75 * Math.exp(-d / 60) : .9 * Math.max(0, .5 + .5 * p[0] * Math.sin(a)) ** 2;
-    w.position.copy(m); w.u.t.value = T; w.u.to.value.set(top ? 0 : -Math.sign(p[0]) * .9, top ? -1 : -.45).normalize(); w.u.z.value = (imax ? 4.6 : one ? 2.3 : 2.9) * (1 + .75 * loud); w.u.e.value += (Math.min(1.5, lvl * (.75 + .5 * voice) * (1 + .7 * loud)) - w.u.e.value) * .12; w.visible = w.u.e.value > .02; });
+    const loud = F[cur].loud || 0, imax = kind.startsWith('imax'), mo = city ? ride.motion() : null, side = mo && (top ? mo.over : Math.max(p[0] < 0 ? mo.left : mo.right, one || kind === 'imax' ? 0 : .6 * mo.over)), lvl = one ? (p[1] ? 1.7 * Math.exp(-d / 2.4) : 0) * (mo ? side : 1) : mo ? (imax || !top ? .95 * side : 0) : imax ? .25 + .75 * Math.exp(-d / 60) : .9 * Math.max(0, .5 + .5 * p[0] * Math.sin(a)) ** 2;
+    w.position.copy(m); w.u.t.value = T; w.u.to.value.set(top ? 0 : -Math.sign(p[0]) * .9, top ? -1 : -.45).normalize(); w.u.z.value = (imax ? 4.6 : one ? 2.3 : 2.9) * (1 + .75 * loud); w.u.e.value += (Math.min(1.5, lvl * (city ? 1 : Math.min(1, voice * 1.6)) * 1.1 * (1 + .7 * loud)) - w.u.e.value) * (city ? .4 : .2); w.visible = w.u.e.value > .02; });
   if (A && A.on) { const imax = kind.startsWith('imax'); A.out.gain.value += ((imax ? 1.35 : one ? 1.2 : 1) * (1 + 1.5 * (F[cur].loud || 0)) - A.out.gain.value) * .05; place(A.bub, -.6, one ? 2 + ((T * .3) % 1) * 4 : .5, -st.D * .8); one || !snap ? place(A.whale, sx, sy, sz) : imax ? place(A.whale, snap.x, snap.y, snap.z) : place(A.whale, Math.sin(a) * rw, 1.6, -3); mix(); A.bass.gain.value = (F[cur].loud || 0) * 10 + (imax ? 4 : 0) + (fxs ? 3 : 0); }
   /* 客席の視点 */
   let th = hw / st.D / st.fit, tv = th / (W / H); const need = hh / st.D / .70; if (tv < need) tv = need; cam.fov = Math.min(118, 2 * Math.atan(tv) * 180 / Math.PI);
@@ -492,7 +492,7 @@ function loop(t) {
   if (raw < 3000 && since > 1.5) { slow += Math.min(raw, 250); if (++n >= 60 || slow > 5000) { if (slow / n > 36 && q > .72) { q *= .88; size(); } else if (slow / n > 48) { giveUp(true); return; } n = slow = 0; } }
   step(Math.min(raw / 1000, .05)); draw();
 }
-if (forced) window.__theater = { step, draw, st, film: () => { eu.t.value = eu.a.value = eu.b.value = film.texture; pass(endM, null); eu.t.value = hall.texture; eu.a.value = b2.texture; eu.b.value = b4.texture; }, set: (t, w) => { for (let j = 0; j < 90; j++) step(.04); T = t; since = w || 4; call = 1.6; draw(); } };
+if (forced) window.__theater = { probe: () => { const top = waves.reduce((m, w) => (w.visible && w.u.e.value > (m ? m.u.e.value : .02) ? w : m), null), P = A && A.whale.p; return { T, whale: whaleX(T) + .33, voice: call < 7.5, wave: top && { x: top.position.x, y: top.position.y, z: top.position.z, e: top.u.e.value }, snd: P && P.positionX && [P.positionX.value, P.positionY.value, P.positionZ.value], city: inRide() ? { ...ride.motion(), cars: ride.near(T) } : null }; }, step, draw, st, film: () => { eu.t.value = eu.a.value = eu.b.value = film.texture; pass(endM, null); eu.t.value = hall.texture; eu.a.value = b2.texture; eu.b.value = b4.texture; }, set: (t, w) => { for (let j = 0; j < 90; j++) step(.04); T = t; since = w || 4; call = 1.6; draw(); } };
 if (window.__cinelvaTheaterHold) { step(.01); draw(); } else requestAnimationFrame(loop);
 }
 })();

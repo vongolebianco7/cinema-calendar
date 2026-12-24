@@ -18,11 +18,11 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     await page.goto(`http://127.0.0.1:${port}/experience.html#visual`);
     await page.waitForSelector('#ratioSlider');
     const visibleLinks = () => page.$$eval('#fmtLinks a', a => a.filter(x => !x.hidden).map(x => x.dataset.fmt));
-    /* 主な方式の横の列に、系統ごとに最初から並ぶ */
+    /* 横5列×縦3段。音響の図はその下 */
     for (const width of [320, 390, 1280]) {
       await page.setViewportSize({ width, height: 900 }); await page.waitForTimeout(200);
-      const box = await page.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), m = r('.ratioPresets'), c = r('.ratioCombos'), k = r('.spkWin'); return { order: m.right <= c.left && c.right <= k.left, top: Math.abs(m.top - c.top), groups: document.querySelectorAll('.comboGroup').length, cut: [...document.querySelectorAll('.ratioPresets button,.ratioCombos button,.comboGroup span')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent), small: [...document.querySelectorAll('.ratioCombos button')].filter(b => b.getBoundingClientRect().height < 27).length, wide: document.documentElement.scrollWidth - innerWidth }; });
-      assert.deepEqual({ ...box, top: box.top < 4 }, { order: true, top: true, groups: 3, cut: [], small: 0, wide: 0 }, `picker at ${width}px`);
+      const box = await page.evaluate(() => { const b = [...document.querySelectorAll('.f3dTop button')], y = b.map(x => Math.round(x.getBoundingClientRect().top)), k = document.querySelector('.spkWin').getBoundingClientRect(); return { rows: [...new Set(y)].map(t => y.filter(v => v === t).length), order: b.map(x => x.dataset.c || x.dataset.v).join(), below: k.top >= Math.max(...b.map(x => x.getBoundingClientRect().bottom)), groups: document.querySelectorAll('.comboGroup').length, cut: b.filter(x => x.scrollWidth > x.clientWidth + 1).map(x => x.textContent), small: b.filter(x => x.getBoundingClientRect().height < 44).length, wide: document.documentElement.scrollWidth - innerWidth }; });
+      assert.deepEqual(box, { rows: [5, 5, 5], order: '0,1,2,3,4,5,6,7,sxatmos,ultra4dx,bakuon,ultira,premium,cheer,live', below: true, groups: 3, cut: [], small: 0, wide: 0 }, `picker at ${width}px`);
     }
     await page.setViewportSize({ width: 390, height: 900 });
     await page.click('.ratioCombos button[data-c="ultra4dx"]');

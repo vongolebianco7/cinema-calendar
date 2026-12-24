@@ -462,6 +462,8 @@ function draw() {
   const aim = 0;   // カメラは水平。画面を上寄りに置くのは、傾けずに像をずらして行う(縦の線がすぼまらない)
   cam.position.set(Math.sin(T * .3) * .03, .02 + fxs * st.sway * ((seatNow === 2 ? .025 * Math.sin(T * 2.9) + jolt * .045 : .06 * Math.sin(T * 3.7)) + voice * .012 * Math.sin(T * 34)), 0);
   cam.rotation.set(aim + pitch + fxs * st.sway * .025 * Math.sin(T * 1.8 + 1), yaw + (calm ? 0 : st.side * .30 * Math.sin(since * .42)), (inRide() ? fxs * ride.motion().bank * .32 : 0) - (inRide() ? .35 : st.sway) * fxs * (seatNow === 2 ? .045 * Math.sin(T * 1.7) + jolt * .006 * Math.sin(T * 31) : .065 * Math.sin(T * 2.1)), 'YXZ'); cam.updateProjectionMatrix(); cam.projectionMatrix.elements[9] = yc / st.D / tv - .17; pts.visible = fxs > .02; penPoints.visible = st.pens > .02; hu.filmy.value = st.film; hu.pens.value = st.pens;
+  /* 見回すと、音の聞こえる向きも一緒に変わる */
+  if (A && A.on) { const l = A.c.listener, f = cam.getWorldDirection(new V3()), u = new V3(0, 1, 0); if (l.forwardX) { l.forwardX.value = f.x; l.forwardY.value = f.y; l.forwardZ.value = f.z; l.upX.value = u.x; l.upY.value = u.y; l.upZ.value = u.z; } else if (l.setOrientation) l.setOrientation(f.x, f.y, f.z, u.x, u.y, u.z); }
   R.setRenderTarget(hall); R.clear(); R.render(scene, cam);
   const blur = (s, d, x, y) => { du.t.value = s.texture; du.d.value.set(x, y); pass(blurM, d); };
   blur(hall, b1, 2 / W, 0); blur(b1, b2, 0, 4 / H); blur(b2, b3, 6 / W, 0); blur(b3, b4, 0, 16 / H); blur(b4, b3, 24 / W, 0); blur(b3, b4, 0, 24 / H);

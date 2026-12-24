@@ -268,7 +268,7 @@ for (const k of [-1, 1]) add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), hallM
    vec3 f=(vec3(.0045,.0048,.0055)+a*.018*exp(-m*3.))*inner+(vec3(.0100,.0108,.0125)+a*.028)*edge;o=vec4(mix(c,f,smoothstep(-w,w,m)),side);}`, { side: THREE.DoubleSide, transparent: true, depthWrite: false })));
 /* 座席は写真の素材を列ごとに並べ、前の席ほど焦点を外す。観客は頭の影 */
 let normalSeats, moveSeats;
-const ROWS = 15, PITCH = 1.12, RISE = .50, EYE = .40, AISLE = 3.55;
+const ROWS = 15, PITCH = 1.12, RISE = .38, EYE = .40, AISLE = 3.55;
 {
   const g = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(1, 1)), a = []; for (let r = ROWS; r >= 1; r--) a.push(r); g.setAttribute('row', new THREE.InstancedBufferAttribute(new Float32Array(a), 1)); g.instanceCount = ROWS;
   normalSeats = add(new THREE.Mesh(g, hallM(`in float row;out vec3 P;out vec2 t;flat out float R0;uniform vec4 S,room;uniform float fx,T;void main(){R0=row;float w=30.,h=1.5;vec3 p=vec3((uv.x-.5)*w,-1.2-${EYE}-${RISE}*row-.12+uv.y*h,-${PITCH}*row-.15);t=vec2(p.x/.66+mod(row,2.)*.5+.5,uv.y*h/.86);
@@ -289,7 +289,7 @@ const ROWS = 15, PITCH = 1.12, RISE = .50, EYE = .40, AISLE = 3.55;
   const g = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(1, 1)), a = []; for (let r = 11; r >= 1; r--) for (let b = -3; b <= 3; b++) a.push(b * 3.62 + .40, r); g.setAttribute('at', new THREE.InstancedBufferAttribute(new Float32Array(a), 2)); g.instanceCount = a.length / 2;
   moveSeats = add(new THREE.Mesh(g, hallM(`in vec2 at;out vec3 P;out vec2 t;flat out vec2 id;uniform vec4 S,room;uniform float fx,T,jolt,kind,sway;void main(){float bx=kind>2.5?1.34:1.;id=at;float w=3.2*bx,h=kind>2.5?1.34:1.22;vec2 l=vec2((uv.x-.5)*w,uv.y*h);t=vec2(uv.x*4.,l.y/(kind>2.5?1.32:.96));
     float ph=at.y*.10,a=fx*(kind<1.5?.075*sin(T*2.1+ph):.055*sin(T*1.7+ph)+jolt*.012*sin(T*31.))*sway;float lift=fx*sway*(kind<1.5?.06*sin(T*3.7+ph):.03*sin(T*2.9+ph)+jolt*.05);
-    l.y-=.1;l=mat2(cos(a),sin(a),-sin(a),cos(a))*l;vec3 p=vec3((at.x-.40)*bx*(kind>2.5?.915:1.)+(kind>2.5?0.:.40)+l.x,-1.2-${EYE}-(kind>2.5?(at.y<3.5?2.22:3.02):.62*at.y)+l.y+.06+lift,-(kind>2.5?(at.y<3.5?4.40:6.20):1.4*at.y)-.10);if(p.z<S.w+2.4||(kind>2.5&&(at.y<2.5||at.y>4.5||abs(at.x-.40)>1.))||abs(p.x)>room.x+(kind>2.5?2.:-.1)||abs(at.x)>room.x-(kind>2.5?-1.:1.75))p*=0.;P=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+    l.y-=.1;l=mat2(cos(a),sin(a),-sin(a),cos(a))*l;vec3 p=vec3((at.x-.40)*bx*(kind>2.5?.915:1.)+(kind>2.5?0.:.40)+l.x,-1.2-${EYE}-(kind>2.5?(at.y<3.5?1.70:2.32):.48*at.y)+l.y+.06+lift,-(kind>2.5?(at.y<3.5?4.40:6.20):1.4*at.y)-.10);if(p.z<S.w+2.4||(kind>2.5&&(at.y<2.5||at.y>4.5||abs(at.x-.40)>1.))||abs(p.x)>room.x+(kind>2.5?2.:-.1)||abs(at.x)>room.x-(kind>2.5?-1.:1.75))p*=0.;P=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
   `in vec3 P;in vec2 t;flat in vec2 id;uniform sampler2D seat4;uniform float kind,jolt;float h1(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
    void main(){if(abs(P.x)>room.x-.15)discard;float k=floor(t.x),R0=id.y;vec2 f=vec2(fract(t.x),t.y),u=vec2(f.x,1.-f.y);float lod=max(0.,2.4-R0*.9),L=max(lod,log2(max(fwidth(t.y)*768.,1.))-.3);
     vec4 s=f.y<1.?textureLod(seat4,vec2(t.x,u.y),L):vec4(0);float al=smoothstep(.25,.75,s.a);if(t.x<.02||t.x>3.98)al*=step(.4,u.y);
@@ -419,7 +419,7 @@ function step(dt) {
 }
 function draw() {
   const hw = st.W / 2, hh = hw / st.r, fxs = calm ? 0 : st.fx, voice = call < 7.5 ? Math.min(1, call * 1.2, (7.5 - call) * .7) * (.72 + .28 * Math.sin(call * 2.1)) : 0;
-  const yc = -Math.min(1.7, hh * .55) * (1 - st.tall) + hh * .03 * st.tall, rw = hw + .06 + (1 - st.side) * 1.8, floor = -1.2 - EYE - RISE * (st.D / PITCH) + .2;
+  const yc = hh * (.03 + .13 * st.tall) + .10 * st.curve, rw = hw + .06 + (1 - st.side) * 1.8, floor = -1.2 - EYE - RISE * (st.D / PITCH) + .2;
   hu.S.value.set(hw, hh, yc, -st.D); hu.room.value.set(rw, Math.max(yc + hh + 1.4, 4.2), floor, -st.D - .25);
   hu.bar.value = st.bar; hu.black.value = st.black; hu.peak.value = st.peak; hu.curve.value = st.curve; hu.side.value = st.side; hu.fx.value = fxs; hu.sway.value = st.sway; hu.led.value = st.led; hu.T.value = T; fu.T.value = T; fu.surge.value = voice; fu.live.value = F[cur].live || 0; normalSeats.visible = !seatNow || seatNow === 3; stairs.visible = normalSeats.visible; moveSeats.visible = !!seatNow; hu.kind.value = seatNow; hu.jolt.value = jolt;
   { const c = seatNow === 2 ? [[.030, .045, .09], [.075, .03, .05], [.03, .075, .055]][Math.floor(T / 9) % 3] : [.07, .075, .085]; hu.strobe.value.set(...c).multiplyScalar(strobe * fxs); }
@@ -437,9 +437,9 @@ function draw() {
   if (A && A.on) { const imax = kind.startsWith('imax'); A.out.gain.value += ((imax ? 2.2 : one ? 1.95 : 1.65) * (1 + .3 * (F[cur].loud || 0)) - A.out.gain.value) * .05; place(A.bub, -.6, one ? 2 + ((T * .3) % 1) * 4 : .5, -st.D * .8); one || !snap ? place(A.whale, sx, sy, sz) : imax ? place(A.whale, snap.x, snap.y, snap.z) : place(A.whale, Math.sin(a) * rw, 1.6, -3); mix(); A.bass.gain.value = (F[cur].loud || 0) * 12 + (imax ? 4 : 0) + (fxs ? 3 : 0); }
   /* 客席の視点 */
   let th = hw / st.D / st.fit, tv = th / (W / H); const need = hh / st.D / .70; if (tv < need) tv = need; cam.fov = Math.min(118, 2 * Math.atan(tv) * 180 / Math.PI);
-  const aim = Math.atan2(yc, st.D) - .13 * tv;
+  const aim = 0;   // カメラは水平。画面を上寄りに置くのは、傾けずに像をずらして行う(縦の線がすぼまらない)
   cam.position.set(Math.sin(T * .3) * .03, .02 + fxs * st.sway * ((seatNow === 2 ? .025 * Math.sin(T * 2.9) + jolt * .045 : .06 * Math.sin(T * 3.7)) + voice * .012 * Math.sin(T * 34)), 0);
-  cam.rotation.set(aim + pitch + fxs * st.sway * .025 * Math.sin(T * 1.8 + 1), yaw + (calm ? 0 : st.side * .30 * Math.sin(since * .42)), (inRide() ? fxs * ride.motion().bank * .32 : 0) - (inRide() ? .35 : st.sway) * fxs * (seatNow === 2 ? .045 * Math.sin(T * 1.7) + jolt * .006 * Math.sin(T * 31) : .065 * Math.sin(T * 2.1)), 'YXZ'); cam.updateProjectionMatrix(); pts.visible = fxs > .02; penPoints.visible = st.pens > .02; hu.filmy.value = st.film; hu.pens.value = st.pens;
+  cam.rotation.set(aim + pitch + fxs * st.sway * .025 * Math.sin(T * 1.8 + 1), yaw + (calm ? 0 : st.side * .30 * Math.sin(since * .42)), (inRide() ? fxs * ride.motion().bank * .32 : 0) - (inRide() ? .35 : st.sway) * fxs * (seatNow === 2 ? .045 * Math.sin(T * 1.7) + jolt * .006 * Math.sin(T * 31) : .065 * Math.sin(T * 2.1)), 'YXZ'); cam.updateProjectionMatrix(); cam.projectionMatrix.elements[9] = yc / st.D / tv - .17; pts.visible = fxs > .02; penPoints.visible = st.pens > .02; hu.filmy.value = st.film; hu.pens.value = st.pens;
   R.setRenderTarget(hall); R.clear(); R.render(scene, cam);
   const blur = (s, d, x, y) => { du.t.value = s.texture; du.d.value.set(x, y); pass(blurM, d); };
   blur(hall, b1, 2 / W, 0); blur(b1, b2, 0, 4 / H); blur(b2, b3, 6 / W, 0); blur(b3, b4, 0, 16 / H); blur(b4, b3, 24 / W, 0); blur(b3, b4, 0, 24 / H);

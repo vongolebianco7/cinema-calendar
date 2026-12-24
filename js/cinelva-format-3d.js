@@ -180,11 +180,20 @@ function loadImage() {
 let film = null, plate = null, env = null;
 /* 1コマの時刻。コマの中では全部同じ時刻で描き、動きのむらをなくす */
 let clock = performance.now();
-/* 映像は、画面に出る大きさで合成する。原寸で合成してから縮めるより、はるかに軽い */
-let filmScale = 1;
-function sizeFilm(shownWidth) { filmScale = Math.max(.25, Math.min(1, Math.ceil(shownWidth * detail / image.naturalWidth * 12) / 12)); }
-/* 元の画像の座標で書いた切り抜きを、実際の映像の大きさに直す */
-const cut = (src, crop) => { const k = src.width / image.naturalWidth; return k === 1 ? crop : crop.map(n => n * k); };
+/* 映像は、画面に映る範囲だけを、画面の画素ちょうどの大きさで作る。縮め直さないので鮮明なまま軽い。
+ * view は元の画像の上での範囲 [左, 上, 幅, 高さ]、filmScale は元の画像1画素あたりの大きさ */
+let filmScale = 1, view = [0, 0, 1, 1];
+function sizeFilm(fmt, shownWidth) {
+  const crop = cover(fmt.ratio);
+  filmScale = Math.min(1.5, shownWidth / crop[2]);
+  view = fmt.sides ? [0, 0, image.naturalWidth, image.naturalHeight] : crop; /* ScreenXの壁は上下の景色も使う */
+}
+/* 元の画像の座標で書いた切り抜きを、作った映像の上の座標に直す */
+const cut = (src, [x, y, w, h]) => {
+  if (!src.view) return [x, y, w, h];
+  const [vx, vy, vw, vh] = src.view, kx = src.width / vw, ky = src.height / vh;
+  return [(x - vx) * kx, (y - vy) * ky, w * kx, h * ky];
+};
 /* クジラ・ダイバー・カメは画像から切り抜いた別レイヤー。[左, 上] は元の画像上の位置 */
 const CAST = { whale: [368, 2], diver: [513, 468], turtle: [1235, 446] };
 const layers = {};
@@ -253,9 +262,12 @@ const ready = () => Object.values(layers).every(i => i.complete && i.naturalWidt
 /* 切り抜いた跡を背景で埋めた下地を1回だけ作る */
 function backdrop() {
   if (!ready()) return image;
-  if (!plate) {
-    plate = document.createElement('canvas'); plate.width = image.naturalWidth; plate.height = image.naturalHeight;
-    const c = plate.getContext('2d'); c.drawImage(image, 0, 0);
+  if (!plate || plate.scale !== filmScale) {
+    /* 最初に一度だけきれいに縮めておき、毎回の描画はほぼ等倍で済ませる */
+    const k = Math.min(1, filmScale * 1.14);
+    plate = document.createElement('canvas'); plate.scale = filmScale; plate.width = Math.round(image.naturalWidth * k); plate.height = Math.round(image.naturalHeight * k);
+    const c = plate.getContext('2d', { alpha: false }); c.imageSmoothingQuality = 'high';
+    c.scale(plate.width / image.naturalWidth, plate.height / image.naturalHeight); c.drawImage(image, 0, 0);
     for (const [name, [x, y]] of Object.entries(CAST)) c.drawImage(layers[name + '-bg'], x, y);
   }
   return plate;
@@ -291,21 +303,25 @@ function cast(c, t) {
 function scene(t) {
   const w = image.naturalWidth, h = image.naturalHeight;
   if (still.matches || !w) return image;
-  const fw = Math.round(w * filmScale), fh = Math.round(h * filmScale);
+  const [vx, vy, vw, vh] = view, fw = Math.round(vw * filmScale), fh = Math.round(vh * filmScale);
   if (!film) film = document.createElement('canvas');
   if (film.width !== fw || film.height !== fh) { film.width = fw; film.height = fh; }
   const c = film.getContext('2d', { alpha: false });
-  c.setTransform(fw / w, 0, 0, fh / h, 0, 0);
+  c.setTransform(fw / vw, 0, 0, fh / vh, -vx * fw / vw, -vy * fh / vh);
+  film.view = view;
+  c.imageSmoothingQuality = 'medium';
   const zoom = 1.08 + .055 * Math.sin(t * .2), dw = w * zoom, dh = h * zoom;
   const ox = (w - dw) / 2 + w * .012 * Math.sin(t * .17), oy = (h - dh) / 2 + h * .01 * Math.sin(t * .29);
   const band = 14, base = backdrop();
-  for (let y = 0; y < h; y += band) {
+  const px = base.width / w, py = base.height / h;
+  for (let y = Math.floor(vy / band) * band; y < vy + vh; y += band) {
     const sway = Math.sin(t * 1.7 + y * .016) * w * .0017 + Math.sin(t * .9 + y * .007) * w * .0012;
-    c.drawImage(base, 0, (y - oy) / zoom, w, (band + 1) / zoom, ox + sway, y, dw, band + 1);
+    c.drawImage(base, 0, (y - oy) / zoom * py, w * px, (band + 1) / zoom * py, ox + sway, y, dw, band + 1);
   }
   if (F[v].sides) { /* 生き物を描く前の景色を、左右の壁用に取っておく */
     if (!env) env = document.createElement('canvas');
     if (env.width !== fw || env.height !== fh) { env.width = fw; env.height = fh; }
+    env.view = view;
     env.getContext('2d', { alpha: false }).drawImage(film, 0, 0);
   }
   /* 泡と生き物はカメラの寄りに合わせて置く */
@@ -356,8 +372,11 @@ function scene(t) {
 /* IMAXデジタルとレーザーは画角が同じで解像度だけが違うので、デジタルは粗くした映像を映す */
 let small = null;
 function softened(frame) {
-  if (!small) { small = document.createElement('canvas'); small.width = 600; small.height = Math.round(600 * image.naturalHeight / image.naturalWidth); }
-  small.getContext('2d', { alpha: false }).drawImage(frame, 0, 0, small.width, small.height);
+  const w = Math.round(600 * view[2] / image.naturalWidth), h = Math.round(w * view[3] / view[2]);
+  if (!small) small = document.createElement('canvas');
+  if (small.width !== w || small.height !== h) { small.width = w; small.height = h; }
+  const c = small.getContext('2d', { alpha: false }); c.imageSmoothingQuality = 'medium';
+  c.drawImage(frame, ...cut(frame, view), 0, 0, w, h); small.view = view;
   return small;
 }
 function cover(ratio) {
@@ -526,9 +545,15 @@ function frameScreen(x, y, w, h) {
   ctx.strokeStyle = '#9aa3b0'; ctx.lineWidth = 1; ctx.strokeRect(x - 4.5, y - 4.5, w + 9, h + 9);
 }
 /* 引きの視点: 壁と床、スクリーン、2列の座席 */
+let painted = '';
 function room(src, W, H, fmt) {
-  const fit = wideFit(fmt), sw = W * fit.sw, sh = sw / fmt.ratio, x = (W - sw) / 2, y = W * fit.top + Math.max(0, H - W * wideHeight(fmt)) / 2, floor = y + sh; /* 余った高さは上下に分ける */
-  wall(W, H, floor + W * .012);
+  const fit = wideFit(fmt), snap = n => Math.round(n * canvas.width / W) * W / canvas.width, /* 画素の境目に合わせ、にじませない */
+    sw = snap(W * fit.sw), sh = snap(sw / fmt.ratio), x = snap((W - sw) / 2), y = snap(W * fit.top + Math.max(0, H - W * wideHeight(fmt)) / 2), floor = y + sh; /* 余った高さは上下に分ける */
+  /* 壁も座席も動かない方式では、2コマ目からスクリーンの中だけを描き直す */
+  const key = [canvas.width, canvas.height, v, blow, !!src, !!(src && src.view), shown].join(), only = key === painted;
+  painted = fmt.sides || fmt.pens || is4D() ? '' : key;
+  if (only) { ctx.save(); ctx.beginPath(); ctx.rect(x, y, sw, sh); ctx.clip(); }
+  else { ctx.clearRect(0, 0, W, H); wall(W, H, floor + W * .012); }
   if (src) {
     const crop = frontCrop(fmt, fmt.ratio), band = sw / 2.39, edge = y + (sh - band) / 2;
     if (fmt.blow && blow) {
@@ -545,8 +570,8 @@ function room(src, W, H, fmt) {
   } else shape([[x, y], [x + sw, y], [x + sw, y + sh], [x, y + sh]], '#12466e');
   if (fmt.live) liveStage(x, y, sw, sh);
   if (fmt.grain) filmGrain(x, y, sw, sh);
-  if (fmt.sides) frameWrap(W, x, y, sw, sh, sh * WALL); else frameScreen(x, y, sw, sh);
-  aspectTag(W, x, y, sw, fmt.ratio);
+  if (fmt.sides) frameWrap(W, x, y, sw, sh, sh * WALL); else if (!only) frameScreen(x, y, sw, sh);
+  if (!only) aspectTag(W, x, y, sw, fmt.ratio);
   /* ScreenXは映像に囲まれるので、客席をスクリーンのすぐ前まで寄せる */
   const ground = floor - W * (fmt.sides ? .012 : 0);
   stage.dataset.floor = (ground / H).toFixed(3); /* 4D演出は客席の高さに合わせる */
@@ -561,6 +586,7 @@ function room(src, W, H, fmt) {
   if (is4D()) seats(W, H, ground, true, fmt.seat); else stillSeats(W, H, ground, fmt.seat, fmt.sides ? fit.sw : 1.1, fmt.premium || 0);
   ctx.restore();
   if (fmt.pens) penLights(W, ground, fmt.seat);
+  if (only) ctx.restore();
 }
 /* ライブビューイング: スクリーンはステージ。暗い舞台に動くスポットライトと「LIVE」の印 */
 function liveStage(x, y, w, h) {
@@ -792,13 +818,11 @@ function draw() {
   if (!rect.width || !rect.height) return;
   if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) { canvas.width = Math.round(rect.width * dpr); canvas.height = Math.round(rect.height * dpr); }
   const W = rect.width, H = rect.height; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, W, H);
   ctx.imageSmoothingQuality = 'high';
   loadImage();
   let src = null;
   if (image.naturalWidth) {
-    const part = cover(fmt.ratio)[2] / image.naturalWidth;
-    sizeFilm(W * wideFit(fmt).sw * dpr / part); src = scene(clock / 1000); if (fmt.soft) src = softened(src);
+    sizeFilm(fmt, Math.round(W * wideFit(fmt).sw * dpr)); src = scene(clock / 1000); if (fmt.soft) src = softened(src);
   }
   room(src, W, H, fmt);
   const playing = !still.matches;
@@ -812,18 +836,18 @@ function draw() {
   /* 水色の凡例は天井のある方式だけ */
   room3d.querySelector('.keyTop').hidden = !overheadOf(fmt);
 }
-/* 実際に画面が進んだ間隔で重さを測り、重いときは映像の細かさを1段ずつ下げる。コマを間引くと動きがかくつくので、間引かない。
- * 命令を出す時間だけでは、そのあとの塗りの重さが分からない */
-const LEVELS = [[3, 1], [2, .8], [1.5, .6], [1, .5]]; /* [画面の倍率の上限, 映像の細かさ] */
+/* 実際に画面が進んだ間隔で重さを測り、重いときは3倍の画面を2倍で描く。コマを間引くと動きがかくつくので、間引かない。
+ * 命令を出す時間だけでは、そのあとの塗りの重さが分からない。下げるのは3倍の画面だけで、2倍は下回らない */
 const SLOW = 24, WINDOW = 40;
-let level = 0, dprCap = LEVELS[0][0], detail = LEVELS[0][1], last = 0, gaps = [], settle = 30;
+let dprCap = 3, last = 0, gaps = [], settle = 30, before = 0;
 function pace(gap) {
   if (gap > 250) { gaps = []; return; } /* 別のタブから戻ったときなど */
   if (settle > 0) { settle--; return; } /* 画像の読み込みや切り替えの直後は数えない */
   gaps.push(gap);
   if (gaps.length < WINDOW) return;
   const middle = gaps.sort((a, b) => a - b)[WINDOW >> 1]; gaps = [];
-  if (middle > SLOW && level < LEVELS.length - 1) { [dprCap, detail] = LEVELS[++level]; settle = 15; }
+  if (before) { if (middle > before * .85) dprCap = 3; before = 0; settle = Infinity; } /* 下げても速くならないなら、細かさを戻す */
+  else if (middle > SLOW && (window.devicePixelRatio || 1) > 2) { before = middle; dprCap = 2; settle = 15; }
 }
 function tick(now) {
   frame = 0;

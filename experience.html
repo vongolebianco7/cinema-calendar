@@ -679,5 +679,5 @@ chips.forEach(c=>c.addEventListener('click',()=>{combo=null;v=Number(c.dataset.v
 window.showFormat=n=>{combo=null;v=n;update()};
 const q=new URLSearchParams(location.search),alias={standard:0,dolby_cinema:1,imax:3,'4dx':5,mx4d:6,screenx:7}[q.get('format')]??{visual:1,special:5,screenx:7}[q.get('tab')||location.hash.slice(1)];if(alias!==undefined)window.showFormat(alias)})();
 </script>
-<script src="js/cinelva-fourd-effects.js?v=20261224-smooth"></script><script src="js/cinelva-format-3d.js?v=20261224-smooth" defer></script>
+<script src="js/cinelva-fourd-effects.js?v=20261224-smooth"></script><script src="js/cinelva-format-3d.js?v=20261224-sharp" defer></script>
 <script src="js/cinelva-phrase-break.js?v=20261211"></script><link rel="stylesheet" href="assets/desktop-common.css?v=20261223" media="(min-width:900px)"><script src="js/cinelva-rail-nav.js?v=20261223" defer></script></body></html>

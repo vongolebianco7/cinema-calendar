@@ -13,7 +13,7 @@ test('rail arrows are limited to mouse-driven wide screens',()=>{
  assert.match(read('js/cinelva-rail-nav.js'),/\(min-width:900px\) and \(hover:hover\) and \(pointer:fine\)/);
 });
 test('the format stage starts at its final ratio instead of growing from zero',()=>{
- const tick=read('js/cinelva-format-3d.js').split('function tick()')[1].split('const wakeDraw')[0];
+ const tick=read('js/cinelva-format-3d.js').split('function tick(now)')[1].split('const wakeDraw')[0];
  assert.ok(tick.indexOf('if (!shown) shown = target')>=0);
  assert.ok(tick.indexOf('if (!shown) shown = target')<tick.indexOf('lerp(shown'));
 });

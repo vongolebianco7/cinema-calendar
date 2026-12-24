@@ -27,3 +27,11 @@ test('ページのすべての方式に劇場の設定があり、音は押し�
   assert.match(source, /snd\.onclick = \(\) => \{ if \(!A\) \{ audio\(\)/);
   const css = read('assets/theater-view.css'); assert.equal(css.split('{').length, css.split('}').length);
 });
+
+test('宇宙の場面は選ばれたときだけ読み込み、素材がそろっている', () => {
+  const space = read('js/cinelva-theater-space.js');
+  assert.doesNotMatch(space, /https?:\/\//);
+  assert.doesNotMatch(html, /cinelva-theater-space/, 'never part of the first load');
+  assert.match(source, /function toSpace\(\)[\s\S]{0,120}cinelva-theater-space\.js/);
+  for (const f of [...space.match(/'space-[\w-]+\.webp'/g).map(x => x.slice(1, -1)), ...[0, 1, 2, 3].flatMap(k => ['pad' + k + '.mp3', 'bell' + k + '.mp3'])]) assert.ok(fs.existsSync(path.join(root, 'assets/theater', f)), f);
+});

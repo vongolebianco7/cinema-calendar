@@ -11,7 +11,13 @@ html body .ratioSlider .thView,html body .ratioSlider .thView canvas{touch-actio
 :root:root body .ratioSlider .thView button[hidden]{display:none}
 :root:root body .ratioSlider .thView button:focus-visible{outline:3px solid #ffd98a;outline-offset:2px}
 .ratioSlider .thSnd{right:10px;top:10px}
-.ratioSlider .thBlow{left:50%;bottom:12px;transform:translateX(-50%)}
+.ratioSlider .thBlow{right:10px;bottom:12px}
+/* 場面の切り替えは左下、拡大上映は右下 */
+.ratioSlider .thScenes{position:absolute;z-index:3;left:10px;bottom:12px;display:flex;border:1px solid rgba(255,255,255,.38);border-radius:22px;background:rgba(6,8,12,.66);overflow:hidden}
+.ratioSlider .thScenes[hidden]{display:none}
+:root:root body .ratioSlider .thScenes button{position:static;min-height:42px;padding:0 14px;border:0!important;border-radius:0;background:transparent!important;color:rgba(255,255,255,.72)!important}
+:root:root body .ratioSlider .thScenes button[aria-pressed=true]{background:#fff!important;color:#0b0d11!important}
+.ratioSlider .thScenes .wait{animation:thWait .7s ease-in-out infinite alternate}@keyframes thWait{to{opacity:.35}}
 /* 方式のボタンは、主な8つを4列2段、組み合わせ・特殊上映を3列で並べる */
 .ratioSlider.theaterOn .f3dTop{display:block}
 .ratioSlider.theaterOn .f3dTop .ratioPresets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:48px;grid-auto-flow:row;gap:8px;padding:2px}
@@ -24,3 +30,4 @@ html body .ratioSlider.theaterOn .f3dTop .ratioPresets button[data-v]{grid-colum
 @media(min-width:700px) and (max-width:899px){.ratioSlider.theaterOn .thView{aspect-ratio:16/9;margin-bottom:16px}.ratioSlider.theaterOn .f3dTop .ratioPresets{grid-template-columns:repeat(8,minmax(0,1fr))}}
 /* PC: 左に選択と解説、右に大きな劇場。スクロールしても劇場が見えるようにする */
 @media(min-width:900px){html body #ratioSlider.theaterOn>.thView{grid-column:2;grid-row:2/span 12;aspect-ratio:5/4;width:100%;max-height:calc(100vh - 110px);margin:4px 0 0;border-radius:12px;position:sticky;top:84px}}
+@media(max-width:359px){.ratioSlider .thBlow{bottom:64px}}

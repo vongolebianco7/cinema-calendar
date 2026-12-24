@@ -158,6 +158,9 @@ const viewRatio = () => 1 / Math.max(...F.map(wideHeight));
  * Windowsでアニメーション効果を切っているPCもこれに当たるので、止まった理由と再生手段を画面に出す */
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 const still = { get matches() { return calm.matches && root.dataset.motion !== 'on'; } };
+/* Windowsは「アニメーション効果」のオフが節電やリモート接続のためのことも多く、止まった絵は故障に見える。
+ * 最初から再生し、「動きを止める」ボタンを出しておく。ほかの端末は設定どおり止めておく */
+if (calm.matches && !root.dataset.motion && /Windows/.test(navigator.userAgent)) root.dataset.motion = 'on';
 const play = document.createElement('button');
 play.type = 'button'; play.className = 'motionPlay';
 function syncPlay() { play.hidden = !calm.matches; play.textContent = still.matches ? '▶ 動きを再生' : '動きを止める'; }
@@ -170,11 +173,18 @@ function loadImage() {
   if (imageAsked) return;
   const m = getComputedStyle(document.documentElement).getPropertyValue('--aspect-base').match(/url\(["']?(.*?)["']?\)\s*$/);
   if (!m) return;
-  imageAsked = true; image.onload = () => { coarse = film = env = plate = null; draw(); }; image.src = m[1];
+  imageAsked = true; image.onload = () => { small = film = env = plate = null; draw(); }; image.src = m[1];
 }
 
 /* スクリーンの映像は1枚の画像から毎回描き起こす: ゆっくり寄るカメラ、水の揺らぎ、差し込む光、泡、横切る魚 */
 let film = null, plate = null, env = null;
+/* 1コマの時刻。コマの中では全部同じ時刻で描き、動きのむらをなくす */
+let clock = performance.now();
+/* 映像は、画面に出る大きさで合成する。原寸で合成してから縮めるより、はるかに軽い */
+let filmScale = 1;
+function sizeFilm(shownWidth) { filmScale = Math.max(.25, Math.min(1, Math.ceil(shownWidth * detail / image.naturalWidth * 12) / 12)); }
+/* 元の画像の座標で書いた切り抜きを、実際の映像の大きさに直す */
+const cut = (src, crop) => { const k = src.width / image.naturalWidth; return k === 1 ? crop : crop.map(n => n * k); };
 /* クジラ・ダイバー・カメは画像から切り抜いた別レイヤー。[左, 上] は元の画像上の位置 */
 const CAST = { whale: [368, 2], diver: [513, 468], turtle: [1235, 446] };
 const layers = {};
@@ -185,15 +195,32 @@ for (const key of [...Object.keys(CAST).flatMap(n => [n, n + '-bg']), 'fish', 'f
 const FISH = [[0, 110, 62], [114, 94, 50], [212, 92, 52], [406, 88, 44]];
 /* 群れ: [高さ, 速さ, 向き, 大きさ, 匹数, 出るタイミング] */
 const SCHOOLS = [[.30, .045, 1, .9, 7, 0], [.47, .06, -1, .6, 9, .45], [.22, .035, -1, .45, 8, .7], [.66, .085, 1, 1.5, 3, .25]];
+/* 尾を振る動きは32コマ分を一度だけ描いておき、毎回は1匹1枚で済ませる */
+const BEATS = 32, PAD = 6;
+let shoal = null;
+function fishSprites() {
+  shoal = FISH.map(([sx, fw, fh]) => {
+    const sheet = document.createElement('canvas'); sheet.width = (fw + 4) * BEATS; sheet.height = fh + PAD * 2;
+    const c = sheet.getContext('2d');
+    /* 尾に向かうほど大きく振る */
+    for (let b = 0; b < BEATS; b++) for (let at = 0; at < fw; at += 2) {
+      const size = Math.min(3, fw - at);
+      c.drawImage(layers.fish, sx + at, 0, size, fh, b * (fw + 4) + 2 + at, PAD + Math.sin(b / BEATS * Math.PI * 2 + at * .05) * 5 * (1 - at / fw) ** 2, size, fh);
+    }
+    return sheet;
+  });
+}
 function schools(c, t, w, h) {
+  if (!shoal) fishSprites();
   SCHOOLS.forEach(([level, speed, dir, size, count, start], g) => {
     for (let i = 0; i < count; i++) {
       const k = ((t * speed + start + (i * .37 % 1) * .22) % 1.5) - .25;
       const x = w * (dir > 0 ? k : 1 - k), y = h * (level + ((i * .618 % 1) - .5) * .12) + Math.sin(t * 1.4 + i * 2 + g) * h * .008;
-      const [sx, fw, fh] = FISH[(i + g) % FISH.length], scale = size * (.75 + (i * .53 % 1) * .45);
+      const kind = (i + g) % FISH.length, [, fw, fh] = FISH[kind], scale = size * (.75 + (i * .53 % 1) * .45);
+      if (x < -fw * scale || x > w + fw * scale) continue;
+      const beat = Math.floor((t * 9 + i) / (Math.PI * 2) * BEATS) % BEATS;
       c.save(); c.translate(x, y); c.scale(dir * scale, scale); c.rotate(Math.sin(t * 1.4 + i * 2 + g) * .07);
-      /* 尾に向かうほど大きく振る */
-      for (let at = 0; at < fw; at += 6) c.drawImage(layers.fish, sx + at, 0, 7, fh, at - fw / 2, -fh / 2 + Math.sin(t * 9 + i + at * .05) * 5 * (1 - at / fw) ** 2, 7, fh);
+      c.drawImage(shoal[kind], beat * (fw + 4), 0, fw + 4, fh + PAD * 2, -fw / 2 - 2, -fh / 2 - PAD, fw + 4, fh + PAD * 2);
       c.restore();
     }
   });
@@ -235,11 +262,14 @@ function backdrop() {
 }
 /* 生き物を細い帯に分けてずらし、体をくねらせる。vertical は縦の帯(左右にのびる体)、そうでなければ横の帯 */
 function swim(c, img, x, y, vertical, bend) {
-  const w = img.naturalWidth, h = img.naturalHeight, long = vertical ? w : h, step = 6;
+  const w = img.naturalWidth, h = img.naturalHeight, long = vertical ? w : h, step = 20;
+  /* 帯ごとに傾けて隣とつなげるので、太い帯でも段差が出ない */
   for (let at = 0; at < long; at += step) {
-    const d = bend(at / long), size = Math.min(step + 1, long - at);
-    if (vertical) c.drawImage(img, at, 0, size, h, x + at, y + d, size, h);
-    else c.drawImage(img, 0, at, w, size, x + d, y + at, w, size);
+    const full = Math.min(step, long - at), size = Math.min(step + 1, long - at), d = bend(at / long), slope = (bend((at + full) / long) - d) / full;
+    c.save();
+    if (vertical) { c.transform(1, slope, 0, 1, x + at, y + d); c.drawImage(img, at, 0, size, h, 0, 0, size, h); }
+    else { c.transform(1, 0, slope, 1, x + d, y + at); c.drawImage(img, 0, at, w, size, 0, 0, w, size); }
+    c.restore();
   }
 }
 function cast(c, t) {
@@ -261,8 +291,11 @@ function cast(c, t) {
 function scene(t) {
   const w = image.naturalWidth, h = image.naturalHeight;
   if (still.matches || !w) return image;
-  if (!film) { film = document.createElement('canvas'); film.width = w; film.height = h; }
-  const c = film.getContext('2d');
+  const fw = Math.round(w * filmScale), fh = Math.round(h * filmScale);
+  if (!film) film = document.createElement('canvas');
+  if (film.width !== fw || film.height !== fh) { film.width = fw; film.height = fh; }
+  const c = film.getContext('2d', { alpha: false });
+  c.setTransform(fw / w, 0, 0, fh / h, 0, 0);
   const zoom = 1.08 + .055 * Math.sin(t * .2), dw = w * zoom, dh = h * zoom;
   const ox = (w - dw) / 2 + w * .012 * Math.sin(t * .17), oy = (h - dh) / 2 + h * .01 * Math.sin(t * .29);
   const band = 14, base = backdrop();
@@ -271,8 +304,9 @@ function scene(t) {
     c.drawImage(base, 0, (y - oy) / zoom, w, (band + 1) / zoom, ox + sway, y, dw, band + 1);
   }
   if (F[v].sides) { /* 生き物を描く前の景色を、左右の壁用に取っておく */
-    if (!env) { env = document.createElement('canvas'); env.width = w; env.height = h; }
-    env.getContext('2d').drawImage(film, 0, 0);
+    if (!env) env = document.createElement('canvas');
+    if (env.width !== fw || env.height !== fh) { env.width = fw; env.height = fh; }
+    env.getContext('2d', { alpha: false }).drawImage(film, 0, 0);
   }
   /* 泡と生き物はカメラの寄りに合わせて置く */
   c.save(); c.translate(ox, oy); c.scale(zoom, zoom);
@@ -296,9 +330,14 @@ function scene(t) {
   }
   /* 水中をただよう細かな粒 */
   c.fillStyle = '#d8f3ff';
-  for (let i = 0; i < 90; i++) {
-    const depth = .3 + (i % 3) * .35, x = ((i * .6180339 + t * .006 * depth) % 1) * w, y = ((i * .7548776 + t * .004 * depth + .01 * Math.sin(t + i)) % 1) * h;
-    c.globalAlpha = .18 + depth * .3; c.beginPath(); c.arc(x, y, w * .0011 * (1 + depth), 0, 7); c.fill();
+  for (let layer = 0; layer < 3; layer++) {
+    const depth = .3 + layer * .35, size = w * .0011 * (1 + depth);
+    c.globalAlpha = .18 + depth * .3; c.beginPath();
+    for (let i = layer; i < 90; i += 3) {
+      const x = ((i * .6180339 + t * .006 * depth) % 1) * w, y = ((i * .7548776 + t * .004 * depth + .01 * Math.sin(t + i)) % 1) * h;
+      c.moveTo(x + size, y); c.arc(x, y, size, 0, 7);
+    }
+    c.fill();
   }
   c.globalAlpha = 1;
   /* 海底とサンゴに水面の光が揺れる */
@@ -315,15 +354,11 @@ function scene(t) {
   return film;
 }
 /* IMAXデジタルとレーザーは画角が同じで解像度だけが違うので、デジタルは粗くした映像を映す */
-let small = null, coarse = null;
+let small = null;
 function softened(frame) {
-  if (!coarse) {
-    small = document.createElement('canvas'); small.width = 600; small.height = Math.round(600 * frame.height / frame.width);
-    coarse = document.createElement('canvas'); coarse.width = image.naturalWidth; coarse.height = image.naturalHeight;
-  }
-  small.getContext('2d').drawImage(frame, 0, 0, small.width, small.height);
-  coarse.getContext('2d').drawImage(small, 0, 0, coarse.width, coarse.height);
-  return coarse;
+  if (!small) { small = document.createElement('canvas'); small.width = 600; small.height = Math.round(600 * image.naturalHeight / image.naturalWidth); }
+  small.getContext('2d', { alpha: false }).drawImage(frame, 0, 0, small.width, small.height);
+  return small;
 }
 function cover(ratio) {
   const iw = image.naturalWidth, ih = image.naturalHeight;
@@ -349,7 +384,7 @@ function wing(src, side, W, wide, top, inner, outer) {
     /* 正面に近い側は正面の端の景色から続き、外側ほど上下にも広がる */
     const step = sw * SIDE / n, from = side < 0 ? sx + step * i : sx + sw - step * (i + 1), tall = sh + (ih - sh) * k, high = sy * (1 - k);
     ctx.save(); ctx.translate(x + w / 2, 0); ctx.scale(-1, 1);
-    ctx.drawImage(scenery, from, high, step, tall, -w / 2 - .5, mid - h / 2, w + 1, h);
+    ctx.drawImage(scenery, ...cut(scenery, [from, high, step, tall]), -w / 2 - .5, mid - h / 2, w + 1, h);
     ctx.restore();
   }
   /* 角の陰影と、手前ほど少し暗くする奥行き */
@@ -481,7 +516,7 @@ function tone(fmt, src, crop, x, y, w, h) {
   if (fmt.look === 'dim') { ctx.fillStyle = 'rgba(70,74,84,.16)'; ctx.fillRect(x, y, w, h); }
   else if (fmt.look) {
     ctx.globalCompositeOperation = fmt.look === 'deep' ? 'soft-light' : 'screen'; ctx.globalAlpha = fmt.look === 'deep' ? .75 : .2;
-    ctx.drawImage(src, ...crop, x, y, w, h);
+    ctx.drawImage(src, ...cut(src, crop), x, y, w, h);
   }
   ctx.restore();
 }
@@ -498,12 +533,12 @@ function room(src, W, H, fmt) {
     const crop = frontCrop(fmt, fmt.ratio), band = sw / 2.39, edge = y + (sh - band) / 2;
     if (fmt.blow && blow) {
       /* 本来の画角の上下を切り落とした絵だけが映り、残りは黒 */
-      const cut = crop[2] / 2.39, part = [crop[0], crop[1] + (crop[3] - cut) / 2, crop[2], cut];
+      const strip = crop[2] / 2.39, part = [crop[0], crop[1] + (crop[3] - strip) / 2, crop[2], strip];
       shape([[x, y], [x + sw, y], [x + sw, y + sh], [x, y + sh]], '#000');
-      ctx.drawImage(src, ...part, x, edge, sw, band);
+      ctx.drawImage(src, ...cut(src, part), x, edge, sw, band);
       tone(fmt, src, part, x, edge, sw, band);
     } else {
-      ctx.drawImage(src, ...crop, x, y, sw, sh);
+      ctx.drawImage(src, ...cut(src, crop), x, y, sw, sh);
       tone(fmt, src, crop, x, y, sw, sh);
     }
     if (fmt.sides) { wing(src, -1, W, x, y, sh, sh * WALL); wing(src, 1, W, x, y, sh, sh * WALL); }
@@ -529,7 +564,7 @@ function room(src, W, H, fmt) {
 }
 /* ライブビューイング: スクリーンはステージ。暗い舞台に動くスポットライトと「LIVE」の印 */
 function liveStage(x, y, w, h) {
-  const t = performance.now() / 1000;
+  const t = clock / 1000;
   ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
   const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#0b0d17'); g.addColorStop(1, '#1b1630'); ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
   ctx.globalCompositeOperation = 'screen';
@@ -553,7 +588,7 @@ function filmGrain(x, y, w, h) {
 }
 /* 応援上映: 客席のあちこちで色とりどりのペンライトが揺れる */
 function penLights(W, ground, size) {
-  const t = performance.now() / 1000, cols = ['#ff4d6d', '#4dd2ff', '#ffd23f', '#7dff6a', '#c77dff'], rows = rowsOf(size);
+  const t = clock / 1000, cols = ['#ff4d6d', '#4dd2ff', '#ffd23f', '#7dff6a', '#c77dff'], rows = rowsOf(size);
   rows.forEach((row, ri) => {
     const n = 7 + ri * 2, yy = ground + W * (row.y - row.s * .2);
     for (let i = 0; i < n; i++) {
@@ -659,7 +694,7 @@ function drawSpeakers(fmt, levels, playing) {
   path([[-half, low, -8], [half, low, -8], [half, low + tall, -8], [-half, low + tall, -8]], '#2f6f9e', '#cfe6ff', 1.5);
   for (let z = -2; z <= 5; z += 1.7) for (let x = -4; x <= 4; x += 1.6) path([[x - .5, .35, z], [x + .5, .35, z], [x + .5, .35, z + .7], [x - .5, .35, z + .7]], '#0b0c10', '#4a5261');
   /* 数秒ごとに大きな音が鳴り、床に衝撃の輪が広がって各スピーカーから光が弾ける */
-  const beat = (performance.now() / 1000 % 2.8) / 2.8, hit = playing && beat < .42 ? (1 - beat / .42) * fmt.power : 0;
+  const beat = (clock / 1000 % 2.8) / 2.8, hit = playing && beat < .42 ? (1 - beat / .42) * fmt.power : 0;
   if (hit) {
     for (let ring = 0; ring < 3; ring++) {
       const grow = beat / .42 - ring * .17;
@@ -678,8 +713,8 @@ function drawSpeakers(fmt, levels, playing) {
       if (s[2] > -7) path([[s[0], 0, s[2]], s], null, top ? 'rgba(111,240,255,.4)' : 'rgba(174,185,200,.3)');
       if (levels[i] > .5 && playing) {
         /* 鳴っているスピーカーと音の位置を線で結ぶ */
-        path([s, flight(fmt, performance.now() / 1000)], null, (top ? 'rgba(111,240,255,' : 'rgba(255,205,90,') + on.toFixed(2) + ')', 2);
-        const q = (performance.now() / 800 + i * .17) % 1;
+        path([s, flight(fmt, clock / 1000)], null, (top ? 'rgba(111,240,255,' : 'rgba(255,205,90,') + on.toFixed(2) + ')', 2);
+        const q = (clock / 800 + i * .17) % 1;
         c.strokeStyle = (top ? 'rgba(160,245,255,' : 'rgba(255,220,140,') + ((1 - q) * on).toFixed(2) + ')'; c.lineWidth = 1.5; c.beginPath(); c.arc(p[0], p[1], r * (1.4 + q * 2.6), 0, 7); c.stroke();
       }
       if (on > .1) { const g = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], r * (1.4 + on * 2)); const tint = top ? 'rgba(111,240,255,' : 'rgba(255,205,90,'; g.addColorStop(0, tint + Math.min(1, on + .3).toFixed(2) + ')'); g.addColorStop(1, tint + '0)'); c.fillStyle = g; c.beginPath(); c.arc(p[0], p[1], r * (1.4 + on * 2), 0, 7); c.fill(); }
@@ -719,7 +754,7 @@ function burst(x, y, size, power, top, seed) {
 }
 /* 動く音は尾を引く光の玉で表し、床への点線と影で高さが分かるようにする */
 function comet(fmt, at, path) {
-  const c = sctx, now = performance.now() / 1000, here = flight(fmt, now), p = at(here);
+  const c = sctx, now = clock / 1000, here = flight(fmt, now), p = at(here);
   path([[here[0], 0, here[2]], here], null, 'rgba(255,255,255,.55)', 1);
   const foot = at([here[0], 0, here[2]]);
   c.fillStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.ellipse(foot[0], foot[1], 9, 4, 0, 0, 7); c.fill();
@@ -760,12 +795,14 @@ function draw() {
   ctx.clearRect(0, 0, W, H);
   ctx.imageSmoothingQuality = 'high';
   loadImage();
-  const now = performance.now();
   let src = null;
-  if (image.naturalWidth) { src = scene(now / 1000); if (fmt.soft) src = softened(src.width ? src : image); }
+  if (image.naturalWidth) {
+    const part = cover(fmt.ratio)[2] / image.naturalWidth;
+    sizeFilm(W * wideFit(fmt).sw * dpr / part); src = scene(clock / 1000); if (fmt.soft) src = softened(src);
+  }
   room(src, W, H, fmt);
   const playing = !still.matches;
-  const levels = playing ? ensemble(fmt, performance.now() / 1000) : fmt.sp.map(() => 0);
+  const levels = playing ? ensemble(fmt, clock / 1000) : fmt.sp.map(() => 0);
   const lit = levels.filter(l => l > .25).length;
   drawSpeakers(fmt, levels, playing);
   box.dataset.speakers = String(fmt.sp.length); box.dataset.lit = String(lit);
@@ -775,24 +812,31 @@ function draw() {
   /* 水色の凡例は天井のある方式だけ */
   room3d.querySelector('.keyTop').hidden = !overheadOf(fmt);
 }
-/* 1コマが重い端末では1コマおきに描く。毎フレーム描いて指の操作が遅れるより、30fpsで滑らかな方がよい */
-let drawCost = 0, skipNext = false, dprCap = 3, drawn = 0;
-function tick() {
+/* 実際に画面が進んだ間隔で重さを測り、重いときは映像の細かさを1段ずつ下げる。コマを間引くと動きがかくつくので、間引かない。
+ * 命令を出す時間だけでは、そのあとの塗りの重さが分からない */
+const LEVELS = [[3, 1], [2, .8], [1.5, .6], [1, .5]]; /* [画面の倍率の上限, 映像の細かさ] */
+const SLOW = 24, WINDOW = 40;
+let level = 0, dprCap = LEVELS[0][0], detail = LEVELS[0][1], last = 0, gaps = [], settle = 30;
+function pace(gap) {
+  if (gap > 250) { gaps = []; return; } /* 別のタブから戻ったときなど */
+  if (settle > 0) { settle--; return; } /* 画像の読み込みや切り替えの直後は数えない */
+  gaps.push(gap);
+  if (gaps.length < WINDOW) return;
+  const middle = gaps.sort((a, b) => a - b)[WINDOW >> 1]; gaps = [];
+  if (middle > SLOW && level < LEVELS.length - 1) { [dprCap, detail] = LEVELS[++level]; settle = 15; }
+}
+function tick(now) {
   frame = 0;
-  if (skipNext) { skipNext = false; if (visible) frame = requestAnimationFrame(tick); return; }
+  /* 120Hzなどの画面でも、描くのは毎秒60〜70回まで */
+  if (last && now - last < 9) { frame = requestAnimationFrame(tick); return; }
+  if (last) pace(now - last);
+  last = now; clock = now;
   const target = viewRatio(v);
   if (!shown) shown = target; /* 0から近づけると、最初の数十コマが横幅の5倍の高さになり、PCでは固まる */
   const moving = !still.matches && Math.abs(target - shown) >= .005;
   shown = moving ? lerp(shown, target, .18) : target;
-  const began = performance.now();
   draw();
-  drawCost = drawCost ? drawCost * .8 + (performance.now() - began) * .2 : performance.now() - began;
-  skipNext = drawCost > 14;
-  /* 最初の数十コマは画像の読み込みなどで重いので数えない。そのあとも重いままの端末だけ2倍に落とす */
-  /* それでも重いPCは等倍まで下げ、動きを優先する */
-  if (++drawn > 60 && drawCost > 24 && dprCap > 2) dprCap = 2, drawn = 30, drawCost = 0;
-  else if (drawn > 60 && drawCost > 24 && dprCap > 1) dprCap = 1;
-  if (visible && !frame && (!still.matches || moving)) frame = requestAnimationFrame(tick);
+  if (visible && !frame && (!still.matches || moving)) frame = requestAnimationFrame(tick); else last = 0;
 }
 const wakeDraw = () => { if (!frame) frame = requestAnimationFrame(tick); };
 
@@ -800,7 +844,7 @@ const wakeDraw = () => { if (!frame) frame = requestAnimationFrame(tick); };
 stage.addEventListener('fxmotion', e => { motion = e.detail; wakeDraw(); });
 new MutationObserver(() => { const next = Number(stage.dataset.v); if (next !== v) { v = next; motion = { roll: 0, bob: 0 }; setBlow(false); } wakeDraw(); }).observe(stage, { attributes: true, attributeFilter: ['data-v'] });
 new MutationObserver(() => { imageAsked = false; loadImage(); wakeDraw(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-if ('IntersectionObserver' in window) new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) wakeDraw(); }).observe(stage);
+if ('IntersectionObserver' in window) new IntersectionObserver(e => { visible = e[e.length - 1].isIntersecting; if (visible) wakeDraw(); }).observe(stage);
 if ('ResizeObserver' in window) new ResizeObserver(wakeDraw).observe(box);
 setBlow(false);
 if ((new URLSearchParams(location.search).get('tab') || location.hash.slice(1)) === 'imax-upscale') addEventListener('load', () => window.showUpscale());

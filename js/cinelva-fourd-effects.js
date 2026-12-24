@@ -126,8 +126,8 @@
     if (kind) { mark(); restart(); }
   }
   new MutationObserver(() => { sync(); }).observe(stage, { attributes: true, attributeFilter: ['class'] });
-  new MutationObserver(() => { if (kind && !root.hidden) restart(); }).observe(root, { attributes: true, attributeFilter: ['hidden'] });
-  if ('IntersectionObserver' in window) new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible && kind) { cancelAnimationFrame(frame); frame = requestAnimationFrame(paint); } }).observe(stage);
+  new MutationObserver(() => { if (kind && !root.hidden) restart(); }).observe(root, { attributes: true, attributeFilter: ['hidden', 'data-motion'] });
+  if ('IntersectionObserver' in window) new IntersectionObserver(e => { visible = e[e.length - 1].isIntersecting; if (visible && kind) { cancelAnimationFrame(frame); frame = requestAnimationFrame(paint); } }).observe(stage);
   new MutationObserver(() => { if (kind) restart(); }).observe(root, { attributes: true, attributeFilter: ['data-motion'] });
   canvas.hidden = true; sync();
 })();

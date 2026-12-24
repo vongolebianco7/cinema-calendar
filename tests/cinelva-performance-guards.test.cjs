@@ -38,13 +38,19 @@ test('discover keeps cards when only the service tags change',()=>{
  assert.match(html,/subscriptionChips\(movie\)/);
 });
 
-test('the format animation draws at 3x, drops to 2x then 1x on slow devices and skips frames when drawing is slow',()=>{
- const source=read('js/cinelva-format-3d.js');
+test('the format animation starts at 3x and lowers detail, never the frame rate, when frames really arrive late',()=>{
+ const source=read('js/cinelva-format-3d.js'),tick=source.split('function tick(now)')[1].split('const wakeDraw')[0];
  assert.match(source,/dpr = Math\.min\(dprCap, window\.devicePixelRatio \|\| 1\)/);
- assert.match(source,/dprCap = 3/);
- assert.match(source,/drawCost > 24 && dprCap > 2\) dprCap = 2/);
- assert.match(source,/dprCap > 1\) dprCap = 1/);
- assert.match(source,/skipNext = drawCost > 14/);
+ assert.match(source,/LEVELS = \[\[3, 1\], \[2, \.8\], \[1\.5, \.6\], \[1, \.5\]\]/);
+ assert.match(tick,/pace\(now - last\)/,'the time between frames is measured, not the time to issue commands');
+ assert.doesNotMatch(source,/skipNext|drawCost/);
+ assert.equal((source.match(/performance\.now\(\)/g)||[]).length,1,'one clock for the whole frame');
+});
+test('the film is composed at the size it is shown and fish are drawn from ready-made frames',()=>{
+ const source=read('js/cinelva-format-3d.js'),schools=source.split('function schools(')[1].split('/* 水面の光')[0];
+ assert.match(source,/fw = Math\.round\(w \* filmScale\)/);
+ assert.equal((schools.match(/drawImage/g)||[]).length,1);
+ assert.doesNotMatch(schools,/for \(let at/);
 });
 
 test('discover builds the rest of a long shelf only as the visitor scrolls it',()=>{

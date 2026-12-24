@@ -13,13 +13,19 @@ test('rail arrows are limited to mouse-driven wide screens',()=>{
  assert.match(read('js/cinelva-rail-nav.js'),/\(min-width:900px\) and \(hover:hover\) and \(pointer:fine\)/);
 });
 test('the format stage starts at its final ratio instead of growing from zero',()=>{
- const tick=read('js/cinelva-format-3d.js').split('function tick()')[1].split('const wakeDraw')[0];
+ const tick=read('js/cinelva-format-3d.js').split('function tick(now)')[1].split('const wakeDraw')[0];
  assert.ok(tick.indexOf('if (!shown) shown = target')>=0);
  assert.ok(tick.indexOf('if (!shown) shown = target')<tick.indexOf('lerp(shown'));
 });
 test('reduced-motion visitors can start the format animation themselves',()=>{
  assert.match(read('js/cinelva-format-3d.js'),/calm\.matches && root\.dataset\.motion !== 'on'/);
  assert.match(read('js/cinelva-fourd-effects.js'),/root\.dataset\.motion !== 'on'/);
+});
+test('Windows starts the format animation even with system animations off, and keeps the stop button',()=>{
+ const source=read('js/cinelva-format-3d.js');
+ assert.match(source,/calm\.matches && !root\.dataset\.motion && \/Windows\/\.test\(navigator\.userAgent\)\) root\.dataset\.motion = 'on'/);
+ assert.match(source,/play\.hidden = !calm\.matches/);
+ for(const file of ['js/cinelva-format-3d.js','js/cinelva-fourd-effects.js'])assert.doesNotMatch(read(file),/e\[0\]\.isIntersecting/,'the newest visibility report decides');
 });
 test('feedback submit styling does not leak into the header search button',()=>{
  assert.doesNotMatch(read('assets/feedback.css'),/\.feedbackPage button\[type=submit\]/);

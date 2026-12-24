@@ -38,17 +38,21 @@ test('discover keeps cards when only the service tags change',()=>{
  assert.match(html,/subscriptionChips\(movie\)/);
 });
 
-test('the format animation starts at 3x and lowers detail, never the frame rate, when frames really arrive late',()=>{
- const source=read('js/cinelva-format-3d.js'),tick=source.split('function tick(now)')[1].split('const wakeDraw')[0];
+test('the format animation stays sharp: only 3x screens may drop, to 2x, and only when that helps',()=>{
+ const source=read('js/cinelva-format-3d.js'),tick=source.split('function tick(now)')[1].split('const wakeDraw')[0],pace=source.split('function pace(gap)')[1].split('function tick(now)')[0];
  assert.match(source,/dpr = Math\.min\(dprCap, window\.devicePixelRatio \|\| 1\)/);
- assert.match(source,/LEVELS = \[\[3, 1\], \[2, \.8\], \[1\.5, \.6\], \[1, \.5\]\]/);
+ assert.match(source,/let dprCap = 3/);
+ assert.deepEqual([...source.matchAll(/dprCap = ([\d.]+)/g)].map(m=>Number(m[1])).sort(),[2,3,3],'never below 2x');
+ assert.match(pace,/middle > before \* \.85\) dprCap = 3/,'detail comes back when lowering it did not help');
+ assert.match(pace,/devicePixelRatio \|\| 1\) > 2/);
  assert.match(tick,/pace\(now - last\)/,'the time between frames is measured, not the time to issue commands');
  assert.doesNotMatch(source,/skipNext|drawCost/);
  assert.equal((source.match(/performance\.now\(\)/g)||[]).length,1,'one clock for the whole frame');
 });
-test('the film is composed at the size it is shown and fish are drawn from ready-made frames',()=>{
+test('the film is composed once at the exact pixels it covers and fish are drawn from ready-made frames',()=>{
  const source=read('js/cinelva-format-3d.js'),schools=source.split('function schools(')[1].split('/* 水面の光')[0];
- assert.match(source,/fw = Math\.round\(w \* filmScale\)/);
+ assert.match(source,/filmScale = Math\.min\(1\.5, shownWidth \/ crop\[2\]\)/);
+ assert.match(source,/sizeFilm\(fmt, Math\.round\(W \* wideFit\(fmt\)\.sw \* dpr\)\)/);
  assert.equal((schools.match(/drawImage/g)||[]).length,1);
  assert.doesNotMatch(schools,/for \(let at/);
 });

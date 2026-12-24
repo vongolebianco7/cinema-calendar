@@ -10,7 +10,7 @@ const VTX = `precision highp float;uniform float S,mir,T,cx;uniform vec2 C;out v
  vec4 put(vec3 p){D=p.z;P=p;p.x+=C.x*p.z*p.z;p.y+=C.y*p.z*p.z;p.y*=mir;return projectionMatrix*viewMatrix*vec4(p.xy,-p.z,1.);}`;
 const AIR = `precision highp float;in vec3 P;in float D;out vec4 o;uniform float T,S,mir,cx;uniform vec2 C;uniform sampler2D noiseT;
  float n2(vec2 p){return texture(noiseT,p/256.).r;}float sm(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return n2(i+f+.5);}
- vec3 haze(float a,float h){vec3 c=mix(vec3(.012,.036,.052),vec3(.066,.036,.022),smoothstep(-.35,.75,a+.25*sin(a*5.+1.)));return c*(.40+.95*exp(-max(h,0.)*2.4));}
+ vec3 haze(float a,float h){vec3 c=mix(vec3(.007,.034,.062),vec3(.062,.026,.030),smoothstep(-.35,.75,a+.25*sin(a*5.+1.)));return c*(.40+.95*exp(-max(h,0.)*2.4));}
  vec3 air(vec3 c){float d=max(D,0.);vec3 r=vec3(P.x-cx,P.y,d);float l=length(r);return mix(haze(r.x/l*1.2,r.y/l),c,exp(-l*.0030-l*l*.0000030));}
  void clipM(){if(mir<0.&&P.y<.02)discard;}`;
 const sm = (vs, fs, uni, opt = {}) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { ...u, ...uni }, side: THREE.DoubleSide, vertexShader: VTX + vs, fragmentShader: AIR + fs, ...opt });
@@ -44,7 +44,7 @@ const BV = `in vec3 a0,a1,a2;out vec2 q;out vec3 N,K;flat out vec3 R3;flat out v
  q=abs(N.x)>.5?vec2(-p.z,p.y):vec2(p.x,p.y);if(abs(N.y)>.5)q=vec2(p.x,-p.z);gl_Position=put(vec3(a0.x+p.x,a0.y+p.y,z0-p.z));}`;
 const BF = `in vec2 q;in vec3 N,K;flat in vec3 R3,Z;uniform sampler2D wall;
  vec3 hue(float h){return h<.45?vec3(.10,.75,.85):h<.78?vec3(1.,.50,.16):vec3(1.,.16,.30);}
- void main(){clipM();vec2 t=(q+floor(R3.x*vec2(37.,53.))*4.)/32.;vec3 c=pow(texture(wall,vec2(t.x,-t.y),-.35).rgb,vec3(2.2))*1.5;
+ void main(){clipM();vec2 t=(q+floor(R3.x*vec2(37.,53.))*4.)/32.;vec3 c=pow(texture(wall,vec2(t.x,-t.y),-.8).rgb,vec3(2.2))*1.5;
   float fl=floor((q.y+R3.x*90.)/4.),l=dot(c,vec3(.3,.5,.2)),em=smoothstep(.07,.24,l);
   /* 階ごとの明るさの差。壁には道路と看板の光が下から回る */
   float v=.45+1.1*sm(vec2(fl*.9+R3.x*70.,floor(q.x/6.4)*.8+R3.x*30.));
@@ -140,17 +140,17 @@ const pu = { t: val(null), noiseT: val(noise), T: val(0), span: val(new THREE.Ve
 const post = mat(`uniform sampler2D t,noiseT;uniform float T,cut;uniform vec4 span;uniform vec2 foe;float n2(vec2 p){return texture(noiseT,p/256.).r;}
 void main(){vec2 p=vec2(mix(span.x,span.y,q.x),mix(span.w,span.z,q.y));
  /* 1/48秒のシャッターで流れるぶれ。近いものほど長い */
- float a=max(texture(t,q).a,max(textureLod(t,q+vec2(.006,0.),2.).a,textureLod(t,q-vec2(.006,0.),2.).a)*.8);vec2 dir=(p-foe)*min(a*.80,.16);dir=vec2(dir.x/(span.y-span.x),-dir.y/(span.w-span.z));float j=n2(gl_FragCoord.xy+floor(T*24.)*17.)-.5;vec3 c=vec3(0);for(int i=0;i<20;i++)c+=min(texture(t,q+dir*((float(i)+.5+j)/20.-.5)).rgb,vec3(9.));c/=20.;
+ float a=max(texture(t,q).a,max(textureLod(t,q+vec2(.006,0.),2.).a,textureLod(t,q-vec2(.006,0.),2.).a)*.8);vec2 dir=(p-foe)*min(a*.80,.16);dir=vec2(dir.x/(span.y-span.x),-dir.y/(span.w-span.z));float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+floor(T*24.)*5.588,vec2(.06711056,.00583715))))-.5;vec3 c=vec3(0);for(int i=0;i<20;i++)c+=min(texture(t,q+dir*((float(i)+.5+j)/20.-.5)).rgb,vec3(9.));c/=20.;
  /* レンズ: 光のにじみと、横に伸びる光 */
  vec3 b=vec3(0),st=vec3(0);for(int i=0;i<4;i++){vec2 k=vec2(float(i%2)-.5,float(i/2)-.5);b+=textureLod(t,q+k*.012,3.5).rgb*.35+textureLod(t,q+k*.035,5.).rgb*.35+textureLod(t,q+k*.09,6.4).rgb*.30;}c+=b*.25*.17;
  for(int i=-5;i<=5;i++){float k=float(i);st+=max(textureLod(t,q+vec2(k*.022,0.),3.2).rgb-.55,0.)*exp(-abs(k)*.42);}c+=st*vec3(.16,.42,.75)*.030;
- float l=dot(c,vec3(.25,.65,.10));c=mix(vec3(l),c,1.05);c*=mix(vec3(.78,.98,1.14),vec3(1.10,1.0,.88),smoothstep(.02,.40,l));c*=mix(.72,1.12,smoothstep(0.,.22,l));
+ float l=dot(c,vec3(.25,.65,.10));c=max(mix(vec3(l),c,1.12),0.);c*=mix(vec3(.70,.96,1.20),vec3(1.10,1.0,.90),smoothstep(.02,.40,l));c*=mix(.52,1.26,smoothstep(0.,.20,l));
  if(p.x>=0.&&p.x<=1.)c*=1.-.40*smoothstep(.40,1.,length((p-vec2(.5,.5))*vec2(1.,1.05)));
  o=vec4(max(c,0.)*(1.-cut),1.);}`, pu);
 const OVER = [96, 232, 298, 388, 520, 640], wrap = v => ((v % L) + L) % L, st = { bank: 0, a: Math.PI, up: 0, rev: 1, events: [] }; let past = null, eul = new THREE.Euler();
 return {
   shoot(target, x0, x1, y0, y1) {
-    const w = target.width, h = target.height; const key = x0 < 0 || x1 > 1 ? 'side' : 'front'; if (!bufs[key]) bufs[key] = [mk(w, h, { samples: 4 }), mk(w >> 1, h >> 1)]; const [buf, mir] = bufs[key]; if (buf.width !== w || buf.height !== h) { buf.setSize(w, h); mir.setSize(w >> 1, h >> 1); }
+    const w = target.width, h = target.height; const key = x0 < 0 || x1 > 1 ? 'side' : 'front'; if (!bufs[key]) bufs[key] = [mk(w, h, { samples: 4 }), mk(w * .7 | 0, h * .7 | 0)]; const [buf, mir] = bufs[key]; if (buf.width !== w || buf.height !== h) { buf.setSize(w, h); mir.setSize(w * .7 | 0, h * .7 | 0); }
     const n = .1, W = 1.16, H = W / 1.43, HY = .56, f = y => (HY - y) * H * n;
     cam.projectionMatrix.makePerspective((x0 - .5) * W * n, (x1 - .5) * W * n, f(y0), f(y1), n, 900); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); cam.updateMatrixWorld(); dome.material.uniforms.inv.value.copy(cam.projectionMatrixInverse); dome.material.uniforms.rot.value.setFromMatrix4(cam.matrixWorld);
     road.visible = false; u.mir.value = -1; R.setRenderTarget(mir); R.clear(); R.render(scene, cam);

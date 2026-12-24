@@ -51,24 +51,24 @@ near.observe(view);
 async function start() {
 const calm = reduce;
 /* 番号は方式のボタン(stage の data-v)と同じ。W: 画面の横幅(m)、r: 縦横比、D: 客席からの距離(m)、fit: 視界に占める横幅。大きさは一例 */
-const STD = { W: 13.5, r: 2.39, D: 13, fit: .84, black: .010, peak: .78, sp: 'wall' };
+const STD = { W: 13.5, r: 2.39, D: 13, fit: .84, black: .006, peak: .90, sp: 'wall' };
 const F = [
   { ...STD },
-  { ...STD, W: 15, fit: .9, black: 0, peak: 1.5, sp: 'atmos' },
-  { W: 19, r: 1.9, D: 15, fit: .84, black: .010, peak: .9, sp: 'imax6', curve: 1, soft: 1 },
-  { W: 21, r: 1.9, D: 15, fit: .855, black: .003, peak: 1.12, sp: 'imax', curve: 1 },
-  { W: 25.8, r: 1.43, D: 18, fit: .885, black: .002, peak: 1.2, sp: 'imax', curve: 1, tall: 1 },
-  { ...STD, D: 12, peak: .85, fx: 1, seat: 1 },
-  { ...STD, D: 12, peak: .85, fx: 1, seat: 2 },
-  { ...STD, W: 14, D: 10.5, fit: .62, black: .006, peak: .95, side: 1 },
-  { ...STD, W: 14, D: 10.5, fit: .62, black: .006, peak: .95, side: 1, fx: 1, seat: 1 },
+  { ...STD, W: 15, fit: .9, black: 0, peak: 1.62, sp: 'atmos' },
+  { W: 19, r: 1.9, D: 15, fit: .84, black: .007, peak: 1.0, sp: 'imax6', curve: 1, soft: 1 },
+  { W: 21, r: 1.9, D: 15, fit: .855, black: .002, peak: 1.25, sp: 'imax', curve: 1 },
+  { W: 25.8, r: 1.43, D: 18, fit: .885, black: .0015, peak: 1.32, sp: 'imax', curve: 1, tall: 1 },
+  { ...STD, D: 12, peak: .94, fx: 1, seat: 1 },
+  { ...STD, D: 12, peak: .94, fx: 1, seat: 2 },
+  { ...STD, W: 14, D: 10.5, fit: .62, black: .004, peak: 1.06, side: 1 },
+  { ...STD, W: 14, D: 10.5, fit: .62, black: .004, peak: 1.06, side: 1, fx: 1, seat: 1 },
   { ...STD, loud: 1 },
   { ...STD, W: 18, D: 14, fit: .96, black: .006, peak: 1.0, loud: .4 },
   { ...STD, seat: 3 },
   { ...STD, r: 1.85, W: 12, fit: .8, peak: .8, film: 1 },
   { ...STD, pens: 1 },
   { ...STD, live: 1 },
-  { ...STD, W: 14, D: 10.5, fit: .62, black: .006, peak: .95, side: 1, sp: 'atmos' }
+  { ...STD, W: 14, D: 10.5, fit: .62, black: .004, peak: 1.06, side: 1, sp: 'atmos' }
 ];
 let shown = 'sea', ride = null, asked = null, cur = format(), blow = false, T = 20, call = 99, nextCall = 22, since = 0;
 const upscale = () => document.querySelector('#imax-upscale [data-blow="' + (blow ? 0 : 1) + '"]');
@@ -82,7 +82,7 @@ function label() {
 const inRide = () => shown === 'ride' && ride && !F[cur].live;
 /* 未来都市の素材は、選ばれたときに初めて読み込む */
 function toRide() {
-  asked = asked || script('/js/cinelva-theater-city.js?v=20261224b').then(() => window.CinelvaTheaterCity({ THREE, R, load, mat, val, noise, pass }));
+  asked = asked || script('/js/cinelva-theater-city.js?v=20261224c').then(() => window.CinelvaTheaterCity({ THREE, R, load, mat, val, noise, pass }));
   return asked.then(x => { ride = x; });
 }
 scenes.onclick = e => {
@@ -111,7 +111,7 @@ const rt = (w, h, o = {}) => new THREE.WebGLRenderTarget(w, h, { type: HF, depth
 const N = 256, nd = new Uint8Array(N * N * 4); { let s = 7; for (let i = 0; i < nd.length; i++) { s = (s * 16807) % 2147483647; nd[i] = s >> 8 & 255; } }
 const noise = new THREE.DataTexture(nd, N, N); noise.wrapS = noise.wrapT = THREE.RepeatWrapping; noise.magFilter = LIN; noise.minFilter = TRI; noise.generateMipmaps = true; noise.needsUpdate = true;
 const tex = {}, names = ['plate.webp', 'depth.jpg', 'wl.webp', 'wr.webp', 'whale.webp', 'diver.webp', 'turtle.webp', 'fish.webp', 'fg-left.webp', 'fg-right.webp', 'seat.webp', 'seat4dx.webp', 'seatmx.webp', 'seatpr.webp'];
-const load = async f => { const im = new Image(); im.src = '/assets/theater/' + f + '?v=20261224'; await im.decode(); const t = new THREE.Texture(im); t.premultiplyAlpha = true; t.generateMipmaps = true; t.minFilter = TRI; t.magFilter = LIN; t.anisotropy = 8; t.flipY = false; t.needsUpdate = true; if (f.startsWith('seat')) t.wrapS = THREE.RepeatWrapping; return t; };
+const load = async f => { const im = new Image(); im.src = '/assets/theater/' + f + '?v=20261224b'; await im.decode(); const t = new THREE.Texture(im); t.premultiplyAlpha = true; t.generateMipmaps = true; t.minFilter = TRI; t.magFilter = LIN; t.anisotropy = 8; t.flipY = false; t.needsUpdate = true; if (f.startsWith('seat')) t.wrapS = THREE.RepeatWrapping; return t; };
 try {
   await Promise.all(names.map(async f => { tex[f.split('.')[0]] = await load(f); }));
 } catch (e) { giveUp(); return; }
@@ -169,7 +169,7 @@ void main(){
  uv+=wob*mix(.0022,.020,top)*(1.-dn*.8);
  vec3 bg;
  if(p.x<0.)bg=texture(wl,vec2(1.+uv.x/.8,uv.y)).rgb;else if(p.x>1.)bg=texture(wr,vec2((uv.x-1.)/.8,uv.y)).rgb;
- else bg=texture(plate,clamp(uv,.001,.999),-.5).rgb;
+ else{vec2 k=clamp(uv,.001,.999);bg=texture(plate,k,-1.).rgb;vec3 s1=textureLod(plate,k,2.2).rgb,s2=textureLod(plate,k,5.).rgb;bg=clamp(bg+(bg-s1)*.32+(s1-s2)*.16,0.,1.);}
  vec3 col=lin(bg);
  float lum=dot(col,vec3(.2,.7,.1));
  /* 海底とサンゴにゆらめく光 */
@@ -197,9 +197,9 @@ void main(){
  /* 明るい所は本物の光のように伸ばす */
  lum=dot(col,vec3(.2,.7,.1));col*=1.+1.5*smoothstep(.45,1.1,lum);
  /* 映画の階調: 影は深い青へ沈め、光は暖かい白へ。画面の端と下を落として視線を中央へ */
- lum=dot(col,vec3(.2,.7,.1));col*=mix(.34,1.12,smoothstep(.0,.42,lum));col=mix(vec3(lum),col,.90);
- col*=mix(vec3(.80,.92,1.10),vec3(1.10,1.02,.90),smoothstep(.10,.75,lum));
- float warm=smoothstep(.02,.16,col.r-col.b);col*=1.+warm*.55;
+ lum=dot(col,vec3(.2,.7,.1));col*=mix(.32,1.12,smoothstep(.0,.40,lum));col=max(mix(vec3(lum),col,mix(1.0,.84,smoothstep(.25,.9,lum))),0.);
+ col*=mix(vec3(.80,.94,1.06),vec3(1.14,1.02,.88),smoothstep(.10,.75,lum));
+ float warm=smoothstep(.02,.16,col.r-col.b);col*=1.+warm*vec3(.95,.62,.42);
  vec2 vg=(p-vec2(.48,.36))*vec2(.95,1.05);if(mainp>.5)col*=1.-.62*smoothstep(.18,.75,length(vg));else col*=.62;
  o=vec4(col,1.);}`, fu);
 
@@ -253,7 +253,8 @@ const add = m => { m.frustumCulled = false; scene.add(m); return m; };
 /* スクリーン */
 const SCR = `vec3 show(vec3 c){c*=peak;float g=dot(c,vec3(.2,.7,.1));c=mix(vec3(g),c,peak>1.35?1.12:1.);return c+black*vec3(.75,.95,1.);}`;
 add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2, 48, 1), hallM(`out vec2 q;uniform vec4 S;uniform float curve;void main(){q=uv;vec3 p=vec3(position.x*S.x,S.z+position.y*S.y,S.w+curve*position.x*position.x*S.x*.08);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-  `in vec2 q;uniform float filmy;${SCR}float hh(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}void main(){float fr=floor(T*18.);vec2 s=(q-.5)/vec2(1.,bar);s+=filmy*(vec2(hh(vec2(fr,1.)),hh(vec2(fr,2.)))-.5)*.0009;vec2 fw=fwidth(q)*1.2;vec3 c=vec3(black*.6);c=mix(c,show(texture(film,.5+s,-.6).rgb),smoothstep(.5,.5-fw.y/bar,abs(s.y)));if(filmy>.01){float l=dot(c,vec3(.2,.7,.1));vec3 w=mix(vec3(l),c,.90)*vec3(1.07,1.0,.90);w*=.985+.03*hh(vec2(fr,3.));w*=1.+(hh(floor(q*vec2(520.,300.))+fr)-.5)*.15;
+  `in vec2 q;uniform float filmy;${SCR}float hh(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}void main(){float fr=floor(T*18.);vec2 s=(q-.5)/vec2(1.,bar);s+=filmy*(vec2(hh(vec2(fr,1.)),hh(vec2(fr,2.)))-.5)*.0009;vec2 fw=fwidth(q)*1.2;vec2 tx=max(1./vec2(textureSize(film,0)),fwidth(q)*.62);vec3 f0=texture(film,.5+s,-.8).rgb,fa=texture(film,.5+s+vec2(tx.x,0.)).rgb,fb=texture(film,.5+s-vec2(tx.x,0.)).rgb,fc=texture(film,.5+s+vec2(0.,tx.y)).rgb,fd=texture(film,.5+s-vec2(0.,tx.y)).rgb;vec3 lo=min(f0,min(min(fa,fb),min(fc,fd))),hi=max(f0,max(max(fa,fb),max(fc,fd)));f0=clamp(f0+(f0*4.-fa-fb-fc-fd)*.24*(1.-filmy),lo*.86,hi*1.14+.002);
+ vec3 c=vec3(black*.6);c=mix(c,show(f0),smoothstep(.5,.5-fw.y/bar,abs(s.y)));if(filmy>.01){float l=dot(c,vec3(.2,.7,.1));vec3 w=mix(vec3(l),c,.90)*vec3(1.07,1.0,.90);w*=.985+.03*hh(vec2(fr,3.));w*=1.+(hh(floor(q*vec2(520.,300.))+fr)-.5)*.15;
    float sx=hh(vec2(floor(T*1.7),7.));w+=vec3(.022,.020,.014)*smoothstep(.0009,.0,abs(q.x-sx-.002*sin(q.y*9.)))*step(.80,hh(vec2(floor(T*1.7),9.)));w*=1.-.30*smoothstep(.006,.002,length((q-vec2(hh(vec2(fr,4.)),hh(vec2(fr,5.))))*vec2(1.85,1.)))*step(.93,hh(vec2(fr,6.)));c=mix(c,w,filmy);}
   vec2 e=smoothstep(vec2(.5),.5-fw,abs(q-.5));o=vec4(c*mix(e.x,1.,side)*e.y,1.);}`)));
 /* スクリーンの額縁: 暗い場面でも画面の大きさがわかるよう、映像の光を受けて縁が見える */
@@ -420,7 +421,7 @@ view.onpointerup = view.onpointercancel = () => { held = null; };
 /* 映像は、画面に映る画素数に合わせた細かさで作る */
 let fitKey = '';
 function fit() {
-  const b = Math.max(1.43, Math.min(2.39, st.r / st.bar)), w = Math.round(Math.min(2400, Math.max(900, W * 1.12)) * (F[cur].soft ? .5 : 1) / 8) * 8, h = Math.ceil(w / b / 96) * 96, k = w + 'x' + h; if (k === fitKey) return; fitKey = k;
+  const b = Math.max(1.43, Math.min(2.39, st.r / st.bar)), w = Math.round(Math.min(2800, Math.max(1100, W * 1.45)) * (F[cur].soft ? .5 : 1) / 8) * 8, h = Math.ceil(w / b / 96) * 96, k = w + 'x' + h; if (k === fitKey) return; fitKey = k;
   film.setSize(w, h); [sideL, sideR].forEach(t => t.setSize(Math.round(w * .62), h));
 }
 function size() {
@@ -439,6 +440,7 @@ function step(dt) {
   if (A && A.on && T > A.nextBub) { A.nextBub = T + 5.5 + Math.random() * 1.5; bubbles(); }
   yaw += (vy - yaw) * (1 - Math.exp(-dt * 9)); pitch += (vp - pitch) * (1 - Math.exp(-dt * 9)); if (!held) { vy *= Math.exp(-dt * .8); vp *= Math.exp(-dt * .8); }
 }
+const look = () => { const p = (since / 26) % 1, e = t => t * t * (3 - 2 * t); return p < .84 ? .32 * (2 * e(Math.min(1, p / .84)) - 1) : .32 * (1 - 2 * e((p - .84) / .16)); };
 function draw() {
   const hw = st.W / 2, hh = hw / st.r, fxs = calm ? 0 : st.fx, voice = call < 7.5 ? Math.min(1, call * 1.2, (7.5 - call) * .7) * (.72 + .28 * Math.sin(call * 2.1)) : 0;
   const yc = hh * (.03 + .18 * st.tall) + .10 * st.curve + (hh * .97 - 1.0) * st.side, rw = hw + .06 + (1 - st.side) * 1.05, rise = RISE + .09 * st.tall - .23 * st.side, floor = -1.2 - EYE - rise * (st.D / PITCH) + .2;
@@ -461,7 +463,7 @@ function draw() {
   let th = hw / st.D / st.fit, tv = th / (W / H); const need = hh / st.D / .70; if (tv < need) tv = need; cam.fov = Math.min(118, 2 * Math.atan(tv) * 180 / Math.PI);
   const aim = 0;   // カメラは水平。画面を上寄りに置くのは、傾けずに像をずらして行う(縦の線がすぼまらない)
   cam.position.set(Math.sin(T * .3) * .03, .02 + fxs * st.sway * ((seatNow === 2 ? .025 * Math.sin(T * 2.9) + jolt * .045 : .06 * Math.sin(T * 3.7)) + voice * .012 * Math.sin(T * 34)), 0);
-  cam.rotation.set(aim + pitch + fxs * st.sway * .025 * Math.sin(T * 1.8 + 1), yaw + (calm ? 0 : st.side * .30 * Math.sin(since * .42)), (inRide() ? fxs * ride.motion().bank * .32 : 0) - (inRide() ? .35 : st.sway) * fxs * (seatNow === 2 ? .045 * Math.sin(T * 1.7) + jolt * .006 * Math.sin(T * 31) : .065 * Math.sin(T * 2.1)), 'YXZ'); cam.updateProjectionMatrix(); cam.projectionMatrix.elements[9] = yc / st.D / tv - .17; pts.visible = fxs > .02; penPoints.visible = st.pens > .02; hu.filmy.value = st.film; hu.pens.value = st.pens;
+  cam.rotation.set(aim + pitch + fxs * st.sway * .025 * Math.sin(T * 1.8 + 1), yaw + (calm ? 0 : st.side * look()), (inRide() ? fxs * ride.motion().bank * .32 : 0) - (inRide() ? .35 : st.sway) * fxs * (seatNow === 2 ? .045 * Math.sin(T * 1.7) + jolt * .006 * Math.sin(T * 31) : .065 * Math.sin(T * 2.1)), 'YXZ'); cam.updateProjectionMatrix(); cam.projectionMatrix.elements[9] = yc / st.D / tv - .17; pts.visible = fxs > .02; penPoints.visible = st.pens > .02; hu.filmy.value = st.film; hu.pens.value = st.pens;
   /* 見回すと、音の聞こえる向きも一緒に変わる */
   if (A && A.on) { const l = A.c.listener, f = cam.getWorldDirection(new V3()), u = new V3(0, 1, 0); if (l.forwardX) { l.forwardX.value = f.x; l.forwardY.value = f.y; l.forwardZ.value = f.z; l.upX.value = u.x; l.upY.value = u.y; l.upZ.value = u.z; } else if (l.setOrientation) l.setOrientation(f.x, f.y, f.z, u.x, u.y, u.z); }
   R.setRenderTarget(hall); R.clear(); R.render(scene, cam);

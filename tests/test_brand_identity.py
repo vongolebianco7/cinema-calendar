@@ -4,7 +4,7 @@ import json
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = ["index.html", "discover.html", "experience.html", "my-cinemap.html", "search.html", "rankings.html", "critic.html", "revivals.html", "theaters.html"]
+PAGES = ["index.html", "discover.html", "experience.html", "my-cinemap.html", "search.html", "rankings.html", "revivals.html", "theaters.html"]
 BRAND_ASSET = "assets/08AF5B56-A987-4D6E-A04C-D20E40483567.png"
 UPLOADED_ICON = "assets/cinelva-icon.png"
 OG_ASSET = "assets/cinelva-og.png"

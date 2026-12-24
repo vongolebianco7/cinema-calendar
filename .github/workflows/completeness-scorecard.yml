@@ -142,34 +142,21 @@ jobs:
         continue-on-error: true
         run: python scripts/check_sources.py
       - id: core
-        name: Verify critic inference contract
+        name: Verify core journey contract
         continue-on-error: true
         run: python scripts/check_core_journey.py
-      - id: critic_map
-        name: Verify critic map schema
-        continue-on-error: true
-        run: python scripts/check_critic_map.py
-      - id: critic_evidence
-        name: Verify critic evidence
-        continue-on-error: true
-        run: node scripts/check_critic_evidence.js
       - name: Build verified data status
         if: always()
         env:
           SOURCES: ${{ steps.sources.outcome }}
           CORE: ${{ steps.core.outcome }}
-          CRITIC_MAP: ${{ steps.critic_map.outcome }}
-          CRITIC_EVIDENCE: ${{ steps.critic_evidence.outcome }}
         run: |
           python - <<'PY'
           import json, os
           ok=lambda key: os.environ[key]=='success'
-          critic_ok=ok('CRITIC_MAP') and ok('CRITIC_EVIDENCE')
           payload={
             'sources':ok('SOURCES'),
-            'critic_schema':critic_ok,
-            'critic_association':critic_ok,
-            'critic_inference':ok('CORE'),
+            'core_journey':ok('CORE'),
           }
           open('/tmp/data-status.json','w').write(json.dumps(payload))
           PY

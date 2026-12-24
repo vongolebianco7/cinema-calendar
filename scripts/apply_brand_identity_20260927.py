@@ -8,7 +8,7 @@ import zlib
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = [
     "index.html", "discover.html", "experience.html", "my-cinemap.html",
-    "search.html", "rankings.html", "critic.html", "revivals.html", "theaters.html",
+    "search.html", "rankings.html", "revivals.html", "theaters.html",
 ]
 
 BRAND_META = '''\n<link rel="icon" href="favicon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="apple-touch-icon.png">\n<link rel="manifest" href="manifest.webmanifest">\n<meta name="theme-color" content="#0a0c0f">'''

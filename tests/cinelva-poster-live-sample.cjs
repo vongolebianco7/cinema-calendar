@@ -84,7 +84,6 @@ const { chromium, request } = require("playwright"),
           "experience.html",
           "revivals.html",
           "agent.html",
-          "critic.html?id=128",
         ]) {
           const errors = [],
             failures = [];

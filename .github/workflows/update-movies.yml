@@ -19,16 +19,40 @@ on:
 concurrency:
   group: cinema-database-write
   cancel-in-progress: false
+  queue: max
 permissions:
   actions: read
   contents: write
 jobs:
+  # Several merges in a row queue several runs. Only the last one is needed:
+  # it reads the same branch and repeats every step of the earlier ones.
+  superseded:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          newer=0
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            newer="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/update-movies.yml/runs?branch=${GITHUB_REF_NAME}&per_page=30" \
+              --jq "[.workflow_runs[] | select(.run_number > ${GITHUB_RUN_NUMBER} and .status != \"completed\")] | length")" || newer=0
+          fi
+          if [ "$newer" -gt 0 ] 2>/dev/null; then echo 'skip=true' >> "$GITHUB_OUTPUT"; echo "::notice::A newer refresh is already waiting; it covers this one."; fi
   # Compliance-gated production update
   update:
+    needs: superseded
+    if: ${{ !cancelled() && needs.superseded.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          # A queued run starts later: read the branch as it is now, not as it was at the push.
+          ref: ${{ github.ref }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"

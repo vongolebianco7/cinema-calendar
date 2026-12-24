@@ -338,4 +338,4 @@ html:not([data-theme="light"]) #discounts .discountGap{color:#e6c27a}
 html:not([data-theme="light"]) #discounts .discountVerdictBest{background:rgba(215,173,62,.1)}
 html:not([data-theme="light"]) #discounts .discountVerdictBest small,html:not([data-theme="light"]) #discounts .discountVerdictBest span{color:#ddd3bd}
 #discounts button.heatCell.heatLastKnown{text-decoration:underline dotted;text-underline-offset:3px}
-#discounts .heatLastKnownNote{margin:4px 0 6px;font-size:12px;color:var(--muted)}
+#discounts .heatLastKnownNote{order:5;margin:4px 0 6px;font-size:12px;color:var(--muted)}

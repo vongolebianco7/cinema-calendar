@@ -158,6 +158,9 @@ const viewRatio = () => 1 / Math.max(...F.map(wideHeight));
  * Windowsでアニメーション効果を切っているPCもこれに当たるので、止まった理由と再生手段を画面に出す */
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 const still = { get matches() { return calm.matches && root.dataset.motion !== 'on'; } };
+/* Windowsは「アニメーション効果」のオフが節電やリモート接続のためのことも多く、止まった絵は故障に見える。
+ * 最初から再生し、「動きを止める」ボタンを出しておく。ほかの端末は設定どおり止めておく */
+if (calm.matches && !root.dataset.motion && /Windows/.test(navigator.userAgent)) root.dataset.motion = 'on';
 const play = document.createElement('button');
 play.type = 'button'; play.className = 'motionPlay';
 function syncPlay() { play.hidden = !calm.matches; play.textContent = still.matches ? '▶ 動きを再生' : '動きを止める'; }
@@ -841,7 +844,7 @@ const wakeDraw = () => { if (!frame) frame = requestAnimationFrame(tick); };
 stage.addEventListener('fxmotion', e => { motion = e.detail; wakeDraw(); });
 new MutationObserver(() => { const next = Number(stage.dataset.v); if (next !== v) { v = next; motion = { roll: 0, bob: 0 }; setBlow(false); } wakeDraw(); }).observe(stage, { attributes: true, attributeFilter: ['data-v'] });
 new MutationObserver(() => { imageAsked = false; loadImage(); wakeDraw(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-if ('IntersectionObserver' in window) new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) wakeDraw(); }).observe(stage);
+if ('IntersectionObserver' in window) new IntersectionObserver(e => { visible = e[e.length - 1].isIntersecting; if (visible) wakeDraw(); }).observe(stage);
 if ('ResizeObserver' in window) new ResizeObserver(wakeDraw).observe(box);
 setBlow(false);
 if ((new URLSearchParams(location.search).get('tab') || location.hash.slice(1)) === 'imax-upscale') addEventListener('load', () => window.showUpscale());

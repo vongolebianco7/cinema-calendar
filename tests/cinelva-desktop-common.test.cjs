@@ -21,6 +21,12 @@ test('reduced-motion visitors can start the format animation themselves',()=>{
  assert.match(read('js/cinelva-format-3d.js'),/calm\.matches && root\.dataset\.motion !== 'on'/);
  assert.match(read('js/cinelva-fourd-effects.js'),/root\.dataset\.motion !== 'on'/);
 });
+test('Windows starts the format animation even with system animations off, and keeps the stop button',()=>{
+ const source=read('js/cinelva-format-3d.js');
+ assert.match(source,/calm\.matches && !root\.dataset\.motion && \/Windows\/\.test\(navigator\.userAgent\)\) root\.dataset\.motion = 'on'/);
+ assert.match(source,/play\.hidden = !calm\.matches/);
+ for(const file of ['js/cinelva-format-3d.js','js/cinelva-fourd-effects.js'])assert.doesNotMatch(read(file),/e\[0\]\.isIntersecting/,'the newest visibility report decides');
+});
 test('feedback submit styling does not leak into the header search button',()=>{
  assert.doesNotMatch(read('assets/feedback.css'),/\.feedbackPage button\[type=submit\]/);
 });

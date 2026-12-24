@@ -51,11 +51,19 @@ test('surcharges on the cards match the price guide',()=>{
   }
 });
 
-test('Doomsday shows the Atmos reason and the INFINITY VISION notice',()=>{
+test('Doomsday recommends Dolby Cinema now that the extra footage plays in every version',()=>{
   const db=require('../data/screening_format_evidence.json');
   const html=model.detailSection({id:1003596,title:'アベンジャーズ／ドゥームズデイ',year:2026,genres:['Action','Science Fiction']},db);
   assert.match(html,/Dolby Atmos版あり/);
-  assert.match(html,/sfxRelease.*INFINITY VISION.*おすすめ.*marvel\.disney\.co\.jp/);
+  assert.doesNotMatch(html,/sfxRelease|特別映像/);
+  assert.match(html,/Dolby Cinema<\/b>(?:(?!sfxHead).)*おすすめ/s);
+  assert.equal((html.match(/>おすすめ</g)||[]).length,1);
+});
+
+test('a release notice still takes the single recommendation badge',()=>{
+  const notice={title:'認定上映',reason:'限定映像あり',url:'https://example.com/',label:'公式'};
+  const html=model.detailSection(movie,{default:{},films:{1:{dolby_cinema_release:true,release_notice:notice}}});
+  assert.match(html,/sfxRelease.*認定上映.*おすすめ.*example\.com/);
   assert.equal((html.match(/>おすすめ</g)||[]).length,1);
 });
 

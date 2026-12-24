@@ -56,3 +56,8 @@ html body .ratioSlider .spkBox{min-height:148px;align-self:stretch}
 .ratioSlider .thNames[hidden]{display:none}
 .ratioSlider .thNames span{flex:none;overflow:hidden;transition:opacity .2s}
 .ratioSlider .thNames span+span{flex:1}
+/* 劇場の準備ができるまで、図解を一瞬見せない */
+.ratioSlider .thHold{aspect-ratio:1/1.06;margin:4px -14px 14px;background:#020304}
+.ratioSlider.theaterWait .ratioStage,.ratioSlider.theaterWait .spkWin{display:none!important}
+@media(min-width:700px) and (max-width:899px){.ratioSlider .thHold{aspect-ratio:16/9}}
+@media(min-width:900px){html body #ratioSlider>.thHold{grid-column:2;grid-row:2/span 12;aspect-ratio:5/4;margin:4px 0 0;border-radius:12px}}

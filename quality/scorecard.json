@@ -1,5 +1,5 @@
 {
-  "scorecard_version": 2,
+  "scorecard_version": 3,
   "gate_phase": "A",
   "metrics": [
     {"id":"CAL-01","group":"screen","area":"calendar","description":"page responds successfully","points":0.5,"blocker":false},

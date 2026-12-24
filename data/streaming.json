@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T23:33:43.804467+00:00",
+  "generated_at": "2026-12-24T01:21:29.305331+00:00",
   "movies": [
     {
       "title": "Outcome",
@@ -10837,7 +10837,8 @@
       "id": 11321,
       "tmdbId": 11321,
       "tmdb": "https://www.themoviedb.org/movie/11321",
-      "runtime": 123
+      "runtime": 123,
+      "tmdb_id": 11321
     },
     {
       "title": "S.W.A.T.",
@@ -10896,7 +10897,8 @@
       "id": 786,
       "tmdbId": 786,
       "tmdb": "https://www.themoviedb.org/movie/786",
-      "runtime": 124
+      "runtime": 124,
+      "tmdb_id": 786
     },
     {
       "title": "いつか晴れた日に",
@@ -10994,7 +10996,8 @@
       "id": 782,
       "tmdbId": 782,
       "tmdb": "https://www.themoviedb.org/movie/782",
-      "runtime": 106
+      "runtime": 106,
+      "tmdb_id": 782
     },
     {
       "title": "ザ･エージェント",
@@ -11015,7 +11018,8 @@
       "id": 9390,
       "tmdbId": 9390,
       "tmdb": "https://www.themoviedb.org/movie/9390",
-      "runtime": 139
+      "runtime": 139,
+      "tmdb_id": 9390
     },
     {
       "title": "シザーハンズ",
@@ -11056,7 +11060,8 @@
       "tmdbId": 549294,
       "tmdb": "https://www.themoviedb.org/movie/549294",
       "runtime": 102,
-      "overview_checked_at": "2026-12-23T23:45:21.871639+00:00"
+      "overview_checked_at": "2026-12-23T23:45:21.871639+00:00",
+      "tmdb_id": 549294
     },
     {
       "title": "ジャンゴ 繋がれざる者",
@@ -11115,7 +11120,8 @@
       "id": 645856,
       "tmdbId": 645856,
       "tmdb": "https://www.themoviedb.org/movie/645856",
-      "runtime": 87
+      "runtime": 87,
+      "tmdb_id": 645856
     },
     {
       "title": "セブン･イヤーズ･イン･チベット",
@@ -11288,7 +11294,8 @@
       "id": 1428,
       "tmdbId": 1428,
       "tmdb": "https://www.themoviedb.org/movie/1428",
-      "runtime": 102
+      "runtime": 102,
+      "tmdb_id": 1428
     },
     {
       "title": "ワンス･アポン･ア･タイム･イン･ハリウッド",
@@ -13187,7 +13194,8 @@
       "source_url": "https://about.netflix.com/ja/new-to-watch",
       "checked_at": "2026-11-29T13:25:30.534842+00:00",
       "poster_match_status": "fuzzy_search_fallback",
-      "poster_match_query": "ゼムスタ: 私たちの倍返し"
+      "poster_match_query": "ゼムスタ: 私たちの倍返し",
+      "runtime": 96
     },
     {
       "title": "見えない娘 the invisibles",

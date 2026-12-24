@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-24T01:20:15.991Z",
+  "generated_at": "2026-12-24T01:21:35.573Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -27,7 +27,7 @@
       "status": "manual",
       "source": "source-reviewed official service announcements",
       "source_url": null,
-      "source_observed_at": "2026-12-23T23:33:43.804Z",
+      "source_observed_at": "2026-12-24T01:21:29.305Z",
       "max_age_hours": 168,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-movies.yml",

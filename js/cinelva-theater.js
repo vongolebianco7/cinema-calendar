@@ -11,7 +11,7 @@ if (!forced && (navigator.webdriver || (reduce && !/Windows/.test(navigator.user
 try { if (!forced && sessionStorage.getItem('cinelvaTheater') === 'off') return; } catch (e) { /* 保存できなくても続ける */ }
 let R = null, A = null, ended = false;
 const view = document.createElement('div');
-view.className = 'thView'; view.setAttribute('role', 'img'); view.setAttribute('aria-label', '客席から見た劇場。スクリーンに海中や空の映像が映る');
+view.className = 'thView'; view.setAttribute('role', 'img'); view.setAttribute('aria-label', '客席から見た劇場。スクリーンに海中や未来都市の映像が映る');
 const gl = (() => { try { return document.createElement('canvas').getContext('webgl2', { antialias: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !forced }); } catch (e) { return null; } })();
 if (!gl || !gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) return;
 view.innerHTML = '<p class="thCap"></p><p class="thLoad">読み込み中</p>';
@@ -19,7 +19,7 @@ const snd = document.createElement('button'), blowB = document.createElement('bu
 snd.type = blowB.type = 'button'; snd.className = 'thSnd'; blowB.className = 'thBlow'; snd.textContent = '音を出す'; snd.setAttribute('aria-pressed', 'false'); snd.hidden = blowB.hidden = true; view.append(snd, blowB);
 /* 映す場面の切り替え */
 const scenes = document.createElement('div'); scenes.className = 'thScenes'; scenes.setAttribute('role', 'group'); scenes.setAttribute('aria-label', '映す場面'); scenes.hidden = true;
-scenes.innerHTML = '<button type="button" data-s="sea">海中</button><button type="button" data-s="ride">飛行</button>'; view.append(scenes);
+scenes.innerHTML = '<button type="button" data-s="sea">海中</button><button type="button" data-s="ride">未来都市</button>'; view.append(scenes);
 presets.before(view);
 /* 続けられないときは、これまでの図に戻す */
 function giveUp(remember) {
@@ -78,9 +78,9 @@ function label() {
   scenes.hidden = !!F[cur].live || snd.hidden;
 }
 const inRide = () => shown === 'ride' && ride && !F[cur].live;
-/* 飛行の素材は、選ばれたときに初めて読み込む */
+/* 未来都市の素材は、選ばれたときに初めて読み込む */
 function toRide() {
-  asked = asked || script('/js/cinelva-theater-ride.js?v=20261224').then(() => window.CinelvaTheaterRide({ THREE, R, load, mat, val, noise, pass }));
+  asked = asked || script('/js/cinelva-theater-city.js?v=20261224').then(() => window.CinelvaTheaterCity({ THREE, R, load, mat, val, noise, pass }));
   return asked.then(x => { ride = x; });
 }
 scenes.onclick = e => {
@@ -345,9 +345,9 @@ function audio() {
 }
 const place = (v, x, y, z) => { if (v.p.positionX) { v.p.positionX.value = x; v.p.positionY.value = y; v.p.positionZ.value = z; } else v.p.setPosition(x, y, z); };
 function clip(k, rate, dry, wetness, to) { const x = A && A.on && A.b[k]; if (!x) return; const n = A.c.createBufferSource(), g = A.c.createGain(), w = A.c.createGain(); n.buffer = x; n.playbackRate.value = rate; g.gain.value = dry; w.gain.value = wetness; n.connect(g).connect(to.p); n.connect(w).connect(A.rev); n.start(); }
-function sing() { if (inRide()) { whoosh(); return; } if (A && !F[cur].live) clip('whale' + (A.n++ % 4), .74 + Math.random() * .08, .85, .55, A.whale); }
-/* 飛行: 風を切る音が、左右と頭上を通り過ぎる */
-let passNo = 0; function whoosh() { if (!A) return; const k = passNo++ % 3; clip('whoosh' + k, .9 + Math.random() * .25, .55, .10, A.whale); }
+function sing() { if (A && !inRide() && !F[cur].live) clip('whale' + (A.n++ % 4), .74 + Math.random() * .08, .85, .55, A.whale); }
+/* 未来都市: すれ違う車は右を、くぐる橋は頭上を通り過ぎる */
+let passNo = 0, hits = 0; function whoosh(over) { if (!A) return; const k = over ? 1 : passNo++ % 2 * 2; clip('whoosh' + k, (over ? .72 : .95) + Math.random() * .2, over ? .62 : .42, .08, A.whale); }
 function bubbles() { if (!F[cur].live && !inRide()) clip('bubble' + (Math.random() < .5 ? 0 : 1), .82 + Math.random() * .12, .20, .05, A.bub); }
 snd.onclick = () => { if (!A) { audio(); nextCall = T + 9; call = 0; } else A.on = !A.on; A.on ? A.c.resume() : A.c.suspend(); snd.textContent = A.on ? '音を止める' : '音を出す'; snd.setAttribute('aria-pressed', String(A.on)); };
 document.addEventListener('visibilitychange', () => { if (A && A.on && root.classList.contains('theaterOn')) document.hidden ? A.c.suspend() : A.c.resume(); });
@@ -378,7 +378,7 @@ function step(dt) {
   /* MX4Dは短く突き上げる。4DXは静かに2回だけ光る */
   const beat = (T * .42) % 1; jolt = seatNow === 2 && !calm ? Math.exp(-beat * 9) + (beat > .16 ? .8 * Math.exp(-(beat - .16) * 11) : 0) : 0;
   strobe = seatNow && seatNow < 3 && !calm ? .9 * Math.exp(-(((call - .5) / .07) ** 2)) + .7 * Math.exp(-(((call - .95) / .07) ** 2)) : 0;
-  call += dt; if (T > nextCall) { call = 0; nextCall = T + (inRide() ? 2.6 + Math.random() * 1.8 : 12 + Math.random() * 4); sing(); }
+  call += dt; if (T > nextCall) { call = 0; nextCall = T + 12 + Math.random() * 4; sing(); }
   if (A && A.on && T > A.nextBub) { A.nextBub = T + 5.5 + Math.random() * 1.5; bubbles(); }
   yaw += (vy - yaw) * (1 - Math.exp(-dt * 9)); pitch += (vp - pitch) * (1 - Math.exp(-dt * 9)); if (!held) { vy *= Math.exp(-dt * .8); vp *= Math.exp(-dt * .8); }
 }
@@ -389,13 +389,13 @@ function draw() {
   hu.bar.value = st.bar; hu.black.value = st.black; hu.peak.value = st.peak; hu.curve.value = st.curve; hu.side.value = st.side; hu.fx.value = fxs; hu.led.value = st.led; hu.T.value = T; fu.T.value = T; fu.surge.value = voice; fu.live.value = F[cur].live || 0; normalSeats.visible = !seatNow; moveSeats.visible = !!seatNow; hu.kind.value = seatNow; hu.jolt.value = jolt;
   { const c = seatNow === 2 ? [[.030, .045, .09], [.075, .03, .05], [.03, .075, .055]][Math.floor(T / 9) % 3] : [.07, .075, .085]; hu.strobe.value.set(...c).multiplyScalar(strobe * fxs); }
   /* クジラ: ふだんは漂い、ScreenXでは右の壁から正面を通って左の壁へ抜ける */
-  const s = Math.min(1, since / 15), home = 368 / 1500 + .030 * Math.sin(T * .16), pass_ = 1.25 - 1.95 * ((since / 26) % 1), x = home * (1 - st.side) + pass_ * st.side, craft = inRide() ? ride.frame(T, st.side, since) : 0;
+  const s = Math.min(1, since / 15), home = 368 / 1500 + .030 * Math.sin(T * .16), pass_ = 1.25 - 1.95 * ((since / 26) % 1), x = home * (1 - st.side) + pass_ * st.side, city = inRide(); if (city) { ride.frame(T, st.side, since); const m = ride.motion(); if (m.hits !== hits) { hits = m.hits; whoosh(m.over); } }
   fu.wp.value.set(x, .002 + .012 * Math.sin(T * .45) + st.side * .20, 1 + .03 * Math.sin(T * .12) + st.side * .12);
   const half = .5 * 1.43 / Math.max(1.43, Math.min(2.39, st.r / st.bar)), cy = .5 - (.5 - half) * .10;
   fit(); shoot(film, 0, 1, cy - half, cy + half);
   if (st.side > .02) { shoot(sideL, -.8, 0, cy - half, cy + half); shoot(sideR, 1, 1.8, cy - half, cy + half); }
   /* 音の位置と光るスピーカー。Atmosは1台ずつ、ほかは同じ側の壁がまとめて鳴る */
-  const kind = F[cur].sp, one = kind === 'atmos', a = st.side > .5 ? (.5 - Math.min(1, Math.max(0, ((inRide() ? craft - .33 : x) + .33 + .8) / 2.6))) * -Math.PI : T * .62, up = kind === 'wall' || kind === 'imax6' ? 0 : Math.max(0, Math.sin(T * .8)), sx = Math.sin(a) * rw, sz = -st.D * .45 + Math.cos(a) * st.D * .42, hy = hu.room.value.y, sy = 1.5 + up * (hy - 1.5), lay = LAY[kind], src = new V3(sx, sy, sz); let snap = null, best = 1e9;
+  const kind = F[cur].sp, one = kind === 'atmos', a = city ? ride.motion().a : st.side > .5 ? (.5 - Math.min(1, Math.max(0, (x + .33 + .8) / 2.6))) * -Math.PI : T * .62, up = kind === 'wall' || kind === 'imax6' ? 0 : city ? ride.motion().up : Math.max(0, Math.sin(T * .8)), sx = Math.sin(a) * rw, sz = -st.D * .45 + Math.cos(a) * st.D * .42, hy = hu.room.value.y, sy = 1.5 + up * (hy - 1.5), lay = LAY[kind], src = new V3(sx, sy, sz); let snap = null, best = 1e9;
   halo.forEach((m, i) => { const p = lay[i]; m.visible = !!p; if (!p) return; const top = p[1] === 1; m.position.set(p[0] * (rw - .12), top ? hy - .15 : st.side > .5 ? Math.min(yc + hh + .5, hy - .3) : Math.min(hy - 1.4, 2.4), -p[2] * st.D); m.u.sz.value = kind.startsWith('imax') ? 6 : 4 + 3 * (F[cur].loud || 0);
     const d = m.position.distanceToSquared(src); if (d < best) { best = d; snap = m.position; }
     const lvl = (1 + (F[cur].loud || 0)) * (one ? Math.exp(-d / 9) : kind.startsWith('imax') ? Math.exp(-d / 60) : .6 * Math.max(0, .5 + .5 * p[0] * Math.sin(a)) ** 2); m.u.e.value = lvl * (.22 + .55 * (F[cur].loud || 0) + .95 * voice); m.u.ph.value = T * .55 + (one ? i * .37 : 0); });

@@ -26,11 +26,11 @@ html body .ratioSlider.theaterOn .f3dTop .ratioPresets button[data-v]{grid-colum
 .ratioSlider.theaterOn .comboGroup{gap:6px}
 .ratioSlider.theaterOn .comboGroup span{font-size:12px}
 :root:root body .ratioSlider.theaterOn .ratioCombos button{min-height:40px;font-size:12.5px;letter-spacing:0}
-@media(max-width:359px){html body .ratioSlider.theaterOn .f3dTop .ratioPresets button[data-v]{font-size:11.5px}:root:root body .ratioSlider.theaterOn .ratioCombos button{font-size:11px}}
+@media(max-width:379px){html body .ratioSlider.theaterOn .f3dTop .ratioPresets button[data-v]{font-size:11.5px}:root:root body .ratioSlider.theaterOn .ratioCombos button{font-size:11px}}
 @media(min-width:700px) and (max-width:899px){.ratioSlider.theaterOn .thView{aspect-ratio:16/9;margin-bottom:16px}.ratioSlider.theaterOn .f3dTop .ratioPresets{grid-template-columns:repeat(8,minmax(0,1fr))}}
 /* PC: 左に選択と解説、右に大きな劇場。スクロールしても劇場が見えるようにする */
 @media(min-width:900px){html body #ratioSlider.theaterOn>.thView{grid-column:2;grid-row:2/span 12;aspect-ratio:5/4;width:100%;max-height:calc(100vh - 110px);margin:4px 0 0;border-radius:12px;position:sticky;top:84px}}
-@media(max-width:359px){.ratioSlider .thBlow{bottom:64px}}
+@media(max-width:379px){.ratioSlider .thBlow{bottom:64px}}
 /* 体感と図解の切り替え */
 .ratioSlider .thViews{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:4px 0 12px;border:1px solid var(--line,#c8cbd0);border-radius:10px;overflow:hidden}
 :root:root body .ratioSlider .thViews button{min-height:44px;border:0!important;border-radius:0;background:transparent!important;color:var(--text)!important;font:700 15px/1 system-ui,sans-serif;cursor:pointer}

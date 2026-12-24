@@ -28,10 +28,10 @@ test('ページのすべての方式に劇場の設定があり、音は押し�
   const css = read('assets/theater-view.css'); assert.equal(css.split('{').length, css.split('}').length);
 });
 
-test('飛行の場面は選ばれたときだけ読み込み、素材がそろっている', () => {
-  const ride = read('js/cinelva-theater-ride.js');
-  assert.doesNotMatch(ride, /https?:\/\//);
-  assert.doesNotMatch(html, /cinelva-theater-ride/, 'never part of the first load');
-  assert.match(source, /function toRide\(\)[\s\S]{0,120}cinelva-theater-ride\.js/);
-  for (const f of [...ride.match(/ride-[\w-]+\.(?:webp|png)/g), 'air.mp3', 'whoosh0.mp3', 'whoosh1.mp3', 'whoosh2.mp3']) assert.ok(fs.existsSync(path.join(root, 'assets/theater', f)), f);
+test('未来都市の場面は選ばれたときだけ読み込み、素材がそろっている', () => {
+  const city = read('js/cinelva-theater-city.js');
+  assert.doesNotMatch(city, /https?:\/\//);
+  assert.doesNotMatch(html, /cinelva-theater-city/, 'never part of the first load');
+  assert.match(source, /function toRide\(\)[\s\S]{0,120}cinelva-theater-city\.js/);
+  for (const f of [...city.match(/city-[a-d]\.webp/g), 'air.mp3', 'whoosh0.mp3', 'whoosh1.mp3', 'whoosh2.mp3']) assert.ok(fs.existsSync(path.join(root, 'assets/theater', f)), f);
 });

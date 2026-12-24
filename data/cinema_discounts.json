@@ -1495,6 +1495,382 @@
             "TOHOシネマズ 立川立飛"
           ],
           "repeatability": "recurring"
+        },
+        {
+          "id": "ordinary-nationwide-202612",
+          "price": 2000,
+          "verifiedAt": "2026-12-24",
+          "repeatability": "recurring",
+          "sourceUrl": "https://www.tohotheater.jp/theater/025/price.html",
+          "includedTheaters": [
+            "TOHOシネマズ 水戸内原",
+            "TOHOシネマズ 宇都宮",
+            "TOHOシネマズ 仙台",
+            "TOHOシネマズ おいらせ下田",
+            "TOHOシネマズ すすきの",
+            "TOHOシネマズ 甲府",
+            "TOHOシネマズ 名古屋栄",
+            "TOHOシネマズ ファボーレ富山",
+            "TOHOシネマズ 赤池",
+            "TOHOシネマズ 二条",
+            "TOHOシネマズ 西宮OS",
+            "TOHOシネマズ 新居浜",
+            "TOHOシネマズ なんば",
+            "TOHOシネマズ 梅田",
+            "TOHOシネマズ 熊本サクラマチ",
+            "TOHOシネマズ ららぽーと福岡",
+            "TOHOシネマズ 市川コルトンプラザ",
+            "TOHOシネマズ ららぽーと富士見",
+            "TOHOシネマズ 柏",
+            "TOHOシネマズ 秋田",
+            "TOHOシネマズ 岡南",
+            "TOHOシネマズ 緑井",
+            "TOHOシネマズ 長崎",
+            "TOHOシネマズ 大分わさだ",
+            "TOHOシネマズ モレラ岐阜",
+            "TOHOシネマズ 橿原",
+            "TOHOシネマズ 浜松",
+            "TOHOシネマズ 上田",
+            "TOHOシネマズ 高知"
+          ],
+          "defaultTheaterPrice": 2000,
+          "theaterPrices": [
+            {
+              "theaters": [
+                "TOHOシネマズ 水戸内原"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://www.tohotheater.jp/theater/025/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 宇都宮"
+              ],
+              "price": 2100,
+              "sourceUrl": "https://www.tohotheater.jp/theater/015/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 仙台"
+              ],
+              "price": 2100,
+              "sourceUrl": "https://www.tohotheater.jp/theater/078/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ おいらせ下田"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://www.tohotheater.jp/theater/049/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ すすきの"
+              ],
+              "price": 2100,
+              "sourceUrl": "https://www.tohotheater.jp/theater/089/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 甲府"
+              ],
+              "price": 2100,
+              "sourceUrl": "https://www.tohotheater.jp/theater/067/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 名古屋栄"
+              ],
+              "price": 2200,
+              "sourceUrl": "https://www.tohotheater.jp/theater/091/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ ファボーレ富山"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://www.tohotheater.jp/theater/053/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 赤池"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://www.tohotheater.jp/theater/079/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 二条"
+              ],
+              "price": 2100,
+              "sourceUrl": "https://www.tohotheater.jp/theater/023/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 西宮OS"
+              ],
+              "price": 2100,
+              "sourceUrl": "https://www.tohotheater.jp/theater/064/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 新居浜"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://www.tohotheater.jp/theater/048/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ なんば"
+              ],
+              "price": 2200,
+              "sourceUrl": "https://www.tohotheater.jp/theater/032/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 梅田"
+              ],
+              "price": 2200,
+              "sourceUrl": "https://www.tohotheater.jp/theater/037/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 熊本サクラマチ"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://www.tohotheater.jp/theater/083/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ ららぽーと福岡"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://www.tohotheater.jp/theater/087/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 市川コルトンプラザ"
+              ],
+              "price": 2100,
+              "sourceUrl": "https://www.tohotheater.jp/theater/003/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ ららぽーと富士見"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://www.tohotheater.jp/theater/075/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 柏"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://www.tohotheater.jp/theater/077/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 秋田"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://www.tohotheater.jp/theater/050/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 岡南"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://www.tohotheater.jp/theater/031/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 緑井"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://www.tohotheater.jp/theater/019/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 長崎"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://www.tohotheater.jp/theater/046/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 大分わさだ"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://www.tohotheater.jp/theater/055/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ モレラ岐阜"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://www.tohotheater.jp/theater/030/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 橿原"
+              ],
+              "price": 2100,
+              "sourceUrl": "https://www.tohotheater.jp/theater/013/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 浜松"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://www.tohotheater.jp/theater/004/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 上田"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://www.tohotheater.jp/theater/068/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 高知"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://www.tohotheater.jp/theater/017/price.html"
+            }
+          ],
+          "label": "一般通常料金",
+          "when": {
+            "kind": "always"
+          },
+          "access": "public",
+          "condition": "一般・通常2D席の料金。特別興行・特別席・特殊上映は追加料金または対象外の場合があります。",
+          "steps": [
+            "公式料金表で対象劇場・上映の条件を確認",
+            "対象上映を一般料金で購入"
+          ],
+          "feeText": "会員登録・カード申込み不要。",
+          "maxPrice": 2200
+        },
+        {
+          "id": "late-nationwide-202612",
+          "price": 1600,
+          "verifiedAt": "2026-12-24",
+          "repeatability": "recurring",
+          "sourceUrl": "https://www.tohotheater.jp/theater/078/price.html",
+          "includedTheaters": [
+            "TOHOシネマズ 仙台",
+            "TOHOシネマズ 新居浜",
+            "TOHOシネマズ ららぽーと福岡",
+            "TOHOシネマズ 市川コルトンプラザ",
+            "TOHOシネマズ 秋田",
+            "TOHOシネマズ 岡南",
+            "TOHOシネマズ 緑井",
+            "TOHOシネマズ 長崎",
+            "TOHOシネマズ 大分わさだ",
+            "TOHOシネマズ 浜松",
+            "TOHOシネマズ 上田",
+            "TOHOシネマズ 高知"
+          ],
+          "defaultTheaterPrice": 1600,
+          "theaterPrices": [
+            {
+              "theaters": [
+                "TOHOシネマズ 仙台"
+              ],
+              "price": 1600,
+              "sourceUrl": "https://www.tohotheater.jp/theater/078/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 新居浜"
+              ],
+              "price": 1600,
+              "sourceUrl": "https://www.tohotheater.jp/theater/048/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ ららぽーと福岡"
+              ],
+              "price": 1600,
+              "sourceUrl": "https://www.tohotheater.jp/theater/087/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 市川コルトンプラザ"
+              ],
+              "price": 1600,
+              "sourceUrl": "https://www.tohotheater.jp/theater/003/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 秋田"
+              ],
+              "price": 1600,
+              "sourceUrl": "https://www.tohotheater.jp/theater/050/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 岡南"
+              ],
+              "price": 1600,
+              "sourceUrl": "https://www.tohotheater.jp/theater/031/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 緑井"
+              ],
+              "price": 1600,
+              "sourceUrl": "https://www.tohotheater.jp/theater/019/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 長崎"
+              ],
+              "price": 1600,
+              "sourceUrl": "https://www.tohotheater.jp/theater/046/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 大分わさだ"
+              ],
+              "price": 1600,
+              "sourceUrl": "https://www.tohotheater.jp/theater/055/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 浜松"
+              ],
+              "price": 1600,
+              "sourceUrl": "https://www.tohotheater.jp/theater/004/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 上田"
+              ],
+              "price": 1600,
+              "sourceUrl": "https://www.tohotheater.jp/theater/068/price.html"
+            },
+            {
+              "theaters": [
+                "TOHOシネマズ 高知"
+              ],
+              "price": 1600,
+              "sourceUrl": "https://www.tohotheater.jp/theater/017/price.html"
+            }
+          ],
+          "label": "レイトショー",
+          "when": {
+            "kind": "always"
+          },
+          "access": "public",
+          "evening": true,
+          "condition": "毎日20時以降に開始する対象上映。",
+          "steps": [
+            "20時以降に開始する対象上映を探す",
+            "購入時にレイトショー料金を確認"
+          ],
+          "feeText": "追加の会費・カード申込みは不要です。"
         }
       ]
     },
@@ -2441,6 +2817,419 @@
               "sourceUrl": "https://www.cinemasunshine.co.jp/theater/heiwajima/admission/"
             }
           ]
+        },
+        {
+          "id": "ordinary-nationwide-202612",
+          "price": 2000,
+          "verifiedAt": "2026-12-24",
+          "repeatability": "recurring",
+          "sourceUrl": "https://www.cinemasunshine.co.jp/theater/yukarigaoka/admission/",
+          "includedTheaters": [
+            "シネマサンシャインユーカリが丘",
+            "シネマサンシャイン三郷",
+            "シネマサンシャイン土浦",
+            "シネマサンシャインららぽーと沼津",
+            "シネマサンシャインかほく",
+            "シネマサンシャイン大和郡山",
+            "シネマサンシャイン下関",
+            "シネマサンシャイン衣山",
+            "シネマサンシャイン重信",
+            "シネマサンシャインエミフルMASAKI",
+            "シネマサンシャイン北島",
+            "シネマサンシャイン飯塚",
+            "シネマサンシャイン姶良",
+            "シネマサンシャイン苫小牧"
+          ],
+          "defaultTheaterPrice": 2000,
+          "theaterPrices": [
+            {
+              "theaters": [
+                "シネマサンシャインユーカリが丘"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/yukarigaoka/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン三郷"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/misato/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン土浦"
+              ],
+              "price": 2100,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/tsuchiura/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャインららぽーと沼津"
+              ],
+              "price": 2100,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/lalaportnumazu/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャインかほく"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/kahoku/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン大和郡山"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/yamatokoriyama/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン下関"
+              ],
+              "price": 2100,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/shimonoseki/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン衣山"
+              ],
+              "price": 2100,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/kinuyama/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン重信"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/shigenobu/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャインエミフルMASAKI"
+              ],
+              "price": 2100,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/masaki/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン北島"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/kitajima/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン飯塚"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/iizuka/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン姶良"
+              ],
+              "price": 2100,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/aira/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン苫小牧"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/tomakomai/admission/"
+            }
+          ],
+          "label": "一般通常料金",
+          "when": {
+            "kind": "always"
+          },
+          "access": "public",
+          "condition": "一般・通常2D席の料金。特別興行・特別席・特殊上映は追加料金または対象外の場合があります。",
+          "steps": [
+            "公式料金表で対象劇場・上映の条件を確認",
+            "対象上映を一般料金で購入"
+          ],
+          "feeText": "会員登録・カード申込み不要。",
+          "maxPrice": 2100
+        },
+        {
+          "id": "late-nationwide-202612",
+          "price": 1500,
+          "verifiedAt": "2026-12-24",
+          "repeatability": "recurring",
+          "sourceUrl": "https://www.cinemasunshine.co.jp/theater/yukarigaoka/admission/",
+          "includedTheaters": [
+            "シネマサンシャインユーカリが丘",
+            "シネマサンシャイン三郷",
+            "シネマサンシャイン土浦",
+            "シネマサンシャインららぽーと沼津",
+            "シネマサンシャインかほく",
+            "シネマサンシャイン大和郡山",
+            "シネマサンシャイン下関",
+            "シネマサンシャイン衣山",
+            "シネマサンシャイン重信",
+            "シネマサンシャインエミフルMASAKI",
+            "シネマサンシャイン北島",
+            "シネマサンシャイン飯塚",
+            "シネマサンシャイン姶良",
+            "シネマサンシャイン苫小牧"
+          ],
+          "defaultTheaterPrice": 1500,
+          "theaterPrices": [
+            {
+              "theaters": [
+                "シネマサンシャインユーカリが丘"
+              ],
+              "price": 1500,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/yukarigaoka/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン三郷"
+              ],
+              "price": 1500,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/misato/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン土浦"
+              ],
+              "price": 1500,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/tsuchiura/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャインららぽーと沼津"
+              ],
+              "price": 1500,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/lalaportnumazu/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャインかほく"
+              ],
+              "price": 1500,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/kahoku/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン大和郡山"
+              ],
+              "price": 1500,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/yamatokoriyama/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン下関"
+              ],
+              "price": 1500,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/shimonoseki/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン衣山"
+              ],
+              "price": 1500,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/kinuyama/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン重信"
+              ],
+              "price": 1500,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/shigenobu/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャインエミフルMASAKI"
+              ],
+              "price": 1500,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/masaki/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン北島"
+              ],
+              "price": 1500,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/kitajima/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン飯塚"
+              ],
+              "price": 1500,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/iizuka/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン姶良"
+              ],
+              "price": 1500,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/aira/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン苫小牧"
+              ],
+              "price": 1500,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/tomakomai/admission/"
+            }
+          ],
+          "label": "レイトショー",
+          "when": {
+            "kind": "always"
+          },
+          "access": "public",
+          "evening": true,
+          "condition": "毎日20時以降に開始する対象上映。",
+          "steps": [
+            "20時以降に開始する対象上映を探す",
+            "購入時にレイトショー料金を確認"
+          ],
+          "feeText": "追加の会費・カード申込みは不要です。"
+        },
+        {
+          "id": "first",
+          "price": 1400,
+          "verifiedAt": "2026-12-24",
+          "repeatability": "recurring",
+          "sourceUrl": "https://www.cinemasunshine.co.jp/theater/yukarigaoka/admission/",
+          "includedTheaters": [
+            "シネマサンシャインユーカリが丘",
+            "シネマサンシャイン三郷",
+            "シネマサンシャイン土浦",
+            "シネマサンシャインららぽーと沼津",
+            "シネマサンシャインかほく",
+            "シネマサンシャイン大和郡山",
+            "シネマサンシャイン下関",
+            "シネマサンシャイン衣山",
+            "シネマサンシャイン重信",
+            "シネマサンシャインエミフルMASAKI",
+            "シネマサンシャイン北島",
+            "シネマサンシャイン飯塚",
+            "シネマサンシャイン姶良",
+            "シネマサンシャイン苫小牧"
+          ],
+          "defaultTheaterPrice": 1400,
+          "theaterPrices": [
+            {
+              "theaters": [
+                "シネマサンシャインユーカリが丘"
+              ],
+              "price": 1400,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/yukarigaoka/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン三郷"
+              ],
+              "price": 1400,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/misato/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン土浦"
+              ],
+              "price": 1400,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/tsuchiura/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャインららぽーと沼津"
+              ],
+              "price": 1400,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/lalaportnumazu/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャインかほく"
+              ],
+              "price": 1400,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/kahoku/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン大和郡山"
+              ],
+              "price": 1400,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/yamatokoriyama/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン下関"
+              ],
+              "price": 1400,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/shimonoseki/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン衣山"
+              ],
+              "price": 1400,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/kinuyama/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン重信"
+              ],
+              "price": 1400,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/shigenobu/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャインエミフルMASAKI"
+              ],
+              "price": 1400,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/masaki/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン北島"
+              ],
+              "price": 1400,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/kitajima/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン飯塚"
+              ],
+              "price": 1400,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/iizuka/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン姶良"
+              ],
+              "price": 1400,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/aira/admission/"
+            },
+            {
+              "theaters": [
+                "シネマサンシャイン苫小牧"
+              ],
+              "price": 1400,
+              "sourceUrl": "https://www.cinemasunshine.co.jp/theater/tomakomai/admission/"
+            }
+          ],
+          "label": "ファーストデイ",
+          "when": {
+            "kind": "monthday",
+            "days": [
+              1
+            ]
+          },
+          "access": "public",
+          "excludedMonths": [
+            12
+          ],
+          "condition": "12月を除く毎月1日。会員登録不要。特別興行・特別席は対象外の場合があります。",
+          "steps": [
+            "毎月1日の対象上映を選択",
+            "購入時にファーストデイ料金を確認して購入"
+          ],
+          "feeText": "追加の会費・カード申込みは不要です。"
         }
       ]
     },
@@ -2593,12 +3382,10 @@
             "対象劇場の公式料金案内を確認",
             "対象上映を一般料金で購入"
           ],
-          "sourceUrl": "https://www.smt-cinema.com/site/sendai/service.html",
+          "sourceUrl": "https://www.smt-cinema.com/site/kameari/service.html",
           "feeText": "会員登録・カード申込み不要。",
           "verifiedAt": "2026-10-30",
           "includedTheaters": [
-            "MOVIX仙台",
-            "丸の内ピカデリー",
             "MOVIX亀有",
             "MOVIX昭島",
             "MOVIXつくば",
@@ -2620,20 +3407,6 @@
           "repeatability": "recurring",
           "defaultTheaterPrice": 2100,
           "theaterPrices": [
-            {
-              "theaters": [
-                "MOVIX仙台"
-              ],
-              "price": 2100,
-              "sourceUrl": "https://www.smt-cinema.com/site/sendai/service.html"
-            },
-            {
-              "theaters": [
-                "丸の内ピカデリー"
-              ],
-              "price": 2100,
-              "sourceUrl": "https://www.smt-cinema.com/site/marunouchi/service.html"
-            },
             {
               "theaters": [
                 "MOVIX亀有"
@@ -2774,7 +3547,9 @@
           "includedTheaters": [
             "新宿ピカデリー",
             "MOVIX橋本",
-            "MOVIX京都"
+            "MOVIX京都",
+            "MOVIX仙台",
+            "丸の内ピカデリー"
           ],
           "repeatability": "recurring",
           "defaultTheaterPrice": 2100,
@@ -2799,6 +3574,20 @@
               ],
               "price": 2100,
               "sourceUrl": "https://www.smt-cinema.com/site/kyoto/service.html"
+            },
+            {
+              "theaters": [
+                "MOVIX仙台"
+              ],
+              "price": 2100,
+              "sourceUrl": "https://www.smt-cinema.com/site/sendai/service.html"
+            },
+            {
+              "theaters": [
+                "丸の内ピカデリー"
+              ],
+              "price": 2100,
+              "sourceUrl": "https://www.smt-cinema.com/site/marunouchi/service.html"
             }
           ]
         },
@@ -3631,6 +4420,28 @@
       "note": "全国の対象劇場で利用できます。特別興行・特別席・特殊上映は対象外または追加料金です。",
       "offers": [
         {
+          "id": "ponta-202612",
+          "label": "シアター割（期間限定）",
+          "price": 1200,
+          "when": {
+            "kind": "always"
+          },
+          "access": "member",
+          "condition": "2027年1月14日までに購入したチケットが対象。毎日。Pontaパスの有効会員。対象外の特別興行・席があります。",
+          "steps": [
+            "公式の映画特典ページで利用する劇場・系列を選択",
+            "Pontaパスにログインしてクーポンを取得",
+            "クーポン画面の案内に従ってチケットを購入"
+          ],
+          "sourceUrl": "https://entm.auone.jp/korona/everyday/lpc",
+          "feeText": "Pontaパスは月額548円。未加入なら入会が必要で、継続課金されます。鑑賞券とは別の費用です。",
+          "verifiedAt": "2026-12-24",
+          "excludedTheaters": [],
+          "repeatability": "recurring",
+          "until": "2027-01-14",
+          "from": "2026-12-18"
+        },
+        {
           "id": "ponta",
           "label": "シアター割",
           "price": 1400,
@@ -3649,6 +4460,464 @@
           "verifiedAt": "2026-12-24",
           "excludedTheaters": [],
           "repeatability": "recurring"
+        },
+        {
+          "id": "ordinary-general",
+          "price": 2000,
+          "verifiedAt": "2026-12-24",
+          "repeatability": "recurring",
+          "sourceUrl": "https://cinema.korona.co.jp/theaters/odw/admission/",
+          "includedTheaters": [
+            "コロナシネマワールド 小田原",
+            "コロナシネマワールド 小牧",
+            "コロナシネマワールド 中川",
+            "コロナシネマワールド ららぽーと安城",
+            "コロナシネマワールド 安城",
+            "コロナシネマワールド 豊川",
+            "コロナシネマワールド 大垣",
+            "コロナシネマワールド 福井",
+            "コロナシネマワールド 金沢",
+            "コロナシネマワールド 福山",
+            "コロナシネマワールド 小倉"
+          ],
+          "defaultTheaterPrice": 2000,
+          "theaterPrices": [
+            {
+              "theaters": [
+                "コロナシネマワールド 小田原"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/odw/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 小牧"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/kom/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 中川"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/nak/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド ららぽーと安城"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/laa/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 安城"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/anj/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 豊川"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/tok/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 大垣"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/ogk/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 福井"
+              ],
+              "price": 2100,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/fuk/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 金沢"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/knz/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 福山"
+              ],
+              "price": 2100,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/fuy/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 小倉"
+              ],
+              "price": 2000,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/kok/admission/"
+            }
+          ],
+          "label": "一般通常料金",
+          "when": {
+            "kind": "always"
+          },
+          "access": "public",
+          "condition": "一般・通常2D席の料金。特別興行・特別席・特殊上映は追加料金または対象外の場合があります。",
+          "steps": [
+            "公式料金表で対象劇場・上映の条件を確認",
+            "対象上映を一般料金で購入"
+          ],
+          "feeText": "会員登録・カード申込み不要。",
+          "maxPrice": 2100
+        },
+        {
+          "id": "monday",
+          "price": 1200,
+          "verifiedAt": "2026-12-24",
+          "repeatability": "recurring",
+          "sourceUrl": "https://cinema.korona.co.jp/theaters/odw/admission/",
+          "includedTheaters": [
+            "コロナシネマワールド 小田原",
+            "コロナシネマワールド 小牧",
+            "コロナシネマワールド 中川",
+            "コロナシネマワールド ららぽーと安城",
+            "コロナシネマワールド 安城",
+            "コロナシネマワールド 豊川",
+            "コロナシネマワールド 大垣",
+            "コロナシネマワールド 福井",
+            "コロナシネマワールド 金沢",
+            "コロナシネマワールド 福山",
+            "コロナシネマワールド 小倉"
+          ],
+          "defaultTheaterPrice": 1200,
+          "theaterPrices": [
+            {
+              "theaters": [
+                "コロナシネマワールド 小田原"
+              ],
+              "price": 1300,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/odw/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 小牧"
+              ],
+              "price": 1300,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/kom/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 中川"
+              ],
+              "price": 1300,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/nak/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド ららぽーと安城"
+              ],
+              "price": 1300,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/laa/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 安城"
+              ],
+              "price": 1300,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/anj/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 豊川"
+              ],
+              "price": 1300,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/tok/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 大垣"
+              ],
+              "price": 1300,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/ogk/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 福井"
+              ],
+              "price": 1400,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/fuk/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 金沢"
+              ],
+              "price": 1200,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/knz/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 福山"
+              ],
+              "price": 1400,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/fuy/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 小倉"
+              ],
+              "price": 1300,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/kok/admission/"
+            }
+          ],
+          "label": "シネマワールドマンデイ",
+          "when": {
+            "kind": "weekday",
+            "days": [
+              1
+            ]
+          },
+          "access": "public",
+          "condition": "毎週月曜日。会員登録不要。料金は劇場により1,200〜1,400円。特別興行・特別席は対象外の場合があります。",
+          "steps": [
+            "月曜日の対象上映を選択",
+            "購入時にシネマワールドマンデイ料金を確認して購入"
+          ],
+          "feeText": "追加の会費・カード申込みは不要です。",
+          "maxPrice": 1400
+        },
+        {
+          "id": "first",
+          "price": 1200,
+          "verifiedAt": "2026-12-24",
+          "repeatability": "recurring",
+          "sourceUrl": "https://cinema.korona.co.jp/theaters/odw/admission/",
+          "includedTheaters": [
+            "コロナシネマワールド 小田原",
+            "コロナシネマワールド 小牧",
+            "コロナシネマワールド 中川",
+            "コロナシネマワールド ららぽーと安城",
+            "コロナシネマワールド 安城",
+            "コロナシネマワールド 豊川",
+            "コロナシネマワールド 大垣",
+            "コロナシネマワールド 福井",
+            "コロナシネマワールド 金沢",
+            "コロナシネマワールド 福山",
+            "コロナシネマワールド 小倉"
+          ],
+          "defaultTheaterPrice": 1200,
+          "theaterPrices": [
+            {
+              "theaters": [
+                "コロナシネマワールド 小田原"
+              ],
+              "price": 1300,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/odw/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 小牧"
+              ],
+              "price": 1300,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/kom/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 中川"
+              ],
+              "price": 1300,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/nak/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド ららぽーと安城"
+              ],
+              "price": 1300,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/laa/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 安城"
+              ],
+              "price": 1300,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/anj/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 豊川"
+              ],
+              "price": 1300,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/tok/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 大垣"
+              ],
+              "price": 1300,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/ogk/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 福井"
+              ],
+              "price": 1400,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/fuk/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 金沢"
+              ],
+              "price": 1200,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/knz/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 福山"
+              ],
+              "price": 1400,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/fuy/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 小倉"
+              ],
+              "price": 1300,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/kok/admission/"
+            }
+          ],
+          "label": "ファーストデイ",
+          "when": {
+            "kind": "monthday",
+            "days": [
+              1
+            ]
+          },
+          "access": "public",
+          "excludedMonths": [
+            12
+          ],
+          "condition": "12月を除く毎月1日。会員登録不要。料金は劇場により1,200〜1,400円。特別興行・特別席は対象外の場合があります。",
+          "steps": [
+            "毎月1日の対象上映を選択",
+            "購入時にファーストデイ料金を確認して購入"
+          ],
+          "feeText": "追加の会費・カード申込みは不要です。",
+          "maxPrice": 1400
+        },
+        {
+          "id": "late",
+          "price": 1400,
+          "verifiedAt": "2026-12-24",
+          "repeatability": "recurring",
+          "sourceUrl": "https://cinema.korona.co.jp/theaters/odw/admission/",
+          "includedTheaters": [
+            "コロナシネマワールド 小田原",
+            "コロナシネマワールド 小牧",
+            "コロナシネマワールド 中川",
+            "コロナシネマワールド ららぽーと安城",
+            "コロナシネマワールド 安城",
+            "コロナシネマワールド 豊川",
+            "コロナシネマワールド 大垣",
+            "コロナシネマワールド 福井",
+            "コロナシネマワールド 金沢",
+            "コロナシネマワールド 福山",
+            "コロナシネマワールド 小倉"
+          ],
+          "defaultTheaterPrice": 1400,
+          "theaterPrices": [
+            {
+              "theaters": [
+                "コロナシネマワールド 小田原"
+              ],
+              "price": 1400,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/odw/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 小牧"
+              ],
+              "price": 1400,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/kom/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 中川"
+              ],
+              "price": 1400,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/nak/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド ららぽーと安城"
+              ],
+              "price": 1400,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/laa/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 安城"
+              ],
+              "price": 1400,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/anj/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 豊川"
+              ],
+              "price": 1400,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/tok/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 大垣"
+              ],
+              "price": 1400,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/ogk/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 福井"
+              ],
+              "price": 1600,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/fuk/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 金沢"
+              ],
+              "price": 1400,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/knz/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 福山"
+              ],
+              "price": 1600,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/fuy/admission/"
+            },
+            {
+              "theaters": [
+                "コロナシネマワールド 小倉"
+              ],
+              "price": 1400,
+              "sourceUrl": "https://cinema.korona.co.jp/theaters/kok/admission/"
+            }
+          ],
+          "label": "レイトショー",
+          "when": {
+            "kind": "always"
+          },
+          "access": "public",
+          "evening": true,
+          "condition": "毎日20時以降に開始する対象上映。",
+          "steps": [
+            "20時以降に開始する対象上映を探す",
+            "購入時にレイトショー料金を確認"
+          ],
+          "feeText": "追加の会費・カード申込みは不要です。",
+          "maxPrice": 1600
         }
       ]
     },

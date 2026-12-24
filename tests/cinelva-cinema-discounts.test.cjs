@@ -209,8 +209,8 @@ test('reviewed ordinary fares are theater-scoped and 109 service prices follow i
  assert.equal(byTheater.get('109シネマズ 港北'),1300);
  for(const t of ['109シネマズ 川崎','109シネマズ 湘南','109シネマズ ゆめが丘'])assert.equal(byTheater.get(t),1400);
  const ordinary=rawData.chains.flatMap(c=>c.offers.map(o=>({chain:c.id,offer:o}))).filter(x=>x.offer.id.startsWith('ordinary-'));
- assert.equal(ordinary.length,18);
- for(const {offer} of ordinary){assert.match(offer.sourceUrl,/^https:\/\//);assert.ok(['2026-10-23','2026-10-30','2026-11-19','2026-11-28','2026-12-13','2026-12-14','2026-12-23'].includes(offer.verifiedAt));assert.equal(offer.repeatability,'recurring');assert.ok(offer.includedTheaters?.length||offer.theaterPrices?.length);for(const row of offer.theaterPrices||[])assert.match(row.sourceUrl,/^https:\/\//);}
+ assert.equal(ordinary.length,25);
+ for(const {offer} of ordinary){assert.match(offer.sourceUrl,/^https:\/\//);assert.ok(['2026-10-23','2026-10-30','2026-11-19','2026-11-28','2026-12-13','2026-12-14','2026-12-23','2026-12-24'].includes(offer.verifiedAt));assert.equal(offer.repeatability,'recurring');assert.ok(offer.includedTheaters?.length||offer.theaterPrices?.length);for(const row of offer.theaterPrices||[])assert.match(row.sourceUrl,/^https:\/\//);}
  const kino=ordinary.find(x=>x.chain==='kino').offer;assert.equal(kino.theaterPrices.length,6);assert.ok(kino.theaterPrices.every(row=>row.price===2000));
  const tachikawa=D.regionalGuide(data,{date:'2026-10-30',prefecture:'東京都'},clock).find(c=>c.id==='kino');assert.equal(tachikawa.publicBest.price,2000);
  const toho=D.regionalGuide(data,{date:'2026-10-30',prefecture:'神奈川県'},clock).find(c=>c.id==='toho');assert.equal(toho.publicBest.price,2000);assert.match(toho.publicBest.sourceUrl,/theater\/008\/price\.html$/);assert.deepEqual(toho.publicBest.applicableTheaters,['TOHOシネマズ 小田原']);
@@ -244,4 +244,34 @@ test('Tokyo TOHO and Sunshine ordinary fares show on a weekday',()=>{
  const tokyo=D.regionalGuide(data,{date:'2026-12-15',prefecture:'東京都'},new Date('2026-12-14T01:00:00Z'));
  assert.equal(tokyo.find(c=>c.id==='toho').publicBest.price,2000);
  assert.equal(tokyo.find(c=>c.id==='sunshine').publicBest.price,2100);
+});
+test('every listed chain in every prefecture shows a public price through the holidays',()=>{
+ const clock=new Date('2026-12-24T01:00:00Z'),prefs=new Set(rawData.regionalCoverage.map(r=>r.prefecture));
+ for(const prefecture of prefs)for(let i=0;i<11;i++){
+  const date=D.addDays('2026-12-24',i);
+  for(const c of D.regionalGuide(rawData,{date,prefecture},clock))assert.ok(c.publicBest,prefecture+' '+c.id+' '+date);
+ }
+});
+test('public prices past 60 days stay visible as last confirmed until 120 days; coupons do not',()=>{
+ const o=(id,access)=>({id,price:2000,access,repeatability:'recurring',verifiedAt:'2026-10-01',when:{kind:'always'}});
+ const f={chains:[{id:'a',name:'A',offers:[o('p','public'),o('m','member')]}]};
+ const at=(date)=>D.guide(f,{date},new Date('2026-11-29T01:00:00Z'))[0].available.map(x=>[x.id,x.lastKnown]);
+ assert.equal(D.LAST_KNOWN_DAYS,120);
+ assert.deepEqual(at('2026-11-30').sort(),[['m',false],['p',false]]);
+ assert.deepEqual(at('2026-12-01'),[['p',true]]);assert.deepEqual(at('2027-01-29'),[['p',true]]);assert.deepEqual(at('2027-01-30'),[]);
+});
+test('Theatre Cinema Group switches to the revised tariff on 2026-12-25',()=>{
+ const clock=new Date('2026-12-24T01:00:00Z');
+ const price=(date,prefecture='東京都')=>D.regionalGuide(rawData,{date,prefecture},clock).find(c=>c.id==='ttcg').available.filter(o=>o.access==='public').map(o=>[o.price,o.applicableTheaters.length]);
+ assert.deepEqual(price('2026-12-24'),[[2000,4]]);
+ assert.deepEqual(price('2026-12-25'),[[2000,1],[2200,3]]);
+ assert.deepEqual(price('2026-12-25','大阪府'),[[2100,1]]);
+ assert.equal(price('2026-12-30')[0][0],1400);assert.equal(price('2027-01-01')[0][0],1400);
+});
+test('dated coupons stop on their published last day',()=>{
+ const clock=new Date('2026-12-24T01:00:00Z');
+ const has=(chain,id,date)=>D.guide(rawData,{date,chain},clock)[0].available.some(o=>o.id===id);
+ assert.equal(has('toho','fod-saturday','2027-01-09'),true);assert.equal(has('toho','fod-saturday','2027-01-16'),false);
+ assert.equal(has('smt','ponta-202612','2027-01-14'),true);assert.equal(has('smt','ponta-202612','2027-01-15'),false);
+ assert.equal(has('aeon','minions','2027-01-31'),true);assert.equal(has('aeon','minions','2027-02-01'),false);
 });

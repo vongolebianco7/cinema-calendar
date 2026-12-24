@@ -1,6 +1,6 @@
 (function(root){
  'use strict';
- const DAY=86400000,REVIEW_DAYS=60,REGION_REVIEW_DAYS=180;
+ const DAY=86400000,REVIEW_DAYS=60,LAST_KNOWN_DAYS=120,REGION_REVIEW_DAYS=180;
  function civil(value){
   if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return null;
   const time=Date.parse(value+'T00:00:00Z');
@@ -16,6 +16,8 @@
   const checked=civil(venue.verifiedAt),current=civil(today(now)),selected=civil(date);
   return !!(checked&&current&&selected&&checked<=current&&current.getTime()-checked.getTime()<=days*DAY&&selected>=current&&selected.getTime()-checked.getTime()<=days*DAY);
  }
+ /* A public price past its review date is still shown, marked as last confirmed, instead of leaving a blank. Coupons and memberships are not. */
+ const usable=(offer,date,now)=>fresh(offer,date,now)||offer.access==='public'&&fresh(offer,date,now,LAST_KNOWN_DAYS);
  const freshRegion=(region,date,now)=>fresh(region,date,now,REGION_REVIEW_DAYS);
  function applies(offer,date,options){
   if(offer.access==='intro'||offer.repeatability==='one-time'||offer.oneTime===true)return false;
@@ -67,7 +69,7 @@
   return (Array.isArray(data?.chains)?data.chains:[]).filter(c=>c&&typeof c==='object'&&(!chain||c.id===chain)).map(c=>{
    const available=[],upcoming=[];
    for(const o of Array.isArray(c.offers)?c.offers:[]){
-    if(!o||typeof o!=='object'||o.access==='intro'||o.repeatability==='one-time'||o.oneTime===true||!fresh(o,date,now)||region&&!freshRegion(region,date,now))continue;
+    if(!o||typeof o!=='object'||o.access==='intro'||o.repeatability==='one-time'||o.oneTime===true||!usable(o,date,now)||region&&!freshRegion(region,date,now))continue;
     if(o.excludedTheaters!==undefined&&!validNames(o.excludedTheaters)||o.includedTheaters!==undefined&&!validNames(o.includedTheaters,true))continue;
     if(theater&&(o.excludedTheaters||[]).some(name=>theater.includes(normalized(name))))continue;
     const included=o.includedTheaters;
@@ -75,12 +77,12 @@
      if(!Array.isArray(included)||!included.length||included.some(name=>typeof name!=='string'||!name.trim()))continue;
      if(theater&&!included.some(name=>theater.includes(normalized(name))))continue;
     }
-    for(let i=0;i<=REVIEW_DAYS;i++){
+    for(let i=0;i<=LAST_KNOWN_DAYS;i++){
      const nextDate=addDays(date,i);
-     if(!fresh(o,nextDate,now)||region&&!freshRegion(region,nextDate,now))break;
+     if(!usable(o,nextDate,now)||region&&!freshRegion(region,nextDate,now))break;
      // Explain all methods; do not infer visitor membership or screening availability.
      if(applies({...o,requires:[],evening:false},nextDate,{})){
-      const row={...o,nextDate};(i===0?available:upcoming).push(row);break;
+      const row={...o,nextDate,lastKnown:!fresh(o,nextDate,now)};(i===0?available:upcoming).push(row);break;
      }
     }
    }
@@ -168,6 +170,6 @@
    return {date,publicPrice:a.price,publicChains:a.chains,publicTop3,conditionalPrice:b.price,conditionalChains:b.chains};
   });
  }
- const api={today,addDays,compare,calendar,guide,guideCalendar,regionalGuide,regionalCalendar,chainForTheater,REVIEW_DAYS,REGION_REVIEW_DAYS};root.CinelvaCinemaDiscounts=api;
+ const api={today,addDays,compare,calendar,guide,guideCalendar,regionalGuide,regionalCalendar,chainForTheater,REVIEW_DAYS,LAST_KNOWN_DAYS,REGION_REVIEW_DAYS};root.CinelvaCinemaDiscounts=api;
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis==='object'?globalThis:this);

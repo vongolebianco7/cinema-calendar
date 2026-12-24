@@ -260,7 +260,7 @@ add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2, 48, 1), hallM(`out vec2 q;unifo
 add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2, 48, 1), hallM(`out vec2 d;uniform vec4 S;uniform float curve;void main(){vec2 h=S.xy+.24;d=position.xy*h;vec3 p=vec3(d.x,S.z+d.y,S.w-.03+curve*position.x*position.x*S.x*.08);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
   `in vec2 d;void main(){vec2 e=abs(d)-S.xy;float m=max(e.x,e.y),w=fwidth(m);if(m<-.05)discard;vec3 a=vec3(0);for(int i=0;i<6;i++)a+=E[i]/6.;a=mix(vec3(dot(a,vec3(.2,.7,.1))),a,.55);
    float inner=smoothstep(.02,.06+w,m),edge=smoothstep(.055+w,.015,abs(m-.21));float top=e.y>e.x?(d.y>0.?.75:1.25):1.;
-   vec3 c=(vec3(.020,.022,.026)+a*.075*exp(-m*3.))*inner*top;c+=(vec3(.036,.040,.047)+a*.115)*edge*top;o=vec4(c,1.);}`)));
+   vec3 c=(vec3(.0045,.0048,.0055)+a*.018*exp(-m*3.))*inner*top;c+=(vec3(.0100,.0108,.0125)+a*.028)*edge*top;o=vec4(c,1.);}`)));
 /* ScreenXの左右の壁 */
 for (const k of [-1, 1]) add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), hallM(`out vec2 q;uniform vec4 S,room;void main(){q=uv;float z=mix(${k < 0 ? '1.8,S.w' : 'S.w,1.8'},uv.x);vec3 p=vec3(${k}.*(room.x-.03),S.z+(uv.y-.5)*2.*S.y,z);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
   `in vec2 q;${SCR}void main(){float away=${k < 0 ? '1.-q.x' : 'q.x'};float fy=fwidth(q.y)*1.2;vec3 c=show(texture(${k < 0 ? 'sL' : 'sR'},q,-.6).rgb*.86);o=vec4(c*side*smoothstep(1.,.72,away)*smoothstep(0.,fy,q.y)*smoothstep(1.,1.-fy,q.y),1.);}`, { side: THREE.DoubleSide, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false })));

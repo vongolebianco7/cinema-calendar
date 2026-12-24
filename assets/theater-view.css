@@ -1,0 +1,26 @@
+/* 上映方式ガイドの劇場(js/cinelva-theater.js)。表示中は、これまでのスクリーン図と音響の立体図を隠す */
+.thView{display:none}
+.ratioSlider.theaterOn .thView{position:relative;display:block;aspect-ratio:1/1.06;margin:4px -14px 14px;overflow:hidden;background:#020304;cursor:grab}
+.ratioSlider.theaterOn .ratioStage,.ratioSlider.theaterOn .spkWin{display:none!important}
+.thView canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+html body .ratioSlider .thView,html body .ratioSlider .thView canvas{touch-action:pan-y!important}
+.ratioSlider .thView p{position:absolute;margin:0;color:#fff;pointer-events:none}
+.ratioSlider .thCap{left:14px;top:14px;z-index:2;font:700 14px/1.3 system-ui,sans-serif;text-shadow:0 1px 8px #000}
+.ratioSlider .thLoad{inset:0;display:grid;place-items:center;font:600 14px/1.4 system-ui,sans-serif}
+:root:root body .ratioSlider .thView button{position:absolute;z-index:3;min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.38)!important;border-radius:22px;background:rgba(6,8,12,.66)!important;color:#fff!important;font:700 14px/1 system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+:root:root body .ratioSlider .thView button[hidden]{display:none}
+:root:root body .ratioSlider .thView button:focus-visible{outline:3px solid #ffd98a;outline-offset:2px}
+.ratioSlider .thSnd{right:10px;top:10px}
+.ratioSlider .thBlow{left:50%;bottom:12px;transform:translateX(-50%)}
+/* 方式のボタンは、主な8つを4列2段、組み合わせ・特殊上映を3列で並べる */
+.ratioSlider.theaterOn .f3dTop{display:block}
+.ratioSlider.theaterOn .f3dTop .ratioPresets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:48px;grid-auto-flow:row;gap:8px;padding:2px}
+html body .ratioSlider.theaterOn .f3dTop .ratioPresets button[data-v]{grid-column:auto;grid-row:auto;letter-spacing:0;font-size:13px}
+.ratioSlider.theaterOn .ratioCombos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:8px;margin-top:12px}
+.ratioSlider.theaterOn .comboGroup{gap:6px}
+.ratioSlider.theaterOn .comboGroup span{font-size:12px}
+:root:root body .ratioSlider.theaterOn .ratioCombos button{min-height:40px;font-size:12.5px;letter-spacing:0}
+@media(max-width:359px){html body .ratioSlider.theaterOn .f3dTop .ratioPresets button[data-v]{font-size:11.5px}:root:root body .ratioSlider.theaterOn .ratioCombos button{font-size:11px}}
+@media(min-width:700px) and (max-width:899px){.ratioSlider.theaterOn .thView{aspect-ratio:16/9;margin-bottom:16px}.ratioSlider.theaterOn .f3dTop .ratioPresets{grid-template-columns:repeat(8,minmax(0,1fr))}}
+/* PC: 左に選択と解説、右に大きな劇場。スクロールしても劇場が見えるようにする */
+@media(min-width:900px){html body #ratioSlider.theaterOn>.thView{grid-column:2;grid-row:2/span 12;aspect-ratio:5/4;width:100%;max-height:calc(100vh - 110px);margin:4px 0 0;border-radius:12px;position:sticky;top:84px}}

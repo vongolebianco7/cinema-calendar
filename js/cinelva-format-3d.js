@@ -97,12 +97,12 @@ dmr.addEventListener('click', e => { const b = e.target.closest('button'); if (b
 window.showUpscale = () => { window.showFormat?.(2); v = 2; setBlow(true); stage.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
 const room3d = document.createElement('div');
 room3d.className = 'spkWin';
-room3d.innerHTML = '<div class="spkHead"><p class="spkTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9q2.2 3 0 6M18.6 6.5q4.2 5.5 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>音響</b><span class="spkWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></p><p class="f3dSound" id="fmtSound"></p><p class="f3dNow" aria-live="polite"></p><p class="spkKey"><span><i class="ball"></i>音の位置</span><span><i class="box"></i>壁から出る音</span><span class="keyTop"><i class="box top"></i>天井から出る音</span></p></div><canvas class="spkCanvas" role="img" aria-label="劇場を斜めうしろから見たスピーカーの配置と音の動き"></canvas>';
-/* 方式のボタンは左に小さくまとめ、右に立体図を置く */
+room3d.innerHTML = '<div class="spkHead"><p class="spkTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9q2.2 3 0 6M18.6 6.5q4.2 5.5 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>音響</b><span class="spkWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></p><p class="f3dSound" id="fmtSound"></p><p class="f3dNow" aria-live="polite"></p><p class="spkKey"><span><i class="ball"></i>音の位置</span><span><i class="box"></i>壁から出る音</span><span class="keyTop"><i class="box top"></i>天井から出る音</span></p></div><div class="spkBox"><canvas class="spkCanvas" role="img" aria-label="劇場を斜めうしろから見たスピーカーの配置と音の動き"></canvas></div>';
+/* 左から、主な方式、組み合わせ・特殊上映、音の立体図 */
 const top = document.createElement('div');
 top.className = 'f3dTop';
 presets.before(top);
-top.append(presets, room3d);
+top.append(presets, ...root.querySelectorAll('.ratioCombos'), room3d);
 if (root.dataset.sound) room3d.querySelector('.f3dSound').textContent = root.dataset.sound;
 const spk = room3d.querySelector('.spkCanvas'), sctx = spk.getContext('2d');
 const canvas = box.querySelector('canvas'), screenCtx = canvas.getContext('2d'), nowLabel = room3d.querySelector('.f3dNow');

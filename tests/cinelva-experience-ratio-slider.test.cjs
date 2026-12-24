@@ -31,7 +31,8 @@ test('ULTRA 4DXとScreenX with Dolby Atmosを「組み合わせ」として選�
   for (const c of ['ultra4dx', 'sxatmos']) assert.match(html, new RegExp(`data-c="${c}"`));
   assert.ok(html.includes("label:'ULTRA 4DX'") && html.includes("label:'ScreenX with Dolby Atmos'"));
   assert.ok(html.includes('id="fmtComboNote"'));
-  assert.match(html, /id="comboToggle"[^>]*aria-expanded="false"/);
-  assert.match(html, /id="ratioCombos"[^>]*hidden/);
+  assert.doesNotMatch(html, /comboToggle/, 'the special screenings are always in view beside the main formats');
+  assert.doesNotMatch(html, /id="ratioCombos"[^>]*hidden/);
+  assert.equal((html.match(/class="comboGroup"/g) || []).length, 3);
   assert.ok(!/https?:\/\//.test(html.slice(html.indexOf('class="ratioCombos"'), html.indexOf('class="fgHowTo"'))));
 });

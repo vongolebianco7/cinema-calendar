@@ -107,3 +107,20 @@ html body .ratioSlider .fmtLinks a.screenLink[data-fmt="Dolby Cinema"]:not([hidd
 .ratioSlider .fmtGuide dd{min-height:1.6em}
 
 .motionPlay{position:absolute;right:10px;top:10px;z-index:5;min-height:40px;padding:0 16px;border:1px solid rgba(255,255,255,.55);border-radius:20px;background:rgba(10,12,16,.82);color:#fff;font:700 13px/1 system-ui,sans-serif;cursor:pointer}.motionPlay[hidden]{display:none}.motionPlay:focus-visible{outline:3px solid #ffd98a;outline-offset:2px}
+
+/* 主な方式の横に、組み合わせ・特殊上映を系統ごとに小さく並べる */
+.f3dTop{grid-template-columns:minmax(0,37fr) minmax(0,25fr) minmax(0,38fr);gap:7px}
+/* 立体図は横の列の高さに合わせる(自分の大きさで列を伸ばさない) */
+.spkBox{position:relative;flex:1;min-height:116px}
+.f3dTop .spkBox .spkCanvas{position:absolute;inset:0;width:100%;height:100%;min-height:0}
+.f3dTop .ratioPresets{gap:7px 5px;padding:2px}
+html body .ratioSlider .f3dTop .ratioPresets button{word-break:keep-all;letter-spacing:-.04em}
+.ratioCombos{display:flex;flex-direction:column;justify-content:space-between;gap:7px;min-width:0;padding:2px 0}
+.comboGroup{display:flex;flex-direction:column;gap:4px;min-width:0}
+.comboGroup span{color:var(--muted,#6b7078);font:700 10px/1.3 system-ui;white-space:nowrap}
+:root:root body .ratioSlider .ratioCombos button{min-width:0;min-height:28px;padding:2px;border:1px solid var(--line,#c8cbd0)!important;border-radius:7px;background:var(--panel2,#f0f1f3)!important;color:var(--text)!important;font:700 10.5px/1.15 system-ui;letter-spacing:-.03em;white-space:nowrap;cursor:pointer}
+:root:root body .ratioSlider .ratioCombos button[aria-pressed=true]{outline:2px solid var(--text);outline-offset:1px;background:var(--text)!important;color:var(--bg)!important}
+@media(min-width:900px){.f3dTop{gap:12px}.comboGroup span{font-size:11px}:root:root body .ratioSlider .ratioCombos button{font-size:11.5px;min-height:30px}}
+@media(min-width:900px){.f3dTop{grid-template-columns:minmax(0,32fr) minmax(0,25fr) minmax(0,43fr)}}
+@media(max-width:899px){.ratioSlider .spkHead{padding:6px 4px 0}.ratioSlider .spkHead .spkKey{font-size:10.5px}}
+@media(max-width:359px){html body .ratioSlider .f3dTop .ratioPresets button{font-size:9px}:root:root body .ratioSlider .ratioCombos button{font-size:9.5px;letter-spacing:-.05em}.comboGroup span{font-size:9px;letter-spacing:-.04em}.ratioSlider .spkHead .spkKey{font-size:9.5px}.spkKey span{gap:3px}.ratioSlider .spkHead .spkTitle{font-size:13px}}

@@ -18,11 +18,13 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     await page.goto(`http://127.0.0.1:${port}/experience.html#visual`);
     await page.waitForSelector('#ratioSlider');
     const visibleLinks = () => page.$$eval('#fmtLinks a', a => a.filter(x => !x.hidden).map(x => x.dataset.fmt));
-    assert.equal(await page.isHidden('#ratioCombos'), true, 'combos are collapsed by default');
-    assert.equal(await page.getAttribute('#comboToggle', 'aria-expanded'), 'false');
-    await page.click('#comboToggle');
-    assert.equal(await page.isVisible('#ratioCombos'), true);
-    assert.equal(await page.getAttribute('#comboToggle', 'aria-expanded'), 'true');
+    /* 主な方式の横の列に、系統ごとに最初から並ぶ */
+    for (const width of [320, 390, 1280]) {
+      await page.setViewportSize({ width, height: 900 }); await page.waitForTimeout(200);
+      const box = await page.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), m = r('.ratioPresets'), c = r('.ratioCombos'), k = r('.spkWin'); return { order: m.right <= c.left && c.right <= k.left, top: Math.abs(m.top - c.top), groups: document.querySelectorAll('.comboGroup').length, cut: [...document.querySelectorAll('.ratioPresets button,.ratioCombos button,.comboGroup span')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent), small: [...document.querySelectorAll('.ratioCombos button')].filter(b => b.getBoundingClientRect().height < 27).length, wide: document.documentElement.scrollWidth - innerWidth }; });
+      assert.deepEqual({ ...box, top: box.top < 4 }, { order: true, top: true, groups: 3, cut: [], small: 0, wide: 0 }, `picker at ${width}px`);
+    }
+    await page.setViewportSize({ width: 390, height: 900 });
     await page.click('.ratioCombos button[data-c="ultra4dx"]');
     assert.equal(await page.innerText('#ratioSliderName'), 'ULTRA 4DX');
     assert.equal(await page.getAttribute('.ratioStage', 'data-v'), '8', 'ULTRA 4DX has its own scene: ScreenX side walls + 4DX seats');
@@ -49,8 +51,6 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       assert.equal(await page.isHidden('#fmtComboNote'), false);
       assert.deepEqual(await visibleLinks(), [], `${c} has no theater link`);
     }
-    await page.click('#comboToggle');
-    assert.equal(await page.isHidden('#ratioCombos'), true, 'toggle collapses again');
     assert.deepEqual(errors, []);
     console.log('experience combos: ULTRA 4DX and ScreenX with Dolby Atmos switch label, links, price and clear on a base preset');
   } finally { await browser.close(); server.close(); }

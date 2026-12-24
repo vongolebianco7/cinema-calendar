@@ -51,7 +51,7 @@ near.observe(view);
 async function start() {
 const calm = reduce;
 /* 番号は方式のボタン(stage の data-v)と同じ。W: 画面の横幅(m)、r: 縦横比、D: 客席からの距離(m)、fit: 視界に占める横幅。大きさは一例 */
-const STD = { W: 13.5, r: 2.39, D: 13, fit: .84, black: .010, peak: .78, sp: 'wall' };
+const STD = { W: 13.5, r: 2.39, D: 13, fit: .81, black: .010, peak: .78, sp: 'wall' };
 const F = [
   { ...STD },
   { ...STD, W: 15, fit: .9, black: 0, peak: 1.5, sp: 'atmos' },
@@ -228,7 +228,7 @@ function shoot(target, x0, x1, y0, y1) { if (inRide()) { ride.shoot(target, x0, 
 
 /* ---------- 劇場 ---------- */
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(80, 1, .05, 90);
-const hu = { film: val(film.texture), sL: val(sideL.texture), sR: val(sideR.texture), seat: val(tex.seat), seat4: val(tex.seat4dx), jolt: val(0), kind: val(0), filmy: val(0), pens: val(0), strobe: val(new V3()), S: val(new THREE.Vector4()), bar: val(1), room: val(new THREE.Vector4()), black: val(0), peak: val(1), side: val(0), fx: val(0), sway: val(1), T: val(0), curve: val(0), led: val(0), noiseT: val(noise), px: val(new V2()), surge: fu.surge };
+const hu = { film: val(film.texture), sL: val(sideL.texture), sR: val(sideR.texture), seat: val(tex.seat), seat4: val(tex.seat4dx), jolt: val(0), kind: val(0), filmy: val(0), pens: val(0), strobe: val(new V3()), S: val(new THREE.Vector4()), bar: val(1), room: val(new THREE.Vector4()), black: val(0), peak: val(1), side: val(0), fx: val(0), sway: val(1), rise: val(.38), T: val(0), curve: val(0), led: val(0), noiseT: val(noise), px: val(new V2()), surge: fu.surge };
 const LIT = `uniform sampler2D film,sL,sR,noiseT;uniform vec4 S,room;uniform float bar,black,peak,side,fx,T,led,surge;uniform vec3 strobe;
 flat in vec3 E[8];vec3 lit(vec3 p,vec3 n){vec3 c=vec3(0);float A=S.x*S.y*4./6.;
  for(int i=0;i<6;i++){vec2 g=vec2(float(i%3)-1.,float(i/3)-.5);vec3 l=vec3(g.x*S.x*.66,S.z+g.y*S.y*bar,S.w)-p;float d2=dot(l,l);l/=sqrt(d2);
@@ -253,8 +253,8 @@ const add = m => { m.frustumCulled = false; scene.add(m); return m; };
 /* スクリーン */
 const SCR = `vec3 show(vec3 c){c*=peak;float g=dot(c,vec3(.2,.7,.1));c=mix(vec3(g),c,peak>1.35?1.12:1.);return c+black*vec3(.75,.95,1.);}`;
 add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2, 48, 1), hallM(`out vec2 q;uniform vec4 S;uniform float curve;void main(){q=uv;vec3 p=vec3(position.x*S.x,S.z+position.y*S.y,S.w+curve*position.x*position.x*S.x*.08);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-  `in vec2 q;uniform float filmy;${SCR}float hh(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}void main(){float fr=floor(T*18.);vec2 s=(q-.5)/vec2(1.,bar);s+=filmy*(vec2(hh(vec2(fr,1.)),hh(vec2(fr,2.)))-.5)*.0028;vec2 fw=fwidth(q)*1.2;vec3 c=vec3(black*.6);c=mix(c,show(texture(film,.5+s,-.6).rgb),smoothstep(.5,.5-fw.y/bar,abs(s.y)));if(filmy>.01){float l=dot(c,vec3(.2,.7,.1));vec3 w=mix(vec3(l),c,.80)*vec3(1.14,1.0,.80);w*=.93+.14*hh(vec2(fr,3.));w*=1.+(hh(floor(q*vec2(520.,300.))+fr)-.5)*.42;
-   float sx=hh(vec2(floor(T*1.7),7.));w+=vec3(.10,.09,.06)*smoothstep(.0012,.0,abs(q.x-sx-.002*sin(q.y*9.)))*step(.45,hh(vec2(floor(T*1.7),9.)));w*=1.-.8*smoothstep(.012,.004,length((q-vec2(hh(vec2(fr,4.)),hh(vec2(fr,5.))))*vec2(1.85,1.)))*step(.7,hh(vec2(fr,6.)));c=mix(c,w,filmy);}
+  `in vec2 q;uniform float filmy;${SCR}float hh(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}void main(){float fr=floor(T*18.);vec2 s=(q-.5)/vec2(1.,bar);s+=filmy*(vec2(hh(vec2(fr,1.)),hh(vec2(fr,2.)))-.5)*.0009;vec2 fw=fwidth(q)*1.2;vec3 c=vec3(black*.6);c=mix(c,show(texture(film,.5+s,-.6).rgb),smoothstep(.5,.5-fw.y/bar,abs(s.y)));if(filmy>.01){float l=dot(c,vec3(.2,.7,.1));vec3 w=mix(vec3(l),c,.90)*vec3(1.07,1.0,.90);w*=.985+.03*hh(vec2(fr,3.));w*=1.+(hh(floor(q*vec2(520.,300.))+fr)-.5)*.15;
+   float sx=hh(vec2(floor(T*1.7),7.));w+=vec3(.022,.020,.014)*smoothstep(.0009,.0,abs(q.x-sx-.002*sin(q.y*9.)))*step(.80,hh(vec2(floor(T*1.7),9.)));w*=1.-.30*smoothstep(.006,.002,length((q-vec2(hh(vec2(fr,4.)),hh(vec2(fr,5.))))*vec2(1.85,1.)))*step(.93,hh(vec2(fr,6.)));c=mix(c,w,filmy);}
   vec2 e=smoothstep(vec2(.5),.5-fw,abs(q-.5));o=vec4(c*mix(e.x,1.,side)*e.y,1.);}`)));
 /* スクリーンの額縁: 暗い場面でも画面の大きさがわかるよう、映像の光を受けて縁が見える */
 add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2, 48, 1), hallM(`out vec2 d;uniform vec4 S;uniform float curve;void main(){vec2 h=S.xy+.24;d=position.xy*h;vec3 p=vec3(d.x,S.z+d.y,S.w-.03+curve*position.x*position.x*S.x*.08);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
@@ -263,7 +263,7 @@ add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2, 48, 1), hallM(`out vec2 d;unifo
    vec3 c=(vec3(.0045,.0048,.0055)+a*.018*exp(-m*3.))*inner*top;c+=(vec3(.0100,.0108,.0125)+a*.028)*edge*top;o=vec4(c,1.);}`)));
 /* ScreenXの左右の壁。正面と同じ黒い額縁で四辺を囲む */
 for (const k of [-1, 1]) add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), hallM(`out vec3 P;out vec2 q;out vec2 d;out vec2 h;uniform vec4 S,room;void main(){float L=1.8-S.w;h=vec2(L*.5,S.y);d=(uv-.5)*2.*(h+.24);q=d/h*.5+.5;float z=(S.w+1.8)*.5+d.x*${k < 0 ? '-1.' : '1.'};vec3 p=vec3(${k}.*(S.x+.004),S.z+d.y,z);P=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-  `in vec3 P;in vec2 q,d,h;${SCR}void main(){vec2 e=vec2(d.x*${k < 0 ? '-1.' : '1.'}<0.?abs(d.x)-h.x:d.x*0.-1.,abs(d.y)-h.y);if(P.z<S.w)discard;float m=max(e.x,e.y),w=fwidth(m);vec3 a=E[${k < 0 ? 6 : 7}];a=mix(vec3(dot(a,vec3(.2,.7,.1))),a,.55);
+  `in vec3 P;in vec2 q,d,h;${SCR}void main(){vec2 e=vec2(d.x*${k < 0 ? '-1.' : '1.'}<0.?abs(d.x)-h.x:d.x*0.-1.,max(d.y-h.y,max(S.z-S.y,-.22+.30*P.z)-P.y));if(P.z<S.w)discard;float m=max(e.x,e.y),w=fwidth(m);vec3 a=E[${k < 0 ? 6 : 7}];a=mix(vec3(dot(a,vec3(.2,.7,.1))),a,.55);
    vec3 c=show(texture(${k < 0 ? 'sL' : 'sR'},clamp(q,0.,1.),-.6).rgb*.86);float inner=smoothstep(.02,.06+w,m),edge=smoothstep(.055+w,.015,abs(m-.21));
    vec3 f=(vec3(.0045,.0048,.0055)+a*.018*exp(-m*3.))*inner+(vec3(.0100,.0108,.0125)+a*.028)*edge;o=vec4(mix(c,f,smoothstep(-w,w,m)),side);}`, { side: THREE.DoubleSide, transparent: true, depthWrite: false })));
 /* 座席は写真の素材を列ごとに並べ、前の席ほど焦点を外す。観客は頭の影 */
@@ -271,10 +271,10 @@ let normalSeats, moveSeats;
 const ROWS = 15, PITCH = 1.12, RISE = .38, EYE = .40, AISLE = 3.55;
 {
   const g = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(1, 1)), a = []; for (let r = ROWS; r >= 1; r--) a.push(r); g.setAttribute('row', new THREE.InstancedBufferAttribute(new Float32Array(a), 1)); g.instanceCount = ROWS;
-  normalSeats = add(new THREE.Mesh(g, hallM(`in float row;out vec3 P;out vec2 t;flat out float R0;uniform vec4 S,room;uniform float fx,T;void main(){R0=row;float w=30.,h=1.5;vec3 p=vec3((uv.x-.5)*w,-1.2-${EYE}-${RISE}*row-.12+uv.y*h,-${PITCH}*row-.15);t=vec2(p.x/.66+mod(row,2.)*.5+.5,uv.y*h/.86);
+  normalSeats = add(new THREE.Mesh(g, hallM(`in float row;out vec3 P;out vec2 t;flat out float R0;uniform vec4 S,room;uniform float fx,T,rise;void main(){R0=row;float w=30.,h=1.5;vec3 p=vec3((uv.x-.5)*w,-1.2-${EYE}-rise*row-.12+uv.y*h,-${PITCH}*row-.15);t=vec2(p.x/.66+mod(row,2.)*.5+.5,uv.y*h/.86);
     float a=fx*sin(T*2.1+row*.25)*.020;p.y+=p.x*a+fx*.05*sin(T*3.7+row*.35);if(p.z<S.w+2.6)p*=0.;P=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
   `in vec3 P;in vec2 t;flat in float R0;uniform float kind;uniform sampler2D seat;float h1(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
-   void main(){if(abs(P.x)>room.x-.35)discard;float id=floor(t.x);vec2 f=vec2(fract(t.x),t.y);float ax=abs(abs(P.x)-${AISLE});if(ax<.62)discard;if(kind>2.5&&R0>3.5&&R0<6.5&&abs(P.x)<${AISLE})discard;
+   void main(){if(abs(P.x)>room.x-.35-1.15*side)discard;float id=floor(t.x);vec2 f=vec2(fract(t.x),t.y);float ax=abs(abs(P.x)-${AISLE});if(ax<.62)discard;if(kind>2.5&&R0<2.5)discard;
     float lod=max(0.,3.6-R0*.9);vec2 u=vec2(f.x,1.-f.y);vec4 s=f.y<1.?textureLod(seat,u,max(lod,log2(max(fwidth(t.y)*512.,1.)))):vec4(0);float al=smoothstep(.25,.75,s.a);
     float up=al*(1.-(u.y>.03?smoothstep(.25,.75,textureLod(seat,u-vec2(0.,.018+.006*lod),lod+1.).a):0.));
     vec3 l=lit(P,vec3(0.,.55,-.83)),lb=lit(P,vec3(0.,.98,-.2));float lum=dot(s.rgb,vec3(.33))/max(s.a,.01);
@@ -287,31 +287,51 @@ const ROWS = 15, PITCH = 1.12, RISE = .38, EYE = .40, AISLE = 3.55;
 /* 4DXとMX4Dの座席: 4席ひと組の台ごと傾く。列の間隔も広い */
 {
   const g = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(1, 1)), a = []; for (let r = 11; r >= 1; r--) for (let b = -3; b <= 3; b++) a.push(b * 3.62 + .40, r); g.setAttribute('at', new THREE.InstancedBufferAttribute(new Float32Array(a), 2)); g.instanceCount = a.length / 2;
-  moveSeats = add(new THREE.Mesh(g, hallM(`in vec2 at;out vec3 P;out vec2 t;flat out vec2 id;uniform vec4 S,room;uniform float fx,T,jolt,kind,sway;void main(){float bx=kind>2.5?1.34:1.;id=at;float w=3.2*bx,h=kind>2.5?1.34:1.22;vec2 l=vec2((uv.x-.5)*w,uv.y*h);t=vec2(uv.x*4.,l.y/(kind>2.5?1.32:.96));
+  moveSeats = add(new THREE.Mesh(g, hallM(`in vec2 at;out vec3 P;out vec2 t;flat out vec2 id;uniform vec4 S,room;uniform float fx,T,jolt,kind,sway,side;void main(){float bx=kind>2.5?1.34:1.;id=at;float w=3.2*bx,h=kind>2.5?1.34:1.22;vec2 l=vec2((uv.x-.5)*w,uv.y*h);t=vec2(uv.x*4.,l.y/(kind>2.5?1.32:.96));
     float ph=at.y*.10,a=fx*(kind<1.5?.075*sin(T*2.1+ph):.055*sin(T*1.7+ph)+jolt*.012*sin(T*31.))*sway;float lift=fx*sway*(kind<1.5?.06*sin(T*3.7+ph):.03*sin(T*2.9+ph)+jolt*.05);
-    l.y-=.1;l=mat2(cos(a),sin(a),-sin(a),cos(a))*l;vec3 p=vec3((at.x-.40)*bx*(kind>2.5?.915:1.)+(kind>2.5?0.:.40)+l.x,-1.2-${EYE}-(kind>2.5?(at.y<3.5?1.70:2.32):.48*at.y)+l.y+.06+lift,-(kind>2.5?(at.y<3.5?4.40:6.20):1.4*at.y)-.10);if(p.z<S.w+2.4||(kind>2.5&&(at.y<2.5||at.y>4.5||abs(at.x-.40)>1.))||abs(p.x)>room.x+(kind>2.5?2.:-.1)||abs(at.x)>room.x-(kind>2.5?-1.:1.75))p*=0.;P=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+    l.y-=.1;l=mat2(cos(a),sin(a),-sin(a),cos(a))*l;vec3 p=vec3((at.x-.40)*bx*(kind>2.5?.915:1.)+(kind>2.5?0.:.40)+l.x,-1.2-${EYE}-(kind>2.5?.98:.48*at.y)+l.y+.06+lift,-(kind>2.5?2.25:1.4*at.y)-.10);if(p.z<S.w+2.4||(kind>2.5&&(abs(at.y-1.)>.5||abs(at.x-.40)>4.))||abs(p.x)>room.x+(kind>2.5?2.:-.1)||abs(at.x)>room.x-(kind>2.5?-1.:1.75+.6*side))p*=0.;P=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
   `in vec3 P;in vec2 t;flat in vec2 id;uniform sampler2D seat4;uniform float kind,jolt;float h1(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
    void main(){if(abs(P.x)>room.x-.15)discard;float k=floor(t.x),R0=id.y;vec2 f=vec2(fract(t.x),t.y),u=vec2(f.x,1.-f.y);float lod=max(0.,2.4-R0*.9),L=max(lod,log2(max(fwidth(t.y)*768.,1.))-.3);
     vec4 s=f.y<1.?textureLod(seat4,vec2(t.x,u.y),L):vec4(0);float al=smoothstep(.25,.75,s.a);if(t.x<.02||t.x>3.98)al*=step(.4,u.y);
     float up=al*(1.-(u.y>.02?smoothstep(.25,.75,textureLod(seat4,vec2(t.x,u.y-.014-.005*lod),L+.7).a):0.));
-    vec3 l=lit(P,vec3(0.,.55,-.83)),lb=lit(P,vec3(0.,.98,-.2));float lum=pow(s.g/max(s.a,.01),2.2);vec3 c=(l*(lum*3.4+.004)+lb*up*.28)*(kind>2.5?vec3(1.75,1.02,.82):vec3(1.))+s.b/max(s.a,.01)*(kind>2.5?vec3(1.,.52,.20)*.16:vec3(.10,.42,.75)*(.25+.5*surge));
+    vec3 l=lit(P,vec3(0.,.55,-.83)),lb=lit(P,vec3(0.,.98,-.2));float lum=pow(s.g/max(s.a,.01),2.2);vec3 c=(l*(lum*2.8+.004)+lb*up*.24)*(kind>2.5?vec3(1.75,1.02,.82):vec3(1.))+s.b/max(s.a,.01)*(kind>2.5?vec3(1.,.52,.20)*.16:vec3(.10,.42,.75)*(.25+.5*surge));
     float who=h1(vec2(k+id.x*7.,R0*3.1));if(kind<2.5&&who<.45&&(R0>1.5||abs(P.x)>1.6)){vec2 h=(vec2(f.x-.5+(who-.2)*.12,t.y-1.035))*vec2(.8,.86);float r=length(h*vec2(1.,.82));float sf=.006+.012*lod;float m=smoothstep(.108+sf,.108-sf,r)*(1.-al);float rim=smoothstep(.070,.108,r)*smoothstep(-.03,.09,h.y);c=mix(l*.007+lb*rim*.11,c,al/max(al+m,.001));al=max(al,m);}
     if(al<.5)discard;o=vec4(c,1.);}`, { side: THREE.DoubleSide })));
 }
+/* 自分のプレミア席: 両脇の仕切り、木の縁、間接照明、サイドテーブル */
+let booth;
+{ const b = [[-.66, -.80, -.55, .06, .72, 1.25, 0], [.66, -.80, -.55, .06, .72, 1.25, 0], [-.66, -.425, -.55, .085, .03, 1.27, 1], [.66, -.425, -.55, .085, .03, 1.27, 1], [.49, -.66, -.82, .27, .025, .36, 2], [-.52, -.92, -.60, .20, .07, .95, 3], [.52, -.92, -.60, .20, .07, .95, 3]], g = new THREE.InstancedBufferGeometry().copy(new THREE.BoxGeometry(1, 1, 1));
+  g.setAttribute('a0', new THREE.InstancedBufferAttribute(new Float32Array(b.flatMap(x => x.slice(0, 3))), 3)); g.setAttribute('a1', new THREE.InstancedBufferAttribute(new Float32Array(b.flatMap(x => x.slice(3))), 4)); g.instanceCount = b.length;
+  booth = add(new THREE.Mesh(g, hallM(`in vec3 a0;in vec4 a1;out vec3 P,N,K;flat out float M;void main(){K=position;N=normal;M=a1.w;P=a0+position*a1.xyz;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,
+    `in vec3 P,N,K;flat in float M;void main(){vec3 l=lit(P,normalize(N+vec3(0.,.25,-.55)));float g=texture(noiseT,P.zy*vec2(1.7,.9)).r,f=texture(noiseT,P.zy*3.1).r;vec3 c;
+     if(M<.5){float s=smoothstep(.012,.004,abs(fract(P.z*3.2)-.5)/3.2);c=l*vec3(.17,.13,.125)*(.75+.5*f)*(1.-.5*s)+vec3(1.,.56,.24)*(.036*exp(-(-.44-P.y)*9.)+.003);}
+     else if(M<1.5||M<2.5&&M>1.5){float w=.55+.7*texture(noiseT,vec2(P.x*2.6+P.y*2.,P.z*.10)).r;c=l*vec3(.42,.25,.13)*w+vec3(.014,.007,.003)*w+(M<1.5?vec3(1.,.60,.28)*.07*smoothstep(-.2,-.5,K.y):vec3(0));if(M>1.5)c*=1.-.8*smoothstep(.042,.036,length((P.xz-vec2(.49,-.90))));}
+     else c=l*vec3(.15,.11,.105)*(.8+.4*f)+vec3(.010,.005,.002);
+     o=vec4(c,1.);}`, { side: THREE.DoubleSide }))); }
 /* 通路の階段: 1列に2段。段の縁の灯りが、前へ下っていく傾斜を見せる */
 let stairs;
 { const a = []; for (let k = ROWS * 2 + 2; k >= 0; k--) for (const x of [-1, 1]) a.push(x, k * .5);
   const g = new THREE.InstancedBufferGeometry(), v = [], f = (y0, z0, y1, z1, e) => { for (const [x, m] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) v.push(x, m ? y1 : y0, m ? z1 : z0, e, m); }; f(0, 0, 0, 1, 0); f(0, 1, -1, 1, 1);
   const b = new THREE.InterleavedBuffer(new Float32Array(v), 5); g.setAttribute('position', new THREE.InterleavedBufferAttribute(b, 3, 0)); g.setAttribute('fc', new THREE.InterleavedBufferAttribute(b, 2, 3)); g.setAttribute('at', new THREE.InstancedBufferAttribute(new Float32Array(a), 2)); g.instanceCount = a.length / 2;
-  stairs = add(new THREE.Mesh(g, hallM(`in vec2 at,fc;out vec3 P;out vec2 e;out float X;uniform vec4 S,room;void main(){e=fc;X=position.x;vec3 p=vec3(at.x*${AISLE}+position.x*.60,-1.2-${EYE}-${RISE}*at.y-.02+position.y*${RISE / 2},-${PITCH}*at.y+.30-position.z*${PITCH / 2});if(-${PITCH}*at.y-.4<S.w+1.6||${AISLE}+.6>room.x)p*=0.;P=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+  stairs = add(new THREE.Mesh(g, hallM(`in vec2 at,fc;out vec3 P;out vec2 e;out float X;uniform vec4 S,room;uniform float rise;void main(){e=fc;X=position.x;vec3 p=vec3(at.x*${AISLE}+position.x*.60,-1.2-${EYE}-rise*at.y-.02+position.y*rise*.5,-${PITCH}*at.y+.30-position.z*${PITCH / 2});if(-${PITCH}*at.y-.4<S.w+1.6||${AISLE}+.6>room.x)p*=0.;P=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
     `in vec3 P;in vec2 e;in float X;void main(){float tread=1.-e.x;vec3 l=lit(P,tread>.5?vec3(0.,1.,0.):vec3(0.,.2,-.98));float g=texture(noiseT,P.xz*.35).r;vec3 c=l*(tread>.5?.050:.018)*(.7+.6*g);float n=tread*smoothstep(.86,.93,e.y)*smoothstep(1.02,.99,e.y);float w=.35+.65*smoothstep(1.,.2,abs(X));c+=vec3(1.,.62,.30)*(n*.42*w+tread*.010*exp(-(1.-e.y)*3.));o=vec4(c,1.);}`, { side: THREE.DoubleSide }))); }
 /* 客席の上を通る映写の光 */
 /* スピーカー。鳴っているものほど光る */
 const LAY = { wall: [], atmos: [], imax: [], imax6: [] };
 for (const x of [-1, 1]) { for (let i = 0; i < 5; i++) { LAY.wall.push([x, .62, .12 + i * .2]); LAY.atmos.push([x, .62, .12 + i * .2], [x * .42, 1, .1 + i * .2]); } LAY.imax6.push([x, .66, .35]); LAY.imax.push([x, .66, .35], [x * .42, 1, .3], [x * .42, 1, .7]); }
-const halo = LAY.atmos.map(() => { const u = { e: val(0), ph: val(0), sz: val(5) }; const m = add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: u, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
-  vertexShader: 'out vec2 q;uniform float sz;void main(){q=uv*2.-1.;vec4 v=modelViewMatrix*vec4(0,0,0,1);v.xy+=position.xy*sz;v.z+=.4;gl_Position=projectionMatrix*v;}',
-  fragmentShader: 'precision highp float;in vec2 q;out vec4 o;uniform float e,ph;void main(){float r=length(q),a=exp(-r*r*90.)*1.3+exp(-r*r*14.)*.10;for(int i=0;i<4;i++){float p=fract(ph+float(i)/4.);a+=exp(-pow((r-p*.95)*(46.-p*22.),2.))*pow(1.-p,2.2)*.26;}o=vec4(vec3(.42,.74,1.)*a*e*smoothstep(1.,.8,r),1.);}' }))); m.renderOrder = 9; m.u = u; return m; });
+const halo = LAY.atmos.map(() => {
+  const u = { e: val(0), t: val(0), to: val(new V2(0, -1)), box: val(new V2(.30, .46)) };
+  const m = add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: u, transparent: true, depthWrite: false, depthTest: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    vertexShader: 'out vec2 q;void main(){q=position.xy*4.4;vec4 v=modelViewMatrix*vec4(0,0,0,1);v.xy+=q;v.z+=.3;gl_Position=projectionMatrix*v;}',
+    fragmentShader: `precision highp float;in vec2 q;out vec4 o;uniform float e,t;uniform vec2 to,box;void main(){float w=fwidth(q.x);
+     vec2 b=abs(q)-box+.05;float d=length(max(b,0.))+min(max(b.x,b.y),0.)-.05;float a=smoothstep(w,-w,d);
+     /* 箱と2つの振動板。鳴ると明るくなる */
+     float big=length(q-vec2(0.,-box.y*.32)),sm=length(q-vec2(0.,box.y*.48));float cone=smoothstep(.20+w,.20-w,big)*(.45+.55*smoothstep(.04,.17,big))+smoothstep(.10+w,.10-w,sm)*.8;
+     vec3 c=vec3(.030,.034,.040)+vec3(.05)*smoothstep(-.05,0.,d)+cone*mix(vec3(.030),vec3(.55,.80,1.)*1.1,e);c*=a;
+     /* 客席へ広がる3本の弧(音量の記号と同じ形)。内側から順に灯る */
+     float r=length(q),g=acos(clamp(dot(q/max(r,.001),to),-1.,1.));float fan=smoothstep(.72,.60,g),arc=0.;for(int i=0;i<3;i++){float k=float(i),R=.80+k*.42,h=max(.045,w);arc+=smoothstep(h+w,h-w,abs(r-R))*(.35+.65*smoothstep(.0,.5,sin(t*5.-k*1.1)))*(1.-k*.22);}
+     c+=vec3(.46,.76,1.)*arc*fan*e*.62;c+=vec3(.30,.55,.80)*exp(-max(d,0.)*5.)*(1.-a)*e*.16;o=vec4(c,a);}` })));
+  m.renderOrder = 9; m.u = u; return m; });
 /* 4DXの水しぶきと煙 */
 const PN = 260, pa = new Float32Array(PN * 3); for (let i = 0; i < PN * 3; i++) pa[i] = rnd(i + 5);
 const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pa, 3));
@@ -326,10 +346,10 @@ const pts = add(new THREE.Points(pg, hallM(`uniform float T,fx;uniform vec4 S,ro
 
 /* 応援上映のペンライト */
 {
-  const n = 150, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const w = 1 + Math.floor(rnd(i + 31) * 10); a.set([(rnd(i * 3 + 2) - .5) * 15, w, rnd(i + 77)], i * 3); }
+  const n = 46, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const w = 1 + Math.floor(rnd(i + 31) * 10); a.set([(rnd(i * 3 + 2) - .5) * 15, w, rnd(i + 77)], i * 3); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3));
   add(new THREE.Points(g, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: hu, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    vertexShader: `uniform float T,pens;uniform vec2 px;uniform vec4 S,room;flat out float id,an;void main(){id=position.z;float w=position.y;an=sin(T*4.2+floor(id*3.)*.5)*.55;vec3 p=vec3(position.x+an*.16,-1.2-${EYE}-${RISE}*w+1.42+.05*sin(T*8.4+id*9.),-${PITCH}*w-.2);if(p.z<S.w+2.8||abs(p.x)>room.x-.5)p.y=-99.;vec4 v=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=.62*px.y*projectionMatrix[1][1]/max(-v.z,.2)*.5;}`,
+    vertexShader: `uniform float T,pens,rise;uniform vec2 px;uniform vec4 S,room;flat out float id,an;void main(){id=position.z;float w=position.y;an=sin(T*4.2+floor(id*3.)*.5)*.55;vec3 p=vec3(position.x+an*.16,-1.2-${EYE}-rise*w+1.02+.05*sin(T*8.4+id*9.),-${PITCH}*w-.2);if(p.z<S.w+2.8||abs(p.x)>room.x-.5)p.y=-99.;vec4 v=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=.62*px.y*projectionMatrix[1][1]/max(-v.z,.2)*.5;}`,
     fragmentShader: `precision highp float;flat in float id,an;out vec4 o;uniform float pens;void main(){vec2 c=(gl_PointCoord-.5)*vec2(1.,-1.);float s=sin(-an),k=cos(-an);c=mat2(k,-s,s,k)*c;c.y-=clamp(c.y,-.26,.26);float d=length(c);vec3 h=id<.25?vec3(.15,.55,1.):id<.5?vec3(1.,.18,.42):id<.72?vec3(1.,.75,.15):id<.88?vec3(.25,1.,.45):vec3(.75,.35,1.);o=vec4((h*(exp(-d*d*900.)*1.5+exp(-d*26.)*.22)+vec3(1.)*exp(-d*d*3800.)*.9)*pens*smoothstep(.5,.3,length(gl_PointCoord-.5)),1.);}` }))).onBeforeRender = () => {};
   scene.children.at(-1).userData.pens = 1;
 }
@@ -419,9 +439,9 @@ function step(dt) {
 }
 function draw() {
   const hw = st.W / 2, hh = hw / st.r, fxs = calm ? 0 : st.fx, voice = call < 7.5 ? Math.min(1, call * 1.2, (7.5 - call) * .7) * (.72 + .28 * Math.sin(call * 2.1)) : 0;
-  const yc = hh * (.03 + .13 * st.tall) + .10 * st.curve, rw = hw + .06 + (1 - st.side) * 1.8, floor = -1.2 - EYE - RISE * (st.D / PITCH) + .2;
+  const yc = hh * (.03 + .18 * st.tall) + .10 * st.curve, rw = hw + .06 + (1 - st.side) * .55, rise = RISE + .09 * st.tall, floor = -1.2 - EYE - rise * (st.D / PITCH) + .2;
   hu.S.value.set(hw, hh, yc, -st.D); hu.room.value.set(rw, Math.max(yc + hh + 1.4, 4.2), floor, -st.D - .25);
-  hu.bar.value = st.bar; hu.black.value = st.black; hu.peak.value = st.peak; hu.curve.value = st.curve; hu.side.value = st.side; hu.fx.value = fxs; hu.sway.value = st.sway; hu.led.value = st.led; hu.T.value = T; fu.T.value = T; fu.surge.value = voice; fu.live.value = F[cur].live || 0; normalSeats.visible = !seatNow || seatNow === 3; stairs.visible = normalSeats.visible; moveSeats.visible = !!seatNow; hu.kind.value = seatNow; hu.jolt.value = jolt;
+  hu.bar.value = st.bar; hu.black.value = st.black; hu.peak.value = st.peak; hu.curve.value = st.curve; hu.side.value = st.side; hu.fx.value = fxs; hu.sway.value = st.sway; hu.rise.value = rise; hu.led.value = st.led; hu.T.value = T; fu.T.value = T; fu.surge.value = voice; fu.live.value = F[cur].live || 0; normalSeats.visible = !seatNow || seatNow === 3; stairs.visible = normalSeats.visible; booth.visible = seatNow === 3; moveSeats.visible = !!seatNow; hu.kind.value = seatNow; hu.jolt.value = jolt;
   { const c = seatNow === 2 ? [[.030, .045, .09], [.075, .03, .05], [.03, .075, .055]][Math.floor(T / 9) % 3] : [.07, .075, .085]; hu.strobe.value.set(...c).multiplyScalar(strobe * fxs); }
   /* クジラ: ふだんは漂い、ScreenXでは右の壁から正面を通って左の壁へ抜ける */
   const s = Math.min(1, since / 15), home = 368 / 1500 + .030 * Math.sin(T * .16), pass_ = 1.25 - 1.95 * ((since / 26) % 1), x = home * (1 - st.side) + pass_ * st.side, city = inRide(); if (city) { ride.frame(T, st.side, since); ride.motion().events.splice(0).forEach(passing); }
@@ -431,9 +451,9 @@ function draw() {
   if (st.side > .02) { shoot(sideL, -.8, 0, cy - half, cy + half); shoot(sideR, 1, 1.8, cy - half, cy + half); }
   /* 音の位置と光るスピーカー。Atmosは1台ずつ、ほかは同じ側の壁がまとめて鳴る */
   const kind = F[cur].sp, one = kind === 'atmos', a = city ? ride.motion().a : st.side > .5 ? (.5 - Math.min(1, Math.max(0, (x + .33 + .8) / 2.6))) * -Math.PI : T * .62, up = kind === 'wall' || kind === 'imax6' ? 0 : city ? ride.motion().up : Math.max(0, Math.sin(T * .8)), sx = Math.sin(a) * rw, sz = -st.D * .45 + Math.cos(a) * st.D * .42, hy = hu.room.value.y, sy = 1.5 + up * (hy - 1.5), lay = LAY[kind], src = new V3(sx, sy, sz); let snap = null, best = 1e9;
-  halo.forEach((m, i) => { const p = lay[i]; m.visible = !!p; if (!p) return; const top = p[1] === 1; m.position.set(p[0] * (rw - .12), top ? hy - .15 : st.side > .5 ? Math.min(yc + hh + .5, hy - .3) : Math.min(hy - 1.4, 2.4), -p[2] * st.D); m.u.sz.value = kind.startsWith('imax') ? 6 : 4 + 3 * (F[cur].loud || 0);
+  halo.forEach((m, i) => { const p = lay[i]; m.visible = !!p; if (!p) return; const top = p[1] === 1; m.position.set(p[0] * (rw - .12), top ? hy - .15 : st.side > .5 ? Math.min(yc + hh + .5, hy - .3) : Math.min(hy - .6, yc + hh + .75), -p[2] * st.D); m.u.t.value = T; m.u.to.value.set(top ? 0 : -Math.sign(p[0]) * .86, top ? -1 : -.5).normalize(); m.u.box.value.set(...(kind.startsWith('imax') ? [.46, .80] : top ? [.36, .30] : [.30, .46]));
     const d = m.position.distanceToSquared(src); if (d < best) { best = d; snap = m.position; }
-    const lvl = (1 + (F[cur].loud || 0)) * (one ? Math.exp(-d / 9) : kind.startsWith('imax') ? Math.exp(-d / 60) : .6 * Math.max(0, .5 + .5 * p[0] * Math.sin(a)) ** 2); m.u.e.value = lvl * (.22 + .55 * (F[cur].loud || 0) + .95 * voice); m.u.ph.value = T * .55 + (one ? i * .37 : 0); });
+    const lvl = (1 + (F[cur].loud || 0)) * (one ? Math.exp(-d / 9) : kind.startsWith('imax') ? Math.exp(-d / 60) : .6 * Math.max(0, .5 + .5 * p[0] * Math.sin(a)) ** 2); m.u.e.value += (Math.min(1, lvl * (.85 + .4 * voice) * (.8 + .6 * (F[cur].loud || 0))) - m.u.e.value) * .18; });
   if (A && A.on) { const imax = kind.startsWith('imax'); A.out.gain.value += ((imax ? 2.2 : one ? 1.95 : 1.65) * (1 + .3 * (F[cur].loud || 0)) - A.out.gain.value) * .05; place(A.bub, -.6, one ? 2 + ((T * .3) % 1) * 4 : .5, -st.D * .8); one || !snap ? place(A.whale, sx, sy, sz) : imax ? place(A.whale, snap.x, snap.y, snap.z) : place(A.whale, Math.sin(a) * rw, 1.6, -3); mix(); A.bass.gain.value = (F[cur].loud || 0) * 12 + (imax ? 4 : 0) + (fxs ? 3 : 0); }
   /* 客席の視点 */
   let th = hw / st.D / st.fit, tv = th / (W / H); const need = hh / st.D / .70; if (tv < need) tv = need; cam.fov = Math.min(118, 2 * Math.atan(tv) * 180 / Math.PI);

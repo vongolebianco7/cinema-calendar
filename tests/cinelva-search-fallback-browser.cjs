@@ -44,13 +44,6 @@ const { chromium } = require("playwright"),
       await page.locator("#cinelvaRateTitle").innerText(),
       "Local Film",
     );
-    await page.route("**/api/movie-detail?*", () => {});
-    await page.route("**/data/critic_evidence.json*", r => r.fulfill({json:{films:{111:{title:"Local Critic Film",year:2000,overview:"Local evidence"}}}}));
-    await page.goto(`http://127.0.0.1:${port}/critic.html?id=111`, {waitUntil:"domcontentloaded"});
-    await page.locator("#app h1").waitFor({timeout:2000});
-    assert.equal(await page.locator("#app h1").innerText(),"Local Critic Film");
-    await page.locator("#app .cinelva-rate-button").click();
-    assert.equal(await page.locator("#cinelvaRateTitle").innerText(),"Local Critic Film");
     await page.route("**/api/people?*", r=>r.fulfill({json:{people:[]},headers:{"access-control-allow-origin":"*"}}));
     const films=Array.from({length:45},(_,i)=>({id:10000+i,tmdbId:10000+i,title:'スター・ウォーズ 検証映画'+(i+1),year:'2000',catalog:true}));
     await page.route("**/api/movies?*",r=>r.fulfill({json:{movies:[],external:films,external_search:{truncated:false,incomplete:false}},headers:{"access-control-allow-origin":"*"}}));

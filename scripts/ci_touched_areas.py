@@ -27,8 +27,8 @@ def classify_paths(paths: list[str]) -> set[str]:
         if low.startswith("tests/") or low.startswith(".github/") or low.startswith("quality/"):
             continue
         if low.startswith("scripts/"):
-            if "critic" in low or "source" in low:
-                areas.update({"critic", "data-quality"})
+            if "source" in low:
+                areas.add("data-quality")
             elif "ocean" in low:
                 areas.add("ocean")
             elif "quality" in low or "ci_touched_areas" in low:
@@ -51,11 +51,6 @@ def classify_paths(paths: list[str]) -> set[str]:
             continue
         if "ocean" in low or "aquarium" in low:
             areas.add("ocean")
-            continue
-        if low == "critic.html" or "/critic" in low or p.name.startswith("critic"):
-            areas.add("critic")
-            if low.startswith("data/"):
-                areas.add("data-quality")
             continue
         if low.startswith("data/"):
             areas.add("data-quality")

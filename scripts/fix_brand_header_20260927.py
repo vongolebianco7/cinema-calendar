@@ -1,7 +1,7 @@
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = ["index.html", "discover.html", "experience.html", "my-cinemap.html", "search.html", "rankings.html", "critic.html", "revivals.html", "theaters.html"]
+PAGES = ["index.html", "discover.html", "experience.html", "my-cinemap.html", "search.html", "rankings.html", "revivals.html", "theaters.html"]
 
 LEGACY_LOGO = '<img class="gLogo" src="assets/cinemap-logo.png?v=2" alt="Cinemap">'
 NEW_LOGO = '<img class="gLogo gLogoMark" src="favicon.svg" alt="" aria-hidden="true"><span class="gBrandWords"><span class="gBrandName">Cinemap</span><span class="gBrandTagline">EXPLORE CINEMA</span></span>'

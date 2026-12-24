@@ -44,17 +44,14 @@ on:
       - "_routes.json"
       - "tests/test_my_cinemap_three_column_export.py"
       - "backend/app/api/critic-videos/route.ts"
-      - "js/critic-evidence.js"
       - "js/my-cinemap-art.js"
-      - "data/critic_evidence.json"
-      - "scripts/check_critic_evidence.js"
       - "data/source_registry.json"
       - "data/special_screenings.json"
       - "data/theater_formats.json"
       - "scripts/check_sources.py"
       - "scripts/check_discovery_ui.py"
       - "scripts/check_core_journey.py"
-      - "scripts/check_critic_map.py"
+      - "scripts/check_screening_formats.py"
       - "scripts/apply_brand_identity_20260927.py"
       - "scripts/fix_brand_header_20260927.py"
       - "scripts/fix_my_cinemap_export_brand_20260927.py"
@@ -443,12 +440,9 @@ jobs:
       - name: Check Cinemap core journey
         if: env.HOUSE_ONLY != 'true'
         run: python scripts/check_core_journey.py
-      - name: Check Critic Map compliance gate
+      - name: Check screening-format evidence
         if: env.HOUSE_ONLY != 'true'
-        run: python scripts/check_critic_map.py
-      - name: Check critic evidence thresholds and sources
-        if: env.HOUSE_ONLY != 'true'
-        run: node scripts/check_critic_evidence.js
+        run: python scripts/check_screening_formats.py
       - name: Reject stale cinema showtimes
         if: env.HOUSE_ONLY != 'true'
         run: |

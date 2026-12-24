@@ -42,19 +42,12 @@ def _row(metric_id: str, points: float, passed: bool, details: str) -> dict:
 def map_data_compliance_metrics(statuses: dict[str, bool]) -> list[dict]:
     rows: list[dict] = []
 
-    if "critic_schema" in statuses:
-        rows.append(_row("CRIT-01", 0.5, bool(statuses["critic_schema"]), "critic evidence schema"))
-    if "critic_association" in statuses:
-        rows.append(_row("CRIT-03", 0.5, bool(statuses["critic_association"]), "critic evidence/movie association"))
-    if "critic_inference" in statuses:
-        rows.append(_row("CRIT-05", 0.5, bool(statuses["critic_inference"]), "criticism is not inferred from metadata"))
-
-    data_keys = ("sources", "critic_schema", "critic_association", "unknown_data")
+    data_keys = ("sources", "core_journey", "unknown_data")
     if all(key in statuses for key in data_keys):
         data_checks = {key: bool(statuses[key]) for key in data_keys}
         rows.append(_row("CROSS-DATA", 3.0, all(data_checks.values()), json.dumps(data_checks, sort_keys=True)))
 
-    compliance_keys = ("free_only", "scraping", "trackers", "critic_inference")
+    compliance_keys = ("free_only", "scraping", "trackers", "core_journey")
     if all(key in statuses for key in compliance_keys):
         compliance_checks = {key: bool(statuses[key]) for key in compliance_keys}
         rows.append(_row("CROSS-COMPLIANCE", 3.0, all(compliance_checks.values()), json.dumps(compliance_checks, sort_keys=True)))

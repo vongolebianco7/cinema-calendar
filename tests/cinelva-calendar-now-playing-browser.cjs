@@ -51,7 +51,7 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
    assert.deepEqual(errors,[]);await context.close();
   }
   // Every real entry point must bootstrap labels through the shared identity module.
-  for(const route of ['search.html','discover.html','rankings.html','revivals.html','my-cinelva/index.html','events.html','experience.html','critic.html']){
+  for(const route of ['search.html','discover.html','rankings.html','revivals.html','my-cinelva/index.html','events.html','experience.html']){
    const context=await browser.newContext({viewport:{width:390,height:844}}),page=await context.newPage();
    const today=new Date(Date.now()+9*3600000).toISOString().slice(0,10),yesterday=new Date(Date.now()+9*3600000-86400000).toISOString().slice(0,10);
    await context.route('https://**/*',r=>r.fulfill({status:503,headers:{'access-control-allow-origin':'*'},json:{}}));

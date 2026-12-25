@@ -2,8 +2,8 @@
   "generated_at": "2026-12-05",
   "note": "Partial television schedule coverage: curated records plus anime-related movie broadcasts from a public feed. This is not a nationwide all-channel listing; schedules may change and source links are retained per item.",
   "automation_source": "syoboi_calendar",
-  "automation_generated_at": "2026-12-24T23:12:10.875746Z",
-  "automation_checked_at": "2026-12-24T23:12:10.903745Z",
+  "automation_generated_at": "2026-12-25T23:09:57.632565Z",
+  "automation_checked_at": "2026-12-25T23:09:57.660554Z",
   "automated_movies": [
     {
       "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
@@ -80,6 +80,27 @@
       "tmdb": "https://www.themoviedb.org/movie/1146972",
       "poster": "https://image.tmdb.org/t/p/w342/cYtvQoVAJulMZQfLkUaoKRDDKTF.jpg",
       "runtime": 124
+    },
+    {
+      "title": "すずめの戸締まり",
+      "date": "2026-12-29",
+      "time": "18:50",
+      "event": "tv",
+      "service": "WOWOWシネマ",
+      "program": "すずめの戸締まり",
+      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
+      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
+      "source_id": "syoboi_calendar",
+      "collection_method": "automated_public_api",
+      "source_program_id": "731134",
+      "source_title_id": "6517",
+      "release_year": 2022,
+      "year": 2022,
+      "id": 916224,
+      "tmdb": "https://www.themoviedb.org/movie/916224",
+      "poster": "https://image.tmdb.org/t/p/w342/wiKyROafeDiBijvAPX0DU6XwYQf.jpg",
+      "poster_match_status": "matched",
+      "runtime": 122
     },
     {
       "title": "名探偵コナン 天空の難破船(ロスト・シップ)",
@@ -282,6 +303,25 @@
       "tmdb": "https://www.themoviedb.org/movie/652837",
       "poster": "https://image.tmdb.org/t/p/w342/93duoBjcJEgQHVSTUNvl9ULiXoZ.jpg",
       "runtime": 98
+    },
+    {
+      "title": "数分間のエールを",
+      "date": "2027-01-01",
+      "time": "17:30",
+      "event": "tv",
+      "service": "NHK Eテレ",
+      "program": "数分間のエールを",
+      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
+      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
+      "source_id": "syoboi_calendar",
+      "collection_method": "automated_public_api",
+      "source_program_id": "728774",
+      "source_title_id": "7765",
+      "release_year": 2024,
+      "year": 2024,
+      "runtime": 68,
+      "poster": "https://image.tmdb.org/t/p/w500/4MSWMQRpBp1WeUYvjECwBKutMDT.jpg",
+      "poster_match_status": "matched"
     }
   ],
   "movies": [
@@ -1930,6 +1970,27 @@
       "runtime": 124
     },
     {
+      "title": "すずめの戸締まり",
+      "date": "2026-12-29",
+      "time": "18:50",
+      "event": "tv",
+      "service": "WOWOWシネマ",
+      "program": "すずめの戸締まり",
+      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
+      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
+      "source_id": "syoboi_calendar",
+      "collection_method": "automated_public_api",
+      "source_program_id": "731134",
+      "source_title_id": "6517",
+      "release_year": 2022,
+      "year": 2022,
+      "id": 916224,
+      "tmdb": "https://www.themoviedb.org/movie/916224",
+      "poster": "https://image.tmdb.org/t/p/w342/wiKyROafeDiBijvAPX0DU6XwYQf.jpg",
+      "poster_match_status": "matched",
+      "runtime": 122
+    },
+    {
       "title": "名探偵コナン 天空の難破船(ロスト・シップ)",
       "date": "2026-12-29",
       "time": "20:54",
@@ -2130,6 +2191,25 @@
       "tmdb": "https://www.themoviedb.org/movie/652837",
       "poster": "https://image.tmdb.org/t/p/w342/93duoBjcJEgQHVSTUNvl9ULiXoZ.jpg",
       "runtime": 98
+    },
+    {
+      "title": "数分間のエールを",
+      "date": "2027-01-01",
+      "time": "17:30",
+      "event": "tv",
+      "service": "NHK Eテレ",
+      "program": "数分間のエールを",
+      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
+      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
+      "source_id": "syoboi_calendar",
+      "collection_method": "automated_public_api",
+      "source_program_id": "728774",
+      "source_title_id": "7765",
+      "release_year": 2024,
+      "year": 2024,
+      "runtime": 68,
+      "poster": "https://image.tmdb.org/t/p/w500/4MSWMQRpBp1WeUYvjECwBKutMDT.jpg",
+      "poster_match_status": "matched"
     }
   ],
   "source_cache_control": "max-age=180, s-maxage=180"

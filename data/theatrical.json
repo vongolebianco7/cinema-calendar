@@ -1,69 +1,17 @@
 {
-  "generated_at": "2026-12-24T22:52:53.325307+00:00",
+  "generated_at": "2026-12-25T22:53:28.315896+00:00",
   "refresh_policy": {
     "near_term": [
-      "2026-11-24",
-      "2027-04-23"
+      "2026-11-25",
+      "2027-04-24"
     ],
     "background_slice": [
-      "2026-02-22",
-      "2026-04-22"
+      "2026-04-24",
+      "2026-06-22"
     ],
     "max_detail_requests": 40
   },
   "movies": [
-    {
-      "id": 1590160,
-      "title": "ドビュッシーが弾けるまで",
-      "original_title": "ドビュッシーが弾けるまで",
-      "date": "2025-12-24",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/vdbc8C7LXD0vx5M1PS1CF8Y0Jir.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "最愛の妻を失い人生の時計が止まってしまった男と、ピアニストの夢を絶った青年が偶然出会い、“ピアノ”と“ウイスキー”をきっかけに心を通わせ、互いの人生を奏で直していく奇跡を描く。",
-      "tmdb": "https://www.themoviedb.org/movie/1590160",
-      "director": "Makoto Hirano",
-      "director_id": 4735920,
-      "cast": [
-        "國村隼",
-        "尾崎匠海",
-        "加藤史帆",
-        "西堀亮"
-      ],
-      "countries": [],
-      "runtime": 94,
-      "genres": []
-    },
-    {
-      "id": 1437156,
-      "title": "映画ラストマン -FIRST LOVE-",
-      "original_title": "映画ラストマン -FIRST LOVE-",
-      "date": "2025-12-24",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/ojRoq6Xv9aWTFUcVg0mF83LXzqM.jpg",
-      "score": 6.8,
-      "votes": 2,
-      "overview": "警視庁に交換研修のためやってきた全盲の FBI 特別捜査官・皆実広見(福山雅治)。どんな事件も必ず終わらせる最後の切り札・ラストマンの異名を持つ彼は、アテンドを任された警視庁捜査一課の護道心太朗(大泉洋)と共に、数々の難事件を解決し“無敵のバディ”に。そして過去の因縁に絡む事件に挑んだ二人は、互いが実の兄弟であるという衝撃の真実を知る。さらに深い絆で結ばれた二人だったが、皆実は研修終了と共にアメリカへ戻ることに。  それから二年――再び日本を訪れた皆実、そして彼に呼び出された心太朗は、ある事件のために北海道へ。そこで出会ったのは、皆実の初恋の人。事件に巻き込まれ、謎の組織から追われている彼女を守るため、無敵バディが再びタッグを組み、FBI、CIA、北海道県警の合同チームと共に事件に挑むが、そこには世界を揺るがす陰謀が絡んでいた・・・。",
-      "tmdb": "https://www.themoviedb.org/movie/1437156",
-      "director": "平野俊一",
-      "director_id": 1129755,
-      "cast": [
-        "福山雅治",
-        "大泉洋",
-        "永瀬廉",
-        "今田美桜"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 127,
-      "genres": [
-        "ドラマ"
-      ]
-    },
     {
       "id": 1731732,
       "title": "ホテルアルバトロス ～ 4 men in 1 room ～",
@@ -7526,6 +7474,32 @@
       ]
     },
     {
+      "id": 1885754,
+      "title": "西本ヒカル ときめきヒップとまぶしい笑顔",
+      "original_title": "西本ヒカル ときめきヒップとまぶしい笑顔",
+      "date": "2026-04-29",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/6d6wUJ2ppQIPPNwFPGVwbJ1TvDs.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1885754",
+      "director": null,
+      "director_id": null,
+      "cast": [
+        "西本ヒカル"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 145,
+      "genres": [],
+      "keywords": [],
+      "checked_at": "2026-12-25T22:53:28.315896+00:00",
+      "overview_checked_at": "2026-12-25T22:58:46.898572+00:00"
+    },
+    {
       "id": 1769982,
       "title": "波うららかに、めおと日和",
       "original_title": "波うららかに、めおと日和",
@@ -11238,6 +11212,37 @@
       "checked_at": "2026-12-20T13:08:21.067792+00:00",
       "manual_source": "https://eiga.com/movie/105981/",
       "overview_checked_at": "2026-12-20T13:12:11.363273+00:00"
+    },
+    {
+      "id": 1879804,
+      "title": "GENERATIONS LIVE TOUR 2025 \"6IX SENSE\"",
+      "original_title": "GENERATIONS LIVE TOUR 2025 \"6IX SENSE\"",
+      "date": "2026-06-19",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/9FxwzKjhb4JTY2rWTcA2dLteN6x.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1879804",
+      "director": null,
+      "director_id": null,
+      "cast": [
+        "白濱亜嵐",
+        "片寄涼太",
+        "数原龍友",
+        "小森隼"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 128,
+      "genres": [
+        "音楽"
+      ],
+      "keywords": [],
+      "checked_at": "2026-12-25T22:53:28.315896+00:00",
+      "overview_checked_at": "2026-12-25T22:58:46.898572+00:00"
     },
     {
       "id": 1723993,
@@ -22668,6 +22673,34 @@
       "checked_at": "2026-12-20T12:23:43.883131+00:00"
     },
     {
+      "id": 1887623,
+      "title": "息子の鑑",
+      "original_title": "息子の鑑",
+      "date": "2026-11-27",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/yz1zoYAYHBh0UQMzAuKjJjxgNCU.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "本作は、時代を超えて描かれてきた「父と息子」というテーマを、現代の視点から捉え直す試みである。",
+      "tmdb": "https://www.themoviedb.org/movie/1887623",
+      "director": "野原位",
+      "director_id": 1669891,
+      "cast": [
+        "津田健次郎",
+        "吉岡睦雄",
+        "小松利昌",
+        "中山慎悟"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 25,
+      "genres": [],
+      "keywords": [],
+      "checked_at": "2026-12-25T22:53:28.315896+00:00"
+    },
+    {
       "id": 1552998,
       "title": "インサイド・ガザ 封鎖の内側から",
       "original_title": "Inside Gaza",
@@ -23365,6 +23398,34 @@
       ],
       "keywords": [],
       "checked_at": "2026-12-20T12:23:43.883131+00:00"
+    },
+    {
+      "id": 1886640,
+      "title": "劇場版 心配無用ノ介 天下御免",
+      "original_title": "劇場版 心配無用ノ介 天下御免",
+      "date": "2026-12-05",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/swAF45gV4GZ2WqFBfcP25yExIYI.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "第48回日本アカデミー賞最優秀作品賞に輝いた「侍タイムスリッパー」の劇中劇から生まれた時代劇。2026年夏に全6話が放送された外伝ドラマから、3話、5話、6話を1本の物語に再構成した特別編集版。",
+      "tmdb": "https://www.themoviedb.org/movie/1886640",
+      "director": "安田淳一",
+      "director_id": 3265276,
+      "cast": [
+        "田村ツトム",
+        "沙倉ゆうの",
+        "井之上チャル",
+        "本田博太郎"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 76,
+      "genres": [],
+      "keywords": [],
+      "checked_at": "2026-12-25T22:53:28.315896+00:00"
     },
     {
       "id": 1765171,
@@ -24960,6 +25021,34 @@
       "checked_at": "2026-12-23T13:29:44.679048+00:00"
     },
     {
+      "id": 1887139,
+      "title": "ニッポンの、みせものやさん",
+      "original_title": "ニッポンの、みせものやさん",
+      "date": "2027-01-02",
+      "event": "theatrical",
+      "service": "リバイバル上映",
+      "poster": "https://image.tmdb.org/t/p/w500/jA5jL1NGieH5xKNxHyAVtghm8HJ.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "かつては全国の祭りや縁日に数百軒あったという見世物小屋。その最後の一軒といわれる大寅興行社の一座とともに旅をしながら、仮設小屋の設営から興行、旅から旅への暮らしまでを記録したドキュメンタリー。お化け屋敷のアルバイトをきっかけに一座と出会った奥谷洋一郎監督が、10年にわたる交流をもとに、消えつつある見世物小屋の風景と人々の記憶を見つめる。",
+      "tmdb": "https://www.themoviedb.org/movie/1887139",
+      "director": "奥谷洋一郎",
+      "director_id": 6763965,
+      "cast": [
+        "大寅興行社の皆さん"
+      ],
+      "countries": [],
+      "runtime": 90,
+      "genres": [
+        "ドキュメンタリー"
+      ],
+      "keywords": [],
+      "checked_at": "2026-12-25T22:53:28.315896+00:00",
+      "revival": true,
+      "original_jp_release_date": "2012-12-08",
+      "revival_evidence": "TMDB JP theatrical release history"
+    },
+    {
       "id": 1153714,
       "title": "ユニコーンを轢いた",
       "original_title": "Death of a Unicorn",
@@ -25316,6 +25405,35 @@
       "overview_checked_at": "2026-12-24T22:56:18.532142+00:00"
     },
     {
+      "id": 1887140,
+      "title": "イルカがせめてきたぞっ",
+      "original_title": "イルカがせめてきたぞっ",
+      "date": "2027-01-08",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/8BFCJjCQ9OMwi0h211oiCbEGZ7c.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "小松崎茂が学習図鑑に描き、インターネットで広く知られるようになったイラスト「イルカがせめてきたぞっ」をもとに、河崎実監督が映画化した特撮コメディ。人間に向かってイルカの大群が攻めてくるという前代未聞の事態に、人々が立ち向かう。",
+      "tmdb": "https://www.themoviedb.org/movie/1887140",
+      "director": "河崎実",
+      "director_id": 132059,
+      "cast": [
+        "後藤大",
+        "本間キッド",
+        "中嶋享",
+        "ロングサイズ伊藤"
+      ],
+      "countries": [],
+      "runtime": 0,
+      "genres": [
+        "コメディ",
+        "サイエンスフィクション"
+      ],
+      "keywords": [],
+      "checked_at": "2026-12-25T22:53:28.315896+00:00"
+    },
+    {
       "id": 1820368,
       "title": "館長、最後の日",
       "original_title": "館長、最後の日",
@@ -25597,7 +25715,7 @@
     },
     {
       "id": 1388805,
-      "title": "LINKIN PARK: UNSHATTER",
+      "title": "リンキン・パーク：アンシャッター",
       "original_title": "LINKIN PARK: UNSHATTER",
       "date": "2027-01-15",
       "event": "theatrical",
@@ -25605,7 +25723,7 @@
       "poster": "https://image.tmdb.org/t/p/w500/kHNrz7DBVPrtyMhJxmBm2poS2l9.jpg",
       "score": 9.1,
       "votes": 15,
-      "overview": "",
+      "overview": "2017年にボーカルのチェスター・ベニントンを失ってから7年、リンキン・パークの残されたメンバーは再び歩み出す道を探していた。新たにボーカルのエミリー・アームストロングとドラムのコリン・ブリテンを迎えたバンドの、2022年のスタジオ作業からアルバム『From Zero』の発表、ブラジル・サンパウロ公演までを追ったドキュメンタリー。監督はメンバーのジョー・ハーン。",
       "tmdb": "https://www.themoviedb.org/movie/1388805",
       "director": "ジョー・ハーン",
       "director_id": 1070444,
@@ -25634,8 +25752,7 @@
         "music documentary",
         "rock musicians"
       ],
-      "checked_at": "2026-12-18T05:25:13.019450+00:00",
-      "overview_checked_at": "2026-12-18T05:30:11.772569+00:00"
+      "checked_at": "2026-12-25T22:53:28.315896+00:00"
     },
     {
       "id": 1560316,
@@ -25975,6 +26092,34 @@
       ],
       "keywords": [],
       "checked_at": "2026-12-23T13:29:44.679048+00:00"
+    },
+    {
+      "id": 1887143,
+      "title": "リブートメン2 ～コンカフェ探偵 今度は戦争だ！～",
+      "original_title": "リブートメン2 ～コンカフェ探偵 今度は戦争だ！～",
+      "date": "2027-01-22",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/77ONEYlK6SzExCxA2vn0eulrnbC.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "歌舞伎町のメンズコンカフェ「夕霧」のキャストが裏で営む「夕霧探偵事務所」。新体制となった事務所に、劇団員の春畑と、戸籍を持たずスリの技を仕込まれて育った青年・日向サスケが加わる。サスケの更生を見守るなか、違法すれすれの営業で勢いを増すライバル店「闇闇」との全面対決が始まる。『リブートメン 眠らぬ街のコンカフェ探偵』の続編。",
+      "tmdb": "https://www.themoviedb.org/movie/1887143",
+      "director": "荒木憲司",
+      "director_id": 3278404,
+      "cast": [
+        "福井巴也",
+        "草地稜之",
+        "栗原航大",
+        "永島龍之介"
+      ],
+      "countries": [],
+      "runtime": 75,
+      "genres": [
+        "ドラマ"
+      ],
+      "keywords": [],
+      "checked_at": "2026-12-25T22:53:28.315896+00:00"
     },
     {
       "id": 1878357,
@@ -26433,8 +26578,8 @@
         "action",
         "indie film"
       ],
-      "checked_at": "2026-12-18T05:25:13.019450+00:00",
-      "overview_checked_at": "2026-12-18T05:30:11.772569+00:00"
+      "checked_at": "2026-12-25T22:53:28.315896+00:00",
+      "overview_checked_at": "2026-12-25T22:58:46.898572+00:00"
     },
     {
       "id": 1772119,
@@ -26977,7 +27122,7 @@
       "countries": [
         "Japan"
       ],
-      "runtime": 0,
+      "runtime": 71,
       "genres": [],
       "keywords": [
         "stuttering"
@@ -27121,7 +27266,7 @@
       "countries": [
         "Japan"
       ],
-      "runtime": 0,
+      "runtime": 101,
       "genres": [
         "ホラー"
       ],
@@ -27365,19 +27510,46 @@
       "overview_checked_at": "2026-12-24T22:56:18.532142+00:00"
     },
     {
-      "id": 1844992,
-      "title": "劇場版ウルトラマンテオ逆襲のメネシアス",
-      "original_title": "劇場版ウルトラマンテオ逆襲のメネシアス",
-      "date": "2027-02-23",
+      "id": 1889923,
+      "title": "新世紀GPXサイバーフォーミュラASURADA",
+      "original_title": "新世紀GPXサイバーフォーミュラASURADA",
+      "date": "2027-02-19",
       "event": "theatrical",
       "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/3WUGuAML9rFE81jxHUzSGodF6Q.jpg",
+      "poster": "https://image.tmdb.org/t/p/w500/clErj2658UY7hh73TZDrlfxuDHK.jpg",
       "score": 0.0,
       "votes": 0,
       "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1889923",
+      "director": "福田己津央",
+      "director_id": 1241824,
+      "cast": [],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 6,
+      "genres": [
+        "アニメーション",
+        "サイエンスフィクション"
+      ],
+      "keywords": [],
+      "checked_at": "2026-12-25T22:53:28.315896+00:00",
+      "overview_checked_at": "2026-12-25T22:58:46.898572+00:00"
+    },
+    {
+      "id": 1844992,
+      "title": "劇場版ウルトラマンテオ 逆襲のメネシアス",
+      "original_title": "劇場版ウルトラマンテオ 逆襲のメネシアス",
+      "date": "2027-02-23",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/9u6K3vwc4a5JRKoGu6JiwqrdaiM.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "怪獣研究に取り組むイブキたちの前に、テオの故郷から来た巨人メネシアスが現れる。仲間たちと力を合わせ、イブキは新たな姿となってメネシアスに立ち向かう。",
       "tmdb": "https://www.themoviedb.org/movie/1844992",
-      "director": null,
-      "director_id": null,
+      "director": "辻本貴則",
+      "director_id": 133202,
       "cast": [
         "岩崎碧",
         "Amane Kamiya",
@@ -27393,8 +27565,13 @@
         "ドラマ",
         "サイエンスフィクション"
       ],
-      "checked_at": "2026-11-29T06:02:53.851260+00:00",
-      "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
+      "keywords": [
+        "kyodai hero",
+        "ultraman",
+        "henshin heroes",
+        "tokusatsu"
+      ],
+      "checked_at": "2026-12-25T22:53:28.315896+00:00"
     },
     {
       "id": 1886408,
@@ -27451,7 +27628,7 @@
         "月島琉衣"
       ],
       "countries": [],
-      "runtime": 0,
+      "runtime": 135,
       "genres": [],
       "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
     },
@@ -27476,7 +27653,7 @@
       "countries": [
         "Japan"
       ],
-      "runtime": 0,
+      "runtime": 122,
       "genres": [],
       "checked_at": "2026-10-29T22:44:24.256028+00:00"
     },
@@ -28765,6 +28942,38 @@
       "genres": [],
       "keywords": [],
       "checked_at": "2026-12-05T10:36:37.286207+00:00"
+    },
+    {
+      "id": 1725505,
+      "title": "超高速！参勤交代 フルスロットル",
+      "original_title": "超高速！参勤交代 フルスロットル",
+      "date": "2027-04-23",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/pTH2LnMnx3MPme44ZbEKSbXM0s4.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "時代劇コメディ第3弾",
+      "tmdb": "https://www.themoviedb.org/movie/1725505",
+      "director": "本木克英",
+      "director_id": 116787,
+      "cast": [
+        "佐々木蔵之介",
+        "深田恭子",
+        "伊原剛志",
+        "寺脇康文"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 0,
+      "genres": [],
+      "keywords": [
+        "jidaigeki",
+        "edo period",
+        "sankin-kōtai"
+      ],
+      "checked_at": "2026-12-25T22:53:28.315896+00:00"
     },
     {
       "id": 1820746,

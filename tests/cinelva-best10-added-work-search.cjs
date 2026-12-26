@@ -37,6 +37,11 @@ const { waitForLocalServer } = require("./helpers/local-server.cjs");
       const text = await page.locator("#results .result").allTextContents();
       assert.ok(text.some((t) => t.includes("マッド・フェイト 狂運")), `${term}: ${JSON.stringify(text)}`);
     }
+    for (const term of ["誘惑エンジェル危機一発", "誘惑エンジェル危機1発", "誘惑エンジェル"]) {
+      await page.fill("#q", "");
+      await page.fill("#q", term);
+      await page.waitForFunction(() => [...document.querySelectorAll("#results .result")].some((n) => n.textContent.includes("誘惑エンジェル危機一発")), null, { timeout: 15000 });
+    }
     console.log("added-work search ok");
   } finally {
     if (context) await context.close();

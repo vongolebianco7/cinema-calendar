@@ -6,6 +6,11 @@ import { pickPoster } from "../../../lib/poster-pick";
 import featureIndex from "../../../../data/director-feature-index.json";
 export const dynamic="force-dynamic";
 const BASE="https://api.themoviedb.org/3";
+/* Works shown under an approved title and poster instead of TMDB's default ones (see keep_poster in data/best10-manual-additions.json).
+   Their trailer and related works are left out: TMDB ties them to the adult edition. */
+const WORK_OVERRIDES:Record<number,{title:string,poster_path:string,release_date:string,runtime:number}>={
+ 1572053:{title:"誘惑エンジェル危機一発",poster_path:"/bqVHNm2yX9TuUIhBMCyvVILJ95T.jpg",release_date:"2025-11-30",runtime:70},
+};
 function auth(url:URL){const token=process.env.TMDB_READ_ACCESS_TOKEN||process.env.TMDB_API_TOKEN,key=process.env.TMDB_API_KEY;const headers:Record<string,string>={accept:"application/json"};if(token)headers.Authorization=`Bearer ${token}`;else if(key)url.searchParams.set("api_key",key);return token||key?headers:null}
 async function loadDetail(request:Request){const limited=rateLimited(request,60);if(limited)return limited;
  const params=new URL(request.url).searchParams;
@@ -18,6 +23,8 @@ async function loadDetail(request:Request){const limited=rateLimited(request,60)
   const headers=auth(url);if(!headers)return json({error:"TMDB not configured"},{status:503});
   const r=await fetch(url,{headers,next:{revalidate:86400}});if(!r.ok)return json({error:"movie not found"},{status:r.status});
   const m:any=await r.json();
+  const override=WORK_OVERRIDES[id];
+  if(override){Object.assign(m,override,{original_title:override.title,backdrop_path:null,videos:{results:[]}});if(postersView)m.images={posters:[{iso_639_1:"ja",file_path:override.poster_path}]}}
   /* Language variants of the poster (Japanese / English release art): the most voted one per language. posterRule marks this rule so clients can ignore answers cached under the old one. */
   if(postersView){const ps:any[]=m.images?.posters||[];
    return json({movie:{id:m.id,tmdbId:m.id,original_language:m.original_language||null,posterRule:2,posters:{ja:pickPoster(ps,"ja"),en:pickPoster(ps,"en")}}})}
@@ -38,8 +45,8 @@ async function loadDetail(request:Request){const limited=rateLimited(request,60)
   const verifiedFeatureIds=new Set(indexed?.ids||[]);
   // TMDB person credits generally omit runtime; do not treat unknown-length shorts as features.
   const verifiedFeature=(work:any)=>verifiedFeatureIds.has(Number(work.id))||Number(work.runtime)>=40;
-  const directorTask=(async()=>{if(needExtras&&directorObj?.id){try{const cu=new URL(BASE+`/person/${directorObj.id}/movie_credits`);cu.searchParams.set("language","ja-JP");const ch=auth(cu);if(ch){const cr=await fetch(cu,{headers:ch,next:{revalidate:86400}});if(cr.ok){const cd:any=await cr.json();directorWorks=(cd.crew||[]).filter((x:any)=>x.job==="Director"&&x.id!==m.id&&isFilmMedium(x)&&verifiedFeature(x)).filter((x:any,i:number,a:any[])=>a.findIndex((y:any)=>y.id===x.id)===i).sort((a:any,b:any)=>(b.release_date||"").localeCompare(a.release_date||"")).slice(0,16).map((x:any)=>({...filmMediumMetadata(x),id:x.id,tmdbId:x.id,title:x.title||x.original_title,release_date:x.release_date||"",release_date_source:"tmdb_primary",year:(x.release_date||"").slice(0,4),poster:x.poster_path?`https://image.tmdb.org/t/p/w342${x.poster_path}`:null,score:x.vote_average,source:"tmdb",catalog:true}))}}}catch(e){console.warn("director credits unavailable")}}})();
-  let related:any[]=[];const relatedTask=(async()=>{if(!needExtras)return;try{const ru=new URL(BASE+`/movie/${id}/recommendations`);ru.searchParams.set("language","ja-JP");const rh=auth(ru);if(rh){const rr=await fetch(ru,{headers:rh,next:{revalidate:86400}});if(rr.ok){const rd:any=await rr.json();related=(rd.results||[]).slice(0,12).map((x:any)=>({id:x.id,tmdbId:x.id,title:x.title||x.original_title,overview:x.overview||"",release_date:x.release_date||"",release_date_source:"tmdb_primary",year:(x.release_date||"").slice(0,4),poster:x.poster_path?`https://image.tmdb.org/t/p/w342${x.poster_path}`:null,score:x.vote_average,genre_ids:Array.isArray(x.genre_ids)?x.genre_ids:[]}))}}}catch(e){console.warn("recommendations unavailable")}})();
+  const directorTask=(async()=>{if(needExtras&&!override&&directorObj?.id){try{const cu=new URL(BASE+`/person/${directorObj.id}/movie_credits`);cu.searchParams.set("language","ja-JP");const ch=auth(cu);if(ch){const cr=await fetch(cu,{headers:ch,next:{revalidate:86400}});if(cr.ok){const cd:any=await cr.json();directorWorks=(cd.crew||[]).filter((x:any)=>x.job==="Director"&&x.id!==m.id&&isFilmMedium(x)&&verifiedFeature(x)).filter((x:any,i:number,a:any[])=>a.findIndex((y:any)=>y.id===x.id)===i).sort((a:any,b:any)=>(b.release_date||"").localeCompare(a.release_date||"")).slice(0,16).map((x:any)=>({...filmMediumMetadata(x),id:x.id,tmdbId:x.id,title:x.title||x.original_title,release_date:x.release_date||"",release_date_source:"tmdb_primary",year:(x.release_date||"").slice(0,4),poster:x.poster_path?`https://image.tmdb.org/t/p/w342${x.poster_path}`:null,score:x.vote_average,source:"tmdb",catalog:true}))}}}catch(e){console.warn("director credits unavailable")}}})();
+  let related:any[]=[];const relatedTask=(async()=>{if(!needExtras||override)return;try{const ru=new URL(BASE+`/movie/${id}/recommendations`);ru.searchParams.set("language","ja-JP");const rh=auth(ru);if(rh){const rr=await fetch(ru,{headers:rh,next:{revalidate:86400}});if(rr.ok){const rd:any=await rr.json();related=(rd.results||[]).slice(0,12).map((x:any)=>({id:x.id,tmdbId:x.id,title:x.title||x.original_title,overview:x.overview||"",release_date:x.release_date||"",release_date_source:"tmdb_primary",year:(x.release_date||"").slice(0,4),poster:x.poster_path?`https://image.tmdb.org/t/p/w342${x.poster_path}`:null,score:x.vote_average,genre_ids:Array.isArray(x.genre_ids)?x.genre_ids:[]}))}}}catch(e){console.warn("recommendations unavailable")}})();
   await Promise.all([localized,directorTask,relatedTask]);
   const vids=(m.videos?.results||[]).filter((x:any)=>x.site==="YouTube"),trailer=vids.find((x:any)=>x.type==="Trailer"&&x.official)||vids.find((x:any)=>x.type==="Trailer")||vids[0];
   const providers=(xs:any[]=[])=>[...new Set(xs.map((x:any)=>x.provider_name).filter(Boolean))];

@@ -1,5 +1,5 @@
 {
-  "note": "Works missing from the TMDB-derived rankings, added by hand for My Best 10 search. Match identity by TMDB id; poster must be that work's own TMDB poster.",
+  "note": "Works missing from the TMDB-derived rankings, added by hand for My Best 10 search. Match identity by TMDB id; poster must be that work's own TMDB poster. keep_poster: the approved title and poster differ from TMDB's default; keep WORK_OVERRIDES in backend/app/api/movie-detail/route.ts the same.",
   "films": [
     {
       "tmdbId": "969050",
@@ -32,6 +32,22 @@
       "poster": "https://image.tmdb.org/t/p/w342/2Yc8Kl2ldPpDzLrG2M5Ddv62FXB.jpg",
       "director": "アヤーン・ムカルジー",
       "runtime": "174"
+    },
+    {
+      "tmdbId": "1572053",
+      "title": "誘惑エンジェル危機一発",
+      "original_title": "誘惑エンジェル危機一発",
+      "aliases": [
+        "誘惑エンジェル危機1発",
+        "誘惑エンジェル危機一髪",
+        "サイバーパンク☆エンジェル 一番街の精愛"
+      ],
+      "year": "2025",
+      "date": "2025-11-30",
+      "poster": "https://image.tmdb.org/t/p/w342/bqVHNm2yX9TuUIhBMCyvVILJ95T.jpg",
+      "director": "山本淳一",
+      "runtime": "70",
+      "keep_poster": true
     }
   ]
 }

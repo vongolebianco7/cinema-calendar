@@ -1,44 +1,17 @@
 {
-  "generated_at": "2026-12-25T22:53:28.315896+00:00",
+  "generated_at": "2026-12-26T01:21:49.129792+00:00",
   "refresh_policy": {
     "near_term": [
-      "2026-11-25",
-      "2027-04-24"
+      "2026-11-26",
+      "2027-04-25"
     ],
     "background_slice": [
-      "2026-04-24",
-      "2026-06-22"
+      "2026-06-24",
+      "2026-08-22"
     ],
     "max_detail_requests": 40
   },
   "movies": [
-    {
-      "id": 1731732,
-      "title": "ホテルアルバトロス ～ 4 men in 1 room ～",
-      "original_title": "ホテルアルバトロス ～ 4 men in 1 room ～",
-      "date": "2025-12-25",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/y7lgp5vqWhiUuFxlzuKTOS3C1Rw.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1731732",
-      "director": "米山和仁",
-      "director_id": 6046912,
-      "cast": [
-        "Raita",
-        "立花裕大",
-        "Yusaku Kawasaki",
-        "Tomoya Fukui"
-      ],
-      "countries": [],
-      "runtime": 0,
-      "genres": [
-        "コメディ"
-      ],
-      "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
-    },
     {
       "id": 1152014,
       "title": "サムシング・エクストラ！やさしい泥棒のゆかいな逃避行",
@@ -13901,6 +13874,32 @@
       ]
     },
     {
+      "id": 1885751,
+      "title": "西本ヒカル ヒカルのヒップは僕のもの",
+      "original_title": "西本ヒカル ヒカルのヒップは僕のもの",
+      "date": "2026-07-24",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/nVzxOYd3xg59HHlLvM4lROxkZwa.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1885751",
+      "director": null,
+      "director_id": null,
+      "cast": [
+        "西本ヒカル"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 100,
+      "genres": [],
+      "keywords": [],
+      "checked_at": "2026-12-26T01:21:49.129792+00:00",
+      "overview_checked_at": "2026-12-26T01:24:23.879236+00:00"
+    },
+    {
       "id": 1418515,
       "title": "メレディス・モンク 踊る声、歌う身体",
       "original_title": "Monk in Pieces",
@@ -14698,6 +14697,38 @@
         "ドキュメンタリー"
       ],
       "overview_checked_at": "2026-12-12T13:54:25.146441+00:00"
+    },
+    {
+      "id": 1780290,
+      "title": "バグダッド・メッシ 片足のサッカー少年",
+      "original_title": "Baghdad Messi",
+      "date": "2026-08-07",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/tElXJ4FedDJ6RPnxaXcwLm7oUWs.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "サッカーが大好きな11歳の少年ハムディは、憧れのリオネル・メッシのような選手になることを夢見ている。ある日、自爆テロに巻き込まれたハムディは、重い傷を負って病院で目を覚ます。家族を守ろうと両親が必死に奔走するなか、ハムディは打ち砕かれた夢をあきらめずに立ち向かおうとする。",
+      "tmdb": "https://www.themoviedb.org/movie/1780290",
+      "director": "Sahim Omar Kalifa",
+      "director_id": 1328118,
+      "cast": [
+        "Atheer Adel",
+        "Ahmed Mohammed Abdullah",
+        "Zahraa Ghandour",
+        "Safa Najem"
+      ],
+      "countries": [
+        "Belgium",
+        "Iraq",
+        "Netherlands"
+      ],
+      "runtime": 84,
+      "genres": [
+        "ドラマ"
+      ],
+      "keywords": [],
+      "checked_at": "2026-12-26T01:21:49.129792+00:00"
     },
     {
       "id": 1741417,

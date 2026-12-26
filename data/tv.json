@@ -2,8 +2,8 @@
   "generated_at": "2026-12-05",
   "note": "Partial television schedule coverage: curated records plus anime-related movie broadcasts from a public feed. This is not a nationwide all-channel listing; schedules may change and source links are retained per item.",
   "automation_source": "syoboi_calendar",
-  "automation_generated_at": "2026-12-26T01:19:30.334159Z",
-  "automation_checked_at": "2026-12-26T01:19:30.363531Z",
+  "automation_generated_at": "2026-12-26T13:28:06.157124Z",
+  "automation_checked_at": "2026-12-26T13:28:06.178139Z",
   "automated_movies": [
     {
       "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
@@ -340,6 +340,27 @@
       "runtime": 50,
       "poster": "https://image.tmdb.org/t/p/w500/jSBQCm8cIi1yu85qNWnmXEmXVfj.jpg",
       "poster_match_status": "matched"
+    },
+    {
+      "title": "映画 ラブライブ！蓮ノ空女学院スクールアイドルクラブ Bloom Garden Party",
+      "date": "2027-01-02",
+      "time": "19:00",
+      "event": "tv",
+      "service": "TOKYO MX",
+      "program": "映画 ラブライブ！蓮ノ空女学院スクールアイドルクラブ Bloom Garden Party",
+      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
+      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
+      "source_id": "syoboi_calendar",
+      "collection_method": "automated_public_api",
+      "source_program_id": "726596",
+      "source_title_id": "8118",
+      "release_year": 2026,
+      "year": 2026,
+      "id": 1675042,
+      "tmdb": "https://www.themoviedb.org/movie/1675042",
+      "poster": "https://image.tmdb.org/t/p/w500/eV9i7GRcLbCzraWN4PdvRKKqtZv.jpg",
+      "poster_match_status": "matched",
+      "runtime": 75
     }
   ],
   "movies": [
@@ -2246,6 +2267,27 @@
       "runtime": 50,
       "poster": "https://image.tmdb.org/t/p/w500/jSBQCm8cIi1yu85qNWnmXEmXVfj.jpg",
       "poster_match_status": "matched"
+    },
+    {
+      "title": "映画 ラブライブ！蓮ノ空女学院スクールアイドルクラブ Bloom Garden Party",
+      "date": "2027-01-02",
+      "time": "19:00",
+      "event": "tv",
+      "service": "TOKYO MX",
+      "program": "映画 ラブライブ！蓮ノ空女学院スクールアイドルクラブ Bloom Garden Party",
+      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
+      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
+      "source_id": "syoboi_calendar",
+      "collection_method": "automated_public_api",
+      "source_program_id": "726596",
+      "source_title_id": "8118",
+      "release_year": 2026,
+      "year": 2026,
+      "id": 1675042,
+      "tmdb": "https://www.themoviedb.org/movie/1675042",
+      "poster": "https://image.tmdb.org/t/p/w500/eV9i7GRcLbCzraWN4PdvRKKqtZv.jpg",
+      "poster_match_status": "matched",
+      "runtime": 75
     }
   ],
   "source_cache_control": "max-age=180, s-maxage=180"

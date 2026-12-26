@@ -85,6 +85,12 @@ def entry(movie_id, detail):
     return row
 
 
+def pinned_entries(root=ROOT):
+    """Hand-added works whose approved poster differs from TMDB's default one (keep_poster)."""
+    rows = json.loads((root / 'data/best10-manual-additions.json').read_text(encoding='utf-8')).get('films', [])
+    return {str(r['tmdbId']): {'year': str(r['year']), 'poster': '/' + r['poster'].rsplit('/', 1)[-1]} for r in rows if r.get('keep_poster')}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--refresh', action='store_true', help='fetch every film again')
@@ -98,7 +104,8 @@ def main():
     client = Client(key)
     with ThreadPoolExecutor(max_workers=8) as pool:
         fetched = dict(zip(wanted, pool.map(lambda i: entry(i, client.movie(i)), wanted)))
-    films = {i: known.get(i) or fetched.get(i) or {} for i in ids}
+    pinned = pinned_entries()
+    films = {i: pinned.get(i) or known.get(i) or fetched.get(i) or {} for i in ids}
     titled = sum('title' in row for row in films.values())
     if wanted and titled < len(films) * 0.5:
         sys.exit(f'Only {titled} of {len(films)} films have an English title; keeping the previous file')

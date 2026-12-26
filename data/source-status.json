@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-26T01:20:43.603Z",
+  "generated_at": "2026-12-26T07:26:50.837Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -8,15 +8,15 @@
       "status": "automated",
       "source": "TMDB watch/providers (JustWatch)",
       "source_url": "https://developer.themoviedb.org/reference/movie-watch-providers",
-      "source_observed_at": "2026-12-25T22:56:35.612Z",
+      "source_observed_at": "2026-12-26T01:24:16.609Z",
       "max_age_hours": 168,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-movies.yml",
       "trigger": "daily 18:17 UTC and manual",
       "coverage": "Japan observations for configured providers; 7-day UI freshness is evaluated per movie checked_at. Successful observations become due after6days; daily capacity adapts from 60 to 3,000 with a hard cap and twelve-minute batch deadline, proportional to the eligible catalogue. API failures and overflow remain explicit; not a complete provider catalogue.",
       "observations": {
-        "total": 17281,
-        "fresh": 17274,
+        "total": 17324,
+        "fresh": 17317,
         "stale": 7,
         "unknown": 0
       }
@@ -27,13 +27,13 @@
       "status": "manual",
       "source": "source-reviewed official service announcements",
       "source_url": null,
-      "source_observed_at": "2026-12-24T01:21:29.305Z",
+      "source_observed_at": "2026-12-26T01:21:41.033Z",
       "max_age_hours": 168,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-movies.yml",
       "trigger": "日次の検証・取込と公式発表データ更新時。公式フィードの自動発見候補または手動確認した公式発表を、映画・日本向け日付・作品IDの審査後に公開。",
       "coverage": "dated premieres with citations; not current availability",
-      "record_count": 593
+      "record_count": 598
     },
     {
       "id": "streaming-premiere-discovery",
@@ -41,7 +41,7 @@
       "status": "automated",
       "source": "Netflix・Amazon Japan・Apple TV Pressの公式RSS/Atom",
       "source_url": null,
-      "source_observed_at": "2026-12-25T07:46:13.169Z",
+      "source_observed_at": "2026-12-26T07:26:50.394Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/refresh-official-streaming.yml",
@@ -126,13 +126,13 @@
       "status": "automated",
       "source": "TMDB API plus source-reviewed release records",
       "source_url": "https://developer.themoviedb.org/",
-      "source_observed_at": "2026-12-25T22:54:40.651Z",
+      "source_observed_at": "2026-12-26T01:22:52.076Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-movies.yml",
       "trigger": "daily 18:17 UTC and manual",
       "coverage": "configured calendar/discovery catalogue; poster fallback remains explicit",
-      "record_count": 1557
+      "record_count": 1563
     },
     {
       "id": "awards",

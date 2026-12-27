@@ -73,6 +73,7 @@ function keepOptionValues(html) {
 function renderPage(file, html, t, changedScripts) {
   const name = cleanName(file), url = `/${name}`, en = `/en/${name}`;
   html = translateHtml(keepOptionValues(patch(file, html)), t, changedScripts);
+  html = html.replace(/chain-quiz-card\.webp/g, 'chain-quiz-card-en.webp');
   html = html.replace(/<html([^>]*?)\slang="ja"/, '<html$1 lang="en"').replace(/<html([^>]*?)lang="ja"/, '<html$1lang="en"');
   html = html.replace(/<link rel="(?:canonical|alternate)"[^>]*>/g, '');
   html = html.replace(/(<meta property="og:url" content=")[^"]*"/, `$1${ORIGIN}${en}"`);

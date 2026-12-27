@@ -1,20 +1,35 @@
 (function(root){
  'use strict';
  const DAY=86400000,REVIEW_DAYS=60,LAST_KNOWN_DAYS=120,REGION_REVIEW_DAYS=180;
- function civil(value){
-  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return null;
-  const time=Date.parse(value+'T00:00:00Z');
-  return Number.isFinite(time)&&new Date(time).toISOString().slice(0,10)===value?new Date(time):null;
+ // One page compares the same few dates tens of thousands of times: check each date once.
+ const checkedDates=new Map();
+ function civilTime(value){
+  if(typeof value!=='string')return null;
+  let time=checkedDates.get(value);
+  if(time===undefined){
+   const parsed=/^\d{4}-\d{2}-\d{2}$/.test(value)?Date.parse(value+'T00:00:00Z'):NaN;
+   time=Number.isFinite(parsed)&&new Date(parsed).toISOString().slice(0,10)===value?parsed:null;
+   if(checkedDates.size>2000)checkedDates.clear();
+   checkedDates.set(value,time);
+  }
+  return time;
  }
+ function civil(value){const time=civilTime(value);return time===null?null:new Date(time);}
+ let lastDay=NaN,lastToday='';
  function today(now=new Date()){
   const time=new Date(now).getTime();
-  return Number.isFinite(time)?new Date(time+9*3600000).toISOString().slice(0,10):'';
+  if(!Number.isFinite(time))return '';
+  const day=Math.floor((time+9*3600000)/DAY);
+  if(day!==lastDay){lastDay=day;lastToday=new Date(day*DAY).toISOString().slice(0,10);}
+  return lastToday;
  }
  function addDays(value,n){const d=civil(value);return d&&Number.isInteger(n)?new Date(d.getTime()+n*DAY).toISOString().slice(0,10):'';}
  /* Prices go stale after REVIEW_DAYS; which theaters exist in a prefecture changes far more slowly, so regional lists use REGION_REVIEW_DAYS. */
  function fresh(venue,date,now,days=REVIEW_DAYS){
-  const checked=civil(venue.verifiedAt),current=civil(today(now)),selected=civil(date);
-  return !!(checked&&current&&selected&&checked<=current&&current.getTime()-checked.getTime()<=days*DAY&&selected>=current&&selected.getTime()-checked.getTime()<=days*DAY);
+  const checked=civilTime(venue.verifiedAt),selected=civilTime(date);
+  if(checked===null||selected===null)return false;
+  const current=civilTime(today(now));
+  return current!==null&&checked<=current&&current-checked<=days*DAY&&selected>=current&&selected-checked<=days*DAY;
  }
  /* A public price past its review date is still shown, marked as last confirmed, instead of leaving a blank. Coupons and memberships are not. */
  const usable=(offer,date,now)=>fresh(offer,date,now)||offer.access==='public'&&fresh(offer,date,now,LAST_KNOWN_DAYS);

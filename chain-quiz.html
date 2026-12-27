@@ -2,7 +2,7 @@
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a0c0f">
 <title>映画数珠つなぎ | Cinelva</title><meta name="description" content="映画の出演者をたどって、映画を数珠のようにつなげる映画ゲーム。ミス3回まで。最後に判定が出ます。"><link rel="canonical" href="https://cinelva.app/chain-quiz">
-<meta property="og:image" content="https://cinelva.app/assets/cinelva-og.png?v=20261201-icon"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://cinelva.app/assets/cinelva-og.png?v=20261201-icon"><link rel="icon" href="assets/cinelva-icon.png?v=20261201-icon" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261201-fullbleed"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css?v=20261227-ds4"><script src="js/theme.js?v=20261228-icon2"></script><style id="cinelvaNoDoubleTapZoom">html{touch-action:manipulation}</style><script src="js/cinelva-search-rank.js?v=20261227-ds"></script>
+<meta property="og:image" content="https://cinelva.app/assets/cinelva-og.png?v=20261201-icon"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://cinelva.app/assets/cinelva-og.png?v=20261201-icon"><link rel="icon" href="assets/cinelva-icon.png?v=20261201-icon" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261201-fullbleed"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css?v=20261228-perf"><script src="js/theme.js?v=20261228-icon2"></script><style id="cinelvaNoDoubleTapZoom">html{touch-action:manipulation}</style><script src="js/cinelva-search-rank.js?v=20261227-ds"></script>
 <style>
 
 :root{color-scheme:dark;--bg:#090909;--text:#f4f4f4;--muted:#999;--line:#292929;--gold:#e5b64d}
@@ -181,7 +181,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
 #nx{display:block;margin-top:8px;font-style:normal;font-size:13px;color:#d9b45a;letter-spacing:.04em}#nx b{font-size:17px;color:#ffd66b}.posterQuizVerdict small,#tier{display:none}.cast.rev .cf{opacity:.32;transition:opacity .25s,transform .25s}.cast.rev .cf.hit{opacity:1;transform:scale(1.07)}.cf.hit .fg svg{filter:drop-shadow(0 0 7px #ffd66b)}.cf.hit .nt{color:#ffd66b}.cf.hit .nt:after{content:'出演！';display:block;font-size:11px;color:#ffd66b;letter-spacing:.08em}#hint{min-height:34px;padding:4px 8px;font-size:13px;white-space:nowrap;margin-left:8px;border-color:#6b5a2a;color:var(--gold)}#hint:disabled{opacity:.4}.snapOv{position:fixed;inset:0;z-index:50;pointer-events:none;background:rgba(0,0,0,.55);animation:snF 1.6s forwards}.snapOv b{position:absolute;left:0;right:0;top:40%;text-align:center;font-size:28px;letter-spacing:.12em;color:#f4e6c8;font-weight:700;text-shadow:0 2px 12px #000;animation:snT 2s forwards}.snapOv small{display:block;margin-top:8px;font-size:13px;letter-spacing:.08em;font-weight:600;color:#d8c9a4}@keyframes snF{0%{opacity:0}12%{opacity:1}85%{opacity:1}100%{opacity:0}}@keyframes snT{0%{opacity:0;transform:scale(1.4)}22%{opacity:1;transform:scale(1)}85%{opacity:1}100%{opacity:0}}.snapP{animation:snP 1.3s cubic-bezier(.3,.1,.7,1) forwards!important;position:relative}@keyframes snP{0%{transform:none;opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
 .gSub{margin:2px 0 0;font-size:12px;color:var(--muted);letter-spacing:.04em}</style><style id="cls-guard">main{min-height:100vh}</style>
 <style id="pc-poster-fit">@media(min-width:600px){.posterQuizContent{grid-template-columns:clamp(200px,calc((100svh - 300px)*.667),300px) minmax(0,1fr)}}</style>
-</head><body>
+</head><body><!-- Before the first paint: arriving after it, these moved the whole page on wide screens. --><link rel="stylesheet" href="assets/desktop-common.css?v=20261227-ds" media="(min-width:900px)">
 <header class="gTop"><div class="wrap gNav">
  <a class="gBrand" href="index.html" aria-label="Cinelva"><img class="gBrandImage" srcset="assets/cinelva-icon-128.png?v=20261201-icon 128w" sizes="36px" src="assets/cinelva-icon.png?v=20261201-icon" alt=""><span class="gBrandWord">Cinelva</span></a>
  <form class="gSearchForm" action="search.html" method="get">
@@ -768,7 +768,7 @@ function shareInfo(){const ix=RANKS.findIndex(x=>x[2]==TIER(streak)[1]),nm=RANKS
  return {ix,nm,nxt,text:'『映画数珠つなぎ』'+streak+'本つながった\n判定は「'+nm+'」\n#映画数珠つなぎ #Cinelva\nhttps://cinelva.app/'}}
 function ctxStar(c,x,y,r){const pts=(a,b)=>{c.beginPath();for(let i=0;i<10;i++){const rr=i%2?b:a,t=-Math.PI/2+i*Math.PI/5;i?c.lineTo(x+rr*Math.cos(t),y+rr*Math.sin(t)):c.moveTo(x+rr*Math.cos(t),y+rr*Math.sin(t))}c.closePath()};
  pts(r,r*.44);c.fillStyle='#d9b45a';c.fill();pts(r*.86,r*.37);c.fillStyle='#c2506b';c.fill();c.beginPath();c.arc(x,y,r*.2,0,7);c.fillStyle='#d9b45a';c.fill()}
-const emblem=new Image();emblem.src='assets/cinelva-icon.png?v=20261201-icon';
+const emblem=new Image();emblem.src='assets/cinelva-icon-256.webp';
 function drawCard(cv,ill){const W=cv.width=1080,H=cv.height=1350,c=cv.getContext('2d');if(!c)return false;
  const sans='-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Yu Gothic",sans-serif',serif='Georgia,"Times New Roman",serif',info=shareInfo(),light=true,
  P=light?{bg0:'#fcfaf4',bg1:'#ebe4d5',fg:'#2a2620',gold:'#9a7022',goldHi:'#d1a34a',cord:'#8a7656',cordHi:'#c4ad82',word:'#a98650',med:'#14110c'}:{bg0:'#1d1912',bg1:'#060605',fg:'#f6f1e6',gold:'#d9a73b',goldHi:'#fbe3a0',cord:'#6d5d46',cordHi:'#b9a077',word:'#f2dfbb',med:'#0b0906'},
@@ -832,4 +832,4 @@ newGame();
 
 }).catch(()=>{document.getElementById("game").textContent="問題を読み込めませんでした。時間をおいて再度お試しください。"});</script>
 <footer class="cinelvaLegalFooter" style="max-width:860px;margin:0 auto;padding:24px 16px 48px;color:#8b9099;font-size:12px;line-height:1.7;overflow-wrap:anywhere">This product uses the TMDB API but is not endorsed or certified by TMDB.<br>IMAX、Dolby Cinema、Dolby Atmos、4DX、ScreenXなどの名称は各社の商標または登録商標です。Cinelvaは各社と提携・承認関係にありません。<br><a href="credits.html" style="color:#9dc8ff">Credits / Data Sources</a></footer>
-<script src="js/cinelva-phrase-break.js?v=20261211"></script><link rel="stylesheet" href="assets/desktop-common.css?v=20261227-ds" media="(min-width:900px)"><script src="js/cinelva-rail-nav.js?v=20261223" defer></script></body></html>
+<script src="js/cinelva-phrase-break.js?v=20261211"></script><script src="js/cinelva-rail-nav.js?v=20261223" defer></script></body></html>

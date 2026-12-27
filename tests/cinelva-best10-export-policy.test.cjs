@@ -18,7 +18,7 @@ test('the font choices stay distinct and the retired serif renders as the sans',
 });
 test('My Best 10 cache-busts the updated typography renderer',()=>{
  const html=fs.readFileSync('my-best10.html','utf8');
- assert.match(html,/js\/my-cinemap-art\.js\?v=20261227-ds/);
+ assert.match(html,/js\/my-cinemap-art\.js\?v=20261228-perf/);
 });
 test('cinema ranking uses larger numbers, clipped star shapes, and the original black emblem',()=>{
  const art=fs.readFileSync('js/my-cinemap-art.js','utf8'),templates=fs.readFileSync('js/my-cinemap-cinema-templates.js','utf8');
@@ -100,7 +100,7 @@ for(const theme of ['minimal','noir','cinema-projector','cinema-theater','cinema
  const movies=[{title:'Film One',year:2024,director:'Director One',poster:'https://image.tmdb.org/t/p/w342/poster.jpg'}];r.context.picks=movies;
  r.context.drawArtwork(movies);r.load();r.calls.text=[];r.calls.draws=[];r.context.drawArtwork(movies);
  assert.ok(r.calls.draws.some(v=>v.includes('/poster.jpg')),'poster must be drawn');
- assert.ok(r.calls.draws.some(v=>v.includes('cinelva-icon.png')),'approved emblem must be drawn');
+ assert.ok(r.calls.draws.some(v=>v.includes('cinelva-icon-256.webp')),'approved emblem must be drawn');
  assert.ok(r.calls.text.includes('Film One'));assert.ok(!r.calls.text.some(v=>/2024|Director One/.test(v)),'metadata must never return');
  assert.ok(!r.calls.text.includes('C'),'no invented emblem');
 });

@@ -62,3 +62,11 @@ test('shared links to the English quizzes carry their own card, and Best 10 stac
  }
  assert.match(fs.readFileSync(at('my-best10.html'),'utf8'),/max-width:899px\)\{html body \.editor/);
 });
+
+test('every page gets its width rules before the first paint, so wide screens do not jump',()=>{
+ const fs=require('node:fs'),path=require('node:path'),root=path.join(__dirname,'..');
+ for(const f of fs.readdirSync(root).filter(f=>f.endsWith('.html'))){
+  const html=fs.readFileSync(path.join(root,f),'utf8'),main=html.indexOf('<main');if(main<0)continue;
+  for(const css of ['desktop-common.css','desktop-layout.css','global-search.css'])assert.ok(html.lastIndexOf('assets/'+css)<main,`${f}: ${css}`);
+ }
+});

@@ -204,7 +204,7 @@ function drawCinemaBackground(ctx,w,h,kind){
 // One asset and one row renderer are shared by every export template.
 const artworkImages=new Map();
 let artworkMovies=[];
-const officialEmblem='assets/cinelva-icon.png?v=20261201-icon';
+const officialEmblem='assets/cinelva-icon-256.webp';
 const posterRecoveryRequests=new Set();
 const missingPosterRecoveryAttempts=new Set();
 function artworkImage(url,movie=null){

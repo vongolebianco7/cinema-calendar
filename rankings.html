@@ -120,7 +120,7 @@ body{background:#090909}.rankCard{background:transparent!important;box-shadow:no
 .gBrandImage{width:33px!important;height:33px!important;object-fit:contain!important;flex:none}
 .gBrandWord{color:#f2dfbb;font:600 22px/1 Georgia,"Times New Roman",serif;letter-spacing:-.045em;white-space:nowrap}
 @media(max-width:374px){.gBrandImage{width:29px!important;height:29px!important}.gBrandWord{font-size:17px}}
-</style><link rel="stylesheet" href="assets/theme.css?v=20261227-ds4">
+</style><link rel="stylesheet" href="assets/theme.css?v=20261228-perf">
 <meta property="og:image" content="https://cinelva.app/assets/cinelva-og.png?v=20261201-icon"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://cinelva.app/assets/cinelva-og.png?v=20261201-icon">
 <style>
 .rankReviewWrap [data-rank-review],.awardCard [data-rank-review]{display:block;width:100%;margin:8px 0 0;padding:0;background:transparent;border:0}
@@ -209,7 +209,7 @@ body{background:#090909}.rankCard{background:transparent!important;box-shadow:no
 #grid.boxBars>.rankReviewWrap{padding-right:4px!important}#grid.boxBars>.rankReviewWrap>[data-rank-review]>.cinelva-rating-controls{border:1px solid var(--line,#8885)!important;border-radius:8px!important}
 #grid.boxBars .rankCard>.cinelva-label-poster>.cinelva-now-playing-label{top:0;right:0;padding:2px;font-size:11px;line-height:1.2}
 </style><style id="rankingsContentVisibility">/* Hundreds of tall cards: skip layout and paint for the ones far off screen (the browser remembers real heights once seen). */.awardGrid>.awardCard{content-visibility:auto;contain-intrinsic-size:auto 620px}#grid:not(.boxBars):not(.awardGrid)>.rankReviewWrap{content-visibility:auto;contain-intrinsic-size:auto 392px}</style></head>
-<body>
+<body><!-- Before the first paint: arriving after it, these moved the whole page on wide screens. --><link rel="stylesheet" href="assets/desktop-layout.css?v=20261227-ds"><link rel="stylesheet" href="assets/desktop-common.css?v=20261227-ds" media="(min-width:900px)">
 <header class="gTop"><div class="wrap gNav">
  <a class="gBrand" href="index.html" aria-label="Cinelva"><img class="gBrandImage" srcset="assets/cinelva-icon-128.png?v=20261201-icon 128w" sizes="36px" src="assets/cinelva-icon.png?v=20261201-icon" alt=""><span class="gBrandWord">Cinelva</span></a>
  <form class="gSearchForm" action="search.html" method="get">
@@ -511,7 +511,7 @@ function render(){saveRankingState();$("#grid").classList.remove("boxBars");$("#
 async function boot(){try{const [r,m,y,b,a]=await Promise.all([fetch("data/rankings.json"),fetch("data/rankings_manifest.json").catch(()=>null),fetch("data/rankings_year.json").catch(()=>null),fetch("data/boxoffice.json?v=20261024-exact-local-artwork"),fetch("data/awards.json")]);const d=await r.json();rankings=d.rankings||{};legacyGenres=d.genres||{};manifest=m&&m.ok?await m.json():{};const yd=y&&y.ok?await y.json():{};yearRankings=yd.rankings||{};yearValue=yd.year||new Date().getFullYear();boxoffice=await b.json();try{const c=await fetch("data/boxoffice-current.json?v=20261025");if(c.ok)currentBox=await c.json()}catch{}const ad=await a.json();awards=ad.awards||[];awardCatalog=ad.catalog||[];window.CinelvaMovieIdentity?.ingestMany(awardCatalog);window.CinelvaMovieIdentity?.ingestMany(currentBox.movies||[]);window.CinelvaMovieIdentity?.ingestMany(boxoffice.all_time||[]);for(const rows of Object.values(boxoffice.by_year||{}))window.CinelvaMovieIdentity?.ingestMany(rows);document.querySelectorAll("[data-axis]").forEach(btn=>btn.onclick=()=>{axis=btn.dataset.axis;render()});render()}catch(err){$("#grid").innerHTML='<p>チャートデータを読み込めませんでした。</p>'}}boot();
 </script><script>(()=>{const b=document.getElementById("gMenuBtn"),d=document.getElementById("gDrawer"),m=document.getElementById("gDrawerMask"),x=document.getElementById("gDrawerClose");if(!b||!d||!m)return;const open=()=>{d.classList.add("show");m.classList.add("show")},close=()=>{d.classList.remove("show");m.classList.remove("show")};b.addEventListener("click",open);m.addEventListener("click",close);x&&x.addEventListener("click",close)})();</script>
 <script src="js/cinelva-shared-json.js?v=20261227-ds"></script><script src="js/movie-grid-sort.js?v=20261227-ds" defer></script><script src="js/cinelva-library-records.js?v=20261224-backup"></script><script src="js/cinelva-quick-rate.js?v=20261227-ds"></script><script>mountRankingGauges();</script><footer class="cinelvaLegalFooter" style="max-width:860px;margin:0 auto;padding:24px 16px 48px;color:#8b9099;font-size:12px;line-height:1.7;overflow-wrap:anywhere">This product uses the TMDB API but is not endorsed or certified by TMDB.<br>IMAX、Dolby Cinema、Dolby Atmos、4DX、ScreenXなどの名称は各社の商標または登録商標です。Cinelvaは各社と提携・承認関係にありません。<br><a href="credits.html" style="color:#9dc8ff">Credits / Data Sources</a></footer>
-<script src="js/cinelva-scroll-hint.js?v=20261203-hint"></script><link rel="stylesheet" href="assets/desktop-layout.css?v=20261227-ds"><script src="js/cinelva-phrase-break.js?v=20261211"></script><script src="js/cinelva-service-tags.js?v=20261227-ds"></script><script>(()=>{
+<script src="js/cinelva-scroll-hint.js?v=20261203-hint"></script><script src="js/cinelva-phrase-break.js?v=20261211"></script><script src="js/cinelva-service-tags.js?v=20261227-ds"></script><script>(()=>{
 const grid=document.getElementById("grid");if(!grid)return;let map=null,busy=false;
 const names=a=>[...new Set((Array.isArray(a?.flatrate)?a.flatrate:[]).filter(x=>typeof x==="string"&&x&&globalThis.CinelvaServiceTags.isMain(x)))];
 const idOf=el=>{if(el.dataset.awardId)return String(el.dataset.awardId);const h=el.getAttribute("href")||"";const m=h.match(/[?&]id=(\d+)/);if(m)return m[1];const w=el.closest("[data-box-id]");return w?String(w.dataset.boxId||""):""};
@@ -520,4 +520,4 @@ window.cinelvaAvailabilityTags().then(d=>{map=d?.movies||{};apply()}).catch(()=>
 new MutationObserver(apply).observe(grid,{childList:true,subtree:true});
 const st=document.createElement("style");st.textContent=".awardOrgLine{line-height:1.5}.awardOrgLine b{font-weight:700}.rankSvc{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}.rankSvcMore{font-size:12px;color:var(--muted,#888)}";document.head.append(st);
 })();</script>
-<link rel="stylesheet" href="assets/desktop-common.css?v=20261227-ds" media="(min-width:900px)"><script src="js/cinelva-rail-nav.js?v=20261223" defer></script></body></html>
+<script src="js/cinelva-rail-nav.js?v=20261223" defer></script></body></html>

@@ -1,273 +1,17 @@
 {
-  "generated_at": "2026-12-26T21:48:42.683009+00:00",
+  "generated_at": "2026-12-27T03:47:39.209279+00:00",
   "refresh_policy": {
     "near_term": [
-      "2026-11-26",
-      "2027-04-25"
+      "2026-11-27",
+      "2027-04-26"
     ],
     "background_slice": [
-      "2026-06-24",
-      "2026-08-22"
+      "2026-08-24",
+      "2026-10-22"
     ],
     "max_detail_requests": 40
   },
   "movies": [
-    {
-      "id": 1152014,
-      "title": "サムシング・エクストラ！やさしい泥棒のゆかいな逃避行",
-      "original_title": "Un p'tit truc en plus",
-      "date": "2025-12-26",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/eGCrgYnYbrdY89ZVVI9r2KG2dQA.jpg",
-      "score": 7.112,
-      "votes": 877,
-      "overview": "宝石店に泥棒に入ったパウロとその父親。 警察の追跡から逃げるふたりは、ひょんなことから障がい者とその介助者に間違われ、障がいのある若者たちのサマーキャンプに身を隠すことに。 とりどりの個性を持つ彼らとの笑顔にあふれたドタバタでにぎやかな日々は、やがてふたりの心をやさしく解きほぐしていく。 しかし、そんなゆかいな逃避行も長くは続かず…… やさしくあたたかな日々の果てに、宝石泥棒のパウロが見つけた“本当の宝物”とは？",
-      "tmdb": "https://www.themoviedb.org/movie/1152014",
-      "director": "Artus",
-      "director_id": 1562548,
-      "cast": [
-        "Artus",
-        "Clovis Cornillac",
-        "Alice Belaïdi",
-        "Marc Riso"
-      ],
-      "countries": [
-        "France"
-      ],
-      "runtime": 99,
-      "genres": [
-        "コメディ",
-        "ファミリー"
-      ]
-    },
-    {
-      "id": 1610861,
-      "title": "SWAN LAKE〜starring KizunaAI",
-      "original_title": "SWAN LAKE〜starring KizunaAI",
-      "date": "2025-12-26",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/eOHtpyC1268hOSV2ZVFVzdub6AN.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1610861",
-      "director": null,
-      "director_id": null,
-      "cast": [
-        "キズナアイ"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 77,
-      "genres": [
-        "アニメーション"
-      ],
-      "overview_checked_at": "2026-12-26T21:52:05.510874+00:00"
-    },
-    {
-      "id": 1591447,
-      "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！ 第1幕",
-      "original_title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！ 第1幕",
-      "date": "2025-12-26",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/dugOSr2KtXpPzjt8XEK1kGErFPU.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "大洗女子学園・戦車道チームの優勝で幕を閉じた第63回戦車道全国高校生大会や、大洗女子の廃校を阻止するため他校のメンバーも集結した大学選抜チームとの激闘など、戦車道にまい進する西住みほら大洗女子学園・戦車道チームの面々だったが、そんな彼女たちもれっきとした女子高生。練習や試合から離れれば、平穏で楽しいスクールライフを満喫している。「昨日の敵は今日の友」と言わんばかりに、アンツィオ高校や聖グロリアーナ女学院、知波単学園、黒森峰女学園など、他校の生徒たちとのにぎやかな異文化交流もあるのだが、他校の校風や魅力にひかれて転校を考え出す生徒が続出し……。",
-      "tmdb": "https://www.themoviedb.org/movie/1591447",
-      "director": "下田正美",
-      "director_id": 1494117,
-      "cast": [
-        "渕上舞",
-        "茅野愛衣",
-        "尾崎真実",
-        "中上育実"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 77,
-      "genres": [
-        "アニメーション"
-      ]
-    },
-    {
-      "id": 1569655,
-      "title": "秘密關係 Secret Lover 最後の約束",
-      "original_title": "秘密關係 Secret Lover 最後の約束",
-      "date": "2025-12-26",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/nJJyAKK5sI72L6ilc0en25Y5wmK.jpg",
-      "score": 7.7,
-      "votes": 3,
-      "overview": "“秘密”はついにスクリーンへ―ドラマを再編集し、オリジナルシーンを加えた劇場版で、ふたりの物語が新しく動き出す。  日本のマンガ家・こめおかしぐによる人気BLマンガ『イッて終わりなわけがない！』が、台湾で実写化され大きな話題を呼び、全世界での配信を経て映画化。",
-      "tmdb": "https://www.themoviedb.org/movie/1569655",
-      "director": "姜秉辰",
-      "director_id": 3162887,
-      "cast": [
-        "王君豪",
-        "成晞",
-        "林宴慈",
-        "袁子筑"
-      ],
-      "countries": [
-        "Taiwan"
-      ],
-      "runtime": 120,
-      "genres": [
-        "ロマンス"
-      ]
-    },
-    {
-      "id": 1568452,
-      "title": "翔んだタックル大旋風",
-      "original_title": "翔んだタックル大旋風",
-      "date": "2025-12-26",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/m3TTR5e8fxaybyPx2B7pZHpjtub.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "憧れの吉岡先輩が所属する日ノ丸大学アメフト部のマネージャーとなった秋子。しかし、顧問の澤田の指示で試合中にあらゆる危険プレイを重ねたことから、チームは出場停止処分を受けてしまう。しかもキャプテンの平山から「吉岡は試合中の事故で死んだ」と告げられ、秋子は絶望する。吉岡の死を受け、一念発起した秋子は自らアメフト選手になることを志願し、過酷な練習に打ち込んでいく。一方、城西署の刑事・沙織は、元部員の佐々木が関わるチームの重大な秘密を知る。",
-      "tmdb": "https://www.themoviedb.org/movie/1568452",
-      "director": "小野峻志",
-      "director_id": 4811749,
-      "cast": [
-        "吉田伶香",
-        "平野宏周",
-        "Natsumi",
-        "Mitsuki Moriyama"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 74,
-      "genres": [
-        "コメディ",
-        "ロマンス",
-        "ホラー"
-      ]
-    },
-    {
-      "id": 1518671,
-      "title": "白の花実",
-      "original_title": "白の花実",
-      "date": "2025-12-26",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/v2HDHCVLADmDS5NCPpfZM9g5LDy.jpg",
-      "score": 8.5,
-      "votes": 2,
-      "overview": "周囲に馴染めず転校を繰り返してきた杏菜は、全寮制女子校で出会った、美しく完璧なルームメイト・莉花の突然の死をきっかけに、残された≪日記≫と、莉花の“魂”に静かに侵食され、心を揺るがせていく。やがて莉花の幼なじみ・栞も巻き込みながら、『ヴァージン・スーサイズ』（99）では描かれなかった、 “死の向こう側”へとそっと踏み込んでいき、それぞれの“わたし”が、静かに揺らぎはじめる――。耽美かつ繊細な少女たちの物語。",
-      "tmdb": "https://www.themoviedb.org/movie/1518671",
-      "director": "坂本悠花里",
-      "director_id": 2087085,
-      "cast": [
-        "Miro",
-        "池端杏慈",
-        "蒼戸虹子",
-        "河井青葉"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 110,
-      "genres": [
-        "ドラマ"
-      ]
-    },
-    {
-      "id": 1492347,
-      "title": "この本を盗む者は",
-      "original_title": "この本を盗む者は",
-      "date": "2025-12-26",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/lzAnNjN3rjMZItT2KV41GQsDyOP.jpg",
-      "score": 8.0,
-      "votes": 3,
-      "overview": "「本なんて、読まなければよかった……！」  書物の街・読長町に住む高校生の御倉深冬。  曾祖父が創立した巨大な書庫「御倉館」を代々管理する一家の娘だが、当の本人は本が好きではなかった。  ある日、御倉館の本が盗まれたことで、読長町は突然物語の世界に飲み込まれてしまう。  それは本にかけられた呪い――“ブックカース”だった。  呪いを解く鍵は、物語の中に―― 町を救うため、深冬は不思議な少女・真白とともに本泥棒を捕まえる旅に出る。泥棒の正体は一体誰なのか？そして、深冬も知らない“呪い”と“御倉家”の秘密とは……？  2人の少女が “本の世界”を旅する、謎解き冒険ファンタジーが開幕！  すべての呪いが解けるとき、あなたは奪われた真実と出会う――",
-      "tmdb": "https://www.themoviedb.org/movie/1492347",
-      "director": "福岡大生",
-      "director_id": 1673362,
-      "cast": [
-        "片岡凜",
-        "田牧そら",
-        "東山奈央",
-        "諏訪部順一"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 85,
-      "genres": [
-        "アニメーション",
-        "ファンタジー"
-      ]
-    },
-    {
-      "id": 1063020,
-      "title": "劇場版 緊急取調室 THE FINAL",
-      "original_title": "劇場版 緊急取調室 THE FINAL",
-      "date": "2025-12-26",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/fYxf4o3AZCUTdmBPic4sCeCcLgY.jpg",
-      "score": 8.0,
-      "votes": 1,
-      "overview": "捜査一課の取調べ専門チーム「緊急事案対応取調班＝通称・キントリ」。可視化された「取調室」という密室の戦場で、“言葉の銃撃戦”を繰り広げ、一筋縄ではいかない被疑者をマル裸にしていく—。  超大型台風が連続発生し、国家を揺るがす非常事態の最中、内閣総理大臣・長内洋次郎（市川猿之助）は、災害対策会議に10分遅れて到着する。さらに、その「空白の10分」を糾弾する暴漢・森下弘道（佐々木蔵之介）が現れ、総理大臣襲撃事件が発生する—。  警視庁は、森下の起こしたテロ事件を早急に解決するため、キントリの緊急招集を決定。真壁有希子（天海祐希）らキントリチームは取調べを開始するが、森下は犯行動機を語らないどころか、取調室に総理大臣を連れて来い！と無謀な要求を繰り返す。森下の取調べが行き詰まる中、長内総理に“ある疑惑”が浮かび上がる。  「総理を取調べたいんです。」有希子は真相解明のために総理大臣を事情聴取すべく動き出すが…。  熟練のチームワークと緊迫の心理戦。キントリは全てを懸けて、前代未聞の取調べ…内閣総理大臣との最後の闘いに挑む。",
-      "tmdb": "https://www.themoviedb.org/movie/1063020",
-      "director": "常廣丈太",
-      "director_id": 1634746,
-      "cast": [
-        "天海祐希",
-        "田中哲司",
-        "小日向文世",
-        "速水もこみち"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 0,
-      "genres": [
-        "犯罪"
-      ]
-    },
-    {
-      "id": 1148558,
-      "title": "大命中！MEは何しにアマゾンへ？",
-      "original_title": "아마존 활명수",
-      "date": "2025-12-26",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/lldTF4hL5b4bca8PXXlvjZ8v1S3.jpg",
-      "score": 6.3,
-      "votes": 19,
-      "overview": "韓国で大ヒットを記録した「エクストリーム・ジョブ」の脚本家と主演リュ・スンリョンが再タッグを組み、アーチェリーの元メダリストで平凡なサラリーマンの主人公と、アマゾンの奥地からやってきた弓の名手たちの異文化交流を描いたコメディ。  かつてはアーチェリー韓国代表でメダリストにもなったジンボン。だが競技を引退したいまは平凡なサラリーマンで、社内のリストラ候補ナンバーワンという厳しい立場にあった。そんなジンボンは、会社から「アマゾンの奥地で弓の名手を見つけ出し、アーチェリー世界大会でメダルを取らせる」という前代未聞のミッションを課せられる。飛行機が不時着した果てに、なんとかアマゾンにたどり着いたジンボンは、ジャングルをさまよう中で、神がかった弓の才能を持つ3人の戦士、シカ、イバ、ワルブと出会う。ようやく会社で生き残る道を見つけたと信じて疑わないジンボンは、現地通訳士のパンシクとともに、3人を連れて韓国に向かうが……。",
-      "tmdb": "https://www.themoviedb.org/movie/1148558",
-      "director": "キム・チャンジュ",
-      "director_id": 1295402,
-      "cast": [
-        "リュ・スンリョン",
-        "チン・ソンギュ",
-        "イゴール・ペドロゾ",
-        "ルアン・ブルム"
-      ],
-      "countries": [
-        "South Korea"
-      ],
-      "runtime": 113,
-      "genres": [
-        "コメディ",
-        "ドラマ"
-      ],
-      "checked_at": "2026-10-20T18:48:23.011816+00:00"
-    },
     {
       "id": 1534286,
       "title": "福⼭☆冬の⼤感謝祭 其の⼆⼗三",
@@ -12865,7 +12609,7 @@
       "genres": [],
       "keywords": [],
       "checked_at": "2026-12-13T00:37:09.634630+00:00",
-      "overview_checked_at": "2026-12-13T00:42:12.755546+00:00"
+      "overview_checked_at": "2026-12-27T03:54:25.973184+00:00"
     },
     {
       "id": 1724844,
@@ -13467,7 +13211,7 @@
       "genres": [],
       "keywords": [],
       "checked_at": "2026-12-13T00:37:09.634630+00:00",
-      "overview_checked_at": "2026-12-13T00:42:12.755546+00:00"
+      "overview_checked_at": "2026-12-27T03:54:25.973184+00:00"
     },
     {
       "id": 1687247,
@@ -17476,6 +17220,31 @@
       "overview_checked_at": "2026-12-26T21:52:05.510874+00:00"
     },
     {
+      "id": 1882634,
+      "title": "PlePle Peach 椚マイカ Aircontrol",
+      "original_title": "PlePle Peach 椚マイカ Aircontrol",
+      "date": "2026-09-22",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/7QFeU9OWQJ7hsPB97wRD4CrOBga.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "エキセントリックな顔立ちと破壊力抜群の100センチのダイナマイトヒップ！圧倒的なヴィジュアルでグラビア界を席巻する椚マイカの最新作！その魅力的なお尻を徹底的に撮影したお尻好きにはたまらないお宝映像の数々をお見逃しなく！",
+      "tmdb": "https://www.themoviedb.org/movie/1882634",
+      "director": "Shuichi Hashimoto",
+      "director_id": 3129718,
+      "cast": [
+        "椚マイカ"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 120,
+      "genres": [],
+      "keywords": [],
+      "checked_at": "2026-12-27T03:47:39.209279+00:00"
+    },
+    {
       "id": 1781670,
       "title": "Lemino修斗.8",
       "original_title": "Lemino修斗.8",
@@ -17992,6 +17761,32 @@
       "keywords": [],
       "checked_at": "2026-12-14T00:18:57.949115+00:00",
       "overview_checked_at": "2026-12-14T00:23:08.239270+00:00"
+    },
+    {
+      "id": 1884135,
+      "title": "霧島聖子 Luxe",
+      "original_title": "霧島聖子 Luxe",
+      "date": "2026-09-30",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/jojBOEjk8MqR51iS505zqwPnJaL.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1884135",
+      "director": null,
+      "director_id": null,
+      "cast": [
+        "Seiko Kirishima"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 130,
+      "genres": [],
+      "keywords": [],
+      "checked_at": "2026-12-27T03:47:39.209279+00:00",
+      "overview_checked_at": "2026-12-27T03:54:25.973184+00:00"
     },
     {
       "id": 1275779,
@@ -26867,7 +26662,7 @@
         "United States",
         "United Kingdom"
       ],
-      "runtime": 120,
+      "runtime": 0,
       "genres": [
         "アクション",
         "ファンタジー",
@@ -26884,7 +26679,7 @@
         "otherworldly visitations",
         "london"
       ],
-      "checked_at": "2026-12-20T01:43:44.724767+00:00"
+      "checked_at": "2026-12-27T03:47:39.209279+00:00"
     },
     {
       "id": 1752217,
@@ -26931,7 +26726,7 @@
         "space survival",
         "survival game"
       ],
-      "checked_at": "2026-12-20T01:43:44.724767+00:00"
+      "checked_at": "2026-12-27T03:47:39.209279+00:00"
     },
     {
       "id": 1495141,
@@ -26966,7 +26761,7 @@
         "anime",
         "near future"
       ],
-      "checked_at": "2026-12-20T01:43:44.724767+00:00"
+      "checked_at": "2026-12-27T03:47:39.209279+00:00"
     },
     {
       "id": 1765609,
@@ -26978,11 +26773,14 @@
       "poster": "https://image.tmdb.org/t/p/w500/190XbbKdPfdPNxwfh4chCHwRYVv.jpg",
       "score": 0.0,
       "votes": 0,
-      "overview": "",
+      "overview": "故郷のマンゴー村で開かれる祭りの警備を任されたラブール警部。仲間と村を訪れると、祭りを狙った事件が次々と起こり、謎の挑戦状も届く。警部たちは力を合わせて事件の真相を追う。",
       "tmdb": "https://www.themoviedb.org/movie/1765609",
       "director": "Naiyong Yan",
       "director_id": 6521519,
-      "cast": [],
+      "cast": [
+        "山野内扶",
+        "田中えみ"
+      ],
       "countries": [
         "China"
       ],
@@ -26994,8 +26792,7 @@
       "keywords": [
         "compilation"
       ],
-      "checked_at": "2026-12-20T01:43:44.724767+00:00",
-      "overview_checked_at": "2026-12-20T01:47:56.152743+00:00"
+      "checked_at": "2026-12-27T03:47:39.209279+00:00"
     },
     {
       "id": 1329016,
@@ -27005,8 +26802,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/9K3oAdknMn2uy3NwNmbRLQsPGJ8.jpg",
-      "score": 7.16,
-      "votes": 310,
+      "score": 7.17,
+      "votes": 327,
       "overview": "1975年、19歳の小説家志望のトニーは、奨学金の不合格通知を受けて家を飛び出し、片思いのナンシーを追って東海岸のリゾート地へ向かう。酔いつぶれて一文無しになった彼は、海沿いのレストランで皿洗いとして働き始め、シェフや仲間たちとの出会いを通じて、料理の世界と自分自身を見つめ直す。",
       "tmdb": "https://www.themoviedb.org/movie/1329016",
       "director": "Matt Johnson",
@@ -27043,13 +26840,14 @@
         "late coming of age",
         "book writing",
         "independent film",
+        "inspirational",
         "optimistic",
         "biographical drama",
         "drama comedy",
         "biographical comedy",
         "biopic"
       ],
-      "checked_at": "2026-12-20T01:43:44.724767+00:00"
+      "checked_at": "2026-12-27T03:47:39.209279+00:00"
     },
     {
       "id": 1294380,

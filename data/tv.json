@@ -2,8 +2,8 @@
   "generated_at": "2026-12-05",
   "note": "Partial television schedule coverage: curated records plus anime-related movie broadcasts from a public feed. This is not a nationwide all-channel listing; schedules may change and source links are retained per item.",
   "automation_source": "syoboi_calendar",
-  "automation_generated_at": "2026-12-26T22:19:17.354498Z",
-  "automation_checked_at": "2026-12-26T22:19:17.371314Z",
+  "automation_generated_at": "2026-12-27T03:59:43.807042Z",
+  "automation_checked_at": "2026-12-27T03:59:43.833313Z",
   "automated_movies": [
     {
       "title": "名探偵コナン 黒鉄の魚影",
@@ -340,6 +340,25 @@
       "year": 2021,
       "runtime": 108,
       "poster": "https://image.tmdb.org/t/p/w500/mk1GiuSyOtjlJGqk1BqNrd6FKi2.jpg",
+      "poster_match_status": "matched"
+    },
+    {
+      "title": "映画 キミとアイドルプリキュア♪ お待たせ！キミに届けるキラッキライブ！",
+      "date": "2027-01-03",
+      "time": "10:00",
+      "event": "tv",
+      "service": "TOKYO MX",
+      "program": "映画 キミとアイドルプリキュア♪ お待たせ！キミに届けるキラッキライブ！",
+      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
+      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
+      "source_id": "syoboi_calendar",
+      "collection_method": "automated_public_api",
+      "source_program_id": "729428",
+      "source_title_id": "8165",
+      "release_year": 2025,
+      "year": 2025,
+      "runtime": 71,
+      "poster": "https://image.tmdb.org/t/p/w500/iIHepEUwpTUC5clPWi5leMShbNS.jpg",
       "poster_match_status": "matched"
     }
   ],
@@ -2247,6 +2266,25 @@
       "year": 2021,
       "runtime": 108,
       "poster": "https://image.tmdb.org/t/p/w500/mk1GiuSyOtjlJGqk1BqNrd6FKi2.jpg",
+      "poster_match_status": "matched"
+    },
+    {
+      "title": "映画 キミとアイドルプリキュア♪ お待たせ！キミに届けるキラッキライブ！",
+      "date": "2027-01-03",
+      "time": "10:00",
+      "event": "tv",
+      "service": "TOKYO MX",
+      "program": "映画 キミとアイドルプリキュア♪ お待たせ！キミに届けるキラッキライブ！",
+      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
+      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
+      "source_id": "syoboi_calendar",
+      "collection_method": "automated_public_api",
+      "source_program_id": "729428",
+      "source_title_id": "8165",
+      "release_year": 2025,
+      "year": 2025,
+      "runtime": 71,
+      "poster": "https://image.tmdb.org/t/p/w500/iIHepEUwpTUC5clPWi5leMShbNS.jpg",
       "poster_match_status": "matched"
     }
   ],

@@ -518,3 +518,9 @@ html body .tvMovieDate:not(#_){color:var(--text)!important}
 html body #grid.rankGrid.boxBars:not(#_){grid-template-columns:minmax(0,1fr)!important}
 @media(min-width:900px){html body #grid.rankGrid.boxBars:not(#_){grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:var(--space-6)!important;max-width:none}}
 html body #grid.boxBars :is([data-rank-review],.cinelva-rate-inline) a:not(#_){letter-spacing:-.04em}
+/* English pages: the note on what the listings cover, and words that CSS itself prints. */
+html body .jpOnly:not(#_){margin:0 0 8px;color:var(--muted);font-size:13px;line-height:1.6}
+html[lang="en"] body main.wrap #discounts .discountTableScroll table.discountTable tbody tr td:nth-of-type(2):not(#_)::before{content:"Member "!important}
+html[lang="en"] body :is(.tvWeekMovies>.tvMovie,.streamingWeekMovies>.streamMovie):not(:has(>.cinelva-rating-controls)):not(#_)::after{content:"No rating data"}
+html[lang="en"] body .cinelva-rating-controls .cinelva-inline-score:not(#_)::before,html[lang="en"] body .cinelva-rating-controls .cinelva-inline-score:not(#_)::after{content:"Score"!important}
+html[lang="en"] body .cf.hit .nt:not(#_)::after{content:"In both!"}

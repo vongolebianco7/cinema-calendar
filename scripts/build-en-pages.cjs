@@ -16,6 +16,10 @@ const PATCHES = {
   'cinelva-records-page.js': [['[item.title, item.original_title, item.originalTitle, item.director].some(', '[item.title, item.original_title, item.originalTitle, item.director, EN(item.title), EN(item.director)].some(']],
   'cinelva-search-rank.js': [['const titles=m=>[m.title,', 'const titles=m=>[EN(m.title||m.name),m.title,']],
   'movie-grid-sort.js': [['return {title,year', 'return {title:EN(title),year']],
+  /* The listings are for Japan; readers abroad need to know before they plan around them. */
+  'index.html': [['<h1>映画カレンダー</h1>', '<h1>映画カレンダー</h1><p class="jpOnly">Release dates, streaming and TV listings are for Japan.</p>']],
+  'discover.html': [['<h1>映画作品を探す</h1>', '<h1>映画作品を探す</h1><p class="jpOnly">Cinema and streaming availability is for Japan.</p>']],
+  'events.html': [['<h1>上映イベント</h1>', '<h1>上映イベント（日本）</h1>']],
   'theaters.html': [['[t.name,t.prefecture,t.municipality,t.address]', '[t.name,t.prefecture,t.municipality,t.address,EN(t.name),EN(t.prefecture)]'],
     ['<h1>映画館を探す</h1>', '<h1>映画館を探す</h1><p class="jpOnly">This page covers cinemas in Japan only. Prices are in Japanese yen.</p>']],
 };

@@ -502,7 +502,6 @@ html[data-theme="light"] body :is(.discountPriceValue,.heatHead:not(.heatSelecte
 html[data-theme="light"] .fgLine[data-base]{--band:#875d00}html[data-theme="light"] .fgLine[data-base="service"]{--band:#1c6aa8}html[data-theme="light"] .fgLine[data-base="late"]{--band:#7048b6}
 html:not([data-theme="light"]) .fgLine[data-base="late"]{--band:#a98be0}
 html[data-theme="light"] #detail .links a:not(#_){color:var(--text)!important}
-html body .feedbackAdmin .feedbackToolbar :is(select,button):not(#_){height:44px}
 html body .tvMovieDate:not(#_){color:var(--text)!important}
 /* The box-office list is rows with bars, never poster columns: one column on a phone, two from 900px. */
 html body #grid.rankGrid.boxBars:not(#_){grid-template-columns:minmax(0,1fr)!important}

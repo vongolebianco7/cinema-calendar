@@ -25,6 +25,8 @@
     }
     patterns.sort((a, b) => b.weight - a.weight);
     const day = (m, d) => !MONTHS[m - 1] ? m + '/' + d : MONTHS[m - 1].slice(0, 3) + ' ' + Number(d);
+    /* 億 is 100 million: 407.5億円 is ¥40.75B. */
+    const yen = oku => oku >= 10 ? '¥' + Number((oku / 10).toFixed(2)) + 'B' : '¥' + Math.round(oku * 100) + 'M';
     const numbers = s => s.replace(/（([月火水木金土日])）/g, (_, w) => ' (' + DAYS[w] + ')')
       .replace(/(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日/g, (_, y, m, d) => day(m, d) + ', ' + y)
       .replace(/(\d{4})年\s*(\d{1,2})月/g, (_, y, m) => MONTHS[m - 1] + ' ' + y)
@@ -32,7 +34,7 @@
       .replace(/(^|[^\d])(1[0-2]|[1-9])月/g, (_, a, m) => a + MONTHS[m - 1])
       .replace(/(\d{4})年代/g, '$1s').replace(/(\d{4})年度?/g, '$1')
       .replace(/(\d+)時間\s*(\d+)分/g, '$1h $2m').replace(/(\d{1,2})時\s*(\d{2})分/g, '$1:$2').replace(/(\d{1,2})時(?![間点])/g, '$1:00').replace(/(\d+)分/g, '$1 min')
-      .replace(/([\d,]+)円/g, '¥$1').replace(/([\d,.]+)億円/g, '¥$1 × 100M').replace(/(\d[\d,]*)(?:作品|本)(?![ぁ-んァ-ヶ一-龥])/g, '$1 movies').replace(/(\d[\d,]*)件/g, '$1').replace(/(\d[\d,]*)館(?![ぁ-んァ-ヶ一-龥])/g, '$1 cinemas').replace(/([\d,]+)票/g, '$1 votes')
+      .replace(/([\d,]+)円/g, '¥$1').replace(/(約)?\s*¥?\s*([\d,]+(?:\.\d+)?)億円(超)?/g, (_, about, n, over) => (about ? '~' : over ? 'over ' : '') + yen(Number(n.replace(/,/g, '')))).replace(/(\d[\d,]*)(?:作品|本)(?![ぁ-んァ-ヶ一-龥])/g, '$1 movies').replace(/(\d[\d,]*)件/g, '$1').replace(/(\d[\d,]*)館(?![ぁ-んァ-ヶ一-龥])/g, '$1 cinemas').replace(/([\d,]+)票/g, '$1 votes')
       .replace(/(\d+)位/g, '#$1').replace(/(\d+)日/g, '$1');
     function lookup(s) { const hit = exact.get(s); return hit !== undefined ? hit : s.length < 200 ? names.get(nameKey(s)) : longText.get(s); }
     function convert(s, depth) {
@@ -51,6 +53,9 @@
         if (unknown && (p.weight < 5 || s.length > p.weight * 12)) continue; // too little of the sentence is known
         return p.en.replace(/\$(\d)/g, (_, n) => values[n - 1] ?? '');
       }
+      /* 作品賞（2025） */
+      const year = /^([\s\S]+)（(\d{4})年?）$/.exec(s), won = year && convert(squash(year[1]), depth + 1);
+      if (won && !JA.test(won)) return `${won} (${year[2]})`;
       /* Lists such as "ドラマ・スリラー" or "日本、フランス": every part must be known, or the text stays as it is. */
       for (const [cut, join] of [[' · ', ' · '], ['\n', '\n'], [' | ', ' | '], ['｜', ' | '], ['、', ', '], [' / ', ' / '], ['／', ' / '], ['・', ', '], ['：', ': '], [' ', ' ']]) {
         if (!s.includes(cut)) continue;
@@ -85,7 +90,16 @@
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
 
   const doc = root.document, engine = create(root.CINELVA_EN_DICT), T = engine.translate, ATTRS = ['aria-label', 'placeholder', 'title', 'alt', 'label', 'data-label', 'data-badge'];
-  const base = '/en/', pages = new Set(root.CINELVA_EN_PAGES || []), posters = new Map();
+  const base = '/en/', pages = new Set(root.CINELVA_EN_PAGES || []), posters = new Map(), englishPosters = new Set(), askedPosters = new Set();
+  /* Posters are matched by the first 8 characters of the TMDB file name (scripts/build-en-pages.cjs). */
+  const posterKey = file => file.slice(1, 9), TMDB = /^https:\/\/image\.tmdb\.org\/t\/p\/\w+(\/[\w-]{20,}\.\w+)$/;
+  const learnPosters = list => { for (const [key, file] of Object.entries(list || {})) { posters.set(key, '/' + file); englishPosters.add('/' + file); } };
+  function swapPoster(el) {
+    const src = el.getAttribute('src') || '', file = TMDB.exec(src)?.[1]; if (!file || englishPosters.has(file)) return;
+    const swap = posters.get(posterKey(file)); if (swap) { el.setAttribute('src', src.slice(0, -file.length) + swap); return; }
+    const part = file.charCodeAt(1) * 31 + file.charCodeAt(2) & 63; if (askedPosters.has(part) || posters.size === 0) return;
+    askedPosters.add(part); getJson(`/en/data/posters/${part}.json`).then(list => { learnPosters(list); for (const img of doc.images) swapPoster(img); });
+  }
   const SKIP = '.gLang,script,style,textarea,noscript,[contenteditable=""],[contenteditable="true"],[translate="no"]';
   /* What a node said before a partial translation, to try again when more names arrive. */
   const missed = new Map(); let restAsked = false;
@@ -97,7 +111,7 @@
     if (host && host.closest(SKIP)) return;
     /* <option> without a value uses its text as the value: keep the Japanese one the page's code compares with. */
     if (host && host.tagName === 'OPTION' && !host.hasAttribute('value')) host.setAttribute('value', host.text);
-    const now = T(old); if (now !== old) node.data = now; if (JA.test(now)) miss(node, { now, old });
+    const now = old.trim() === '水' && host && host.closest('.sfxCard,.ratioSlider,[data-screening-section]') ? 'Water' : T(old); if (now !== old) node.data = now; if (JA.test(now)) miss(node, { now, old });
   }
   function localUrl(value) {
     if (!value || value[0] === '#' || /^(mailto|tel|javascript|data|blob):/i.test(value)) return null;
@@ -106,13 +120,22 @@
     const name = u.pathname.replace(/^\//, '').replace(/\.html$/, '').replace(/\/$/, '') || 'index';
     return pages.has(name) || /^movie\/\d+$/.test(name) ? base + u.pathname.slice(1) + u.search + u.hash : null;
   }
+  /* Filmarks is in Japanese only: point to the same film on Letterboxd, which accepts TMDB ids. */
+  function toLetterboxd(el) {
+    let box = el.parentElement, tmdb = null; for (let i = 0; i < 3 && box && !tmdb; i++, box = box.parentElement) tmdb = box.querySelector('a[href*="themoviedb.org/movie/"]');
+    const id = /\/movie\/(\d+)/.exec(tmdb?.getAttribute('href') || '')?.[1]; if (!id) return;
+    el.setAttribute('href', 'https://letterboxd.com/tmdb/' + id + '/');
+    const w = doc.createTreeWalker(el, 4); let n; while ((n = w.nextNode())) if (/Filmarks/.test(n.data)) n.data = T(n.data).replace(/Filmarks/g, 'Letterboxd').replace(/ ↗$/, el.closest('.detailExtLinks') ? ' ↗' : ''); // the longer name fits a card without the arrow
+    for (const a of ['aria-label', 'title']) if (/Filmarks/.test(el.getAttribute(a) || '')) el.setAttribute(a, T(el.getAttribute(a)).replace(/Filmarks/g, 'Letterboxd'));
+  }
   function attrs(el) {
     if (el.closest(SKIP) && el.tagName !== 'TEXTAREA') return;
     for (const a of ATTRS) { const v = el.getAttribute(a); if (v && (JA.test(v) || FULL.test(v)) && missed.get(el)?.[a]?.now !== v) { const n = T(v); if (n !== v) el.setAttribute(a, n); if (JA.test(n)) miss(el, { ...missed.get(el), [a]: { now: n, old: v } }); } }
     if (el.tagName === 'A' && !el.classList.contains('gLang')) { const to = localUrl(el.getAttribute('href')); if (to) el.setAttribute('href', to); }
     else if (el.tagName === 'FORM' && el.hasAttribute('action')) { const to = localUrl(el.getAttribute('action')); if (to) el.setAttribute('action', to); }
     else if (el.tagName === 'IMG' && /^(\.\.\/)?assets\//.test(el.getAttribute('src') || '')) el.setAttribute('src', el.getAttribute('src').replace(/^(\.\.\/)?/, '/'));
-    else if (el.tagName === 'IMG' && posters.size) { const src = el.getAttribute('src') || '', file = src.replace(/^.*\//, '/'), swap = posters.get(file); if (swap) el.setAttribute('src', src.slice(0, -file.length) + swap); }
+    else if (el.tagName === 'IMG') swapPoster(el);
+    if (el.tagName === 'A' && /^https:\/\/filmarks\.com\//.test(el.getAttribute('href') || '')) toLetterboxd(el);
   }
   function walk(node) {
     if (node.nodeType === 3) { text(node); return; }
@@ -141,9 +164,9 @@
     }
     return {};
   }
-  const take = d => { for (const [ja, en] of Object.entries(d.names || {})) engine.learn(ja, en); for (const [ja, en] of Object.entries(d.posters || {})) posters.set(ja, en); };
+  const take = d => { for (const [ja, en] of Object.entries(d.names || {})) engine.learn(ja, en); learnPosters(d.posters); };
   const name = root.location.pathname.slice(base.length).replace(/\.html$/, '').replace(/\/$/, '') || 'index';
-  const names = Promise.all([getJson('/en/data/names.json'), /quiz|diagnosis/.test(name) ? getJson('/en/data/quiz-posters.json') : {}]).then(list => { list.forEach(take); again(); });
+  const names = Promise.all([getJson('/en/data/names.json'), getJson('/en/data/posters.json'), /quiz|diagnosis/.test(name) ? getJson('/en/data/quiz-posters.json') : name === 'rankings' ? getJson('/en/data/ranking-posters.json') : {}]).then(list => { list.forEach(take); again(); for (const img of doc.images) swapPoster(img); });
   /* The page waits only briefly for names; late ones replace the Japanese when they arrive. */
   const core = Promise.race([names, pause(2500)]);
   function loadRest() { names.then(async () => {
@@ -166,6 +189,7 @@
     if (id) {
       const f = await film(id);
       if (f) {
+        const shown = TMDB.exec(String(detail.poster || ''))?.[1]; if (shown && f.p && shown !== f.p) learnPosters({ [posterKey(shown)]: f.p.slice(1) });
         engine.learn(detail.title, f.t); if (detail.overview) engine.learn(detail.overview, f.o || 'The synopsis is not available in English.');
         const people = new Map([...(f.d || []), ...(f.c || [])]);
         for (const p of [...(detail.cast_people || []), ...Object.values(detail.dna || {}).flat()]) if (p && people.has(p.id)) engine.learn(p.name, people.get(p.id));
@@ -184,7 +208,7 @@
   }
   root.fetch = async function (input, init) {
     /* Pages ask for data next to themselves; only the English files live under /en/. */
-    if (typeof input === 'string' || input instanceof URL) { try { const u = new URL(input, root.location.href); if (u.origin === root.location.origin && /^\/en\/(data|assets|js)\//.test(u.pathname) && !/^\/en\/data\/(names|names-more|openings|quiz-posters|poster-quiz-titles|poster-quiz-catalog|best10-[\w-]+)(\.json|\/)|^\/en\/data\/film\//.test(u.pathname)) input = u.pathname.slice(3) + u.search; } catch { /* Use it as given. */ } }
+    if (typeof input === 'string' || input instanceof URL) { try { const u = new URL(input, root.location.href); if (u.origin === root.location.origin && /^\/en\/(data|assets|js)\//.test(u.pathname) && !/^\/en\/data\/(names|names-more|openings|posters|ranking-posters|quiz-posters|poster-quiz-titles|poster-quiz-catalog|best10-[\w-]+)(\.json|\/)|^\/en\/data\/film\//.test(u.pathname)) input = u.pathname.slice(3) + u.search; } catch { /* Use it as given. */ } }
     const url = String(input && input.url || input), ours = /cinelva-api\.|\/data\//.test(url) && !(init && init.method && !/^get$/i.test(init.method));
     if (!ours) return nativeFetch(input, init);
     const response = await nativeFetch(input, init);

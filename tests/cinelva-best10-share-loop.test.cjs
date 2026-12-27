@@ -22,7 +22,7 @@ test('sharing carries text, hashtags and the best10 URL, not only the image',asy
  await r.context.shareToSocial('other');
  const data=r.calls.shares[0];
  assert.ok(data&&data.files,'image is shared');
- assert.match(data.text,/^2026年の映画 My Best 10\n/);assert.doesNotMatch(data.text,/1位は/);assert.match(data.text,/#映画ベスト10/);assert.match(data.text,/https:\/\/cinelva\.app\/best10/);
+ assert.match(data.text,/^2026年の映画 My Best 10\n/);assert.doesNotMatch(data.text,/1位は/);assert.match(data.text,/#2026年映画ベスト10/);assert.match(data.text,/https:\/\/cinelva\.app\/best10/);
  r.context.openXPost();
  assert.match(r.calls.opened[0],/^https:\/\/x\.com\/intent\/post\?text=.+&url=https%3A%2F%2Fcinelva\.app%2Fbest10$/);
 });
@@ -40,7 +40,7 @@ test('X and Instagram buttons always attach the image',async()=>{
  assert.equal(r.calls.shares[0].files[0].name,'my-cinelva.png','X share carries the PNG');assert.match(r.calls.shares[0].text,/cinelva\.app\/best10/);
  await r.context.shareToSocial('instagram');
  assert.equal(r.calls.shares[1].files[0].name,'my-cinelva.png','Instagram share carries the PNG');
- assert.match(copies[1],/#映画ベスト10/,'Instagram caption is copied for pasting');
+ assert.match(copies[1],/#2026年映画ベスト10/,'Instagram caption is copied for pasting');
  /* No share sheet: the image is saved before opening the X composer. */
  const saved=[];r.context.navigator.canShare=()=>false;vm.runInContext('downloadArtwork=f=>window.__saved=(window.__saved||[]).concat(f.name)',r.context);
  await r.context.shareToSocial('x');

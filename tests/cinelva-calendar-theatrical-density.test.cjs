@@ -71,5 +71,5 @@ test('poster enrichment failure keeps the existing calendar snapshot available',
 test('theater calendar preserves three columns for single-film date groups on mobile', () => {
   assert.match(html, /cardGroups\.length===1\?' singleMovieDate':''/);
   assert.match(html, /\.calendar\.theatricalWeekMode \.streamingWeekMovies\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important\}/);
-  assert.match(html, /@media\(max-width:760px\)[\s\S]*?\.calendar\.theatricalWeekMode \.streamingWeekFrame\{padding:6px\}/);
+  assert.match(html, /@media\(max-width:599px\)[\s\S]*?\.calendar\.theatricalWeekMode \.streamingWeekFrame\{padding:8px\}/);
 });

@@ -311,10 +311,13 @@ function drawShareFooter(ctx,w,h,p){
   ctx.globalAlpha=.55;ctx.textAlign='right';ctx.font='500 20px '+artSans;ctx.fillText('Poster images: TMDB',w-64,h-24);
   ctx.restore();
 }
+// #2026年映画ベスト10 follows the year in the title; without a year it is #映画ベスト10.
+const best10Year=title=>(title.match(/(\d{4})\s*年/)||title.match(/\b((?:19|20)\d{2})\b/)||[])[1];
+const best10Tag=year=>'\n#'+(year?year+'年':'')+'映画ベスト10 #Cinelva';
 function best10ShareText(){
   const title=(artValue('title')||'').trim()||'MY BEST 10';
   const lines=(artworkMovies||[]).map((m,i)=>(i+1)+'. '+artworkMovieTitle(m));
-  return title+'\n'+lines.join('\n')+'\n\n#映画ベスト10 #Cinelva';
+  return title+'\n'+lines.join('\n')+'\n'+best10Tag(best10Year(title));
 }
 /* Counts one use of My Best 10 in Cloudflare's own request analytics: one same-origin HEAD to a path that
    serves nothing (/_m/...). Nothing about the person, list or image is sent. Skipped on Do Not Track,
@@ -332,10 +335,10 @@ function countExport(kind){
 }
 function best10ShortShareText(){
   // The post announces the list; the image carries the ranking. The headline follows the title field.
-  const title=(artValue('title')||'').trim(),year=(title.match(/(\d{4})\s*年/)||title.match(/\b((?:19|20)\d{2})\b/)||[])[1];
+  const title=(artValue('title')||'').trim(),year=best10Year(title);
   const allTime=/オールタイム|all[\s-]?time/i.test(title);
   const headline=year?year+'年の映画 My Best 10':allTime?'映画 All-Time Best 10':(title||'映画 My Best 10');
-  return headline+'\n#映画ベスト10 #Cinelva';
+  return headline+best10Tag(year);
 }
 function openXPost(){
   const url='https://x.com/intent/post?text='+encodeURIComponent(best10ShortShareText())+'&url='+encodeURIComponent(CINELVA_BEST10_URL);
@@ -433,9 +436,9 @@ async function saveArtwork(){if(!artworkReady()){document.getElementById('msg').
 async function openImageForSaving(){if(!artworkReady()){document.getElementById('msg').textContent='画像を準備中です。少し待ってからお試しください。';return}const msg=document.getElementById('msg');try{const file=artworkFile||await new Promise((resolve,reject)=>document.getElementById('artCanvas').toBlob(b=>b?resolve(new File([b],'my-cinelva.png',{type:'image/png'})):reject(new Error('encode')),'image/png'));if(navigator.canShare?.({files:[file]})&&navigator.share){await navigator.share({files:[file],title:artValue('title')});countExport('share-sheet');msg.textContent='共有メニューから「写真に保存」を選べます。';return}}catch(e){if(e.name==='AbortError')return}const dialog=document.getElementById('saveImageDialog'),image=document.getElementById('saveImagePreview');image.src=document.getElementById('artCanvas').toDataURL('image/png');if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','')}
 window.addEventListener('DOMContentLoaded',()=>{
   const s=document.createElement('script');
-  s.src='js/my-cinemap-tools.js?v=20261224-count';
+  s.src='js/my-cinemap-tools.js?v=20261227-ds';
   s.defer=true;
-  s.onload=()=>{const a=document.createElement('script');a.src='js/my-cinemap-art-direction.js?v=20261224-count';a.defer=true;document.body.appendChild(a)};
+  s.onload=()=>{const a=document.createElement('script');a.src='js/my-cinemap-art-direction.js?v=20261227-ds';a.defer=true;document.body.appendChild(a)};
   document.body.appendChild(s)
 });
 window.addEventListener('pagehide',()=>{if(artworkURL)URL.revokeObjectURL(artworkURL)});

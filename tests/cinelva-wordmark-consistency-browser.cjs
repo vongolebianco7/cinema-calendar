@@ -32,8 +32,8 @@ const measure=()=>[...document.querySelectorAll('body *')].filter(e=>{
             assert.equal(it.clip,'text',where+' gradient clipped to the letters');
             assert.equal(it.font,'Georgia',where+' font');
             assert.equal(it.weight,'600',where+' weight');
-            assert.equal(it.size,'21px',where+' size');
-            assert.ok(Math.abs(parseFloat(it.ls)+0.945)<0.01,where+' letter-spacing '+it.ls);
+            assert.equal(it.size,'22px',where+' size');
+            assert.ok(Math.abs(parseFloat(it.ls)+0.99)<0.01,where+' letter-spacing '+it.ls);
             seen++;
           }
           await page.close();

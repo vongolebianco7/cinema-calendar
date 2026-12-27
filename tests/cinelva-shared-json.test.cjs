@@ -39,7 +39,20 @@ test('discover page shares large data files and prefers the static catalog',()=>
  assert.doesNotMatch(html,/fetch\("data\/(availability|movies)\.json"\)/);
  assert.doesNotMatch(html,/fetch\("data\/movies\.json"/,'discover downloads movies.json only through the shared loader');
  assert.doesNotMatch(watchNow,/fetch\("data\/(availability|movies)\.json"\)/);
- assert.match(html,/cinelvaSharedJson\("data\/discover-catalog\.json"\)/,"the static catalog is read through the shared loader");
+ assert.match(html,/sharedCatalog=await cinelvaCatalog\(\)/,"the static catalog is read through the shared loader");
  const historical=html.slice(html.indexOf('async function loadHistoricalCatalog'));
  assert.ok(historical.indexOf('loadStaticCatalog()')<historical.indexOf('/api/discover'),'static snapshot must be tried before the API fallback');
+});
+
+test('lists read the copies without synopses and fall back to the sources',async()=>{
+ const load=files=>{delete require.cache[require.resolve('../js/cinelva-shared-json.js')];const urls=[];
+  global.fetch=async url=>{urls.push(url);return files[url]?{ok:true,json:async()=>files[url]}:{ok:false}};return {api:require('../js/cinelva-shared-json.js'),urls};};
+ const rows=[{id:1,event:'theatrical'},{id:2,event:'streaming'}];
+ const built=load({'data/movies-list.json':{movies:rows}});
+ assert.equal((await built.api.cinelvaMovies()).movies.length,2);
+ assert.deepEqual((await built.api.cinelvaTheatrical()).movies.map(m=>m.id),[1]);
+ assert.deepEqual(built.urls,['data/movies-list.json'],'one download serves both lists');
+ const plain=load({'data/movies.json':{movies:rows},'data/theatrical.json':{movies:[rows[0]]}});
+ assert.equal((await plain.api.cinelvaMovies()).movies.length,2);
+ assert.equal((await plain.api.cinelvaTheatrical()).movies.length,1);
 });

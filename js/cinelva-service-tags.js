@@ -7,7 +7,7 @@
  const isMain=name=>!!MAIN[norm(name)];const label=name=>{const n=norm(name),m=MAIN[n];return m?m[0]:n};globalThis.CinelvaServiceTags={chip,list,isMain,label};
  if(globalThis.document?.head){
   const style=document.createElement("style");
-  style.textContent=".svcTags{display:inline-flex;flex-wrap:wrap;gap:4px;vertical-align:middle;margin:2px 0}.svcTag{display:inline-block;font-size:12px;font-weight:700;line-height:1.5;color:#fff!important;background:#666;border-radius:4px;padding:1px 7px}.svcTag.netflix{background:#b20710}.svcTag.prime{background:#1a6fb5}.svcTag.unext{background:#222;border:1px solid #666}.svcTag.hulu{background:#1c7c54}.svcTag.disney{background:#123a7a}";
+  style.textContent=".svcTags{display:inline-flex;flex-wrap:wrap;gap:4px;vertical-align:middle;margin:2px 0}.svcTag{display:inline-block;font-size:12px;font-weight:700;line-height:1.5;color:#fff!important;background:#666;border-radius:4px;padding:2px 8px}.svcTag.netflix{background:#b20710}.svcTag.prime{background:#1a6fb5}.svcTag.unext{background:#222;border:1px solid #666}.svcTag.hulu{background:#1c7c54}.svcTag.disney{background:#123a7a}";
   document.head.append(style);
  }
 })();

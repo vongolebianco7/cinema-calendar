@@ -7,7 +7,7 @@
   const style=document.createElement('style');
   style.textContent='.cvEditHint{position:absolute;inset:0;pointer-events:none;z-index:3}'
    +'.cvEditHint i,.cvEditHint em{position:absolute;box-sizing:border-box;border:1px dashed #b18e60;border-radius:8px;background:rgba(177,142,96,.06);animation:cvEditBlink 4.8s ease-in-out infinite}'
-   +'.cvEditHint b{position:absolute;transform:translate(-50%,-50%);padding:3px 10px;border-radius:999px;background:#1a1a1a;color:#fff;font:700 12px/1.4 system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 8px #0005}'
+   +'.cvEditHint b{position:absolute;transform:translate(-50%,-50%);padding:4px 8px;border-radius:999px;background:#1a1a1a;color:#fff;font:700 12px/1.4 system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 8px #0005}'
    +'@keyframes cvEditBlink{0%,100%{opacity:1}50%{opacity:.08}}'
    +'@media(prefers-reduced-motion:reduce){.cvEditHint i,.cvEditHint em{animation:none;opacity:1}}';
   document.head.append(style);

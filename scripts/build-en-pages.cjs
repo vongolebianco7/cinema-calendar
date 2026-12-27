@@ -73,11 +73,12 @@ function keepOptionValues(html) {
 function renderPage(file, html, t, changedScripts) {
   const name = cleanName(file), url = `/${name}`, en = `/en/${name}`;
   html = translateHtml(keepOptionValues(patch(file, html)), t, changedScripts);
+  html = html.replace(/chain-quiz-card\.webp/g, 'chain-quiz-card-en.webp');
   html = html.replace(/<html([^>]*?)\slang="ja"/, '<html$1 lang="en"').replace(/<html([^>]*?)lang="ja"/, '<html$1lang="en"');
   html = html.replace(/<link rel="(?:canonical|alternate)"[^>]*>/g, '');
   html = html.replace(/(<meta property="og:url" content=")[^"]*"/, `$1${ORIGIN}${en}"`);
   const head = `<link rel="canonical" href="${ORIGIN}${en}"><link rel="alternate" hreflang="ja" href="${ORIGIN}${url}"><link rel="alternate" hreflang="en" href="${ORIGIN}${en}">`
-    + '<script src="/en/js/cinelva-en-dict.js"></script><script src="/js/cinelva-en.js?v=20261224-retry"></script>';
+    + '<script src="/en/js/cinelva-en-dict.js"></script><script src="/js/cinelva-en.js?v=20261227-ds"></script>';
   // Before every other script, so nothing is drawn untranslated.
   const at = html.search(/<script\b(?![^>]*ld\+json)/);
   const headEnd = html.search(/<\/head>/i), spot = at >= 0 && (headEnd < 0 || at < headEnd) ? at : headEnd;
@@ -88,7 +89,7 @@ function renderPage(file, html, t, changedScripts) {
 /* Japanese → English names of films and people, from the data the pages already use. */
 function collectNames(root) {
   const catalog = readJson(root, 'data/en-catalog.json', {}).films || {}, best10 = readJson(root, 'data/best10-en.json', {}).films || {};
-  const titles = new Map(), people = new Map(), posters = new Map(), core = new Set(), openings = {};
+  const titles = new Map(), people = new Map(), posters = new Map(), mainPosters = new Set(), core = new Set(), openings = {};
   const film = id => catalog[id] || best10[id] || {};
   const person = new Map(Object.entries(readJson(root, 'data/chain-quiz-cast.json', {}).people || {}));
   const directors = readJson(root, 'data/directors.json', {}).directors || {};
@@ -108,7 +109,7 @@ function collectNames(root) {
       const cast = f.cast || [];
       if (Array.isArray(node.cast) && node.cast.length && cast.length >= Math.min(node.cast.length, 10)) node.cast.slice(0, 10).forEach((ja, i) => { if (typeof ja === 'string') { vote(people, ja, cast[i][1], 1); if (main) core.add(ja.trim()); } });
       if (typeof node.director === 'string' && (f.directors || []).length === 1) { vote(people, node.director, f.directors[0][1], 5); if (main) core.add(node.director.trim()); }
-      const poster = String(node.poster || '').replace(/^.*\//, '/'); if (f.poster && /^\/[\w-]+\.\w+$/.test(poster) && poster !== f.poster) posters.set(poster, f.poster);
+      const poster = String(node.poster || '').replace(/^.*\//, '/'); if (f.poster && /^\/[\w-]+\.\w+$/.test(poster) && poster !== f.poster) { posters.set(poster, f.poster); if (main) mainPosters.add(poster); }
     }
     for (const v of Object.values(node)) if (v && typeof v === 'object') walk(v, main);
   };
@@ -119,7 +120,7 @@ function collectNames(root) {
   for (const row of readJson(root, 'data/poster-quiz-titles.json', {}).titles || []) vote(titles, row[1], film(String(row[0])).title, 1);
   for (const [id, a] of Object.entries(readJson(root, 'data/availability.json', {}).movies || {})) vote(titles, a.title, film(id).title, 1);
   const best = map => new Map([...map].map(([ja, all]) => [ja, [...all].sort((a, b) => b[1] - a[1])[0][0]]));
-  return { titles: best(titles), people: best(people), posters, core, openings, catalog, best10 };
+  return { titles: best(titles), people: best(people), posters, mainPosters, core, openings, catalog, best10 };
 }
 
 function writeEnglishPages(root, output) {
@@ -154,9 +155,17 @@ write('js/' + f, text.replace(/(["'`])\.\.\/(data|assets|js)\//g, '$1/$2/')); ch
   if (quizTitles) write('data/poster-quiz-titles.json', JSON.stringify({ ...quizTitles, titles: quizTitles.titles.map(r => [r[0], titled(r[0]) || r[1], ...r.slice(2)]) }));
   if (quizFilms) write('data/poster-quiz-catalog.json', JSON.stringify(quizFilms, (k, v) => (v && v.tmdbId && v.title ? { ...v, title: titled(v.tmdbId) || v.title } : v)));
   const quiz = new Set(); for (const f of ['poster-quiz-catalog', 'chain-quiz-game', 'diagnosis-film-pool']) for (const m of JSON.stringify(readJson(root, `data/${f}.json`, {})).matchAll(/\/([\w-]+\.(?:jpg|png|webp))/g)) quiz.add('/' + m[1]);
-  write('data/quiz-posters.json', JSON.stringify({ posters: Object.fromEntries([...names.posters].filter(([p]) => quiz.has(p))) }));
+  /* English posters, by the first 8 characters of the file a Japanese page shows: one file for the lists people open first,
+     one each for the quizzes and rankings, and 64 small parts for everything else (js/cinelva-en.js reads them). */
+  const pairs = keep => ({ posters: Object.fromEntries([...names.posters].filter(([p]) => keep(p)).map(([ja, en]) => [ja.slice(1, 9), en.slice(1)])) });
+  const ranked = new Set(); for (const f of ['rankings', 'rankings_year', 'boxoffice', 'boxoffice-current', 'awards']) for (const m of JSON.stringify(readJson(root, `data/${f}.json`, {})).matchAll(/\/([\w-]+\.(?:jpg|png|webp))/g)) ranked.add('/' + m[1]);
+  write('data/posters.json', JSON.stringify(pairs(p => names.mainPosters.has(p))));
+  write('data/quiz-posters.json', JSON.stringify(pairs(p => quiz.has(p) && !names.mainPosters.has(p))));
+  write('data/ranking-posters.json', JSON.stringify(pairs(p => ranked.has(p) && !names.mainPosters.has(p))));
+  const parts = Array.from({ length: 64 }, () => ({})); for (const [ja, en] of names.posters) parts[ja.charCodeAt(1) * 31 + ja.charCodeAt(2) & 63][ja.slice(1, 9)] = en.slice(1);
+  parts.forEach((part, i) => write(`data/posters/${i}.json`, JSON.stringify(part)));
   const shards = Array.from({ length: 64 }, () => ({}));
-  for (const [id, f] of Object.entries(names.catalog)) if (f.overview || f.cast) shards[Number(id) % 64][id] = { t: f.title || '', ...(f.overview ? { o: f.overview } : {}), ...(f.directors ? { d: f.directors } : {}), ...(f.cast ? { c: f.cast } : {}) };
+  for (const [id, f] of Object.entries(names.catalog)) if (f.overview || f.cast) shards[Number(id) % 64][id] = { t: f.title || '', ...(f.poster ? { p: f.poster } : {}), ...(f.overview ? { o: f.overview } : {}), ...(f.directors ? { d: f.directors } : {}), ...(f.cast ? { c: f.cast } : {}) };
   shards.forEach((s, i) => write(`data/film/${i}.json`, JSON.stringify(s)));
   return { pages: pages.length, missing, names: all.size, translate: engine.translate, html: h => translateHtml(h, engine.translate, changed), film: id => names.catalog[id] || names.best10[id] || {} };
 }

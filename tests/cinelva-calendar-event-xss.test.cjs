@@ -66,7 +66,7 @@ test('festival detail escapes labels and only activates credential-free HTTPS UR
     return nodes.get(selector);
   };
   const context = {
-    theaterExpanded: false, festivalAwardOrg: () => '', $, showModal() {},
+    theaterExpanded: false, synopsisMissing: () => false, festivalAwardOrg: () => '', $, showModal() {},
     URL, encodeURIComponent,
   };
   vm.runInNewContext(functionSource('esc') + '\n' + functionSource('safeCalendarUrl') + '\n' + functionSource('openMovie') + `\n;openMovie({event:'festival',title:'<svg onload=alert(1)>',service:'<b>イベント</b>',venue:'<img src=x onerror=alert(2)>',overview:'<i>説明</i>',date:'2026-10-20',visual_url:'javascript:alert(3)',trailer_url:'https://user:pass@example.test/trailer',source_url:'javascript:alert(4)'});`, context);

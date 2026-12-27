@@ -29,7 +29,7 @@ module.exports = {
       // One sort choice is no choice: the row shows only once the visitor has ratings to sort by.
       ['</style><meta property="og:image"', '.qpSort:has([data-sort="mine"][hidden]){display:none}</style><script src="js/best10-en.js?v=20261224"></script><meta property="og:image"'],
       [' <form class="gSearchForm" action="search.html" method="get">\n  <input class="gSearch" name="search" type="search" placeholder="映画・監督・俳優" autocomplete="off" aria-label="作品・監督・キャストを検索">\n  <button class="gSearchBtn" type="submit" aria-label="検索">⌕</button>\n </form>\n', ''],
-      ['<a class="gLang" href="/en/my-best10" hreflang="en" lang="en" aria-label="English version">EN</a>', '<a class="gLang" href="/my-best10" hreflang="ja" lang="ja" aria-label="日本語版">日本語</a>'.replace('aria-label="日本語版"', 'aria-label="Japanese version"')],
+      ['<a class="gLang" href="/en/my-best10" hreflang="en" lang="en" aria-label="English version" title="View in English">', '<a class="gLang" href="/my-best10" hreflang="ja" lang="ja" aria-label="Japanese version" title="View in Japanese">'],
       ['<a class="gBrand" href="index.html"', '<a class="gBrand" href="/en/"'],
       ['aria-label="メニュー"', 'aria-label="Menu"'], ['aria-label="閉じる"', 'aria-label="Close"'],
       [`  <div class="gDrawerGroup">見つける</div>
@@ -106,7 +106,7 @@ module.exports = {
       YEAR_TITLE, EMPTY_IMAGE, IMAGE_LABEL,
       ["new Intl.Segmenter('ja',", "new Intl.Segmenter('en',"],
       ["'https://cinelva.app/best10'", "'https://cinelva.app/en/my-best10'"],
-      ['#映画ベスト10 #Cinelva', '#MyBest10 #Cinelva'], ["year+'年の映画 My Best 10'", "'My Best 10 Movies of '+year"], ["'映画 All-Time Best 10'", "'My All-Time Best 10 Movies'"], ["'映画 My Best 10'", "'My Best 10 Movies'"],
+      ["'\\n#'+(year?year+'年':'')+'映画ベスト10 #Cinelva'", "'\\n#MyBest10 #Cinelva'"], ["year+'年の映画 My Best 10'", "'My Best 10 Movies of '+year"], ["'映画 All-Time Best 10'", "'My All-Time Best 10 Movies'"], ["'映画 My Best 10'", "'My Best 10 Movies'"],
       ['画像を準備中です。少し待ってからもう一度押してください。', 'Your image is still loading. Please try again in a moment.'], ['画像を準備中です。少し待ってからお試しください。', 'Your image is still loading. Please try again in a moment.'],
       ['Xを選ぶと、画像付きで投稿できます。', 'Choose X to post with your image.'], ['投稿したいアプリを選ぶと、画像付きで投稿できます。', 'Choose an app to post with your image.'], ['キャプションをコピーしました。Instagramの投稿画面で貼り付けてください。', 'Caption copied. Paste it into your Instagram post.'], ['Instagramを選んで投稿してください。', 'Choose Instagram to post.'],
       ['共有できませんでした。「写真に保存」から保存して投稿してください。', 'Sharing did not work. Use “Save to Photos”, then post the saved image.'], ["'（投稿文もコピー済み）'", "' (text copied too)'"], ["'（キャプションもコピー済み）'", "' (caption copied too)'"], ["'画像を保存しました'", "'Image saved'"],

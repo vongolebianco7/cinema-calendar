@@ -51,7 +51,7 @@ html[data-theme="light"] .gTop a>span { color:var(--text)!important; }
 }
 .cinelvaTheme select {
   width:auto; min-width:0; max-width:100%; min-height:44px; margin:0;
-  padding:8px 10px; border:1px solid var(--line,#363636); border-radius:8px;
+  padding:8px 8px; border:1px solid var(--line,#363636); border-radius:8px;
   background:var(--panel,#151515); color:inherit; font:inherit;
 }
 .cinelvaTheme select:focus-visible { outline:3px solid var(--accent,#ef3f3f); outline-offset:3px; }
@@ -59,7 +59,7 @@ html[data-theme="light"] .gTop a>span { color:var(--text)!important; }
 
 html[data-theme="light"] body :is(button,input,select,textarea) { background:var(--panel2)!important; color:var(--text)!important; border-color:var(--line)!important; }
 html[data-theme="light"] body :is(.chip.active,.preset.active,.expTab.active,.dateBtn.active,.formatFilter.active) { background:var(--text)!important; color:var(--bg)!important; }
-html[data-theme="light"] .gBrandImage { background:transparent; border-radius:5px; }
+html[data-theme="light"] .gBrandImage { background:transparent; border-radius:4px; }
 html[data-theme="light"] :is(.gSearchBtn,.gMenuBtn,.gDrawerClose,.drawerClose,.menuBtn) {
   background:transparent!important;color:#171717!important;border-color:transparent!important;
 }
@@ -113,15 +113,15 @@ html[data-theme="light"] .gDrawerHead .gBrandWord {color:#1c1d1f!important}
 
 /* iOS Safari zooms the entire viewport when a focused form control has text below 16px.
    Keep native pinch zoom enabled; only normalize form control font size on touch phones. */
-@media (hover:none) and (pointer:coarse) and (max-width:767px) {
+@media (hover:none) and (pointer:coarse) and (max-width:599px) {
   html :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),textarea,select) {
     font-size:16px!important;
   }
 }
 
-.cinelvaSourcesLink{display:block;margin:14px 0;padding:8px 0;font-size:13px;line-height:1.5;color:inherit;overflow-wrap:anywhere}
+.cinelvaSourcesLink{display:block;margin:16px 0;padding:8px 0;font-size:13px;line-height:1.5;color:inherit;overflow-wrap:anywhere}
 /* Rarely used drawer entries: smaller and muted so they do not read as primary menu items. */
-html body .gDrawer>a[href$="feedback.html"],html body .gDrawer>a[href$="terms.html"],html body .gDrawer>a.cinelvaSourcesLink{display:flex;align-items:center;min-height:40px;margin:0;padding:6px 4px;border:0;font-size:13px;font-weight:500;color:#a9afb8!important}
+html body .gDrawer>a[href$="feedback.html"],html body .gDrawer>a[href$="terms.html"],html body .gDrawer>a.cinelvaSourcesLink{display:flex;align-items:center;min-height:40px;margin:0;padding:8px 4px;border:0;font-size:13px;font-weight:500;color:#a9afb8!important}
 html body .gDrawer>a[href$="feedback.html"]{margin-top:16px}
 html[data-theme="light"] body .gDrawer>a[href$="feedback.html"],html[data-theme="light"] body .gDrawer>a[href$="terms.html"],html[data-theme="light"] body .gDrawer>a.cinelvaSourcesLink{color:#5c5e57!important}
 
@@ -145,8 +145,8 @@ html[data-theme="light"] :is(.movieGridSort label,#summaryView .cs-donut-global-
 /* A cinema directory is not a three-column movie-poster list. */
 body:has(.theaterTools) #grid.grid { grid-template-columns:repeat(3,minmax(0,1fr))!important; }
 body:has(.theaterTools) #grid>:is(.empty,.tableHint,.theaterTableWrap) { grid-column:1/-1; }
-@media(max-width:720px) { body:has(.theaterTools) #grid.grid { grid-template-columns:repeat(2,minmax(0,1fr))!important; } }
-@media(max-width:520px) { body:has(.theaterTools) #grid.grid { grid-template-columns:1fr!important; } }
+@media(max-width:599px) { body:has(.theaterTools) #grid.grid { grid-template-columns:repeat(2,minmax(0,1fr))!important; } }
+@media(max-width:599px) { body:has(.theaterTools) #grid.grid { grid-template-columns:1fr!important; } }
 
 /* Active director details retain readable text on the selected light surface. */
 html[data-theme="light"] #directorsView .director-filmography {
@@ -173,7 +173,7 @@ html[data-theme] #directorsView .director-film-poster:has(.poster span:not([hidd
 }
 html[data-theme] #directorsView .director-film-poster .poster span { color:var(--ink)!important; }
 html[data-theme] #directorsView #directorCollectionSort {
-  -webkit-appearance:none;appearance:none;background:var(--panel)!important;color:var(--ink)!important;padding-right:28px!important;
+  -webkit-appearance:none;appearance:none;background:var(--panel)!important;color:var(--ink)!important;padding-right:24px!important;
 }
 #directorsView .director-sort-bar { position:relative; }
 #directorsView .director-sort-bar::after {
@@ -191,7 +191,7 @@ html[data-theme="dark"] #directorsView .cinelva-rating-actions { --cinelva-bookm
 /* Keep the standalone TMDB line only when shared review controls cannot mount. */
 #grid .cinelva-rate-wrap:has(> .cinelva-rating-controls) > .card[data-i] > .body > .score { display:none; }
 .cinelva-rate-dialog #cinelvaRateDelete {
-  justify-self:start;min-height:44px;padding:8px 10px;
+  justify-self:start;min-height:44px;padding:8px 8px;
   background:transparent;color:inherit;border:1px solid currentColor;border-radius:8px;
 }
 .cinelva-rate-dialog #cinelvaRateDelete[hidden] { display:none!important; }
@@ -241,9 +241,9 @@ html[data-theme="light"] :is(.outdoorFilmItem,.outdoorFilmPlaceholder) {
 }
 
 /* Calendar navigation uses a quiet underline instead of nested red rectangles. */
-body .modeTabs{gap:18px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+body .modeTabs{gap:16px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 body .modeTabs .modeTab{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;color:var(--muted)!important;padding:12px 2px!important;line-height:1.4;white-space:nowrap}
-body .modeTabs .modeTab.active{background:transparent!important;color:var(--text)!important;box-shadow:inset 0 -2px 0 #b18e60!important;font-weight:750}
+body .modeTabs .modeTab.active{background:transparent!important;color:var(--text)!important;box-shadow:inset 0 -2px 0 #b18e60!important;font-weight:700}
 body .modeTabs .modeTab:focus-visible{outline:2px solid #b18e60;outline-offset:2px}
 /* Equal grid-row card heights keep every shared review region on the baseline. */
 body .streamingWeekMovies>.streamMovie,body .tvWeekMovies>.tvMovie{display:flex!important;flex-direction:column;min-width:0;height:100%;box-sizing:border-box}
@@ -260,9 +260,9 @@ body .cinelva-rate-wrap>.cinelva-rating-controls,body .cinelva-discover-review-w
 
 /* Shared brand typography, independent of the current page. */
 body .gTop .gBrand .gBrandWord,body .gDrawerHead .gBrand .gBrandWord{
- font:600 21px/1 Georgia,"Times New Roman",serif!important;letter-spacing:-.045em!important;white-space:nowrap
+ font:600 22px/1 Georgia,"Times New Roman",serif!important;letter-spacing:-.045em!important;white-space:nowrap
 }
-@media(max-width:370px){body .gTop .gBrand .gBrandWord,body .gDrawerHead .gBrand .gBrandWord{font-size:18px!important}}
+@media(max-width:374px){body .gTop .gBrand .gBrandWord,body .gDrawerHead .gBrand .gBrandWord{font-size:17px!important}}
 /* Watched films: no background band (it cut the buttons in half). The MY
    score is shown in bold dark gold and the eye button is filled as a whole. */
 html[data-theme="light"] .cinelva-rating-controls.is-watched .cinelva-rating-personal :is(.rating-caption,.rating-value){
@@ -277,7 +277,7 @@ html[data-theme="light"] .cinelva-rating-controls.is-watched .cinelva-rating-act
 html[data-theme="dark"] .cinelva-rating-controls.is-watched .cinelva-rating-personal,
 html[data-theme="dark"] .cinelva-rating-controls.is-watched .cinelva-rating-personal :is(.rating-caption,.rating-value),
 html[data-theme="dark"] .cinelva-rating-controls.is-watched .cinelva-rating-actions .cinelva-rate-button.is-watched{color:#f3c84e!important}
-html body .cinelva-rating-controls-no-gauge .rating-caption{font-size:10px!important;letter-spacing:0!important;white-space:nowrap!important}
+html body .cinelva-rating-controls-no-gauge .rating-caption{font-size:11px!important;letter-spacing:0!important;white-space:nowrap!important}
 html[data-theme="light"] #list .item{background:var(--panel)!important;border-color:var(--line)!important;color:var(--text)!important}
 html[data-theme="light"] #list .item :is(b,a){color:var(--text)!important}
 html[data-theme] #list .compactMovieMeta,html[data-theme] #list .directorName{color:var(--muted)!important}
@@ -286,8 +286,8 @@ html[data-theme="light"] :is(.candidateCard,.candidateShelf){background:var(--pa
 html[data-theme="light"] :is(.candidateHead,.candidateCard b,.movieEditPanel label){color:var(--text)!important}
 html[data-theme="light"] :is(.templateHint,.completionHint){color:var(--muted)!important}
 /* Five phone columns cannot fit a label, score and action without crushing text. */
-@media(max-width:600px){#summaryView #csTop.cs-posters{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px 8px!important}}
-@media(max-width:360px){#summaryView #csTop.cs-posters{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:599px){#summaryView #csTop.cs-posters{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px 8px!important}}
+@media(max-width:374px){#summaryView #csTop.cs-posters{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 /* Keep the poster fallback label readable when an outdoor film has no artwork. */
 html[data-theme="dark"] .outdoorFilmPlaceholder{color:#aaa}
 
@@ -308,11 +308,11 @@ html[data-theme="light"] #detail .formatCompactRecommended {
 }
 
 /* One explicit best-fit marker, including on cards below the four-star threshold. */
-.formatCompactRecommended{display:inline-flex;align-items:center;justify-content:center;margin:3px 0 0;padding:2px 6px;border:1px solid #9b7930;border-radius:999px;background:#f0e4be;color:#3d321a;font-size:12px;font-style:normal;font-weight:800;line-height:1.35}
+.formatCompactRecommended{display:inline-flex;align-items:center;justify-content:center;margin:4px 0 0;padding:2px 8px;border:1px solid #9b7930;border-radius:999px;background:#f0e4be;color:#3d321a;font-size:12px;font-style:normal;font-weight:700;line-height:1.35}
 .formatCompact.recommended{border:2px solid #d6ae56!important;box-shadow:0 0 0 2px #d6ae5633}
 
 /* One verified movie/date card can retain every announced streaming service. */
-.streamMovieServices{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+.streamMovieServices{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .streamMovieServices .streamMovieService{margin-top:0}
 
 /* ── Shared typography scale (2026-12-02) ─────────────────────────────
@@ -323,9 +323,9 @@ html body :is(h1,h2,h3):not(#cinelva-type):not(.art *){
   font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Yu Gothic",Meiryo,sans-serif!important;
   letter-spacing:0!important;
 }
-html body h1:not(#cinelva-type):not(.art *){font-size:26px!important;font-weight:800!important;line-height:1.3!important}
-html body h2:not(#cinelva-type):not(.art *){font-size:20px!important;font-weight:800!important;line-height:1.4!important}
-html body h3:not(#cinelva-type):not(.art *){font-size:16px!important;font-weight:800!important;line-height:1.45!important}
+html body h1:not(#cinelva-type):not(.art *){font-size:28px!important;font-weight:700!important;line-height:1.3!important}
+html body h2:not(#cinelva-type):not(.art *){font-size:20px!important;font-weight:700!important;line-height:1.4!important}
+html body h3:not(#cinelva-type):not(.art *){font-size:16px!important;font-weight:700!important;line-height:1.45!important}
 
 /* Legibility and tap targets (2026-12-03): card rating text 11-12px (was 9-10px), controls closer to 40px touch size. */
 html body .cinelva-rating-controls.cinelva-rating-controls-no-gauge .rating-caption,html body .cinelva-rating-controls.cinelva-rating-controls-no-gauge .rating-label{font-size:11px!important;letter-spacing:-.2px!important}
@@ -336,21 +336,21 @@ html body .gSearchBtn{width:40px!important}
 
 /* Unified site header (all pages share one markup; this block wins over per-page header CSS) */
 html body .gTop{position:sticky;top:0;z-index:90;border-bottom:1px solid rgba(128,128,128,.28)}
-html body .gTop .gNav{display:flex;align-items:center;gap:12px;max-width:1180px;height:62px;margin:0 auto;padding:0 18px}
+html body .gTop .gNav{display:flex;align-items:center;gap:12px;max-width:1180px;height:62px;margin:0 auto;padding:0 16px}
 html body .gTop .gBrand{display:flex;align-items:center;flex:0 0 auto;min-height:44px;text-decoration:none}
-html body .gTop .gSearchForm{display:flex;align-items:center;margin-left:auto;width:min(360px,42vw);height:38px;border-radius:19px;overflow:hidden}
-html body .gTop .gSearch{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;padding:0 4px 0 14px;font:inherit;font-size:13px;border-radius:0}
-html body .gTop .gSearchBtn{display:grid;place-items:center;width:42px;height:100%;border:0;background:transparent;font-size:19px}
+html body .gTop .gSearchForm{display:flex;align-items:center;margin-left:auto;width:min(360px,42vw);height:38px;border-radius:16px;overflow:hidden}
+html body .gTop .gSearch{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;padding:0 4px 0 16px;font:inherit;font-size:13px;border-radius:0}
+html body .gTop .gSearchBtn{display:grid;place-items:center;width:42px;height:100%;border:0;background:transparent;font-size:20px}
 html body .gTop .gMenuBtn{display:grid;place-items:center;flex:0 0 auto;width:44px;height:44px;border:0;background:transparent;padding:0;font-size:0}
 html body .gMenuLines,html body .gMenuLines:before,html body .gMenuLines:after{display:block;width:19px;height:1.5px;background:currentColor;content:""}
 html body .gMenuLines{position:relative}
 html body .gMenuLines:before{position:absolute;top:-6px}
 html body .gMenuLines:after{position:absolute;top:6px}
 html body .gDrawerClose{width:44px;height:44px;border:0;border-radius:50%}
-@media(max-width:600px){
- html body .gTop .gNav{height:58px;gap:8px;padding:0 10px 0 12px}
+@media(max-width:599px){
+ html body .gTop .gNav{height:58px;gap:8px;padding:0 8px 0 12px}
  html body .gTop .gSearchForm{flex:1;width:auto;min-width:0;height:38px}
- html body .gTop .gSearch{font-size:12px;padding-left:10px}
+ html body .gTop .gSearch{font-size:12px;padding-left:8px}
 }
 
 /* Touch targets: grow the hit area, not the artwork. */
@@ -361,7 +361,7 @@ html body .gDrawerClose{width:44px;height:44px;border:0;border-radius:50%}
  .cinelva-rating-controls-no-gauge>:is(.cinelva-rate-button,.cinelva-bookmark-button)::after{content:"";position:absolute;inset:-3px -10px}
  .cy-day{position:relative}.cy-day::after{content:"";position:absolute;inset:-2px}
  :is(.preset,.availabilityTab,.formatFilter){min-height:44px}
- :is(.back,.sourceLink,.revivalEditorialLink,.experienceCta){display:inline-block;padding-block:11px}
+ :is(.back,.sourceLink,.revivalEditorialLink,.experienceCta){display:inline-block;padding-block:12px}
  a[href$="credits.html"]{display:inline-block;padding-block:12px}
 }
 
@@ -375,24 +375,24 @@ html body .gDrawerMask{position:fixed;inset:0;background:#0009;z-index:98;displa
 html body .gDrawerMask.show{display:block}
 html body .gDrawer{position:fixed;top:0;right:0;height:100dvh;width:min(320px,84vw);overflow-y:auto;z-index:99;transform:translateX(100%);transition:transform .22s ease;padding:20px;visibility:hidden}
 html body .gDrawer.show{transform:translateX(0);visibility:visible}
-html body .gDrawerHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
-html body .gDrawer>a{display:block;text-decoration:none;font-size:17px;font-weight:750;padding:14px 4px;border-bottom:1px solid rgba(128,128,128,.3)}
+html body .gDrawerHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+html body .gDrawer>a{display:block;text-decoration:none;font-size:17px;font-weight:700;padding:16px 4px;border-bottom:1px solid rgba(128,128,128,.3)}
 .gDrawer{background:#111318;color:#f2f2f2}
 .gDrawer>a{color:#f2f2f2}
 .gDrawerClose{background:#1b1d22;color:#f2f2f2}
 
 /* Header geometry shared by every page (mirrors the home page, which is the reference). */
 html body .gTop .gNav{height:58px!important;gap:8px!important}
-html body .gTop .gBrand{gap:5px!important;display:inline-flex!important;align-items:center!important;line-height:1!important}
+html body .gTop .gBrand{gap:4px!important;display:inline-flex!important;align-items:center!important;line-height:1!important}
 html body .gTop .gBrandImage{width:33px!important;height:33px!important;object-fit:contain!important;flex:none}
 html body .gTop .gMenuBtn{width:44px!important;height:44px!important}
 html body .gTop .gSearch{height:38px!important}
-@media(max-width:430px){html body .gTop .gNav{height:56px!important}}
-@media(max-width:370px){html body .gTop .gBrandImage{width:29px!important;height:29px!important}html body .gTop .gBrandWord{font-size:18px}}
+@media(max-width:599px){html body .gTop .gNav{height:56px!important}}
+@media(max-width:374px){html body .gTop .gBrandImage{width:29px!important;height:29px!important}html body .gTop .gBrandWord{font-size:17px}}
 html body .gTop .gMenuBtn{flex:0 0 44px!important}
 html body .gTop .gSearchBtn{width:40px!important;padding:0!important;flex:0 0 40px}
-html body .gTop .gBrand .gBrandWord,html body .gDrawerHead .gBrand .gBrandWord{color:#f2dfbb;font:600 21px/1 Georgia,"Times New Roman",serif;letter-spacing:-.045em;white-space:nowrap}
-@media(max-width:370px){html body .gTop .gBrand .gBrandWord,html body .gDrawerHead .gBrand .gBrandWord{font-size:18px}}
+html body .gTop .gBrand .gBrandWord,html body .gDrawerHead .gBrand .gBrandWord{color:#f2dfbb;font:600 22px/1 Georgia,"Times New Roman",serif;letter-spacing:-.045em;white-space:nowrap}
+@media(max-width:374px){html body .gTop .gBrand .gBrandWord,html body .gDrawerHead .gBrand .gBrandWord{font-size:17px}}
 
 /* ==========================================================================
    Cinelva wordmark: the ONE definition of its font and color.
@@ -417,7 +417,7 @@ html body .feedbackBrand{
   -webkit-text-stroke:0!important;
   text-shadow:none!important;
   font-family:Georgia,"Times New Roman",serif!important;
-  font-size:21px!important;
+  font-size:22px!important;
   font-weight:600!important;
   line-height:1!important;
   letter-spacing:-.045em!important;
@@ -427,7 +427,7 @@ html body .feedbackBrand{
 html body .formatCompactRecommended{color:#3d321a!important;-webkit-text-fill-color:#3d321a!important}
 
 html body .gDrawerGroup{margin:20px 0 4px;padding:0 4px;font-size:12px;font-weight:700;letter-spacing:.08em;color:#a9afb8}
-html body .gDrawerHead+.gDrawerGroup{margin-top:10px}
+html body .gDrawerHead+.gDrawerGroup{margin-top:8px}
 html[data-theme="light"] body .gDrawerGroup{color:#5c5e57}
 
 body .modeTabs{display:flex}
@@ -442,7 +442,7 @@ html[data-theme=light] body :is(.cinelvaLegalFooter,footer.small,#publicVersion,
 html[data-theme=light] body :is(.cinelvaLegalFooter,footer.small) a{color:#1f5fae!important}
 html[data-theme=dark] body .cinelvaLegalFooter{color:#a3a9b3!important}
 /* 記録・観たいのアイコンは見た目を変えずに、指で押せる範囲だけ広げる */
-@media (max-width:760px){
+@media (max-width:599px){
   .cinelva-rate-button,.cinelva-bookmark-button{position:relative}
   .cinelva-rate-button::before,.cinelva-bookmark-button::before{content:"";position:absolute;inset:-9px -10px 0}
   .cinelva-bookmark-button::before{inset:0 -10px -9px}
@@ -457,3 +457,53 @@ html body .sdTab.on::after{background:currentColor}
 html body .sdChoice.on:not(#_){border-color:var(--text,currentColor)!important;background:transparent!important;box-shadow:inset 0 0 0 1px var(--text,currentColor)!important}
 html body #summaryView .cs-donut-global-mode button[aria-pressed="true"]{background:var(--ink)!important;color:var(--page)!important;border-color:var(--ink)!important}
 html body .tabs .tab[aria-selected="true"]:not(#_){color:var(--ink)!important;border-color:var(--ink)!important}
+
+/* ==== Design system: docs/design-system.md. Every value in the site sits on these scales; scripts/apply_design_scale.py --check
+   and tests/cinelva-design-system.test.cjs keep it that way. ==== */
+:root{
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;--space-16:64px;
+  --type-caption-2:11px;--type-caption-1:12px;--type-footnote:13px;--type-subhead:15px;--type-callout:16px;--type-body:17px;--type-title-3:20px;--type-title-2:22px;--type-title-1:28px;--type-large:34px;
+  --radius-s:4px;--radius-m:8px;--radius-l:12px;--radius-xl:16px;--radius-pill:999px;
+  --gutter:16px;--target:44px;--content:1180px;
+}
+@media(min-width:600px){:root{--gutter:24px}}
+/* Grid: the header, the page and its title share one left and right edge. */
+@media(max-width:599px){
+  html body .gTop .gNav:not(#_){padding:0 var(--gutter)!important}
+  html body .gTop .gMenuBtn:not(#_){margin-right:-12px}
+  html body main:not(#_):is(:has(#rankPicks),:has(#quickPicker),:has(#days),:has(.specialArt),.backupMain){padding-left:var(--gutter)!important;padding-right:var(--gutter)!important}
+}
+/* Touch targets: 44px. Compact chips keep their look and grow only the area that answers to a finger. */
+html body .gTop .gSearchForm:not(#_){height:44px!important}
+html body .gTop :is(.gSearch,.gSearchBtn):not(#_){height:100%!important;min-height:42px!important}
+html body .modeTabs .modeTab:not(#_){min-height:44px;display:inline-flex;align-items:center}
+html body :is(.sfxGuide,#prev,#next,.recordAction>button,.wnSelect,.qpYear,#csPeriod,#discountNext,#discountPrev,#discountSort,#apply,.close,.recordUtilities>summary,.searchRecent>button,.filters>button,.fgMore,.cinelvaSourcesLink,.backupBrand):not(#_){min-height:44px}
+html body :is(#prev,#next,.close):not(#_){min-width:44px}
+html body :is(.fgMore,.cinelvaSourcesLink,.sfxGuide,.backupBrand):not(#_){display:inline-flex;align-items:center}
+html body :is(#chips .chip,.wnKind,.viewSeg>button,.formatTryChip,.qpSort button,.cs-donut-global-mode button,.qpExpand,.posterQuizButton,.detailExtLinks a,.sfxLinks>a,.wpTitle,.wpHeroTitle,.best10Backup a,.wnServices):not(#_){position:relative}
+html body :is(#chips .chip,.wnKind,.viewSeg>button,.formatTryChip,.qpSort button,.cs-donut-global-mode button,.qpExpand,.posterQuizButton,.detailExtLinks a,.sfxLinks>a,.wpTitle,.best10Backup a):not(#_)::after{content:"";position:absolute;inset:-6px 0}
+html body #chips:not(#_){padding-block:8px}
+/* Secondary links and table cells inside dense cards: 24px, the WCAG 2.2 AA minimum. */
+html body :is(.awardSourceLink,.fgSrc,.rangeBar):not(#_){min-height:24px}
+/* One visible focus ring everywhere. */
+html body :is(a,button,select,input,textarea,summary,[tabindex="0"]):focus-visible{outline:2px solid var(--text,currentColor);outline-offset:2px}
+/* Contrast: text 4.5:1, large text 3:1, in both themes. */
+html body .awardPosterPlaceholder:not(#_){color:#a9adb3!important}
+html body .tvMovieChannel:not(#_){background-image:linear-gradient(#00000052,#00000052)!important}
+html body #discounts .discountDetailButton:not(#_){color:var(--text)!important}
+html body .festivalDate.dim:not(#_){opacity:1;color:var(--muted)!important}
+html body .sfxAbout>span:not(#_){color:var(--muted)!important;opacity:1!important}
+html body #summaryView .cs-number:not(#_){opacity:1}
+html body #seg>span[data-state=""]:not(#_){color:var(--text)}html body #seg>span[data-state="current"]:not(#_){color:var(--bg)!important}
+html body #apply.apply:not(#_){background:#b52e38!important;color:#fff!important}
+html[data-theme="light"] body :is(.festivalDate.saturday:not(.dim),#weekdays>:nth-child(6)):not(#_){color:#1762b3!important}
+html[data-theme="light"] body :is(.festivalDate.sunday:not(.dim),.festivalDate.holiday:not(.dim),#weekdays>:nth-child(7)):not(#_){color:#b52e38!important}
+html[data-theme="light"] body :is(.discountPriceValue,.heatHead:not(.heatSelected) .heatTag):not(#_){color:#7a5a10!important}
+html[data-theme="light"] .fgLine[data-base]{--band:#875d00}html[data-theme="light"] .fgLine[data-base="service"]{--band:#1c6aa8}html[data-theme="light"] .fgLine[data-base="late"]{--band:#7048b6}
+html:not([data-theme="light"]) .fgLine[data-base="late"]{--band:#a98be0}
+html[data-theme="light"] #detail .links a:not(#_){color:var(--text)!important}
+html body .tvMovieDate:not(#_){color:var(--text)!important}
+/* The box-office list is rows with bars, never poster columns: one column on a phone, two from 900px. */
+html body #grid.rankGrid.boxBars:not(#_){grid-template-columns:minmax(0,1fr)!important}
+@media(min-width:900px){html body #grid.rankGrid.boxBars:not(#_){grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:var(--space-6)!important;max-width:none}}
+html body #grid.boxBars :is([data-rank-review],.cinelva-rate-inline) a:not(#_){letter-spacing:-.04em}

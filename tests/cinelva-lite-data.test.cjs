@@ -79,3 +79,21 @@ test('the static build writes the calendar copy',()=>{
  assert.ok(fs.statSync(path.join(out,'data','availability-calendar.json')).size<fs.statSync(path.join(out,'data','availability-lite.json')).size/3);
  for(const [id,entry] of Object.entries(calendar.movies))assert.deepEqual(entry,lite.movies[id]);
 });
+
+test('the list copies keep every film in order and synopses return to the same film',()=>{
+ const {moviesList,movieSynopses,theatricalRecent}=require('../scripts/build-lite-data.cjs');
+ const full=read('movies.json'),list=moviesList(full),synopses=movieSynopses(full);
+ assert.equal(list.movies.length,full.movies.length);assert.equal(synopses.synopses.length,full.movies.length);
+ assert.equal(synopses.generated_at,list.generated_at,'the page only joins copies from the same deploy');
+ full.movies.forEach((movie,i)=>{
+  const row=list.movies[i];
+  assert.equal(row.overview,undefined);assert.equal(Boolean(row.has_overview),Boolean(movie.overview));
+  assert.equal(synopses.synopses[i]||'',movie.overview||'');
+  for(const key of ['id','tmdbId','tmdb_id','title','date','event','service','poster','score','votes','cast','director','keywords','source_url'])assert.deepEqual(row[key],movie[key]);
+ });
+ // discover.html and the weekend pick read theatrical rows from the same list.
+ const key=m=>[m.id,m.title,m.date].join('|');
+ assert.deepEqual(list.movies.filter(m=>m.event==='theatrical').map(key).sort(),read('theatrical.json').movies.map(key).sort());
+ const now=Date.parse('2026-12-27'),rows=[['2026-12-01',300],['2026-10-20',900],['2026-09-01',900],['2026-12-01',299]].map(([date,votes])=>({service:'劇場公開',date,votes}));
+ assert.deepEqual(theatricalRecent({movies:rows},now).movies,rows.slice(0,2));
+});

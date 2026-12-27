@@ -53,7 +53,7 @@
    'loaded            '+ms(nav.loadEventEnd)
   ].concat(slow.map(function(r){return 'last: '+r.name.replace(/^https?:\/\/[^/]+\//,'').slice(0,34)+' '+ms(r.responseEnd)}));
   if(!box){box=document.createElement('pre');box.id='cinelvaPerf';
-   box.style.cssText='position:fixed;left:6px;right:6px;bottom:6px;z-index:2147483647;margin:0;max-height:45vh;overflow:auto;padding:8px 10px;border-radius:8px;background:rgba(0,0,0,.88);color:#9f9;font:11px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all';
+   box.style.cssText='position:fixed;left:6px;right:6px;bottom:6px;z-index:2147483647;margin:0;max-height:45vh;overflow:auto;padding:8px 8px;border-radius:8px;background:rgba(0,0,0,.88);color:#9f9;font:11px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all';
    box.addEventListener('click',function(){box.remove()});document.body.appendChild(box)}
   box.textContent=lines.join('\n')+'\n(tap to close)';
  }

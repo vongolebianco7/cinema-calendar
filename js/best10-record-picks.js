@@ -35,9 +35,9 @@
      saved, the same box becomes the one next step: keep these films, then rate them. */
   const style=el('style',{textContent:
     '#best10Record:not(.isNext)>button{order:1}#best10Record:not(.isNext)>a{order:2}'+
-    '#best10Record.isNext{background:var(--panel,#fff);color:var(--ink,#1f1d19);border:2px solid currentColor;padding:18px 16px;gap:12px;font-size:16px;scroll-margin:80px}'+
+    '#best10Record.isNext{background:var(--panel,#fff);color:var(--ink,#1f1d19);border:2px solid currentColor;padding:16px 16px;gap:12px;font-size:16px;scroll-margin:80px}'+
     '#best10Record.isNext>b{font-size:20px;line-height:1.4}'+
-    '#best10Record button,#best10Record .best10NextLink{box-sizing:border-box;display:block;min-height:48px;width:100%;border:0;border-radius:12px;background:#f5f0e8;color:#1f1d19;font-weight:800;font-size:15px}'+
+    '#best10Record button,#best10Record .best10NextLink{box-sizing:border-box;display:block;min-height:48px;width:100%;border:0;border-radius:12px;background:#f5f0e8;color:#1f1d19;font-weight:700;font-size:15px}'+
     '#best10Record.isNext button,#best10Record.isNext .best10NextLink{min-height:52px;background:var(--ink,#1f1d19);color:var(--panel,#fff);font-size:16px;text-align:center;line-height:52px;text-decoration:none;padding:0 12px}'+
     '#best10Record.isNext button.primary,#best10Record.isNext a.best10NextLink{background:var(--ink,#1f1d19)!important;color:var(--panel,#fff)!important}'+
     '#best10Record.isNext button:disabled{opacity:.45}'+

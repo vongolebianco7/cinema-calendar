@@ -18,7 +18,7 @@ test('the font choices stay distinct and the retired serif renders as the sans',
 });
 test('My Best 10 cache-busts the updated typography renderer',()=>{
  const html=fs.readFileSync('my-best10.html','utf8');
- assert.match(html,/js\/my-cinemap-art\.js\?v=20261224-count/);
+ assert.match(html,/js\/my-cinemap-art\.js\?v=20261227-ds/);
 });
 test('cinema ranking uses larger numbers, clipped star shapes, and the original black emblem',()=>{
  const art=fs.readFileSync('js/my-cinemap-art.js','utf8'),templates=fs.readFileSync('js/my-cinemap-cinema-templates.js','utf8');
@@ -92,7 +92,7 @@ test('My Best 10 candidate cards fit a horizontal mobile scroller',()=>{
  assert.match(css,/#list\{[^}]*overflow-x:auto/);
  assert.match(css,/#list>\.item\{[^}]*flex:0 0/);
  assert.match(css,/#list>\.item \.move\{[^}]*display:flex/);
- assert.match(css,/@media\(max-width:600px\)/);
+ assert.match(css,/@media\(max-width:599px\)/);
  assert.match(css,/\.results\{max-height:min\(62vh,560px\)\}/);
 });
 for(const theme of ['minimal','noir','cinema-projector','cinema-theater','cinema-archive'])test(`${theme}: posters and official emblem; no year/director, including saved records`,()=>{

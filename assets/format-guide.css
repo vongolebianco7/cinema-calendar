@@ -6,64 +6,64 @@ html[data-theme="light"] .wrap{--fg-card:#ffffff;--fg-ink:#1c1d1f;--fg-sub:#4f52
 .expTabs{grid-template-columns:repeat(12,minmax(0,1fr));row-gap:4px}
 .expTab{grid-column:span 4}
 .expTab{font-size:12px}
-.fgLead{margin:8px 0 0;color:var(--fg-sub);font-size:14px;line-height:1.7}
-.fgEmpty{margin:10px 0 0;color:var(--fg-sub);font-size:14px}
-.fgUpdated{margin:18px 0 0;color:var(--fg-faint);font-size:12px}
-.fgH3{margin:26px 0 0;font-size:18px;font-weight:800}
+.fgLead{margin:8px 0 0;color:var(--fg-sub);font-size:15px;line-height:1.7}
+.fgEmpty{margin:8px 0 0;color:var(--fg-sub);font-size:15px}
+.fgUpdated{margin:16px 0 0;color:var(--fg-faint);font-size:12px}
+.fgH3{margin:24px 0 0;font-size:17px;font-weight:700}
 .fgH3:first-child{margin-top:0}
 .fgInline{appearance:none;border:0;background:none;padding:0 0 0 4px;color:var(--fg-link);font:inherit;font-weight:700;cursor:pointer}
 
-.fgHowTo{border:1px solid var(--line);border-radius:14px;background:var(--fg-card);padding:14px 16px;margin:0 0 22px}
+.fgHowTo{border:1px solid var(--line);border-radius:12px;background:var(--fg-card);padding:16px 16px;margin:0 0 24px}
 .fgHowTo h3{margin:0;font-size:17px}
-.fgHowTo ol{margin:10px 0 0;padding-left:20px;color:var(--fg-ink);font-size:14px;line-height:1.7}
+.fgHowTo ol{margin:8px 0 0;padding-left:20px;color:var(--fg-ink);font-size:15px;line-height:1.7}
 .fgHowTo li+li{margin-top:4px}
-.fgHowTo p{margin:10px 0 0;color:var(--fg-sub);font-size:14px;line-height:1.7}
+.fgHowTo p{margin:8px 0 0;color:var(--fg-sub);font-size:15px;line-height:1.7}
 
 /* ② 劇場・座席 */
 .fgFmtLinks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-.fgFmtLinks a{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--fg-card);color:inherit;text-decoration:none}
-.fgFmtLinks b{font-size:14px}
+.fgFmtLinks a{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--fg-card);color:inherit;text-decoration:none}
+.fgFmtLinks b{font-size:15px}
 .fgFmtLinks span{font-size:13px;color:var(--fg-link);white-space:nowrap}
-.fgSeatGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:12px}
-.fgSeat{border:1px solid var(--line);border-radius:12px;background:var(--fg-card);padding:14px}
+.fgSeatGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:12px}
+.fgSeat{border:1px solid var(--line);border-radius:12px;background:var(--fg-card);padding:16px}
 .fgSeat>b{font-size:15px}
-.fgSeat p{margin:10px 0 0;color:var(--fg-sub);font-size:14px;line-height:1.6}
-.fgSeatMap{margin-top:10px}
-.fgScreen{margin:0 auto 10px;width:80%;text-align:center;font-size:12px;letter-spacing:.2em;color:var(--fg-faint);border-top:3px solid var(--fg-faint);padding-top:4px}
-.fgScreen.wide{width:100%;border-left:3px solid var(--fg-faint);border-right:3px solid var(--fg-faint);border-radius:6px 6px 0 0}
-.fgSeats{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
-.fgSeats i{aspect-ratio:1;border-radius:3px;background:var(--fg-seat)}
+.fgSeat p{margin:8px 0 0;color:var(--fg-sub);font-size:15px;line-height:1.6}
+.fgSeatMap{margin-top:8px}
+.fgScreen{margin:0 auto 8px;width:80%;text-align:center;font-size:12px;letter-spacing:.2em;color:var(--fg-faint);border-top:3px solid var(--fg-faint);padding-top:4px}
+.fgScreen.wide{width:100%;border-left:3px solid var(--fg-faint);border-right:3px solid var(--fg-faint);border-radius:8px 8px 0 0}
+.fgSeats{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.fgSeats i{aspect-ratio:1;border-radius:4px;background:var(--fg-seat)}
 .fgSeats i.on{background:var(--fg-gold)}
 
 /* ④ 料金 */
 .fgPriceList{display:grid;gap:8px;margin-top:12px}
-.fgPrice{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--fg-card)}
+.fgPrice{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:baseline;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--fg-card)}
 .fgPrice b{font-size:15px}
 .fgPrice strong{font-size:16px;color:var(--fg-gold);white-space:nowrap}
 .fgPrice span{grid-column:1/-1;font-size:13px;color:var(--fg-sub)}
-.fgCalc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--fg-card)}
-.fgCalc label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--fg-sub);font-weight:700;min-width:0}
-.fgCalc select{font:inherit;font-size:15px;padding:10px;border-radius:10px;background:var(--fg-card);color:var(--text);border:1px solid var(--line);min-width:0;width:100%}
+.fgCalc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--fg-card)}
+.fgCalc label{display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--fg-sub);font-weight:700;min-width:0}
+.fgCalc select{font:inherit;font-size:15px;padding:8px;border-radius:12px;background:var(--fg-card);color:var(--text);border:1px solid var(--line);min-width:0;width:100%}
 .fgTotal{grid-column:1/-1;display:flex;flex-direction:column;gap:2px}
 .fgTotal span{font-size:13px;color:var(--fg-sub)}
-.fgTotal strong{font-size:26px}
-.fgLinks{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.fgTotal strong{font-size:28px}
+.fgLinks{display:flex;flex-direction:column;gap:8px;margin-top:16px}
 .fgSrc{font-size:13px;color:var(--fg-link)}
 
 /* ⑥ 判定結果 */
-.fgHow{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
-.fgHow summary{font-size:14px;font-weight:700;color:var(--fg-sub);cursor:pointer}
-.fgHow p{margin:8px 0 0;color:var(--fg-sub);font-size:14px;line-height:1.7}
-.fgShare{appearance:none;display:block;width:100%;margin-top:14px;font:inherit;font-size:15px;font-weight:800;padding:12px;border-radius:12px;border:1px solid var(--fg-gold);background:transparent;color:var(--fg-gold);cursor:pointer}
+.fgHow{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.fgHow summary{font-size:15px;font-weight:700;color:var(--fg-sub);cursor:pointer}
+.fgHow p{margin:8px 0 0;color:var(--fg-sub);font-size:15px;line-height:1.7}
+.fgShare{appearance:none;display:block;width:100%;margin-top:16px;font:inherit;font-size:15px;font-weight:700;padding:12px;border-radius:12px;border:1px solid var(--fg-gold);background:transparent;color:var(--fg-gold);cursor:pointer}
 .fgShare:disabled{opacity:.6}
 
-@media(max-width:760px){
+@media(max-width:599px){
   .fgFmtLinks{grid-template-columns:1fr 1fr}
  .fgFilms{grid-template-columns:1fr}
- .expTab{padding:9px 2px}
+ .expTab{padding:8px 2px}
 }
 .fgMore{display:inline-flex;margin-top:4px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:700;color:var(--fg-link);text-decoration:none}
-@media(max-width:760px){.fgSeatGrid{grid-template-columns:1fr 1fr;gap:8px}.fgSeat{padding:12px}.fgSeat p{font-size:13px}.fgSeats{gap:2px}}
+@media(max-width:599px){.fgSeatGrid{grid-template-columns:1fr 1fr;gap:8px}.fgSeat{padding:12px}.fgSeat p{font-size:13px}.fgSeats{gap:2px}}
 
 /* ライト表示でも既存タブの見出しを読めるようにする（暗いカード上の見出し・明るい背景上の小見出し） */
 html[data-theme="light"] .ratioExactHead b,
@@ -109,17 +109,17 @@ html[data-theme="light"] .sectionSubHead h3{color:var(--text)!important}
 .ratioSlider .ratioPresets button[aria-pressed="true"]{border-color:#5bc8ff;border-width:2px}
 .ratioSlider .ratioPresets button[aria-pressed="true"]{background:#1c1d1f!important;color:#fff!important;border-color:#1c1d1f!important}
 html:not([data-theme="light"]) .ratioSlider .ratioPresets button[aria-pressed="true"]{background:#f2eee6!important;color:#111!important;border-color:#f2eee6!important}
-.ratioSlider .ratioStageValue{margin:0 0 10px}
-.ratioSlider .ratioStageValue strong{font-size:19px}
+.ratioSlider .ratioStageValue{margin:0 0 8px}
+.ratioSlider .ratioStageValue strong{font-size:20px}
 .ratioSlider .ratioStageValue span{font-size:16px;font-weight:700}
 
 /* 比較タブ: 1本のバーで画角・音響・体感を切り替える */
 .expTab,.expTab:nth-child(-n+3){grid-column:span 6}
 .ratioSlider .ratioPresets button{flex:1 1 30%;padding:0 4px}
-.fmtSense{display:flex;gap:14px;align-items:center;margin-top:14px}
-.fmtSense dl{margin:0;display:grid;gap:10px;min-width:0}
+.fmtSense{display:flex;gap:16px;align-items:center;margin-top:16px}
+.fmtSense dl{margin:0;display:grid;gap:8px;min-width:0}
 .fmtSense dt{font-size:13px;color:var(--fg-sub)}
-.fmtSense dd{margin:0;font-size:15px;font-weight:800;color:var(--text)}
+.fmtSense dd{margin:0;font-size:15px;font-weight:700;color:var(--text)}
 .fmtLinks{display:flex;flex-wrap:wrap;gap:0 12px}.fmtLinks a{display:inline-block;margin-top:12px}.fmtLinks a[hidden]{display:none}
 @keyframes fmtPing{50%{transform:scale(1.5);opacity:.55}}
 @keyframes fmtOrb{25%{left:34%;top:38%}50%{left:66%;top:40%}75%{left:85%;top:76%}}
@@ -129,61 +129,61 @@ html:not([data-theme="light"]) .ratioSlider .ratioPresets button[aria-pressed="t
 
 /* 料金のものさし */
 .fgChips{display:flex;gap:8px;margin-top:12px}
-.fgChips button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--fg-card);color:var(--text);font:inherit;font-size:13px;font-weight:800;cursor:pointer;padding:0 4px}
+.fgChips button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--fg-card);color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:0 4px}
 .fgChips button[aria-pressed="true"]{border:2px solid #3b82c4!important;background:#3b82c4!important;color:#fff!important}.fgChips button[data-base="general"][aria-pressed="true"]{border-color:#c08a14!important;background:#c08a14!important}.fgChips button[data-base="late"][aria-pressed="true"]{border-color:#8a63d2!important;background:#8a63d2!important}
-.fgRuler{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--fg-card)}
+.fgRuler{margin-top:12px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--fg-card)}
 .fgRule+.fgRule{margin-top:16px}
 .fgRuleHead,.fgNums{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .fgRuleHead b{font-size:15px}.fgRuleHead span{font-size:13px;color:var(--fg-sub)}
-.fgTrack{position:relative;height:18px;margin:6px 0 4px;border-radius:9px;background:var(--fg-seat);overflow:hidden}
-.fgTrack i{position:absolute;top:0;bottom:0;min-width:8px;border-radius:9px;transition:left .3s,width .3s}
-.fgTrack .fgBand{position:absolute;top:0;bottom:0;border-radius:999px;background:var(--band,#c08a14);transition:left .45s ease,width .45s ease,background-color .3s}.fgRuler[data-base="general"]{--band:#c08a14}.fgRuler[data-base="service"]{--band:#3b82c4}.fgRuler[data-base="late"]{--band:#8a63d2}.fgNums .fgNum{font-size:15px;font-weight:800;color:var(--band,#c08a14)}
-.fgNums span{font-size:14px;font-weight:800}
+.fgTrack{position:relative;height:18px;margin:8px 0 4px;border-radius:8px;background:var(--fg-seat);overflow:hidden}
+.fgTrack i{position:absolute;top:0;bottom:0;min-width:8px;border-radius:8px;transition:left .3s,width .3s}
+.fgTrack .fgBand{position:absolute;top:0;bottom:0;border-radius:999px;background:var(--band,#c08a14);transition:left .45s ease,width .45s ease,background-color .3s}.fgRuler[data-base="general"]{--band:#c08a14}.fgRuler[data-base="service"]{--band:#3b82c4}.fgRuler[data-base="late"]{--band:#8a63d2}.fgNums .fgNum{font-size:15px;font-weight:700;color:var(--band,#c08a14)}
+.fgNums span{font-size:15px;font-weight:700}
 .fgNums .off{color:var(--fg-link)}.fgNums .full{color:var(--fg-gold)}
-.fgAxis{position:relative;height:18px;margin-top:10px}
+.fgAxis{position:relative;height:18px;margin-top:8px}
 .fgAxis span{position:absolute;transform:translateX(-50%);font-size:12px;color:var(--fg-faint);white-space:nowrap}
 .fgAxis span:first-child{transform:none}
 /* 4D演出 */
 .ratioStage .fxCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 .ratioStage .fxCanvas[hidden],.fxChips[hidden]{display:none}
-.fxChips{display:flex;gap:6px;margin-top:8px}
-.fxChips button{flex:1;min-height:40px;padding:0 2px;border:1px solid var(--line);border-radius:9px;background:var(--fg-card);color:var(--text);font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.fxChips{display:flex;gap:8px;margin-top:8px}
+.fxChips button{flex:1;min-height:40px;padding:0 2px;border:1px solid var(--line);border-radius:8px;background:var(--fg-card);color:var(--text);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .fxChips button[aria-pressed="true"]{background:#d8434e;border-color:#d8434e;color:#fff}
 /* 方式ボタン: IMAXの3方式は横一列 */
 .ratioSlider .ratioPresets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
-.ratioSlider .ratioPresets button{min-width:0;min-height:38px;padding:0 1px;font-size:10.5px;line-height:1.2;letter-spacing:-.02em}
+.ratioSlider .ratioPresets button{min-width:0;min-height:38px;padding:0 2px;font-size:11px;line-height:1.2;letter-spacing:-.02em}
 /* 文字を減らした表示 */
-details.fgHowTo{margin-top:14px}
-details.fgHowTo summary{cursor:pointer;font-weight:800;min-height:28px;line-height:28px}
-details.fgHowTo ul{margin:10px 0 6px;padding-left:20px}
+details.fgHowTo{margin-top:16px}
+details.fgHowTo summary{cursor:pointer;font-weight:700;min-height:28px;line-height:28px}
+details.fgHowTo ul{margin:8px 0 8px;padding-left:20px}
 details.fgHowTo p{margin:0}
-.fgLegend{display:flex;gap:14px;margin:0 0 8px;font-size:13px;font-weight:800}
+.fgLegend{display:flex;gap:16px;margin:0 0 8px;font-size:13px;font-weight:700}
 .fgLegend .full{color:#b8841a}.fgLegend .off{color:#3b82c4}
 
-.fmtSeatPrice{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--fg-chip-line)}
+.fmtSeatPrice{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:16px;padding-top:12px;border-top:1px solid var(--fg-chip-line)}
 .fmtSeatPrice h4{margin:0 0 4px;font-size:13px;color:var(--fg-sub)}
 .fmtSeatPrice .fgSeatMap{margin-top:4px}
-.fmtSeatPrice .fgScreen{font-size:10px;margin-bottom:6px}
-.fmtSeatPrice .seatNote{margin:6px 0 0;font-size:12px;line-height:1.5;color:var(--fg-ink)}
-.fmtSeatPrice dl{margin:0;display:grid;gap:8px}.fmtSeatPrice dt{font-size:12px;color:var(--fg-sub)}.fmtSeatPrice dd{margin:0;font-size:15px;font-weight:800;color:var(--fg-ink)}
-.fmtSeatPrice .priceNote{margin:6px 0 0;font-size:11px;line-height:1.5;color:var(--fg-sub)}
+.fmtSeatPrice .fgScreen{font-size:11px;margin-bottom:8px}
+.fmtSeatPrice .seatNote{margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--fg-ink)}
+.fmtSeatPrice dl{margin:0;display:grid;gap:8px}.fmtSeatPrice dt{font-size:12px;color:var(--fg-sub)}.fmtSeatPrice dd{margin:0;font-size:15px;font-weight:700;color:var(--fg-ink)}
+.fmtSeatPrice .priceNote{margin:8px 0 0;font-size:11px;line-height:1.5;color:var(--fg-sub)}
 .fgChips button[data-base]{font-size:12px;padding:0 2px;line-height:1.25;word-break:keep-all}
 
 
-.fgLine{display:grid;grid-template-columns:62px 1fr 104px;align-items:center;gap:6px;margin-top:5px}
+.fgLine{display:grid;grid-template-columns:62px 1fr 104px;align-items:center;gap:8px;margin-top:4px}
 .fgLine .fgTrack{height:10px;margin:0}
 .fgLine .fgBand{transition:none;background:var(--band)}
 .fgLine[data-base="general"]{--band:#c08a14}.fgLine[data-base="service"]{--band:#3b82c4}.fgLine[data-base="late"]{--band:#8a63d2}
-.fgLab{font-size:11px;font-weight:800;color:var(--band);white-space:nowrap}
-.fgLine .fgNum{font-size:12px;font-weight:800;color:var(--band);text-align:right;white-space:nowrap}
-.fgAxis{margin-left:68px;margin-right:110px}.fgAxis span:first-child{transform:translateX(-50%)}
+.fgLab{font-size:11px;font-weight:700;color:var(--band);white-space:nowrap}
+.fgLine .fgNum{font-size:12px;font-weight:700;color:var(--band);text-align:right;white-space:nowrap}
+.fgAxis{margin-left:64px;margin-right:110px}.fgAxis span:first-child{transform:translateX(-50%)}
 
 /* ---------- 作品検索: 箱と見出しをやめ、検索欄と横1列の例だけにする ---------- */
-html body #formatFinder.decisionBox{margin:6px 0 4px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+html body #formatFinder.decisionBox{margin:8px 0 4px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
 html body #formatFinder>h2{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 html body #formatFinder .filmPicker{margin:0}
-html body #formatFinder .filmPicker input{width:100%;height:46px;margin:0;padding:0 16px 0 42px!important;border-radius:23px!important;font-size:16px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23807d74' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:15px 50%!important;background-size:18px!important}
-html body #formatFinder .formatTry{display:flex;flex-wrap:nowrap;gap:6px;margin:8px 0 0;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent)}
+html body #formatFinder .filmPicker input{width:100%;height:46px;margin:0;padding:0 16px 0 40px!important;border-radius:24px!important;font-size:16px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23807d74' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:15px 50%!important;background-size:18px!important}
+html body #formatFinder .formatTry{display:flex;flex-wrap:nowrap;gap:8px;margin:8px 0 0;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent)}
 .formatTry::-webkit-scrollbar{display:none}
 html body #formatFinder .formatTry>span{display:none}
 html body #formatFinder .formatTryChip{flex:none;min-height:32px;padding:0 12px;white-space:nowrap;font-size:12px}
@@ -191,18 +191,18 @@ html body #formatFinder .formatTryChip{flex:none;min-height:32px;padding:0 12px;
 /* ---------- 席の図と追加料金を1行にまとめる ---------- */
 .ratioSlider .fmtSeatPrice{grid-template-columns:148px minmax(0,1fr);gap:16px;align-items:center;margin-top:16px;padding-top:16px}
 .fmtSeatPrice .fgSeatMap{margin:0}
-.fmtSeatPrice .fgSeats{gap:3px}
+.fmtSeatPrice .fgSeats{gap:4px}
 .fmtSeatPrice dl{gap:12px}
-.fmtSeatPrice dd{font-size:18px;line-height:1.4;font-variant-numeric:tabular-nums}
-.ratioSlider .fmtSeatPrice dd.seatNote{margin:0;font-size:14px;font-weight:800;word-break:auto-phrase;text-wrap:balance}
+.fmtSeatPrice dd{font-size:17px;line-height:1.4;font-variant-numeric:tabular-nums}
+.ratioSlider .fmtSeatPrice dd.seatNote{margin:0;font-size:15px;font-weight:700;word-break:auto-phrase;text-wrap:balance}
 /* 劇場への導線は横いっぱいの1ボタン */
 .ratioSlider .fmtLinks{display:block}
-html body .ratioSlider .fmtLinks a.screenLink{display:flex;justify-content:center;align-items:center;min-height:46px;margin-top:16px;border-radius:23px;border-color:var(--text)!important;background:var(--text);color:var(--fg-card)!important;font-size:14px;font-weight:800}
+html body .ratioSlider .fmtLinks a.screenLink{display:flex;justify-content:center;align-items:center;min-height:46px;margin-top:16px;border-radius:24px;border-color:var(--text)!important;background:var(--text);color:var(--fg-card)!important;font-size:15px;font-weight:700}
 html body .ratioSlider .fmtLinks a.screenLink[hidden]{display:none}
 
 /* ---------- 補足の開閉は箱を重ねず、区切り線の一覧にする ---------- */
 html body details:is(.fgHowTo,.spFmt){margin:0!important;padding:0 2px!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
-html body details:is(.fgHowTo,.spFmt)>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;margin:0;list-style:none;font-size:14px;font-weight:700;line-height:1.5;word-break:auto-phrase;cursor:pointer}
+html body details:is(.fgHowTo,.spFmt)>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;margin:0;list-style:none;font-size:15px;font-weight:700;line-height:1.5;word-break:auto-phrase;cursor:pointer}
 details:is(.fgHowTo,.spFmt)>summary::-webkit-details-marker{display:none}
 details:is(.fgHowTo,.spFmt)>summary::after{content:"";flex:none;width:8px;height:8px;margin-right:4px;border-right:2px solid var(--fg-sub);border-bottom:2px solid var(--fg-sub);transform:rotate(45deg)}
 details:is(.fgHowTo,.spFmt)[open]>summary::after{transform:rotate(225deg)}

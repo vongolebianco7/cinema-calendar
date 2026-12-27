@@ -1,0 +1,26 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:child_process');
+const root=path.join(__dirname,'..'),css=fs.readFileSync(path.join(root,'assets/theme.css'),'utf8');
+
+test('every spacing, type, corner and breakpoint value is on the design scale',()=>{
+ const run=spawnSync('python3',['scripts/apply_design_scale.py','--check'],{cwd:root,encoding:'utf8'});
+ assert.equal(run.status,0,`${run.stdout}\n${run.stderr}\nRun: python3 scripts/apply_design_scale.py`);
+});
+
+test('the spacing tokens are one scale of 4px steps',()=>{
+ const tokens=[...css.matchAll(/--space-(\d+):(\d+)px/g)];
+ assert.ok(tokens.length>=10);
+ for(const [,step,px] of tokens)assert.equal(Number(px),Number(step)*4);
+});
+
+test('small type stays at 11px or more and touch targets at 44px',()=>{
+ const sizes=[...css.matchAll(/--type-[\w-]+:(\d+)px/g)].map(m=>Number(m[1]));
+ assert.equal(Math.min(...sizes),11);
+ assert.match(css,/--target:44px/);
+});
+
+test('both themes keep body and secondary text at 4.5:1 on their page colour',()=>{
+ const light=css.match(/--bg:(#\w{6}); --panel:#\w{6}; --panel2:(#\w{6}); --text:(#\w{6});\s*--muted:(#\w{6})/);
+ const lum=hex=>{const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
+ const ratio=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((m,n)=>n-m);return (x+.05)/(y+.05)};
+ for(const text of [light[3],light[4]])for(const ground of [light[1],light[2]])assert.ok(ratio(text,ground)>=4.5,`${text} on ${ground}`);
+});

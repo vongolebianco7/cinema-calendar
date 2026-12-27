@@ -59,48 +59,48 @@
  const modalStyle=document.createElement('style');modalStyle.textContent=`
  #discounts .discountDetailDialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(92vw,680px);max-width:680px;max-height:85dvh;overflow:auto;padding:20px;border:1px solid #777;border-radius:16px;background:#161616;color:#f6f6f6;box-shadow:0 20px 70px #000a;line-height:1.6;white-space:normal;overflow-wrap:anywhere;z-index:99999}
  #discounts .discountDetailDialog::backdrop{background:rgba(0,0,0,.76)}
- #discounts .discountDialogHead{display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:-20px;padding:10px 0;background:#161616;z-index:1;border-bottom:1px solid #444}
+ #discounts .discountDialogHead{display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:-20px;padding:8px 0;background:#161616;z-index:1;border-bottom:1px solid #444}
  #discounts .discountDialogHead h3{margin:0;font-size:1.1rem}
- #discounts .discountDialogHead button,#discounts .discountDetailButton{cursor:pointer;border:1px solid #777;border-radius:8px;padding:9px 12px;background:#303030;color:#fff;font:inherit}
+ #discounts .discountDialogHead button,#discounts .discountDetailButton{cursor:pointer;border:1px solid #777;border-radius:8px;padding:8px 12px;background:#303030;color:#fff;font:inherit}
  #discounts .discountDetailButton{min-width:110px}
  #discounts .discountDetailDialog .discountWay{max-width:100%;min-width:0;overflow-wrap:anywhere}
- #discounts .discountPrefGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px 0}
- #discounts .discountPrefGrid label{font-size:14px;padding:9px 5px;min-width:0}
- #discounts #discountPrefOpen,#discounts .discountTheaterOpen{cursor:pointer;padding:10px 12px;border:1px solid #888;border-radius:9px;background:transparent;color:inherit;font:inherit}
- #discounts #discountTheaterBody ul{list-style:none;margin:10px 0;padding:0}
- #discounts #discountTheaterBody li{padding:10px 4px;border-bottom:1px solid #555}
+ #discounts .discountPrefGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 0}
+ #discounts .discountPrefGrid label{font-size:15px;padding:8px 4px;min-width:0}
+ #discounts #discountPrefOpen,#discounts .discountTheaterOpen{cursor:pointer;padding:8px 12px;border:1px solid #888;border-radius:8px;background:transparent;color:inherit;font:inherit}
+ #discounts #discountTheaterBody ul{list-style:none;margin:8px 0;padding:0}
+ #discounts #discountTheaterBody li{padding:8px 4px;border-bottom:1px solid #555}
 
  #discounts .discountTable{width:100%;border-collapse:separate;border-spacing:0 8px;table-layout:fixed}
- #discounts .discountTable caption{text-align:left;font-weight:700;padding:10px 4px}
- #discounts .discountTable thead th{font-size:12px;letter-spacing:.02em;text-align:left;padding:10px 12px;white-space:normal}
+ #discounts .discountTable caption{text-align:left;font-weight:700;padding:8px 4px}
+ #discounts .discountTable thead th{font-size:12px;letter-spacing:.02em;text-align:left;padding:8px 12px;white-space:normal}
  #discounts .discountTable tbody tr{background:rgba(128,128,128,.075)}
- #discounts .discountTable tbody th,#discounts .discountTable tbody td{vertical-align:middle;padding:14px 12px;border-top:1px solid rgba(128,128,128,.22);border-bottom:1px solid rgba(128,128,128,.22)}
+ #discounts .discountTable tbody th,#discounts .discountTable tbody td{vertical-align:middle;padding:16px 12px;border-top:1px solid rgba(128,128,128,.22);border-bottom:1px solid rgba(128,128,128,.22)}
  #discounts .discountTable tbody th{border-left:1px solid rgba(128,128,128,.22);border-radius:12px 0 0 12px;text-align:left}
  #discounts .discountTable tbody td:last-child{border-right:1px solid rgba(128,128,128,.22);border-radius:0 12px 12px 0}
- #discounts .discountTable tbody th h3{font-size:15px;line-height:1.35;margin:0 0 6px}
- #discounts .discountTable .discountPrice{font-weight:800;font-size:19px;line-height:1.3;font-variant-numeric:tabular-nums}
- #discounts .discountTable .discountPrice small{display:block;font-size:12px;font-weight:500;line-height:1.45;margin-top:6px;overflow-wrap:anywhere}
+ #discounts .discountTable tbody th h3{font-size:15px;line-height:1.35;margin:0 0 8px}
+ #discounts .discountTable .discountPrice{font-weight:700;font-size:20px;line-height:1.3;font-variant-numeric:tabular-nums}
+ #discounts .discountTable .discountPrice small{display:block;font-size:12px;font-weight:500;line-height:1.45;margin-top:8px;overflow-wrap:anywhere}
  #discounts .discountTheaterList{font-size:12px;font-weight:400}
  #discounts .discountTable .discountDetailButton{width:100%;min-width:0;min-height:44px;font-size:13px}
- @media(max-width:650px){
+ @media(max-width:599px){
   #discounts .discountTableScroll{overflow:visible}
   #discounts .discountTable{display:block;border-spacing:0;table-layout:auto}
-  #discounts .discountTable caption{display:block;font-size:13px;padding:10px 0}
+  #discounts .discountTable caption{display:block;font-size:13px;padding:8px 0}
   #discounts .discountTable thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   #discounts .discountTable tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  #discounts .discountTable tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 4px;overflow:hidden;border:1px solid rgba(128,128,128,.32);border-radius:14px;background:rgba(128,128,128,.07)}
-  #discounts .discountTable tbody th{grid-column:1/-1;grid-row:1;min-width:0;border:0;border-radius:0;padding:10px 4px 10px 10px}
-  #discounts .discountTable tbody td{display:block;min-width:0;border:0;border-radius:0;grid-row:2;padding:7px 4px;overflow-wrap:anywhere}
+  #discounts .discountTable tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 4px;overflow:hidden;border:1px solid rgba(128,128,128,.32);border-radius:12px;background:rgba(128,128,128,.07)}
+  #discounts .discountTable tbody th{grid-column:1/-1;grid-row:1;min-width:0;border:0;border-radius:0;padding:8px 4px 8px 8px}
+  #discounts .discountTable tbody td{display:block;min-width:0;border:0;border-radius:0;grid-row:2;padding:8px 4px;overflow-wrap:anywhere}
   #discounts .discountTable tbody td:nth-of-type(1){grid-column:1;border:0}
   #discounts .discountTable tbody td:nth-of-type(1)::before{content:'登録不要'}
   #discounts .discountTable tbody td:nth-of-type(2){grid-column:2}#discounts .discountTable tbody td:nth-of-type(2)::before{content:'会員・カード等'}
-  #discounts .discountTable tbody td:nth-of-type(1)::before,#discounts .discountTable tbody td:nth-of-type(2)::before{display:block;font-size:12px;font-weight:600;opacity:.75;margin-bottom:6px}
-  #discounts .discountTable tbody td:last-child{grid-column:1/-1;grid-row:3;border:0;border-top:1px solid rgba(128,128,128,.2);border-radius:0;padding:9px 12px}
+  #discounts .discountTable tbody td:nth-of-type(1)::before,#discounts .discountTable tbody td:nth-of-type(2)::before{display:block;font-size:12px;font-weight:600;opacity:.75;margin-bottom:8px}
+  #discounts .discountTable tbody td:last-child{grid-column:1/-1;grid-row:3;border:0;border-top:1px solid rgba(128,128,128,.2);border-radius:0;padding:8px 12px}
   #discounts .discountTable .discountDetailButton{width:100%;min-height:44px;font-size:13px}
-  #discounts .discountTable tbody th h3{font-size:14px;line-height:1.4}#discounts .discountTable .discountPrice{font-size:16px;line-height:1.4;white-space:normal}#discounts .discountPriceValue{display:block;white-space:nowrap}#discounts .discountTable .discountPrice small{font-size:12px;line-height:1.45}#discounts .discountTheaterOpen{min-height:44px;font-size:12px}
+  #discounts .discountTable tbody th h3{font-size:15px;line-height:1.4}#discounts .discountTable .discountPrice{font-size:16px;line-height:1.4;white-space:normal}#discounts .discountPriceValue{display:block;white-space:nowrap}#discounts .discountTable .discountPrice small{font-size:12px;line-height:1.45}#discounts .discountTheaterOpen{min-height:44px;font-size:12px}
  }
 
- @media(max-width:600px){#discounts .discountDetailDialog{width:94vw;max-height:86dvh;padding:14px}#discounts .discountDialogHead{top:-14px}#discounts .discountDetailDialog p,#discounts .discountDetailDialog li{font-size:14px;line-height:1.65}}
+ @media(max-width:599px){#discounts .discountDetailDialog{width:94vw;max-height:86dvh;padding:16px}#discounts .discountDialogHead{top:-14px}#discounts .discountDetailDialog p,#discounts .discountDetailDialog li{font-size:15px;line-height:1.65}}
  `;
 
  host.append(modalStyle);

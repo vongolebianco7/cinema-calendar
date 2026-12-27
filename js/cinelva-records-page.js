@@ -961,7 +961,7 @@
       .director-medal[data-tier="4"]{background-position:-92.58px -7.2px}
       .director-medal-wrap.director-medal-earned{animation:cinelva-medal-earned .85s ease-out both}
       @keyframes cinelva-medal-earned{0%{transform:scale(.75);opacity:.45}50%{transform:scale(1.12);opacity:1}100%{transform:scale(1);opacity:1}}
-      @media(max-width:390px){.director-medal-wrap{right:3px;bottom:3px}}
+      @media(max-width:599px){.director-medal-wrap{right:3px;bottom:3px}}
       @media(prefers-reduced-motion:reduce){.director-medal-wrap.director-medal-earned{animation:none!important}}
     `;
     document.head.append(style);
@@ -1145,7 +1145,7 @@
     const sortSelect=document.createElement('select');
     sortSelect.id='directorCollectionSort';
     sortSelect.setAttribute('aria-label','監督コレクションの並び順');
-    sortSelect.style.cssText='max-width:210px;min-height:36px;padding:6px 10px;border:1px solid #555;border-radius:8px;background:#171b23;color:#f1f1f1;font-size:13px';
+    sortSelect.style.cssText='max-width:210px;min-height:36px;padding:8px 8px;border:1px solid #555;border-radius:8px;background:#171b23;color:#f1f1f1;font-size:13px';
     for(const [value,label] of [
       ['reviewed','レビュー済み本数順'],
       ['completion','鑑賞率が高い順'],

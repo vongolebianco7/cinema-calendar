@@ -22,7 +22,7 @@ test('rail reset does not read clientWidth while binding a rail',()=>{
 test('discover reserves the weekend pick box before its script runs (no 600px layout shift)',()=>{
  const html=read('discover.html');
  assert.match(html,/#weekendPick\{[^}]*min-height:640px/);
- assert.match(html,/@media\(max-width:720px\)\{#weekendPick\{min-height:640px\}\}/);
+ assert.match(html,/@media\(max-width:599px\)\{#weekendPick\{min-height:640px\}\}/);
 });
 
 test('discover review mounting looks films up in a Map, not by scanning arrays per card',()=>{
@@ -72,7 +72,7 @@ test('the streaming shelf loads its data when it is about to be seen',()=>{
 test('experience reserves the room it fills later',()=>{
  const html=read('experience.html');
  assert.match(html,/#fmtSeatPrice\{min-height:172px\}/);
- assert.match(html,/html body \.modeTabs\{margin:6px 0 10px\}/);
+ assert.match(html,/html body \.modeTabs\{margin:8px 0 8px\}/);
 });
 
 test('every page carries the no-double-tap-zoom style exactly once',()=>{

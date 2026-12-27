@@ -1,7 +1,7 @@
 from pathlib import Path
 s=Path('index.html').read_text()
 boot=s[s.index('async function boot()'):]
-first=boot[:boot.index('let md=await mr.json()')]
+first=boot[:boot.index('let md=mr?.ok')]
 def test_calendar_is_painted_once_without_a_partial_stopgap():
     assert 'fastInitialCalendarPaint' not in s
     assert '読み込み中' in s[s.index('id="dates"'):s.index('id="dates"')+80]

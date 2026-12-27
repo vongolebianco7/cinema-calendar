@@ -3,6 +3,8 @@
  * 3D表示が使えない端末、重い端末、動きを減らす設定では、これまでの図(cinelva-format-3d.js)をそのまま使う。 */
 (() => {
 'use strict';
+/* 作品画面では、海中や都市の代わりにその映画の場面写真を映す。{images:[…]} */
+const still = window.CinelvaTheaterStill || null;
 const root = document.getElementById('ratioSlider'), stage = root && root.querySelector('.ratioStage'), presets = root && root.querySelector('.f3dTop');
 const hold = () => { root && root.classList.remove('theaterWait'); root && root.querySelector('.thHold')?.remove(); };
 if (!stage || !presets) { hold(); return; }
@@ -12,7 +14,7 @@ if (!forced && (navigator.webdriver || (reduce && !/Windows/.test(navigator.user
 try { if (!forced && sessionStorage.getItem('cinelvaTheater') === 'off') { hold(); return; } } catch (e) { /* 保存できなくても続ける */ }
 let R = null, A = null, ended = false;
 const view = document.createElement('div');
-view.className = 'thView'; view.setAttribute('role', 'img'); view.setAttribute('aria-label', '客席から見た劇場。スクリーンに海中や未来都市の映像が映る');
+view.className = 'thView'; view.setAttribute('role', 'img'); view.setAttribute('aria-label', still ? '客席から見た劇場。スクリーンにこの映画の場面写真が映る' : '客席から見た劇場。スクリーンに海中や未来都市の映像が映る');
 const gl = (() => { try { return document.createElement('canvas').getContext('webgl2', { antialias: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !forced }); } catch (e) { return null; } })();
 if (!gl || !gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) { hold(); return; }
 view.innerHTML = '<p class="thCap"></p><p class="thLoad">読み込み中</p>';
@@ -44,8 +46,8 @@ function show(w, keep) {
   dispatchEvent(new Event('resize'));
 }
 views.onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.w, true); };
-view.before(views);
-try { if (sessionStorage.getItem('cinelvaTheaterView') === 'diagram') show('diagram'); else show('theater'); } catch (e) { show('theater'); }
+if (!still) view.before(views);
+try { if (!still && sessionStorage.getItem('cinelvaTheaterView') === 'diagram') show('diagram'); else show('theater'); } catch (e) { show('theater'); }
 const script = src => new Promise((ok, ng) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ng; document.head.append(s); });
 const near = new IntersectionObserver(e => { if (!e[e.length - 1].isIntersecting) return; near.disconnect(); script('/js/vendor/three-r159.min.js').then(start).catch(() => giveUp()); }, { rootMargin: '500px 0px' });
 near.observe(view);
@@ -72,14 +74,14 @@ const F = [
   { ...STD, live: 1 },
   { ...STD, W: 14, D: 10.5, fit: .62, black: .004, peak: 1.06, side: 1, sp: 'atmos' }
 ];
-let cmp = false, shown = 'sea', ride = null, asked = null, cur = format(), blow = false, T = 20, call = 99, nextCall = 22, since = 0;
+let open = 0, cmp = false, shown = 'sea', ride = null, asked = null, cur = format(), blow = false, T = 20, call = 99, nextCall = 22, since = 0;
 const upscale = () => document.querySelector('#imax-upscale [data-blow="' + (blow ? 0 : 1) + '"]');
 function label() {
   const f = F[cur], big = f.curve && blow;
   view.querySelector('.thCap').textContent = (big ? '2.39' : f.r.toFixed(2)) + ':1　横' + Math.round(f.W) + 'm';
-  blowB.hidden = !(cur >= 1 && cur <= 3); blowB.textContent = cur === 1 ? (cmp ? '全面で見る' : '通常と並べる') : blow ? '本来の画角に戻す' : '拡大上映だとこうなる'; blowB.setAttribute('aria-pressed', String(cur === 1 ? cmp : blow));
+  blowB.hidden = still ? cur !== 1 : !(cur >= 1 && cur <= 3); blowB.textContent = cur === 1 ? (cmp ? '全面で見る' : '通常と並べる') : blow ? '本来の画角に戻す' : '拡大上映だとこうなる'; blowB.setAttribute('aria-pressed', String(cur === 1 ? cmp : blow));
   scenes.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === shown)));
-  scenes.hidden = !!F[cur].live || snd.hidden;
+  scenes.hidden = !!still || !!F[cur].live || snd.hidden;
 }
 const inRide = () => shown === 'ride' && ride && !F[cur].live;
 /* 未来都市の素材は、選ばれたときに初めて読み込む */
@@ -94,14 +96,14 @@ scenes.onclick = e => {
 };
 /* 方式と「拡大上映」の選択は、これまでの図と同じ場所から受け取る */
 function sync() {
-  if (ended) return; const n = format(), up = (n === 2 || n === 3) && document.querySelector('#imax-upscale [data-blow="1"]')?.getAttribute('aria-pressed') === 'true';
-  if (n !== cur) { if (F[n].live || F[cur].live) dip = 1; cur = n; since = 0; cmp = false; nextCall = Math.min(nextCall, T + 1.5); } blow = up; label();
+  if (ended) return; const n = format(), up = still ? !!still.bars && n >= 2 && n <= 4 : (n === 2 || n === 3) && document.querySelector('#imax-upscale [data-blow="1"]')?.getAttribute('aria-pressed') === 'true';
+  if (n !== cur) { if (F[n].live || F[cur].live) dip = 1; cur = n; since = 0; cmp = false; if (still && open > 4.3) open = 3.01 + Math.floor((open - 3) / 9) * 9; nextCall = Math.min(nextCall, T + 1.5); } blow = up; label();
 }
 new MutationObserver(sync).observe(stage, { attributes: true, subtree: true, attributeFilter: ['data-v', 'aria-pressed'] });
 blowB.onclick = () => { if (cur === 1) { cmp = !cmp; label(); } else upscale()?.click(); };
 const legacyUpscale = window.showUpscale;
 if (legacyUpscale) window.showUpscale = () => { legacyUpscale(); if (!ended && root.classList.contains('theaterOn')) view.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
-label();
+if (still) sync(); else label();
 
 /* ---------- 描画の土台 ---------- */
 const canvas = gl.canvas; canvas.setAttribute('aria-hidden', 'true');
@@ -114,11 +116,14 @@ const N = 256, nd = new Uint8Array(N * N * 4); { let s = 7; for (let i = 0; i < 
 const noise = new THREE.DataTexture(nd, N, N); noise.wrapS = noise.wrapT = THREE.RepeatWrapping; noise.magFilter = LIN; noise.minFilter = TRI; noise.generateMipmaps = true; noise.needsUpdate = true;
 const tex = {}, names = ['plate.webp', 'depth.jpg', 'wl.webp', 'wr.webp', 'whale.webp', 'diver.webp', 'turtle.webp', 'fish.webp', 'fg-left.webp', 'fg-right.webp', 'seat.webp', 'seat4dx.webp', 'seatmx.webp', 'seatpr.webp'];
 const load = async f => { const im = new Image(); im.src = '/assets/theater/' + f + '?v=20261224b'; await im.decode(); const t = new THREE.Texture(im); t.premultiplyAlpha = true; t.generateMipmaps = true; t.minFilter = TRI; t.magFilter = LIN; t.anisotropy = 8; t.flipY = false; t.needsUpdate = true; if (f.startsWith('seat')) t.wrapS = THREE.RepeatWrapping; return t; };
+const shots = [], picture = async src => { const im = new Image(); im.crossOrigin = 'anonymous'; im.src = src; await im.decode(); const t = new THREE.Texture(im); t.generateMipmaps = true; t.minFilter = TRI; t.magFilter = LIN; t.anisotropy = 8; t.flipY = false; t.needsUpdate = true; return t; };
 try {
-  await Promise.all(names.map(async f => { tex[f.split('.')[0]] = await load(f); }));
+  /* 1枚目だけ待つ。残りは届いた順に加える */
+  if (still) { shots.push(await picture(still.images[0])); still.images.slice(1).forEach(src => picture(src).then(t => shots.push(t)).catch(() => {})); }
+  await Promise.all(names.filter(f => !still || /^seat(4dx|mx)?\.webp$/.test(f)).map(async f => { tex[f.split('.')[0]] = await load(f); }));
 } catch (e) { giveUp(); return; }
 if (ended) return;
-view.querySelector('.thLoad').remove(); view.prepend(canvas); snd.hidden = false; scenes.hidden = !!F[cur].live;
+view.querySelector('.thLoad').remove(); view.prepend(canvas); snd.hidden = !!still; scenes.hidden = !!still || !!F[cur].live;
 let film = rt(1500, 1049, mip), sideL = rt(1000, 560, mip), sideR = rt(1000, 560, mip);
 const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), qs = new THREE.Scene(), qc = new THREE.Camera(); quad.frustumCulled = false; qs.add(quad);
 const mat = (fs, u, o = {}) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: 'out vec2 q;void main(){q=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'precision highp float;out vec4 o;in vec2 q;' + fs, uniforms: u, depthTest: false, depthWrite: false, ...o });
@@ -235,18 +240,30 @@ const bitsM = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: fu,
     else if(k<2.5)o=vec4(vec3(.40,.70,.80)*a*smoothstep(1.,.2,r)*.55,0.);
     else o=vec4(vec3(.30,.70,.90)*a*(smoothstep(1.,.88,r)*(.55+.45*smoothstep(.5,.95,r)))*smoothstep(.95,.2,pp.y),0.);}}` });
 const bitsMesh = new THREE.Mesh(bits, bitsM), bitsScene = new THREE.Scene(); bitsMesh.frustumCulled = false; bitsScene.add(bitsMesh);
-function shoot(target, x0, x1, y0, y1) { if (inRide()) { ride.shoot(target, x0, x1, y0, y1); return; } fu.span.value.set(x0, x1, y0, y1); pass(raysM, rays); target.texture.generateMipmaps = false; pass(filmM, target); target.texture.generateMipmaps = true; R.setRenderTarget(target); bitsMesh.visible = !fu.live.value; R.render(bitsScene, qc); }
+/* 場面写真: 横の写る範囲はどの方式でも同じにし、縦だけ方式の画角で変わる。ゆっくり寄り、9秒ごとに次の1枚へ溶ける */
+const su = { a: val(null), b: val(null), k: val(0), za: val(1), zb: val(1), on: val(0), span: fu.span };
+const stillM = mat(`uniform sampler2D a,b;uniform float k,za,zb,on;uniform vec4 span;
+vec3 one(sampler2D t,vec2 p,float z){vec2 g=vec2(textureSize(t,0));float ar=g.x/g.y;vec2 u=vec2(.5+(p.x-.5)*1.43/ar,p.y);u=.5+(u-.5)/z;float w=max(0.,max(-u.x,u.x-1.));u.x=u.x<0.?-u.x:u.x>1.?2.-u.x:u.x;vec3 c=w>0.?textureLod(t,u,3.+w*6.).rgb:texture(t,u,-.5).rgb;c=pow(c,vec3(2.2))*exp(-w*1.4);float l=dot(c,vec3(.2,.7,.1));return c*(1.+.55*smoothstep(.55,1.,l));}
+void main(){vec2 p=vec2(mix(span.x,span.y,q.x),mix(span.w,span.z,q.y));vec3 c=one(a,p,za);if(k>0.)c=mix(c,one(b,p,zb),k);o=vec4(c*on,1.);}`, su);
+const HOLD = 9, breathe = t => .06 * (.5 - .5 * Math.cos(t * .11)), ease = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function reel() {
+  const t = Math.max(0, open - 3), i = Math.floor(t / HOLD), n = shots.length, f = t - i * HOLD, zoom = x => calm ? 1 : 1 + .007 * x;
+  su.a.value = shots[i % n]; su.b.value = shots[(i + 1) % n]; su.k.value = n > 1 ? ease(HOLD - 1.6, HOLD, f) : 0; su.za.value = zoom(f + 1.6); su.zb.value = zoom(Math.max(0, f - HOLD + 1.6));
+  if (n === 1) su.za.value = calm ? 1 : 1 + breathe(t);   // 1枚だけのときは、ゆっくり寄って戻る
+  su.on.value = calm ? 1 : ease(2.2, 4.2, open); hu.house.value = calm ? 0 : 1 - ease(.7, 3.2, open);
+}
+function shoot(target, x0, x1, y0, y1) { if (still) { fu.span.value.set(x0, x1, y0, y1); target.texture.generateMipmaps = true; pass(stillM, target); return; } if (inRide()) { ride.shoot(target, x0, x1, y0, y1); return; } fu.span.value.set(x0, x1, y0, y1); pass(raysM, rays); target.texture.generateMipmaps = false; pass(filmM, target); target.texture.generateMipmaps = true; R.setRenderTarget(target); bitsMesh.visible = !fu.live.value; R.render(bitsScene, qc); }
 
 /* ---------- 劇場 ---------- */
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(80, 1, .05, 90);
 let glowA = rt(4, 2), glowB = rt(4, 2), glowT = -9;
-const hu = { film: val(film.texture), glow: val(glowA.texture), sL: val(sideL.texture), sR: val(sideR.texture), seat: val(tex.seat), seat4: val(tex.seat4dx), jolt: val(0), kind: val(0), filmy: val(0), split: val(0), pens: val(0), S: val(new THREE.Vector4()), bar: val(1), room: val(new THREE.Vector4()), black: val(0), peak: val(1), side: val(0), fx: val(0), sway: val(1), rise: val(.38), T: val(0), curve: val(0), led: val(0), noiseT: val(noise), px: val(new V2()), surge: fu.surge };
-const LIT = `uniform sampler2D film,sL,sR,noiseT;uniform vec4 S,room;uniform float bar,black,peak,side,fx,T,led,surge;
+const hu = { house: val(0), film: val(film.texture), glow: val(glowA.texture), sL: val(sideL.texture), sR: val(sideR.texture), seat: val(tex.seat), seat4: val(tex.seat4dx), jolt: val(0), kind: val(0), filmy: val(0), split: val(0), pens: val(0), S: val(new THREE.Vector4()), bar: val(1), room: val(new THREE.Vector4()), black: val(0), peak: val(1), side: val(0), fx: val(0), sway: val(1), rise: val(.38), T: val(0), curve: val(0), led: val(0), noiseT: val(noise), px: val(new V2()), surge: fu.surge };
+const LIT = `uniform sampler2D film,sL,sR,noiseT;uniform vec4 S,room;uniform float bar,black,peak,side,fx,T,led,surge,house;
 flat in vec3 E[8];vec3 lit(vec3 p,vec3 n){vec3 c=vec3(0);float A=S.x*S.y*4./6.;
  for(int i=0;i<6;i++){vec2 g=vec2(float(i%3)-1.,float(i/3)-.5);vec3 l=vec3(g.x*S.x*.66,S.z+g.y*S.y*bar,S.w)-p;float d2=dot(l,l);l/=sqrt(d2);
   c+=E[i]*max(dot(n,l)*.85+.15,0.)*max(-l.z,.05)*A*bar/(3.14*d2+A*.5);}
  if(side>.01){vec3 a=E[6],b=E[7];c+=side*peak*.45*(a*max(-n.x*.6+.4,0.)+b*max(n.x*.6+.4,0.));}
- return mix(vec3(dot(c,vec3(.2,.7,.1))),c,.62)*2.6;}`;
+ return mix(vec3(dot(c,vec3(.2,.7,.1))),c,.62)*2.6+house*vec3(1.,.69,.42)*(.9+1.1*max(n.y,0.));}`;
 const LV = `flat out vec3 E[8];uniform sampler2D glow;uniform float peak;void main(){for(int i=0;i<6;i++)E[i]=texelFetch(glow,ivec2(i%3,i/3),0).rgb*peak;E[6]=texelFetch(glow,ivec2(3,0),0).rgb;E[7]=texelFetch(glow,ivec2(3,1),0).rgb;`;
 const glowU = { film: val(film.texture), sL: val(sideL.texture), sR: val(sideR.texture), old: val(null), k: val(1) };
 const glowM = mat(`uniform sampler2D film,sL,sR,old;uniform float k;void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec3 c=p.x>2?(p.y<1?textureLod(sL,vec2(.6,.5),6.).rgb:textureLod(sR,vec2(.4,.5),6.).rgb):textureLod(film,.5+vec2((float(p.x)-1.)*.33,(float(p.y)-.5)*.5),6.).rgb;o=vec4(mix(texelFetch(old,p,0).rgb,min(c,vec3(1.5)),k),1.);}`, glowU);
@@ -268,7 +285,7 @@ const add = m => { m.frustumCulled = false; scene.add(m); return m; };
 const SCR = `vec3 grade(vec3 c,float pk,float bk){c*=pk;float g=dot(c,vec3(.2,.7,.1)),hi=smoothstep(1.2,1.6,pk),lo=smoothstep(1.,.8,pk);c=max(mix(vec3(g),c,1.+.08*hi-.10*lo),0.);c*=mix(1.,mix(.50,1.,smoothstep(0.,.16,g)),hi);return c+bk*vec3(.80,.95,1.);}vec3 show(vec3 c){return grade(c,peak,black);}`;
 add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2, 48, 1), hallM(`out vec2 q;uniform vec4 S;uniform float curve;void main(){q=uv;float b=curve*position.x*position.x*S.x*.08,k=1.+b/S.w;/* 端が手前に来ても、客席から見た縦横比が変わらないようにする */vec3 p=vec3(position.x*S.x*k,S.z*k+position.y*S.y*k,S.w+b);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
   `in vec2 q;uniform float filmy,split;${SCR}float hh(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}void main(){float fr=floor(T*18.);vec2 s=(q-.5)/vec2(1.,bar);s+=filmy*(vec2(hh(vec2(fr,1.)),hh(vec2(fr,2.)))-.5)*.0009;vec2 fw=fwidth(q)*1.2;vec2 tx=max(1./vec2(textureSize(film,0)),fwidth(q)*.62);vec3 f0=texture(film,.5+s,-.8).rgb,fa=texture(film,.5+s+vec2(tx.x,0.)).rgb,fb=texture(film,.5+s-vec2(tx.x,0.)).rgb,fc=texture(film,.5+s+vec2(0.,tx.y)).rgb,fd=texture(film,.5+s-vec2(0.,tx.y)).rgb;vec3 lo=min(f0,min(min(fa,fb),min(fc,fd))),hi=max(f0,max(max(fa,fb),max(fc,fd)));f0=clamp(f0+(f0*4.-fa-fb-fc-fd)*.24*(1.-filmy),lo*.86,hi*1.14+.002);
- vec3 c=vec3(black*.6);vec3 fin=show(f0);if(split>0.){fin=mix(grade(f0,.80,.013),fin,smoothstep(split-.0015,split+.0015,q.x));fin=mix(fin,vec3(.9),smoothstep(.0022,.0008,abs(q.x-split))*step(split,.985));}c=mix(c,fin,smoothstep(.5,.5-fw.y/bar,abs(s.y)));if(filmy>.01){float l=dot(c,vec3(.2,.7,.1));vec3 w=mix(vec3(l),c,.90)*vec3(1.07,1.0,.90);w*=.985+.03*hh(vec2(fr,3.));w*=1.+(hh(floor(q*vec2(520.,300.))+fr)-.5)*.15;
+ vec3 c=vec3(black*.6);vec3 fin=show(f0)+house*vec3(.060,.045,.032)*(1.2-.5*abs(q.x-.5));if(split>0.){fin=mix(grade(f0,.80,.013),fin,smoothstep(split-.0015,split+.0015,q.x));fin=mix(fin,vec3(.9),smoothstep(.0022,.0008,abs(q.x-split))*step(split,.985));}c=mix(c,fin,smoothstep(.5,.5-fw.y/bar,abs(s.y)));if(filmy>.01){float l=dot(c,vec3(.2,.7,.1));vec3 w=mix(vec3(l),c,.90)*vec3(1.07,1.0,.90);w*=.985+.03*hh(vec2(fr,3.));w*=1.+(hh(floor(q*vec2(520.,300.))+fr)-.5)*.15;
    float sx=hh(vec2(floor(T*1.7),7.));w+=vec3(.022,.020,.014)*smoothstep(.0009,.0,abs(q.x-sx-.002*sin(q.y*9.)))*step(.80,hh(vec2(floor(T*1.7),9.)));w*=1.-.30*smoothstep(.006,.002,length((q-vec2(hh(vec2(fr,4.)),hh(vec2(fr,5.))))*vec2(1.85,1.)))*step(.93,hh(vec2(fr,6.)));c=mix(c,w,filmy);}
   vec2 e=smoothstep(vec2(.5),.5-fw,abs(q-.5));o=vec4(c*mix(e.x,1.,side)*e.y,1.);}`)));
 /* スクリーンの額縁: 暗い場面でも画面の大きさがわかるよう、映像の光を受けて縁が見える */
@@ -419,7 +436,7 @@ function passing({ k, side, lead, vol }) {
   const it = { n, scene: 'city' }; A.live.add(it); n.onended = () => A.live.delete(it); n.start();
 }
 function clip(k, rate, dry, wetness, to) { const x = A && A.on && A.b[k]; if (!x) return; const n = A.c.createBufferSource(), g = A.c.createGain(), w = A.c.createGain(); n.buffer = x; n.playbackRate.value = rate; g.gain.value = dry; w.gain.value = wetness; n.connect(g).connect(to.p); n.connect(w).connect(A.rev); const it = { n, scene: 'sea' }; A.live.add(it); n.onended = () => A.live.delete(it); n.start(); }
-function sing() { if (A && !inRide() && !F[cur].live) clip('whale' + (A.n++ % 4), .74 + Math.random() * .08, .85, .55, A.whale); }
+function sing() { if (!still && A && !inRide() && !F[cur].live) clip('whale' + (A.n++ % 4), .74 + Math.random() * .08, .85, .55, A.whale); }
 function bubbles() { if (!F[cur].live && !inRide()) clip('bubble' + (Math.random() < .5 ? 0 : 1), .82 + Math.random() * .12, .20, .05, A.bub); }
 snd.onclick = () => { if (!A) { audio(); nextCall = T + 9; call = 0; } else A.on = !A.on; A.on ? A.c.resume() : A.c.suspend(); sound(A.on); snd.setAttribute('aria-pressed', String(A.on)); };
 document.addEventListener('visibilitychange', () => { if (A && A.on && root.classList.contains('theaterOn')) document.hidden ? A.c.suspend() : A.c.resume(); });
@@ -447,7 +464,7 @@ new ResizeObserver(() => { if (!view.clientWidth) return; const w = W, h = H; si
 function step(dt) {
   hu.split.value = cmp && cur === 1 ? .5 : 0;
   gaze = -.27 * Math.cos(since * .16);
-  T += dt; since += dt; const f = F[cur], k = 1 - Math.exp(-dt * 2.4);
+  T += dt; since += dt; open += dt; const f = F[cur], k = 1 - Math.exp(-dt * 2.4);
   for (const [a, b] of [['W', f.W], ['r', f.r], ['D', f.D], ['black', f.black], ['peak', f.peak], ['fit', f.fit], ['curve', f.curve || 0], ['side', f.side || 0], ['fx', f.fx || 0], ['film', f.film || 0], ['pens', f.pens || 0], ['soft', f.soft || 0], ['tall', f.tall || 0], ['sway', inRide() ? 1 : .22], ['led', f.sp === 'atmos' ? 1 : 0], ['bar', f.curve && blow ? f.r / 2.39 : 1]]) st[a] += (b - st[a]) * k;
   const want = f.seat || 0; if (want !== seatNow) { dip = Math.min(1, dip + dt * 5); if (dip >= 1) { seatNow = want; if (want) hu.seat4.value = [tex.seat4dx, tex.seatmx, tex.seatpr][want - 1]; } } else dip = Math.max(0, dip - dt * 2.2);
   /* MX4Dは短く突き上げる。強い点滅は使わない */
@@ -460,7 +477,7 @@ const beat = t => t * .55, whaleX = t => .245 + .008 * Math.sin(t * .16);
 /* ScreenXでは、右の壁から左の壁へゆっくり見渡す */
 let gaze = -.3; const look = () => gaze;
 function draw() {
-  const hw = st.W / 2, hh = hw / st.r, fxs = calm ? 0 : st.fx, voice = call < 7.5 ? Math.min(1, call * 1.2, (7.5 - call) * .7) * (.72 + .28 * Math.sin(call * 2.1)) : 0;
+  const hw = st.W / 2, hh = hw / st.r, fxs = calm ? 0 : st.fx, voice = !still && call < 7.5 ? Math.min(1, call * 1.2, (7.5 - call) * .7) * (.72 + .28 * Math.sin(call * 2.1)) : 0;
   const yc = hh * (.03 + .18 * st.tall) + .10 * st.curve + (hh * .97 - 1.0) * st.side, rw = hw + .06 + (1 - st.side) * 1.05, rise = RISE + .09 * st.tall - .23 * st.side, floor = -1.2 - EYE - rise * (st.D / PITCH) + .2;
   hu.S.value.set(hw, hh, yc, -st.D); hu.room.value.set(rw, Math.max(yc + hh + 1.4, 4.2), floor, -st.D - .25);
   hu.bar.value = st.bar; hu.black.value = st.black; hu.peak.value = st.peak; hu.curve.value = st.curve; hu.side.value = st.side; hu.fx.value = fxs; hu.sway.value = st.sway; hu.rise.value = rise; hu.led.value = st.led; hu.T.value = T; fu.T.value = T; fu.surge.value = voice; fu.live.value = F[cur].live || 0; fu.wide.value = st.side; normalSeats.visible = !seatNow || seatNow === 3; stairs.visible = normalSeats.visible; booth.visible = seatNow === 3; moveSeats.visible = !!seatNow; hu.kind.value = seatNow; hu.jolt.value = jolt;
@@ -468,6 +485,7 @@ function draw() {
   const x = whaleX(T), city = inRide(); if (city) { ride.frame(T, st.side, since); ride.motion().events.splice(0).forEach(passing); }
   { const ph = beat(T); fu.wp.value.set(x, .002 + .008 * Math.sin(T * .33), 1 + .012 * Math.sin(T * .12)); fu.swim.value.set(ph, .006 * Math.sin(ph + 1.1), 0); }
   const half = .5 * 1.43 / Math.max(1.43, Math.min(2.39, st.r / st.bar)), cy = .5 - (.5 - half) * .10;
+  if (still) reel();
   fit(); shoot(film, 0, 1, cy - half, cy + half);
   if (st.side > .02) { shoot(sideL, -.8, 0, cy - half, cy + half); shoot(sideR, 1, 1.8, cy - half, cy + half); }
   { const gap = T - glowT; glowU.k.value = gap < 0 || gap > .5 ? 1 : 1 - Math.exp(-gap * 2.6); glowT = T; glowU.old.value = glowA.texture; pass(glowM, glowB); [glowA, glowB] = [glowB, glowA]; hu.glow.value = glowA.texture; }
@@ -494,7 +512,7 @@ function draw() {
 }
 let last = 0, slow = 0, n = 0, seen = true; new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; }).observe(view);
 function loop(t) {
-  if (ended) return; requestAnimationFrame(loop); if (!seen || document.hidden) { last = t; return; } const raw = t - last; last = t; if (raw <= 0) return;
+  if (ended) return; if (!view.isConnected) { giveUp(); return; } requestAnimationFrame(loop); if (!seen || document.hidden) { last = t; return; } const raw = t - last; last = t; if (raw <= 0) return;
   /* 重い端末では映像の細かさを自動で落とす */
   /* 30コマ/秒(省電力モードなど)までは画質を保つ。一瞬の引っかかりは平均に大きく響かせない */
   if (raw < 3000 && since > 1.5) { slow += Math.min(raw, 250); if (++n >= 60 || slow > 5000) { if (slow / n > 36 && q > .72) { q *= .88; size(); } else if (slow / n > 48) { giveUp(true); return; } n = slow = 0; } }

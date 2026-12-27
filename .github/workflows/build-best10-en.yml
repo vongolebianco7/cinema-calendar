@@ -1,5 +1,7 @@
 name: Build English film data
 on:
+  schedule:
+    - cron: '40 20 * * *' # 05:40 in Japan, after the daily film updates
   workflow_dispatch:
     inputs:
       refresh:

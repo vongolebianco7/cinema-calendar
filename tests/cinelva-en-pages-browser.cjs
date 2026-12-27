@@ -57,7 +57,7 @@ const JA = '[ぁ-んァ-ヶ一-龥]';
     await page.setViewportSize({ width: 390, height: 844 });
 
     await open('rankings?sort=x#top');
-    const toggle = page.locator('.gLang'); if (await toggle.count()) { assert.equal(await toggle.innerText(), '日本語'); await toggle.click(); await page.waitForURL(u => u.pathname.startsWith('/rankings')); assert.equal(new URL(page.url()).search, '?sort=x'); assert.equal(await page.locator('.gLang').innerText(), 'EN'); await page.locator('.gLang').click(); await page.waitForURL(u => u.pathname.startsWith('/en/rankings')); }
+    const toggle = page.locator('.gLang'); if (await toggle.count()) { assert.equal(await toggle.getAttribute('aria-label'), 'Japanese version'); await toggle.click(); await page.waitForURL(u => u.pathname.startsWith('/rankings')); assert.equal(new URL(page.url()).search, '?sort=x'); assert.equal(await page.locator('.gLang').getAttribute('aria-label'), 'English version'); await page.locator('.gLang').click(); await page.waitForURL(u => u.pathname.startsWith('/en/rankings')); }
 
     // A rating given on an English page is stored with the Japanese title and genre the other pages expect.
     await open('rankings'); await page.locator('.cinelva-rate-button').first().click(); await page.locator('#cinelvaRateTitle').waitFor();

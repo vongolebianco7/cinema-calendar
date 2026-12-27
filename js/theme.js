@@ -48,6 +48,8 @@
     });
   }
   /* EN / 日本語 switch: the same page in the other language, keeping the film or search in the address. */
+  // Two overlapping cards, A and あ: readable whichever language you read.
+  const LANGUAGE_ICON = '<svg viewBox="0 0 28 24" width="28" height="24" aria-hidden="true" focusable="false"><rect x="10.5" y="7.5" width="16" height="15" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="18.6" y="19" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">&#12354;</text><rect x="1" y="1" width="15.5" height="14.5" rx="3.5" fill="currentColor"/><path d="M5 12.2 8.75 4.2l3.75 8M6.3 9.7h4.9" fill="none" stroke="var(--bg,#fff)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function mountLanguage() {
     const nav = document.querySelector('.gTop .gNav'), menu = nav?.querySelector('.gMenuBtn');
     if (!menu) return;
@@ -63,7 +65,8 @@
       link = document.createElement('a');
       link.className = 'gLang';
       link.lang = link.hreflang = english ? 'ja' : 'en';
-      link.textContent = english ? '日本語' : 'EN';
+      link.title = english ? 'View in Japanese' : 'View in English';
+      link.innerHTML = LANGUAGE_ICON;
       link.setAttribute('aria-label', english ? 'Japanese version' : 'English version');
       menu.before(link);
     }

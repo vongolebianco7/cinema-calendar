@@ -40,7 +40,7 @@ const server = http.createServer((req, res) => {
     const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
     await open('/my-best10');
-    assert.equal(await page.locator('.gLang').innerText(), 'EN'); await shot('ja-header');
+    assert.equal(await page.locator('.gLang svg').count(), 1);assert.equal(await page.locator('.gLang').getAttribute('aria-label'), 'English version'); await shot('ja-header');
     assert.ok(await overflow() <= 0, 'Japanese page must not overflow');
     await page.locator('.qpGrid .qpItem').nth(1).tap(); const jaFirst = (await stored())[0]; assert.match(jaFirst.title, JA);
 

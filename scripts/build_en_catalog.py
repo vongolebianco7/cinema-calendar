@@ -66,6 +66,20 @@ def catalog_ids(root=ROOT):
     return sorted(ids, key=int), rich
 
 
+def current_ids(root=ROOT):
+    ids = set()
+    for name in ('movies', 'now_playing', 'tv', 'streaming-official-current', 'special_screenings', 'revival_screenings'):
+        path = root / 'data' / f'{name}.json'
+        if not path.exists():
+            continue
+        data = json.loads(path.read_text(encoding='utf-8'))
+        for row in (data.get('movies') or data.get('screenings') or []) if isinstance(data, dict) else data:
+            value = str(row.get('tmdb_id') or row.get('tmdbId') or row.get('id') or '') if isinstance(row, dict) else ''
+            if value.isdigit():
+                ids.add(str(int(value)))
+    return ids
+
+
 def entry(movie_id, detail, rich):
     row = base.entry(movie_id, detail)
     if not detail or str(detail.get('id')) != str(movie_id):
@@ -93,11 +107,13 @@ def main():
         sys.exit('TMDB_API_KEY is not configured')
     known = {} if args.refresh or not OUT.exists() else json.loads(OUT.read_text(encoding='utf-8')).get('films', {})
     ids, rich = catalog_ids()
-    wanted = [i for i in ids if i not in known]
+    # New films get their English title, synopsis and poster over time: ask again for the ones on the current lists.
+    current = current_ids()
+    wanted = [i for i in ids if i not in known or i in current]
     client = Client(key)
     with ThreadPoolExecutor(max_workers=12) as pool:
         fetched = dict(zip(wanted, pool.map(lambda i: entry(i, client.movie(i), i in rich), wanted)))
-    films = {i: known.get(i) or fetched.get(i) or {} for i in ids}
+    films = {i: (fetched.get(i) if (fetched.get(i) or {}).get('title') else None) or known.get(i) or fetched.get(i) or {} for i in ids}
     titled = sum('title' in row for row in films.values())
     if wanted and titled < len(films) * 0.5:
         sys.exit(f'Only {titled} of {len(films)} films have an English title; keeping the previous file')

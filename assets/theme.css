@@ -105,7 +105,7 @@ html[data-theme="light"] #detail .watchTimeline {
 }
 html[data-theme="light"] #detail .watchTimelineRow { border-color:var(--line)!important; }
 html[data-theme="light"] #detail :is(.detailPhase h3,.watchTimelineLabel) { color:var(--text)!important; }
-html[data-theme="light"] #detail :is(.detailPhaseNo,.detailPhase p,.relatedGroupTitle,.watchTimelineWhen,.watchTimelineDetail) { color:var(--muted)!important; }
+html[data-theme="light"] #detail :is(.detailPhase p,.relatedGroupTitle,.watchTimelineWhen,.watchTimelineDetail) { color:var(--muted)!important; }
 html[data-theme="light"] .gDrawer,
 html[data-theme="light"] .drawer {background:#ffffff!important}
 html[data-theme="light"] :is(.gDrawer>a,.drawer a) {color:#1c1d1f!important;border-color:#dcdee2!important}

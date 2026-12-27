@@ -44,6 +44,15 @@
    return cards;
   });
  }
+ // Lists read these copies without synopses (scripts/build-lite-data.cjs), or the sources where none were built.
+ const listOr=(list,source)=>cinelvaSharedJson("data/"+list).then(d=>d?.movies?d:cinelvaSharedJson("data/"+source),()=>cinelvaSharedJson("data/"+source));
+ const cinelvaMovies=()=>listOr("movies-list.json","movies.json");
+ const cinelvaCatalog=()=>listOr("discover-list.json","discover-catalog.json");
+ // theatrical.json holds exactly the theatrical rows of movies.json, so the list already has them.
+ let theatrical=null;
+ function cinelvaTheatrical(){
+  return theatrical||(theatrical=cinelvaSharedJson("data/movies-list.json").catch(()=>null).then(d=>d?.movies?{...d,movies:d.movies.filter(m=>m.event==="theatrical")}:cinelvaSharedJson("data/theatrical.json")).catch(error=>{theatrical=null;throw error}));
+ }
  function cinelvaSharedJson(url){
   const key=String(url);
   if(!cache.has(key)){
@@ -55,6 +64,6 @@
   }
   return cache.get(key);
  }
- if(typeof module==="object"&&module.exports)module.exports={cinelvaSharedJson,cinelvaAvailability,cinelvaAvailabilityTags,cinelvaAvailabilityCards,decodeTags};
- if(root){root.cinelvaSharedJson=cinelvaSharedJson;root.cinelvaAvailability=cinelvaAvailability;root.cinelvaAvailabilityTags=cinelvaAvailabilityTags;root.cinelvaAvailabilityCards=cinelvaAvailabilityCards;}
+ if(typeof module==="object"&&module.exports)module.exports={cinelvaSharedJson,cinelvaMovies,cinelvaCatalog,cinelvaTheatrical,cinelvaAvailability,cinelvaAvailabilityTags,cinelvaAvailabilityCards,decodeTags};
+ if(root){root.cinelvaSharedJson=cinelvaSharedJson;root.cinelvaMovies=cinelvaMovies;root.cinelvaCatalog=cinelvaCatalog;root.cinelvaTheatrical=cinelvaTheatrical;root.cinelvaAvailability=cinelvaAvailability;root.cinelvaAvailabilityTags=cinelvaAvailabilityTags;root.cinelvaAvailabilityCards=cinelvaAvailabilityCards;}
 })(typeof window!=="undefined"?window:null);

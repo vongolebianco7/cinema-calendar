@@ -16,9 +16,13 @@
   const key=()=>page==='rankings.html'?document.querySelector('[data-axis].active')?.dataset.axis||'rating':page==='index.html'?'tv':page.replace('.html','');
   const controls=document.createElement('div');controls.className='movieGridSort';
   controls.innerHTML='<label for="movieGridSortSelect">並び替え</label><select id="movieGridSortSelect" aria-label="作品の並び替え"></select>';
-  root.before(controls);
+  // The ranking page keeps every choice in one block of picks (rankings.html).
+  const picks=page==='rankings.html'&&document.getElementById('rankPicks');
+  if(picks){controls.className='movieGridSort calPick';controls.innerHTML='<span aria-hidden="true"></span><select id="movieGridSortSelect" aria-label="作品の並び替え"></select>';picks.append(controls)}
+  else root.before(controls);
   const select=controls.querySelector('select');
-  const style=document.createElement('style');style.textContent='.movieGridSort{position:relative;display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:12px 0 14px;color:var(--muted,#c9c5bd);font-size:13px}.movieGridSort[hidden]{display:none!important}.movieGridSort select{min-height:44px;max-width:100%;padding:8px 32px 8px 12px;border:1px solid #615e57;border-radius:8px;appearance:none;-webkit-appearance:none;background:var(--panel,#191919);color:var(--text,#f5f2ec);font-size:16px}.movieGridSort::after{content:"";position:absolute;right:12px;top:calc(50% - 4px);width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);pointer-events:none}@media(max-width:760px){.movieGridSort{justify-content:space-between;margin:14px 0 12px}.movieGridSort select{width:min(68vw,260px)}}';document.head.append(style);
+  const showPick=()=>{if(!picks)return;controls.firstChild.textContent=select.selectedOptions[0]?.textContent||'';controls.classList.toggle('isSet',select.selectedIndex>0)};
+  const style=document.createElement('style');style.textContent='.movieGridSort{position:relative;display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:12px 0 14px;color:var(--muted,#c9c5bd);font-size:13px}.movieGridSort[hidden]{display:none!important}.movieGridSort select{min-height:44px;max-width:100%;padding:8px 32px 8px 12px;border:1px solid #615e57;border-radius:8px;appearance:none;-webkit-appearance:none;background:var(--panel,#191919);color:var(--text,#f5f2ec);font-size:16px}.movieGridSort::after{content:"";position:absolute;right:12px;top:calc(50% - 4px);width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);pointer-events:none}@media(max-width:760px){.movieGridSort{justify-content:space-between;margin:14px 0 12px}.movieGridSort select{width:min(68vw,260px)}}';if(!picks)document.head.append(style);
   let currentKey='',busy=false;
   const numeric=(v)=>{const n=Number(v);return Number.isFinite(n)&&n>0?n:null};
   const year=(v)=>{const match=String(v||'').match(/(?:18|19|20)\d{2}/);return match?Number(match[0]):null};
@@ -42,7 +46,7 @@
   }
   function groups(){return page==='index.html'?[...root.querySelectorAll('.tvWeekMovies')]:[root]}
   function apply(){
-    if(busy)return;busy=true;observer.disconnect();
+    showPick();if(busy)return;busy=true;observer.disconnect();
     groups().forEach(group=>{
       const cards=[...group.children].filter(n=>n.matches('.card,.rankCard,.rankReviewWrap,.awardCard,.tvMovie'));
       cards.forEach((node,i)=>{if(!node.hasAttribute('data-sort-order'))node.dataset.sortOrder=String(i)});

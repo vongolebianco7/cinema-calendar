@@ -43,4 +43,13 @@ console.log(`Built ${moviePages.pages} work pages, sitemap.xml and robots.txt ($
 fs.writeFileSync(path.join(output, 'data/source-status.json'), JSON.stringify(require('./source-status.cjs').fromRoot(root), null, 2) + '\n');
 // Without a 404 page Cloudflare Pages answers every unknown URL with the top page and HTTP 200.
 fs.writeFileSync(path.join(output, '404.html'), `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ページが見つかりません | Cinelva</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fff;color:#1b1d21;font:16px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}main{max-width:420px;padding:24px}h1{font-size:24px;margin:0 0 8px}p{margin:0 0 20px}a{display:block;padding:13px 0;border-top:1px solid #d5d8dd;color:inherit;font-weight:700}@media(prefers-color-scheme:dark){body{background:#0a0c0f;color:#f2f2f2}a{border-color:#333840}}</style></head><body><main><h1>ページが見つかりません</h1><p>URLが変わったか、作品の掲載が終わった可能性があります。</p><a href="/">映画カレンダー</a><a href="/search">作品・監督・俳優を検索</a><a href="/discover">映画作品を探す</a></main></body></html>\n`);
+// Browsers download the tab icon on every page: point it at the 128px copy (18KB) instead of the 512px original (114KB).
+const smallTabIcon = directory => { for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+  const file = path.join(directory, entry.name);
+  if (entry.isDirectory()) { if (!['data', 'assets', 'js'].includes(entry.name)) smallTabIcon(file); continue; }
+  if (!entry.name.endsWith('.html')) continue;
+  const html = fs.readFileSync(file, 'utf8'), next = html.replace(/(<link rel="icon" href="[^"]*assets\/cinelva-icon)\.png/, '$1-128.png');
+  if (next !== html) fs.writeFileSync(file, next);
+} };
+if (fs.existsSync(path.join(output, 'assets/cinelva-icon-128.png'))) smallTabIcon(output);
 console.log('Static site built.');

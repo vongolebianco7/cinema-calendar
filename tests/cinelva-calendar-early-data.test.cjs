@@ -19,7 +19,7 @@ test('the calendar starts its data downloads in the head, before any blocking sc
 test('each early file is downloaded once and every reader gets its own copy',async()=>{
  const {window,calls}=run();
  const started=calls.map(([url])=>url);
- for(const name of ['movies','tv','events','release_history','special_screenings','revival_screenings','streaming-official-current','now_playing','availability-calendar'])assert.ok(started.includes(`data/${name}.json`),name);
+ for(const name of ['movies-list','tv','events','release_history','special_screenings','revival_screenings','streaming-official-current','now_playing','availability-calendar'])assert.ok(started.includes(`data/${name}.json`),name);
  assert.equal(new Set(started).size,started.length,'no file is requested twice up front');
  const before=calls.length;
  const [a,b]=await Promise.all([window.cinelvaEarly.take('data/special_screenings.json',{cache:'no-cache'}),window.cinelvaEarly.take('data/special_screenings.json',{cache:'no-cache'})]);

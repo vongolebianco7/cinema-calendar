@@ -15,7 +15,7 @@
     return /^\d+$/.test(String(value)) && Number.isSafeInteger(number) && number > 0 ? String(number) : null;
   }
   function quality(row) {
-    return Number(!!movieId(row)) * 8 + Number(!!row.poster) * 4 + Number(!!row.source_url) * 2 + Number(!!row.overview);
+    return Number(!!movieId(row)) * 8 + Number(!!row.poster) * 4 + Number(!!row.source_url) * 2 + Number(!!(row.overview || row.has_overview));
   }
   function dedupe(rows) {
     const output = [], indices = new Map();

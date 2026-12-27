@@ -311,10 +311,13 @@ function drawShareFooter(ctx,w,h,p){
   ctx.globalAlpha=.55;ctx.textAlign='right';ctx.font='500 20px '+artSans;ctx.fillText('Poster images: TMDB',w-64,h-24);
   ctx.restore();
 }
+// #2026年映画ベスト10 follows the year in the title; without a year it is #映画ベスト10.
+const best10Year=title=>(title.match(/(\d{4})\s*年/)||title.match(/\b((?:19|20)\d{2})\b/)||[])[1];
+const best10Tag=year=>'\n#'+(year?year+'年':'')+'映画ベスト10 #Cinelva';
 function best10ShareText(){
   const title=(artValue('title')||'').trim()||'MY BEST 10';
   const lines=(artworkMovies||[]).map((m,i)=>(i+1)+'. '+artworkMovieTitle(m));
-  return title+'\n'+lines.join('\n')+'\n\n#映画ベスト10 #Cinelva';
+  return title+'\n'+lines.join('\n')+'\n'+best10Tag(best10Year(title));
 }
 /* Counts one use of My Best 10 in Cloudflare's own request analytics: one same-origin HEAD to a path that
    serves nothing (/_m/...). Nothing about the person, list or image is sent. Skipped on Do Not Track,
@@ -332,10 +335,10 @@ function countExport(kind){
 }
 function best10ShortShareText(){
   // The post announces the list; the image carries the ranking. The headline follows the title field.
-  const title=(artValue('title')||'').trim(),year=(title.match(/(\d{4})\s*年/)||title.match(/\b((?:19|20)\d{2})\b/)||[])[1];
+  const title=(artValue('title')||'').trim(),year=best10Year(title);
   const allTime=/オールタイム|all[\s-]?time/i.test(title);
   const headline=year?year+'年の映画 My Best 10':allTime?'映画 All-Time Best 10':(title||'映画 My Best 10');
-  return headline+'\n#映画ベスト10 #Cinelva';
+  return headline+best10Tag(year);
 }
 function openXPost(){
   const url='https://x.com/intent/post?text='+encodeURIComponent(best10ShortShareText())+'&url='+encodeURIComponent(CINELVA_BEST10_URL);

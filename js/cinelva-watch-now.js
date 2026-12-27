@@ -120,7 +120,7 @@ async function load(){
  try{
   // Shared loader: discover.html reads the same files; download/parse each once.
   const loadJson=window.cinelvaSharedJson||(url=>fetch(url).then(r=>r.ok?r.json():null));
-  const [av,moviesJson,theatricalJson]=await Promise.all([loadAvailability(loadJson),...["data/movies.json","data/theatrical.json"].map(loadJson)]);
+  const [av,moviesJson,theatricalJson]=await Promise.all([loadAvailability(loadJson),window.cinelvaMovies?window.cinelvaMovies():loadJson("data/movies.json"),window.cinelvaTheatrical?window.cinelvaTheatrical():loadJson("data/theatrical.json")]);
   if(!av||!moviesJson||!theatricalJson)throw Error("data");
   await breathe();
   // Copy records: the parsed JSON is shared with other scripts and must stay read-only.

@@ -98,7 +98,7 @@ def apply():
         html = html.replace('</head>', FINAL_STYLE + '\n</head>', 1)
 
     # Force cache refresh for updated assets.
-    html = re.sub(r'js/my-cinemap-art\.js\?v=[^"<]+', 'js/my-cinemap-art.js?v=20260927-my-cinemap-controls-v11', html)
+    html = re.sub(r'js/my-cinemap-art\.js\?v=[^"<]+', 'js/my-cinemap-art.js?v=20261227-light', html)
     html = re.sub(r'js/my-cinemap-tools\.js\?v=[^"<]+', 'js/my-cinemap-tools.js?v=20260927-my-cinemap-controls-v11', html)
 
     # Font-size scale: current rendering is small/default, medium +18%, large +36%.

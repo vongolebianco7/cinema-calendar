@@ -87,7 +87,7 @@
   if(typeof root.cinelvaSharedJson==='function'){const data=await root.cinelvaSharedJson('data/'+name);if(data==null)throw Error(name);return data;}
   const r=await root.fetch('data/'+name,{signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error(name);return r.json();}
  async function loadCandidates(){
-  const [np,theatrical]=await Promise.all([loadJson('now_playing.json'),loadJson('theatrical.json').catch(()=>({movies:[]}))]);
+  const [np,theatrical]=await Promise.all([loadJson('now_playing.json'),(typeof root.cinelvaTheatrical==='function'?root.cinelvaTheatrical():loadJson('theatrical.json')).catch(()=>({movies:[]}))]);
   const state=root.CinelvaNowPlaying?.snapshotState?.(np);
   if(state!=='fresh')return [];
   const details=new Map();for(const row of theatrical.movies||[])if(row.id!=null)details.set(String(row.id),row);

@@ -22,8 +22,10 @@
  function load(){
   if(loading)return loading;
   if(typeof root.fetch!=='function'||!root.document)return loading=Promise.resolve();
+  const movieList=()=>typeof root.cinelvaMovies==='function'?root.cinelvaMovies().catch(()=>null):read('movies-list.json').then(d=>d?.movies?d:read('movies.json'));
+  const catalogList=()=>typeof root.cinelvaCatalog==='function'?root.cinelvaCatalog().catch(()=>null):read('discover-list.json').then(d=>d?.movies?d:read('discover-catalog.json'));
   const read=name=>(typeof root.cinelvaSharedJson==='function'?root.cinelvaSharedJson('data/'+name):root.fetch(new URL('../data/'+name,script).href).then(r=>r.ok?r.json():null)).catch(()=>null);
-  return loading=Promise.all([read('now_playing.json'),read('movies.json'),read('discover-catalog.json'),read('best10-manual-additions.json')]).then(([now,movies,popular,extra])=>{
+  return loading=Promise.all([read('now_playing.json'),movieList(),catalogList(),read('best10-manual-additions.json')]).then(([now,movies,popular,extra])=>{
    // A snapshot older than three days no longer says what is in theatres.
    const fresh=now&&Date.now()-Date.parse(now.generated_at)<3*86400000;
    setData({nowShowing:fresh?now.movies:[],local:[...(fresh?now.movies:[]),...((popular&&popular.movies)||[]),...((movies&&movies.movies)||(Array.isArray(movies)?movies:[])),...(((extra&&extra.films)||[]).map(f=>({...f,id:f.tmdbId})))]});

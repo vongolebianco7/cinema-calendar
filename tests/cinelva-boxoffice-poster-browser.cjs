@@ -41,9 +41,9 @@ async function freePort() {
       await page.setViewportSize(viewport);
       backendQueries.length = 0; // the retry bound applies to each page load, not the whole run
       await page.goto(`${base}/rankings.html?axis=boxoffice`, { waitUntil: 'domcontentloaded' });
-      await page.locator('#boxRegionChips [data-box-region="すべて"]').waitFor({ state: 'visible' });
-      await page.locator('#boxRegionChips [data-box-region="すべて"]').click();
-      await page.locator('#boxEraChips [data-box-era="歴代"]').click();
+      await page.locator('[data-rank-pick="boxRegion"]').waitFor({ state: 'visible' });
+      await page.selectOption('[data-rank-pick="boxRegion"]', 'すべて');
+      await page.selectOption('[data-rank-pick="boxEra"]', '歴代');
       try {
         await page.waitForFunction(() => document.querySelectorAll('#grid [data-box-film]').length >= 100);
       } catch (error) {
@@ -84,9 +84,9 @@ async function freePort() {
 
       for (const fixture of compoundRows) {
         await page.goto(`${base}/rankings.html?axis=boxoffice`, { waitUntil: 'domcontentloaded' });
-        const yearFilter = page.locator(`#boxEraChips [data-box-era="${fixture.year}"]`);
+        const yearFilter = page.locator('[data-rank-pick="boxEra"]');
         await yearFilter.waitFor({ state: 'visible' });
-        await yearFilter.click();
+        await yearFilter.selectOption(String(fixture.year));
         const cards = page.locator('#grid [data-box-film]');
         const matchingCards = await cards.evaluateAll((elements, titles) => titles.map(title => elements.findIndex(element => element.getAttribute('data-box-film') === title)), fixture.films.map(film => film.title));
         assert.ok(matchingCards.every(index => index >= 0), `${fixture.year} renders each billed film as its own row`);

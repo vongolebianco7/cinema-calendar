@@ -27,6 +27,18 @@ function directorFiles(full){
 // My Cinelva never shows synopses.
 const moviesLite=full=>({...full,movies:(full.movies||[]).map(({overview,...movie})=>movie)});
 
+// The calendar and discovery lists never show a synopsis until a film is opened, and it is 60% of the file.
+// Synopses go to movies-synopses.json in the same order; has_overview marks the rows that have one.
+// The true-story theme reads synopses, so its answer is stored here instead.
+const isTrueStory=movie=>require('../js/cinelva-discovery-shelves.js').isTrueStoryCandidate(movie);
+const listRow=({overview,checked_at,overview_checked_at,identity_verified_at,...movie})=>({...movie,...(overview&&{has_overview:1}),
+ ...(movie.trueStory===undefined&&overview&&isTrueStory({...movie,overview})&&{trueStory:true})});
+const moviesList=full=>({...full,movies:(full.movies||[]).map(listRow)});
+const movieSynopses=full=>({generated_at:full.generated_at,synopses:(full.movies||[]).map(movie=>movie.overview||0)});
+// "Still showing" looks back 56 days for wide releases with 300+ votes. A few weeks of margin; the page applies the exact rule.
+const theatricalRecent=(full,now=Date.now())=>{const since=new Date(now-70*864e5).toISOString().slice(0,10);
+ return {generated_at:full.generated_at,movies:(full.movies||[]).filter(m=>m.service==='劇場公開'&&Number(m.votes||0)>=300&&m.date>=since)};};
+
 // Discovery and search never show the provider change history (only the calendar detail does),
 // and `services` repeats `flatrate` for almost every title.
 function availabilityLite(full){
@@ -111,7 +123,12 @@ function writeLiteData(sourceRoot,outputRoot){
   write('directors-core.json',core);
   write('directors-extras.json',extras);
  }
- if(fs.existsSync(source('movies.json')))write('movies-lite.json',moviesLite(read('movies.json')));
+ if(fs.existsSync(source('movies.json'))){
+  const full=read('movies.json');
+  write('movies-lite.json',moviesLite(full));write('movies-list.json',moviesList(full));write('movies-synopses.json',movieSynopses(full));
+ }
+ if(fs.existsSync(source('theatrical.json')))write('theatrical-recent.json',theatricalRecent(read('theatrical.json')));
+ if(fs.existsSync(source('discover-catalog.json')))write('discover-list.json',moviesList(read('discover-catalog.json')));
  if(fs.existsSync(source('availability.json'))){
   const lite=availabilityLite(read('availability.json'));
   write('availability-lite.json',lite);
@@ -129,6 +146,6 @@ function writeLiteData(sourceRoot,outputRoot){
   if(found)write('availability-calendar.json',availabilityForIds(lite,ids));
  }
 }
-module.exports={availabilityTags,availabilityCards,directorFiles,moviesLite,availabilityLite,availabilityForIds,availabilityShards,shardOf,AVAILABILITY_SHARDS,idsInRows,CALENDAR_ID_FILES,writeLiteData,workUrl};
+module.exports={availabilityTags,availabilityCards,directorFiles,moviesLite,moviesList,movieSynopses,theatricalRecent,availabilityLite,availabilityForIds,availabilityShards,shardOf,AVAILABILITY_SHARDS,idsInRows,CALENDAR_ID_FILES,writeLiteData,workUrl};
 // Cloudflare Pages build command: add the copies next to the sources it serves.
 if(require.main===module){const root=path.resolve(__dirname,'..'),output=path.resolve(process.argv[2]||root);writeLiteData(root,output);}

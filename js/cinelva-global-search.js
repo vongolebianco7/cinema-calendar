@@ -64,7 +64,7 @@ function creditFilms(rows,role,directorName,featureIds){const allowed=role==='di
   const backendBase=()=>backendBasePromise??=(get(dataUrl('backend.json')).then(c=>c?.enabled&&typeof c.base_url==='string'&&/^https:\/\//.test(c.base_url)?c.base_url.replace(/\/$/,''):null).catch(()=>null));
   const apiGet=async(path,signal,timeout=6000)=>{const base=await backendBase();if(!base)throw Error('backend unavailable');return get(base+path,signal,timeout);};
   const get=async(url,signal,timeout=6000)=>{const controller=new AbortController(),abort=()=>controller.abort();if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});const timer=setTimeout(abort,timeout);try{const r=await fetch(url,{signal:controller.signal});if(!r.ok)throw Error('search unavailable');return await r.json();}finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}};
-  const catalog=()=>localCatalog||(localCatalog=get(dataUrl('movies.json')).then(d=>Array.isArray(d)?d:d.movies||[]).catch(()=>[]));
+  const catalog=()=>localCatalog||(localCatalog=get(dataUrl('movies-list.json')).then(d=>d?.movies?d:Promise.reject()).catch(()=>get(dataUrl('movies.json'))).then(d=>Array.isArray(d)?d:d.movies||[]).catch(()=>[]));
   const directors=()=>localPeople||(localPeople=get(dataUrl('director_name_readings.json')).then(d=>Object.entries(d.directors||{}).map(([id,p])=>({...p,id:Number(id),name:p.nameJa||p.original_name}))).catch(()=>[]));
   async function personMatches(term,signal,partial){
    const key=normalize(term),seen=new Set();let remote=null,local=[];

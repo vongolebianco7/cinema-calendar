@@ -483,6 +483,11 @@ html body :is(.fgMore,.cinelvaSourcesLink,.sfxGuide,.backupBrand):not(#_){displa
 html body :is(#chips .chip,.wnKind,.viewSeg>button,.formatTryChip,.qpSort button,.cs-donut-global-mode button,.qpExpand,.posterQuizButton,.detailExtLinks a,.sfxLinks>a,.wpTitle,.wpHeroTitle,.best10Backup a,.wnServices):not(#_){position:relative}
 html body :is(#chips .chip,.wnKind,.viewSeg>button,.formatTryChip,.qpSort button,.cs-donut-global-mode button,.qpExpand,.posterQuizButton,.detailExtLinks a,.sfxLinks>a,.wpTitle,.best10Backup a):not(#_)::after{content:"";position:absolute;inset:-6px 0}
 html body #chips:not(#_){padding-block:8px}
+/* Sideways rows: the 6px touch overhang stays inside the row, so it never scrolls up and down. */
+html body :is(.wnKinds,.formatTry):not(#_){position:relative;z-index:1;padding-block:8px;overflow-y:hidden;scrollbar-width:none}
+html body .wnKinds:not(#_){margin-block:-8px}
+html body .formatTry:not(#_){margin-block:0 -8px}
+@media(max-width:899px){html body #watchNow .wnControls:not(#_){grid-template-columns:minmax(0,1fr)}}
 /* Secondary links and table cells inside dense cards: 24px, the WCAG 2.2 AA minimum. */
 html body :is(.awardSourceLink,.fgSrc,.rangeBar):not(#_){min-height:24px}
 /* One visible focus ring everywhere. */

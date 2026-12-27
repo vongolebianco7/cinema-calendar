@@ -24,3 +24,7 @@ test('both themes keep body and secondary text at 4.5:1 on their page colour',()
  const ratio=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((m,n)=>n-m);return (x+.05)/(y+.05)};
  for(const text of [light[3],light[4]])for(const ground of [light[1],light[2]])assert.ok(ratio(text,ground)>=4.5,`${text} on ${ground}`);
 });
+
+test('sideways rows keep the touch overhang inside, so they never scroll up and down',()=>{
+ assert.match(css,/:is\(\.wnKinds,\.formatTry\):not\(#_\)\{[^}]*padding-block:8px;overflow-y:hidden/);
+});

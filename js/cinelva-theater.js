@@ -74,7 +74,7 @@ const F = [
   { ...STD, live: 1 },
   { ...STD, W: 14, D: 10.5, fit: .62, black: .004, peak: 1.06, side: 1, sp: 'atmos' }
 ];
-let cmp = false, shown = 'sea', ride = null, asked = null, cur = format(), blow = false, T = 20, call = 99, nextCall = 22, since = 0;
+let open = 0, cmp = false, shown = 'sea', ride = null, asked = null, cur = format(), blow = false, T = 20, call = 99, nextCall = 22, since = 0;
 const upscale = () => document.querySelector('#imax-upscale [data-blow="' + (blow ? 0 : 1) + '"]');
 function label() {
   const f = F[cur], big = f.curve && blow;
@@ -245,7 +245,7 @@ const su = { a: val(null), b: val(null), k: val(0), za: val(1), zb: val(1), on: 
 const stillM = mat(`uniform sampler2D a,b;uniform float k,za,zb,on;uniform vec4 span;
 vec3 one(sampler2D t,vec2 p,float z){vec2 g=vec2(textureSize(t,0));float ar=g.x/g.y;vec2 u=vec2(.5+(p.x-.5)*1.43/ar,p.y);u=.5+(u-.5)/z;float w=max(0.,max(-u.x,u.x-1.));u.x=u.x<0.?-u.x:u.x>1.?2.-u.x:u.x;vec3 c=w>0.?textureLod(t,u,3.+w*6.).rgb:texture(t,u,-.5).rgb;c=pow(c,vec3(2.2))*exp(-w*1.4);float l=dot(c,vec3(.2,.7,.1));return c*(1.+.55*smoothstep(.55,1.,l));}
 void main(){vec2 p=vec2(mix(span.x,span.y,q.x),mix(span.w,span.z,q.y));vec3 c=one(a,p,za);if(k>0.)c=mix(c,one(b,p,zb),k);o=vec4(c*on,1.);}`, su);
-let open = 0; const HOLD = 9, ease = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const HOLD = 9, ease = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 function reel() {
   const t = Math.max(0, open - 3), i = Math.floor(t / HOLD), n = shots.length, f = t - i * HOLD, zoom = x => calm ? 1 : 1 + .007 * x;
   su.a.value = shots[i % n]; su.b.value = shots[(i + 1) % n]; su.k.value = n > 1 ? ease(HOLD - 1.6, HOLD, f) : 0; su.za.value = zoom(f + 1.6); su.zb.value = zoom(Math.max(0, f - HOLD + 1.6));

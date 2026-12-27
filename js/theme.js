@@ -49,7 +49,7 @@
   }
   /* EN / 日本語 switch: the same page in the other language, keeping the film or search in the address. */
   // Two overlapping cards, A and あ: readable whichever language you read.
-  const LANGUAGE_ICON = '<svg viewBox="0 0 28 24" width="28" height="24" aria-hidden="true" focusable="false"><rect x="10.5" y="7.5" width="16" height="15" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="18.6" y="19" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">&#12354;</text><rect x="1" y="1" width="15.5" height="14.5" rx="3.5" fill="currentColor"/><path d="M5 12.2 8.75 4.2l3.75 8M6.3 9.7h4.9" fill="none" stroke="var(--bg,var(--page,#fff))" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const LANGUAGE_ICON = '<svg viewBox="0 0 28 24" width="28" height="24" aria-hidden="true" focusable="false"><path d="M18.4 7.5H23a3.5 3.5 0 0 1 3.5 3.5v8a3.5 3.5 0 0 1-3.5 3.5h-9a3.5 3.5 0 0 1-3.5-3.5v-1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="18.6" y="19" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">&#12354;</text><path fill="currentColor" fill-rule="evenodd" d="M4.5 1H13a3.5 3.5 0 0 1 3.5 3.5V12a3.5 3.5 0 0 1-3.5 3.5H4.5A3.5 3.5 0 0 1 1 12V4.5A3.5 3.5 0 0 1 4.5 1zM7.7 3.6 4 12.7h2l.8-2.1h3.9l.8 2.1h2L9.8 3.6zM8.75 5.7 10.1 9H7.4z"/></svg>';
   function mountLanguage() {
     const nav = document.querySelector('.gTop .gNav'), menu = nav?.querySelector('.gMenuBtn');
     if (!menu) return;

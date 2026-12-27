@@ -45,3 +45,10 @@ test('the English calendar and movie finder say their listings are for Japan',()
  assert.match(build,/availability is for Japan/);
  assert.match(css,/html\[lang="en"\][^{]*discountTable[^{]*\{content:"Member "/);
 });
+
+test('the language icon never paints its letter in a page colour, so it stays readable in dark mode',()=>{
+ for(const f of ['js/theme.js','my-best10.html']){
+  const icon=require('node:fs').readFileSync(require('node:path').join(__dirname,'..',f),'utf8').match(/<svg viewBox="0 0 28 24"[\s\S]*?<\/svg>/)[0];
+  assert.doesNotMatch(icon,/var\(--/);assert.match(icon,/fill-rule="evenodd"/);
+ }
+});

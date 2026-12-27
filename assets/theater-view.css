@@ -1,47 +1,47 @@
 /* 上映方式ガイドの劇場(js/cinelva-theater.js)。表示中は、これまでのスクリーン図と音響の立体図を隠す */
 .thView{display:none}
-.ratioSlider.theaterOn .thView{position:relative;display:block;aspect-ratio:1/1.06;margin:4px -14px 14px;overflow:hidden;background:#020304;cursor:grab}
+.ratioSlider.theaterOn .thView{position:relative;display:block;aspect-ratio:1/1.06;margin:4px -16px 16px;overflow:hidden;background:#020304;cursor:grab}
 .ratioSlider.theaterOn .ratioStage,.ratioSlider.theaterOn .spkWin{display:none!important}
 .thView canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 html body .ratioSlider .thView,html body .ratioSlider .thView canvas{touch-action:pan-y!important}
 .ratioSlider .thView p{position:absolute;margin:0;color:#fff;pointer-events:none}
-.ratioSlider .thCap{left:14px;top:14px;z-index:2;font:700 14px/1.3 system-ui,sans-serif;text-shadow:0 1px 8px #000}
-.ratioSlider .thLoad{inset:0;display:grid;place-items:center;font:600 14px/1.4 system-ui,sans-serif}
-:root:root body .ratioSlider .thView button{position:absolute;z-index:3;min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.38)!important;border-radius:22px;background:rgba(6,8,12,.66)!important;color:#fff!important;font:700 14px/1 system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+.ratioSlider .thCap{left:14px;top:14px;z-index:2;font:700 15px/1.3 system-ui,sans-serif;text-shadow:0 1px 8px #000}
+.ratioSlider .thLoad{inset:0;display:grid;place-items:center;font:600 15px/1.4 system-ui,sans-serif}
+:root:root body .ratioSlider .thView button{position:absolute;z-index:3;min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.38)!important;border-radius:24px;background:rgba(6,8,12,.66)!important;color:#fff!important;font:700 15px/1 system-ui,sans-serif;white-space:nowrap;cursor:pointer}
 :root:root body .ratioSlider .thView button[hidden]{display:none}
 :root:root body .ratioSlider .thView button:focus-visible{outline:3px solid #ffd98a;outline-offset:2px}
 .ratioSlider .thSnd{right:10px;top:10px}
 .ratioSlider .thBlow{right:10px;bottom:12px}
 /* 場面の切り替えは左下、拡大上映は右下 */
-.ratioSlider .thScenes{position:absolute;z-index:3;left:10px;bottom:12px;display:flex;border:1px solid rgba(255,255,255,.38);border-radius:22px;background:rgba(6,8,12,.66);overflow:hidden}
+.ratioSlider .thScenes{position:absolute;z-index:3;left:10px;bottom:12px;display:flex;border:1px solid rgba(255,255,255,.38);border-radius:24px;background:rgba(6,8,12,.66);overflow:hidden}
 .ratioSlider .thScenes[hidden]{display:none}
-:root:root body .ratioSlider .thScenes button{position:static;min-height:42px;padding:0 14px;border:0!important;border-radius:0;background:transparent!important;color:rgba(255,255,255,.72)!important}
+:root:root body .ratioSlider .thScenes button{position:static;min-height:42px;padding:0 16px;border:0!important;border-radius:0;background:transparent!important;color:rgba(255,255,255,.72)!important}
 :root:root body .ratioSlider .thScenes button[aria-pressed=true]{background:#fff!important;color:#0b0d11!important}
 .ratioSlider .thScenes .wait{animation:thWait .7s ease-in-out infinite alternate}@keyframes thWait{to{opacity:.35}}
 /* 方式のボタンは横5列×縦3段。主な方式、座席と横長画面の方式、特殊上映の順 */
-html body .ratioSlider .f3dTop{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,52px);grid-auto-rows:auto;gap:7px 6px;padding:2px;position:relative}
+html body .ratioSlider .f3dTop{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,52px);grid-auto-rows:auto;gap:8px 8px;padding:2px;position:relative}
 html body .ratioSlider .f3dTop .ratioPresets,html body .ratioSlider .ratioCombos,html body .ratioSlider .comboGroup{display:contents}
 html body .ratioSlider .comboGroup>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-:root:root:root body .ratioSlider .f3dTop button:is([data-v],[data-c]){grid-column:auto;grid-row:auto;align-self:stretch;width:100%;height:52px;min-height:0;padding:0 1px;border-radius:8px;font-size:12px;line-height:1.2;letter-spacing:-.02em;white-space:normal;word-break:keep-all}
-@media(max-width:379px){:root:root:root body .ratioSlider .f3dTop button:is([data-v],[data-c]){font-size:10px;letter-spacing:-.04em}}
-@media(min-width:700px){:root:root:root body .ratioSlider .f3dTop button:is([data-v],[data-c]){font-size:12.5px}}
+:root:root:root body .ratioSlider .f3dTop button:is([data-v],[data-c]){grid-column:auto;grid-row:auto;align-self:stretch;width:100%;height:52px;min-height:0;padding:0 2px;border-radius:8px;font-size:12px;line-height:1.2;letter-spacing:-.02em;white-space:normal;word-break:keep-all}
+@media(max-width:374px){:root:root:root body .ratioSlider .f3dTop button:is([data-v],[data-c]){font-size:11px;letter-spacing:-.04em}}
+@media(min-width:600px){:root:root:root body .ratioSlider .f3dTop button:is([data-v],[data-c]){font-size:12px}}
 /* 図解: ボタンの下に、音響の説明と立体図を横に並べて低く収める */
-html body .ratioSlider .f3dTop .spkWin{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);align-items:center;min-height:148px;margin-top:3px}
+html body .ratioSlider .f3dTop .spkWin{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);align-items:center;min-height:148px;margin-top:4px}
 html body .ratioSlider .spkBox{min-height:148px;align-self:stretch}
-@media(min-width:700px) and (max-width:899px){.ratioSlider.theaterOn .thView{aspect-ratio:16/9;margin-bottom:16px}}
+@media(min-width:600px) and (max-width:899px){.ratioSlider.theaterOn .thView{aspect-ratio:16/9;margin-bottom:16px}}
 /* PC: 左に選択と解説、右に大きな劇場。スクロールしても劇場が見えるようにする */
 @media(min-width:900px){html body #ratioSlider.theaterOn>.thView{grid-column:2;grid-row:2/span 12;aspect-ratio:5/4;width:100%;max-height:calc(100vh - 110px);margin:4px 0 0;border-radius:12px;position:sticky;top:84px}}
-@media(max-width:379px){.ratioSlider .thBlow{bottom:64px}}
+@media(max-width:374px){.ratioSlider .thBlow{bottom:64px}}
 /* 体感と図解の切り替え */
-.ratioSlider .thViews{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:4px 0 12px;border:1px solid var(--line,#c8cbd0);border-radius:10px;overflow:hidden}
+.ratioSlider .thViews{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:4px 0 12px;border:1px solid var(--line,#c8cbd0);border-radius:12px;overflow:hidden}
 :root:root body .ratioSlider .thViews button{min-height:44px;border:0!important;border-radius:0;background:transparent!important;color:var(--text)!important;font:700 15px/1 system-ui,sans-serif;cursor:pointer}
 :root:root body .ratioSlider .thViews button[aria-pressed=true]{background:var(--text)!important;color:var(--bg)!important}
 @media(min-width:900px){html body #ratioSlider>.thViews{grid-column:1}}
-:root:root body .ratioSlider .thSnd{display:inline-flex;align-items:center;gap:7px}
+:root:root body .ratioSlider .thSnd{display:inline-flex;align-items:center;gap:8px}
 :root:root body .ratioSlider .thSnd[hidden]{display:none}
 /* 組み合わせ・特殊上映: それぞれの体験を絵柄にする。文字の背後だけ少し暗くして読みやすく保つ */
 .ratioSlider .comboGroup button{flex:1 1 auto}
-:root:root:root body .ratioSlider .ratioCombos button[data-c],:root:root:root body .ratioSlider .ratioCombos button[data-c][aria-pressed=true]{border:1px solid rgba(255,255,255,.22)!important;color:#fff!important;font-weight:800;text-shadow:0 0 3px #000,0 1px 5px #000,0 0 12px rgba(0,0,0,.9);overflow:hidden;transition:transform .15s}
+:root:root:root body .ratioSlider .ratioCombos button[data-c],:root:root:root body .ratioSlider .ratioCombos button[data-c][aria-pressed=true]{border:1px solid rgba(255,255,255,.22)!important;color:#fff!important;font-weight:700;text-shadow:0 0 3px #000,0 1px 5px #000,0 0 12px rgba(0,0,0,.9);overflow:hidden;transition:transform .15s}
 :root:root:root body .ratioSlider .ratioCombos button[data-c]:active{transform:scale(.97)}
 :root:root:root body .ratioSlider .ratioCombos button[data-c][aria-pressed=true]{outline:2px solid var(--text)!important;outline-offset:2px!important}
 :root:root:root body .ratioSlider .ratioCombos button[data-c="ultra4dx"]{background:radial-gradient(ellipse 58% 62% at 50% 50%,rgba(0,0,0,.62),rgba(0,0,0,.30) 62%,transparent),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 56' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%2338c8ff' stop-opacity='0.55'/%3E%3Cstop offset='1' stop-color='%230b2f58' stop-opacity='0.1'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%230b2f58' stop-opacity='0.1'/%3E%3Cstop offset='1' stop-color='%2338c8ff' stop-opacity='0.55'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='scale(.6667 1)'%3E%3Cpath d='M0 3 30 15V41L0 53Z' fill='url(%23a)'/%3E%3Cpath d='M120 3 90 15V41L120 53Z' fill='url(%23b)'/%3E%3Cpath d='M31 15H89V41H31Z' fill='%2338c8ff' fill-opacity='.20'/%3E%3Cpath d='M0 3 30 15H90L120 3M0 53 30 41H90L120 53M30 15V41M90 15V41' fill='none' stroke='%238fe3ff' stroke-opacity='.75' stroke-width='.9'/%3E%3Cg fill='none' stroke='%23ff4d5e' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M3 34q9-5 18 0t18 0' opacity='.9'/%3E%3Cpath d='M6 42q9-5 18 0' opacity='.6'/%3E%3Cpath d='M81 34q9 5 18 0t18 0' opacity='.9'/%3E%3Cpath d='M96 42q9 5 18 0' opacity='.6'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") center/cover,#07090f!important}
@@ -57,7 +57,7 @@ html body .ratioSlider .spkBox{min-height:148px;align-self:stretch}
 .ratioSlider .thNames span{flex:none;overflow:hidden;transition:opacity .2s}
 .ratioSlider .thNames span+span{flex:1}
 /* 劇場の準備ができるまで、図解を一瞬見せない */
-.ratioSlider .thHold{aspect-ratio:1/1.06;margin:4px -14px 14px;background:#020304}
+.ratioSlider .thHold{aspect-ratio:1/1.06;margin:4px -16px 16px;background:#020304}
 .ratioSlider.theaterWait .ratioStage,.ratioSlider.theaterWait .spkWin{display:none!important}
-@media(min-width:700px) and (max-width:899px){.ratioSlider .thHold{aspect-ratio:16/9}}
+@media(min-width:600px) and (max-width:899px){.ratioSlider .thHold{aspect-ratio:16/9}}
 @media(min-width:900px){html body #ratioSlider>.thHold{grid-column:2;grid-row:2/span 12;aspect-ratio:5/4;margin:4px 0 0;border-radius:12px}}

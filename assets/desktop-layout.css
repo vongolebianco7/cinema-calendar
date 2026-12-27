@@ -24,7 +24,7 @@
 
   /* 作品詳細は2カラム: 左にポスター（スクロール中も固定）、右に情報 */
   body #modal .sheet:has(.movieDetailPoster,.detailPoster){width:min(1000px,94vw);max-width:1000px}
-  body #modal #detail:has(>.movieDetailHeader,>.detailTop){display:grid;grid-template-columns:240px minmax(0,1fr);column-gap:28px;align-content:start;padding-top:44px}
+  body #modal #detail:has(>.movieDetailHeader,>.detailTop){display:grid;grid-template-columns:240px minmax(0,1fr);column-gap:24px;align-content:start;padding-top:48px}
   body #modal #detail:has(>.movieDetailHeader,>.detailTop)>*{grid-column:2;min-width:0}
   body #modal #detail>:is(.movieDetailHeader,.detailTop){display:contents!important}
   body #modal #detail>.movieDetailHeader>*,body #modal #detail>.detailTop>*{grid-column:2;min-width:0}
@@ -48,19 +48,19 @@
   body h2{font-size:17px}
 
   /* トップ: 作品ポスターは5列（広い画面は6列）にして1画面で多く見せる */
-  body .nowGrid,body .nowRail.nowGrid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:14px!important}
+  body .nowGrid,body .nowRail.nowGrid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:16px!important}
   /* トップ: 導線カードと切替部品を小さく */
   body main .heroActions{gap:8px!important}
-  body main .heroAction{min-height:36px!important;height:auto!important;padding:7px 12px!important;font-size:13px!important}
+  body main .heroAction{min-height:36px!important;height:auto!important;padding:8px 12px!important;font-size:13px!important}
   body .viewSeg{max-width:360px;height:34px}
-  body .viewSeg button{font-size:13px;padding:0 14px}
-  body .modeTab{min-height:36px;height:auto;padding:0 14px}
+  body .viewSeg button{font-size:13px;padding:0 16px}
+  body .modeTab{min-height:36px;height:auto;padding:0 16px}
   body .chip{height:32px;padding:0 12px;font-size:13px}
 
   /* 探す: 大きな見出しカードと選択部品を詰める */
-  body .cinelva-discover-hero,body .discoverHero{padding:14px 18px}
+  body .cinelva-discover-hero,body .discoverHero{padding:16px 16px}
 }
-@media (min-width:1360px){
+@media (min-width:1200px){
   body .nowGrid,body .nowRail.nowGrid{grid-template-columns:repeat(6,minmax(0,1fr))!important}
   body .rankGrid:not(.awardGrid),body #grid.rankGrid:not(.awardGrid),body #grid.grid:not(.awardGrid){grid-template-columns:repeat(6,minmax(0,1fr))!important}
 }
@@ -68,10 +68,10 @@
 /* 配信公開・テレビ放映タブもPCでは5〜6列に */
 @media (min-width:900px){
   body .weekGroups,body .tvWeekMovies{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important}
-  body .sortSelect,body select.sort,body #movieGridSortSelect{height:32px;font-size:13px;padding:0 28px 0 10px}
+  body .sortSelect,body select.sort,body #movieGridSortSelect{height:32px;font-size:13px;padding:0 24px 0 8px}
   body .tvMovie,body .streamMovie{font-size:13px}
 }
-@media (min-width:1360px){
+@media (min-width:1200px){
   body .weekGroups,body .tvWeekMovies{grid-template-columns:repeat(6,minmax(0,1fr))!important}
 }
 

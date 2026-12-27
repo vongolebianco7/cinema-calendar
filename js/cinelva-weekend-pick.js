@@ -96,28 +96,28 @@
  }
  function readRecords(){try{return root.CinelvaLibraryRecords?.all?.()||[];}catch{return [];}}
  function el(doc,tag,cls,text){const e=doc.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
- const STYLE=`#weekendPick{position:relative;isolation:isolate;overflow:hidden;margin:18px 0 22px;padding:18px 16px 16px;border:1px solid rgba(255,255,255,.14);border-radius:18px;background:#131313;color:#f4f2ed;min-width:0}
+ const STYLE=`#weekendPick{position:relative;isolation:isolate;overflow:hidden;margin:16px 0 24px;padding:16px 16px 16px;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:#131313;color:#f4f2ed;min-width:0}
 #weekendPick::before{content:"";position:absolute;inset:-30px;z-index:-2;background:var(--wp-bg,none) center/cover;filter:blur(34px) saturate(1.3);opacity:.5;transition:opacity .5s}
 #weekendPick::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(9,9,9,.35),rgba(9,9,9,.82))}
-@media (max-width:720px){#weekendPick{min-height:640px}}
+@media (max-width:599px){#weekendPick{min-height:640px}}
 #weekendPick h2{font-size:22px;margin:0 0 4px;line-height:1.25}
-#weekendPick .wpLead{font-size:13px;line-height:1.6;color:#cfd2d8;margin:0 0 14px}
-#weekendPick .wpHero{display:grid;grid-template-columns:38% minmax(0,1fr);gap:14px;align-items:end;margin:0 0 14px;animation:wpIn .45s cubic-bezier(.2,.8,.2,1) both}
+#weekendPick .wpLead{font-size:13px;line-height:1.6;color:#cfd2d8;margin:0 0 16px}
+#weekendPick .wpHero{display:grid;grid-template-columns:38% minmax(0,1fr);gap:16px;align-items:end;margin:0 0 16px;animation:wpIn .45s cubic-bezier(.2,.8,.2,1) both}
 #weekendPick .wpHeroPoster{width:100%;aspect-ratio:2/3;border-radius:12px;object-fit:cover;display:block;background:#1c2128;box-shadow:0 14px 32px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08)}
-#weekendPick .wpBadge{display:inline-block;font-size:11px;font-weight:700;color:#1a1408;background:#e6c27a;border-radius:20px;padding:3px 10px;margin:0 0 8px}
-#weekendPick .wpHeroTitle{display:block;font-size:20px;line-height:1.3;font-weight:800;color:#fff;text-decoration:none;overflow-wrap:anywhere}
-#weekendPick .wpMeta{font-size:13px;color:#cfd2d8;margin:6px 0 0}
-#weekendPick .wpWhy{font-size:14px;line-height:1.55;margin:8px 0 0;color:#f4f2ed}
-#weekendPick .wpGo{display:inline-flex;align-items:center;gap:6px;margin-top:12px;min-height:44px;padding:0 18px;border-radius:24px;background:#f4f2ed;color:#111;font-weight:700;font-size:14px;text-decoration:none}
+#weekendPick .wpBadge{display:inline-block;font-size:11px;font-weight:700;color:#1a1408;background:#e6c27a;border-radius:24px;padding:4px 8px;margin:0 0 8px}
+#weekendPick .wpHeroTitle{display:block;font-size:20px;line-height:1.3;font-weight:700;color:#fff;text-decoration:none;overflow-wrap:anywhere}
+#weekendPick .wpMeta{font-size:13px;color:#cfd2d8;margin:8px 0 0}
+#weekendPick .wpWhy{font-size:15px;line-height:1.55;margin:8px 0 0;color:#f4f2ed}
+#weekendPick .wpGo{display:inline-flex;align-items:center;gap:8px;margin-top:12px;min-height:44px;padding:0 16px;border-radius:24px;background:#f4f2ed;color:#111;font-weight:700;font-size:15px;text-decoration:none}
 #weekendPick .wpList{display:grid;gap:8px;margin:0 0 12px;padding:0;list-style:none}
 #weekendPick .wpItem{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px;border-radius:12px;background:rgba(255,255,255,.07);backdrop-filter:blur(6px);animation:wpIn .45s cubic-bezier(.2,.8,.2,1) both}
 #weekendPick .wpItem:nth-child(2){animation-delay:.08s}
-#weekendPick .wpPoster{width:56px;aspect-ratio:2/3;border-radius:6px;object-fit:cover;display:block;background:#1c2128}
+#weekendPick .wpPoster{width:56px;aspect-ratio:2/3;border-radius:8px;object-fit:cover;display:block;background:#1c2128}
 #weekendPick .wpTitle{display:block;font-size:15px;font-weight:700;line-height:1.35;color:inherit;text-decoration:none;overflow-wrap:anywhere}
 #weekendPick .wpItem .wpMeta{margin:2px 0 0;font-size:12px}#weekendPick .wpItem .wpWhy{font-size:12px;margin:2px 0 0;color:#cfd2d8}
-#weekendPick .wpChev{font-size:18px;color:#cfd2d8}
+#weekendPick .wpChev{font-size:17px;color:#cfd2d8}
 #weekendPick .wpTools{display:flex;gap:8px;flex-wrap:wrap}
-#weekendPick button{font:inherit;font-size:14px;min-height:44px;padding:8px 16px;border-radius:24px;border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.3)!important;color:#f4f2ed!important;cursor:pointer}
+#weekendPick button{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:24px;border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.3)!important;color:#f4f2ed!important;cursor:pointer}
 #weekendPick button[aria-pressed="true"]{border-color:#e6c27a;background:rgba(230,194,122,.18)!important}
 #weekendPick a:focus-visible,#weekendPick button:focus-visible{outline:2px solid #e6c27a;outline-offset:2px}
 @keyframes wpIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}

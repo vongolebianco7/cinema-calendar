@@ -8,53 +8,53 @@
 <style>
 :root{color-scheme:dark;--bg:#0d0e11;--panel:#15171c;--text:#f5f6f8;--muted:#a7abb3;--line:#2a2d34;--accent:#e7b24a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-.wrap{max-width:860px;margin:auto;padding:28px 18px 60px}.brand{font-weight:900;letter-spacing:.08em}.brandA{position:relative;display:inline-block}.brandA:after{content:"";position:absolute;width:0;height:0;border-top:3px solid transparent;border-bottom:3px solid transparent;border-left:5px solid var(--accent);left:50%;top:56%;transform:translate(-42%,-50%)}
-a{color:#9dc8ff}.back{display:inline-block;margin:18px 0 26px}.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin:14px 0}
-h1{font-size:28px}h2{font-size:18px;margin:0 0 10px}.muted{color:var(--muted);line-height:1.7}.tmdbLogo{width:78px;height:auto;display:block;margin:10px 0 14px}.tmdbLogo[hidden],.tmdbLogoFallback[hidden]{display:none!important}.tmdbLogoFallback{display:block;margin:10px 0 14px;font-weight:800;color:var(--text)}
-.badge{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:12px;color:var(--muted)}
+.wrap{max-width:860px;margin:auto;padding:24px 16px 64px}.brand{font-weight:700;letter-spacing:.08em}.brandA{position:relative;display:inline-block}.brandA:after{content:"";position:absolute;width:0;height:0;border-top:3px solid transparent;border-bottom:3px solid transparent;border-left:5px solid var(--accent);left:50%;top:56%;transform:translate(-42%,-50%)}
+a{color:#9dc8ff}.back{display:inline-block;margin:16px 0 24px}.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin:16px 0}
+h1{font-size:28px}h2{font-size:17px;margin:0 0 8px}.muted{color:var(--muted);line-height:1.7}.tmdbLogo{width:78px;height:auto;display:block;margin:8px 0 16px}.tmdbLogo[hidden],.tmdbLogoFallback[hidden]{display:none!important}.tmdbLogoFallback{display:block;margin:8px 0 16px;font-weight:700;color:var(--text)}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:12px;color:var(--muted)}
 
 .brand{display:flex;align-items:center;text-decoration:none}
 .brandLogo{display:block;width:auto;height:34px;object-fit:contain}
 .top .brandLogo{height:32px}
-@media(max-width:600px){.brandLogo{display:block;width:auto;height:34px;object-fit:contain}.top .brandLogo{height:32px}}
+@media(max-width:599px){.brandLogo{display:block;width:auto;height:34px;object-fit:contain}.top .brandLogo{height:32px}}
 
 button.active,.chip.active,.dateBtn.active,.modeTab.active{background:#f4f4f4!important;color:#111!important;border-color:#f4f4f4!important}
 button.active *,.chip.active *,.dateBtn.active *,.modeTab.active *{color:#111!important}
-@media(max-width:600px){.brandLogo{height:29px}.top .brandLogo{height:28px}}
+@media(max-width:599px){.brandLogo{height:29px}.top .brandLogo{height:28px}}
 
 
 /* unified Cinemap header v2 */
 .gTop{position:sticky;top:0;z-index:90;background:rgba(9,9,9,.97);backdrop-filter:blur(14px);border-bottom:1px solid #262626}
-.gTop .wrap{max-width:1180px;margin:auto;padding:0 18px}
+.gTop .wrap{max-width:1180px;margin:auto;padding:0 16px}
 .gNav{height:62px;display:flex;align-items:center;gap:12px}
 .gBrand{display:flex;align-items:center;flex:0 0 auto;text-decoration:none}
 
-.gSearchForm{margin-left:auto;display:flex;align-items:center;width:min(360px,42vw);height:36px;border:1px solid #333;border-radius:18px;background:#111;overflow:hidden}
-.gSearch{min-width:0;flex:1;height:100%;border:0;outline:0;background:transparent;color:#f2f2f2;padding:0 4px 0 13px;font:inherit;font-size:13px}
-.gSearch::placeholder{color:#777}
-.gSearchBtn{width:38px;height:100%;border:0;background:transparent;color:#aaa;font-size:19px;display:grid;place-items:center}
+.gSearchForm{margin-left:auto;display:flex;align-items:center;width:min(360px,42vw);height:36px;border:1px solid #333;border-radius:16px;background:#111;overflow:hidden}
+.gSearch{min-width:0;flex:1;height:100%;border:0;outline:0;background:transparent;color:#f2f2f2;padding:0 4px 0 12px;font:inherit;font-size:13px}
+.gSearch::placeholder{color:var(--muted,#999)}
+.gSearchBtn{width:38px;height:100%;border:0;background:transparent;color:#aaa;font-size:20px;display:grid;place-items:center}
 .gMenuBtn{flex:0 0 auto;width:40px;height:40px;border:0;background:transparent;color:#f2f2f2;display:grid;place-items:center;padding:0}
 .gMenuLines,.gMenuLines:before,.gMenuLines:after{display:block;width:19px;height:1px;background:currentColor;content:""}
 .gMenuLines{position:relative}.gMenuLines:before{position:absolute;top:-6px}.gMenuLines:after{position:absolute;top:6px}
 .gDrawerMask{position:fixed;inset:0;background:#0009;z-index:98;display:none}.gDrawerMask.show{display:block}
 .gDrawer{position:fixed;top:0;right:0;height:100dvh;width:min(320px,84vw);background:#111318;border-left:1px solid #292929;z-index:99;transform:translateX(100%);transition:.22s ease;padding:20px}
 .gDrawer.show{transform:translateX(0)}
-.gDrawerHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.gDrawerHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
 .gDrawerClose{width:38px;height:38px;border:0;border-radius:50%;background:#1b1d22;color:#f2f2f2;font-size:22px}
-.gDrawer>a{display:block;color:#f2f2f2;text-decoration:none;font-size:17px;font-weight:750;padding:14px 4px;border-bottom:1px solid #292929}
-@media(max-width:600px){
+.gDrawer>a{display:block;color:#f2f2f2;text-decoration:none;font-size:17px;font-weight:700;padding:16px 4px;border-bottom:1px solid #292929}
+@media(max-width:599px){
  .gTop .wrap{padding:0 12px}.gNav{height:58px;gap:8px}
- .gSearchForm{width:auto;flex:1;min-width:0;height:34px}.gSearch{font-size:12px;padding-left:10px}.gSearchBtn{width:32px}
+ .gSearchForm{width:auto;flex:1;min-width:0;height:34px}.gSearch{font-size:12px;padding-left:8px}.gSearchBtn{width:32px}
  .gMenuBtn{width:36px}
 }
 
 
 
 
-.gLogo{display:block;height:31px;width:auto;max-width:180px;object-fit:contain}@media(max-width:600px){.gLogo{height:28px;max-width:150px}}
-.source-status-list{display:grid;gap:12px}.source-status-item{border-top:1px solid var(--line);padding-top:12px;min-width:0}.source-status-item h3{margin:0 0 7px;font-size:16px}.source-status-item p{font-size:13px;line-height:1.7;overflow-wrap:anywhere;margin:5px 0}.source-status-item a{overflow-wrap:anywhere}
+.gLogo{display:block;height:31px;width:auto;max-width:180px;object-fit:contain}@media(max-width:599px){.gLogo{height:28px;max-width:150px}}
+.source-status-list{display:grid;gap:12px}.source-status-item{border-top:1px solid var(--line);padding-top:12px;min-width:0}.source-status-item h3{margin:0 0 8px;font-size:16px}.source-status-item p{font-size:13px;line-height:1.7;overflow-wrap:anywhere;margin:4px 0}.source-status-item a{overflow-wrap:anywhere}
 </style>
-<link rel="stylesheet" href="assets/theme.css?v=20261227-select">
+<link rel="stylesheet" href="assets/theme.css?v=20261227-system">
 <link rel="icon" href="assets/cinelva-icon.png?v=20261201-icon" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261201-fullbleed">
 <link rel="manifest" href="manifest.webmanifest">
@@ -166,4 +166,4 @@ button.active *,.chip.active *,.dateBtn.active *,.modeTab.active *{color:#111!im
 </main><script src="js/cinelva-source-status.js?v=20261211-audit"></script><script>
 (()=>{const b=document.getElementById("gMenuBtn"),d=document.getElementById("gDrawer"),m=document.getElementById("gDrawerMask"),x=document.getElementById("gDrawerClose");if(!b||!d||!m)return;const open=()=>{d.classList.add("show");m.classList.add("show")},close=()=>{d.classList.remove("show");m.classList.remove("show")};b.addEventListener("click",open);m.addEventListener("click",close);x&&x.addEventListener("click",close)})();
 </script>
-<div style="margin:28px auto 12px;text-align:center;color:#777;font-size:12px">Cinelva</div><script src="js/cinelva-phrase-break.js?v=20261211"></script><link rel="stylesheet" href="assets/desktop-common.css?v=20261223" media="(min-width:900px)"><script src="js/cinelva-rail-nav.js?v=20261223" defer></script></body></html>
+<div style="margin:24px auto 12px;text-align:center;color:var(--muted,#999);font-size:12px">Cinelva</div><script src="js/cinelva-phrase-break.js?v=20261211"></script><link rel="stylesheet" href="assets/desktop-common.css?v=20261223" media="(min-width:900px)"><script src="js/cinelva-rail-nav.js?v=20261223" defer></script></body></html>

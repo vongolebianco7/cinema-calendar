@@ -4,53 +4,53 @@
 <script src="js/cinelva-shared-json.js?v=20261227-light"></script><script src="js/theme.js?v=20261227-lang"></script><style id="cinelvaNoDoubleTapZoom">html{touch-action:manipulation}</style><script src="js/cinelva-search-rank.js?v=20261227-light"></script>
 <style>
 :root{--bg:#090909;--panel:#111;--panel2:#181818;--text:#f2f2f2;--muted:#929292;--line:#292929;--accent:#ef3f3f}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Yu Gothic",sans-serif}.wrap{max-width:1080px;margin:auto;padding:0 18px}a{color:inherit;text-decoration:none}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Yu Gothic",sans-serif}.wrap{max-width:1080px;margin:auto;padding:0 16px}a{color:inherit;text-decoration:none}
 .top{height:58px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:#090909f2;backdrop-filter:blur(12px);z-index:20}.brandLogo{display:block;width:auto;height:34px;object-fit:contain}.topnav{display:flex;gap:16px;font-size:12px;color:#bbb}.topnav a.active{color:#fff}
-.hero{padding:30px 0 18px}.hero h1{font-size:30px;margin:0 0 8px}.hero p,.small{color:var(--muted);font-size:13px;line-height:1.65}.section{padding:14px 0 30px}.sectionHead{display:flex;justify-content:space-between;gap:12px;align-items:end;margin-bottom:12px}.sectionHead h2{margin:0;font-size:18px}.sectionHead span{font-size:12px;color:var(--muted)}
-.pickerLabel{font-size:12px;color:#777;letter-spacing:.08em;margin-bottom:7px}.chips{display:flex;gap:7px;overflow:auto;scrollbar-width:none;padding:0 0 12px}.chip{white-space:nowrap;border:1px solid var(--line);background:transparent;color:#bbb;padding:8px 10px;border-radius:4px;font:inherit;font-size:12px}.chip.active{background:#eee;color:#111;border-color:#eee}
-.theaterHero{border-top:1px solid var(--line);padding:18px 0 10px}.theaterHero h2{font-size:25px;margin:0 0 5px}.theaterHero .area{font-size:12px;color:#999}.dateBar{display:flex;gap:6px;overflow:auto;padding:13px 0 12px}.dateBtn{border:1px solid #333;background:transparent;color:#bbb;padding:7px 10px;border-radius:4px;font-size:12px}.dateBtn.active{background:#fff;color:#111;border-color:#fff}
-.filmList{border-top:1px solid var(--line)}.film{padding:13px 0;border-bottom:1px solid #242424}.filmTitle{font-size:14px;font-weight:750;line-height:1.45}.showings{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.showing{font-size:12px;border:1px solid #343434;padding:6px 7px;min-width:72px}.showing b{display:block;font-size:12px;color:#eee}.showing span{display:block;color:#777;font-size:12px;margin-top:2px}.official{display:inline-block;margin-top:14px;font-size:12px;text-decoration:underline;color:#ccc}
+.hero{padding:32px 0 16px}.hero h1{font-size:28px;margin:0 0 8px}.hero p,.small{color:var(--muted);font-size:13px;line-height:1.65}.section{padding:16px 0 32px}.sectionHead{display:flex;justify-content:space-between;gap:12px;align-items:end;margin-bottom:12px}.sectionHead h2{margin:0;font-size:17px}.sectionHead span{font-size:12px;color:var(--muted)}
+.pickerLabel{font-size:12px;color:var(--muted,#999);letter-spacing:.08em;margin-bottom:8px}.chips{display:flex;gap:8px;overflow:auto;scrollbar-width:none;padding:0 0 12px}.chip{white-space:nowrap;border:1px solid var(--line);background:transparent;color:#bbb;padding:8px 8px;border-radius:4px;font:inherit;font-size:12px}.chip.active{background:#eee;color:#111;border-color:#eee}
+.theaterHero{border-top:1px solid var(--line);padding:16px 0 8px}.theaterHero h2{font-size:28px;margin:0 0 4px}.theaterHero .area{font-size:12px;color:#999}.dateBar{display:flex;gap:8px;overflow:auto;padding:12px 0 12px}.dateBtn{border:1px solid #333;background:transparent;color:#bbb;padding:8px 8px;border-radius:4px;font-size:12px}.dateBtn.active{background:#fff;color:#111;border-color:#fff}
+.filmList{border-top:1px solid var(--line)}.film{padding:12px 0;border-bottom:1px solid #242424}.filmTitle{font-size:15px;font-weight:700;line-height:1.45}.showings{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.showing{font-size:12px;border:1px solid #343434;padding:8px 8px;min-width:72px}.showing b{display:block;font-size:12px;color:#eee}.showing span{display:block;color:var(--muted,#999);font-size:12px;margin-top:2px}.official{display:inline-block;margin-top:16px;font-size:12px;text-decoration:underline;color:#ccc}
 
-.verifiedNote{border-left:2px solid #666;padding:1px 0 1px 10px;margin:8px 0 18px;color:#888;font-size:12px;line-height:1.6}
-details.directory{border-top:1px solid var(--line);margin-top:8px;padding-top:16px}details.directory summary{cursor:pointer;font-size:13px;font-weight:700}.search{display:flex;gap:8px;margin:14px 0 10px}.search input{flex:1;background:#111;border:1px solid var(--line);color:#fff;border-radius:4px;padding:12px;font:inherit}.meta{color:var(--muted);font-size:12px;margin:4px 0 15px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.card{border-top:1px solid var(--line);padding:12px 3px}.card h3{font-size:13px;margin:0 0 5px}.place{font-size:12px;color:#999;line-height:1.5}.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}.btn{font-size:12px;text-decoration:underline;color:#aaa}.note{margin:18px 0 38px;color:var(--muted);font-size:12px;line-height:1.7}.empty{padding:26px 4px;color:var(--muted)}
-@media(max-width:720px){.grid{grid-template-columns:1fr 1fr}.hero h1{font-size:25px}}
-@media(max-width:520px){.grid{grid-template-columns:1fr}.topnav{gap:10px}.theaterHero h2{font-size:22px}}
+.verifiedNote{border-left:2px solid #666;padding:2px 0 2px 8px;margin:8px 0 16px;color:#888;font-size:12px;line-height:1.6}
+details.directory{border-top:1px solid var(--line);margin-top:8px;padding-top:16px}details.directory summary{cursor:pointer;font-size:13px;font-weight:700}.search{display:flex;gap:8px;margin:16px 0 8px}.search input{flex:1;background:#111;border:1px solid var(--line);color:#fff;border-radius:4px;padding:12px;font:inherit}.meta{color:var(--muted);font-size:12px;margin:4px 0 16px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.card{border-top:1px solid var(--line);padding:12px 4px}.card h3{font-size:13px;margin:0 0 4px}.place{font-size:12px;color:#999;line-height:1.5}.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.btn{font-size:12px;text-decoration:underline;color:#aaa}.note{margin:16px 0 40px;color:var(--muted);font-size:12px;line-height:1.7}.empty{padding:24px 4px;color:var(--muted)}
+@media(max-width:599px){.grid{grid-template-columns:1fr 1fr}.hero h1{font-size:28px}}
+@media(max-width:599px){.grid{grid-template-columns:1fr}.topnav{gap:8px}.theaterHero h2{font-size:22px}}
 
 button.active,.chip.active,.dateBtn.active,.modeTab.active{background:#f4f4f4!important;color:#111!important;border-color:#f4f4f4!important}
 button.active *,.chip.active *,.dateBtn.active *,.modeTab.active *{color:#111!important}
 .top .brandLogo{height:32px}
-@media(max-width:600px){.brandLogo{height:29px}.top .brandLogo{height:28px}}
+@media(max-width:599px){.brandLogo{height:29px}.top .brandLogo{height:28px}}
 
 
 /* unified Cinemap header v2 */
 .gTop{position:sticky;top:0;z-index:90;background:rgba(9,9,9,.97);backdrop-filter:blur(14px);border-bottom:1px solid #262626}
-.gTop .wrap{max-width:1180px;margin:auto;padding:0 18px}
+.gTop .wrap{max-width:1180px;margin:auto;padding:0 16px}
 .gNav{height:62px;display:flex;align-items:center;gap:12px}
 .gBrand{display:flex;align-items:center;flex:0 0 auto;text-decoration:none}
 
-.gSearchForm{margin-left:auto;display:flex;align-items:center;width:min(360px,42vw);height:36px;border:1px solid #333;border-radius:18px;background:#111;overflow:hidden}
-.gSearch{min-width:0;flex:1;height:100%;border:0;outline:0;background:transparent;color:#f2f2f2;padding:0 4px 0 13px;font:inherit;font-size:13px}
-.gSearch::placeholder{color:#777}
-.gSearchBtn{width:38px;height:100%;border:0;background:transparent;color:#aaa;font-size:19px;display:grid;place-items:center}
+.gSearchForm{margin-left:auto;display:flex;align-items:center;width:min(360px,42vw);height:36px;border:1px solid #333;border-radius:16px;background:#111;overflow:hidden}
+.gSearch{min-width:0;flex:1;height:100%;border:0;outline:0;background:transparent;color:#f2f2f2;padding:0 4px 0 12px;font:inherit;font-size:13px}
+.gSearch::placeholder{color:var(--muted,#999)}
+.gSearchBtn{width:38px;height:100%;border:0;background:transparent;color:#aaa;font-size:20px;display:grid;place-items:center}
 .gMenuBtn{flex:0 0 auto;width:40px;height:40px;border:0;background:transparent;color:#f2f2f2;display:grid;place-items:center;padding:0}
 .gMenuLines,.gMenuLines:before,.gMenuLines:after{display:block;width:19px;height:1px;background:currentColor;content:""}
 .gMenuLines{position:relative}.gMenuLines:before{position:absolute;top:-6px}.gMenuLines:after{position:absolute;top:6px}
 .gDrawerMask{position:fixed;inset:0;background:#0009;z-index:98;display:none}.gDrawerMask.show{display:block}
 .gDrawer{position:fixed;top:0;right:0;height:100dvh;width:min(320px,84vw);background:#111318;border-left:1px solid #292929;z-index:99;transform:translateX(100%);transition:.22s ease;padding:20px}
 .gDrawer.show{transform:translateX(0)}
-.gDrawerHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.gDrawerHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
 .gDrawerClose{width:38px;height:38px;border:0;border-radius:50%;background:#1b1d22;color:#f2f2f2;font-size:22px}
-.gDrawer>a{display:block;color:#f2f2f2;text-decoration:none;font-size:17px;font-weight:750;padding:14px 4px;border-bottom:1px solid #292929}
-@media(max-width:600px){
+.gDrawer>a{display:block;color:#f2f2f2;text-decoration:none;font-size:17px;font-weight:700;padding:16px 4px;border-bottom:1px solid #292929}
+@media(max-width:599px){
  .gTop .wrap{padding:0 12px}.gNav{height:58px;gap:8px}
- .gSearchForm{width:auto;flex:1;min-width:0;height:34px}.gSearch{font-size:12px;padding-left:10px}.gSearchBtn{width:32px}
+ .gSearchForm{width:auto;flex:1;min-width:0;height:34px}.gSearch{font-size:12px;padding-left:8px}.gSearchBtn{width:32px}
  .gMenuBtn{width:36px}
 }
 
 
 
 
-.gLogo{display:block;height:31px;width:auto;max-width:180px;object-fit:contain}@media(max-width:600px){.gLogo{height:28px;max-width:150px}}
+.gLogo{display:block;height:31px;width:auto;max-width:180px;object-fit:contain}@media(max-width:599px){.gLogo{height:28px;max-width:150px}}
 </style>
 <link rel="icon" href="assets/cinelva-icon.png?v=20261201-icon" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261201-fullbleed">
@@ -77,20 +77,20 @@ button.active *,.chip.active *,.dateBtn.active *,.modeTab.active *{color:#111!im
 .brand::after{
   content:"EXPLORE CINEMA";
   display:block;
-  margin-top:6px;
-  padding-left:1px;
+  margin-top:8px;
+  padding-left:2px;
   color:#cdbfa9;
   font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;
   font-size:5.8px;
-  font-weight:650;
+  font-weight:600;
   line-height:1;
   letter-spacing:.28em;
 }
 .brandA:after{display:none!important}
 .brandTagline{font-family:inherit}
-@media(max-width:430px){
+@media(max-width:599px){
   .brand{font-size:20px!important}
-  .brand::after{font-size:5.2px;letter-spacing:.22em;margin-top:5px}
+  .brand::after{font-size:5.2px;letter-spacing:.22em;margin-top:4px}
 }
 </style>
 
@@ -99,30 +99,30 @@ button.active *,.chip.active *,.dateBtn.active *,.modeTab.active *{color:#111!im
 .gBrand{display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;flex:0 0 auto;min-width:0;text-decoration:none!important;line-height:0}
 .gBrandImage{display:block;width:132px;height:auto;max-width:none}
 .gNav{height:58px!important;gap:8px!important}
-@media(max-width:430px){
+@media(max-width:599px){
   .gNav{height:56px!important;gap:8px!important}
   .gBrandImage{width:132px}
   .gSearchForm{height:33px!important}
 }
-@media(max-width:370px){.gBrandImage{width:118px}}
+@media(max-width:374px){.gBrandImage{width:118px}}
 </style>
 
 <style id="cinemap-theater-equipment-v1">
-.theaterTools{margin:14px 0 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0}
-.theaterToolsTitle{font-size:12px;font-weight:800;color:#aaa;margin-bottom:8px}
-.formatFilters{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;-webkit-overflow-scrolling:touch}.formatFilters::-webkit-scrollbar{display:none}
-.formatFilter{flex:0 0 auto;white-space:nowrap;border:1px solid #383838;background:#121212;color:#ccc;border-radius:999px;padding:8px 11px;font-size:12px}
+.theaterTools{margin:16px 0 16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0}
+.theaterToolsTitle{font-size:12px;font-weight:700;color:#aaa;margin-bottom:8px}
+.formatFilters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;-webkit-overflow-scrolling:touch}.formatFilters::-webkit-scrollbar{display:none}
+.formatFilter{flex:0 0 auto;white-space:nowrap;border:1px solid #383838;background:#121212;color:#ccc;border-radius:999px;padding:8px 12px;font-size:12px}
 .formatFilter.active{background:#eee;color:#111;border-color:#eee}
-.theaterFormats{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}.formatTag{display:inline-flex;align-items:center;border:1px solid #4b4030;background:#1b1711;color:#ddc89b;border-radius:999px;padding:4px 7px;font-size:12px;font-weight:750}.formatTag.unknown{border-color:#333;background:#151515;color:#777}
-.equipmentSummary{margin-top:9px;padding-top:8px;border-top:1px solid #232323;color:#a2a2a2;font-size:12px;line-height:1.55}.equipmentSummary b{display:block;color:#ddd;font-size:12px;margin-bottom:3px}.equipmentSummary a{color:#cdbb91;text-decoration:underline;text-underline-offset:2px}
+.theaterFormats{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}.formatTag{display:inline-flex;align-items:center;border:1px solid #4b4030;background:#1b1711;color:#ddc89b;border-radius:999px;padding:4px 8px;font-size:12px;font-weight:700}.formatTag.unknown{border-color:#333;background:#151515;color:var(--muted,#999)}
+.equipmentSummary{margin-top:8px;padding-top:8px;border-top:1px solid #232323;color:#a2a2a2;font-size:12px;line-height:1.55}.equipmentSummary b{display:block;color:#ddd;font-size:12px;margin-bottom:4px}.equipmentSummary a{color:#cdbb91;text-decoration:underline;text-underline-offset:2px}
 .card{min-width:0}.card h3{line-height:1.45}.grid{align-items:start}
-@media(max-width:520px){.grid{grid-template-columns:1fr!important}.card{padding:14px 3px}.formatFilters{margin-right:-18px;padding-right:18px}}
+@media(max-width:599px){.grid{grid-template-columns:1fr!important}.card{padding:16px 4px}.formatFilters{margin-right:-16px;padding-right:16px}}
 </style>
 
 
 
 <style id="cinemap-theater-prefecture-v1">
-.prefectureFilterRow{display:flex;align-items:center;gap:10px;margin-top:12px}.prefectureFilterRow label{flex:0 0 auto;color:#aaa;font-size:12px;font-weight:800}.prefectureFilterRow select{min-width:190px;max-width:100%;background:#121212;color:#eee;border:1px solid #383838;border-radius:6px;padding:9px 34px 9px 11px;font:inherit;font-size:12px}.prefectureFilterRow select:focus{outline:1px solid #777;outline-offset:1px}@media(max-width:520px){.prefectureFilterRow{display:block}.prefectureFilterRow label{display:block;margin-bottom:7px}.prefectureFilterRow select{width:100%;min-width:0;font-size:16px}}
+.prefectureFilterRow{display:flex;align-items:center;gap:8px;margin-top:12px}.prefectureFilterRow label{flex:0 0 auto;color:#aaa;font-size:12px;font-weight:700}.prefectureFilterRow select{min-width:190px;max-width:100%;background:#121212;color:#eee;border:1px solid #383838;border-radius:8px;padding:8px 32px 8px 12px;font:inherit;font-size:12px}.prefectureFilterRow select:focus{outline:1px solid #777;outline-offset:1px}@media(max-width:599px){.prefectureFilterRow{display:block}.prefectureFilterRow label{display:block;margin-bottom:8px}.prefectureFilterRow select{width:100%;min-width:0;font-size:16px}}
 </style>
 
 
@@ -135,7 +135,7 @@ html[data-theme="light"] .theaterTable .areaCell,html[data-theme="light"] .theat
 html[data-theme="light"] .theaterTable .unknownCell{color:#555a54!important}
 html[data-theme="light"] .theaterTable .verifiedCell{color:#79561e!important}
 html[data-theme="light"] .theaterTable .tableLinks a,html[data-theme="light"] .theaterTable .equipmentSource{color:#4e3a1b!important}
-.theaterTable .tableLinks .showtimeLink{cursor:pointer;min-height:40px;padding:7px 10px;border:1px solid #948061;border-radius:7px;background:#2d2418;color:#f8e7c2;font:700 12px system-ui}
+.theaterTable .tableLinks .showtimeLink{cursor:pointer;min-height:40px;padding:8px 8px;border:1px solid #948061;border-radius:8px;background:#2d2418;color:#f8e7c2;font:700 12px system-ui}
 html[data-theme="light"] .theaterTable .tableLinks .showtimeLink{background:#f0e8d9!important;color:#382e1b!important;border-color:#998560!important}
 </style>
 <style id="cinelva-theater-light-contrast-late">
@@ -150,54 +150,54 @@ html[data-theme="light"] .theaterTable .tableLinks a,html[data-theme="light"] .t
 </style>
 <style id="cinemap-theater-table-v1">
 html,body{overflow-x:hidden;overflow-x:clip}
-.quickPrefectures{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}.quickPrefectures .formatFilter{min-height:40px;padding:9px 14px;font-size:13px}.moreResults{display:block;width:100%;margin:16px 0 4px;min-height:46px;border:1px solid #444;background:#151515;color:#eee;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer}.moreResults:focus-visible,.formatFilter:focus-visible{outline:2px solid #9dc8ff;outline-offset:2px}
+.quickPrefectures{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}.quickPrefectures .formatFilter{min-height:40px;padding:8px 16px;font-size:13px}.moreResults{display:block;width:100%;margin:16px 0 4px;min-height:46px;border:1px solid #444;background:#151515;color:#eee;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer}.moreResults:focus-visible,.formatFilter:focus-visible{outline:2px solid #9dc8ff;outline-offset:2px}
 /* Phones: each theater becomes a card instead of an 8-column table that needs sideways swiping. */
-@media(max-width:600px){
+@media(max-width:599px){
  .theaterTable td.isUnknown{display:none!important}
- .theaterTable tr.noEquipment td.noEquipmentNote{display:block;color:#8f949c;font-size:12px;padding:3px 0}
+ .theaterTable tr.noEquipment td.noEquipmentNote{display:block;color:#8f949c;font-size:12px;padding:4px 0}
  .tableHint{display:none!important}
  .theaterTableWrap{overflow:visible;border:0}
  .theaterTable,.theaterTable tbody{display:block;min-width:0!important;width:100%}
  .theaterTable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
- .theaterTable tr{display:block;margin:0 0 12px;padding:12px 14px;border:1px solid #2b2b2b;border-radius:14px;background:#0f0f0f}
- .theaterTable td,.theaterTable td:first-child{display:block;position:static!important;min-width:0!important;max-width:none!important;padding:3px 0!important;border:0!important;white-space:normal;background:transparent!important}
+ .theaterTable tr{display:block;margin:0 0 12px;padding:12px 16px;border:1px solid #2b2b2b;border-radius:12px;background:#0f0f0f}
+ .theaterTable td,.theaterTable td:first-child{display:block;position:static!important;min-width:0!important;max-width:none!important;padding:4px 0!important;border:0!important;white-space:normal;background:transparent!important}
  .theaterTable td:first-child{padding-bottom:2px!important}
- .theaterTable .theaterName{font-size:16px;font-weight:800}
+ .theaterTable .theaterName{font-size:16px;font-weight:700}
  .theaterTable td[data-label]:not(:first-child):not(.areaCell):not([data-label="リンク"])::before{content:attr(data-label);display:inline-block;min-width:84px;margin-right:8px;color:#8f949c;font-size:12px}
  .theaterTable td[data-label="IMAX"],.theaterTable td[data-label="Dolby"],.theaterTable td[data-label="4DX / MX4D"],.theaterTable td[data-label="ScreenX"]{font-size:13px}
- .theaterTable .tableLinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
- .theaterTable .tableLinks a,.theaterTable .tableLinks button{min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid #444;border-radius:999px}
+ .theaterTable .tableLinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+ .theaterTable .tableLinks a,.theaterTable .tableLinks button{min-height:40px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid #444;border-radius:999px}
  html[data-theme="light"] .theaterTable tr{background:#ffffff;border-color:#d8d2c4}
 }
 .theaterTable td.noEquipmentNote{display:none}
-.nearMeRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.nearMeRow button{min-height:40px;padding:0 16px;border:1px solid #444;border-radius:999px;background:transparent;color:inherit;font:700 13px system-ui;cursor:pointer}.nearMeRow button[aria-pressed="true"]{background:#d8b56a;color:#1a1a1a;border-color:#d8b56a}#nearMeNote{flex:1 1 200px;color:#8f949c;font-size:11px;line-height:1.5}
+.nearMeRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}.nearMeRow button{min-height:40px;padding:0 16px;border:1px solid #444;border-radius:999px;background:transparent;color:inherit;font:700 13px system-ui;cursor:pointer}.nearMeRow button[aria-pressed="true"]{background:#d8b56a;color:#1a1a1a;border-color:#d8b56a}#nearMeNote{flex:1 1 200px;color:#8f949c;font-size:11px;line-height:1.5}
 html[data-theme="light"] .nearMeRow button{border-color:#998560}html[data-theme="light"] #nearMeNote{color:#5b5f58}
 .theaterTableWrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border-top:1px solid var(--line);border-bottom:1px solid var(--line);scrollbar-width:thin}
 .theaterTable{width:100%;min-width:860px;border-collapse:collapse;table-layout:auto;font-size:12px}
-.theaterTable th,.theaterTable td{padding:11px 10px;border-bottom:1px solid #252525;text-align:left;vertical-align:top;white-space:nowrap}
-.theaterTable th{position:sticky;top:0;background:#101010;color:#8f8f8f;font-size:12px;letter-spacing:.05em;font-weight:750;z-index:2}
+.theaterTable th,.theaterTable td{padding:12px 8px;border-bottom:1px solid #252525;text-align:left;vertical-align:top;white-space:nowrap}
+.theaterTable th{position:sticky;top:0;background:#101010;color:#8f8f8f;font-size:12px;letter-spacing:.05em;font-weight:700;z-index:2}
 .theaterTable th:first-child,.theaterTable td:first-child{position:sticky;left:0;z-index:1;background:#090909;min-width:190px;max-width:230px;white-space:normal}
 .theaterTable th:first-child{z-index:3;background:#101010}
-.theaterTable .theaterName{font-size:12px;font-weight:800;color:#eee;line-height:1.45}
+.theaterTable .theaterName{font-size:12px;font-weight:700;color:#eee;line-height:1.45}
 .theaterTable .areaCell{color:#aaa;white-space:normal;min-width:110px;max-width:180px;line-height:1.45}
-.theaterTable .verifiedCell{color:#ddc89b;font-weight:700}.theaterTable .unknownCell{color:#666}
+.theaterTable .verifiedCell{color:#ddc89b;font-weight:700}.theaterTable .unknownCell{color:var(--muted,#999)}
 .theaterTable .equipmentCell{min-width:190px;max-width:300px;white-space:normal;color:#aaa;line-height:1.5}
-.theaterTable .tableLinks{display:flex;gap:9px;flex-wrap:wrap;min-width:130px}.theaterTable .tableLinks a{color:#bbb;text-decoration:underline;text-underline-offset:2px}
+.theaterTable .tableLinks{display:flex;gap:8px;flex-wrap:wrap;min-width:130px}.theaterTable .tableLinks a{color:#bbb;text-decoration:underline;text-underline-offset:2px}
 .theaterTable .equipmentSource{display:inline-block;margin-top:4px;color:#cdbb91;text-decoration:underline;text-underline-offset:2px}
-.tableHint{display:none;color:#777;font-size:12px;margin:-7px 0 10px}
-@media(max-width:600px){.tableHint{display:block}.theaterTable{min-width:780px}.theaterTable th,.theaterTable td{padding:10px 8px}.theaterTable th:first-child,.theaterTable td:first-child{min-width:168px;max-width:190px}}
+.tableHint{display:none;color:var(--muted,#999);font-size:12px;margin:-8px 0 8px}
+@media(max-width:599px){.tableHint{display:block}.theaterTable{min-width:780px}.theaterTable th,.theaterTable td{padding:8px 8px}.theaterTable th:first-child,.theaterTable td:first-child{min-width:168px;max-width:190px}}
 </style>
 
 <style id="cinelva-wordmark">
-.gBrand{gap:5px!important;line-height:1!important}
+.gBrand{gap:4px!important;line-height:1!important}
 .gBrandImage{width:33px!important;height:33px!important;object-fit:contain!important;flex:none}
-.gBrandWord{color:#f2dfbb;font:600 21px/1 Georgia,"Times New Roman",serif;letter-spacing:-.045em;white-space:nowrap}
-@media(max-width:370px){.gBrandImage{width:29px!important;height:29px!important}.gBrandWord{font-size:18px}}
-</style><link rel="stylesheet" href="assets/theme.css?v=20261227-select">
+.gBrandWord{color:#f2dfbb;font:600 22px/1 Georgia,"Times New Roman",serif;letter-spacing:-.045em;white-space:nowrap}
+@media(max-width:374px){.gBrandImage{width:29px!important;height:29px!important}.gBrandWord{font-size:17px}}
+</style><link rel="stylesheet" href="assets/theme.css?v=20261227-system">
 <meta property="og:image" content="https://cinelva.app/assets/cinelva-og.png?v=20261201-icon"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://cinelva.app/assets/cinelva-og.png?v=20261201-icon">
 <style id="cinelva-movie-row-alignment">
 /* CINELVA shared movie-row alignment: equal columns, card heights and actions. */
-.presetShelfGrid,#grid.grid,#grid.rankGrid,.rankGrid,.awardGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch!important;grid-auto-flow:row!important;gap:9px!important}
+.presetShelfGrid,#grid.grid,#grid.rankGrid,.rankGrid,.awardGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch!important;grid-auto-flow:row!important;gap:8px!important}
 .presetShelfGrid>.cinelva-discover-review-wrap,#grid>.cinelva-discover-review-wrap,#grid>.cinelva-rate-wrap,.rankGrid>.rankReviewWrap,.awardGrid>.awardCard{min-width:0!important;align-self:stretch!important;display:flex!important;flex-direction:column!important;height:100%!important}
 .cinelva-discover-review-wrap>.presetCard,.cinelva-discover-review-wrap>.card,.cinelva-rate-wrap>.card,.rankReviewWrap>.rankCard{flex:1 1 auto!important;width:100%!important;min-width:0!important;max-width:none!important}
 .presetShelfGrid .presetCardPoster,.cinelva-discover-review-wrap .poster,#grid .cinelva-rate-wrap .poster,.rankGrid .rankCard img,.awardGrid .awardPoster{width:100%!important;aspect-ratio:2/3!important;object-fit:cover!important;overflow:hidden!important}
@@ -209,16 +209,16 @@ html[data-theme="light"] .nearMeRow button{border-color:#998560}html[data-theme=
 <style id="hide-counts">#scheduleMeta{display:none!important}</style>
 <style id="theater-format-tags">
 .theaterTable .tagCell{display:none}
-@media(max-width:700px){
+@media(max-width:599px){
  .theaterTable td.tagCell:not(.isUnknown){display:block!important}
  .theaterTable td[data-label="IMAX"],.theaterTable td[data-label="Dolby"],.theaterTable td[data-label="4DX / MX4D"],.theaterTable td[data-label="ScreenX"],.theaterTable td.equipmentCell{display:none!important}
- .theaterTable .fmtTags{display:flex;flex-wrap:wrap;gap:5px;padding:5px 0;text-decoration:none}
- .theaterTable .fmtTag{font-size:12px;font-weight:700;line-height:1.5;padding:3px 8px;border-radius:5px;color:#fff;background:#666}
+ .theaterTable .fmtTags{display:flex;flex-wrap:wrap;gap:4px;padding:4px 0;text-decoration:none}
+ .theaterTable .fmtTag{font-size:12px;font-weight:700;line-height:1.5;padding:4px 8px;border-radius:4px;color:#fff;background:#666}
  .theaterTable .fmtTag.imax{background:#1f4e9c}.theaterTable .fmtTag.dolby{background:#222;border:1px solid #666}.theaterTable .fmtTag.motion{background:#9c4a1f}.theaterTable .fmtTag.sx{background:#2f6b57}
  .theaterTable .tagNote{font-size:12px}
- .theaterTable .tableLinks{flex-wrap:nowrap!important;gap:6px!important}
+ .theaterTable .tableLinks{flex-wrap:nowrap!important;gap:8px!important}
  .theaterTable .tableLinks>*{flex:1 1 auto;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap}
- .theaterTable tr{position:relative}.theaterTable td[data-label="映画館"],.theaterTable td.areaCell{padding-right:76px!important}
+ .theaterTable tr{position:relative}.theaterTable td[data-label="映画館"],.theaterTable td.areaCell{padding-right:80px!important}
  .theaterTable .tableLinks a[href*="google.com/maps"]{position:absolute;top:8px;right:10px;min-width:56px;min-height:40px}
 }
 </style><link rel="stylesheet" href="assets/theaters-fun.css?v=20261213-night"></head>
@@ -275,7 +275,7 @@ html[data-theme="light"] .nearMeRow button{border-color:#998560}html[data-theme=
 
  <div class="meta" id="meta" role="status" aria-live="polite"></div>
  <div class="grid" id="grid"></div>
- <details class="schedulePanel" style="margin-top:28px"><summary style="cursor:pointer;font-size:16px;font-weight:800;padding:14px 0">上映時間を確認する</summary><div class="pickerLabel">映画館名を指定</div><div id="scheduleStale" class="verifiedNote" hidden>現在、Cinelvaでは上映時刻を掲載していません。各映画館の公式サイトでご確認ください。</div><div class="search"><input id="scheduleQ" aria-label="上映時間を調べる映画館名・地域" placeholder="映画館名・地域を入力"></div><div class="chips" id="theaterChips"></div><div id="theaterDetail"></div></details>
+ <details class="schedulePanel" style="margin-top:24px"><summary style="cursor:pointer;font-size:16px;font-weight:700;padding:16px 0">上映時間を確認する</summary><div class="pickerLabel">映画館名を指定</div><div id="scheduleStale" class="verifiedNote" hidden>現在、Cinelvaでは上映時刻を掲載していません。各映画館の公式サイトでご確認ください。</div><div class="search"><input id="scheduleQ" aria-label="上映時間を調べる映画館名・地域" placeholder="映画館名・地域を入力"></div><div class="chips" id="theaterChips"></div><div id="theaterDetail"></div></details>
 </section>
 
 
@@ -391,7 +391,7 @@ boot();
 </script><script>
 (()=>{const b=document.getElementById("gMenuBtn"),d=document.getElementById("gDrawer"),m=document.getElementById("gDrawerMask"),x=document.getElementById("gDrawerClose");if(!b||!d||!m)return;const open=()=>{d.classList.add("show");m.classList.add("show")},close=()=>{d.classList.remove("show");m.classList.remove("show")};b.addEventListener("click",open);m.addEventListener("click",close);x&&x.addEventListener("click",close)})();
 </script>
-<div style="margin:28px auto 12px;text-align:center;color:#777;font-size:12px">Cinelva</div>
+<div style="margin:24px auto 12px;text-align:center;color:var(--muted,#999);font-size:12px">Cinelva</div>
 
 
 

@@ -1,6 +1,6 @@
 /* theme thumbnails */
-#presetSheet .preset{display:flex;align-items:center;justify-content:flex-start;gap:10px;text-align:left;padding:8px 10px;min-height:72px;white-space:normal;min-width:0;overflow-wrap:anywhere}
-#presetSheet .preset::before{content:"";flex:0 0 38px;height:56px;border-radius:5px;background:var(--panel2,#e4e0d8) center/cover no-repeat;box-shadow:0 1px 3px #0003}
+#presetSheet .preset{display:flex;align-items:center;justify-content:flex-start;gap:8px;text-align:left;padding:8px 8px;min-height:72px;white-space:normal;min-width:0;overflow-wrap:anywhere}
+#presetSheet .preset::before{content:"";flex:0 0 38px;height:56px;border-radius:4px;background:var(--panel2,#e4e0d8) center/cover no-repeat;box-shadow:0 1px 3px #0003}
 #presetSheet .preset[data-p="twist"]::before{background-image:url(https://image.tmdb.org/t/p/w185/4wQQo9RxnIWCrY9qXBJWjfefw5d.jpg)}
 #presetSheet .preset[data-p="cry"]::before{background-image:url(https://image.tmdb.org/t/p/w185/7ynN9QXuYOoT8hLGqB5PVDznWN7.jpg)}
 #presetSheet .preset[data-p="binge"]::before{background-image:url(https://image.tmdb.org/t/p/w185/9H6kyppkOJ1xkVN1s3LIFcPQKPO.jpg)}

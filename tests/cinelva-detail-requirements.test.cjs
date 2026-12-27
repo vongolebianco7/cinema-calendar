@@ -60,7 +60,7 @@ test('mobile movie detail poster and text columns stay aligned', () => {
   for (const file of ['search.html']) {
     const html = fs.readFileSync(file, 'utf8');
     assert.match(html, /detail-poster-mobile-alignment/);
-    assert.match(html, /@media\(max-width:600px\)\{\.detailTop\{grid-template-columns:100px minmax\(0,1fr\)\}/);
+    assert.match(html, /@media\(max-width:599px\)\{\.detailTop\{grid-template-columns:100px minmax\(0,1fr\)\}/);
     assert.match(html, /\.detailPoster\{width:100px;min-width:0\}/);
     assert.match(html, /\.detailPoster img\{width:100%;height:100%;object-fit:cover\}/);
   }

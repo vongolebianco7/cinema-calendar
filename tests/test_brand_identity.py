@@ -57,7 +57,7 @@ class BrandIdentityTests(unittest.TestCase):
             self.assertGreaterEqual(text.count('class="gBrandWord">Cinelva</span>'), 1 if page == "my-cinemap.html" else 2, page)
             if page != "my-cinemap.html": self.assertIn('.gNav{height:56px!important;gap:8px!important}', text, page)
             self.assertIn('.gBrandImage{display:block;width:132px;height:auto;max-width:none}', text, page)
-            self.assertIn('@media(max-width:370px){.gBrandImage{width:118px}}', text, page)
+            self.assertIn('@media(max-width:374px){.gBrandImage{width:118px}}', text, page)
             self.assertNotIn("gBrandTile", text, page)
             self.assertNotIn("gBrandGlyph", text, page)
             self.assertNotIn("gBrandBeam", text, page)

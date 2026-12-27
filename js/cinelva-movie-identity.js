@@ -510,7 +510,7 @@
     const title = card.querySelector?.(".title,.streamMovieTitle,.tvMovieTitle,.presetCardTitle,.filmCandidateBody b,.rankTitle,strong,b");
     if (!title) return;
     let metadata = card.querySelector(".cinelvaMovieMetadata");
-    if (!metadata) { metadata = document.createElement("small"); metadata.className = "cinelvaMovieMetadata"; metadata.style.cssText = "display:block;margin-top:3px;font-size:.78em;line-height:1.35;color:var(--muted,#737373);font-weight:400"; title.insertAdjacentElement("afterend", metadata); }
+    if (!metadata) { metadata = document.createElement("small"); metadata.className = "cinelvaMovieMetadata"; metadata.style.cssText = "display:block;margin-top:4px;font-size:.78em;line-height:1.35;color:var(--muted,#737373);font-weight:400"; title.insertAdjacentElement("afterend", metadata); }
     metadata.textContent = facts;
   }
   function hydrateCard(container, m) {

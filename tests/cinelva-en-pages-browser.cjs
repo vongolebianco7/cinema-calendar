@@ -52,7 +52,7 @@ const JA = '[ぁ-んァ-ヶ一-龥]';
         ink.font = `${style.fontWeight} ${getComputedStyle(input, '::placeholder').fontSize} ${style.fontFamily}`;
         return { spare: input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - ink.measureText(input.placeholder).width, height: Math.round(form.height), tilt: Math.abs((button.top + button.bottom - form.top - form.bottom) / 2) };
       });
-      assert.ok(box.spare >= 0 && box.height === 40 && box.tilt < 1, `search box on ${p} at ${width}px: ` + JSON.stringify(box));
+      assert.ok(box.spare >= 0 && box.height === 44 && box.tilt < 1, `search box on ${p} at ${width}px: ` + JSON.stringify(box));
     }
     await page.setViewportSize({ width: 390, height: 844 });
 

@@ -524,5 +524,3 @@ html[lang="en"] body main.wrap #discounts .discountTableScroll table.discountTab
 html[lang="en"] body :is(.tvWeekMovies>.tvMovie,.streamingWeekMovies>.streamMovie):not(:has(>.cinelva-rating-controls)):not(#_)::after{content:"No rating data"}
 html[lang="en"] body .cinelva-rating-controls .cinelva-inline-score:not(#_)::before,html[lang="en"] body .cinelva-rating-controls .cinelva-inline-score:not(#_)::after{content:"Score"!important}
 html[lang="en"] body .cf.hit .nt:not(#_)::after{content:"In both!"}
-/* Keep the scrollbar's width free from the start, so the page does not slide sideways when it appears. */
-@media(min-width:900px){html{scrollbar-gutter:stable}}

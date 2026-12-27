@@ -52,3 +52,12 @@ test('the language icon never paints its letter in a page colour, so it stays re
   assert.doesNotMatch(icon,/var\(--/);assert.match(icon,/fill-rule="evenodd"/);
  }
 });
+
+test('shared links to the English quizzes carry their own card, and Best 10 stacks below 900px',()=>{
+ const fs=require('node:fs'),at=f=>require('node:path').join(__dirname,'..',f),build=fs.readFileSync(at('scripts/build-en-pages.cjs'),'utf8');
+ for(const f of ['og-poster-quiz-en.png','og-chain-quiz-en.png','og-house-quiz-en.png']){
+  assert.ok(build.includes(f));
+  const png=fs.readFileSync(at('assets/'+f));assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1200,630]);
+ }
+ assert.match(fs.readFileSync(at('my-best10.html'),'utf8'),/max-width:899px\)\{html body \.editor/);
+});

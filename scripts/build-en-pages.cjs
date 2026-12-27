@@ -75,6 +75,17 @@ function keepOptionValues(html) {
   return html.replace(/<option((?:\s+[^>]*)?)>([^<]*[ぁ-んァ-ヶ一-龥][^<]*)<\/option>/g, (all, attributes, label) => (/\svalue=/.test(attributes) ? all : `<option${attributes} value="${label.trim().replace(/"/g, '&quot;')}">${label}</option>`));
 }
 
+/* A shared quiz link shows what the quiz is, not only the logo. */
+const SHARE_CARDS = { 'poster-quiz': 'og-poster-quiz-en.png', 'chain-quiz': 'og-chain-quiz-en.png', 'house-diagnosis': 'og-house-quiz-en.png' };
+function shareCard(name, html, en) {
+  const card = SHARE_CARDS[name];
+  if (!card) return html;
+  const image = `${ORIGIN}/assets/${card}`, title = (html.match(/<title>([^<]*)/) || [])[1] || 'Cinelva', text = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
+  html = html.replace(/<meta (?:property|name)="(?:og:(?:title|description|url|image|image:\w+)|twitter:(?:title|description|image))"[^>]*>/g, '');
+  const tags = `<meta property="og:title" content="${title}"><meta property="og:description" content="${text}"><meta property="og:url" content="${ORIGIN}${en}"><meta property="og:image" content="${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="${image}">`;
+  return html.replace(/<\/title>/, `</title>${tags}`);
+}
+
 function renderPage(file, html, t, changedScripts) {
   const name = cleanName(file), url = `/${name}`, en = `/en/${name}`;
   html = translateHtml(keepOptionValues(patch(file, html)), t, changedScripts);
@@ -82,6 +93,7 @@ function renderPage(file, html, t, changedScripts) {
   html = html.replace(/<html([^>]*?)\slang="ja"/, '<html$1 lang="en"').replace(/<html([^>]*?)lang="ja"/, '<html$1lang="en"');
   html = html.replace(/<link rel="(?:canonical|alternate)"[^>]*>/g, '');
   html = html.replace(/(<meta property="og:url" content=")[^"]*"/, `$1${ORIGIN}${en}"`);
+  html = shareCard(name, html, en);
   const head = `<link rel="canonical" href="${ORIGIN}${en}"><link rel="alternate" hreflang="ja" href="${ORIGIN}${url}"><link rel="alternate" hreflang="en" href="${ORIGIN}${en}">`
     + '<script src="/en/js/cinelva-en-dict.js"></script><script src="/js/cinelva-en.js?v=20261227-ds"></script>';
   // Before every other script, so nothing is drawn untranslated.

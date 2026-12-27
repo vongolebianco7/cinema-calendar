@@ -28,3 +28,13 @@ test('both themes keep body and secondary text at 4.5:1 on their page colour',()
 test('sideways rows keep the touch overhang inside, so they never scroll up and down',()=>{
  assert.match(css,/:is\(\.wnKinds,\.formatTry\):not\(#_\)\{[^}]*padding-block:8px;overflow-y:hidden/);
 });
+
+test('service names and links on narrow streaming cards wrap instead of being cut',()=>{
+ assert.match(css,/#watchNow \.wnServices:not\(#_\)\{display:flex;flex-wrap:wrap/);
+});
+
+test('the English cinema page says it covers Japan only, and the Japanese page is unchanged',()=>{
+ const read=f=>require('node:fs').readFileSync(require('node:path').join(__dirname,'..',f),'utf8');
+ assert.match(read('scripts/build-en-pages.cjs'),/cinemas in Japan only/);
+ assert.ok(read('theaters.html').includes('<h1>映画館を探す</h1>'));
+});

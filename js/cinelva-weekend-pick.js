@@ -100,7 +100,6 @@
 #weekendPick::before{content:"";position:absolute;inset:-30px;z-index:-2;background:var(--wp-bg,none) center/cover;filter:blur(34px) saturate(1.3);opacity:.5;transition:opacity .5s}
 #weekendPick::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(9,9,9,.35),rgba(9,9,9,.82))}
 @media (max-width:720px){#weekendPick{min-height:640px}}
-#weekendPick .wpKicker{font-size:11px;letter-spacing:.16em;color:#e6c27a;font-weight:700;margin:0 0 2px}
 #weekendPick h2{font-size:22px;margin:0 0 4px;line-height:1.25}
 #weekendPick .wpLead{font-size:13px;line-height:1.6;color:#cfd2d8;margin:0 0 14px}
 #weekendPick .wpHero{display:grid;grid-template-columns:38% minmax(0,1fr);gap:14px;align-items:end;margin:0 0 14px;animation:wpIn .45s cubic-bezier(.2,.8,.2,1) both}
@@ -129,7 +128,7 @@
  function render(section,state){
   const doc=section.ownerDocument;
   section.replaceChildren();
-  section.append(el(doc,'p','wpKicker','THIS WEEKEND'),el(doc,'h2','','今週末これ観よう'));
+  section.append(el(doc,'h2','','今週末これ観よう'));
   const res=state.result;
   if(!res||!res.picks.length){section.append(el(doc,'p','wpLead',state.loaded?'いま候補を出せる上映中の作品がありません。':'読み込み中…'));return;}
   section.append(el(doc,'p','wpLead',res.personal?'上映中の作品を、高く評価した作品と比べて選びました。':res.rated?'評価した作品とつながる上映作がないため、話題作を出しています。':'上映中の話題作です。作品に評価を付けると、好みに合わせて選びます。'));

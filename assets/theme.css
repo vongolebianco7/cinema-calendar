@@ -22,7 +22,6 @@ html[data-theme="light"] #summaryView .cs-muted { color:var(--muted)!important; 
 html[data-theme="light"] body:has(#summaryView) :is(.section-head p,.hint) {
   color:var(--muted)!important;
 }
-html[data-theme="light"] #awardsView .award-eyebrow { color:var(--brand)!important; }
 html[data-theme="light"] :is(.gTop,.top,.dock,.expTabs) {
   background:#fffffff5!important; border-color:var(--line)!important;
 }
@@ -448,3 +447,13 @@ html[data-theme=dark] body .cinelvaLegalFooter{color:#a3a9b3!important}
   .cinelva-rate-button::before,.cinelva-bookmark-button::before{content:"";position:absolute;inset:-9px -10px 0}
   .cinelva-bookmark-button::before{inset:0 -10px -9px}
 }
+
+/* 選択中の見た目は全画面で2つだけ: 塗るものは文字色で塗り、タブは文字色の下線。金は「安い」「受賞」など意味のある所だけに使う */
+html body :is(#chips .chip.active,.viewSeg>button.active,.preset.active,.providerCheck:has(input:checked),.availabilityTab.active,.priceTabs button[aria-selected="true"],.theaterTools .formatFilters .formatFilter.active,.nearMeRow button[aria-pressed="true"],.ownChip input:checked+span,#watchNow .viewTab[aria-pressed="true"],#watchNow .wnKind[aria-pressed="true"]):not(#_){background:var(--text,#f2f2f2)!important;color:var(--bg,#0a0a0a)!important;border-color:var(--text,#f2f2f2)!important;box-shadow:none!important}
+html body .modeTabs .modeTab.active:not(#_){box-shadow:inset 0 -2px 0 var(--text)!important;color:var(--text)!important}
+html body .modeTabs .modeTab:focus-visible{outline-color:var(--text)}
+html body .exploreTabs .exploreTab.active:not(#_){color:var(--text)!important;border-bottom-color:var(--text)!important}
+html body .sdTab.on::after{background:currentColor}
+html body .sdChoice.on:not(#_){border-color:var(--text,currentColor)!important;background:transparent!important;box-shadow:inset 0 0 0 1px var(--text,currentColor)!important}
+html body #summaryView .cs-donut-global-mode button[aria-pressed="true"]{background:var(--ink)!important;color:var(--page)!important;border-color:var(--ink)!important}
+html body .tabs .tab[aria-selected="true"]:not(#_){color:var(--ink)!important;border-color:var(--ink)!important}

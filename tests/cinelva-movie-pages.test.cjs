@@ -9,7 +9,16 @@ test('work page escapes data, canonicalises and links to the interactive detail'
   assert.match(html, /<link rel="canonical" href="https:\/\/cinelva\.app\/movie\/1\/">/);
   assert.match(html, /href="\/search\.html\?id=1"/);
   assert.match(html, /見放題：U-NEXT/);
-  assert.ok(!/themoviedb\.org\/t\/p|image\.tmdb\.org/.test(html), 'no third-party poster or tracker');
+  assert.ok(!html.includes('<img'), 'no picture when the work has no poster');
+});
+
+test('work page shows the TMDB poster and nothing from other hosts', () => {
+  const html = pages.renderPage({ ...work, poster: '/abc_1.jpg' });
+  assert.match(html, /<img src="https:\/\/image\.tmdb\.org\/t\/p\/w342\/abc_1\.jpg" width="342" height="513" alt="&lt;b&gt;/);
+  assert.match(html, /not endorsed or certified by TMDB/);
+  const { works } = pages.collectWorks(path.join(__dirname, '..'));
+  assert.ok(works.filter(w => w.poster).length > works.length * .9, 'nearly every work has its poster');
+  assert.ok(works.every(w => !w.poster || /^\/[\w-]+\.\w+$/.test(w.poster)));
 });
 
 test('json-ld cannot break out of its script element', () => {

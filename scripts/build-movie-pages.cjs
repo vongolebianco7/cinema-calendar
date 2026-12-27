@@ -1,7 +1,7 @@
 'use strict';
 // Generates one static, crawlable page per work (/movie/<tmdb id>/), plus sitemap.xml and robots.txt.
-// Pages carry only factual metadata already shipped in data/ (no synopsis, no poster, no ratings),
-// so they respect COMPLIANCE.md. The interactive detail view stays in search.html?id=<id>.
+// Pages carry only factual metadata already shipped in data/ (no synopsis, no ratings) and, by the owner's
+// decision of 2026-12-27, the same TMDB poster as the rest of the site, with the TMDB credit below. The interactive detail view stays in search.html?id=<id>.
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -18,6 +18,7 @@ const toId = value => {
   return Number.isSafeInteger(n) && n > 0 && n < 1e8 ? String(n) : '';
 };
 const year = value => (String(value || '').match(/^(\d{4})/) || [])[1] || '';
+const posterPath = value => (String(value || '').match(/^https:\/\/image\.tmdb\.org\/t\/p\/\w+(\/[\w-]+\.(?:jpg|jpeg|png|webp))$/) || [])[1] || '';
 const list = value => (Array.isArray(value) ? value : []).map(v => String(v || '').trim()).filter(Boolean);
 
 function collectWorks(root) {
@@ -32,6 +33,7 @@ function collectWorks(root) {
       title: prev.title || title,
       originalTitle: prev.originalTitle || String(movie.original_title || '').trim(),
       year: prev.year || year(movie.date || movie.release_date || movie.year || movie.release_year),
+      poster: prev.poster || posterPath(movie.poster),
       director: prev.director || String(movie.director || '').trim(),
       cast: prev.cast?.length ? prev.cast : list(movie.cast).slice(0, 4),
       runtime: prev.runtime || (Number(movie.runtime) > 0 ? Number(movie.runtime) : 0),
@@ -47,6 +49,7 @@ function collectWorks(root) {
   for (const work of byId.values()) {
     const entry = watch[work.id];
     if (!entry) continue;
+    work.poster = work.poster || posterPath(entry.poster);
     work.flatrate = list(entry.flatrate);
     work.rent = list(entry.rent);
     work.checkedAt = String(entry.checked_at || '').slice(0, 10);
@@ -76,6 +79,7 @@ function renderPage(work) {
     '@context': 'https://schema.org', '@type': 'Movie', name: work.title, url,
     ...(work.originalTitle && work.originalTitle !== work.title ? { alternateName: work.originalTitle } : {}),
     ...(work.year ? { datePublished: work.year } : {}),
+    ...(work.poster ? { image: `https://image.tmdb.org/t/p/w500${work.poster}` } : {}),
     ...(work.director ? { director: { '@type': 'Person', name: work.director } } : {}),
     ...(work.cast.length ? { actor: work.cast.map(name => ({ '@type': 'Person', name })) } : {}),
   };
@@ -90,12 +94,14 @@ function renderPage(work) {
 <meta property="og:image" content="${OG_IMAGE}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${OG_IMAGE}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>
-<style>:root{color-scheme:dark light}body{margin:0;background:#0a0a0a;color:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Yu Gothic",sans-serif;line-height:1.7}main{max-width:720px;margin:auto;padding:28px 18px 60px}a{color:inherit}h1{font-size:26px;line-height:1.35;margin:0 0 4px}.orig{color:#999;margin:0 0 18px}ul{padding:0;margin:0 0 22px;list-style:none}li{padding:8px 0;border-top:1px solid #292929}.cta{display:block;text-align:center;background:#f5f5f5;color:#0a0a0a;border-radius:12px;padding:14px;font-weight:800;text-decoration:none;margin:22px 0 10px}.sub{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:#aaa}.note{font-size:12px;color:#777;margin-top:26px}@media(prefers-color-scheme:light){body{background:#ffffff;color:#1c1d1f}.orig,.sub,.note{color:#62666c}li{border-color:#dcdee2}.cta{background:#1c1d1f;color:#ffffff}}</style>
+<style>:root{color-scheme:dark light}body{margin:0;background:#0a0a0a;color:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Yu Gothic",sans-serif;line-height:1.7}main{max-width:720px;margin:auto;padding:28px 18px 60px}a{color:inherit}h1{font-size:26px;line-height:1.35;margin:0 0 4px}.orig{color:#999;margin:0 0 18px}ul{padding:0;margin:0 0 22px;list-style:none}li{padding:8px 0;border-top:1px solid #292929}.cta{display:block;text-align:center;background:#f5f5f5;color:#0a0a0a;border-radius:12px;padding:14px;font-weight:800;text-decoration:none;margin:22px 0 10px}.top{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin:0 0 22px}.top.has{grid-template-columns:min(38%,220px) minmax(0,1fr);align-items:start}.top img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:#1c1d1f}.top ul{margin:0;font-size:14px;line-height:1.6}.brand{display:inline-block;margin:0 0 22px;font:700 24px/1 Georgia,"Times New Roman",serif;letter-spacing:-.02em;color:#b18e60;text-decoration:none}@media(max-width:599px){h1{font-size:22px}}.sub{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:#aaa}.note{font-size:12px;color:#777;margin-top:26px}@media(prefers-color-scheme:light){body{background:#ffffff;color:#1c1d1f}.orig,.sub,.note{color:#62666c}li{border-color:#dcdee2}.cta{background:#1c1d1f;color:#ffffff}}</style>
 </head><body><main>
-<p class="sub"><a href="/">Cinelva</a></p>
+<a class="brand" href="/">Cinelva</a>
+<div class="top${work.poster ? ' has' : ''}">${work.poster ? `<img src="https://image.tmdb.org/t/p/w342${work.poster}" width="342" height="513" alt="${esc(work.title)}のポスター" referrerpolicy="no-referrer">` : ''}<div>
 <h1>${esc(label)}</h1>
 ${work.originalTitle && work.originalTitle !== work.title ? `<p class="orig">${esc(work.originalTitle)}</p>` : '<p class="orig"></p>'}
-<ul>${[...facts, ...watch].map(line => `<li>${esc(line)}</li>`).join('')}</ul>
+<ul>${facts.map(line => `<li>${esc(line)}</li>`).join('')}</ul></div></div>
+${watch.length ? `<ul>${watch.map(line => `<li>${esc(line)}</li>`).join('')}</ul>` : ''}
 <a class="cta" href="${detail}">Cinelvaで上映方式・配信の詳細を見る</a>
 <div class="sub"><a href="/experience">上映方式ガイド</a><a href="/discover">映画作品を探す</a><a href="/">カレンダー</a></div>
 <p class="note">${work.checkedAt ? `配信状況の確認日：${esc(work.checkedAt)}。` : ''}情報は変更される場合があります。This product uses the TMDB API but is not endorsed or certified by TMDB. <a href="/credits.html">クレジット</a></p>

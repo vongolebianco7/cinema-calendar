@@ -39,12 +39,17 @@ test('committed observation is either an explicit uninitialized file or valid so
  else assert.notEqual(api().snapshotState(data),'unavailable');
 });
 test('offline detail uses an exact identity and never an invalid or future observation',async()=>{
- const original=global.fetch;let data=snapshot({generated_at:new Date().toISOString()});
+ const original=global.fetch;api().forgetSnapshot();let data=snapshot({generated_at:new Date().toISOString()});
  global.fetch=async()=>({ok:true,json:async()=>data});
- try{assert.equal((await api().detailFallback(1)).title,'上映中');assert.equal(await api().detailFallback(2),null);data={...data,region:'US'};assert.equal(await api().detailFallback(1),null);}
+ try{assert.equal((await api().detailFallback(1)).title,'上映中');assert.equal(await api().detailFallback(2),null);data={...data,region:'US'};api().forgetSnapshot();assert.equal(await api().detailFallback(1),null);}
  finally{global.fetch=original;}
 });
 test('screening recommendations require a fresh exact-ID Japanese now-playing observation',async()=>{
- const original=global.fetch;let data=snapshot({generated_at:new Date().toISOString()});global.fetch=async()=>({ok:true,json:async()=>data});
- try{assert.equal(typeof api().isCurrentlyPlaying,'function');assert.equal(await api().isCurrentlyPlaying(1),true);assert.equal(await api().isCurrentlyPlaying(2),false);data={...data,generated_at:'2000-01-01T00:00:00Z'};assert.equal(await api().isCurrentlyPlaying(1),false);data={...data,generated_at:new Date().toISOString(),complete:false};assert.equal(await api().isCurrentlyPlaying(1),false);}finally{global.fetch=original;}
+ const original=global.fetch;api().forgetSnapshot();let data=snapshot({generated_at:new Date().toISOString()});global.fetch=async()=>({ok:true,json:async()=>data});
+ try{assert.equal(typeof api().isCurrentlyPlaying,'function');assert.equal(await api().isCurrentlyPlaying(1),true);assert.equal(await api().isCurrentlyPlaying(2),false);data={...data,generated_at:'2000-01-01T00:00:00Z'};api().forgetSnapshot();assert.equal(await api().isCurrentlyPlaying(1),false);data={...data,generated_at:new Date().toISOString(),complete:false};api().forgetSnapshot();assert.equal(await api().isCurrentlyPlaying(1),false);}finally{global.fetch=original;}
+});
+
+test('one page downloads the now-playing snapshot once, however many parts ask for it',async()=>{
+ const original=global.fetch;let calls=0;api().forgetSnapshot();const data=snapshot({generated_at:new Date().toISOString()});global.fetch=async()=>{calls++;return {ok:true,json:async()=>data}};
+ try{await Promise.all([api().detailFallback(1),api().isCurrentlyPlaying(1),api().readSnapshot()]);assert.equal(calls,1);}finally{global.fetch=original;api().forgetSnapshot();}
 });

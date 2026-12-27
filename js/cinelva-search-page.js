@@ -14,7 +14,7 @@
  function readRecent(){try{const v=JSON.parse(root.localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v.filter(x=>typeof x==='string').slice(0,8):[];}catch{return [];}}
  function remember(value){const v=String(value||'').trim();if(!v)return;try{root.localStorage.setItem(KEY,JSON.stringify([v,...readRecent().filter(x=>x!==v)].slice(0,8)));}catch{}}
 
- const nowReady=root.fetch('data/now_playing.json').then(r=>r.ok?r.json():null).then(d=>{
+ const nowReady=(root.CinelvaNowPlaying?.readSnapshot?root.CinelvaNowPlaying.readSnapshot():root.fetch('data/now_playing.json').then(r=>r.ok?r.json():null)).then(d=>{
   const movies=Array.isArray(d?.movies)?d.movies:[];
   nowIds=new Set(movies.map(m=>String(m.id)));
   return Promise.resolve(root.CinelvaNowPlaying?.recentBigRows?.()).then(rows=>{for(const m of rows||[])nowIds.add(String(m.id));return movies;},()=>movies);

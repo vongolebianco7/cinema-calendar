@@ -473,7 +473,7 @@
       warm.src = upcoming.poster;
     }
     const brandIcon = el('img');
-    brandIcon.src = 'assets/cinelva-icon.png';
+    brandIcon.src = 'assets/cinelva-icon-256.webp';
     const top = el('div', 'posterQuizTop');
     const counter = el('span', 'posterQuizCounter');
     const scoreLabel = el('span', 'posterQuizScore');

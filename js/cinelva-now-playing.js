@@ -20,7 +20,15 @@
   const selected=(movies||[]).filter(m=>{const id=String(m.id);if(seen.has(id))return false;seen.add(id);return !term||[m.title,m.original_title].some(x=>compact(x).includes(term));});
   return selected.sort(sort==='title'?(a,b)=>a.title.localeCompare(b.title,'ja')||Number(a.id)-Number(b.id):(a,b)=>(Number(b.popularity)||0)-(Number(a.popularity)||0)||a.title.localeCompare(b.title,'ja'));
  }
- async function readSnapshot(){const early=root.cinelvaEarly?.take?.('data/now_playing.json',{cache:'no-cache'});const r=await(early||root.fetch('data/now_playing.json',{cache:'no-store',signal:AbortSignal.timeout(8000)}));if(!r.ok)throw Error('snapshot unavailable');return r.json();}
+ // One page asks for this several times; the first answer serves them all.
+ let snapshot=null;
+ function readSnapshot(){
+  if(!snapshot){
+   snapshot=(async()=>{const early=root.cinelvaEarly?.take?.('data/now_playing.json',{cache:'no-cache'});const r=await(early||root.fetch('data/now_playing.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)}));if(!r.ok)throw Error('snapshot unavailable');return r.json();})();
+   snapshot.catch(()=>{snapshot=null});
+  }
+  return snapshot;
+ }
  async function isCurrentlyPlaying(identity){
   if(!positive(identity))return false;
   try{const data=await readSnapshot();if(snapshotState(data)==='fresh'&&data.movies.some(m=>String(m.id)===String(identity)))return true;}catch{return false;}
@@ -55,7 +63,7 @@
  }
  async function detailFallback(identity){
   if(!positive(identity))return null;
-  try{const data=await readSnapshot(),state=snapshotState(data);if(state==='unavailable')return null;return data.movies.find(m=>String(m.id)===String(identity))||null;}catch{return null;}
+  try{const data=await readSnapshot(),state=snapshotState(data);if(state==='unavailable')return null;const row=data.movies.find(m=>String(m.id)===String(identity));return row?{...row}:null;}catch{return null;}
  }
  // Detail-page fallback: the TMDB now-playing row if there is one, otherwise the site's own catalog row.
  async function localDetail(identity){
@@ -116,5 +124,5 @@
    search.addEventListener('input',()=>{expanded=false;render();});sort.addEventListener('change',render);more.addEventListener('click',()=>{expanded=!expanded;render();});render();
   }catch{unavailable('上映情報を取得できません');}
  }
- return {snapshotState,selectMovies,detailFallback,localDetail,isCurrentlyPlaying,recentBigRows,mount,loadCurrent,renderRail};
+ return {readSnapshot,forgetSnapshot:()=>{snapshot=null},snapshotState,selectMovies,detailFallback,localDetail,isCurrentlyPlaying,recentBigRows,mount,loadCurrent,renderRail};
 });

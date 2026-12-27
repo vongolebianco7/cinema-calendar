@@ -295,8 +295,8 @@
   try{
    const next=await (typeof globalThis.cinelvaSharedJson==='function'?globalThis.cinelvaSharedJson('data/cinema_discounts.json'):fetch('data/cinema_discounts.json?v=20261213-night',{cache:'no-cache'}).then(r=>r.ok?r.json():null));if(!next)throw Error('unavailable');if(!valid(next))throw Error('invalid');data=next;
    if(!prefectures.includes(requestedPrefecture)&&named){const norm=s=>s.normalize('NFKC').replace(/[\s・･ー−–—-]/g,'').toLowerCase();const r=data.regionalCoverage.find(r=>r.theaters.some(t=>norm(t)===norm(named)));requestedPrefecture=r?.prefecture||'';}
-   if(!selectedPrefs.length&&prefectures.includes(requestedPrefecture))selectedPrefs=[requestedPrefecture];prefInput.value=selectedPrefs[0]||'';render();
-  }catch(_){data=null;results.innerHTML='';summary.innerHTML='<div class="discountError">料金を読み込めませんでした。<button type="button" id="discountRetry">再読み込み</button></div>';}
+   if(!selectedPrefs.length&&prefectures.includes(requestedPrefecture))selectedPrefs=[requestedPrefecture];prefInput.value=selectedPrefs[0]||'';host.dataset.drawn='';render();
+  }catch(_){data=null;host.dataset.drawn='';results.innerHTML='';summary.innerHTML='<div class="discountError">料金を読み込めませんでした。<button type="button" id="discountRetry">再読み込み</button></div>';}
  }
  timeInput.addEventListener('change',()=>{updateUrl();render();});
  sortInput.addEventListener('change',()=>{updateUrl();render();});

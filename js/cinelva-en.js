@@ -54,7 +54,7 @@
         return p.en.replace(/\$(\d)/g, (_, n) => values[n - 1] ?? '');
       }
       /* 作品賞（2025） */
-      const year = /^([\s\S]+)（(\d{4})）$/.exec(s), won = year && convert(squash(year[1]), depth + 1);
+      const year = /^([\s\S]+)（(\d{4})年?）$/.exec(s), won = year && convert(squash(year[1]), depth + 1);
       if (won && !JA.test(won)) return `${won} (${year[2]})`;
       /* Lists such as "ドラマ・スリラー" or "日本、フランス": every part must be known, or the text stays as it is. */
       for (const [cut, join] of [[' · ', ' · '], ['\n', '\n'], [' | ', ' | '], ['｜', ' | '], ['、', ', '], [' / ', ' / '], ['／', ' / '], ['・', ', '], ['：', ': '], [' ', ' ']]) {

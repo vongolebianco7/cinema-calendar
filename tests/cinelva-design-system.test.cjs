@@ -46,11 +46,12 @@ test('the English calendar and movie finder say their listings are for Japan',()
  assert.match(css,/html\[lang="en"\][^{]*discountTable[^{]*\{content:"Member "/);
 });
 
-test('the language icon never paints its letter in a page colour, so it stays readable in dark mode',()=>{
- for(const f of ['js/theme.js','my-best10.html']){
-  const icon=require('node:fs').readFileSync(require('node:path').join(__dirname,'..',f),'utf8').match(/<svg viewBox="0 0 28 24"[\s\S]*?<\/svg>/)[0];
-  assert.doesNotMatch(icon,/var\(--/);assert.match(icon,/fill-rule="evenodd"/);
- }
+test('the language icon swaps with the page language and never paints its letter in a page colour',()=>{
+ const read=f=>require('node:fs').readFileSync(require('node:path').join(__dirname,'..',f),'utf8'),icons=[...read('js/theme.js').matchAll(/<svg viewBox="0 0 28 24"[\s\S]*?<\/svg>/g)].map(m=>m[0]);
+ assert.equal(icons.length,2);assert.notEqual(icons[0],icons[1]);
+ for(const icon of icons){assert.doesNotMatch(icon,/var\(--/);assert.match(icon,/fill-rule="evenodd"/)}
+ assert.ok(read('my-best10.html').includes(icons[0]));
+ assert.ok(read('i18n/en-my-best10.cjs').includes("['"+icons[0]+"', '"+icons[1]+"']"));
 });
 
 test('shared links to the English quizzes carry their own card, and Best 10 stacks below 900px',()=>{

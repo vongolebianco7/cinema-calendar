@@ -487,6 +487,12 @@ html body #chips:not(#_){padding-block:8px}
 html body :is(.wnKinds,.formatTry):not(#_){position:relative;z-index:1;padding-block:8px;overflow-y:hidden;scrollbar-width:none}
 html body .wnKinds:not(#_){margin-block:-8px}
 html body .formatTry:not(#_){margin-block:0 -8px}
+/* Narrow cards: service names and links take their own width and wrap, so none is cut off. */
+@media(max-width:599px){
+  html body #watchNow .wnServices:not(#_){display:flex;flex-wrap:wrap;padding-inline:4px}
+  html body #watchNow .wnChip:not(#_):not(.other){flex:0 0 auto;min-width:40px}
+  html body #watchNow .cinelva-ext-links:not(#_){flex-wrap:wrap;gap:0 4px;padding-inline:4px}
+}
 @media(max-width:899px){html body #watchNow .wnControls:not(#_){grid-template-columns:minmax(0,1fr)}}
 /* Secondary links and table cells inside dense cards: 24px, the WCAG 2.2 AA minimum. */
 html body :is(.awardSourceLink,.fgSrc,.rangeBar):not(#_){min-height:24px}

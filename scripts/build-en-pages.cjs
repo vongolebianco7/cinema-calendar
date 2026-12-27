@@ -16,7 +16,8 @@ const PATCHES = {
   'cinelva-records-page.js': [['[item.title, item.original_title, item.originalTitle, item.director].some(', '[item.title, item.original_title, item.originalTitle, item.director, EN(item.title), EN(item.director)].some(']],
   'cinelva-search-rank.js': [['const titles=m=>[m.title,', 'const titles=m=>[EN(m.title||m.name),m.title,']],
   'movie-grid-sort.js': [['return {title,year', 'return {title:EN(title),year']],
-  'theaters.html': [['[t.name,t.prefecture,t.municipality,t.address]', '[t.name,t.prefecture,t.municipality,t.address,EN(t.name),EN(t.prefecture)]']],
+  'theaters.html': [['[t.name,t.prefecture,t.municipality,t.address]', '[t.name,t.prefecture,t.municipality,t.address,EN(t.name),EN(t.prefecture)]'],
+    ['<h1>映画館を探す</h1>', '<h1>映画館を探す</h1><p class="jpOnly">This page covers cinemas in Japan only. Prices are in Japanese yen.</p>']],
 };
 const HELPER = 'window.CinelvaEn.translate';
 /* EN(…) in a patch stands for the English wording; title order follows the English titles too. */

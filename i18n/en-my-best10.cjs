@@ -46,7 +46,7 @@ module.exports = {
  <a href="feedback.html">ご意見・ご要望</a>`, `  <div class="gDrawerGroup">Explore</div>
  <a href="/en/">Calendar</a>
  <a href="/en/discover">Find movies</a>
- <a href="/en/theaters">Find cinemas</a>
+ <a href="/en/theaters">Find cinemas in Japan</a>
  <a href="/en/experience">Screening formats</a>
  <a href="/en/rankings">Rankings</a>
  <div class="gDrawerGroup">Track</div>

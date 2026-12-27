@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ランキング | Cinelva</title><meta name="description" content="映画の評価、興行収入、映画賞の受賞作をランキングで比較。邦画・洋画・アジア、ジャンル、年代で絞り込めます。"><link rel="canonical" href="https://cinelva.app/rankings">
-<script src="js/theme.js?v=20261227-lang"></script><style id="cinelvaNoDoubleTapZoom">html{touch-action:manipulation}</style><script src="js/cinelva-search-rank.js?v=20261227-light"></script>
+<script src="js/theme.js?v=20261227-ds"></script><style id="cinelvaNoDoubleTapZoom">html{touch-action:manipulation}</style><script src="js/cinelva-search-rank.js?v=20261227-ds"></script>
 <style>
 :root{--bg:#0b0c10;--panel:#15171d;--panel2:#1d2028;--text:#f5f1e8;--muted:#9ca3af;--accent:#ef3f3f;--line:#2a2e37}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-size:15px}button,input{font:inherit}h1,h2,h3,.brand{font-family:inherit}
@@ -120,7 +120,7 @@ body{background:#090909}.rankCard{background:transparent!important;box-shadow:no
 .gBrandImage{width:33px!important;height:33px!important;object-fit:contain!important;flex:none}
 .gBrandWord{color:#f2dfbb;font:600 22px/1 Georgia,"Times New Roman",serif;letter-spacing:-.045em;white-space:nowrap}
 @media(max-width:374px){.gBrandImage{width:29px!important;height:29px!important}.gBrandWord{font-size:17px}}
-</style><link rel="stylesheet" href="assets/theme.css?v=20261227-system">
+</style><link rel="stylesheet" href="assets/theme.css?v=20261227-ds">
 <meta property="og:image" content="https://cinelva.app/assets/cinelva-og.png?v=20261201-icon"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://cinelva.app/assets/cinelva-og.png?v=20261201-icon">
 <style>
 .rankReviewWrap [data-rank-review],.awardCard [data-rank-review]{display:block;width:100%;margin:8px 0 0;padding:0;background:transparent;border:0}
@@ -169,7 +169,7 @@ body{background:#090909}.rankCard{background:transparent!important;box-shadow:no
 #grid.awardGrid .awardSourceLinks{margin-top:auto!important}
 #grid.awardGrid [data-rank-review]{width:100%!important;min-width:0!important;margin-top:8px!important}
 @media(max-width:599px){#grid.awardGrid>.awardCard{padding:4px!important}#grid.awardGrid .awardTitle{font-size:12px!important}}
-</style><script src="js/cinelva-movie-identity.js?v=20261213-fallback"></script>
+</style><script src="js/cinelva-movie-identity.js?v=20261227-ds"></script>
 <style id="rank-picks">
 /* The calendar's one-line picks (assets/calendar-now-playing.css), wrapped so every label stays readable. */
 #rankPicks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:8px 0 12px}
@@ -510,8 +510,8 @@ async function mountRankingGauges(){
 function render(){saveRankingState();$("#grid").classList.remove("boxBars");$("#boxLegend").hidden=true;if(worldBoxPage===1)worldBoxTop=0;$("#moreBtn").style.display="none";document.querySelectorAll("[data-axis]").forEach(b=>{b.classList.toggle("active",b.dataset.axis===axis);b.setAttribute("aria-pressed",String(b.dataset.axis===axis))});$("#boxMarketNote").hidden=true;axis==="boxoffice"?renderBox():axis==="awards"?renderAwards():renderRating()}
 async function boot(){try{const [r,m,y,b,a]=await Promise.all([fetch("data/rankings.json"),fetch("data/rankings_manifest.json").catch(()=>null),fetch("data/rankings_year.json").catch(()=>null),fetch("data/boxoffice.json?v=20261024-exact-local-artwork"),fetch("data/awards.json")]);const d=await r.json();rankings=d.rankings||{};legacyGenres=d.genres||{};manifest=m&&m.ok?await m.json():{};const yd=y&&y.ok?await y.json():{};yearRankings=yd.rankings||{};yearValue=yd.year||new Date().getFullYear();boxoffice=await b.json();try{const c=await fetch("data/boxoffice-current.json?v=20261025");if(c.ok)currentBox=await c.json()}catch{}const ad=await a.json();awards=ad.awards||[];awardCatalog=ad.catalog||[];window.CinelvaMovieIdentity?.ingestMany(awardCatalog);window.CinelvaMovieIdentity?.ingestMany(currentBox.movies||[]);window.CinelvaMovieIdentity?.ingestMany(boxoffice.all_time||[]);for(const rows of Object.values(boxoffice.by_year||{}))window.CinelvaMovieIdentity?.ingestMany(rows);document.querySelectorAll("[data-axis]").forEach(btn=>btn.onclick=()=>{axis=btn.dataset.axis;render()});render()}catch(err){$("#grid").innerHTML='<p>チャートデータを読み込めませんでした。</p>'}}boot();
 </script><script>(()=>{const b=document.getElementById("gMenuBtn"),d=document.getElementById("gDrawer"),m=document.getElementById("gDrawerMask"),x=document.getElementById("gDrawerClose");if(!b||!d||!m)return;const open=()=>{d.classList.add("show");m.classList.add("show")},close=()=>{d.classList.remove("show");m.classList.remove("show")};b.addEventListener("click",open);m.addEventListener("click",close);x&&x.addEventListener("click",close)})();</script>
-<script src="js/cinelva-shared-json.js?v=20261227-light"></script><script src="js/movie-grid-sort.js?v=20261227-picks" defer></script><script src="js/cinelva-library-records.js?v=20261224-backup"></script><script src="js/cinelva-quick-rate.js?v=20261223-init-order"></script><script>mountRankingGauges();</script><footer class="cinelvaLegalFooter" style="max-width:860px;margin:0 auto;padding:24px 16px 48px;color:#8b9099;font-size:12px;line-height:1.7;overflow-wrap:anywhere">This product uses the TMDB API but is not endorsed or certified by TMDB.<br>IMAX、Dolby Cinema、Dolby Atmos、4DX、ScreenXなどの名称は各社の商標または登録商標です。Cinelvaは各社と提携・承認関係にありません。<br><a href="credits.html" style="color:#9dc8ff">Credits / Data Sources</a></footer>
-<script src="js/cinelva-scroll-hint.js?v=20261203-hint"></script><link rel="stylesheet" href="assets/desktop-layout.css?v=20261223-tv"><script src="js/cinelva-phrase-break.js?v=20261211"></script><script src="js/cinelva-service-tags.js?v=20261211-main"></script><script>(()=>{
+<script src="js/cinelva-shared-json.js?v=20261227-ds"></script><script src="js/movie-grid-sort.js?v=20261227-ds" defer></script><script src="js/cinelva-library-records.js?v=20261224-backup"></script><script src="js/cinelva-quick-rate.js?v=20261227-ds"></script><script>mountRankingGauges();</script><footer class="cinelvaLegalFooter" style="max-width:860px;margin:0 auto;padding:24px 16px 48px;color:#8b9099;font-size:12px;line-height:1.7;overflow-wrap:anywhere">This product uses the TMDB API but is not endorsed or certified by TMDB.<br>IMAX、Dolby Cinema、Dolby Atmos、4DX、ScreenXなどの名称は各社の商標または登録商標です。Cinelvaは各社と提携・承認関係にありません。<br><a href="credits.html" style="color:#9dc8ff">Credits / Data Sources</a></footer>
+<script src="js/cinelva-scroll-hint.js?v=20261203-hint"></script><link rel="stylesheet" href="assets/desktop-layout.css?v=20261227-ds"><script src="js/cinelva-phrase-break.js?v=20261211"></script><script src="js/cinelva-service-tags.js?v=20261227-ds"></script><script>(()=>{
 const grid=document.getElementById("grid");if(!grid)return;let map=null,busy=false;
 const names=a=>[...new Set((Array.isArray(a?.flatrate)?a.flatrate:[]).filter(x=>typeof x==="string"&&x&&globalThis.CinelvaServiceTags.isMain(x)))];
 const idOf=el=>{if(el.dataset.awardId)return String(el.dataset.awardId);const h=el.getAttribute("href")||"";const m=h.match(/[?&]id=(\d+)/);if(m)return m[1];const w=el.closest("[data-box-id]");return w?String(w.dataset.boxId||""):""};
@@ -520,4 +520,4 @@ window.cinelvaAvailabilityTags().then(d=>{map=d?.movies||{};apply()}).catch(()=>
 new MutationObserver(apply).observe(grid,{childList:true,subtree:true});
 const st=document.createElement("style");st.textContent=".awardOrgLine{line-height:1.5}.awardOrgLine b{font-weight:700}.rankSvc{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}.rankSvcMore{font-size:12px;color:var(--muted,#888)}";document.head.append(st);
 })();</script>
-<link rel="stylesheet" href="assets/desktop-common.css?v=20261223" media="(min-width:900px)"><script src="js/cinelva-rail-nav.js?v=20261223" defer></script></body></html>
+<link rel="stylesheet" href="assets/desktop-common.css?v=20261227-ds" media="(min-width:900px)"><script src="js/cinelva-rail-nav.js?v=20261223" defer></script></body></html>

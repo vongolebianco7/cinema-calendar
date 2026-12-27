@@ -96,14 +96,14 @@ scenes.onclick = e => {
 };
 /* 方式と「拡大上映」の選択は、これまでの図と同じ場所から受け取る */
 function sync() {
-  if (ended) return; const n = format(), up = (n === 2 || n === 3) && document.querySelector('#imax-upscale [data-blow="1"]')?.getAttribute('aria-pressed') === 'true';
+  if (ended) return; const n = format(), up = still ? !!still.bars && n >= 2 && n <= 4 : (n === 2 || n === 3) && document.querySelector('#imax-upscale [data-blow="1"]')?.getAttribute('aria-pressed') === 'true';
   if (n !== cur) { if (F[n].live || F[cur].live) dip = 1; cur = n; since = 0; cmp = false; if (still && open > 4.3) open = 3.01 + Math.floor((open - 3) / 9) * 9; nextCall = Math.min(nextCall, T + 1.5); } blow = up; label();
 }
 new MutationObserver(sync).observe(stage, { attributes: true, subtree: true, attributeFilter: ['data-v', 'aria-pressed'] });
 blowB.onclick = () => { if (cur === 1) { cmp = !cmp; label(); } else upscale()?.click(); };
 const legacyUpscale = window.showUpscale;
 if (legacyUpscale) window.showUpscale = () => { legacyUpscale(); if (!ended && root.classList.contains('theaterOn')) view.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
-label();
+if (still) sync(); else label();
 
 /* ---------- 描画の土台 ---------- */
 const canvas = gl.canvas; canvas.setAttribute('aria-hidden', 'true');
@@ -120,7 +120,7 @@ const shots = [], picture = async src => { const im = new Image(); im.crossOrigi
 try {
   /* 1枚目だけ待つ。残りは届いた順に加える */
   if (still) { shots.push(await picture(still.images[0])); still.images.slice(1).forEach(src => picture(src).then(t => shots.push(t)).catch(() => {})); }
-  await Promise.all(names.filter(f => !still || f.startsWith('seat')).map(async f => { tex[f.split('.')[0]] = await load(f); }));
+  await Promise.all(names.filter(f => !still || /^seat(4dx|mx)?\.webp$/.test(f)).map(async f => { tex[f.split('.')[0]] = await load(f); }));
 } catch (e) { giveUp(); return; }
 if (ended) return;
 view.querySelector('.thLoad').remove(); view.prepend(canvas); snd.hidden = !!still; scenes.hidden = !!still || !!F[cur].live;
@@ -245,10 +245,11 @@ const su = { a: val(null), b: val(null), k: val(0), za: val(1), zb: val(1), on: 
 const stillM = mat(`uniform sampler2D a,b;uniform float k,za,zb,on;uniform vec4 span;
 vec3 one(sampler2D t,vec2 p,float z){vec2 g=vec2(textureSize(t,0));float ar=g.x/g.y;vec2 u=vec2(.5+(p.x-.5)*1.43/ar,p.y);u=.5+(u-.5)/z;float w=max(0.,max(-u.x,u.x-1.));u.x=u.x<0.?-u.x:u.x>1.?2.-u.x:u.x;vec3 c=w>0.?textureLod(t,u,3.+w*6.).rgb:texture(t,u,-.5).rgb;c=pow(c,vec3(2.2))*exp(-w*1.4);float l=dot(c,vec3(.2,.7,.1));return c*(1.+.55*smoothstep(.55,1.,l));}
 void main(){vec2 p=vec2(mix(span.x,span.y,q.x),mix(span.w,span.z,q.y));vec3 c=one(a,p,za);if(k>0.)c=mix(c,one(b,p,zb),k);o=vec4(c*on,1.);}`, su);
-const HOLD = 9, ease = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const HOLD = 9, breathe = t => .06 * (.5 - .5 * Math.cos(t * .11)), ease = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 function reel() {
   const t = Math.max(0, open - 3), i = Math.floor(t / HOLD), n = shots.length, f = t - i * HOLD, zoom = x => calm ? 1 : 1 + .007 * x;
   su.a.value = shots[i % n]; su.b.value = shots[(i + 1) % n]; su.k.value = n > 1 ? ease(HOLD - 1.6, HOLD, f) : 0; su.za.value = zoom(f + 1.6); su.zb.value = zoom(Math.max(0, f - HOLD + 1.6));
+  if (n === 1) su.za.value = calm ? 1 : 1 + breathe(t);   // 1枚だけのときは、ゆっくり寄って戻る
   su.on.value = calm ? 1 : ease(2.2, 4.2, open); hu.house.value = calm ? 0 : 1 - ease(.7, 3.2, open);
 }
 function shoot(target, x0, x1, y0, y1) { if (still) { fu.span.value.set(x0, x1, y0, y1); target.texture.generateMipmaps = true; pass(stillM, target); return; } if (inRide()) { ride.shoot(target, x0, x1, y0, y1); return; } fu.span.value.set(x0, x1, y0, y1); pass(raysM, rays); target.texture.generateMipmaps = false; pass(filmM, target); target.texture.generateMipmaps = true; R.setRenderTarget(target); bitsMesh.visible = !fu.live.value; R.render(bitsScene, qc); }
@@ -511,7 +512,7 @@ function draw() {
 }
 let last = 0, slow = 0, n = 0, seen = true; new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; }).observe(view);
 function loop(t) {
-  if (ended) return; requestAnimationFrame(loop); if (!seen || document.hidden) { last = t; return; } const raw = t - last; last = t; if (raw <= 0) return;
+  if (ended) return; if (!view.isConnected) { giveUp(); return; } requestAnimationFrame(loop); if (!seen || document.hidden) { last = t; return; } const raw = t - last; last = t; if (raw <= 0) return;
   /* 重い端末では映像の細かさを自動で落とす */
   /* 30コマ/秒(省電力モードなど)までは画質を保つ。一瞬の引っかかりは平均に大きく響かせない */
   if (raw < 3000 && since > 1.5) { slow += Math.min(raw, 250); if (++n >= 60 || slow > 5000) { if (slow / n > 36 && q > .72) { q *= .88; size(); } else if (slow / n > 48) { giveUp(true); return; } n = slow = 0; } }

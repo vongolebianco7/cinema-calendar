@@ -61,25 +61,3 @@ html body .ratioSlider .spkBox{min-height:148px;align-self:stretch}
 .ratioSlider.theaterWait .ratioStage,.ratioSlider.theaterWait .spkWin{display:none!important}
 @media(min-width:700px) and (max-width:899px){.ratioSlider .thHold{aspect-ratio:16/9}}
 @media(min-width:900px){html body #ratioSlider>.thHold{grid-column:2;grid-row:2/span 12;aspect-ratio:5/4;margin:4px 0 0;border-radius:12px}}
-
-/* 作品画面の劇場: 画面の幅いっぱいに置き、下に方式・料金・理由を続ける */
-#detail>.workTheater{clear:none;width:calc(100% + 40px);max-width:none!important;margin:-24px -20px 18px;border-bottom:1px solid var(--line)}
-.workTheater .wtStill{display:block;width:100%;aspect-ratio:1/1.02;object-fit:cover;background:#020304}
-.workTheater.theaterOn .wtStill,.workTheater .ratioStage{display:none!important}
-.workTheater.theaterOn .thView{margin:0;aspect-ratio:1/1.02}
-html body .workTheater .wtFormats{display:flex;grid-template-columns:none;gap:7px;padding:12px 20px 2px;overflow-x:auto;scrollbar-width:none}
-html body .workTheater .wtFormats[hidden],.workTheater .wtVerdict[hidden]{display:none}
-:root:root:root body .workTheater .wtFormats button[data-v]{flex:0 0 auto;width:auto;min-width:60px;height:44px;padding:0 14px;border:1px solid var(--line)!important;border-radius:9px;background:transparent!important;color:var(--text)!important;font-size:13px;font-weight:700;letter-spacing:0;white-space:nowrap;box-shadow:none!important;outline-offset:2px}
-:root:root:root body .workTheater .wtFormats button[data-v][aria-pressed=true]{background:var(--text)!important;color:var(--bg)!important;border-color:var(--text)!important}
-.workTheater .wtVerdict{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 20px 16px;min-height:78px;align-content:start}
-.workTheater .wtVerdict b{font-size:17px}.workTheater .wtVerdict i{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:4px;background:#f6e5bd;color:#4a3508;font-size:12px;font-weight:700;line-height:1.5;font-style:normal;vertical-align:2px}
-.workTheater .wtVerdict strong{white-space:nowrap;font-size:15px}.workTheater .wtVerdict p{grid-column:1/-1;margin:0;color:var(--muted);font-size:14px}
-.sheet:has(.workTheater){position:relative}
-.sheet:has(.workTheater)>.close{position:absolute;float:none;top:14px;right:14px;margin:0;z-index:6}
-.sheet:has(.workTheater) .thCap{top:18px}
-@media(min-width:700px){.workTheater .wtStill,.workTheater.theaterOn .thView{aspect-ratio:16/9!important}}
-@media(min-width:900px){
-  html body #modal #detail>#ratioSlider.workTheater{display:block;grid-column:1/-1;grid-row:1;margin-top:-68px;margin-bottom:26px}
-  html body #modal #detail:has(>.workTheater)>:is(.movieDetailHeader,.detailTop)>:is(.movieDetailPoster,.detailPoster){grid-row:2/span 40}
-  html body #ratioSlider.workTheater.theaterOn>.thView,html body #ratioSlider.workTheater .wtStill{width:100%;max-height:none;margin:0;border-radius:0;position:relative;top:0;aspect-ratio:2/1!important}
-}

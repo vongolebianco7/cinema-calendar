@@ -106,7 +106,9 @@
     const collection = part => ({ type: 'FeatureCollection', features: (part?.geometries || []).map(feature) });
     const empty = { type: 'FeatureCollection', features: [] };
     /* From afar the globe is NASA's Blue Marble photograph; on the way in the drawn map takes over and only a tint of terrain stays. */
-    const PHOTO_LAYER = { id: 'photo', type: 'raster', source: 'photo', paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 3.8, 1, 5, 0.6, 6, 0.3, 10, 0.22], 'raster-fade-duration': 200 } };
+    /* Two trial looks, chosen with ?look=light or ?look=tower. */
+    const look = new URL(root.location.href).searchParams.get('look') || '';
+    const PHOTO_LAYER = { id: 'photo', type: 'raster', source: 'photo', paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 3.8, 1, 5, 0.6, 6, 0.3, 10, 0.22], 'raster-fade-duration': 200, ...(look === 'light' ? { 'raster-brightness-max': 0.34, 'raster-saturation': -0.35, 'raster-contrast': 0.1, 'raster-opacity': 1 } : {}) } };
     const photo = () => ({ type: 'raster', tiles: [at('assets/map/globe/') + '{z}/{x}/{y}.webp?v=1'], tileSize: 256, maxzoom: 3 });
     const sky = () => ({ 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 4, 0.8, 6, 0] });
     function style(base) {
@@ -182,10 +184,11 @@
     /* Where the sign stands: the foot is the town, the pole leans with the pin, the card hangs from its head. */
     function signAt(s) {
       const { w, h } = signSize(s), dx = s.head.x - s.bx, dy = s.head.y - s.by, tilt = Math.max(-0.5, Math.min(0.5, Math.atan2(dx, -dy)));
-      const pole = 14, cx = s.bx + Math.sin(tilt) * (pole + h / 2), cy = s.by - Math.cos(tilt) * (pole + h / 2);
+      if (look === 'tower') { const tw = wide.matches ? 34 : 29, th = floorsOf(s) * tw * 1.36, x = s.bx + Math.sin(tilt) * th / 2, y = s.by - Math.cos(tilt) * th / 2; return { w: tw, h: th, tilt, cx: x, cy: y, box: [Math.min(x - tw / 2 - 5, s.bx - (s.half || 0)), y - th / 2 - 10, Math.max(x + tw / 2 + 18, s.bx + (s.half || 0)), s.by + 22] }; }
+      const pole = look === 'light' ? 30 : 14, cx = s.bx + Math.sin(tilt) * (pole + h / 2), cy = s.by - Math.cos(tilt) * (pole + h / 2);
       return { w, h, tilt, cx, cy, box: [Math.min(cx - w / 2 - 5, s.bx - (s.half || 0)), cy - h / 2 - 8, Math.max(cx + w / 2 + 5, s.bx + (s.half || 0)), s.by + 22] };
     }
-    const moving = () => { const now = performance.now(); return [...signs.values()].some(g => now - g.up < 320 || g.turn && now - g.turn < 700); };
+    const moving = () => { const now = performance.now(); return [...signs.values()].some(g => now - g.up < 520 || g.turn && now - g.turn < 700); };
     let ticking = 0;
     function animate() { if (!ticking) ticking = root.requestAnimationFrame(() => { ticking = 0; paint(); if (moving()) animate(); }); }
     function spinOne() {
@@ -198,6 +201,59 @@
       if (next === g.at) return;
       const go = () => { g.from = g.at; g.at = next; g.turn = performance.now(); animate(); }, image = print(g.reel[next]);
       if (image.ready) go(); else image.addEventListener('load', go, { once: true });
+    }
+    const lamp = (() => { const c = doc.createElement('canvas'); c.width = c.height = 64; const p = c.getContext('2d'), g = p.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,250,235,1)'); g.addColorStop(0.12, 'rgba(255,224,160,.9)'); g.addColorStop(0.35, 'rgba(255,170,70,.32)'); g.addColorStop(1, 'rgba(255,120,20,0)'); p.fillStyle = g; p.fillRect(0, 0, 64, 64); return c; })();
+    const grown = (s, g) => { const t = calm ? 1 : Math.min(1, (performance.now() - g.up) / 500); return 1 - (1 - t) ** 3; };
+    function paintLights(pen, order) {
+      pen.globalCompositeOperation = 'lighter';
+      for (const s of order) { const size = 5 + 20 * Math.min(1, Math.log10(s.row.films.length + 1) / 3); pen.globalAlpha = 0.95; pen.drawImage(lamp, s.bx - size, s.by - size * 0.8, size * 2, size * 1.6); }
+      pen.globalAlpha = 1; pen.globalCompositeOperation = 'source-over';
+    }
+    function paintBeam(pen, s, g) {
+      const rise = grown(s, g), { w, h, tilt } = signAt(s), gap = 30, t = performance.now(), big = s.row.index === selected ? 1.18 : 1;
+      const phase = g.turn && t - g.turn < 700 ? (t - g.turn) / 700 : 1, path = g.reel[phase < 0.5 ? g.from : g.at], image = print(path);
+      pen.save(); pen.translate(s.bx, s.by); pen.rotate(tilt); pen.scale(big, big);
+      const top = -(gap + h) * rise - 26 * rise;
+      pen.globalCompositeOperation = 'lighter';
+      const beam = pen.createLinearGradient(0, 0, 0, top); beam.addColorStop(0, 'rgba(255,236,190,.85)'); beam.addColorStop(0.3, 'rgba(255,214,140,.34)'); beam.addColorStop(1, 'rgba(255,200,120,0)');
+      pen.fillStyle = beam;
+      for (const spread of [0.5, 0.68, 0.86]) { pen.globalAlpha = 0.5; pen.beginPath(); pen.moveTo(-1.5, 0); pen.lineTo(1.5, 0); pen.lineTo(w * spread, top); pen.lineTo(-w * spread, top); pen.fill(); }
+      pen.globalAlpha = 1; pen.drawImage(lamp, -26, -21, 52, 42);
+      pen.globalCompositeOperation = 'source-over';
+      const y = -(gap + h) * rise;
+      pen.globalAlpha = rise * (phase < 1 ? Math.abs(1 - 2 * phase) : 1);
+      pen.shadowColor = 'rgba(255,205,120,.9)'; pen.shadowBlur = 16 * Math.min(root.devicePixelRatio || 1, 2);
+      pen.fillStyle = '#1a1a1c'; pen.fillRect(-w / 2, y, w, h); pen.shadowBlur = 0;
+      if (image.ready) pen.drawImage(image, -w / 2, y, w, h);
+      const wash = pen.createLinearGradient(0, y + h, 0, y); wash.addColorStop(0, 'rgba(255,226,160,.42)'); wash.addColorStop(0.5, 'rgba(255,226,160,0)'); pen.fillStyle = wash; pen.fillRect(-w / 2, y, w, h);
+      pen.restore();
+    }
+    const floorsOf = s => 1 + Math.min(4, Math.floor(Math.log10(s.row.films.length + 1) * 1.45));
+    function paintTower(pen, s, g) {
+      const rise = grown(s, g), { tilt } = signAt(s), w = wide.matches ? 34 : 29, floor = w * 1.36, floors = floorsOf(s), depth = w * 0.42, up = w * 0.2, big = s.row.index === selected ? 1.18 : 1, tall = floors * floor * rise;
+      pen.save(); pen.translate(s.bx, s.by); pen.scale(big, big);
+      if (s.away < 50) { pen.fillStyle = 'rgba(0,0,0,.28)'; pen.beginPath(); pen.moveTo(-w / 2, 0); pen.lineTo(w / 2 + depth, -up); pen.lineTo(w / 2 + depth + tall * 0.5, tall * 0.14 - up); pen.lineTo(tall * 0.5 - w / 2, tall * 0.14); pen.fill(); }
+      pen.rotate(tilt);
+      const x = -w / 2;
+      pen.save(); pen.beginPath(); pen.rect(x - 1, -tall, w + depth + 2, tall + 1); pen.rect(x - 1, -tall - up, w + depth + 2, up + 1); pen.clip();
+      for (let i = 0; i < floors; i++) {
+        const image = print(g.reel[(g.at + i) % g.reel.length]), y = -(i + 1) * floor * (tall / (floors * floor) || 0) , fh = tall / floors;
+        if (image.ready) { pen.drawImage(image, 0, 0, image.width, image.height * 0.907, x, y, w, fh); pen.save(); pen.transform(1, -up / depth, 0, 1, x + w, y); pen.drawImage(image, 0, 0, image.width, image.height * 0.907, 0, 0, depth, fh); pen.restore(); }
+        else { pen.fillStyle = '#2a2d33'; pen.fillRect(x, y, w, fh); }
+        pen.fillStyle = 'rgba(245,240,228,.9)'; pen.fillRect(x, y, w, 1.4);
+      }
+      pen.restore();
+      pen.fillStyle = 'rgba(4,8,18,.58)'; pen.beginPath(); pen.moveTo(x + w, 0); pen.lineTo(x + w + depth, -up); pen.lineTo(x + w + depth, -tall - up); pen.lineTo(x + w, -tall); pen.fill();
+      const roof = pen.createLinearGradient(x, 0, x + w + depth, 0); roof.addColorStop(0, '#f6f1e6'); roof.addColorStop(1, '#b9b2a4'); pen.fillStyle = roof;
+      pen.beginPath(); pen.moveTo(x, -tall); pen.lineTo(x + depth, -tall - up); pen.lineTo(x + w + depth, -tall - up); pen.lineTo(x + w, -tall); pen.fill();
+      const face = pen.createLinearGradient(x, -tall, x + w, 0); face.addColorStop(0, 'rgba(255,255,255,.22)'); face.addColorStop(0.4, 'rgba(255,255,255,0)'); face.addColorStop(1, 'rgba(0,0,0,.3)'); pen.fillStyle = face; pen.fillRect(x, -tall, w, tall);
+      pen.restore();
+    }
+    function paintHuts(pen, order) {
+      for (const s of order) {
+        const n = Math.min(1, Math.log10(s.row.films.length + 1) / 2), w = 3.5 + 2.5 * n, tall = 5 + 20 * n, tilt = Math.max(-0.6, Math.min(0.6, Math.atan2(s.head.x - s.bx, s.by - s.head.y)));
+        pen.save(); pen.translate(s.bx, s.by); pen.rotate(tilt); pen.fillStyle = '#f3ead6'; pen.fillRect(-w / 2, -tall, w, tall); pen.fillStyle = '#8f8674'; pen.fillRect(w / 2, -tall, w * 0.45, tall); pen.fillStyle = '#ffffff'; pen.fillRect(-w / 2, -tall - 1, w * 1.45, 1.2); pen.restore();
+      }
     }
     function paintSign(pen, s, g) {
       const t = performance.now(), grow = calm ? 1 : Math.min(1, (t - g.up) / 300), rise = 1 - (1 - grow) ** 3, { w, h, tilt } = signAt(s), big = s.row.index === selected ? 1.18 : 1;
@@ -258,14 +314,16 @@
       const sprite = headSprite(state.film === null ? state.kind : 'all'), order = spots.filter(s => !s.country && !signs.has(s.row.index)).sort((a, b) => a.by - b.by || a.row.index - b.row.index);
       const on = order.findIndex(s => s.row.index === selected); if (on >= 0) order.push(...order.splice(on, 1));
       pen.lineCap = 'round';
-      for (const { bx, by, head, row } of order) {
+      if (look === 'light') paintLights(pen, order);
+      else if (look === 'tower') paintHuts(pen, order);
+      else for (const { bx, by, head, row } of order) {
         const big = row.index === selected ? 1.7 : 1, hx = bx + (head.x - bx) * big, hy = by + (head.y - by) * big, r = head.r * big;
         pen.strokeStyle = 'rgba(0,0,0,.38)'; pen.lineWidth = Math.max(1.4, r * 0.5); pen.beginPath(); pen.moveTo(bx, by); pen.lineTo(bx + head.height * 0.55 * big, by + head.height * 0.16 * big); pen.stroke();
         pen.strokeStyle = '#e9edf2'; pen.lineWidth = Math.max(1, r * 0.26); pen.beginPath(); pen.moveTo(bx, by); pen.lineTo(hx, hy); pen.stroke();
         pen.drawImage(sprite, hx - r, hy - r, r * 2, r * 2);
       }
       const standing = spots.filter(s => signs.has(s.row.index)).sort((a, b) => a.by - b.by);
-      for (const s of standing) paintSign(pen, s, signs.get(s.row.index));
+      for (const s of standing) (look === 'light' ? paintBeam : look === 'tower' ? paintTower : paintSign)(pen, s, signs.get(s.row.index));
       pen.textAlign = 'center'; pen.textBaseline = 'middle'; pen.lineJoin = 'round';
       const light = doc.documentElement.dataset.theme === 'light' && zoom >= 4.6;
       for (const s of spots) {
@@ -370,22 +428,75 @@
     const seats = (n, step, people) => Array.from({ length: n }, (_, i) => { const x = i * step - step * 0.5, w = step * 0.86; return (people.includes(i) ? `<path class="who" d="M${x + w * 0.08} 34q2-13 ${w * 0.25}-15a${w * 0.21} ${w * 0.25} 0 1 1 ${w * 0.34} 0q${w * 0.23} 2 ${w * 0.25} 15z"/>` : '') + `<path d="M${x} 70V34q0-10 12-10h${w - 24}q12 0 12 10v36z"/>`; }).join('');
     const theater = () => `<div class="theater" id="theater"><div class="thGlow" aria-hidden="true"></div><a class="thScreen" id="thScreen"></a><svg class="thSeats" viewBox="0 0 400 72" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="thRow1" gradientUnits="userSpaceOnUse" y1="24" x2="0" y2="62"><stop stop-color="#8a2a33"/><stop offset=".22" stop-color="#4c1219"/><stop offset="1" stop-color="#12060a"/></linearGradient><linearGradient id="thRow2" gradientUnits="userSpaceOnUse" y1="24" x2="0" y2="56"><stop stop-color="#4e181f"/><stop offset=".2" stop-color="#22090d"/><stop offset="1" stop-color="#060304"/></linearGradient><linearGradient id="thWho" gradientUnits="userSpaceOnUse" y1="2" x2="0" y2="20"><stop stop-color="#4a4448"/><stop offset=".35" stop-color="#121012"/><stop offset="1" stop-color="#080708"/></linearGradient></defs><g class="back">${seats(12, 36, [3, 4, 8])}</g><g class="front" transform="translate(0 20)">${seats(9, 50, [2, 6])}</g></svg>`
       + (reel.length > 1 ? `<button type="button" class="thTurn thPrev" data-turn="-1" aria-label="${T('前の作品')}">‹</button><button type="button" class="thTurn thNext" data-turn="1" aria-label="${T('次の作品')}">›</button>` : '') + '</div>';
+    const wrap = i => (i + reel.length) % reel.length;
+    function frameOf(i) {
+      const [, title, year, path] = films[reel[i]], image = poster(path, 'w342');
+      return `<span class="thFrame"><span class="thBack"${image ? ` style="background-image:url('${E(image)}')"` : ''}></span><span class="thPoster"${image ? ` style="background-image:url('${E(image)}')"` : ''}></span><span class="thText"><b>${E(T(title))}</b><small>${E(year)}</small></span></span>`;
+    }
+    function settle(i) {
+      const box = $('#thScreen'); if (!box) return;
+      showing = wrap(i); leaf = null;
+      const [id, title, , path] = films[reel[showing]], glow = $('.thGlow'), image = poster(path, 'w342');
+      box.href = at('search.html') + '?' + new URLSearchParams({ id, search: title }); box.setAttribute('aria-label', T(title));
+      box.innerHTML = frameOf(showing);
+      if (glow) glow.style.backgroundImage = image ? `url("${image}")` : '';
+      if (reel.length > 1) for (const n of [1, -1]) { const next = poster(films[reel[wrap(showing + n)]][3], 'w342'); if (next) new Image().src = next; }
+    }
+    /* The screen is an open book: the page in hand shows this film on its face and the next one on its back. */
+    let leaf = null;
+    function lift(way) {
+      const box = $('#thScreen'), to = wrap(showing + way), [here, there] = [frameOf(showing), frameOf(to)];
+      box.innerHTML = `<span class="pgHalf pgLeft">${way > 0 ? here : there}</span><span class="pgHalf pgRight">${way > 0 ? there : here}</span><span class="pgShade"></span>`
+        + `<span class="pgLeaf"><span class="pgFace ${way > 0 ? 'pgRight' : 'pgLeft'}">${here}<i></i></span><span class="pgFace pgBack ${way > 0 ? 'pgLeft' : 'pgRight'}">${there}<i></i></span></span>`;
+      leaf = { way, to, at: 0, page: box.querySelector('.pgLeaf'), shade: box.querySelector('.pgShade'), dims: box.querySelectorAll('.pgLeaf i') };
+      bend(0);
+    }
+    function bend(p) {
+      leaf.at = p;
+      leaf.page.style.transform = `rotateY(${-leaf.way * 180 * p}deg)`;
+      const edge = Math.sin(Math.PI * p);
+      leaf.dims.forEach(d => { d.style.opacity = edge * 0.55; });
+      leaf.shade.style.opacity = edge * 0.5; leaf.shade.style.transform = `scaleX(${(p < 0.5 ? leaf.way : -leaf.way)})`;
+    }
+    function release(done) {
+      const mine = leaf, from = mine.at, goal = done ? 1 : 0, start = performance.now(), time = 120 + 420 * Math.abs(goal - from);
+      mine.busy = true;
+      const run = now => {
+        if (leaf !== mine) return;
+        const t = Math.min(1, (now - start) / time), e = t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
+        bend(from + (goal - from) * e);
+        if (t < 1) root.requestAnimationFrame(run); else settle(done ? mine.to : showing);
+      };
+      root.requestAnimationFrame(run);
+    }
     function project(step = 0) {
-      const box = $('#thScreen');
-      if (!box || !reel.length) return;
-      showing = (showing + step + reel.length) % reel.length;
-      const [id, title, year, path] = films[reel[showing]], name = T(title), image = poster(path, 'w342');
-      box.href = at('search.html') + '?' + new URLSearchParams({ id, search: title }); box.setAttribute('aria-label', name);
-      const frame = doc.createElement('span'); frame.className = 'thFrame';
-      frame.innerHTML = `<span class="thBack"${image ? ` style="background-image:url('${E(image)}')"` : ''}></span><span class="thPoster"${image ? ` style="background-image:url('${E(image)}')"` : ''}></span><span class="thText"><b>${E(name)}</b><small>${E(year)}</small></span>`;
-      box.append(frame);
-      while (box.children.length > 2) box.firstChild.remove();
-      const old = box.children.length > 1 ? box.firstChild : null;
-      if (old) setTimeout(() => old.remove(), calm ? 0 : 700);
-      const glow = $('.thGlow'); if (glow) glow.style.backgroundImage = image ? `url("${image}")` : '';
+      if (!$('#thScreen') || !reel.length) return;
+      if (!step || calm || reel.length < 2) { settle(showing + step); return; }
+      if (leaf) return;
+      lift(step > 0 ? 1 : -1); release(true);
+    }
+    function swipeable() {
+      const box = $('#thScreen'); if (!box || reel.length < 2) return;
+      let start = null, moved = false;
+      box.addEventListener('pointerdown', e => { if (e.button || leaf?.busy) return; start = { x: e.clientX, y: e.clientY, t: performance.now() }; moved = false; });
+      box.addEventListener('pointermove', e => {
+        if (!start) return;
+        const dx = e.clientX - start.x, way = dx < 0 ? 1 : -1;
+        if (!moved) { if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - start.y)) return; moved = true; clearInterval(timer); try { box.setPointerCapture(e.pointerId); } catch { /* the pointer is already gone */ } }
+        if (!leaf || leaf.way !== way) lift(way);
+        bend(Math.min(1, Math.abs(dx) / (box.clientWidth * 0.8)));
+      });
+      const end = e => {
+        if (!start) return;
+        const quick = Math.abs(e.clientX - start.x) / Math.max(1, performance.now() - start.t) > 0.35; start = null;
+        if (moved && leaf) release(e.type === 'pointerup' && (leaf.at > 0.35 || quick && leaf.at > 0.06));
+      };
+      box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+      box.addEventListener('click', e => { if (moved) { e.preventDefault(); moved = false; } });
+      box.addEventListener('dragstart', e => e.preventDefault());
     }
     function play() {
-      clearInterval(timer); showing = 0; project();
+      clearInterval(timer); showing = 0; settle(0); swipeable();
       if (reel.length > 1 && !calm) timer = setInterval(() => { if (!doc.hidden && $('#thScreen') && !$('#mapSheet').hidden) project(1); }, 5000);
     }
     const placesOf = n => data.places.reduce((list, p, i) => (p[5].includes(n) ? [...list, i] : list), []);

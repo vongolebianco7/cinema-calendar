@@ -21,6 +21,7 @@ test('a film set in a town is not also pinned on its country',()=>{
  const of=title=>{const n=films.findIndex(f=>f[1]===title);return map.places.filter(p=>p[5].includes(n)).map(p=>p[0])};
  assert.deepEqual(of('天国と地獄'),['横浜市']);
  assert.deepEqual(of('ローマの休日'),['ローマ']);
+ assert.deepEqual(of('君の名は。').sort(),['岐阜県','東京'].sort());
  assert.deepEqual(of('千と千尋の神隠し'),['日本'],'country-level records stay at country level');
 });
 test('pins never overlap and the fullest places win',()=>{
@@ -38,6 +39,13 @@ test('search finds places and films, exact names first',()=>{
  assert.equal(hits[0].kind,'place');assert.equal(hits[0].name,'パリ');assert.ok(hits.some(h=>h.kind==='film'));
  assert.equal(search('ローマの休日',map.places,films)[0].name,'ローマの休日');
  assert.deepEqual(search('　',map.places,films),[]);
+});
+test('wards that exist in several cities say which city',()=>{
+ for(const p of map.places)assert.doesNotMatch(p[0],/^(中央|港|北|南|西|東|中)区$/);
+});
+test('Wikipedia and NASA are credited',()=>{
+ const html=fs.readFileSync('credits.html','utf8');
+ assert.match(html,/ウィキペディア日本語版[\s\S]*creativecommons\.org\/licenses\/by-sa\/4\.0/);assert.match(html,/NASA Blue Marble/);
 });
 test('distance on the globe',()=>{assert.ok(Math.abs(angle(0,0,90,0)-90)<1e-6);assert.ok(angle(179,0,-179,0)<2.1)});
 test('the map asks no outside server for tiles, scripts or fonts',()=>{

@@ -3,7 +3,7 @@
   'use strict';
   const key = 'cinelva-theme-v1';
   const sourceHref = document.currentScript?.src ? new URL('../credits.html#data-status', document.currentScript.src).href : 'credits.html#data-status';
-  const globalSearchHref = document.currentScript?.src ? new URL('cinelva-global-search.js?v=20261228-touch', document.currentScript.src).href : '';
+  const globalSearchHref = document.currentScript?.src ? new URL('cinelva-global-search.js?v=20261228-android', document.currentScript.src).href : '';
   const filmMediumHref = document.currentScript?.src ? new URL('cinelva-film-medium.js?v=20261204-director-features', document.currentScript.src).href : '';
   const feedbackHref = document.currentScript?.src ? new URL('../feedback.html', document.currentScript.src).href : 'feedback.html';
   const termsHref = document.currentScript?.src ? new URL('../terms.html', document.currentScript.src).href : 'terms.html';
@@ -29,6 +29,20 @@
     if (event.key !== key && event.key !== null) return;
     preference = valid(event.newValue);
     apply();
+  });
+  // On Android the back gesture closes the open menu or day sheet instead of leaving the page.
+  function closeOnBack(panel, close) {
+    if (!panel || typeof window.CloseWatcher !== 'function') return;
+    let watcher = null;
+    new MutationObserver(() => {
+      const open = panel.classList.contains('show');
+      if (open && !watcher) { watcher = new CloseWatcher(); watcher.onclose = () => { watcher = null; if (panel.classList.contains('show')) close(); }; }
+      else if (!open && watcher) { const old = watcher; watcher = null; old.onclose = null; old.destroy(); }
+    }).observe(panel, { attributes: true, attributeFilter: ['class'] });
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    closeOnBack(document.querySelector('.gDrawer'), () => document.getElementById('gDrawerClose')?.click());
+    closeOnBack(document.getElementById('modal'), () => window.hideModal?.());
   });
   // Shows which page the drawer is on, and makes the group breaks easier to see.
   function markCurrentDrawerLink(host) {

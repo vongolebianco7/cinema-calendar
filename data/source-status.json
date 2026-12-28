@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-28T11:09:11.887Z",
+  "generated_at": "2026-12-28T12:27:48.004Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -90,7 +90,7 @@
       "workflow": ".github/workflows/update-movies.yml",
       "trigger": "日次18:17 UTC: TMDB作品情報の照合。番組表の新規取得・放送予定の自動更新はなし。",
       "coverage": "現行ファイル内の放送予定だけ。全国全局の網羅を保証しない。",
-      "record_count": 102
+      "record_count": 101
     },
     {
       "id": "anime-film-tv-broadcasts",
@@ -98,13 +98,13 @@
       "status": "automated",
       "source": "しょぼいカレンダー公開番組表 API（映画カテゴリ）",
       "source_url": "https://docs.cal.syoboi.jp/spec/rss2.php/",
-      "source_observed_at": "2026-12-28T11:00:06.775Z",
+      "source_observed_at": "2026-12-28T12:25:35.451Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-tv-movie-broadcasts.yml",
       "trigger": "毎日18:37 UTCと手動実行。フィード取得前にランダムな待ち時間を入れ、タイトル情報を順番に照合。",
       "coverage": "しょぼいカレンダーが扱うアニメ・関連番組のうち映画カテゴリのみ。全国の全局・全映画放送の網羅ではありません。",
-      "record_count": 23
+      "record_count": 22
     },
     {
       "id": "box-office",
@@ -133,6 +133,20 @@
       "trigger": "daily 18:17 UTC and manual",
       "coverage": "configured calendar/discovery catalogue; poster fallback remains explicit",
       "record_count": 1563
+    },
+    {
+      "id": "movie-settings",
+      "name": "映画の舞台",
+      "status": "manual",
+      "source": "Wikidata narrative location (P840), CC0; Japanese Wikipedia film setting categories, CC BY-SA 4.0",
+      "source_url": "https://www.wikidata.org/wiki/Property:P840",
+      "source_observed_at": "2026-12-28T11:36:08.000Z",
+      "max_age_hours": 8760,
+      "freshness": "within_window",
+      "workflow": ".github/workflows/build-movie-map.yml",
+      "trigger": "manual",
+      "coverage": "films in the local catalogue whose story setting is recorded in Wikidata with coordinates; not every film",
+      "record_count": 1980
     },
     {
       "id": "awards",
@@ -193,7 +207,7 @@
       "status": "automated",
       "source": "TMDB API",
       "source_url": "https://developer.themoviedb.org/",
-      "source_observed_at": "2026-12-28T11:09:10.439Z",
+      "source_observed_at": "2026-12-28T12:27:46.383Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-now-playing.yml",

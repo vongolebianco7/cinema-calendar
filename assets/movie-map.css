@@ -1,0 +1,88 @@
+/* 映画の舞台マップ (/movie-map). Colours follow the theme; sizes follow docs/design-system.md. */
+:root{--mm-water:#101418;--mm-pin:#f2f2f2;--mm-shade:0 1px 4px rgba(0,0,0,.45)}
+html[data-theme="light"]{--mm-water:#d3dce3;--mm-pin:#ffffff;--mm-shade:0 1px 4px rgba(28,29,31,.28)}
+html body.mapPage{margin:0;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+.mapPage .gTop{flex:none;width:100%}
+.mapPage main.mapMain{position:relative;flex:1;min-height:0;width:100%;max-width:none;margin:0;padding:0;overflow:hidden;background:var(--bg)}
+.mapCanvas{position:absolute!important;inset:0;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.mapStars{position:absolute;inset:0;width:100%;height:100%}
+/* Behind the photographed globe is space in both themes; names on it are light with a dark edge. */
+.mapPage main.isFar{background:#05070b}
+html body .isFar .mapKinds button[aria-pressed="true"]:not(#_){border-color:#fff!important}
+html body .isFar .mapPin:not(.isCountry):not(#_) .pinName{color:#fff!important;text-shadow:0 0 2px #000,0 0 4px #000,0 1px 4px #000}
+.mapCanvas canvas{position:absolute;left:0;top:0;outline:0}
+.mapCanvas .maplibregl-canvas-container{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+.mapCanvas .maplibregl-canvas-container:active{cursor:grabbing}
+.mapCanvas .maplibregl-canvas-container canvas{touch-action:none}
+.mapCanvas .maplibregl-marker{position:absolute;left:0;top:0;will-change:transform;transition:opacity .2s}
+.mapCanvas .maplibregl-control-container{display:none}
+
+/* 検索と絞り込み */
+.mapTop{position:absolute;z-index:4;left:var(--gutter,16px);right:var(--gutter,16px);top:12px;display:grid;gap:8px;pointer-events:none;max-width:400px}
+.mapTop>*{pointer-events:auto}
+.mapMain h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.mapFind{position:relative}
+html body .mapFind input:not(#_){box-sizing:border-box;width:100%;height:44px;border:1px solid var(--line)!important;border-radius:8px;background:var(--panel)!important;color:var(--text)!important;padding:0 48px 0 12px;font:inherit;font-size:16px;box-shadow:var(--mm-shade);-webkit-appearance:none;appearance:none}
+.mapFind input::placeholder{color:var(--muted);opacity:1}
+.mapFind input::-webkit-search-cancel-button{display:none}
+html body .mapFind button.mapClear:not(#_){position:absolute;right:0;top:0;width:44px;height:44px;border:0!important;background:transparent!important;color:var(--muted)!important;font-size:20px;line-height:1}
+.mapFind button.mapClear[hidden]{display:none}
+.mapHits{list-style:none;margin:4px 0 0;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow:auto;max-height:min(336px,45dvh);box-shadow:var(--mm-shade)}
+.mapHits[hidden]{display:none}
+html body .mapHits button:not(#_){display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:4px 12px;border:0!important;border-bottom:1px solid var(--line)!important;background:transparent!important;color:var(--text)!important;font:inherit;font-size:15px;text-align:left}
+.mapHits li:last-child button{border-bottom:0!important}
+.mapHits .hitName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mapHits .hitNote{flex:none;color:var(--muted);font-size:13px}
+.mapHits .hitNone{padding:12px;color:var(--muted);font-size:15px}
+.mapKinds{display:flex;gap:8px}
+html body .mapKinds button:not(#_){min-height:44px;padding:0 16px;border:1px solid var(--line)!important;border-radius:999px;background:var(--panel)!important;color:var(--text)!important;font:inherit;font-size:13px;font-weight:600;box-shadow:var(--mm-shade)}
+html body .mapKinds button[aria-pressed="true"]:not(#_){background:var(--text)!important;color:var(--bg)!important;border-color:var(--text)!important}
+
+/* ピン: 街はポスター、国までしか分からないものは国名の札 */
+.mapPin{border:0;padding:0;background:none;color:var(--text);font:inherit;display:block;text-align:center;cursor:pointer;touch-action:none}
+.mapPin .pinPoster{position:relative;display:block;width:44px;height:66px;margin:0 auto;border:2px solid var(--mm-pin);border-radius:4px;background:var(--panel2,#2a2d33);box-shadow:var(--mm-shade)}
+.mapPin .pinPoster::after{content:"";position:absolute;left:50%;bottom:-8px;width:16px;height:8px;margin-left:-8px;background:var(--mm-pin);clip-path:polygon(0 0,100% 0,50% 100%)}
+.mapPin img{display:block;width:100%;height:100%;object-fit:cover;border-radius:2px}
+.mapPin .pinName{display:block;width:max-content;max-width:112px;margin:8px auto 0;padding:0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:700;line-height:16px;color:var(--text);text-shadow:0 0 2px var(--mm-water),0 0 2px var(--mm-water),0 0 4px var(--mm-water),0 0 4px var(--mm-water)}
+.mapPin .pinCount{font-weight:500;margin-left:4px}
+html body .mapPin:not(#_){background:none!important;border:0!important;color:var(--text)!important}
+html body .mapPin.isCountry .pinName{max-width:144px;margin:0;padding:4px 8px;border:1px solid var(--line);border-radius:999px;background:var(--panel);text-shadow:none;box-shadow:var(--mm-shade)}
+html body .mapPin.isOn .pinPoster{border-color:#b18e60}
+html body .mapPin.isOn .pinPoster::after{background:#b18e60}
+html body .mapPin.isCountry.isOn .pinName{border-color:#b18e60}
+.mapPin:focus-visible{outline:2px solid var(--text);outline-offset:2px;border-radius:4px}
+
+/* 場所・作品の一覧 */
+.mapSheet{position:absolute;z-index:5;left:0;right:0;bottom:0;height:56%;display:flex;flex-direction:column;background:var(--bg);color:var(--text);border-top:1px solid var(--line);border-radius:16px 16px 0 0;transform:translateY(0);transition:transform .24s ease;box-shadow:0 -4px 16px rgba(0,0,0,.24)}
+.mapSheet[hidden]{display:none}
+.sheetHead{flex:none;display:flex;align-items:flex-start;gap:8px;padding:12px 4px 8px 16px;border-bottom:1px solid var(--line)}
+.sheetTitle{flex:1;min-width:0;padding-top:4px}
+.sheetTitle h2{margin:0;font-size:20px;line-height:1.35;overflow-wrap:anywhere}
+.sheetTitle p{margin:4px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+html body .sheetClose:not(#_){flex:none;width:44px;height:44px;border:0!important;background:transparent!important;color:var(--text)!important;font-size:22px;line-height:1}
+.sheetBody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px 24px}
+.sheetLegal{flex:none;margin:0;padding:4px 16px max(4px,env(safe-area-inset-bottom));border-top:1px solid var(--line);color:var(--muted);font-size:11px;line-height:1.5}
+.sheetPlaces{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+html body .sheetPlaces button:not(#_){min-height:44px;padding:0 16px;border:1px solid var(--line)!important;border-radius:8px;background:var(--panel)!important;color:var(--text)!important;font:inherit;font-size:15px}
+.mapFilms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px;align-items:stretch}
+.mapFilm{display:flex;flex-direction:column;min-width:0}
+.mapFilm a{display:block;color:inherit;text-decoration:none}
+.mapFilm .filmArt{display:grid;place-items:center;width:100%;aspect-ratio:2/3;overflow:hidden;border-radius:4px;background:var(--panel2,#1a1c20);color:var(--muted);font-size:12px;text-align:center}
+.mapFilm img{display:block;width:100%;height:100%;object-fit:cover}
+.mapFilm h3{margin:8px 0 0;font-size:13px;font-weight:600;line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.mapFilm .filmYear{color:var(--muted);font-size:12px;line-height:1.5}
+.mapFilm .filmReview{margin-top:auto;min-width:0;min-height:44px}
+html body .filmPlaces:not(#_){width:100%;min-height:44px;margin:0 0 4px;padding:0;border:0!important;background:transparent!important;color:var(--muted)!important;font:inherit;font-size:12px;text-align:left;text-decoration:underline;text-underline-offset:2px}
+html body .mapMore:not(#_){display:block;width:100%;min-height:48px;margin:16px 0 0;border:1px solid var(--line)!important;border-radius:8px;background:var(--panel)!important;color:var(--text)!important;font:inherit;font-size:15px;font-weight:600}
+.mapState{position:absolute;z-index:3;left:16px;right:16px;bottom:48px;margin:auto;width:max-content;max-width:calc(100% - 32px);padding:12px 16px;border-radius:8px;background:var(--panel);color:var(--text);font-size:15px;line-height:1.5;box-shadow:var(--mm-shade)}
+.mapState[hidden]{display:none}
+.mapCredit{position:absolute;z-index:2;right:8px;bottom:max(4px,env(safe-area-inset-bottom));margin:0;font-size:11px;line-height:1.5}
+.mapCredit a{display:block;padding:4px 8px;border-radius:4px;background:var(--bg);color:var(--muted)}
+.mapPage.noMap .mapCanvas{display:none}
+.mapPage.noMap .mapSheet{height:auto;top:120px;border-radius:0;box-shadow:none}
+@media(min-width:900px){
+ .mapSheet{left:auto;right:0;top:0;bottom:0;width:400px;height:auto;border-radius:0;border-top:0;border-left:1px solid var(--line);box-shadow:none}
+ .mapPage.hasSheet .mapCredit{right:408px}
+}
+@media(hover:hover){.mapPin:hover{z-index:2}html body .mapHits button:hover:not(#_){background:var(--panel2,#1a1c20)!important}}
+@media(prefers-reduced-motion:reduce){.mapSheet,.mapCanvas .maplibregl-marker{transition:none}}

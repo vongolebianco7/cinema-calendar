@@ -1,0 +1,46 @@
+name: Build movie settings map
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: movie-map
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Verify source permissions
+        run: |
+          python scripts/check_sources.py
+          python -m py_compile scripts/build_movie_settings.py
+      - name: Collect settings from Wikidata and Japanese Wikipedia
+        run: python scripts/build_movie_settings.py --cache "$RUNNER_TEMP/settings.json" --wanted "$RUNNER_TEMP/wanted.json"
+      - name: Fetch missing titles and posters through the approved TMDB API
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: python scripts/fetch_movie_map_films.py "$RUNNER_TEMP/wanted.json"
+      - name: Build the map data
+        run: python scripts/build_movie_settings.py --cache "$RUNNER_TEMP/settings.json"
+      - name: Keep a copy of the snapshot as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: movie-map
+          path: data/movie-map*.json
+      - name: Commit the snapshot to the selected branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/movie-map.json data/movie-map-films.json data/movie-map-extra.json
+          if git diff --cached --quiet; then echo 'No change'; exit 0; fi
+          git commit -m 'Refresh movie settings map'
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0
+            sleep $((attempt * 5))
+          done
+          exit 1

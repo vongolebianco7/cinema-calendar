@@ -3,7 +3,8 @@
 TMDB answers with the original title when a film has no Japanese translation, but often lists the Japanese
 release title under "alternative titles (JP)". Films still missing are looked up in Wikidata by TMDB id: the
 Japanese Wikipedia article name first, then the Japanese label. Approved APIs only, rate limited, no scraping.
-Films without one are asked about again after RECHECK_DAYS. The file is written only after the run succeeds.
+Films without one show their English title and are asked about again after RECHECK_DAYS.
+When the default poster is in another script and no Japanese one exists, an English or textless one is noted too. The file is written only after the run succeeds.
 """
 import datetime
 import json
@@ -21,6 +22,7 @@ from build_best10_en import Client
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'data/ja-titles.json'
 RECHECK_DAYS = 14
+VERSION = 2  # Raise it to ask about every film again.
 JAPANESE = re.compile(r'[\u3040-\u30ff\u4e00-\u9fff]')
 # Any letter outside Latin; signs and digits do not count.
 OTHER_SCRIPT = re.compile(r'[\u0370-\u1dff\ua000-\ud7ff]')
@@ -36,13 +38,14 @@ def film_ids(root=ROOT):
     """Ids of every film shown somewhere under a title Japanese readers cannot read."""
     found = set()
 
-    def walk(node):
+    def walk(node, key=''):
         if isinstance(node, dict):
-            film = node.get('tmdbId') or node.get('id')
+            # Some files list films as {id: row} without repeating the id in the row.
+            film = node.get('tmdbId') or node.get('tmdb_id') or node.get('id') or key
             if str(film or '').isdigit() and needs_title(node.get('title')):
                 found.add(str(film))
-            for value in node.values():
-                walk(value)
+            for name, value in node.items():
+                walk(value, name)
         elif isinstance(node, list):
             for value in node:
                 walk(value)
@@ -64,9 +67,27 @@ def pick_title(detail):
     return article_title(rows[0]['title']) if rows else ''
 
 
+def pick_english(detail):
+    rows = ((detail or {}).get('translations') or {}).get('translations', [])
+    names = [str((r.get('data') or {}).get('title') or '').strip() for r in rows if r.get('iso_639_1') == 'en']
+    return next((n for n in names if n and not needs_title(n)), '')
+
+
+def pick_poster(detail):
+    """[default poster, readable stand-in], or None when the default one is already fine."""
+    detail = detail or {}
+    default, rows = detail.get('poster_path'), (detail.get('images') or {}).get('posters', [])
+    # The list only holds Japanese, English and textless posters: a default outside it is in another language.
+    if not default or any(r.get('file_path') == default or r.get('iso_639_1') == 'ja' for r in rows):
+        return None
+    rows = sorted(rows, key=lambda r: (r.get('iso_639_1') != 'en', -(r.get('vote_count') or 0), -(r.get('vote_average') or 0)))
+    return [default, rows[0]['file_path']] if rows else None
+
+
 class JapaneseClient(Client):
     def query(self):
-        return urllib.parse.urlencode({'api_key': self.key, 'language': 'ja-JP', 'append_to_response': 'alternative_titles'})
+        return urllib.parse.urlencode({'api_key': self.key, 'language': 'ja-JP', 'append_to_response': 'alternative_titles,translations,images',
+                                       'include_image_language': 'ja,en,null'})
 
 
 WIKIDATA = 'https://query.wikidata.org/sparql'
@@ -119,12 +140,14 @@ def main():
     if not key:
         sys.exit('TMDB_API_KEY is not configured')
     today = datetime.date.today()
-    known = json.loads(OUT.read_text(encoding='utf-8')).get('films', {}) if OUT.exists() else {}
+    saved = json.loads(OUT.read_text(encoding='utf-8')) if OUT.exists() else {}
+    known = saved.get('films', {}) if saved.get('version') == VERSION else {}
     ids = film_ids()
     wanted = [i for i in ids if due(known.get(i), today)]
     client = JapaneseClient(key)
     with ThreadPoolExecutor(max_workers=8) as pool:
-        titles = dict(zip(wanted, pool.map(lambda i: pick_title(client.movie(i)), wanted)))
+        details = dict(zip(wanted, pool.map(client.movie, wanted)))
+    titles = {i: pick_title(d) for i, d in details.items()}
     missing = [i for i in wanted if not titles[i]]
     try:
         extra = wikidata_titles(missing)
@@ -138,10 +161,14 @@ def main():
     for i in ids:
         if i in titles:
             films[i] = {'title': titles[i]} if titles[i] else {'title': extra[i], 'source': 'wikidata'} if i in extra else {'checked': today.isoformat()}
+            if 'title' not in films[i] and pick_english(details[i]):
+                films[i]['en'] = pick_english(details[i])
+            if pick_poster(details[i]):
+                films[i]['poster'] = pick_poster(details[i])
         elif i in known:
             films[i] = known[i]
     rows = ',\n'.join(f'{json.dumps(i)}:{json.dumps(row, ensure_ascii=False, separators=(",", ":"))}' for i, row in films.items())
-    OUT.write_text('{"source":"TMDB, Wikidata","films":{\n' + rows + '\n}}\n', encoding='utf-8')
+    OUT.write_text(f'{{"source":"TMDB, Wikidata","version":{VERSION},"films":{{\n' + rows + '\n}}\n', encoding='utf-8')
     print(f'{sum("title" in r for r in films.values())} of {len(films)} films have a Japanese title; asked TMDB about {len(wanted)}')
 
 

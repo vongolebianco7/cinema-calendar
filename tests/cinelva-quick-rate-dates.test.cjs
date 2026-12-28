@@ -171,3 +171,17 @@ test('a uniquely resolved imported record preserves its original storage key at 
  assert.equal(Records.all()[0].rating,0);
  assert.equal(Records.all()[0].watched,true);
 });
+
+test('the number of times watched is saved with the film and kept by later edits', () => {
+  const { Records, element, actions, context } = editor('2026-03-01');
+  // The page drops its lookup cache on the update event, which this harness does not deliver.
+  const reopen = () => { vm.runInContext('localRecordIndexSource=null', context); actions.open({ id: 123, title: '日付精度テスト', _localRecord: true }); };
+  assert.equal(element('cinelvaWatchCount').textContent, '1回');
+  actions.save(); assert.equal('watchCount' in Records.all()[0], false, 'an ordinary record keeps its shape');
+  reopen(); element('cinelvaWatchLess').onclick(); element('cinelvaWatchMore').onclick(); element('cinelvaWatchMore').onclick(); actions.save();
+  assert.equal(Records.all()[0].watchCount, 3); assert.equal(Records.all()[0].watchedAt, '2026-03-01');
+  Records.save({ id: 123, title: '日付精度テスト' }, 5); assert.equal(Records.all()[0].watchCount, 3, 'rating from a card keeps the count');
+  const copy = JSON.parse(JSON.stringify(Records.all())); Records.remove(123); Records.restore(copy); assert.equal(Records.all()[0].watchCount, 3);
+  reopen(); element('cinelvaWatchLess').onclick(); element('cinelvaWatchLess').onclick(); actions.save(); assert.equal(Records.all()[0].watchCount, 1);
+  assert.throws(() => Records.save({ id: 123, title: '日付精度テスト', watchCount: 0 }, 5), /観た回数/);
+});

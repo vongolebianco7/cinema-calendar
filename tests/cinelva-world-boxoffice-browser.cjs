@@ -18,6 +18,15 @@ const engine=require('playwright')[process.env.CINELVA_BROWSER||'chromium'];
  assert.match(await page.locator('#grid').innerText(),/\$2,000,000,000/);assert.doesNotMatch(await page.locator('#grid').innerText(),/億円/);
  await page.selectOption('#movieGridSortSelect','title-asc');await page.selectOption('#movieGridSortSelect','gross-desc');assert.deepEqual(await page.locator('#grid .title').allTextContents(),['World One','World Two']);
  await page.selectOption('[data-rank-pick="market"]','Japan');await page.locator('[data-box-film]').first().waitFor();assert.equal(await page.locator('[data-box-film]').count(),JSON.parse(fs.readFileSync('data/boxoffice-current.json')).movies.length);
+ // A choice refills the same field and never moves the focus: on iPhone a newly focused field opens its list again.
+ await page.evaluate(()=>{window.field=document.querySelector('[data-rank-pick="boxEra"]');window.focused=0;const focus=HTMLElement.prototype.focus;HTMLElement.prototype.focus=function(...a){if(this.matches('select'))window.focused++;return focus.apply(this,a)}});
+ await page.selectOption('[data-rank-pick="boxEra"]','2024');assert.equal(await page.evaluate(()=>window.field===document.querySelector('[data-rank-pick="boxEra"]')&&window.field.value==='2024'&&window.focused===0),true);
+ // The chart that was open last is marked before its data arrives, and award titles never appear in English first.
+ await page.locator('[data-axis="awards"]').click();await page.locator('.awardTitle').first().waitFor();
+ let release;const held=new Promise(done=>{release=done});await page.route('**/data/awards.json',async route=>{await held;return route.fallback()});
+ await page.goto('http://cinelva.test/rankings.html',{waitUntil:'commit'});await page.locator('#rankPicks').waitFor({state:'attached'});
+ assert.equal(await page.locator('.modeTab.active').innerText(),'受賞作品');release();await page.locator('.awardTitle').first().waitFor();
+ const film=JSON.parse(fs.readFileSync('data/awards.json')).catalog.find(m=>m.original_title==='Sinners');assert.ok((await page.locator('.awardTitle').allTextContents()).includes(film.title));
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);
  console.log('PASS Japan2026 official partial coverage, worldUSD primary-year, sorting, return and390px');
  }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

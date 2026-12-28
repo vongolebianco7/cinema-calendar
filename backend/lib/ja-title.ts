@@ -2,6 +2,7 @@ import additions from "../../data/best10-manual-additions.json";
 import theatrical from "../../data/manual-theatrical.json";
 import posters from "../../data/poster-ja.json";
 import collected from "../../data/ja-titles.json";
+import swaps from "../../data/poster-swaps.json";
 /* TMDB has no Japanese title for some films released in Japan and answers with the original one (얼굴 for 顔 -かお-).
    Use the title we checked by hand, or the one collected in data/ja-titles.json (English when there is no Japanese one), until TMDB has one. Same rule as pick_title in scripts/manual_theatrical.py. */
 const checked=new Map<number,string>([
@@ -16,7 +17,7 @@ export function jaTitle(id:unknown,title:string):string{
 }
 /* While TMDB has no Japanese poster, a listed stand-in replaces the default one in another script. */
 const standIns=new Map<string,string>([
-  ...Object.values((collected as any).films||{}).map((row:any)=>row.poster).filter(Boolean),
+  ...Object.values((swaps as any).films||{}).flatMap((row:any)=>Object.entries(row)),
   ...Object.entries((posters as any).interim||{}),
 ] as [string,string][]);
 export function readablePoster(path:string|null|undefined):string|null{

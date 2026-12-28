@@ -34,7 +34,7 @@ function localize(node, map, found, key = '', from = new Map()) {
 // Posters in another script -> the readable stand-in shown until a Japanese one is registered.
 function posterMap(root) {
   const read = name => { try { return JSON.parse(fs.readFileSync(path.join(root, 'data', name), 'utf8')); } catch { return {}; } };
-  return new Map([...Object.values(read('ja-titles.json').films || {}).map(row => row.poster).filter(Boolean), ...Object.entries(read('poster-ja.json').interim || {})]);
+  return new Map([...Object.values(read('poster-swaps.json').films || {}).flatMap(Object.entries), ...Object.entries(read('poster-ja.json').interim || {})]);
 }
 
 function writeJapaneseTitles(root, output) {
@@ -42,9 +42,10 @@ function writeJapaneseTitles(root, output) {
   const map = titleMap(root), dir = path.join(output, 'data'), found = []; let count = 0;
   if (!map.size) return 0;
   for (const name of fs.readdirSync(dir, { recursive: true }).map(String)) {
-    if (!name.endsWith('.json') || /^(ja-titles|manual-theatrical|poster-ja)\.json$/.test(name)) continue;
+    if (!name.endsWith('.json') || /^(ja-titles|manual-theatrical|poster-ja|poster-swaps)\.json$/.test(name)) continue;
     const file = path.join(dir, name), source = fs.readFileSync(file, 'utf8');
-    const text = source.replace(/\/[\w-]{20,}\.(?:jpg|png|webp)/g, poster => posters.get(poster) || poster);
+    // The poster quiz keeps the famous poster chosen for each film.
+    const text = /quiz/.test(name) ? source : source.replace(/\/[\w-]{20,}\.(?:jpg|png|webp)/g, poster => posters.get(poster) || poster);
     if (text !== source) fs.writeFileSync(file, text);
     const data = JSON.parse(text), changed = localize(data, map, found, '', from);
     if (changed) { fs.writeFileSync(file, JSON.stringify(data)); count += changed; }

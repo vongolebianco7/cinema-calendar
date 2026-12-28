@@ -4,7 +4,7 @@ const { test } = require("node:test"),
   fs = require("node:fs");
 function registry(rows = [], cache = {}, broken = []) {
   const values = new Map([
-      ["cinelva-poster-registry-v1", JSON.stringify(cache)],
+      ["cinelva-poster-registry-v2", JSON.stringify(cache)],
       ["cinelva-broken-posters-v1", JSON.stringify(broken)],
     ]),
     window = {};
@@ -78,7 +78,7 @@ test("broken artwork variants are invalidated within the document and removed fr
     api.posterFor({ tmdbId: 100, poster: "/good.jpg" }),
     /good.jpg$/,
   );
-  assert.ok(!JSON.parse(values.get("cinelva-poster-registry-v1"))["99"]);
+  assert.ok(!JSON.parse(values.get("cinelva-poster-registry-v2"))["99"]);
 });
 test("concurrent cards share lookup and ambiguous title-year results stay unresolved", async () => {
   const { api, calls } = registry([
@@ -166,7 +166,7 @@ test("a synchronous pass over the catalog writes the poster registry once", asyn
   const window = {};
   vm.runInNewContext(fs.readFileSync("js/cinelva-movie-identity.js", "utf8"), {
     window, URL, URLSearchParams, queueMicrotask,
-    localStorage: { getItem: () => null, setItem: (k) => { if (k === "cinelva-poster-registry-v1") writes++; } },
+    localStorage: { getItem: () => null, setItem: (k) => { if (k === "cinelva-poster-registry-v2") writes++; } },
   });
   for (let id = 1; id <= 50; id++) window.CinelvaMovieIdentity.ingest({ id, tmdb_id: id, title: `Film ${id}`, poster: `/p${id}.jpg` });
   await Promise.resolve();

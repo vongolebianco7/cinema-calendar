@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const read=f=>JSON.parse(fs.readFileSync(f,'utf8'));
-function load(){const ctx={additions:read('data/best10-manual-additions.json'),theatrical:read('data/manual-theatrical.json'),collected:read('data/ja-titles.json'),posters:read('data/poster-ja.json'),Object,Map,Number,String};
+function load(){const ctx={additions:read('data/best10-manual-additions.json'),theatrical:read('data/manual-theatrical.json'),collected:read('data/ja-titles.json'),swaps:read('data/poster-swaps.json'),posters:read('data/poster-ja.json'),Object,Map,Number,String};
  vm.runInNewContext(require('node:module').stripTypeScriptTypes(fs.readFileSync('backend/lib/ja-title.ts','utf8'),{mode:'transform'}).replace(/^import .*;\n/gm,'').replaceAll('export ','')+';globalThis.f=jaTitle;globalThis.p=readablePoster',ctx);ctx.f.poster=ctx.p;return ctx.f}
 test('a film TMDB knows only by its Korean title is shown under the checked Japanese one',()=>{
  const f=load();

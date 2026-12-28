@@ -35,14 +35,10 @@ class JaTitles(unittest.TestCase):
         self.assertEqual(b.pick_wikidata([row('1', 'Q1', article='母なる証明 (映画)', label='x'), row('2', 'Q2', label='破果'),
                                           row('3', 'Q3', label='甲'), row('3', 'Q4', label='乙'), row('4', 'Q5', label='Abc')]), {'1': '母なる証明', '2': '破果'})
 
-    def test_english_title_and_readable_poster_stand_in_until_japan_has_one(self):
-        detail = {'poster_path': '/ko.jpg', 'translations': {'translations': [{'iso_639_1': 'ko', 'data': {'title': '돈'}}, {'iso_639_1': 'en', 'data': {'title': 'Money'}}]},
-                  'images': {'posters': [{'file_path': '/plain.jpg', 'iso_639_1': None, 'vote_count': 9}, {'file_path': '/en.jpg', 'iso_639_1': 'en', 'vote_count': 1}]}}
+    def test_english_title_stands_in_until_japan_has_one(self):
+        detail = {'translations': {'translations': [{'iso_639_1': 'ko', 'data': {'title': '돈'}}, {'iso_639_1': 'en', 'data': {'title': 'Money'}}]}}
         self.assertEqual(b.pick_english(detail), 'Money')
-        self.assertEqual(b.pick_poster(detail), ['/ko.jpg', '/en.jpg'])
-        self.assertIsNone(b.pick_poster({**detail, 'poster_path': '/plain.jpg'}))
-        self.assertIsNone(b.pick_poster({'poster_path': '/ko.jpg', 'images': {'posters': []}}))
-        self.assertEqual((b.pick_english(None), b.pick_poster(None)), ('', None))
+        self.assertEqual(b.pick_english(None), '')
 
     def test_films_listed_by_key_are_found(self):
         import json, tempfile

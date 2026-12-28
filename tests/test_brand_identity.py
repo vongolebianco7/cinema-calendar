@@ -25,7 +25,8 @@ ICON_ASSET = UPLOADED_ICON
 # does not fill the transparent margin with a white frame.
 HOME_ICON = "apple-touch-icon.png"
 HOME_ICON_VERSION = "?v=20261201-fullbleed"
-MANIFEST_ICONS = {"icon-192.png", "icon-512.png"}
+# The maskable one is the same symbol with room around it, because Android crops icons to a circle.
+MANIFEST_ICONS = {"icon-192.png", "icon-512.png", "icon-maskable-512.png"}
 
 
 class VisibleCopyParser(HTMLParser):

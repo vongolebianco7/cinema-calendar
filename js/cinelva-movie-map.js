@@ -20,7 +20,7 @@
     const taken = [...reserved], chosen = [];
     for (const spot of spots) {
       if (chosen.length >= limit) break;
-      const half = spot.half || 40, box = [spot.x - half, spot.y - 10, spot.x + half, spot.y + 10];
+      const half = spot.half || 40, box = spot.box || [spot.x - half, spot.y - 10, spot.x + half, spot.y + 10];
       if (taken.some(t => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1])) continue;
       taken.push(box); chosen.push(spot);
     }
@@ -165,6 +165,59 @@
       pen.fillStyle = shine; pen.beginPath(); pen.arc(34, 28, 16, 0, 7); pen.fill();
       return (heads[kind] = c);
     }
+    /* ---------- ポスターの看板 ----------
+       The fullest towns in view carry a poster on their pin. It stands on the globe, turns with the ground it is
+       planted in, and now and then spins round to show another film set there. */
+    const signs = new Map(), prints = new Map();
+    const print = path => {
+      if (!prints.has(path)) {
+        const image = new Image(); image.referrerPolicy = 'no-referrer'; image.onload = () => { image.ready = true; animate(); }; image.src = poster(path, 'w154'); prints.set(path, image);
+      }
+      return prints.get(path);
+    };
+    const filmsOn = row => row.films.slice(0, films ? 8 : 3).map(n => (films ? films[n][3] : data.covers[n])).filter(Boolean);
+    const signSize = s => { const w = (wide.matches ? 40 : 34) + 12 * Math.min(1, Math.log10(s.row.films.length + 1) / 3); return { w, h: w * 1.5 }; };
+    /* Where the sign stands: the foot is the town, the pole leans with the pin, the card hangs from its head. */
+    function signAt(s) {
+      const { w, h } = signSize(s), dx = s.head.x - s.bx, dy = s.head.y - s.by, tilt = Math.max(-0.5, Math.min(0.5, Math.atan2(dx, -dy)));
+      const pole = 14, cx = s.bx + Math.sin(tilt) * (pole + h / 2), cy = s.by - Math.cos(tilt) * (pole + h / 2);
+      return { w, h, tilt, cx, cy, box: [Math.min(cx - w / 2 - 5, s.bx - (s.half || 0)), cy - h / 2 - 8, Math.max(cx + w / 2 + 5, s.bx + (s.half || 0)), s.by + 22] };
+    }
+    const moving = () => { const now = performance.now(); return [...signs.values()].some(g => now - g.up < 320 || g.turn && now - g.turn < 700); };
+    let ticking = 0;
+    function animate() { if (!ticking) ticking = root.requestAnimationFrame(() => { ticking = 0; paint(); if (moving()) animate(); }); }
+    function spinOne() {
+      if (calm || doc.hidden || !map || map.isMoving() || state.film !== null) return;
+      const ready = [...signs.entries()].filter(([index, g]) => g.reel.length > 1 && index !== selected);
+      if (!ready.length) return;
+      const g = ready[Math.floor(Math.random() * ready.length)][1], shown = new Set([...signs.values()].map(x => x.reel[x.at]));
+      let next = (g.at + 1) % g.reel.length;
+      while (next !== g.at && shown.has(g.reel[next])) next = (next + 1) % g.reel.length;
+      if (next === g.at) return;
+      const go = () => { g.from = g.at; g.at = next; g.turn = performance.now(); animate(); }, image = print(g.reel[next]);
+      if (image.ready) go(); else image.addEventListener('load', go, { once: true });
+    }
+    function paintSign(pen, s, g) {
+      const t = performance.now(), grow = calm ? 1 : Math.min(1, (t - g.up) / 300), rise = 1 - (1 - grow) ** 3, { w, h, tilt } = signAt(s), big = s.row.index === selected ? 1.18 : 1;
+      const phase = g.turn && t - g.turn < 700 ? (t - g.turn) / 700 : 1, ease = phase < 0.5 ? 2 * phase * phase : 1 - (2 - 2 * phase) ** 2 / 2;
+      const face = Math.cos(ease * Math.PI), image = print(g.reel[phase < 1 && ease < 0.5 ? g.from : g.at]), wide1 = Math.max(0.04, Math.abs(face)) * w;
+      pen.save(); pen.translate(s.bx, s.by); pen.scale(big * rise, big * rise);
+      // Its shadow falls on the ground, away from the sun.
+      const near = Math.max(0, 1 - s.away / 55);
+      if (near) { pen.save(); pen.transform(1, 0.1, -0.7, 0.32, 0, 0); pen.fillStyle = `rgba(0,0,0,${0.3 * near})`; pen.fillRect(-wide1 / 2, -14 - h, wide1, h); pen.fillRect(-1, -14, 2, 14); pen.restore(); }
+      pen.rotate(tilt);
+      const metal = pen.createLinearGradient(-1.6, 0, 1.6, 0); metal.addColorStop(0, '#8d949c'); metal.addColorStop(0.4, '#ffffff'); metal.addColorStop(1, '#7a8188');
+      pen.fillStyle = metal; pen.fillRect(-1.3, -16 - h, 2.6, 16 + h);
+      const x = -wide1 / 2, y = -14 - h;
+      pen.fillStyle = '#f7f7f5'; pen.fillRect(x - 1.5, y - 1.5, wide1 + 3, h + 3);
+      if (image.ready) pen.drawImage(image, x, y, wide1, h); else { pen.fillStyle = '#23262c'; pen.fillRect(x, y, wide1, h); }
+      // The card catches less light as it turns side-on.
+      if (Math.abs(face) < 1) { pen.fillStyle = `rgba(0,0,0,${(1 - Math.abs(face)) * 0.55})`; pen.fillRect(x, y, wide1, h); }
+      const gloss = pen.createLinearGradient(x, y, x + wide1, y + h); gloss.addColorStop(0, 'rgba(255,255,255,.2)'); gloss.addColorStop(0.35, 'rgba(255,255,255,0)'); gloss.addColorStop(1, 'rgba(0,0,0,.16)');
+      pen.fillStyle = gloss; pen.fillRect(x, y, wide1, h);
+      pen.drawImage(headSprite(state.film === null ? state.kind : 'all'), -4.5, y - 9, 9, 9);
+      pen.restore();
+    }
     let spots = [], named = new Set(), view = null;
     function measure() {
       const box = map.getContainer(), w = box.clientWidth, h = box.clientHeight, zoom = map.getZoom(), centre = map.getCenter(), c = map.project(centre), g = globe(zoom, centre.lat, h), list = [];
@@ -176,7 +229,7 @@
         if (zoom < 6 && away > g.reach - 1) continue;
         const p = map.project([lng, lat]);
         if (p.x < -40 || p.y < -10 || p.x > w + 40 || p.y > h + 50) continue;
-        list.push({ row, country, bx: p.x, by: p.y, head: country ? { x: p.x, y: p.y, r: 0 } : pinHead(p.x, p.y, c.x, c.y, zoom < 6 ? away : 0, row.films.length) });
+        list.push({ row, country, away: zoom < 6 ? away : 0, bx: p.x, by: p.y, head: country ? { x: p.x, y: p.y, r: 0 } : pinHead(p.x, p.y, c.x, c.y, zoom < 6 ? away : 0, row.films.length) });
       }
       return { w, h, zoom, c, g, list };
     }
@@ -196,10 +249,10 @@
         pen.fillStyle = night; pen.beginPath(); pen.arc(c.x, c.y, g.edge, 0, 7); pen.fill();
         const air = pen.createRadialGradient(c.x, c.y, g.edge * 0.94, c.x, c.y, g.edge * 1.09);
         air.addColorStop(0, 'rgba(110,175,255,0)'); air.addColorStop(0.38, 'rgba(130,190,255,.5)'); air.addColorStop(0.46, 'rgba(110,175,255,.3)'); air.addColorStop(1, 'rgba(80,140,255,0)');
-        pen.fillStyle = air; pen.beginPath(); pen.arc(c.x, c.y, g.edge * 1.09, 0, 7); pen.arc(c.x, c.y, g.edge * 0.94, 0, 7, true); pen.fill();
+        pen.fillStyle = air; pen.beginPath(); pen.arc(c.x, c.y, g.edge * 1.09, 0, Math.PI * 2); pen.moveTo(c.x + g.edge * 0.94, c.y); pen.arc(c.x, c.y, g.edge * 0.94, 0, Math.PI * 2, true); pen.fill();
         pen.globalAlpha = 1;
       }
-      const sprite = headSprite(state.film === null ? state.kind : 'all'), order = spots.filter(s => !s.country).sort((a, b) => a.by - b.by || a.row.index - b.row.index);
+      const sprite = headSprite(state.film === null ? state.kind : 'all'), order = spots.filter(s => !s.country && !signs.has(s.row.index)).sort((a, b) => a.by - b.by || a.row.index - b.row.index);
       const on = order.findIndex(s => s.row.index === selected); if (on >= 0) order.push(...order.splice(on, 1));
       pen.lineCap = 'round';
       for (const { bx, by, head, row } of order) {
@@ -208,6 +261,8 @@
         pen.strokeStyle = '#e9edf2'; pen.lineWidth = Math.max(1, r * 0.26); pen.beginPath(); pen.moveTo(bx, by); pen.lineTo(hx, hy); pen.stroke();
         pen.drawImage(sprite, hx - r, hy - r, r * 2, r * 2);
       }
+      const standing = spots.filter(s => signs.has(s.row.index)).sort((a, b) => a.by - b.by);
+      for (const s of standing) paintSign(pen, s, signs.get(s.row.index));
       pen.textAlign = 'center'; pen.textBaseline = 'middle'; pen.lineJoin = 'round';
       const light = doc.documentElement.dataset.theme === 'light' && zoom >= 4.6;
       for (const s of spots) {
@@ -218,7 +273,7 @@
         pen.fillStyle = light ? (s.country ? '#4a5058' : '#1c1d1f') : (s.country ? '#c9d6e6' : '#ffffff'); pen.fillText(text, at.x, at.y);
       }
     }
-    const labelAt = s => (s.country ? { x: s.bx, y: s.by } : { x: s.head.x, y: s.head.y - s.head.r * (s.row.index === selected ? 1.7 : 1) - (s.row.index === selected ? 24 : 10) });
+    const labelAt = s => (s.country ? { x: s.bx, y: s.by } : signs.has(s.row.index) ? { x: s.bx, y: s.by + 12 } : { x: s.head.x, y: s.head.y - s.head.r * (s.row.index === selected ? 1.7 : 1) - (s.row.index === selected ? 24 : 10) });
     function buttonFor(row) {
       const name = placeName(row.place), key = `${row.index}|${row.films.length}`;
       let pin = pins.get(row.index);
@@ -237,13 +292,24 @@
       if (!map) return;
       main.classList.toggle('isFar', map.getZoom() < 4.6);
       const now = measure(), wideName = s => Math.min(150, [...placeName(s.row.place)].reduce((n, ch) => n + (ch.charCodeAt(0) > 255 ? 13 : 7.5), 0)) / 2 + 6;
-      const list = now.list.map(s => ({ ...labelAt(s), half: wideName(s), row: s.row }));
-      const first = list.findIndex(s => s.row.index === selected);
-      if (first > 0) list.unshift(...list.splice(first, 1));
-      named = new Set(declutter(list, wide.matches ? 60 : 26, [[0, -999, wide.matches ? 424 : now.w, 112], ...now.list.filter(s => s.row.index === selected && !s.country).map(s => [s.bx - 28, s.head.y - 20, s.bx + 28, s.by + 8])]).map(s => s.row.index));
+      const front = rows => { const at = rows.findIndex(s => s.row.index === selected); if (at > 0) rows.unshift(...rows.splice(at, 1)); return rows; };
+      const controls = [0, -999, wide.matches ? 424 : now.w, 112];
+      // Signs first, for the fullest towns with room around them; then names for as many of the others as fit.
+      const least = state.film !== null || state.kind !== 'all' ? 1 : now.zoom < 3 ? 12 : now.zoom < 5 ? 4 : 1;
+      const board = front(now.list.filter(s => !s.country && filmsOn(s.row).length && s.by > 60 && s.bx > 12 && s.bx < now.w - 12 && s.row.films.length >= least).map(s => ({ ...s, box: signAt({ ...s, half: wideName(s) }).box })));
+      const raised = declutter(board, state.film !== null ? 40 : wide.matches ? 20 : 9, [controls]), up = new Set(raised.map(s => s.row.index)), used = new Set();
+      for (const index of [...signs.keys()]) if (!up.has(index)) signs.delete(index);
+      for (const { row } of raised) {
+        const reel = filmsOn(row), key = row.films.slice(0, 8).join(), old = signs.get(row.index);
+        if (old && old.key === key) { if (reel.length > old.reel.length) { const now1 = old.reel[old.at]; old.reel = reel; old.at = Math.max(0, reel.indexOf(now1)); } used.add(old.reel[old.at]); continue; }
+        const at = state.film !== null ? 0 : Math.max(0, reel.findIndex(c => !used.has(c)));
+        used.add(reel[at]); print(reel[at]); signs.set(row.index, { key, reel, at, from: at, turn: 0, up: performance.now() });
+      }
+      const rest = front(now.list.filter(s => !up.has(s.row.index)).map(s => ({ ...labelAt(s), half: wideName(s), row: s.row })));
+      named = new Set([...up, ...declutter(rest, wide.matches ? 34 : 14, [controls, ...raised.map(s => s.box)]).map(s => s.row.index)]);
       for (const row of state.rows) if (named.has(row.index)) buttonFor(row);
       for (const [index, pin] of pins) if (!named.has(index)) { pin.marker.remove(); pins.delete(index); }
-      paint();
+      animate();
     }
     const queue = () => { if (!frame) frame = root.requestAnimationFrame(draw); };
     function refresh() {
@@ -440,8 +506,11 @@
       map.on('moveend', () => { queue(); refine(); });
       map.on('resize', () => { queue(); stars(); });
       stars();
+      setInterval(spinOne, 2200);
       map.on('click', e => {
         hits([]);
+        const sign = spots.filter(s => signs.has(s.row.index)).sort((a, b) => b.by - a.by).find(s => { const g = signAt(s); return Math.abs(e.point.x - g.cx) < g.w / 2 + 6 && e.point.y > g.cy - g.h / 2 - 8 && e.point.y < s.by + 20; });
+        if (sign) { openPlace(sign.row.index); return; }
         const closest = spots.filter(p => !p.country || named.has(p.row.index)).map(p => { const n = labelAt(p); return named.has(p.row.index) && Math.abs(n.y - e.point.y) < 12 && Math.abs(n.x - e.point.x) < 40 ? { ...p, on: true } : p; }).filter(p => p.on || !p.country).map(p => p.on ? [Math.hypot((labelAt(p).x - e.point.x) / 4, labelAt(p).y - e.point.y), p.row.index] : [Math.min(Math.hypot(p.head.x - e.point.x, p.head.y - e.point.y), Math.hypot(p.bx - e.point.x, p.by - e.point.y)), p.row.index]).filter(p => p[0] < 24).sort((a, b) => a[0] - b[0])[0];
         if (closest) openPlace(closest[1]);
       });

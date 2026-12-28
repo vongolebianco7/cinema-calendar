@@ -44,6 +44,16 @@ const { chromium } = require("playwright"),
       await page.locator("#cinelvaRateTitle").innerText(),
       "Local Film",
     );
+    // People beside films: touching the short people column must not close the suggestions.
+    await page.route("**/api/people?*", r=>r.fulfill({json:{people:[{id:7001,name:'検証花子',department:'Acting'}]},headers:{"access-control-allow-origin":"*"}}));
+    await page.route("**/api/movies?*",r=>r.fulfill({json:{movies:[],external:Array.from({length:12},(_,i)=>({id:7100+i,tmdbId:7100+i,title:'検証花子の映画'+i,year:'2000',catalog:true}))},headers:{"access-control-allow-origin":"*"}}));
+    await page.goto(`http://127.0.0.1:${port}/index.html`,{waitUntil:'domcontentloaded'});
+    await page.locator('.gSearch[role="combobox"]').waitFor();
+    await page.locator('.gSearch').click();await page.locator('.gSearch').fill('検証花子');
+    await page.locator('.cinelva-suggestion-column').nth(1).waitFor();
+    await page.locator('.cinelva-suggestion-heading').first().click();await page.waitForTimeout(300);
+    assert.equal(await page.locator('.cinelva-search-suggestions.is-split').isVisible(),true);
+    await page.unroute("**/api/people?*");await page.unroute("**/api/movies?*");
     await page.route("**/api/people?*", r=>r.fulfill({json:{people:[]},headers:{"access-control-allow-origin":"*"}}));
     const films=Array.from({length:45},(_,i)=>({id:10000+i,tmdbId:10000+i,title:'スター・ウォーズ 検証映画'+(i+1),year:'2000',catalog:true}));
     await page.route("**/api/movies?*",r=>r.fulfill({json:{movies:[],external:films,external_search:{truncated:false,incomplete:false}},headers:{"access-control-allow-origin":"*"}}));

@@ -2,8 +2,8 @@
   "generated_at": "2026-12-05",
   "note": "Partial television schedule coverage: curated records plus anime-related movie broadcasts from a public feed. This is not a nationwide all-channel listing; schedules may change and source links are retained per item.",
   "automation_source": "syoboi_calendar",
-  "automation_generated_at": "2026-12-28T15:45:28.079110Z",
-  "automation_checked_at": "2026-12-28T15:45:28.106599Z",
+  "automation_generated_at": "2026-12-28T20:17:12.792672Z",
+  "automation_checked_at": "2026-12-28T20:17:12.820431Z",
   "automated_movies": [
     {
       "title": "機動戦士ガンダムSEED FREEDOM",
@@ -286,6 +286,27 @@
       "runtime": 68,
       "poster": "https://image.tmdb.org/t/p/w500/4MSWMQRpBp1WeUYvjECwBKutMDT.jpg",
       "poster_match_status": "matched"
+    },
+    {
+      "title": "かぐや様は告らせたい-ファーストキッスは終わらない-",
+      "date": "2027-01-02",
+      "time": "08:30",
+      "event": "tv",
+      "service": "ラブコメアニメ",
+      "program": "かぐや様は告らせたい-ファーストキッスは終わらない-",
+      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
+      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
+      "source_id": "syoboi_calendar",
+      "collection_method": "automated_public_api",
+      "source_program_id": "732056",
+      "source_title_id": "6679",
+      "release_year": 2022,
+      "year": 2022,
+      "id": 997317,
+      "tmdb": "https://www.themoviedb.org/movie/997317",
+      "poster": "https://image.tmdb.org/t/p/w342/ffwTXgXeUCXfWF8xTmbk6yTLrLd.jpg",
+      "poster_match_status": "matched",
+      "runtime": 96
     },
     {
       "title": "映画おしりたんてい シリアーティ",
@@ -2293,6 +2314,27 @@
       "runtime": 68,
       "poster": "https://image.tmdb.org/t/p/w500/4MSWMQRpBp1WeUYvjECwBKutMDT.jpg",
       "poster_match_status": "matched"
+    },
+    {
+      "title": "かぐや様は告らせたい-ファーストキッスは終わらない-",
+      "date": "2027-01-02",
+      "time": "08:30",
+      "event": "tv",
+      "service": "ラブコメアニメ",
+      "program": "かぐや様は告らせたい-ファーストキッスは終わらない-",
+      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
+      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
+      "source_id": "syoboi_calendar",
+      "collection_method": "automated_public_api",
+      "source_program_id": "732056",
+      "source_title_id": "6679",
+      "release_year": 2022,
+      "year": 2022,
+      "id": 997317,
+      "tmdb": "https://www.themoviedb.org/movie/997317",
+      "poster": "https://image.tmdb.org/t/p/w342/ffwTXgXeUCXfWF8xTmbk6yTLrLd.jpg",
+      "poster_match_status": "matched",
+      "runtime": 96
     },
     {
       "title": "映画おしりたんてい シリアーティ",

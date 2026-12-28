@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const {angle,declutter,visiblePlaces,search}=require('../js/cinelva-movie-map.js');
+const {angle,globe,pinHead,declutter,visiblePlaces,search}=require('../js/cinelva-movie-map.js');
 const map=JSON.parse(fs.readFileSync('data/movie-map.json','utf8')),{films}=JSON.parse(fs.readFileSync('data/movie-map-films.json','utf8'));
 
 test('every pin has a Japanese name, a real position and films that exist',()=>{
@@ -24,10 +24,15 @@ test('a film set in a town is not also pinned on its country',()=>{
  assert.deepEqual(of('君の名は。').sort(),['岐阜県','東京'].sort());
  assert.deepEqual(of('千と千尋の神隠し'),['日本'],'country-level records stay at country level');
 });
-test('pins never overlap and the fullest places win',()=>{
- const spots=[{x:100,y:100},{x:110,y:105},{x:300,y:100},{x:300,y:400,country:true}];
+test('names never overlap and the fullest places win',()=>{
+ const spots=[{x:100,y:100},{x:110,y:105},{x:300,y:100},{x:300,y:400}];
  assert.deepEqual(declutter(spots,9),[spots[0],spots[2],spots[3]]);
  assert.equal(declutter(spots,1).length,1);
+});
+test('pins stand up, lean away from the middle of the globe, and grow with the number of films',()=>{
+ const middle=pinHead(200,200,200,200,0,10),edge=pinHead(380,200,200,200,85,10),busy=pinHead(200,200,200,200,0,900);
+ assert.ok(middle.y<200&&middle.x===200);assert.ok(edge.x>380+10);assert.ok(busy.r>middle.r&&busy.height>middle.height);
+ const g=globe(1.7,30,800);assert.ok(g.edge<g.radius&&g.reach<90&&g.reach>60);
 });
 test('the saved-films filter keeps only places that have one of them',()=>{
  const places=[['甲','A',0,0,2,[0,1]],['乙','B',0,0,2,[2]],['丙','C',0,0,2,[1,2,3]]];

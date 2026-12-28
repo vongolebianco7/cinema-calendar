@@ -23,7 +23,7 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
    const blue=await page.evaluate(async data=>{const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();const c=document.createElement('canvas');c.width=image.width;c.height=image.height;const g=c.getContext('2d');g.drawImage(image,0,0);const d=g.getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i+2]>d[i]+40)n++;return n/(d.length/4)},shot);
    console.log(name,'blue share',blue.toFixed(3));
    assert.ok(blue>.1,'the photographed globe is on screen, blue share '+blue);
-   const pin=page.locator('.mapPin[aria-label^="東京 "]');await pin.waitFor();await pin.click();
+   const pin=page.locator('.mapPin[aria-label^="東京 "]');await pin.waitFor();await pin.press('Enter');
    assert.equal(await page.locator('#sheetName').innerText(),'東京');
   }else await page.locator('[data-list]',{hasText:'東京'}).click();
   await page.locator('.mapFilm .cinelva-rate-button').first().waitFor();
@@ -32,7 +32,8 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   await page.locator('#mapQuery').fill('ローマの休日');await page.locator('#mapHits button').first().click();
   await page.locator('.sheetPlaces button',{hasText:'ローマ'}).waitFor();
   assert.match(page.url(),/film=\d+/);
-  if(drawn)assert.deepEqual(await page.locator('.mapPin .pinName').allInnerTexts(),['ローマ']);
+  await page.locator('#thScreen .thPoster').first().waitFor();
+  if(drawn)assert.deepEqual(await page.locator('.mapPin .pinName').allTextContents(),['ローマ']);
   await page.reload();await page.locator('.sheetPlaces button',{hasText:'ローマ'}).waitFor({timeout:60000});
   assert.deepEqual(errors,[]);
   console.log(`${name}: movie map passed at 390px (${drawn?'globe':'list fallback, no WebGL here'})`);

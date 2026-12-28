@@ -8,7 +8,7 @@ const jaTitles = require('./ja-titles.cjs');
 
 const ORIGIN = 'https://cinelva.app';
 const OG_IMAGE = `${ORIGIN}/assets/cinelva-og.png?v=20261201-icon`;
-const STATIC_ROUTES = ['/', '/discover', '/experience', '/theaters', '/rankings', '/specials', '/revivals', '/my-best10', '/en/my-best10', '/poster-quiz', '/chain-quiz'];
+const STATIC_ROUTES = ['/', '/discover', '/experience', '/theaters', '/rankings', '/movie-map', '/specials', '/revivals', '/my-best10', '/en/my-best10', '/poster-quiz', '/chain-quiz'];
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const readJson = (root, name) => {

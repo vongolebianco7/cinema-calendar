@@ -47,7 +47,8 @@
       "purpose": [
         "theater_master",
         "award_winners",
-        "movie_identity"
+        "movie_identity",
+        "movie_story_settings"
       ],
       "basis": "Wikidata structured data is released under CC0.",
       "terms_url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
@@ -57,6 +58,23 @@
       ],
       "commercial_use": "allowed",
       "commercial_use_note": "CC0."
+    },
+    {
+      "id": "wikipedia_ja_setting_categories",
+      "name": "日本語版ウィキペディア「◯◯を舞台とした映画作品」",
+      "mode": "approved",
+      "purpose": [
+        "movie_story_settings"
+      ],
+      "basis": "Wikimedia documents its APIs for reuse and licenses Wikipedia under CC BY-SA 4.0. Reviewed 2026-12-28 at the owner's request. Only the category listing (film, place) is used, never article text or images.",
+      "terms_url": "https://www.mediawiki.org/wiki/Wikimedia_APIs/Content_reuse",
+      "requirements": [
+        "Credit Wikipedia with a link and the CC BY-SA 4.0 licence on credits.html, and state that the listing was adapted",
+        "Requests one at a time with a descriptive User-Agent and a pause; manual runs only",
+        "Do not copy article text, summaries or images"
+      ],
+      "commercial_use": "allowed",
+      "commercial_use_note": "CC BY-SA 4.0: attribution and share-alike apply to the adapted listing."
     },
     {
       "id": "syoboi_calendar",

@@ -56,6 +56,10 @@ For influence, homage, remake, source material, version differences, restoration
 - Do not increase crawl frequency beyond what is reasonably necessary.
 - If a provider prohibits automated collection, exclude that provider rather than work around the restriction.
 
+## Japanese Wikipedia setting categories
+
+Reviewed 2026-12-28 at the owner's request. The movie settings map reads which films are listed under the categories 「◯◯を舞台とした映画作品」, through the Wikidata Query Service's MediaWiki bridge: one request at a time, a descriptive User-Agent, manual runs only. No article text or image is copied. Wikipedia is CC BY-SA 4.0, so `credits.html` names it, links to the source and the licence, says the listing was adapted and offers the adapted listing under the same licence.
+
 ## Third-party review services
 
 For services such as Filmarks, where CINEMA DAYS does not have an explicit data-use agreement or licensed API:

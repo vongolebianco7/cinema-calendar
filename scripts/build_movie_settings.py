@@ -1,6 +1,8 @@
-"""Build the story-setting map (data/movie-map*.json) from Wikidata (CC0) and the film data already in this repository.
+"""Build the story-setting map (data/movie-map*.json) from Wikidata, Japanese Wikipedia and the local film data.
 
-Only Wikidata's "narrative location" (P840) is used: where the story takes place, not where it was filmed.
+Two sources say where a story takes place (not where it was filmed): Wikidata's "narrative location" (P840, CC0)
+and the Japanese Wikipedia categories "◯◯を舞台とした映画作品" (CC BY-SA 4.0). Only the fact
+"film X is listed under place Y" is taken from Wikipedia, never article text. See COMPLIANCE.md.
 Nothing is guessed. Fictional places, other planets, continents and oceans are left out, and a film that
 is only recorded as "Japan" stays a country-level entry instead of getting an exact-looking pin.
 On any failure the previous snapshot is kept: files are written only after everything succeeded.
@@ -24,7 +26,7 @@ JA = re.compile('[ぁ-ゖァ-ヺ\u3400-\u9fff]')
 LATIN = re.compile(r'^[\x20-\x7e\u00a0-\u024f\u2010-\u2030\u2150-\u218f]+$')
 KANA = re.compile('[ぁ-ゖァ-ヺ]')
 POSTER = re.compile(r'(/[A-Za-z0-9_-]+\.(?:jpg|png|webp))$')
-SKIP_FILES = {'en-catalog.json', 'best10-en.json', 'tv.json', 'movie-map.json', 'movie-map-films.json'}
+SKIP_FILES = {'en-catalog.json', 'best10-en.json', 'tv.json', 'movie-map.json', 'movie-map-films.json', 'movie-map-extra.json'}
 
 COUNTRY, REGION, CITY = 0, 1, 2
 # Wikidata classes (P31).
@@ -67,9 +69,83 @@ def qid(uri):
     return (uri or '').rsplit('/', 1)[-1]
 
 
-def fetch():
+# Japanese Wikipedia: prefectures, cities, wards, regions and countries have a category of films set there.
+CATEGORY_ROOTS = ['日本を舞台とした映画作品 (都道府県別)', '日本の各都市を舞台とした映画作品', '日本を舞台とした映画作品 (地域別)',
+                  '東京都各区を舞台とした映画作品', '東京を舞台とした映画作品 (地域別)',
+                  '各都市を舞台とした映画作品', '各国を舞台とした映画作品', '特定の地域を舞台とした映画作品', '島を舞台とした映画作品']
+CATEGORY = re.compile(r'^Category:(.+?)を舞台とした(?:日本の|アニメ|実写)*映画(?:作品)?$')
+GENERIC_WARDS = {'中央区', '港区', '北区', '南区', '西区', '東区', '中区'}
+# Category wording -> the article's own name.
+PAGE_NAMES = {'東京': '東京都', '中国': '中華人民共和国', '韓国': '大韓民国', '北朝鮮': '朝鮮民主主義人民共和国', 'ジョージア': 'ジョージア (国)', 'タイ': 'タイ王国',
+              'モンゴル': 'モンゴル国', '重慶': '重慶市', '上海': '上海市', '広州': '広州市', '北京': '北京市', '南京': '南京市', '天津': '天津市', '成都': '成都市',
+              '蘇州': '蘇州市', '西安': '西安市', '瀋陽': '瀋陽市', '仏山': '仏山市', 'ハルビン': 'ハルビン市', '京都': '京都市', '安曇野': '安曇野市', '箱根': '箱根町',
+              'ハワイ': 'ハワイ州', 'ニューヨーク市': 'ニューヨーク', 'アルカトラズ': 'アルカトラズ島', 'オレゴン州ポートランド': 'ポートランド (オレゴン州)',
+              'ミズーリ州カンザスシティ': 'カンザスシティ (ミズーリ州)', 'クリーブランド': 'クリーブランド (オハイオ州)', 'バンクーバー': 'バンクーバー (ブリティッシュコロンビア州)',
+              'ハイデラバード': 'ハイデラバード (インド)', '四国地方': '四国', '九州地方': '九州', '大阪市中央区': '中央区 (大阪市)', '大阪市北区': '北区 (大阪市)', '広島市中区': '中区 (広島市)',
+              '広島市南区': '南区 (広島市)', '東京都中央区': '中央区 (東京都)', '東京都北区': '北区 (東京都)', '東京都港区': '港区 (東京都)', '甲子園球場': '阪神甲子園球場'}
+GROUPING = re.compile(r'別\)$|の各都市を|^Category:(?:各都市|各国|特定の地域|東京都各区|日本|日本各地|島)を')
+
+
+# A colon also appears in film titles; only these prefixes are Wikipedia namespaces.
+CATEGORY_FREE = re.compile(r'^(?!Category:|Template:|Portal:|プロジェクト:|Wikipedia:|ファイル:)')
+
+
+def read_category(name):
+    """Page and subcategory names in one category, through the Query Service's own MediaWiki API bridge."""
+    rows = sparql(f'''SELECT ?title WHERE {{ SERVICE wikibase:mwapi {{ bd:serviceParam wikibase:api "Generator"; wikibase:endpoint "ja.wikipedia.org";
+ mwapi:generator "categorymembers"; mwapi:gcmtitle "{name}"; mwapi:gcmtype "page|subcat"; mwapi:gcmlimit "max". ?title wikibase:apiOutput mwapi:title. }} }}''')
+    return [r['title'] for r in rows]
+
+
+def fetch_categories(limit=600):
+    """One category at a time with a pause, as the API etiquette asks."""
+    todo, seen = ['Category:' + r for r in CATEGORY_ROOTS], {}
+    while todo and len(seen) < limit:
+        name = todo.pop(0)
+        if name in seen:
+            continue
+        seen[name] = read_category(name)
+        todo += [t for t in seen[name] if t.startswith('Category:') and 'を舞台とした' in t and '映画' in t]
+        time.sleep(1)
+    return seen
+
+
+def listed_settings(categories):
+    """[(article name, place name)] for every article listed under a place."""
+    found = set()
+    for name, members in categories.items():
+        place = CATEGORY.match(name)
+        if place and not GROUPING.search(name):
+            found |= {(title, place[1]) for title in members if CATEGORY_FREE.match(title)}
+    return sorted(found)
+
+
+def by_page(names, size, tail):
+    """{Japanese Wikipedia page name: value}, asked in batches. `tail` binds ?v from the page's item ?i."""
+    found, names = {}, sorted(names)
+    for start in range(0, len(names), size):
+        values = ' '.join(json.dumps(n, ensure_ascii=False) + '@ja' for n in names[start:start + size])
+        for r in sparql(f'SELECT ?n ?v WHERE {{ VALUES ?n {{ {values} }} ?page schema:name ?n; schema:isPartOf <https://ja.wikipedia.org/>; schema:about ?i. {tail} }}'):
+            found.setdefault(r['n'], qid(r['v']))
+        time.sleep(1.5)
+    return found
+
+
+def resolve_listed(settings):
+    """Turns article names into TMDB ids and place names into Wikidata items."""
+    alias = PAGE_NAMES
+    films = by_page({t for t, _ in settings}, 150, '?i wdt:P4947 ?v')
+    places = by_page({alias.get(n, n) for _, n in settings}, 100, '?i wdt:P625 ?c. BIND(?i AS ?v)')
+    names = {n for _, n in settings}
+    print('listed:', len(settings), 'rows,', len(films), 'of', len({t for t, _ in settings}), 'articles with a TMDB id; unknown places:', sorted(n for n in names if alias.get(n, n) not in places)[:80])
+    return sorted({(films[t], places[alias.get(n, n)]) for t, n in settings if films.get(t, '').isdigit() and alias.get(n, n) in places})
+
+
+def fetch(categories=None):
     rows = sparql('SELECT ?tmdb ?place WHERE { ?item wdt:P4947 ?tmdb; wdt:P840 ?place }')
-    pairs = sorted({(r['tmdb'], qid(r['place'])) for r in rows if '/entity/Q' in r['place']})
+    pairs = sorted({(r['tmdb'], qid(r['place'])) for r in rows if '/entity/Q' in r['place'] and r['tmdb'].isdigit()})
+    listed = resolve_listed(listed_settings(categories or fetch_categories()))
+    pairs = sorted(set(pairs) | set(listed))
     ids = sorted({p for _, p in pairs})
     info, parents = {}, {}
     for start in range(0, len(ids), 400):
@@ -132,6 +208,10 @@ def local_films(root):
     for path in sorted((root / 'data').rglob('*.json')):
         if path.name not in SKIP_FILES:
             walk(json.loads(path.read_text(encoding='utf-8')))
+    # Films nobody lists elsewhere on the site yet; collected from TMDB by fetch_movie_map_films.py.
+    extra = root / 'data/movie-map-extra.json'
+    for film, (title, year, poster, votes, domestic) in (json.loads(extra.read_text(encoding='utf-8'))['films'] if extra.exists() else {}).items():
+        found.setdefault(film, {'titles': [title], 'poster': poster, 'year': year, 'votes': votes, 'domestic': bool(domestic)})
     names = json.loads((root / 'data/ja-titles.json').read_text(encoding='utf-8'))
     known = {str(i) for i in names['japanese']}
     manual = {str(m['id']): m['title_hint'] for m in json.loads((root / 'data/manual-theatrical.json').read_text(encoding='utf-8')).get('movies', []) if m.get('title_hint')}
@@ -159,10 +239,19 @@ def narrow(items, places, parents):
 
 def build(source, films, min_votes):
     places = {i: p for i, p in ((i, read_place(i, r)) for i, r in source['info'].items()) if p}
+    # 中央区, 港区, 北区… exist in several cities: say which one.
+    count = {}
+    for p in places.values():
+        count[p['name']] = count.get(p['name'], 0) + 1
+    for item, p in places.items():
+        if p['name'].endswith('区') and p['level'] == CITY and (count[p['name']] > 1 or p['name'] in GENERIC_WARDS):
+            city = next((places[a]['name'] for a in source['parents'].get(item, ()) if a in places and places[a]['name'].endswith('市')), '') or \
+                ('東京都' if 'Q1490' in source['parents'].get(item, ()) else '')
+            p['name'] = city + p['name']
     settings = {}
     for film, place in source['pairs']:
         row = films.get(film)
-        if row and (row['votes'] >= min_votes or KANA.search(row['title']) and row['votes'] >= 5):
+        if row and (row['votes'] >= min_votes or JA.search(row['title']) and row['votes'] >= 3):
             settings.setdefault(film, []).append(SAME_AS.get(place, place))
     chosen = {f: narrow(items, places, source['parents']) for f, items in settings.items()}
     order = sorted((f for f, items in chosen.items() if items), key=lambda f: (-films[f]['votes'], int(f)))
@@ -200,22 +289,30 @@ def build(source, films, min_votes):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--min-votes', type=int, default=50)
+    parser.add_argument('--min-votes', type=int, default=30)
+    parser.add_argument('--categories', help='a saved copy of the category listing')
+    parser.add_argument('--wanted', help='write the TMDB ids that have a setting but no local title or poster')
     parser.add_argument('--cache', help='read or write the Wikidata answers here instead of asking again')
     args = parser.parse_args()
     cache = Path(args.cache) if args.cache else None
     if cache and cache.exists():
         source = json.loads(cache.read_text(encoding='utf-8'))
     else:
-        source = fetch()
+        source = fetch(json.loads(Path(args.categories).read_text(encoding='utf-8')) if args.categories else None)
         if cache:
             cache.write_text(json.dumps(source, ensure_ascii=False), encoding='utf-8')
-    places, films = build(source, local_films(ROOT), args.min_votes)
+    local = local_films(ROOT)
+    if args.wanted:
+        usable = {i for i, r in source['info'].items() if read_place(i, r)}
+        wanted = sorted({f for f, p in source['pairs'] if SAME_AS.get(p, p) in usable} - set(local), key=int)
+        Path(args.wanted).write_text(json.dumps([int(f) for f in wanted]) + '\n', encoding='utf-8')
+        print('wanted from TMDB:', len(wanted))
+    places, films = build(source, local, args.min_votes)
     if len(places) < 1000 or len(films) < 5000:
         raise SystemExit(f'Suspiciously small result ({len(places)} places, {len(films)} films); previous snapshot preserved')
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     # The pins need only a few posters for each place; the full film list loads after the map is up.
-    pins = {'generated_at': stamp, 'source': 'Wikidata P840 (CC0)', 'fields': ['name', 'en', 'lat', 'lng', 'level', 'films'],
+    pins = {'generated_at': stamp, 'source': 'Wikidata P840 (CC0); Japanese Wikipedia film setting categories (CC BY-SA 4.0)', 'fields': ['name', 'en', 'lat', 'lng', 'level', 'films'],
             'covers': {str(n): films[n][3] for r in places for n in r[5][:3]}, 'places': places}
     detail = {'generated_at': stamp, 'source': 'TMDB', 'fields': ['id', 'title', 'year', 'poster', 'votes'], 'films': films}
     for name, data in (('movie-map.json', pins), ('movie-map-films.json', detail)):

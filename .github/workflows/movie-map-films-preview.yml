@@ -1,0 +1,32 @@
+name: Movie map films (preview branch only)
+on:
+  push:
+    branches: [claude/movie-map]
+    paths: ['research/movie-map/wanted.json']
+permissions:
+  contents: write
+concurrency:
+  group: movie-map-films
+  cancel-in-progress: false
+jobs:
+  fetch:
+    if: github.ref == 'refs/heads/claude/movie-map'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - run: python scripts/check_sources.py
+      - name: Fetch titles and posters through the approved TMDB API
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: python scripts/fetch_movie_map_films.py research/movie-map/wanted.json
+      - name: Commit the snapshot to this preview branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/movie-map-extra.json
+          git commit -m 'Add films for the movie settings map'
+          git pull --rebase origin claude/movie-map && git push origin HEAD:claude/movie-map

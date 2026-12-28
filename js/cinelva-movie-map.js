@@ -92,16 +92,21 @@
     const feature = geometry => ({ type: 'Feature', properties: {}, geometry });
     const collection = part => ({ type: 'FeatureCollection', features: (part?.geometries || []).map(feature) });
     const empty = { type: 'FeatureCollection', features: [] };
+    /* From afar the globe is NASA's Blue Marble photograph; on the way in the drawn map takes over and only a tint of terrain stays. */
+    const PHOTO_LAYER = { id: 'photo', type: 'raster', source: 'photo', paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 3.8, 1, 5, 0.6, 6, 0.25, 7.5, 0], 'raster-fade-duration': 200 } };
+    const photo = () => ({ type: 'raster', tiles: [at('assets/map/globe/') + '{z}/{x}/{y}.webp?v=1'], tileSize: 256, maxzoom: 3 });
+    const sky = () => ({ 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 4, 0.8, 6, 0] });
     function style(base) {
       const c = palette(), geo = d => ({ type: 'geojson', data: d, tolerance: 0.2 });
-      return { version: 8, projection: { type: 'globe' },
-        sources: { land: geo(collection(base.land)), borders: geo(collection(base.borders)), lakes: geo(collection(base.lakes)), states: geo(empty), dots: geo(empty) },
+      return { version: 8, projection: { type: 'globe' }, sky: sky(), light: { anchor: 'viewport', position: [1.5, 0, 0] },
+        sources: { photo: photo(), land: geo(collection(base.land)), borders: geo(collection(base.borders)), lakes: geo(collection(base.lakes)), states: geo(empty), dots: geo(empty) },
         layers: [
           { id: 'water', type: 'background', paint: { 'background-color': c.water } },
           { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': c.land, 'fill-antialias': true } },
           { id: 'lakes', type: 'fill', source: 'lakes', paint: { 'fill-color': c.water } },
           { id: 'states', type: 'line', source: 'states', minzoom: 3.5, paint: { 'line-color': c.state, 'line-width': 0.8 } },
-          { id: 'borders', type: 'line', source: 'borders', paint: { 'line-color': c.border, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.5, 6, 1.2] } },
+          PHOTO_LAYER,
+          { id: 'borders', type: 'line', source: 'borders', paint: { 'line-color': c.border, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0.45, 5, 1], 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.5, 6, 1.2] } },
           { id: 'dots', type: 'circle', source: 'dots', paint: { 'circle-color': c.dot, 'circle-opacity': 0.85, 'circle-stroke-color': c.ring, 'circle-stroke-width': 1,
             'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 2, 5, 4, 9, 6], 'circle-pitch-alignment': 'map' } },
         ] };
@@ -113,6 +118,20 @@
       map.setPaintProperty('states', 'line-color', c.state); map.setPaintProperty('borders', 'line-color', c.border);
       map.setPaintProperty('dots', 'circle-color', c.dot); map.setPaintProperty('dots', 'circle-stroke-color', c.ring);
     }
+    /* A quiet star field behind the dark globe, the same on every visit. */
+    function stars() {
+      const canvas = $('#mapStars'), box = main.getBoundingClientRect(), ratio = Math.min(root.devicePixelRatio || 1, 2);
+      canvas.width = box.width * ratio; canvas.height = box.height * ratio;
+      const pen = canvas.getContext('2d');
+      let seed = 7;
+      const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      for (let i = box.width * box.height / 1400; i > 0; i--) {
+        const size = 0.3 + next() ** 6 * 1.1;
+        pen.globalAlpha = 0.25 + next() * 0.6; pen.fillStyle = next() > 0.8 ? '#cfdcff' : '#ffffff';
+        pen.beginPath(); pen.arc(next() * canvas.width, next() * canvas.height, size * ratio, 0, 7); pen.fill();
+      }
+    }
+
     /* Finer coastlines are only fetched by people who zoom in. */
     async function refine() {
       if (fine || map.getZoom() < 4.5) return;
@@ -143,6 +162,7 @@
     function draw() {
       frame = 0;
       if (!map) return;
+      main.classList.toggle('isFar', map.getZoom() < 4.6);
       const box = map.getContainer(), w = box.clientWidth, h = box.clientHeight, zoom = map.getZoom(), centre = map.getCenter();
       const reach = zoom < 5 ? 68 : 180, spots = [];
       for (const row of state.rows) {
@@ -333,7 +353,8 @@
       let last = 0;
       map.on('move', () => { const now = Date.now(); if (now - last > 140) { last = now; queue(); } });
       map.on('moveend', () => { queue(); refine(); });
-      map.on('resize', queue);
+      map.on('resize', () => { queue(); stars(); });
+      stars();
       map.on('click', e => {
         hits([]);
         const near = map.queryRenderedFeatures([[e.point.x - 14, e.point.y - 14], [e.point.x + 14, e.point.y + 14]], { layers: ['dots'] });

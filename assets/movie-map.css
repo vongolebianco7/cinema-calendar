@@ -5,6 +5,11 @@ html body.mapPage{margin:0;height:100dvh;overflow:hidden;display:flex;flex-direc
 .mapPage .gTop{flex:none;width:100%}
 .mapPage main.mapMain{position:relative;flex:1;min-height:0;width:100%;max-width:none;margin:0;padding:0;overflow:hidden;background:var(--bg)}
 .mapCanvas{position:absolute!important;inset:0;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.mapStars{position:absolute;inset:0;width:100%;height:100%}
+/* Behind the photographed globe is space in both themes; names on it are light with a dark edge. */
+.mapPage main.isFar{background:#05070b}
+html body .isFar .mapKinds button[aria-pressed="true"]:not(#_){border-color:#fff!important}
+html body .isFar .mapPin:not(.isCountry):not(#_) .pinName{color:#fff!important;text-shadow:0 0 2px #000,0 0 4px #000,0 1px 4px #000}
 .mapCanvas canvas{position:absolute;left:0;top:0;outline:0}
 .mapCanvas .maplibregl-canvas-container{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
 .mapCanvas .maplibregl-canvas-container:active{cursor:grabbing}

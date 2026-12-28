@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ja" data-hide-unwatched-rating><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>映画の舞台マップ | Cinelva</title><link rel="canonical" href="https://cinelva.app/movie-map"><meta name="description" content="映画の物語の舞台を世界地図から探せます。街を選ぶと、そこが舞台の映画が並びます。">
+<link rel="stylesheet" href="assets/theme.css?v=20261228-names"><link rel="icon" href="assets/cinelva-icon.png?v=20261201-icon" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261201-fullbleed"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0a0c0f">
+<meta property="og:title" content="映画の舞台マップ | Cinelva"><meta property="og:image" content="https://cinelva.app/assets/cinelva-og.png?v=20261201-icon"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://cinelva.app/assets/cinelva-og.png?v=20261201-icon">
+<script src="js/theme.js?v=20261228-android"></script><style id="cinelvaNoDoubleTapZoom">html{touch-action:manipulation}</style><script src="js/cinelva-search-rank.js?v=20261228-touch"></script><script src="js/cinelva-movie-identity.js?v=20261228-posters"></script>
+<style>*{box-sizing:border-box}:root{color-scheme:dark;--bg:#0a0a0a;--panel:#121212;--panel2:#1b1d21;--line:#2f3238;--text:#f2f2f2;--muted:#a5a9b0}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif}button,input{font:inherit}.wrap{max-width:1180px;margin:auto;padding:0 16px}</style><style id="shared-header">.gTop{position:sticky;top:0;z-index:90;background:rgba(9,9,9,.97);backdrop-filter:blur(14px);border-bottom:1px solid #262626}
+.gNav{height:62px;display:flex;align-items:center;gap:12px}
+.gSearchForm{margin-left:auto;display:flex;align-items:center;width:min(360px,42vw);height:36px;border:1px solid #333;border-radius:16px;background:#111;overflow:hidden}
+.gSearch{min-width:0;flex:1;height:100%;border:0;outline:0;background:transparent;color:#f2f2f2;padding:0 4px 0 12px}
+.gSearchBtn{width:38px;height:100%;border:0;background:transparent;color:#aaa;font-size:20px}
+.gMenuBtn{width:40px;height:40px;border:0;background:transparent;color:#f2f2f2;display:grid;place-items:center}
+.gMenuLines,.gMenuLines:before,.gMenuLines:after{display:block;width:19px;height:1px;background:currentColor;content:""}
+.gMenuLines{position:relative}
+.gMenuLines:before{position:absolute;top:-6px}
+.gMenuLines:after{position:absolute;top:6px}
+.gDrawerMask{position:fixed;inset:0;background:#0009;z-index:98;display:none}
+.gDrawerMask.show{display:block}
+.gDrawer{position:fixed;top:0;right:0;height:100dvh;width:min(320px,84vw);background:#111318;border-left:1px solid #292929;z-index:99;transform:translateX(100%);transition:.22s ease;padding:20px}
+.gDrawer.show{transform:translateX(0)}
+.gDrawerHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.gDrawerClose{width:38px;height:38px;border:0;border-radius:50%;background:#1b1d22;color:#f2f2f2;font-size:22px}
+.gDrawer a{display:block;color:#f2f2f2;text-decoration:none}
+.gDrawer>a{font-size:17px;font-weight:700;padding:16px 4px;border-bottom:1px solid #292929}
+@media(max-width:599px){.gNav{height:58px;gap:8px}.gSearchForm{width:auto;flex:1;min-width:0;height:34px}.gSearchBtn{width:32px}.gMenuBtn{width:36px}}
+.gBrand{display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;flex:0 0 auto;min-width:0;text-decoration:none!important;line-height:0}
+.gBrandImage{display:block;width:132px;height:auto;max-width:none}
+.gNav{height:58px!important;gap:8px!important}
+@media(max-width:599px){.gNav{height:56px!important;gap:8px!important}.gBrandImage{width:132px}.gSearchForm{height:33px!important}}
+@media(max-width:374px){.gBrandImage{width:118px}}
+.gBrand{gap:4px!important;line-height:1!important}
+.gBrandImage{width:33px!important;height:33px!important;object-fit:contain!important;flex:none}
+.gBrandWord{color:#f2dfbb;font:600 22px/1 Georgia,"Times New Roman",serif;letter-spacing:-.045em;white-space:nowrap}
+@media(max-width:374px){.gBrandImage{width:29px!important;height:29px!important}.gBrandWord{font-size:17px}}</style>
+<link rel="preload" href="data/movie-map.json" as="fetch" crossorigin>
+</head><body class="mapPage"><link rel="stylesheet" href="assets/desktop-common.css?v=20261227-ds" media="(min-width:900px)"><link rel="stylesheet" href="assets/desktop-layout.css?v=20261227-ds"><link rel="stylesheet" href="assets/global-search.css?v=20261228-touch"><link rel="stylesheet" href="assets/movie-map.css?v=20261228"><header class="gTop"><div class="wrap gNav">
+ <a class="gBrand" href="index.html" aria-label="Cinelva"><img class="gBrandImage" srcset="assets/cinelva-icon-128.png?v=20261201-icon 128w" sizes="36px" src="assets/cinelva-icon.png?v=20261201-icon" alt=""><span class="gBrandWord">Cinelva</span></a>
+ <form class="gSearchForm" action="search.html" method="get">
+  <input class="gSearch" name="search" type="search" placeholder="映画・監督・俳優" autocomplete="off" aria-label="作品・監督・キャストを検索">
+  <button class="gSearchBtn" type="submit" aria-label="検索">⌕</button>
+ </form>
+ <button class="gMenuBtn" id="gMenuBtn" aria-label="メニュー"><span class="gMenuLines" aria-hidden="true"></span></button>
+</div></header>
+<div class="gDrawerMask" id="gDrawerMask"></div>
+<aside class="gDrawer" id="gDrawer">
+ <div class="gDrawerHead"><a class="gBrand" href="index.html" aria-label="Cinelva"><img class="gBrandImage" srcset="assets/cinelva-icon-128.png?v=20261201-icon 128w" sizes="36px" src="assets/cinelva-icon.png?v=20261201-icon" alt=""><span class="gBrandWord">Cinelva</span></a><button class="gDrawerClose" id="gDrawerClose" aria-label="閉じる">×</button></div>
+  <div class="gDrawerGroup">見つける</div>
+ <a href="index.html">カレンダー</a>
+ <a href="discover.html">映画作品を探す</a>
+ <a href="theaters.html">映画館を探す</a>
+ <a href="experience.html">上映方式ガイド</a>
+ <a href="rankings.html">ランキング</a>
+ <a href="movie-map.html">映画の舞台マップ</a>
+ <div class="gDrawerGroup">記録する</div>
+ <a href="my-cinelva/">鑑賞記録</a>
+ <a href="my-best10.html">My Best 10</a>
+ <div class="gDrawerGroup">楽しむ</div>
+ <a href="specials.html">クイズ・診断</a>
+ <a href="feedback.html">ご意見・ご要望</a>
+</aside><main class="mapMain" id="movieMap"><h1>映画の舞台マップ</h1>
+<div class="mapCanvas" id="mapCanvas"></div>
+<div class="mapTop"><form class="mapFind" id="mapFind" role="search"><input id="mapQuery" type="search" placeholder="作品名・場所" autocomplete="off" enterkeyhint="search" aria-label="作品名・場所で探す" aria-controls="mapHits"><button type="button" class="mapClear" id="mapClear" aria-label="消す" hidden>×</button><ul class="mapHits" id="mapHits" hidden></ul></form>
+<div class="mapKinds" id="mapKinds" role="group" aria-label="表示する作品"><button type="button" data-kind="all" aria-pressed="true">すべて</button><button type="button" data-kind="seen" aria-pressed="false">観た</button><button type="button" data-kind="want" aria-pressed="false">観たい</button></div></div>
+<p class="mapState" id="mapState" role="status" hidden></p>
+<section class="mapSheet" id="mapSheet" aria-labelledby="sheetName" hidden><div class="sheetHead"><div class="sheetTitle"><h2 id="sheetName"></h2><p id="sheetNote"></p></div><button type="button" class="sheetClose" id="sheetClose" aria-label="閉じる">×</button></div><div class="sheetBody" id="sheetBody"></div><p class="sheetLegal">This product uses the TMDB API but is not endorsed or certified by TMDB.</p></section>
+<p class="mapCredit"><a href="credits.html">データの出典：TMDB、Wikidata</a></p>
+</main>
+<script src="js/cinelva-library-records.js?v=20261228-times"></script><script src="js/cinelva-quick-rate.js?v=20261228-android"></script><script src="js/cinelva-movie-map.js?v=20261228"></script><script src="js/cinelva-rail-nav.js?v=20261223" defer></script>
+<script>(()=>{const b=document.getElementById("gMenuBtn"),d=document.getElementById("gDrawer"),m=document.getElementById("gDrawerMask"),x=document.getElementById("gDrawerClose");if(!b||!d||!m)return;const o=()=>{d.classList.add("show");m.classList.add("show")},c=()=>{d.classList.remove("show");m.classList.remove("show")};b.onclick=o;m.onclick=c;if(x)x.onclick=c})();</script></body></html>

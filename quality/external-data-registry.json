@@ -190,6 +190,26 @@
       "count_field": "movies"
     },
     {
+      "id": "movie-settings",
+      "category": "movie-settings",
+      "status": "manual",
+      "dataset": "data/movie-map.json",
+      "generated_at_field": "generated_at",
+      "max_age_hours": 8760,
+      "freshness_enforced": false,
+      "source": "Wikidata narrative location (P840), CC0",
+      "source_url": "https://www.wikidata.org/wiki/Property:P840",
+      "acquisition": "manual workflow; Wikidata Query Service, sequential requests",
+      "coverage": "films in the local catalogue whose story setting is recorded in Wikidata with coordinates; not every film",
+      "workflow": ".github/workflows/build-movie-map.yml",
+      "trigger": "manual",
+      "ui_routes": [
+        "movie-map.html"
+      ],
+      "name": "映画の舞台",
+      "count_field": "places"
+    },
+    {
       "id": "awards",
       "category": "awards",
       "status": "manual",

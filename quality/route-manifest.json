@@ -105,6 +105,18 @@
       ]
     },
     {
+      "path": "movie-map.html",
+      "surface": "public",
+      "purpose": "map of the places where film stories are set",
+      "data_owner": "Wikidata narrative locations (data/movie-map.json)",
+      "count_contract": "films set in the selected place",
+      "primary_cta": "open a place and pick a film",
+      "source_refs": [
+        "wikidata",
+        "tmdb"
+      ]
+    },
+    {
       "path": "theaters.html",
       "surface": "public",
       "purpose": "theater directory and schedules",

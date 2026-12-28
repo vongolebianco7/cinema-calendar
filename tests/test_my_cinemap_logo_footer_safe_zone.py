@@ -30,5 +30,5 @@ def test_cache_bump_script_updates_the_full_my_cinemap_script_chain():
     bump = read("scripts/bump_my_cinemap_cache.py")
 
     assert "my-cinemap-art.js?v=20261228-android" in bump
-    assert "my-cinemap-art-direction.js?v=20261228-perf" in bump
-    assert "my-cinemap-cinema-templates.js?v=20261228-perf" in bump
+    assert "my-cinemap-art-direction.js?v=20261228-android" in bump
+    assert "my-cinemap-cinema-templates.js?v=20261228-android" in bump

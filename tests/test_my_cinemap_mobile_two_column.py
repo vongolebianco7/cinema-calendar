@@ -9,4 +9,4 @@ class ShareImageMobileTests(unittest.TestCase):
         self.assertIn('@media(max-width:599px)', page)
         self.assertIn('.layout{grid-template-columns:1fr}', page)
         self.assertIn('id="saveDialog"', page)
-        self.assertIn('iPhoneでは画像を長押し', page)
+        self.assertIn('画像を長押しして保存', page)

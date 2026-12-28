@@ -100,16 +100,14 @@
 
     /* ---------- 地図 ---------- */
     const palette = () => (doc.documentElement.dataset.theme === 'light'
-      ? { water: '#d3dce3', land: '#ffffff', border: '#b4bcc4', state: '#d8dde2', dot: '#1c1d1f', ring: '#ffffff', sky: '#ffffff' }
+      ? { water: '#a9d2ee', land: '#ffffff', border: '#b4bcc4', state: '#d8dde2', dot: '#1c1d1f', ring: '#ffffff', sky: '#ffffff' }
       : { water: '#101418', land: '#2a2f36', border: '#56606b', state: '#3a4149', dot: '#f2f2f2', ring: '#101418', sky: '#0a0a0a' });
     const feature = geometry => ({ type: 'Feature', properties: {}, geometry });
     const collection = part => ({ type: 'FeatureCollection', features: (part?.geometries || []).map(feature) });
     const empty = { type: 'FeatureCollection', features: [] };
     /* From afar the globe is NASA's Blue Marble photograph; on the way in the drawn map takes over and only a tint of terrain stays. */
-    /* Two trial looks, chosen with ?look=light or ?look=tower. */
-    const look = new URL(root.location.href).searchParams.get('look') || '';
-    const PHOTO_LAYER = { id: 'photo', type: 'raster', source: 'photo', paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 3.8, 1, 5, 0.6, 6, 0.3, 10, 0.22], 'raster-fade-duration': 200, ...(look === 'light' ? { 'raster-brightness-max': 0.34, 'raster-saturation': -0.35, 'raster-contrast': 0.1, 'raster-opacity': 1 } : {}) } };
-    const photo = () => ({ type: 'raster', tiles: [at('assets/map/globe/') + '{z}/{x}/{y}.webp?v=1'], tileSize: 256, maxzoom: 3 });
+    const PHOTO_LAYER = { id: 'photo', type: 'raster', source: 'photo', paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 3.8, 1, 5, 0.75, 6.5, 0.4, 10, 0.25], 'raster-fade-duration': 200 } };
+    const photo = () => ({ type: 'raster', tiles: [at('assets/map/globe/') + '{z}/{x}/{y}.webp?v=2'], tileSize: 256, maxzoom: 3 });
     const sky = () => ({ 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 4, 0.8, 6, 0] });
     function style(base) {
       const c = palette(), geo = d => ({ type: 'geojson', data: d, tolerance: 0.2 });
@@ -158,16 +156,16 @@
     /* ---------- ピン ----------
        Every pin is painted on one canvas in step with the map, so hundreds can stand on the globe at once.
        The named ones also get an invisible button, for keyboards and screen readers. */
-    const COLOURS = { all: ['#ff8a80', '#d7263d', '#6d0a1c'], seen: ['#fff0c2', '#dfae45', '#6f4c10'], want: ['#bfe2ff', '#2f8fe8', '#0b3a6b'] };
-    const heads = {};
-    function headSprite(kind) {
-      if (heads[kind]) return heads[kind];
-      const c = doc.createElement('canvas'), pen = c.getContext('2d'), [light, body, dark] = COLOURS[kind]; c.width = c.height = 96;
-      const ball = pen.createRadialGradient(36, 32, 4, 48, 48, 46); ball.addColorStop(0, light); ball.addColorStop(0.4, body); ball.addColorStop(1, dark);
-      pen.fillStyle = ball; pen.beginPath(); pen.arc(48, 48, 45, 0, 7); pen.fill();
-      const shine = pen.createRadialGradient(34, 28, 0, 34, 28, 16); shine.addColorStop(0, 'rgba(255,255,255,.95)'); shine.addColorStop(1, 'rgba(255,255,255,0)');
-      pen.fillStyle = shine; pen.beginPath(); pen.arc(34, 28, 16, 0, 7); pen.fill();
-      return (heads[kind] = c);
+    const GLOW = { all: '255,122,20', seen: '255,186,0', want: '30,140,255' };
+    const hue = () => GLOW[state.film === null ? state.kind : 'all'];
+    const lamps = {};
+    /* A lamp has to read on a sunlit Earth: a white heart, a full-coloured body and a wide soft glow. */
+    function lamp() {
+      const rgb = hue(); if (lamps[rgb]) return lamps[rgb];
+      const c = doc.createElement('canvas'), pen = c.getContext('2d'), g = pen.createRadialGradient(64, 64, 0, 64, 64, 64); c.width = c.height = 128;
+      g.addColorStop(0, '#fff'); g.addColorStop(0.13, '#fffbe9'); g.addColorStop(0.21, `rgba(${rgb},1)`); g.addColorStop(0.32, `rgba(${rgb},.55)`); g.addColorStop(0.6, `rgba(${rgb},.16)`); g.addColorStop(1, `rgba(${rgb},0)`);
+      pen.fillStyle = g; pen.fillRect(0, 0, 128, 128);
+      return (lamps[rgb] = c);
     }
     /* ---------- ポスターの看板 ----------
        The fullest towns in view carry a poster on their pin. It stands on the globe, turns with the ground it is
@@ -184,8 +182,7 @@
     /* Where the sign stands: the foot is the town, the pole leans with the pin, the card hangs from its head. */
     function signAt(s) {
       const { w, h } = signSize(s), dx = s.head.x - s.bx, dy = s.head.y - s.by, tilt = Math.max(-0.5, Math.min(0.5, Math.atan2(dx, -dy)));
-      if (look === 'tower') { const tw = wide.matches ? 34 : 29, th = floorsOf(s) * tw * 1.36, x = s.bx + Math.sin(tilt) * th / 2, y = s.by - Math.cos(tilt) * th / 2; return { w: tw, h: th, tilt, cx: x, cy: y, box: [Math.min(x - tw / 2 - 5, s.bx - (s.half || 0)), y - th / 2 - 10, Math.max(x + tw / 2 + 18, s.bx + (s.half || 0)), s.by + 22] }; }
-      const pole = look === 'light' ? 30 : 14, cx = s.bx + Math.sin(tilt) * (pole + h / 2), cy = s.by - Math.cos(tilt) * (pole + h / 2);
+      const pole = 30, cx = s.bx + Math.sin(tilt) * (pole + h / 2), cy = s.by - Math.cos(tilt) * (pole + h / 2);
       return { w, h, tilt, cx, cy, box: [Math.min(cx - w / 2 - 5, s.bx - (s.half || 0)), cy - h / 2 - 8, Math.max(cx + w / 2 + 5, s.bx + (s.half || 0)), s.by + 22] };
     }
     const moving = () => { const now = performance.now(); return [...signs.values()].some(g => now - g.up < 520 || g.turn && now - g.turn < 700); };
@@ -202,78 +199,28 @@
       const go = () => { g.from = g.at; g.at = next; g.turn = performance.now(); animate(); }, image = print(g.reel[next]);
       if (image.ready) go(); else image.addEventListener('load', go, { once: true });
     }
-    const lamp = (() => { const c = doc.createElement('canvas'); c.width = c.height = 64; const p = c.getContext('2d'), g = p.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,250,235,1)'); g.addColorStop(0.12, 'rgba(255,224,160,.9)'); g.addColorStop(0.35, 'rgba(255,170,70,.32)'); g.addColorStop(1, 'rgba(255,120,20,0)'); p.fillStyle = g; p.fillRect(0, 0, 64, 64); return c; })();
     const grown = (s, g) => { const t = calm ? 1 : Math.min(1, (performance.now() - g.up) / 500); return 1 - (1 - t) ** 3; };
     function paintLights(pen, order) {
-      pen.globalCompositeOperation = 'lighter';
-      for (const s of order) { const size = 5 + 20 * Math.min(1, Math.log10(s.row.films.length + 1) / 3); pen.globalAlpha = 0.95; pen.drawImage(lamp, s.bx - size, s.by - size * 0.8, size * 2, size * 1.6); }
-      pen.globalAlpha = 1; pen.globalCompositeOperation = 'source-over';
+      const glow = lamp();
+      for (const s of order) { const size = (6 + 14 * Math.min(1, Math.log10(s.row.films.length + 1) / 3)) * (s.row.index === selected ? 1.8 : 1), flat = 1 - 0.35 * Math.min(1, s.away / 80); pen.drawImage(glow, s.bx - size, s.by - size * flat, size * 2, size * 2 * flat); }
     }
     function paintBeam(pen, s, g) {
       const rise = grown(s, g), { w, h, tilt } = signAt(s), gap = 30, t = performance.now(), big = s.row.index === selected ? 1.18 : 1;
       const phase = g.turn && t - g.turn < 700 ? (t - g.turn) / 700 : 1, path = g.reel[phase < 0.5 ? g.from : g.at], image = print(path);
       pen.save(); pen.translate(s.bx, s.by); pen.rotate(tilt); pen.scale(big, big);
       const top = -(gap + h) * rise - 26 * rise;
-      pen.globalCompositeOperation = 'lighter';
-      const beam = pen.createLinearGradient(0, 0, 0, top); beam.addColorStop(0, 'rgba(255,236,190,.85)'); beam.addColorStop(0.3, 'rgba(255,214,140,.34)'); beam.addColorStop(1, 'rgba(255,200,120,0)');
+      const rgb = hue(), beam = pen.createLinearGradient(0, 0, 0, top);
+      beam.addColorStop(0, 'rgba(255,255,255,1)'); beam.addColorStop(0.12, 'rgba(255,248,215,.92)'); beam.addColorStop(0.4, 'rgba(255,240,190,.5)'); beam.addColorStop(1, 'rgba(255,240,190,0)');
+      pen.drawImage(lamp(), -30, -24, 60, 48);
       pen.fillStyle = beam;
-      for (const spread of [0.5, 0.68, 0.86]) { pen.globalAlpha = 0.5; pen.beginPath(); pen.moveTo(-1.5, 0); pen.lineTo(1.5, 0); pen.lineTo(w * spread, top); pen.lineTo(-w * spread, top); pen.fill(); }
-      pen.globalAlpha = 1; pen.drawImage(lamp, -26, -21, 52, 42);
-      pen.globalCompositeOperation = 'source-over';
+      for (const spread of [0.5, 0.68, 0.86]) { pen.globalAlpha = 0.6; pen.beginPath(); pen.moveTo(-2, 0); pen.lineTo(2, 0); pen.lineTo(w * spread, top); pen.lineTo(-w * spread, top); pen.fill(); }
+      pen.globalAlpha = 1;
       const y = -(gap + h) * rise;
       pen.globalAlpha = rise * (phase < 1 ? Math.abs(1 - 2 * phase) : 1);
-      pen.shadowColor = 'rgba(255,205,120,.9)'; pen.shadowBlur = 16 * Math.min(root.devicePixelRatio || 1, 2);
-      pen.fillStyle = '#1a1a1c'; pen.fillRect(-w / 2, y, w, h); pen.shadowBlur = 0;
+      pen.shadowColor = `rgba(${rgb},.9)`; pen.shadowBlur = 16 * Math.min(root.devicePixelRatio || 1, 2);
+      pen.fillStyle = '#fffdf6'; pen.fillRect(-w / 2 - 1.5, y - 1.5, w + 3, h + 3); pen.shadowBlur = 0;
+      if (!image.ready) { pen.fillStyle = '#23262c'; pen.fillRect(-w / 2, y, w, h); }
       if (image.ready) pen.drawImage(image, -w / 2, y, w, h);
-      const wash = pen.createLinearGradient(0, y + h, 0, y); wash.addColorStop(0, 'rgba(255,226,160,.42)'); wash.addColorStop(0.5, 'rgba(255,226,160,0)'); pen.fillStyle = wash; pen.fillRect(-w / 2, y, w, h);
-      pen.restore();
-    }
-    const floorsOf = s => 1 + Math.min(4, Math.floor(Math.log10(s.row.films.length + 1) * 1.45));
-    function paintTower(pen, s, g) {
-      const rise = grown(s, g), { tilt } = signAt(s), w = wide.matches ? 34 : 29, floor = w * 1.36, floors = floorsOf(s), depth = w * 0.42, up = w * 0.2, big = s.row.index === selected ? 1.18 : 1, tall = floors * floor * rise;
-      pen.save(); pen.translate(s.bx, s.by); pen.scale(big, big);
-      if (s.away < 50) { pen.fillStyle = 'rgba(0,0,0,.28)'; pen.beginPath(); pen.moveTo(-w / 2, 0); pen.lineTo(w / 2 + depth, -up); pen.lineTo(w / 2 + depth + tall * 0.5, tall * 0.14 - up); pen.lineTo(tall * 0.5 - w / 2, tall * 0.14); pen.fill(); }
-      pen.rotate(tilt);
-      const x = -w / 2;
-      pen.save(); pen.beginPath(); pen.rect(x - 1, -tall, w + depth + 2, tall + 1); pen.rect(x - 1, -tall - up, w + depth + 2, up + 1); pen.clip();
-      for (let i = 0; i < floors; i++) {
-        const image = print(g.reel[(g.at + i) % g.reel.length]), y = -(i + 1) * floor * (tall / (floors * floor) || 0) , fh = tall / floors;
-        if (image.ready) { pen.drawImage(image, 0, 0, image.width, image.height * 0.907, x, y, w, fh); pen.save(); pen.transform(1, -up / depth, 0, 1, x + w, y); pen.drawImage(image, 0, 0, image.width, image.height * 0.907, 0, 0, depth, fh); pen.restore(); }
-        else { pen.fillStyle = '#2a2d33'; pen.fillRect(x, y, w, fh); }
-        pen.fillStyle = 'rgba(245,240,228,.9)'; pen.fillRect(x, y, w, 1.4);
-      }
-      pen.restore();
-      pen.fillStyle = 'rgba(4,8,18,.58)'; pen.beginPath(); pen.moveTo(x + w, 0); pen.lineTo(x + w + depth, -up); pen.lineTo(x + w + depth, -tall - up); pen.lineTo(x + w, -tall); pen.fill();
-      const roof = pen.createLinearGradient(x, 0, x + w + depth, 0); roof.addColorStop(0, '#f6f1e6'); roof.addColorStop(1, '#b9b2a4'); pen.fillStyle = roof;
-      pen.beginPath(); pen.moveTo(x, -tall); pen.lineTo(x + depth, -tall - up); pen.lineTo(x + w + depth, -tall - up); pen.lineTo(x + w, -tall); pen.fill();
-      const face = pen.createLinearGradient(x, -tall, x + w, 0); face.addColorStop(0, 'rgba(255,255,255,.22)'); face.addColorStop(0.4, 'rgba(255,255,255,0)'); face.addColorStop(1, 'rgba(0,0,0,.3)'); pen.fillStyle = face; pen.fillRect(x, -tall, w, tall);
-      pen.restore();
-    }
-    function paintHuts(pen, order) {
-      for (const s of order) {
-        const n = Math.min(1, Math.log10(s.row.films.length + 1) / 2), w = 3.5 + 2.5 * n, tall = 5 + 20 * n, tilt = Math.max(-0.6, Math.min(0.6, Math.atan2(s.head.x - s.bx, s.by - s.head.y)));
-        pen.save(); pen.translate(s.bx, s.by); pen.rotate(tilt); pen.fillStyle = '#f3ead6'; pen.fillRect(-w / 2, -tall, w, tall); pen.fillStyle = '#8f8674'; pen.fillRect(w / 2, -tall, w * 0.45, tall); pen.fillStyle = '#ffffff'; pen.fillRect(-w / 2, -tall - 1, w * 1.45, 1.2); pen.restore();
-      }
-    }
-    function paintSign(pen, s, g) {
-      const t = performance.now(), grow = calm ? 1 : Math.min(1, (t - g.up) / 300), rise = 1 - (1 - grow) ** 3, { w, h, tilt } = signAt(s), big = s.row.index === selected ? 1.18 : 1;
-      const phase = g.turn && t - g.turn < 700 ? (t - g.turn) / 700 : 1, ease = phase < 0.5 ? 2 * phase * phase : 1 - (2 - 2 * phase) ** 2 / 2;
-      const face = Math.cos(ease * Math.PI), image = print(g.reel[phase < 1 && ease < 0.5 ? g.from : g.at]), wide1 = Math.max(0.04, Math.abs(face)) * w;
-      pen.save(); pen.translate(s.bx, s.by); pen.scale(big * rise, big * rise);
-      // Its shadow falls on the ground, away from the sun.
-      const near = Math.max(0, 1 - s.away / 55);
-      if (near) { pen.save(); pen.transform(1, 0.1, -0.7, 0.32, 0, 0); pen.fillStyle = `rgba(0,0,0,${0.3 * near})`; pen.fillRect(-wide1 / 2, -14 - h, wide1, h); pen.fillRect(-1, -14, 2, 14); pen.restore(); }
-      pen.rotate(tilt);
-      const metal = pen.createLinearGradient(-1.6, 0, 1.6, 0); metal.addColorStop(0, '#8d949c'); metal.addColorStop(0.4, '#ffffff'); metal.addColorStop(1, '#7a8188');
-      pen.fillStyle = metal; pen.fillRect(-1.3, -16 - h, 2.6, 16 + h);
-      const x = -wide1 / 2, y = -14 - h;
-      pen.fillStyle = '#f7f7f5'; pen.fillRect(x - 1.5, y - 1.5, wide1 + 3, h + 3);
-      if (image.ready) pen.drawImage(image, x, y, wide1, h); else { pen.fillStyle = '#23262c'; pen.fillRect(x, y, wide1, h); }
-      // The card catches less light as it turns side-on.
-      if (Math.abs(face) < 1) { pen.fillStyle = `rgba(0,0,0,${(1 - Math.abs(face)) * 0.55})`; pen.fillRect(x, y, wide1, h); }
-      const gloss = pen.createLinearGradient(x, y, x + wide1, y + h); gloss.addColorStop(0, 'rgba(255,255,255,.2)'); gloss.addColorStop(0.35, 'rgba(255,255,255,0)'); gloss.addColorStop(1, 'rgba(0,0,0,.16)');
-      pen.fillStyle = gloss; pen.fillRect(x, y, wide1, h);
-      pen.drawImage(headSprite(state.film === null ? state.kind : 'all'), -4.5, y - 9, 9, 9);
       pen.restore();
     }
     let spots = [], named = new Set(), view = null;
@@ -301,37 +248,29 @@
       const pen = canvas.getContext('2d'); pen.setTransform(ratio, 0, 0, ratio, 0, 0); pen.clearRect(0, 0, w, h);
       const far = Math.max(0, Math.min(1, (4.4 - zoom) / 1.2));
       if (far) {
-        // Sunlight from the upper left, night falling on the other side, and a thin blue atmosphere.
+        // Sunlight from the upper left, a little shade on the other side, and a thin blue atmosphere.
         pen.globalAlpha = far;
         const night = pen.createRadialGradient(c.x - g.edge * 0.45, c.y - g.edge * 0.5, g.edge * 0.5, c.x - g.edge * 0.2, c.y - g.edge * 0.22, g.edge * 1.32);
-        night.addColorStop(0, 'rgba(2,6,16,0)'); night.addColorStop(0.55, 'rgba(2,6,16,.18)'); night.addColorStop(1, 'rgba(2,6,16,.82)');
+        night.addColorStop(0, 'rgba(2,6,16,0)'); night.addColorStop(0.6, 'rgba(8,30,70,.04)'); night.addColorStop(1, 'rgba(8,30,70,.26)');
         pen.fillStyle = night; pen.beginPath(); pen.arc(c.x, c.y, g.edge, 0, 7); pen.fill();
         const air = pen.createRadialGradient(c.x, c.y, g.edge * 0.94, c.x, c.y, g.edge * 1.09);
         air.addColorStop(0, 'rgba(110,175,255,0)'); air.addColorStop(0.38, 'rgba(130,190,255,.5)'); air.addColorStop(0.46, 'rgba(110,175,255,.3)'); air.addColorStop(1, 'rgba(80,140,255,0)');
         pen.fillStyle = air; pen.beginPath(); pen.arc(c.x, c.y, g.edge * 1.09, 0, Math.PI * 2); pen.moveTo(c.x + g.edge * 0.94, c.y); pen.arc(c.x, c.y, g.edge * 0.94, 0, Math.PI * 2, true); pen.fill();
         pen.globalAlpha = 1;
       }
-      const sprite = headSprite(state.film === null ? state.kind : 'all'), order = spots.filter(s => !s.country && !signs.has(s.row.index)).sort((a, b) => a.by - b.by || a.row.index - b.row.index);
+      const order = spots.filter(s => !s.country && !signs.has(s.row.index)).sort((a, b) => a.by - b.by || a.row.index - b.row.index);
       const on = order.findIndex(s => s.row.index === selected); if (on >= 0) order.push(...order.splice(on, 1));
-      pen.lineCap = 'round';
-      if (look === 'light') paintLights(pen, order);
-      else if (look === 'tower') paintHuts(pen, order);
-      else for (const { bx, by, head, row } of order) {
-        const big = row.index === selected ? 1.7 : 1, hx = bx + (head.x - bx) * big, hy = by + (head.y - by) * big, r = head.r * big;
-        pen.strokeStyle = 'rgba(0,0,0,.38)'; pen.lineWidth = Math.max(1.4, r * 0.5); pen.beginPath(); pen.moveTo(bx, by); pen.lineTo(bx + head.height * 0.55 * big, by + head.height * 0.16 * big); pen.stroke();
-        pen.strokeStyle = '#e9edf2'; pen.lineWidth = Math.max(1, r * 0.26); pen.beginPath(); pen.moveTo(bx, by); pen.lineTo(hx, hy); pen.stroke();
-        pen.drawImage(sprite, hx - r, hy - r, r * 2, r * 2);
-      }
+      paintLights(pen, order);
       const standing = spots.filter(s => signs.has(s.row.index)).sort((a, b) => a.by - b.by);
-      for (const s of standing) (look === 'light' ? paintBeam : look === 'tower' ? paintTower : paintSign)(pen, s, signs.get(s.row.index));
+      for (const s of standing) paintBeam(pen, s, signs.get(s.row.index));
       pen.textAlign = 'center'; pen.textBaseline = 'middle'; pen.lineJoin = 'round';
-      const light = doc.documentElement.dataset.theme === 'light' && zoom >= 4.6;
+      const light = doc.documentElement.dataset.theme === 'light';
       for (const s of spots) {
         if (!named.has(s.row.index)) continue;
         const at = labelAt(s), text = placeName(s.row.place);
         pen.font = s.country ? '600 12px -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif' : '700 13px -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif';
         pen.strokeStyle = light ? 'rgba(255,255,255,.92)' : 'rgba(0,6,18,.78)'; pen.lineWidth = 3.5; pen.strokeText(text, at.x, at.y);
-        pen.fillStyle = light ? (s.country ? '#4a5058' : '#1c1d1f') : (s.country ? '#c9d6e6' : '#ffffff'); pen.fillText(text, at.x, at.y);
+        pen.fillStyle = light ? (s.country ? '#3d4650' : '#1c1d1f') : (s.country ? '#c9d6e6' : '#ffffff'); pen.fillText(text, at.x, at.y);
       }
     }
     const labelAt = s => (s.country ? { x: s.bx, y: s.by } : signs.has(s.row.index) ? { x: s.bx, y: s.by + 12 } : { x: s.head.x, y: s.head.y - s.head.r * (s.row.index === selected ? 1.7 : 1) - (s.row.index === selected ? 24 : 10) });

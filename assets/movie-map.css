@@ -6,8 +6,10 @@ html body.mapPage{margin:0;height:100dvh;overflow:hidden;display:flex;flex-direc
 .mapPage main.mapMain{position:relative;flex:1;min-height:0;width:100%;max-width:none;margin:0;padding:0;overflow:hidden;background:var(--bg)}
 .mapCanvas{position:absolute!important;inset:0;overflow:hidden;-webkit-tap-highlight-color:transparent}
 .mapStars{position:absolute;inset:0;width:100%;height:100%}
-/* Behind the photographed globe is space in both themes; names on it are light with a dark edge. */
+/* Behind the photographed globe: daytime sky in the light theme, space in the dark one. */
 .mapPage main.isFar{background:#05070b}
+html[data-theme=light] .mapPage main.isFar{background:linear-gradient(#a9d3f7,#dceefc 60%,#fff)}
+html[data-theme=light] .mapStars{display:none}
 html body .isFar .mapKinds button[aria-pressed="true"]:not(#_){border-color:#fff!important}
 .mapCanvas canvas{position:absolute;left:0;top:0;outline:0}
 .mapCanvas .maplibregl-canvas-container{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}

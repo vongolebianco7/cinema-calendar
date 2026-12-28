@@ -36,5 +36,15 @@ def cut(picture):
                 level.crop((x * TILE, y * TILE, (x + 1) * TILE, (y + 1) * TILE)).save(OUT / str(z) / str(x) / f'{y}.webp', quality=72, method=6)
 
 
-day = np.asarray(Image.open(sys.argv[1]).convert('RGB').resize((4096, 2048))).astype('float32')
-cut(255 * (day / 255) ** .8)
+def daylight(picture):
+    """Brighten the photo to full day: open the shadows, deepen the colours and turn the near-black sea blue."""
+    light = (picture / 255) ** .5
+    grey = light.mean(axis=2, keepdims=True)
+    light = np.clip(grey + (light - grey) * 1.25, 0, 1)
+    red, green, blue = (picture[..., n] for n in range(3))
+    sea = np.clip((blue - np.maximum(red, green * .9) - 2) / 9, 0, 1)[..., None] * np.clip((150 - red) / 60, 0, 1)[..., None]
+    water = np.array([.30, .60, .86]) * (.72 + .55 * grey)
+    return 255 * np.clip(light * (1 - .78 * sea) + water * .78 * sea, 0, 1)
+
+
+cut(daylight(np.asarray(Image.open(sys.argv[1]).convert('RGB').resize((4096, 2048))).astype('float32')))

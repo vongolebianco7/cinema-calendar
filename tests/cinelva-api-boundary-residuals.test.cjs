@@ -17,7 +17,7 @@ function loadRoute(file, fetcher, timeoutFactory = AbortSignal.timeout) {
     .replace(/^import .*?;\s*$/gm, '')
     .replace(/^export const dynamic\s*=.*?;\s*$/gm, '')
     .replaceAll('export async function ', 'async function ');
-  const context = {
+  const context = {...require('./helpers/ja-title.cjs'),PersonNameJa:require('../js/cinelva-person-name-ja.js'),
     Request, Response, Headers, URL, URLSearchParams,
     AbortSignal: { timeout: timeoutFactory },
     Map, Set, Date, Number, String, JSON, console,

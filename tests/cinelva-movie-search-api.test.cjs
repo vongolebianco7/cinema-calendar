@@ -8,7 +8,7 @@ const {movieSnapshot} = require('../backend/lib/catalog-snapshot.cjs');
 function endpoint(fetch) {
  const source = fs.readFileSync(require.resolve('../backend/app/api/movies/route.ts'),'utf8')
   .replace(/^import .*;\n/gm,'').replace(/export /g,'');
- const context = {URL,AbortSignal,console,process:{env:{TMDB_API_KEY:'test-key'}},fetch,
+ const context = {...require('./helpers/ja-title.cjs'),PersonNameJa:require('../js/cinelva-person-name-ja.js'),URL,AbortSignal,console,process:{env:{TMDB_API_KEY:'test-key'}},fetch,
   searchMovies,movieSnapshot,readWithSnapshot:async(read)=>read(),
   prisma:{movie:{findMany:async()=>[]},$queryRaw:async()=>[]},
   json:body=>body,jaTitle:(_,title)=>title,readablePoster:p=>p||null,rateLimited:()=>null,options:()=>null};

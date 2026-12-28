@@ -27,7 +27,7 @@ OUT = ROOT / 'data/poster-swaps.json'
 VERSION = 1  # Raise it to ask about every film again.
 FULL_DAYS = 7
 POSTER = re.compile(r'/[\w-]{20,}\.(?:jpg|jpeg|png|webp)$', re.I)
-SKIP = {'en-catalog.json', 'best10-en.json', 'ja-titles.json', 'poster-ja.json', 'poster-swaps.json'}
+SKIP = {'en-catalog.json', 'best10-en.json', 'ja-titles.json', 'poster-ja.json', 'poster-swaps.json', 'title-literal.json'}
 BLANK_SHARE = 0.75
 
 

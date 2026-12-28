@@ -6,8 +6,10 @@ html body.mapPage{margin:0;height:100dvh;overflow:hidden;display:flex;flex-direc
 .mapPage main.mapMain{position:relative;flex:1;min-height:0;width:100%;max-width:none;margin:0;padding:0;overflow:hidden;background:var(--bg)}
 .mapCanvas{position:absolute!important;inset:0;overflow:hidden;-webkit-tap-highlight-color:transparent}
 .mapStars{position:absolute;inset:0;width:100%;height:100%}
-/* Behind the photographed globe is space in both themes; names on it are light with a dark edge. */
+/* Behind the photographed globe: daytime sky in the light theme, space in the dark one. */
 .mapPage main.isFar{background:#05070b}
+html[data-theme=light] .mapPage main.isFar{background:linear-gradient(#a9d3f7,#dceefc 60%,#fff)}
+html[data-theme=light] .mapStars{display:none}
 html body .isFar .mapKinds button[aria-pressed="true"]:not(#_){border-color:#fff!important}
 .mapCanvas canvas{position:absolute;left:0;top:0;outline:0}
 .mapCanvas .maplibregl-canvas-container{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
@@ -46,8 +48,8 @@ html body .mapPin:not(#_){display:block;width:44px;height:44px;padding:0;border:
 /* 小さな映画館: 明るい画面でも客席は暗い */
 .theater{position:relative;overflow:hidden;margin:-12px -16px 16px;padding:20px 16px 64px;background:#07080a;isolation:isolate}
 .thGlow{position:absolute;z-index:-1;inset:-20% -10%;background-position:center;background-size:cover;filter:blur(40px) saturate(1.3);opacity:.42;transition:background-image .7s;-webkit-mask-image:radial-gradient(closest-side,#000 40%,transparent);mask-image:radial-gradient(closest-side,#000 40%,transparent)}
-.thScreen{position:relative;display:block;width:min(100%,360px);margin:0 auto;aspect-ratio:1.9;overflow:hidden;border-radius:4px;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 0 40px rgba(255,255,255,.12);transform:perspective(600px) rotateX(-3deg)}
-.thFrame{position:absolute;inset:0;display:flex;align-items:center;gap:16px;padding:12px 16px;color:#fff;animation:thIn .7s ease}
+.thScreen{position:relative;display:block;width:min(100%,360px);margin:0 auto;aspect-ratio:1.9;border-radius:4px;background:#000;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 0 40px rgba(255,255,255,.12);perspective:900px}
+.thFrame{position:absolute;inset:0;overflow:hidden;border-radius:4px;background:#000;display:flex;align-items:center;gap:16px;padding:12px 16px;color:#fff}
 .thBack{position:absolute;inset:-16px;background-position:center 30%;background-size:cover;filter:blur(12px) brightness(.6) saturate(1.2)}
 .thPoster{position:relative;flex:0 0 31%;aspect-ratio:2/3;background:#15171b center/cover;border-radius:2px;box-shadow:0 4px 16px rgba(0,0,0,.5)}
 .thText{position:relative;min-width:0;display:grid;gap:4px}
@@ -60,7 +62,14 @@ html body .mapPin:not(#_){display:block;width:44px;height:44px;padding:0;border:
 .thSeats .who{fill:url(#thWho)}
 html body .thTurn:not(#_){position:absolute;top:50%;width:44px;height:64px;margin-top:-40px;border:0!important;background:transparent!important;color:#fff!important;font-size:28px;line-height:1;text-shadow:0 0 4px #000}
 .thPrev{left:0}.thNext{right:0}
-@keyframes thIn{from{opacity:0}to{opacity:1}}
+.pgHalf,.pgFace{position:absolute;inset:0}
+.pgLeft{clip-path:inset(0 50% 0 0)}
+.pgRight{clip-path:inset(0 0 0 50%)}
+.pgLeaf{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.pgFace{-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.pgBack{transform:rotateY(180deg)}
+.pgFace i{position:absolute;inset:0;background:linear-gradient(90deg,#000 20%,transparent 50%,#000 80%);opacity:0}
+.pgShade{position:absolute;inset:0;background:linear-gradient(90deg,transparent 50%,rgba(0,0,0,.8) 50%,transparent 96%);opacity:0}
 
 /* 場所・作品の一覧 */
 .mapSheet{position:absolute;z-index:5;left:0;right:0;bottom:0;height:60%;display:flex;flex-direction:column;background:var(--bg);color:var(--text);border-top:1px solid var(--line);border-radius:16px 16px 0 0;transform:translateY(0);transition:transform .24s ease;box-shadow:0 -4px 16px rgba(0,0,0,.24)}
@@ -95,4 +104,4 @@ html body .mapMore:not(#_){display:block;width:100%;min-height:48px;margin:16px 
  .mapPage.hasSheet .mapCredit{right:408px}
 }
 @media(hover:hover){html body .mapHits button:hover:not(#_){background:var(--panel2,#1a1c20)!important}}
-@media(prefers-reduced-motion:reduce){.thFrame{animation:none}.mapSheet,.mapCanvas .maplibregl-marker{transition:none}}
+@media(prefers-reduced-motion:reduce){.mapSheet,.mapCanvas .maplibregl-marker{transition:none}}

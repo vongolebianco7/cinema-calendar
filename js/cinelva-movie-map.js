@@ -32,6 +32,8 @@
     const radius = 512 * 2 ** zoom / (2 * Math.PI) / Math.cos(lat * Math.PI / 180), camera = 1.5 * height;
     return { radius, edge: camera * radius / Math.sqrt((radius + camera) ** 2 - radius ** 2), reach: Math.acos(radius / (radius + camera)) * 180 / Math.PI };
   }
+  /* How far from the middle a place may be before the Earth hides it, a little short of the very edge. */
+  const horizon = reach => reach * 0.985;
   /* Head of a pin stuck into the ground at x, y: it leans away from the middle of the globe and always stands up a little. */
   function pinHead(x, y, cx, cy, away, count) {
     const size = Math.min(1, Math.log10(count + 1) / 3), height = 11 + 25 * size, far = Math.hypot(x - cx, y - cy) || 1, lean = Math.sin(Math.min(90, away) * Math.PI / 180) * height;
@@ -98,14 +100,14 @@
 
     /* ---------- 地図 ---------- */
     const palette = () => (doc.documentElement.dataset.theme === 'light'
-      ? { water: '#d3dce3', land: '#ffffff', border: '#b4bcc4', state: '#d8dde2', dot: '#1c1d1f', ring: '#ffffff', sky: '#ffffff' }
+      ? { water: '#a9d2ee', land: '#ffffff', border: '#b4bcc4', state: '#d8dde2', dot: '#1c1d1f', ring: '#ffffff', sky: '#ffffff' }
       : { water: '#101418', land: '#2a2f36', border: '#56606b', state: '#3a4149', dot: '#f2f2f2', ring: '#101418', sky: '#0a0a0a' });
     const feature = geometry => ({ type: 'Feature', properties: {}, geometry });
     const collection = part => ({ type: 'FeatureCollection', features: (part?.geometries || []).map(feature) });
     const empty = { type: 'FeatureCollection', features: [] };
     /* From afar the globe is NASA's Blue Marble photograph; on the way in the drawn map takes over and only a tint of terrain stays. */
-    const PHOTO_LAYER = { id: 'photo', type: 'raster', source: 'photo', paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 3.8, 1, 5, 0.6, 6, 0.25, 7.5, 0], 'raster-fade-duration': 200 } };
-    const photo = () => ({ type: 'raster', tiles: [at('assets/map/globe/') + '{z}/{x}/{y}.webp?v=1'], tileSize: 256, maxzoom: 3 });
+    const PHOTO_LAYER = { id: 'photo', type: 'raster', source: 'photo', paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 3.8, 1, 5, 0.75, 6.5, 0.4, 10, 0.25], 'raster-fade-duration': 200 } };
+    const photo = () => ({ type: 'raster', tiles: [at('assets/map/globe/') + '{z}/{x}/{y}.webp?v=2'], tileSize: 256, maxzoom: 3 });
     const sky = () => ({ 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 4, 0.8, 6, 0] });
     function style(base) {
       const c = palette(), geo = d => ({ type: 'geojson', data: d, tolerance: 0.2 });
@@ -154,16 +156,16 @@
     /* ---------- ピン ----------
        Every pin is painted on one canvas in step with the map, so hundreds can stand on the globe at once.
        The named ones also get an invisible button, for keyboards and screen readers. */
-    const COLOURS = { all: ['#ff8a80', '#d7263d', '#6d0a1c'], seen: ['#fff0c2', '#dfae45', '#6f4c10'], want: ['#bfe2ff', '#2f8fe8', '#0b3a6b'] };
-    const heads = {};
-    function headSprite(kind) {
-      if (heads[kind]) return heads[kind];
-      const c = doc.createElement('canvas'), pen = c.getContext('2d'), [light, body, dark] = COLOURS[kind]; c.width = c.height = 96;
-      const ball = pen.createRadialGradient(36, 32, 4, 48, 48, 46); ball.addColorStop(0, light); ball.addColorStop(0.4, body); ball.addColorStop(1, dark);
-      pen.fillStyle = ball; pen.beginPath(); pen.arc(48, 48, 45, 0, 7); pen.fill();
-      const shine = pen.createRadialGradient(34, 28, 0, 34, 28, 16); shine.addColorStop(0, 'rgba(255,255,255,.95)'); shine.addColorStop(1, 'rgba(255,255,255,0)');
-      pen.fillStyle = shine; pen.beginPath(); pen.arc(34, 28, 16, 0, 7); pen.fill();
-      return (heads[kind] = c);
+    const GLOW = { all: '255,122,20', seen: '255,186,0', want: '30,140,255' };
+    const hue = () => GLOW[state.film === null ? state.kind : 'all'];
+    const lamps = {};
+    /* A lamp has to read on a sunlit Earth: a white heart, a full-coloured body and a wide soft glow. */
+    function lamp() {
+      const rgb = hue(); if (lamps[rgb]) return lamps[rgb];
+      const c = doc.createElement('canvas'), pen = c.getContext('2d'), g = pen.createRadialGradient(64, 64, 0, 64, 64, 64); c.width = c.height = 128;
+      g.addColorStop(0, '#fff'); g.addColorStop(0.13, '#fffbe9'); g.addColorStop(0.21, `rgba(${rgb},1)`); g.addColorStop(0.32, `rgba(${rgb},.55)`); g.addColorStop(0.6, `rgba(${rgb},.16)`); g.addColorStop(1, `rgba(${rgb},0)`);
+      pen.fillStyle = g; pen.fillRect(0, 0, 128, 128);
+      return (lamps[rgb] = c);
     }
     /* ---------- ポスターの看板 ----------
        The fullest towns in view carry a poster on their pin. It stands on the globe, turns with the ground it is
@@ -180,10 +182,10 @@
     /* Where the sign stands: the foot is the town, the pole leans with the pin, the card hangs from its head. */
     function signAt(s) {
       const { w, h } = signSize(s), dx = s.head.x - s.bx, dy = s.head.y - s.by, tilt = Math.max(-0.5, Math.min(0.5, Math.atan2(dx, -dy)));
-      const pole = 14, cx = s.bx + Math.sin(tilt) * (pole + h / 2), cy = s.by - Math.cos(tilt) * (pole + h / 2);
+      const pole = 30, cx = s.bx + Math.sin(tilt) * (pole + h / 2), cy = s.by - Math.cos(tilt) * (pole + h / 2);
       return { w, h, tilt, cx, cy, box: [Math.min(cx - w / 2 - 5, s.bx - (s.half || 0)), cy - h / 2 - 8, Math.max(cx + w / 2 + 5, s.bx + (s.half || 0)), s.by + 22] };
     }
-    const moving = () => { const now = performance.now(); return [...signs.values()].some(g => now - g.up < 320 || g.turn && now - g.turn < 700); };
+    const moving = () => { const now = performance.now(); return [...signs.values()].some(g => now - g.up < 520 || g.turn && now - g.turn < 700); };
     let ticking = 0;
     function animate() { if (!ticking) ticking = root.requestAnimationFrame(() => { ticking = 0; paint(); if (moving()) animate(); }); }
     function spinOne() {
@@ -197,36 +199,40 @@
       const go = () => { g.from = g.at; g.at = next; g.turn = performance.now(); animate(); }, image = print(g.reel[next]);
       if (image.ready) go(); else image.addEventListener('load', go, { once: true });
     }
-    function paintSign(pen, s, g) {
-      const t = performance.now(), grow = calm ? 1 : Math.min(1, (t - g.up) / 300), rise = 1 - (1 - grow) ** 3, { w, h, tilt } = signAt(s), big = s.row.index === selected ? 1.18 : 1;
-      const phase = g.turn && t - g.turn < 700 ? (t - g.turn) / 700 : 1, ease = phase < 0.5 ? 2 * phase * phase : 1 - (2 - 2 * phase) ** 2 / 2;
-      const face = Math.cos(ease * Math.PI), image = print(g.reel[phase < 1 && ease < 0.5 ? g.from : g.at]), wide1 = Math.max(0.04, Math.abs(face)) * w;
-      pen.save(); pen.translate(s.bx, s.by); pen.scale(big * rise, big * rise);
-      // Its shadow falls on the ground, away from the sun.
-      const near = Math.max(0, 1 - s.away / 55);
-      if (near) { pen.save(); pen.transform(1, 0.1, -0.7, 0.32, 0, 0); pen.fillStyle = `rgba(0,0,0,${0.3 * near})`; pen.fillRect(-wide1 / 2, -14 - h, wide1, h); pen.fillRect(-1, -14, 2, 14); pen.restore(); }
-      pen.rotate(tilt);
-      const metal = pen.createLinearGradient(-1.6, 0, 1.6, 0); metal.addColorStop(0, '#8d949c'); metal.addColorStop(0.4, '#ffffff'); metal.addColorStop(1, '#7a8188');
-      pen.fillStyle = metal; pen.fillRect(-1.3, -16 - h, 2.6, 16 + h);
-      const x = -wide1 / 2, y = -14 - h;
-      pen.fillStyle = '#f7f7f5'; pen.fillRect(x - 1.5, y - 1.5, wide1 + 3, h + 3);
-      if (image.ready) pen.drawImage(image, x, y, wide1, h); else { pen.fillStyle = '#23262c'; pen.fillRect(x, y, wide1, h); }
-      // The card catches less light as it turns side-on.
-      if (Math.abs(face) < 1) { pen.fillStyle = `rgba(0,0,0,${(1 - Math.abs(face)) * 0.55})`; pen.fillRect(x, y, wide1, h); }
-      const gloss = pen.createLinearGradient(x, y, x + wide1, y + h); gloss.addColorStop(0, 'rgba(255,255,255,.2)'); gloss.addColorStop(0.35, 'rgba(255,255,255,0)'); gloss.addColorStop(1, 'rgba(0,0,0,.16)');
-      pen.fillStyle = gloss; pen.fillRect(x, y, wide1, h);
-      pen.drawImage(headSprite(state.film === null ? state.kind : 'all'), -4.5, y - 9, 9, 9);
+    const grown = (s, g) => { const t = calm ? 1 : Math.min(1, (performance.now() - g.up) / 500); return 1 - (1 - t) ** 3; };
+    function paintLights(pen, order) {
+      const glow = lamp();
+      for (const s of order) { const size = (6 + 14 * Math.min(1, Math.log10(s.row.films.length + 1) / 3)) * (s.row.index === selected ? 1.8 : 1), flat = 1 - 0.35 * Math.min(1, s.away / 80); pen.drawImage(glow, s.bx - size, s.by - size * flat, size * 2, size * 2 * flat); }
+    }
+    function paintBeam(pen, s, g) {
+      const rise = grown(s, g), { w, h, tilt } = signAt(s), gap = 30, t = performance.now(), big = s.row.index === selected ? 1.18 : 1;
+      const phase = g.turn && t - g.turn < 700 ? (t - g.turn) / 700 : 1, path = g.reel[phase < 0.5 ? g.from : g.at], image = print(path);
+      pen.save(); pen.translate(s.bx, s.by); pen.rotate(tilt); pen.scale(big, big);
+      const top = -(gap + h) * rise - 26 * rise;
+      const rgb = hue(), beam = pen.createLinearGradient(0, 0, 0, top);
+      beam.addColorStop(0, 'rgba(255,255,255,1)'); beam.addColorStop(0.12, 'rgba(255,248,215,.92)'); beam.addColorStop(0.4, 'rgba(255,240,190,.5)'); beam.addColorStop(1, 'rgba(255,240,190,0)');
+      pen.drawImage(lamp(), -30, -24, 60, 48);
+      pen.fillStyle = beam;
+      for (const spread of [0.5, 0.68, 0.86]) { pen.globalAlpha = 0.6; pen.beginPath(); pen.moveTo(-2, 0); pen.lineTo(2, 0); pen.lineTo(w * spread, top); pen.lineTo(-w * spread, top); pen.fill(); }
+      pen.globalAlpha = 1;
+      const y = -(gap + h) * rise;
+      pen.globalAlpha = rise * (phase < 1 ? Math.abs(1 - 2 * phase) : 1);
+      pen.shadowColor = `rgba(${rgb},.9)`; pen.shadowBlur = 16 * Math.min(root.devicePixelRatio || 1, 2);
+      pen.fillStyle = '#fffdf6'; pen.fillRect(-w / 2 - 1.5, y - 1.5, w + 3, h + 3); pen.shadowBlur = 0;
+      if (!image.ready) { pen.fillStyle = '#23262c'; pen.fillRect(-w / 2, y, w, h); }
+      if (image.ready) pen.drawImage(image, -w / 2, y, w, h);
       pen.restore();
     }
     let spots = [], named = new Set(), view = null;
     function measure() {
-      const box = map.getContainer(), w = box.clientWidth, h = box.clientHeight, zoom = map.getZoom(), centre = map.getCenter(), c = map.project(centre), g = globe(zoom, centre.lat, h), list = [];
+      const box = map.getContainer(), w = box.clientWidth, h = box.clientHeight, zoom = map.getZoom(), centre = map.getCenter(), c = map.project(centre), g = globe(zoom, centre.lat, h), seen = horizon(g.reach), list = [];
       for (const row of state.rows) {
         const [, , lat, lng, level] = row.place, country = level === COUNTRY;
         // A country is an area, not a spot: its name steps aside once single towns fill the screen.
         if (country && zoom > 6 && row.index !== selected) continue;
         const away = angle(centre.lng, centre.lat, lng, lat);
-        if (zoom < 6 && away > g.reach - 1) continue;
+        // Close up as well: a town on the far side projects onto the same screen, straight through the Earth.
+        if (away > seen) continue;
         const p = map.project([lng, lat]);
         if (p.x < -40 || p.y < -10 || p.x > w + 40 || p.y > h + 50) continue;
         list.push({ row, country, away: zoom < 6 ? away : 0, bx: p.x, by: p.y, head: country ? { x: p.x, y: p.y, r: 0 } : pinHead(p.x, p.y, c.x, c.y, zoom < 6 ? away : 0, row.films.length) });
@@ -242,35 +248,29 @@
       const pen = canvas.getContext('2d'); pen.setTransform(ratio, 0, 0, ratio, 0, 0); pen.clearRect(0, 0, w, h);
       const far = Math.max(0, Math.min(1, (4.4 - zoom) / 1.2));
       if (far) {
-        // Sunlight from the upper left, night falling on the other side, and a thin blue atmosphere.
+        // Sunlight from the upper left, a little shade on the other side, and a thin blue atmosphere.
         pen.globalAlpha = far;
         const night = pen.createRadialGradient(c.x - g.edge * 0.45, c.y - g.edge * 0.5, g.edge * 0.5, c.x - g.edge * 0.2, c.y - g.edge * 0.22, g.edge * 1.32);
-        night.addColorStop(0, 'rgba(2,6,16,0)'); night.addColorStop(0.55, 'rgba(2,6,16,.18)'); night.addColorStop(1, 'rgba(2,6,16,.82)');
+        night.addColorStop(0, 'rgba(2,6,16,0)'); night.addColorStop(0.6, 'rgba(8,30,70,.04)'); night.addColorStop(1, 'rgba(8,30,70,.26)');
         pen.fillStyle = night; pen.beginPath(); pen.arc(c.x, c.y, g.edge, 0, 7); pen.fill();
         const air = pen.createRadialGradient(c.x, c.y, g.edge * 0.94, c.x, c.y, g.edge * 1.09);
         air.addColorStop(0, 'rgba(110,175,255,0)'); air.addColorStop(0.38, 'rgba(130,190,255,.5)'); air.addColorStop(0.46, 'rgba(110,175,255,.3)'); air.addColorStop(1, 'rgba(80,140,255,0)');
         pen.fillStyle = air; pen.beginPath(); pen.arc(c.x, c.y, g.edge * 1.09, 0, Math.PI * 2); pen.moveTo(c.x + g.edge * 0.94, c.y); pen.arc(c.x, c.y, g.edge * 0.94, 0, Math.PI * 2, true); pen.fill();
         pen.globalAlpha = 1;
       }
-      const sprite = headSprite(state.film === null ? state.kind : 'all'), order = spots.filter(s => !s.country && !signs.has(s.row.index)).sort((a, b) => a.by - b.by || a.row.index - b.row.index);
+      const order = spots.filter(s => !s.country && !signs.has(s.row.index)).sort((a, b) => a.by - b.by || a.row.index - b.row.index);
       const on = order.findIndex(s => s.row.index === selected); if (on >= 0) order.push(...order.splice(on, 1));
-      pen.lineCap = 'round';
-      for (const { bx, by, head, row } of order) {
-        const big = row.index === selected ? 1.7 : 1, hx = bx + (head.x - bx) * big, hy = by + (head.y - by) * big, r = head.r * big;
-        pen.strokeStyle = 'rgba(0,0,0,.38)'; pen.lineWidth = Math.max(1.4, r * 0.5); pen.beginPath(); pen.moveTo(bx, by); pen.lineTo(bx + head.height * 0.55 * big, by + head.height * 0.16 * big); pen.stroke();
-        pen.strokeStyle = '#e9edf2'; pen.lineWidth = Math.max(1, r * 0.26); pen.beginPath(); pen.moveTo(bx, by); pen.lineTo(hx, hy); pen.stroke();
-        pen.drawImage(sprite, hx - r, hy - r, r * 2, r * 2);
-      }
+      paintLights(pen, order);
       const standing = spots.filter(s => signs.has(s.row.index)).sort((a, b) => a.by - b.by);
-      for (const s of standing) paintSign(pen, s, signs.get(s.row.index));
+      for (const s of standing) paintBeam(pen, s, signs.get(s.row.index));
       pen.textAlign = 'center'; pen.textBaseline = 'middle'; pen.lineJoin = 'round';
-      const light = doc.documentElement.dataset.theme === 'light' && zoom >= 4.6;
+      const light = doc.documentElement.dataset.theme === 'light';
       for (const s of spots) {
         if (!named.has(s.row.index)) continue;
         const at = labelAt(s), text = placeName(s.row.place);
         pen.font = s.country ? '600 12px -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif' : '700 13px -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif';
         pen.strokeStyle = light ? 'rgba(255,255,255,.92)' : 'rgba(0,6,18,.78)'; pen.lineWidth = 3.5; pen.strokeText(text, at.x, at.y);
-        pen.fillStyle = light ? (s.country ? '#4a5058' : '#1c1d1f') : (s.country ? '#c9d6e6' : '#ffffff'); pen.fillText(text, at.x, at.y);
+        pen.fillStyle = light ? (s.country ? '#3d4650' : '#1c1d1f') : (s.country ? '#c9d6e6' : '#ffffff'); pen.fillText(text, at.x, at.y);
       }
     }
     const labelAt = s => (s.country ? { x: s.bx, y: s.by } : signs.has(s.row.index) ? { x: s.bx, y: s.by + 12 } : { x: s.head.x, y: s.head.y - s.head.r * (s.row.index === selected ? 1.7 : 1) - (s.row.index === selected ? 24 : 10) });
@@ -367,22 +367,75 @@
     const seats = (n, step, people) => Array.from({ length: n }, (_, i) => { const x = i * step - step * 0.5, w = step * 0.86; return (people.includes(i) ? `<path class="who" d="M${x + w * 0.08} 34q2-13 ${w * 0.25}-15a${w * 0.21} ${w * 0.25} 0 1 1 ${w * 0.34} 0q${w * 0.23} 2 ${w * 0.25} 15z"/>` : '') + `<path d="M${x} 70V34q0-10 12-10h${w - 24}q12 0 12 10v36z"/>`; }).join('');
     const theater = () => `<div class="theater" id="theater"><div class="thGlow" aria-hidden="true"></div><a class="thScreen" id="thScreen"></a><svg class="thSeats" viewBox="0 0 400 72" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="thRow1" gradientUnits="userSpaceOnUse" y1="24" x2="0" y2="62"><stop stop-color="#8a2a33"/><stop offset=".22" stop-color="#4c1219"/><stop offset="1" stop-color="#12060a"/></linearGradient><linearGradient id="thRow2" gradientUnits="userSpaceOnUse" y1="24" x2="0" y2="56"><stop stop-color="#4e181f"/><stop offset=".2" stop-color="#22090d"/><stop offset="1" stop-color="#060304"/></linearGradient><linearGradient id="thWho" gradientUnits="userSpaceOnUse" y1="2" x2="0" y2="20"><stop stop-color="#4a4448"/><stop offset=".35" stop-color="#121012"/><stop offset="1" stop-color="#080708"/></linearGradient></defs><g class="back">${seats(12, 36, [3, 4, 8])}</g><g class="front" transform="translate(0 20)">${seats(9, 50, [2, 6])}</g></svg>`
       + (reel.length > 1 ? `<button type="button" class="thTurn thPrev" data-turn="-1" aria-label="${T('前の作品')}">‹</button><button type="button" class="thTurn thNext" data-turn="1" aria-label="${T('次の作品')}">›</button>` : '') + '</div>';
+    const wrap = i => (i + reel.length) % reel.length;
+    function frameOf(i) {
+      const [, title, year, path] = films[reel[i]], image = poster(path, 'w342');
+      return `<span class="thFrame"><span class="thBack"${image ? ` style="background-image:url('${E(image)}')"` : ''}></span><span class="thPoster"${image ? ` style="background-image:url('${E(image)}')"` : ''}></span><span class="thText"><b>${E(T(title))}</b><small>${E(year)}</small></span></span>`;
+    }
+    function settle(i) {
+      const box = $('#thScreen'); if (!box) return;
+      showing = wrap(i); leaf = null;
+      const [id, title, , path] = films[reel[showing]], glow = $('.thGlow'), image = poster(path, 'w342');
+      box.href = at('search.html') + '?' + new URLSearchParams({ id, search: title }); box.setAttribute('aria-label', T(title));
+      box.innerHTML = frameOf(showing);
+      if (glow) glow.style.backgroundImage = image ? `url("${image}")` : '';
+      if (reel.length > 1) for (const n of [1, -1]) { const next = poster(films[reel[wrap(showing + n)]][3], 'w342'); if (next) new Image().src = next; }
+    }
+    /* The screen is an open book: the page in hand shows this film on its face and the next one on its back. */
+    let leaf = null;
+    function lift(way) {
+      const box = $('#thScreen'), to = wrap(showing + way), [here, there] = [frameOf(showing), frameOf(to)];
+      box.innerHTML = `<span class="pgHalf pgLeft">${way > 0 ? here : there}</span><span class="pgHalf pgRight">${way > 0 ? there : here}</span><span class="pgShade"></span>`
+        + `<span class="pgLeaf"><span class="pgFace ${way > 0 ? 'pgRight' : 'pgLeft'}">${here}<i></i></span><span class="pgFace pgBack ${way > 0 ? 'pgLeft' : 'pgRight'}">${there}<i></i></span></span>`;
+      leaf = { way, to, at: 0, page: box.querySelector('.pgLeaf'), shade: box.querySelector('.pgShade'), dims: box.querySelectorAll('.pgLeaf i') };
+      bend(0);
+    }
+    function bend(p) {
+      leaf.at = p;
+      leaf.page.style.transform = `rotateY(${-leaf.way * 180 * p}deg)`;
+      const edge = Math.sin(Math.PI * p);
+      leaf.dims.forEach(d => { d.style.opacity = edge * 0.55; });
+      leaf.shade.style.opacity = edge * 0.5; leaf.shade.style.transform = `scaleX(${(p < 0.5 ? leaf.way : -leaf.way)})`;
+    }
+    function release(done) {
+      const mine = leaf, from = mine.at, goal = done ? 1 : 0, start = performance.now(), time = 120 + 420 * Math.abs(goal - from);
+      mine.busy = true;
+      const run = now => {
+        if (leaf !== mine) return;
+        const t = Math.min(1, (now - start) / time), e = t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
+        bend(from + (goal - from) * e);
+        if (t < 1) root.requestAnimationFrame(run); else settle(done ? mine.to : showing);
+      };
+      root.requestAnimationFrame(run);
+    }
     function project(step = 0) {
-      const box = $('#thScreen');
-      if (!box || !reel.length) return;
-      showing = (showing + step + reel.length) % reel.length;
-      const [id, title, year, path] = films[reel[showing]], name = T(title), image = poster(path, 'w342');
-      box.href = at('search.html') + '?' + new URLSearchParams({ id, search: title }); box.setAttribute('aria-label', name);
-      const frame = doc.createElement('span'); frame.className = 'thFrame';
-      frame.innerHTML = `<span class="thBack"${image ? ` style="background-image:url('${E(image)}')"` : ''}></span><span class="thPoster"${image ? ` style="background-image:url('${E(image)}')"` : ''}></span><span class="thText"><b>${E(name)}</b><small>${E(year)}</small></span>`;
-      box.append(frame);
-      while (box.children.length > 2) box.firstChild.remove();
-      const old = box.children.length > 1 ? box.firstChild : null;
-      if (old) setTimeout(() => old.remove(), calm ? 0 : 700);
-      const glow = $('.thGlow'); if (glow) glow.style.backgroundImage = image ? `url("${image}")` : '';
+      if (!$('#thScreen') || !reel.length) return;
+      if (!step || calm || reel.length < 2) { settle(showing + step); return; }
+      if (leaf) return;
+      lift(step > 0 ? 1 : -1); release(true);
+    }
+    function swipeable() {
+      const box = $('#thScreen'); if (!box || reel.length < 2) return;
+      let start = null, moved = false;
+      box.addEventListener('pointerdown', e => { if (e.button || leaf?.busy) return; start = { x: e.clientX, y: e.clientY, t: performance.now() }; moved = false; });
+      box.addEventListener('pointermove', e => {
+        if (!start) return;
+        const dx = e.clientX - start.x, way = dx < 0 ? 1 : -1;
+        if (!moved) { if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - start.y)) return; moved = true; clearInterval(timer); try { box.setPointerCapture(e.pointerId); } catch { /* the pointer is already gone */ } }
+        if (!leaf || leaf.way !== way) lift(way);
+        bend(Math.min(1, Math.abs(dx) / (box.clientWidth * 0.8)));
+      });
+      const end = e => {
+        if (!start) return;
+        const quick = Math.abs(e.clientX - start.x) / Math.max(1, performance.now() - start.t) > 0.35; start = null;
+        if (moved && leaf) release(e.type === 'pointerup' && (leaf.at > 0.35 || quick && leaf.at > 0.06));
+      };
+      box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+      box.addEventListener('click', e => { if (moved) { e.preventDefault(); moved = false; } });
+      box.addEventListener('dragstart', e => e.preventDefault());
     }
     function play() {
-      clearInterval(timer); showing = 0; project();
+      clearInterval(timer); showing = 0; settle(0); swipeable();
       if (reel.length > 1 && !calm) timer = setInterval(() => { if (!doc.hidden && $('#thScreen') && !$('#mapSheet').hidden) project(1); }, 5000);
     }
     const placesOf = n => data.places.reduce((list, p, i) => (p[5].includes(n) ? [...list, i] : list), []);
@@ -532,5 +585,5 @@
     }
     start();
   }
-  return { angle, globe, pinHead, declutter, visiblePlaces, search, normalize, boot };
+  return { angle, globe, horizon, pinHead, declutter, visiblePlaces, search, normalize, boot };
 });

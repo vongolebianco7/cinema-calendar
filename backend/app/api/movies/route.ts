@@ -103,7 +103,7 @@ export async function GET(request: Request) {
       director: m.director ?? "",
       genres: Array.isArray(m.genres) ? m.genres : [],
       countries: Array.isArray(m.countries) ? m.countries : [],
-      poster: m.posterUrl ?? null,
+      poster: m.posterUrl ? String(m.posterUrl).replace(/\/[\w-]{20,}\.\w+$/, p => readablePoster(p) || p) : null,
       event: firstRelease?.event ?? "catalog",
       service: firstRelease?.service ?? "作品カタログ",
       source: firstRelease?.source ?? "database",

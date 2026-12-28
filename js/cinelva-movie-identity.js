@@ -14,7 +14,7 @@
     pending = new Map(),
     bound = new WeakSet(),
     imageContexts = new WeakMap();
-  const CACHE_KEY = "cinelva-poster-registry-v1",
+  const CACHE_KEY = "cinelva-poster-registry-v2",
     BAD_KEY = "cinelva-broken-posters-v1",
     MAX_CACHE = 3000;
   // Titles are normalized repeatedly while matching records to cards.

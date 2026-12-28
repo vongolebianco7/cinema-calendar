@@ -72,7 +72,7 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
    await context.route('**/data/movies.json*',r=>r.fulfill({json:{movies:[{id:289,title:'カサブランカ',year:1942,poster:null}]}}));
    await freshPage();
    // Earlier routes in this run (discover, search, rankings) register real posters in the shared poster registry; this check needs a clean one.
-   await page.addInitScript(()=>{try{localStorage.removeItem('cinelva-poster-registry-v1')}catch{}});
+   await page.addInitScript(()=>{try{localStorage.removeItem('cinelva-poster-registry-v2')}catch{}});
    await page.goto(`http://127.0.0.1:${port}/my-cinelva/`,{waitUntil:'domcontentloaded'});
    await page.locator('[data-tab="awards"]').click();
    await page.waitForFunction(()=>document.querySelector('#awardMatrix th'));

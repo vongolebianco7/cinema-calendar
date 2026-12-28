@@ -73,6 +73,7 @@ on:
       - '!data/best10-en.json'
       - '!data/en-catalog.json'
       - '!data/ja-titles.json'
+      - '!data/poster-swaps.json'
       - '!data/best10-candidates.json'
       - '!data/best10-candidates/*.json'
       - '!data/diagnosis-film-pool.json'

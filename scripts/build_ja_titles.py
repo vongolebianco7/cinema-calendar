@@ -4,7 +4,7 @@ TMDB answers with the original title when a film has no Japanese translation, bu
 release title under "alternative titles (JP)". Films still missing are looked up in Wikidata by TMDB id: the
 Japanese Wikipedia article name first, then the Japanese label. Approved APIs only, rate limited, no scraping.
 Films without one show their English title and are asked about again after RECHECK_DAYS.
-When the default poster is in another script and no Japanese one exists, an English or textless one is noted too. The file is written only after the run succeeds.
+The file is written only after the run succeeds.
 """
 import datetime
 import json
@@ -29,7 +29,7 @@ CHINESE = re.compile('[们说话这对开关门见车马鸟鱼东乐师华从习
 KANA = re.compile(r'[\u3040-\u30ff]')
 # Any letter outside Latin; signs and digits do not count.
 OTHER_SCRIPT = re.compile(r'[\u0370-\u1dff\ua000-\ud7ff]')
-SKIP = {'en-catalog.json', 'best10-en.json', 'ja-titles.json'}
+SKIP = {'en-catalog.json', 'best10-en.json', 'ja-titles.json', 'poster-swaps.json'}
 
 
 def is_japanese(title):
@@ -95,21 +95,9 @@ def pick_english(detail):
     return next((n for n in names if n and not needs_title(n)), '')
 
 
-def pick_poster(detail):
-    """[default poster, readable stand-in], or None when the default one is already fine."""
-    detail = detail or {}
-    default, rows = detail.get('poster_path'), (detail.get('images') or {}).get('posters', [])
-    # The list only holds Japanese, English and textless posters: a default outside it is in another language.
-    if not default or any(r.get('file_path') == default or r.get('iso_639_1') == 'ja' for r in rows):
-        return None
-    rows = sorted(rows, key=lambda r: (r.get('iso_639_1') != 'en', -(r.get('vote_count') or 0), -(r.get('vote_average') or 0)))
-    return [default, rows[0]['file_path']] if rows else None
-
-
 class JapaneseClient(Client):
     def query(self):
-        return urllib.parse.urlencode({'api_key': self.key, 'language': 'ja-JP', 'append_to_response': 'alternative_titles,translations,images',
-                                       'include_image_language': 'ja,en,null'})
+        return urllib.parse.urlencode({'api_key': self.key, 'language': 'ja-JP', 'append_to_response': 'alternative_titles,translations'})
 
 
 WIKIDATA = 'https://query.wikidata.org/sparql'
@@ -195,8 +183,6 @@ def main():
                 films[i]['en'] = pick_english(details[i])
             if details[i] and ('en' in films[i] or i in chinese):
                 films[i]['from'] = details[i]['title']
-            if pick_poster(details[i]):
-                films[i]['poster'] = pick_poster(details[i])
         elif i in known:
             films[i] = known[i]
     rows = ',\n'.join(f'{json.dumps(i)}:{json.dumps(row, ensure_ascii=False, separators=(",", ":"))}' for i, row in films.items())

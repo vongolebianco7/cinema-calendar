@@ -120,7 +120,7 @@ body{background:#090909}.rankCard{background:transparent!important;box-shadow:no
 .gBrandImage{width:33px!important;height:33px!important;object-fit:contain!important;flex:none}
 .gBrandWord{color:#f2dfbb;font:600 22px/1 Georgia,"Times New Roman",serif;letter-spacing:-.045em;white-space:nowrap}
 @media(max-width:374px){.gBrandImage{width:29px!important;height:29px!important}.gBrandWord{font-size:17px}}
-</style><link rel="stylesheet" href="assets/theme.css?v=20261228-names">
+</style><link rel="stylesheet" href="assets/theme.css?v=20261228-tags">
 <meta property="og:image" content="https://cinelva.app/assets/cinelva-og.png?v=20261201-icon"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://cinelva.app/assets/cinelva-og.png?v=20261201-icon">
 <style>
 .rankReviewWrap [data-rank-review],.awardCard [data-rank-review]{display:block;width:100%;margin:8px 0 0;padding:0;background:transparent;border:0}
@@ -175,7 +175,7 @@ body{background:#090909}.rankCard{background:transparent!important;box-shadow:no
 #rankPicks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:8px 0 12px}
 #rankPicks>*{grid-column:span 3}#rankPicks.is3>*,#rankPicks.is5>*{grid-column:span 2}#rankPicks.is5>:nth-child(n+4){grid-column:span 3}
 #boxMarketNote{margin:0 0 8px}#boxMarketNote[hidden]{display:none}
-@media(min-width:600px){#rankPicks{display:flex}#rankPicks>*{min-width:150px}}
+@media(min-width:600px){#rankPicks{display:flex;flex-wrap:wrap}#rankPicks>*{min-width:150px}}
 </style>
 <style id="p593-compound-posters">
 .boxPosterSet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;width:100%;background:#0b0c10}
@@ -237,6 +237,8 @@ body{background:#090909}.rankCard{background:transparent!important;box-shadow:no
 </aside>
 <main class="wrap"><section class="hero"><h1>ランキング</h1></section>
 <div class="modeTabs" role="group" aria-label="ランキングの種類"><button type="button" class="modeTab active" data-axis="rating" aria-pressed="true">TMDB評価</button><button type="button" class="modeTab" data-axis="boxoffice" aria-pressed="false">興行収入</button><button type="button" class="modeTab" data-axis="awards" aria-pressed="false">受賞作品</button></div>
+<script>/* Mark the chart that is about to open before the first paint, instead of showing the first tab until the data arrives. */
+{let axis=new URLSearchParams(location.search).get("axis");try{axis=axis||JSON.parse(sessionStorage.getItem("cinelva-ranking-state-v2")||"{}").axis}catch{}const tabs=[...document.querySelectorAll("[data-axis]")];if(tabs.some(b=>b.dataset.axis===axis))for(const b of tabs){const on=b.dataset.axis===axis;b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on))}}</script>
 <div class="calPicks rankPicks" id="rankPicks"></div>
 <p class="note" id="boxMarketNote" hidden></p><div id="awardCoverage" hidden></div>
 <div id="boxLegend" class="boxLegend" hidden><span class="jp">邦画</span><span class="us">洋画</span></div><div class="rankGrid" id="grid"></div><div class="moreWrap"><button class="moreBtn" id="moreBtn">もっと見る</button></div><div class="note" id="sourceNote"></div><div style="margin:24px 0 12px;text-align:center;color:var(--muted,#999);font-size:12px">Cinelva</div></main>
@@ -256,10 +258,16 @@ function ratingList(regions,genre,era){if(era==="今年")return yearList(regions
 function card(m,i){const id=m.id||m.tmdbId||"",href=id?"search.html?id="+encodeURIComponent(id)+"&search="+encodeURIComponent(m.title||""):(m.tmdb||"#");return '<a class="rankCard" href="'+href+'">'+(m.poster?'<img src="'+m.poster+'" alt="" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div class="rankPosterPlaceholder" hidden></div>':'<div class="rankPosterPlaceholder"></div>')+'<div class="body"><div class="no">#'+(i+1)+'</div><div class="title">'+m.title+'</div><div class="meta">'+((m.date||m.year)?'日本公開 '+(m.date||m.year):'日本公開日未確認')+' · '+(m.votes||0)+'票</div></div></a>'}
 
 /* items: [key, label, value, [[value,text],...], set]. The first option is the "no filter" state and shows the label. */
-function rankPicks(items){const host=$("#rankPicks"),sort=host.querySelector(".movieGridSort");host.querySelectorAll(".calPick:not(.movieGridSort)").forEach(x=>x.remove());
- const html=items.map(([key,label,value,options])=>'<label class="calPick'+(value!==options[0][0]?' isSet':'')+'"><span aria-hidden="true">'+awardEscape(value===options[0][0]&&options[0][1]==="すべて"?label:(options.find(o=>o[0]===value)||options[0])[1])+'</span><select data-rank-pick="'+key+'" aria-label="'+label+'">'+options.map(o=>'<option value="'+awardEscape(o[0])+'"'+(o[0]===value?' selected':'')+'>'+awardEscape(o[1])+'</option>').join("")+'</select></label>').join("");
- host.insertAdjacentHTML("afterbegin",html);if(sort)host.append(sort);host.classList.toggle("is3",items.length===2);host.classList.toggle("is5",items.length===4);
- items.forEach(([key,,,,set])=>{host.querySelector('[data-rank-pick="'+key+'"]').onchange=e=>{set(e.target.value);render();$('[data-rank-pick="'+key+'"]')?.focus({preventScroll:true})}})}
+/* Fields already on the screen are refilled, never replaced: a new field that takes over the focus right after a choice opens its list again on iPhone. */
+function rankPicks(items){const host=$("#rankPicks"),kept=new Map([...host.querySelectorAll("[data-rank-pick]")].map(s=>[s.dataset.rankPick,s.closest(".calPick")]));
+ items.forEach(([key,label,value,options,set],i)=>{let field=kept.get(key);kept.delete(key);
+  if(!field){field=document.createElement("label");field.innerHTML='<span aria-hidden="true"></span><select data-rank-pick="'+key+'" aria-label="'+label+'"></select>'}
+  const first=options[0],select=field.querySelector("select"),list=options.map(o=>'<option value="'+awardEscape(o[0])+'">'+awardEscape(o[1])+'</option>').join("");
+  if(field.optionList!==list){select.innerHTML=list;field.optionList=list}
+  select.value=value;field.className="calPick"+(value!==first[0]?" isSet":"");field.firstElementChild.textContent=value===first[0]&&first[1]==="すべて"?label:(options.find(o=>o[0]===value)||first)[1];
+  select.onchange=()=>{set(select.value);render()};
+  if(host.children[i]!==field)host.insertBefore(field,host.children[i]||null)});
+ kept.forEach(field=>field.remove());host.classList.toggle("is3",items.length===2);host.classList.toggle("is5",items.length===4)}
 const sameText=list=>list.map(x=>[x,x]);
 function ratingPicks(genres,eras,keepEra){rankPicks([["region","地域",regionActive,sameText(allRegions()),v=>{regionActive=v;genreActive="すべて";eraActive="すべて"}],["genre","ジャンル",genreActive,sameText(genres),v=>{genreActive=v;if(!keepEra)eraActive="すべて"}],["era","年代",eraActive,sameText(eras),v=>{eraActive=v}]])}
 function ratingCard(m,i){const id=String(m.tmdbId||m.id||'');const title=String(m.title||'');return '<div class="rankReviewWrap" data-rating-film="'+awardEscape(title)+'" data-rating-id="'+awardEscape(id)+'" data-rating-score="'+awardEscape(String(m.score??m.vote_average??''))+'" data-rating-votes="'+awardEscape(String(m.votes??m.vote_count??''))+'">'+card(m,i)+'<div data-rank-review></div></div>'}
@@ -400,13 +408,17 @@ function groupAwardWorks(rows){
  for(const m of rows){
   const title=awardFilmName(m),name=normalizeBoxTitle(title),id=Number(m.tmdb_id||0)||idByTitle.get(name)||0;
   const key=id>0?'tmdb:'+id:name?'title:'+name:'unresolved:'+String(m.work_id||m.year);
-  if(!grouped.has(key))grouped.set(key,{key,id,title,rows:[],year:m.year,workId:m.work_id||'',source:m.source});
+  if(!grouped.has(key))grouped.set(key,{key,id,title,shown:m.display_title||'',poster:m.poster||'',rows:[],year:m.year,workId:m.work_id||'',source:m.source});
   grouped.get(key).rows.push(m);
  }
  return [...grouped.values()];
 }
+let awardCatalogIds=null;
 function awardCatalogMovie(group){
- return group.id?window.CinelvaMovieIdentity?.resolve({tmdbId:group.id})||null:null;
+ if(!group.id)return null;
+ // The page's own list answers until the shared identity script has loaded, so a title never changes after it is shown.
+ awardCatalogIds??=new Map(awardCatalog.map(m=>[Number(m.id),m]));
+ return awardCatalogIds.get(group.id)||window.CinelvaMovieIdentity?.resolve({tmdbId:group.id})||null;
 }
 async function resolveUnmatchedAwardFilm(group){
  const name=normalizeBoxTitle(group.title),year=Number(group.year||0);
@@ -452,7 +464,7 @@ async function hydrateAwardCards(groups){
     img.src=poster;
    }
    const t=card.querySelector('[data-award-title]');
-   if(t&&movie?.title)t.textContent=movie.title;
+   if(t&&movie?.title&&!/[\u3040-\u30ff\u4e00-\u9fff]/.test(t.textContent))t.textContent=movie.title;
    const resolvedId=group.id||Number(movie?.tmdbId||movie?.tmdb_id||movie?.id||0);
    if(resolvedId){const detail=card.querySelector("[data-award-detail]");if(detail)detail.href="search.html?"+new URLSearchParams({id:String(resolvedId),search:movie?.title||group.title});}
    const target=card.querySelector('[data-rank-review]');
@@ -477,7 +489,7 @@ const coverageRows=awardYear==="すべて"?inEra:awards.filter(x=>String(x.year)
 $("#awardCoverage").innerHTML=(note?'<div class="coverageWarn">'+note+'</div>':'');
 $("#grid").className="awardGrid";
 $("#grid").innerHTML=works.length?works.map(g=>{
- const movie=awardCatalogMovie(g),title=movie?.title||g.title,poster=boxPosterUrl(movie?.poster);
+ const movie=awardCatalogMovie(g),title=movie?.title||g.shown||g.title,poster=boxPosterUrl(movie?.poster||g.poster);
  const groups=[...new Map(g.rows.map(r=>[r.organization+'|'+r.category+'|'+r.year,r])).values()];
  const byOrg=new Map();groups.forEach(r=>{const c=r.category+(g.rows.some(x=>x.year!==r.year)?'（'+r.year+'年）':'');if(!byOrg.has(r.organization))byOrg.set(r.organization,[]);byOrg.get(r.organization).push(c)});const awardsText=[...byOrg].map(([o,cs])=>'<div class="awardOrgLine"><b>'+awardEscape(o)+'</b> '+cs.map(awardEscape).join('・')+'</div>').join('');
  const sourceLinks=[...new Map(g.rows.filter(r=>r.source).map(r=>[r.source,r])).values()].map(r=>'<a href="'+awardEscape(r.source)+'" target="_blank" rel="noopener noreferrer" class="awardSourceLink" aria-label="'+awardEscape(r.organization)+'の受賞結果の公式発表">'+awardEscape(r.organization)+'公式</a>').join('');

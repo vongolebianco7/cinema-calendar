@@ -40,11 +40,13 @@ jobs:
         run: |
           python scripts/build_best10_en.py ${{ inputs.refresh && '--refresh' || '' }}
           python scripts/build_en_catalog.py ${{ inputs.refresh && '--refresh' || '' }}
+      - name: Collect readable names of directors and cast
+        run: node scripts/build-person-names.cjs
       - name: Commit the data to the selected branch
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/best10-en.json data/en-catalog.json data/ja-titles.json data/poster-swaps.json
+          git add data/best10-en.json data/en-catalog.json data/ja-titles.json data/poster-swaps.json data/person-names.json
           if git diff --cached --quiet; then echo 'No change'; exit 0; fi
           git commit -m 'Refresh English and Japanese film titles'
           for attempt in 1 2 3 4 5; do

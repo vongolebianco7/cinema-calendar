@@ -4,7 +4,7 @@ const fs=require('node:fs'),vm=require('node:vm');
 const {stripTypeScriptTypes}=require('node:module');
 function load(file,extras={}){
  const code=stripTypeScriptTypes(fs.readFileSync(file,'utf8'),{mode:'transform'}).replace(/^import .*?;\n/gm,'').replaceAll('export ','');
- const ctx={Request,Response,URL,setTimeout,clearTimeout,TextDecoder,TextEncoder,AbortSignal,Map,Date,process:{env:{}},console,...extras};
+ const ctx={...require('./helpers/ja-title.cjs'),PersonNameJa:require('../js/cinelva-person-name-ja.js'),Request,Response,URL,setTimeout,clearTimeout,TextDecoder,TextEncoder,AbortSignal,Map,Date,process:{env:{}},console,...extras};
  vm.runInNewContext(code+';globalThis.api={'+(file.endsWith('http.ts')?'json,rateLimit,rateLimited,options,readJsonBody:typeof readJsonBody==="undefined"?undefined:readJsonBody':'POST,OPTIONS')+'}',ctx);return ctx.api;
 }
 function agent(){const http=load('backend/lib/http.ts');return load('backend/app/api/agent/route.ts',{...http,fetch:async()=>{throw Error('fixture upstream credential must never escape')}});}

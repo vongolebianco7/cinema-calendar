@@ -11,6 +11,7 @@ on:
       - '!data/en-catalog.json'
       - '!data/ja-titles.json'
       - '!data/poster-swaps.json'
+      - '!data/person-names.json'
       - '!data/best10-candidates.json'
       - '!data/best10-candidates/*.json'
       - '!data/diagnosis-film-pool.json'

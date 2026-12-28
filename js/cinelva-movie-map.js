@@ -319,7 +319,7 @@
     async function start() {
       say(T('読み込み中…'));
       try { data = await json('data/movie-map.json'); } catch { say(T('地図を読み込めませんでした。通信を確認して、もう一度開いてください。')); return; }
-      controls(); refresh();
+      controls(); refresh(); say(T('読み込み中…'));
       try {
         const [module, base] = await Promise.all([import(at('js/vendor/maplibre/maplibre-gl.mjs')), json('assets/map/world-base.json?v=20261228')]);
         lib = module;
@@ -328,7 +328,7 @@
           dragRotate: false, pitchWithRotate: false, touchPitch: false, renderWorldCopies: false, fadeDuration: 0, maxPitch: 0 });
         map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation();
         await new Promise((resolve, reject) => { map.once('load', resolve); setTimeout(() => reject(new Error('map timeout')), 20000); });
-      } catch (error) { console.warn('Map unavailable:', error); say(''); try { map?.remove(); } catch { /* already gone */ } listOnly(); return; }
+      } catch (error) { console.warn('Map unavailable:', error); say(''); try { map?.remove(); } catch { /* already gone */ } listOnly(); openWanted(); return; }
       refresh();
       let last = 0;
       map.on('move', () => { const now = Date.now(); if (now - last > 140) { last = now; queue(); } });
@@ -341,10 +341,20 @@
         if (closest) openPlace(closest[1]);
       });
       main.dataset.ready = 'true';
+      if (!(await openWanted())) (root.requestIdleCallback || setTimeout)(() => loadFilms().then(queue).catch(() => {}));
+    }
+    /* Links to one film or place: /movie-map?film=<TMDB id>, /movie-map?place=<name>. */
+    async function openWanted() {
       const wanted = new URL(root.location.href).searchParams, film = Number(wanted.get('film')), place = wanted.get('place');
-      if (film) { try { await loadFilms(); } catch { return; } const n = films.findIndex(f => f[0] === film); if (n >= 0) openFilm(n); }
-      else if (place) { const i = data.places.findIndex(p => p[0] === place || p[1] === place); if (i >= 0) openPlace(i); }
-      else (root.requestIdleCallback || setTimeout)(() => loadFilms().then(queue).catch(() => {}));
+      if (film) {
+        try { await loadFilms(); } catch { return false; }
+        const n = films.findIndex(f => f[0] === film);
+        if (n >= 0) openFilm(n);
+        return n >= 0;
+      }
+      const index = place ? data.places.findIndex(p => p[0] === place || p[1] === place) : -1;
+      if (index >= 0) openPlace(index);
+      return index >= 0;
     }
     start();
   }

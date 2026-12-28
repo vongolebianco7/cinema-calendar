@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-28T09:22:20.541Z",
+  "generated_at": "2026-12-28T10:08:21.216Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -8,15 +8,15 @@
       "status": "automated",
       "source": "TMDB watch/providers (JustWatch)",
       "source_url": "https://developer.themoviedb.org/reference/movie-watch-providers",
-      "source_observed_at": "2026-12-28T07:50:36.370Z",
+      "source_observed_at": "2026-12-28T09:26:32.734Z",
       "max_age_hours": 168,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-movies.yml",
       "trigger": "daily 18:17 UTC and manual",
       "coverage": "Japan observations for configured providers; 7-day UI freshness is evaluated per movie checked_at. Successful observations become due after6days; daily capacity adapts from 60 to 3,000 with a hard cap and twelve-minute batch deadline, proportional to the eligible catalogue. API failures and overflow remain explicit; not a complete provider catalogue.",
       "observations": {
-        "total": 17946,
-        "fresh": 17939,
+        "total": 17992,
+        "fresh": 17985,
         "stale": 7,
         "unknown": 0
       }
@@ -126,13 +126,27 @@
       "status": "automated",
       "source": "TMDB API plus source-reviewed release records",
       "source_url": "https://developer.themoviedb.org/",
-      "source_observed_at": "2026-12-28T07:49:11.383Z",
+      "source_observed_at": "2026-12-28T09:25:09.725Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-movies.yml",
       "trigger": "daily 18:17 UTC and manual",
       "coverage": "configured calendar/discovery catalogue; poster fallback remains explicit",
       "record_count": 1563
+    },
+    {
+      "id": "movie-settings",
+      "name": "映画の舞台",
+      "status": "manual",
+      "source": "Wikidata narrative location (P840), CC0",
+      "source_url": "https://www.wikidata.org/wiki/Property:P840",
+      "source_observed_at": "2026-12-28T09:58:35.000Z",
+      "max_age_hours": 8760,
+      "freshness": "within_window",
+      "workflow": ".github/workflows/build-movie-map.yml",
+      "trigger": "manual",
+      "coverage": "films in the local catalogue whose story setting is recorded in Wikidata with coordinates; not every film",
+      "record_count": 1400
     },
     {
       "id": "awards",

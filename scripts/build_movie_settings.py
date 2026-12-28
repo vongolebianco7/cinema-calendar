@@ -279,8 +279,8 @@ def build(source, films, min_votes):
         # undercount Japanese films, so places in Japan show those first.
         def key(n):
             film = films[order[n]]
-            home = 12 if film['domestic'] and 'Q17' in place['countries'] else 1
-            return -film['votes'] * home / spread[n] ** 1.5, n
+            home = 40 if film['domestic'] and 'Q17' in place['countries'] else 1
+            return -film['votes'] * home / spread[n] ** 2, n
         return key
     rows = [[p['name'], p['en'], p['lat'], p['lng'], p['level'], sorted(m, key=closeness(p))] for p, m in merged.values()]
     rows.sort(key=lambda r: (-len(r[5]), r[0]))

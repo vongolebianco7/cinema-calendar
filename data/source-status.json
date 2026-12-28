@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-28T10:08:21.216Z",
+  "generated_at": "2026-12-28T11:34:08.947Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -138,15 +138,15 @@
       "id": "movie-settings",
       "name": "映画の舞台",
       "status": "manual",
-      "source": "Wikidata narrative location (P840), CC0",
+      "source": "Wikidata narrative location (P840), CC0; Japanese Wikipedia film setting categories, CC BY-SA 4.0",
       "source_url": "https://www.wikidata.org/wiki/Property:P840",
-      "source_observed_at": "2026-12-28T09:58:35.000Z",
+      "source_observed_at": "2026-12-28T11:34:08.000Z",
       "max_age_hours": 8760,
       "freshness": "within_window",
       "workflow": ".github/workflows/build-movie-map.yml",
       "trigger": "manual",
       "coverage": "films in the local catalogue whose story setting is recorded in Wikidata with coordinates; not every film",
-      "record_count": 1400
+      "record_count": 1980
     },
     {
       "id": "awards",

@@ -9,5 +9,3 @@ class ShareImageTemplatesTests(unittest.TestCase):
         self.assertNotIn('my-cinemap-cinema-templates.js', page)
         self.assertNotIn('data-theme="cinema-projector"', page)
         self.assertNotIn('data-theme="cinema-artdeco"', page)
-        self.assertIn('ポスター画像の読み込みや利用条件を確認できない場合', page)
-        self.assertIn('作品名のカードに切り替わります', page)

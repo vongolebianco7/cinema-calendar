@@ -1,5 +1,6 @@
 """A film shares its title with other films, so an award must point at the one that won."""
 import json
+import re
 import unittest
 from collections import defaultdict
 from pathlib import Path
@@ -27,6 +28,12 @@ class AwardIdentities(unittest.TestCase):
         for row in DATA["awards"]:
             self.assertIn(row.get("tmdb_id"), CATALOG, row["title"])
             self.assertTrue(row.get("poster") or CATALOG[row["tmdb_id"]].get("poster"), row["title"])
+
+    def test_a_known_japanese_title_is_the_one_shown(self):
+        japanese = re.compile("[ぁ-んァ-ヶ一-龠]")
+        for row in DATA["awards"]:
+            if any(japanese.search(row.get(key) or "") for key in ("film_title", "display_title")):
+                self.assertRegex(CATALOG[row["tmdb_id"]]["title"], japanese, row["title"])
 
     def test_one_title_in_neighbouring_years_is_one_film(self):
         films = defaultdict(list)

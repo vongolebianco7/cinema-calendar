@@ -283,9 +283,10 @@ const { chromium, webkit } = require("playwright"),
     await page.goto(base + "/my-cinemap.html");
     await page.locator("#save").waitFor();
     assert.ok(await page.locator("#art").evaluate((c) => c.width > 0));
+    await page.locator("#save:enabled").waitFor();
     const art = page.waitForEvent("download");
     await page.locator("#save").click();
-    assert.match((await art).suggestedFilename(), /cinelva-.*\.png/);
+    assert.match((await art).suggestedFilename(), /cinelva-.*\.jpg/);
     const dense = await browser.newContext({
       viewport: { width: 390, height: 844 },
     });

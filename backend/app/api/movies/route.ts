@@ -1,3 +1,4 @@
+import { jaTitle } from "../../../lib/ja-title";
 import { readWithSnapshot, movieSnapshot } from "../../../lib/catalog-snapshot.cjs";
 import { searchMovies } from "../../../lib/movie-search.cjs";
 import { prisma } from "../../../lib/prisma";
@@ -148,7 +149,7 @@ export async function GET(request: Request) {
           .map((m:any)=>({
             id: m.id,
             tmdbId: m.id,
-            title: m.title,
+            title: jaTitle(m.id, m.title),
             original_title: m.original_title,
             overview: m.overview,
             date: m.release_date,
@@ -187,7 +188,7 @@ export async function GET(request: Request) {
             if (!m || seen.has(String(m.id))) continue;
             if (!(foldKana(m.title).includes(foldKey) || foldKana(m.original_title).includes(foldKey))) continue;
             seen.add(String(m.id));
-            external.push({ id: m.id, tmdbId: m.id, title: m.title, original_title: m.original_title, overview: m.overview, date: m.release_date, release_date: m.release_date || "", release_date_source: "tmdb_region_with_primary_fallback", release_date_region_requested: "JP", year: (m.release_date || "").slice(0, 4), score: m.vote_average, votes: m.vote_count, poster: m.poster_path ? `https://image.tmdb.org/t/p/w342${m.poster_path}` : null, event: "catalog", service: "作品カタログ", source: "tmdb", catalog: true });
+            external.push({ id: m.id, tmdbId: m.id, title: jaTitle(m.id, m.title), original_title: m.original_title, overview: m.overview, date: m.release_date, release_date: m.release_date || "", release_date_source: "tmdb_region_with_primary_fallback", release_date_region_requested: "JP", year: (m.release_date || "").slice(0, 4), score: m.vote_average, votes: m.vote_count, poster: m.poster_path ? `https://image.tmdb.org/t/p/w342${m.poster_path}` : null, event: "catalog", service: "作品カタログ", source: "tmdb", catalog: true });
           }
         }
       } else externalSearch.incomplete = true;

@@ -7,7 +7,7 @@ function route(name,results,rows=[],catalogMovies=[]){
  const requested=[];
  const context={URL,AbortSignal,searchMovies:require('../backend/lib/movie-search.cjs').searchMovies,process:{env:{TMDB_API_KEY:'fixture'}},console,
   fetch:async url=>{requested.push(String(url));return {ok:true,json:async()=>({results,page:1})}},
-  json:body=>body,rateLimited:()=>null,options:()=>null,
+  json:body=>body,jaTitle:(_,title)=>title,rateLimited:()=>null,options:()=>null,
   readWithSnapshot:read=>read(),movieSnapshot:()=>({movies:[]}),calendarSnapshot:()=>({movies:catalogMovies}),
   prisma:{movie:{findMany:async()=>rows},$queryRaw:async()=>[]}};
  vm.runInNewContext(code+';globalThis.get=GET',context);

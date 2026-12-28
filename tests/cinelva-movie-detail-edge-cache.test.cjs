@@ -5,7 +5,7 @@ function route({caches,onFetch}={}){
  const code=require('node:module').stripTypeScriptTypes(fs.readFileSync('backend/app/api/movie-detail/route.ts','utf8'),{mode:'transform'}).replace(/^import .*;\n/gm,'').replaceAll('export ','');
  const fetch=async url=>{tmdb++;onFetch&&onFetch(url);const u=String(url);const body=u.includes('/person/')?{}:u.includes('/recommendations')?{results:[]}:{id:99,title:'Feature',credits:{crew:[{id:7,name:'D',job:'Director'}],cast:[]},genres:[]};return {ok:true,json:async()=>body}};
  const ctx={...medium,FilmMedium:medium,PersonNameJa:require('../js/cinelva-person-name-ja.js'),featureIndex:require('../data/director-feature-index.json'),URL,AbortSignal,console,process:{env:{TMDB_API_KEY:'test'}},fetch,
-  json:(body,init={})=>Response.json(body,init),rateLimited:()=>null,options:()=>null,Promise,setTimeout,Request,Response,Headers,caches};
+  json:(body,init={})=>Response.json(body,init),jaTitle:(_,title)=>title,rateLimited:()=>null,options:()=>null,Promise,setTimeout,Request,Response,Headers,caches};
  vm.runInNewContext(code+';globalThis.get=GET',ctx);
  return {get:ctx.get,tmdb:()=>tmdb};
 }

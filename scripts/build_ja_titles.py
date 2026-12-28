@@ -22,10 +22,10 @@ from build_best10_en import Client
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'data/ja-titles.json'
 RECHECK_DAYS = 14
-VERSION = 2  # Raise it to ask about every film again.
+VERSION = 3  # Raise it to ask about every film again.
 JAPANESE = re.compile(r'[\u3040-\u30ff\u4e00-\u9fff]')
 # Characters written only in simplified Chinese: a title with one is not Japanese (不说话的爱).
-CHINESE = re.compile('[们说话这对开关门见车马鸟鱼东乐师华从习书买仅众优伤传乡妈让谁谈赵钱铁长阳阴飞风龙齐决寻诀给济广庆运镖赛爱时间亲战场机电宝贝剑军红绿蓝纪报约级维结绝续终练绍经织问题头颜颗额顾顿预领验骄骗银错锋锁镇镜闪闯闻阅队际陆陈险隐难]')
+CHINESE = re.compile('[们说话这对开关门见车马鸟鱼东乐师华从习书买仅众优伤传乡妈让谁谈赵钱铁长阳阴飞风龙齐决寻诀给济广庆运镖赛爱时间亲战场电贝剑军红绿蓝纪报约级维结绝续终练绍经织问题头颜颗额顾顿预领验骄骗银错锋锁镇镜闪闯闻阅队际陆陈险隐难]')
 KANA = re.compile(r'[\u3040-\u30ff]')
 # Any letter outside Latin; signs and digits do not count.
 OTHER_SCRIPT = re.compile(r'[\u0370-\u1dff\ua000-\ud7ff]')
@@ -170,7 +170,7 @@ def main():
         if i in titles:
             films[i] = {'title': titles[i]} if titles[i] else {'title': extra[i], 'source': 'wikidata'} if i in extra else {'checked': today.isoformat()}
             if 'title' not in films[i] and pick_english(details[i]):
-                films[i]['en'] = pick_english(details[i])
+                films[i].update({'en': pick_english(details[i]), 'from': details[i]['title']})
             if pick_poster(details[i]):
                 films[i]['poster'] = pick_poster(details[i])
         elif i in known:

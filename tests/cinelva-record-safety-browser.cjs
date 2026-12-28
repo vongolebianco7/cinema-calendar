@@ -27,6 +27,8 @@ const {chromium,webkit}=require('playwright'),{spawn}=require('child_process'),n
   await page.waitForFunction(()=>CinelvaLibraryRecords.all().length===7);
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('cinelva-want-to-watch-v1'))['77'].title),'見たい作品');
   assert.equal(await page.evaluate(()=>CinelvaLibraryRecords.all().find(r=>r.id==='99').rating),3);
-  assert.deepEqual(errors,[]);console.log('Backup prompt, full export, wipe and restore passed');
+  // WebKit reports the page's own data files as access control errors when a reload cuts them off; nothing else is dropped.
+  const cutOff=/^\/127\.0\.0\.1:\d+\/data\/[\w-]+\.json due to access control checks\.$/;
+  assert.deepEqual(errors.filter(e=>!cutOff.test(e)),[]);console.log('Backup prompt, full export, wipe and restore passed');
  }finally{await browser?.close();server.kill();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

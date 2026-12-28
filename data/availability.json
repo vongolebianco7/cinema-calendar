@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T15:49:54.133178+00:00",
+  "generated_at": "2026-12-28T20:09:16.941645+00:00",
   "source": "TMDB watch/providers (JustWatch)",
   "country": "JP",
   "note": "日本向け配信先の観測。配信開始日ではありません。更新日は作品ごとのchecked_atを参照。",
@@ -841355,10 +841355,394 @@
       "votes": 884,
       "score": 4.694,
       "details_checked_at": "2026-12-28T15:49:58.137646+00:00"
+    },
+    "1407862": {
+      "title": "\"迷\"俳優におまかせ⁈",
+      "flatrate": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [],
+      "buy": [],
+      "services": [
+        "Netflix",
+        "Netflix Standard with Ads"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/gVufCABbj6NqBYyLaw6eptem28e.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-28T20:09:16.941645+00:00",
+          "flatrate": [
+            "Netflix",
+            "Netflix Standard with Ads"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-28T20:09:16.941645+00:00",
+      "source_url": "https://www.themoviedb.org/movie/1407862-lupa-daratan/watch?locale=JP",
+      "runtime": 114,
+      "year": "2025",
+      "votes": 9,
+      "score": 6.6,
+      "details_checked_at": "2026-12-28T20:09:23.444741+00:00"
+    },
+    "445130": {
+      "title": "Elite",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video"
+      ],
+      "buy": [
+        "Amazon Video"
+      ],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "Prime Video"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/uRF9tZdZvdvAVtTVO7DKd8habTv.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-28T20:09:16.941645+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "Prime Video"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video"
+          ],
+          "buy": [
+            "Amazon Video"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-28T20:09:16.941645+00:00",
+      "source_url": "https://www.themoviedb.org/movie/445130-elite/watch?locale=JP",
+      "runtime": 89,
+      "year": "2017",
+      "votes": 2,
+      "score": 4.0,
+      "details_checked_at": "2026-12-28T20:09:23.444741+00:00"
+    },
+    "121737": {
+      "title": "L'Immortelle",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "FOD",
+        "Prime Video"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [],
+      "buy": [],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "FOD",
+        "Prime Video"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/eeBnxPtwPmfD5OCKVedYE66wuf8.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-28T20:09:16.941645+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "FOD",
+            "Prime Video"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-28T20:09:16.941645+00:00",
+      "source_url": "https://www.themoviedb.org/movie/121737-l-immortelle/watch?locale=JP",
+      "runtime": 102,
+      "year": "1963",
+      "votes": 52,
+      "score": 6.827,
+      "details_checked_at": "2026-12-28T20:09:23.444741+00:00"
+    },
+    "1033069": {
+      "title": "Обмін",
+      "flatrate": [
+        "Amazon Prime Video with Ads",
+        "FOD",
+        "Prime Video"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video"
+      ],
+      "buy": [
+        "Amazon Video"
+      ],
+      "services": [
+        "Amazon Prime Video with Ads",
+        "FOD",
+        "Prime Video"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/cmETUgoGHAFm12PMWGln5WeHaIB.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-28T20:09:16.941645+00:00",
+          "flatrate": [
+            "Amazon Prime Video with Ads",
+            "FOD",
+            "Prime Video"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video"
+          ],
+          "buy": [
+            "Amazon Video"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-28T20:09:16.941645+00:00",
+      "source_url": "https://www.themoviedb.org/movie/1033069-obmin/watch?locale=JP",
+      "runtime": 90,
+      "year": "2022",
+      "votes": 12,
+      "score": 6.208,
+      "details_checked_at": "2026-12-28T20:09:23.444741+00:00"
+    },
+    "12158": {
+      "title": "ヴァンパイア・イン・ブルックリン",
+      "flatrate": [],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "FOD"
+      ],
+      "buy": [
+        "Amazon Video"
+      ],
+      "services": [],
+      "poster": "https://image.tmdb.org/t/p/w500/fodPA5x3REtOwColG17CucreZqM.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-28T20:09:16.941645+00:00",
+          "flatrate": [],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-28T20:09:16.941645+00:00",
+      "source_url": "https://www.themoviedb.org/movie/12158-vampire-in-brooklyn/watch?locale=JP",
+      "runtime": 102,
+      "year": "1995",
+      "votes": 677,
+      "score": 5.1,
+      "details_checked_at": "2026-12-28T20:09:23.444741+00:00"
+    },
+    "309503": {
+      "title": "ZIPPER/ジッパー エリートが堕ちた罠",
+      "flatrate": [],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Apple TV Store",
+        "FOD"
+      ],
+      "buy": [
+        "Apple TV Store"
+      ],
+      "services": [],
+      "poster": "https://image.tmdb.org/t/p/w500/qHQbXfdYhh3CRtIufoiD4AxPWi0.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-28T20:09:16.941645+00:00",
+          "flatrate": [],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Apple TV Store",
+            "FOD"
+          ],
+          "buy": [
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-28T20:09:16.941645+00:00",
+      "source_url": "https://www.themoviedb.org/movie/309503-zipper/watch?locale=JP",
+      "runtime": 103,
+      "year": "2015",
+      "votes": 181,
+      "score": 5.552,
+      "details_checked_at": "2026-12-28T20:09:23.444741+00:00"
+    },
+    "12506": {
+      "title": "遠い夜明け",
+      "flatrate": [],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "Amazon Video",
+        "Apple TV Store",
+        "FOD"
+      ],
+      "buy": [
+        "Amazon Video",
+        "Apple TV Store"
+      ],
+      "services": [],
+      "poster": "https://image.tmdb.org/t/p/w500/xGS77eVuUNQobkYfpzt2NiSznBX.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-28T20:09:16.941645+00:00",
+          "flatrate": [],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "Amazon Video",
+            "Apple TV Store",
+            "FOD"
+          ],
+          "buy": [
+            "Amazon Video",
+            "Apple TV Store"
+          ]
+        }
+      ],
+      "checked_at": "2026-12-28T20:09:16.941645+00:00",
+      "source_url": "https://www.themoviedb.org/movie/12506-cry-freedom/watch?locale=JP",
+      "runtime": 157,
+      "jp_release_date": "1988-02-27",
+      "year": "1987",
+      "votes": 248,
+      "score": 7.0,
+      "details_checked_at": "2026-12-28T20:09:23.444741+00:00"
+    },
+    "47556": {
+      "title": "宇宙戦艦ヤマト 復活篇",
+      "flatrate": [
+        "FOD",
+        "FOD Channel Amazon Channel",
+        "U-NEXT",
+        "dAnime Amazon Channel"
+      ],
+      "free": [],
+      "ads": [],
+      "rent": [],
+      "buy": [],
+      "services": [
+        "FOD",
+        "FOD Channel Amazon Channel",
+        "U-NEXT",
+        "dAnime Amazon Channel"
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/3QytH31dKuRLAgxZBUK7Ke0dSju.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-28T20:09:16.941645+00:00",
+          "flatrate": [
+            "FOD",
+            "FOD Channel Amazon Channel",
+            "U-NEXT",
+            "dAnime Amazon Channel"
+          ],
+          "free": [],
+          "ads": [],
+          "rent": [],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-28T20:09:16.941645+00:00",
+      "source_url": "https://www.themoviedb.org/movie/47556-yu-zhou-zhan-jian-yamato-fu-huo-pian/watch?locale=JP",
+      "runtime": 134,
+      "jp_release_date": "2009-12-12",
+      "year": "2009",
+      "votes": 14,
+      "score": 6.0,
+      "details_checked_at": "2026-12-28T20:09:23.444741+00:00"
+    },
+    "915982": {
+      "title": "ハイポ",
+      "flatrate": [],
+      "free": [],
+      "ads": [],
+      "rent": [
+        "FOD"
+      ],
+      "buy": [],
+      "services": [],
+      "poster": "https://image.tmdb.org/t/p/w500/zfQGUJ0p0CdYKBYT5HzuaMxEAtJ.jpg",
+      "poster_source": "TMDB Japan provider discovery",
+      "changes": [
+        {
+          "observed_at": "2026-12-28T20:09:16.941645+00:00",
+          "flatrate": [],
+          "free": [],
+          "ads": [],
+          "rent": [
+            "FOD"
+          ],
+          "buy": []
+        }
+      ],
+      "checked_at": "2026-12-28T20:09:16.941645+00:00",
+      "source_url": "https://www.themoviedb.org/movie/915982-hypochondriac/watch?locale=JP",
+      "runtime": 96,
+      "jp_release_date": "2025-07-04",
+      "year": "2022",
+      "votes": 29,
+      "score": 4.931,
+      "details_checked_at": "2026-12-28T20:09:23.444741+00:00"
+    },
+    "1892043": {
+      "title": "劇音版 Ado STADIUM LIVE 2026「Ao」",
+      "changes": [],
+      "services": [],
+      "flatrate": [],
+      "free": [],
+      "ads": [],
+      "rent": [],
+      "buy": [],
+      "checked_at": "2026-12-28T20:09:16.941645+00:00",
+      "source_url": "https://www.themoviedb.org/movie/1892043/watch",
+      "poster_checked_at": "2026-12-28T20:09:22.372630+00:00",
+      "poster": "https://image.tmdb.org/t/p/w500/a5VqAHL1QBMHK5xfKJvBnxi8XPb.jpg",
+      "poster_source": "TMDB movie details",
+      "jp_release_date": "2027-02-19",
+      "year": "2027",
+      "details_checked_at": "2026-12-28T20:09:23.444741+00:00"
     }
   },
   "provider_discovery": {
-    "provider_list_checked_at": "2026-12-28T15:49:54.605138+00:00",
+    "provider_list_checked_at": "2026-12-28T20:09:17.430541+00:00",
     "missing_services": [
       "ABEMA",
       "WOWOWオンデマンド",
@@ -841369,45 +841753,45 @@
     "service_pages": {
       "Netflix": {
         "provider_ids": "8|1796",
-        "next_page": 41,
+        "next_page": 42,
         "total_pages": 277,
-        "last_page_at": "2026-12-28T15:49:54.605138+00:00"
+        "last_page_at": "2026-12-28T20:09:17.430541+00:00"
       },
       "Prime Video": {
         "provider_ids": "9|2100",
-        "next_page": 316,
+        "next_page": 317,
         "total_pages": 506,
-        "last_page_at": "2026-12-28T15:49:54.605138+00:00"
+        "last_page_at": "2026-12-28T20:09:17.430541+00:00"
       },
       "U-NEXT": {
         "provider_ids": "84",
-        "next_page": 316,
+        "next_page": 317,
         "total_pages": 512,
-        "last_page_at": "2026-12-28T15:49:54.605138+00:00"
+        "last_page_at": "2026-12-28T20:09:17.430541+00:00"
       },
       "Disney+": {
         "provider_ids": "337",
-        "next_page": 28,
+        "next_page": 29,
         "total_pages": 92,
-        "last_page_at": "2026-12-28T15:49:54.605138+00:00"
+        "last_page_at": "2026-12-28T20:09:17.430541+00:00"
       },
       "Hulu": {
         "provider_ids": "15",
-        "next_page": 4,
+        "next_page": 5,
         "total_pages": 313,
-        "last_page_at": "2026-12-28T15:49:54.605138+00:00"
+        "last_page_at": "2026-12-28T20:09:17.430541+00:00"
       },
       "FOD": {
         "provider_ids": "2683",
-        "next_page": 316,
+        "next_page": 317,
         "total_pages": 1001,
-        "last_page_at": "2026-12-28T15:49:54.605138+00:00"
+        "last_page_at": "2026-12-28T20:09:17.430541+00:00"
       },
       "Apple TV+": {
         "provider_ids": "350",
-        "next_page": 2,
+        "next_page": 3,
         "total_pages": 7,
-        "last_page_at": "2026-12-28T15:49:54.605138+00:00"
+        "last_page_at": "2026-12-28T20:09:17.430541+00:00"
       }
     },
     "next_service_index": 0,

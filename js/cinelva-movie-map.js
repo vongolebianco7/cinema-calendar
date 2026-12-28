@@ -20,11 +20,22 @@
     const taken = [...reserved], chosen = [];
     for (const spot of spots) {
       if (chosen.length >= limit) break;
-      const box = spot.country ? [spot.x - 56, spot.y - 16, spot.x + 56, spot.y + 16] : [spot.x - 40, spot.y - 76, spot.x + 40, spot.y + 24];
+      const half = spot.half || 40, box = spot.box || [spot.x - half, spot.y - 10, spot.x + half, spot.y + 10];
       if (taken.some(t => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1])) continue;
       taken.push(box); chosen.push(spot);
     }
     return chosen;
+  }
+
+  /* The globe on screen: its radius, the radius of its visible edge, and how far round it can be seen (degrees). */
+  function globe(zoom, lat, height) {
+    const radius = 512 * 2 ** zoom / (2 * Math.PI) / Math.cos(lat * Math.PI / 180), camera = 1.5 * height;
+    return { radius, edge: camera * radius / Math.sqrt((radius + camera) ** 2 - radius ** 2), reach: Math.acos(radius / (radius + camera)) * 180 / Math.PI };
+  }
+  /* Head of a pin stuck into the ground at x, y: it leans away from the middle of the globe and always stands up a little. */
+  function pinHead(x, y, cx, cy, away, count) {
+    const size = Math.min(1, Math.log10(count + 1) / 3), height = 11 + 25 * size, far = Math.hypot(x - cx, y - cy) || 1, lean = Math.sin(Math.min(90, away) * Math.PI / 180) * height;
+    return { x: x + (x - cx) / far * lean, y: y + (y - cy) / far * lean - height * 0.7, r: 2.6 + 4.6 * size, height };
   }
 
   /* Places that match the chosen kind, each with the films to show, fullest first. */
@@ -64,7 +75,7 @@
     const wide = root.matchMedia('(min-width:900px)');
     const state = { kind: 'all', film: null, place: null, rows: [], shown: PAGE };
     const pins = new Map();
-    let map, lib, data, films = null, filmsReady, selected = null, frame = 0, fine = false, dotless = '';
+    let map, lib, data, films = null, filmsReady, selected = null, frame = 0, fine = false;
 
     const say = text => { const box = $('#mapState'); box.hidden = !text; box.textContent = text || ''; };
     const json = async path => { const r = await fetch(at(path)); if (!r.ok) throw new Error(path + ' ' + r.status); return r.json(); };
@@ -99,7 +110,7 @@
     function style(base) {
       const c = palette(), geo = d => ({ type: 'geojson', data: d, tolerance: 0.2 });
       return { version: 8, projection: { type: 'globe' }, sky: sky(), light: { anchor: 'viewport', position: [1.5, 0, 0] },
-        sources: { photo: photo(), land: geo(collection(base.land)), borders: geo(collection(base.borders)), lakes: geo(collection(base.lakes)), states: geo(empty), dots: geo(empty) },
+        sources: { photo: photo(), land: geo(collection(base.land)), borders: geo(collection(base.borders)), lakes: geo(collection(base.lakes)), states: geo(empty) },
         layers: [
           { id: 'water', type: 'background', paint: { 'background-color': c.water } },
           { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': c.land, 'fill-antialias': true } },
@@ -107,8 +118,6 @@
           { id: 'states', type: 'line', source: 'states', minzoom: 3.5, paint: { 'line-color': c.state, 'line-width': 0.8 } },
           PHOTO_LAYER,
           { id: 'borders', type: 'line', source: 'borders', paint: { 'line-color': c.border, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0.45, 5, 1], 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.5, 6, 1.2] } },
-          { id: 'dots', type: 'circle', source: 'dots', paint: { 'circle-color': c.dot, 'circle-opacity': 0.85, 'circle-stroke-color': c.ring, 'circle-stroke-width': 1,
-            'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 2, 5, 4, 9, 6], 'circle-pitch-alignment': 'map' } },
         ] };
     }
     function recolour() {
@@ -116,7 +125,7 @@
       const c = palette();
       map.setPaintProperty('water', 'background-color', c.water); map.setPaintProperty('land', 'fill-color', c.land); map.setPaintProperty('lakes', 'fill-color', c.water);
       map.setPaintProperty('states', 'line-color', c.state); map.setPaintProperty('borders', 'line-color', c.border);
-      map.setPaintProperty('dots', 'circle-color', c.dot); map.setPaintProperty('dots', 'circle-stroke-color', c.ring);
+      paint();
     }
     /* A quiet star field behind the dark globe, the same on every visit. */
     function stars() {
@@ -142,57 +151,170 @@
       } catch { fine = false; }
     }
 
-    function pinFor(row, cover) {
-      const country = row.place[4] === COUNTRY, name = placeName(row.place), key = `${row.index}|${row.films.length}|${cover}`;
+    /* ---------- ピン ----------
+       Every pin is painted on one canvas in step with the map, so hundreds can stand on the globe at once.
+       The named ones also get an invisible button, for keyboards and screen readers. */
+    const COLOURS = { all: ['#ff8a80', '#d7263d', '#6d0a1c'], seen: ['#fff0c2', '#dfae45', '#6f4c10'], want: ['#bfe2ff', '#2f8fe8', '#0b3a6b'] };
+    const heads = {};
+    function headSprite(kind) {
+      if (heads[kind]) return heads[kind];
+      const c = doc.createElement('canvas'), pen = c.getContext('2d'), [light, body, dark] = COLOURS[kind]; c.width = c.height = 96;
+      const ball = pen.createRadialGradient(36, 32, 4, 48, 48, 46); ball.addColorStop(0, light); ball.addColorStop(0.4, body); ball.addColorStop(1, dark);
+      pen.fillStyle = ball; pen.beginPath(); pen.arc(48, 48, 45, 0, 7); pen.fill();
+      const shine = pen.createRadialGradient(34, 28, 0, 34, 28, 16); shine.addColorStop(0, 'rgba(255,255,255,.95)'); shine.addColorStop(1, 'rgba(255,255,255,0)');
+      pen.fillStyle = shine; pen.beginPath(); pen.arc(34, 28, 16, 0, 7); pen.fill();
+      return (heads[kind] = c);
+    }
+    /* ---------- ポスターの看板 ----------
+       The fullest towns in view carry a poster on their pin. It stands on the globe, turns with the ground it is
+       planted in, and now and then spins round to show another film set there. */
+    const signs = new Map(), prints = new Map();
+    const print = path => {
+      if (!prints.has(path)) {
+        const image = new Image(); image.referrerPolicy = 'no-referrer'; image.onload = () => { image.ready = true; animate(); }; image.src = poster(path, 'w154'); prints.set(path, image);
+      }
+      return prints.get(path);
+    };
+    const filmsOn = row => row.films.slice(0, films ? 8 : 3).map(n => (films ? films[n][3] : data.covers[n])).filter(Boolean);
+    const signSize = s => { const w = (wide.matches ? 40 : 34) + 12 * Math.min(1, Math.log10(s.row.films.length + 1) / 3); return { w, h: w * 1.5 }; };
+    /* Where the sign stands: the foot is the town, the pole leans with the pin, the card hangs from its head. */
+    function signAt(s) {
+      const { w, h } = signSize(s), dx = s.head.x - s.bx, dy = s.head.y - s.by, tilt = Math.max(-0.5, Math.min(0.5, Math.atan2(dx, -dy)));
+      const pole = 14, cx = s.bx + Math.sin(tilt) * (pole + h / 2), cy = s.by - Math.cos(tilt) * (pole + h / 2);
+      return { w, h, tilt, cx, cy, box: [Math.min(cx - w / 2 - 5, s.bx - (s.half || 0)), cy - h / 2 - 8, Math.max(cx + w / 2 + 5, s.bx + (s.half || 0)), s.by + 22] };
+    }
+    const moving = () => { const now = performance.now(); return [...signs.values()].some(g => now - g.up < 320 || g.turn && now - g.turn < 700); };
+    let ticking = 0;
+    function animate() { if (!ticking) ticking = root.requestAnimationFrame(() => { ticking = 0; paint(); if (moving()) animate(); }); }
+    function spinOne() {
+      if (calm || doc.hidden || !map || map.isMoving() || state.film !== null) return;
+      const ready = [...signs.entries()].filter(([index, g]) => g.reel.length > 1 && index !== selected);
+      if (!ready.length) return;
+      const g = ready[Math.floor(Math.random() * ready.length)][1], shown = new Set([...signs.values()].map(x => x.reel[x.at]));
+      let next = (g.at + 1) % g.reel.length;
+      while (next !== g.at && shown.has(g.reel[next])) next = (next + 1) % g.reel.length;
+      if (next === g.at) return;
+      const go = () => { g.from = g.at; g.at = next; g.turn = performance.now(); animate(); }, image = print(g.reel[next]);
+      if (image.ready) go(); else image.addEventListener('load', go, { once: true });
+    }
+    function paintSign(pen, s, g) {
+      const t = performance.now(), grow = calm ? 1 : Math.min(1, (t - g.up) / 300), rise = 1 - (1 - grow) ** 3, { w, h, tilt } = signAt(s), big = s.row.index === selected ? 1.18 : 1;
+      const phase = g.turn && t - g.turn < 700 ? (t - g.turn) / 700 : 1, ease = phase < 0.5 ? 2 * phase * phase : 1 - (2 - 2 * phase) ** 2 / 2;
+      const face = Math.cos(ease * Math.PI), image = print(g.reel[phase < 1 && ease < 0.5 ? g.from : g.at]), wide1 = Math.max(0.04, Math.abs(face)) * w;
+      pen.save(); pen.translate(s.bx, s.by); pen.scale(big * rise, big * rise);
+      // Its shadow falls on the ground, away from the sun.
+      const near = Math.max(0, 1 - s.away / 55);
+      if (near) { pen.save(); pen.transform(1, 0.1, -0.7, 0.32, 0, 0); pen.fillStyle = `rgba(0,0,0,${0.3 * near})`; pen.fillRect(-wide1 / 2, -14 - h, wide1, h); pen.fillRect(-1, -14, 2, 14); pen.restore(); }
+      pen.rotate(tilt);
+      const metal = pen.createLinearGradient(-1.6, 0, 1.6, 0); metal.addColorStop(0, '#8d949c'); metal.addColorStop(0.4, '#ffffff'); metal.addColorStop(1, '#7a8188');
+      pen.fillStyle = metal; pen.fillRect(-1.3, -16 - h, 2.6, 16 + h);
+      const x = -wide1 / 2, y = -14 - h;
+      pen.fillStyle = '#f7f7f5'; pen.fillRect(x - 1.5, y - 1.5, wide1 + 3, h + 3);
+      if (image.ready) pen.drawImage(image, x, y, wide1, h); else { pen.fillStyle = '#23262c'; pen.fillRect(x, y, wide1, h); }
+      // The card catches less light as it turns side-on.
+      if (Math.abs(face) < 1) { pen.fillStyle = `rgba(0,0,0,${(1 - Math.abs(face)) * 0.55})`; pen.fillRect(x, y, wide1, h); }
+      const gloss = pen.createLinearGradient(x, y, x + wide1, y + h); gloss.addColorStop(0, 'rgba(255,255,255,.2)'); gloss.addColorStop(0.35, 'rgba(255,255,255,0)'); gloss.addColorStop(1, 'rgba(0,0,0,.16)');
+      pen.fillStyle = gloss; pen.fillRect(x, y, wide1, h);
+      pen.drawImage(headSprite(state.film === null ? state.kind : 'all'), -4.5, y - 9, 9, 9);
+      pen.restore();
+    }
+    let spots = [], named = new Set(), view = null;
+    function measure() {
+      const box = map.getContainer(), w = box.clientWidth, h = box.clientHeight, zoom = map.getZoom(), centre = map.getCenter(), c = map.project(centre), g = globe(zoom, centre.lat, h), list = [];
+      for (const row of state.rows) {
+        const [, , lat, lng, level] = row.place, country = level === COUNTRY;
+        // A country is an area, not a spot: its name steps aside once single towns fill the screen.
+        if (country && zoom > 6 && row.index !== selected) continue;
+        const away = angle(centre.lng, centre.lat, lng, lat);
+        if (zoom < 6 && away > g.reach - 1) continue;
+        const p = map.project([lng, lat]);
+        if (p.x < -40 || p.y < -10 || p.x > w + 40 || p.y > h + 50) continue;
+        list.push({ row, country, away: zoom < 6 ? away : 0, bx: p.x, by: p.y, head: country ? { x: p.x, y: p.y, r: 0 } : pinHead(p.x, p.y, c.x, c.y, zoom < 6 ? away : 0, row.films.length) });
+      }
+      return { w, h, zoom, c, g, list };
+    }
+    function paint() {
+      if (!map) return;
+      const canvas = $('#mapPins'), ratio = Math.min(root.devicePixelRatio || 1, 2);
+      view = measure(); spots = view.list;
+      const { w, h, zoom, c, g } = view;
+      if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) { canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); }
+      const pen = canvas.getContext('2d'); pen.setTransform(ratio, 0, 0, ratio, 0, 0); pen.clearRect(0, 0, w, h);
+      const far = Math.max(0, Math.min(1, (4.4 - zoom) / 1.2));
+      if (far) {
+        // Sunlight from the upper left, night falling on the other side, and a thin blue atmosphere.
+        pen.globalAlpha = far;
+        const night = pen.createRadialGradient(c.x - g.edge * 0.45, c.y - g.edge * 0.5, g.edge * 0.5, c.x - g.edge * 0.2, c.y - g.edge * 0.22, g.edge * 1.32);
+        night.addColorStop(0, 'rgba(2,6,16,0)'); night.addColorStop(0.55, 'rgba(2,6,16,.18)'); night.addColorStop(1, 'rgba(2,6,16,.82)');
+        pen.fillStyle = night; pen.beginPath(); pen.arc(c.x, c.y, g.edge, 0, 7); pen.fill();
+        const air = pen.createRadialGradient(c.x, c.y, g.edge * 0.94, c.x, c.y, g.edge * 1.09);
+        air.addColorStop(0, 'rgba(110,175,255,0)'); air.addColorStop(0.38, 'rgba(130,190,255,.5)'); air.addColorStop(0.46, 'rgba(110,175,255,.3)'); air.addColorStop(1, 'rgba(80,140,255,0)');
+        pen.fillStyle = air; pen.beginPath(); pen.arc(c.x, c.y, g.edge * 1.09, 0, Math.PI * 2); pen.moveTo(c.x + g.edge * 0.94, c.y); pen.arc(c.x, c.y, g.edge * 0.94, 0, Math.PI * 2, true); pen.fill();
+        pen.globalAlpha = 1;
+      }
+      const sprite = headSprite(state.film === null ? state.kind : 'all'), order = spots.filter(s => !s.country && !signs.has(s.row.index)).sort((a, b) => a.by - b.by || a.row.index - b.row.index);
+      const on = order.findIndex(s => s.row.index === selected); if (on >= 0) order.push(...order.splice(on, 1));
+      pen.lineCap = 'round';
+      for (const { bx, by, head, row } of order) {
+        const big = row.index === selected ? 1.7 : 1, hx = bx + (head.x - bx) * big, hy = by + (head.y - by) * big, r = head.r * big;
+        pen.strokeStyle = 'rgba(0,0,0,.38)'; pen.lineWidth = Math.max(1.4, r * 0.5); pen.beginPath(); pen.moveTo(bx, by); pen.lineTo(bx + head.height * 0.55 * big, by + head.height * 0.16 * big); pen.stroke();
+        pen.strokeStyle = '#e9edf2'; pen.lineWidth = Math.max(1, r * 0.26); pen.beginPath(); pen.moveTo(bx, by); pen.lineTo(hx, hy); pen.stroke();
+        pen.drawImage(sprite, hx - r, hy - r, r * 2, r * 2);
+      }
+      const standing = spots.filter(s => signs.has(s.row.index)).sort((a, b) => a.by - b.by);
+      for (const s of standing) paintSign(pen, s, signs.get(s.row.index));
+      pen.textAlign = 'center'; pen.textBaseline = 'middle'; pen.lineJoin = 'round';
+      const light = doc.documentElement.dataset.theme === 'light' && zoom >= 4.6;
+      for (const s of spots) {
+        if (!named.has(s.row.index)) continue;
+        const at = labelAt(s), text = placeName(s.row.place);
+        pen.font = s.country ? '600 12px -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif' : '700 13px -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif';
+        pen.strokeStyle = light ? 'rgba(255,255,255,.92)' : 'rgba(0,6,18,.78)'; pen.lineWidth = 3.5; pen.strokeText(text, at.x, at.y);
+        pen.fillStyle = light ? (s.country ? '#4a5058' : '#1c1d1f') : (s.country ? '#c9d6e6' : '#ffffff'); pen.fillText(text, at.x, at.y);
+      }
+    }
+    const labelAt = s => (s.country ? { x: s.bx, y: s.by } : signs.has(s.row.index) ? { x: s.bx, y: s.by + 12 } : { x: s.head.x, y: s.head.y - s.head.r * (s.row.index === selected ? 1.7 : 1) - (s.row.index === selected ? 24 : 10) });
+    function buttonFor(row) {
+      const name = placeName(row.place), key = `${row.index}|${row.films.length}`;
       let pin = pins.get(row.index);
-      if (pin && pin.key === key) return pin;
+      if (pin && pin.key === key) return;
       if (pin) pin.marker.remove();
       const button = doc.createElement('button');
-      button.type = 'button'; button.className = 'mapPin' + (country ? ' isCountry' : '');
-      button.setAttribute('aria-label', `${name} ${works(row.films.length)}`);
-      button.innerHTML = (country ? '' : `<span class="pinPoster">${cover ? `<img alt="" width="40" height="62" decoding="async" referrerpolicy="no-referrer" src="${E(poster(cover, 'w92'))}">` : ''}</span>`)
-        + `<span class="pinName">${E(name)}${state.film === null ? `<span class="pinCount">${row.films.length}</span>` : ''}</span>`;
-      button.querySelector('img')?.addEventListener('error', e => e.target.remove());
+      button.type = 'button'; button.className = 'mapPin'; button.setAttribute('aria-label', `${name} ${works(row.films.length)}`);
+      button.innerHTML = `<span class="pinName">${E(name)}</span>`;
       button.addEventListener('click', e => { e.stopPropagation(); openPlace(row.index); });
-      const marker = new lib.Marker({ element: button, anchor: country ? 'center' : 'bottom', offset: country ? [0, 0] : [0, 24], opacityWhenCovered: '0', subpixelPositioning: false }).setLngLat([row.place[3], row.place[2]]).addTo(map);
-      pin = { key, marker, button };
-      pins.set(row.index, pin);
-      return pin;
+      const marker = new lib.Marker({ element: button, anchor: 'center', offset: [0, row.place[4] === COUNTRY ? 0 : -16], opacityWhenCovered: '0' }).setLngLat([row.place[3], row.place[2]]).addTo(map);
+      pins.set(row.index, { key, marker });
     }
+    /* Chooses which places are named; runs a few times a second, not on every frame. */
     function draw() {
       frame = 0;
       if (!map) return;
       main.classList.toggle('isFar', map.getZoom() < 4.6);
-      const box = map.getContainer(), w = box.clientWidth, h = box.clientHeight, zoom = map.getZoom(), centre = map.getCenter();
-      const reach = zoom < 5 ? 68 : 180, spots = [];
-      for (const row of state.rows) {
-        const [, , lat, lng, level] = row.place;
-        // A country is an area, not a spot: its label steps aside once single towns fill the screen.
-        if (level === COUNTRY && zoom > 6 && row.index !== selected) continue;
-        if (angle(centre.lng, centre.lat, lng, lat) > reach) continue;
-        const p = map.project([lng, lat]);
-        if (p.x < -20 || p.y < -10 || p.x > w + 20 || p.y > h + 76) continue;
-        spots.push({ x: p.x, y: p.y, country: level === COUNTRY, row });
+      const now = measure(), wideName = s => Math.min(150, [...placeName(s.row.place)].reduce((n, ch) => n + (ch.charCodeAt(0) > 255 ? 13 : 7.5), 0)) / 2 + 6;
+      const front = rows => { const at = rows.findIndex(s => s.row.index === selected); if (at > 0) rows.unshift(...rows.splice(at, 1)); return rows; };
+      const controls = [0, -999, wide.matches ? 424 : now.w, 112];
+      // Signs first, for the fullest towns with room around them; then names for as many of the others as fit.
+      const least = state.film !== null || state.kind !== 'all' ? 1 : now.zoom < 3 ? 12 : now.zoom < 5 ? 4 : 1;
+      const board = front(now.list.filter(s => !s.country && filmsOn(s.row).length && s.by > 60 && s.bx > 12 && s.bx < now.w - 12 && s.row.films.length >= least).map(s => ({ ...s, box: signAt({ ...s, half: wideName(s) }).box })));
+      const raised = declutter(board, state.film !== null ? 40 : wide.matches ? 20 : 9, [controls]), up = new Set(raised.map(s => s.row.index)), used = new Set();
+      for (const index of [...signs.keys()]) if (!up.has(index)) signs.delete(index);
+      for (const { row } of raised) {
+        const reel = filmsOn(row), key = row.films.slice(0, 8).join(), old = signs.get(row.index);
+        if (old && old.key === key) { if (reel.length > old.reel.length) { const now1 = old.reel[old.at]; old.reel = reel; old.at = Math.max(0, reel.indexOf(now1)); } used.add(old.reel[old.at]); continue; }
+        const at = state.film !== null ? 0 : Math.max(0, reel.findIndex(c => !used.has(c)));
+        used.add(reel[at]); print(reel[at]); signs.set(row.index, { key, reel, at, from: at, turn: 0, up: performance.now() });
       }
-      const first = spots.findIndex(s => s.row.index === selected);
-      if (first > 0) spots.unshift(...spots.splice(first, 1));
-      const chosen = declutter(spots, wide.matches ? 60 : 24, [[0, -999, wide.matches ? 424 : w, 112]]), keep = new Set(), used = new Set();
-      for (const { row } of chosen) {
-        const covers = row.films.slice(0, 3).map(n => (films ? films[n][3] : data.covers[n])).filter(Boolean);
-        const cover = covers.find(c => !used.has(c)) || covers[0] || '';
-        used.add(cover); keep.add(row.index);
-        pinFor(row, cover).button.classList.toggle('isOn', row.index === selected);
-      }
-      for (const [index, pin] of pins) if (!keep.has(index)) { pin.marker.remove(); pins.delete(index); }
-      // A pinned place needs no dot of its own under its name.
-      const pinned = [...keep].sort((a, b) => a - b).join();
-      if (pinned !== dotless && map.getLayer('dots')) { dotless = pinned; map.setFilter('dots', ['!', ['in', ['get', 'index'], ['literal', [...keep]]]]); }
+      const rest = front(now.list.filter(s => !up.has(s.row.index)).map(s => ({ ...labelAt(s), half: wideName(s), row: s.row })));
+      named = new Set([...up, ...declutter(rest, wide.matches ? 34 : 14, [controls, ...raised.map(s => s.box)]).map(s => s.row.index)]);
+      for (const row of state.rows) if (named.has(row.index)) buttonFor(row);
+      for (const [index, pin] of pins) if (!named.has(index)) { pin.marker.remove(); pins.delete(index); }
+      animate();
     }
     const queue = () => { if (!frame) frame = root.requestAnimationFrame(draw); };
     function refresh() {
       state.rows = visiblePlaces(data.places, allowed());
       if (map) {
-        map.getSource('dots')?.setData({ type: 'FeatureCollection', features: state.rows.filter(r => r.place[4] !== COUNTRY).map(r => ({ type: 'Feature', properties: { index: r.index }, geometry: { type: 'Point', coordinates: [r.place[3], r.place[2]] } })) });
         queue();
       }
       const total = new Set(state.rows.flatMap(r => r.films)).size;
@@ -201,7 +323,7 @@
     }
 
     /* The sheet covers part of the map, so the target sits in what is left. */
-    const padding = open => (wide.matches ? { top: 0, left: 0, bottom: 0, right: open ? 400 : 0 } : { top: open ? 104 : 0, left: 0, right: 0, bottom: open ? map.getContainer().clientHeight * 0.56 : 0 });
+    const padding = open => (wide.matches ? { top: 0, left: 0, bottom: 0, right: open ? 400 : 0 } : { top: open ? 104 : 0, left: 0, right: 0, bottom: open ? map.getContainer().clientHeight * 0.6 : 0 });
     const fly = options => (calm ? map.jumpTo({ ...options }) : map.flyTo({ duration: 1400, essential: false, ...options }));
     function goTo(place) {
       if (!map) return;
@@ -238,6 +360,31 @@
         node.querySelector('img')?.addEventListener('error', e => { e.target.replaceWith(e.target.alt); }, { once: true });
       }
     }
+    /* ---------- 小さな映画館 ----------
+       The chosen place's films play on a screen above the list; the auditorium is lit by the poster itself. */
+    let reel = [], showing = 0, timer = 0;
+    /* One row of seat backs with a head or two in it, seen from behind and lit along the top by the screen. */
+    const seats = (n, step, people) => Array.from({ length: n }, (_, i) => { const x = i * step - step * 0.5, w = step * 0.86; return (people.includes(i) ? `<path class="who" d="M${x + w * 0.08} 34q2-13 ${w * 0.25}-15a${w * 0.21} ${w * 0.25} 0 1 1 ${w * 0.34} 0q${w * 0.23} 2 ${w * 0.25} 15z"/>` : '') + `<path d="M${x} 70V34q0-10 12-10h${w - 24}q12 0 12 10v36z"/>`; }).join('');
+    const theater = () => `<div class="theater" id="theater"><div class="thGlow" aria-hidden="true"></div><a class="thScreen" id="thScreen"></a><svg class="thSeats" viewBox="0 0 400 72" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="thRow1" gradientUnits="userSpaceOnUse" y1="24" x2="0" y2="62"><stop stop-color="#8a2a33"/><stop offset=".22" stop-color="#4c1219"/><stop offset="1" stop-color="#12060a"/></linearGradient><linearGradient id="thRow2" gradientUnits="userSpaceOnUse" y1="24" x2="0" y2="56"><stop stop-color="#4e181f"/><stop offset=".2" stop-color="#22090d"/><stop offset="1" stop-color="#060304"/></linearGradient><linearGradient id="thWho" gradientUnits="userSpaceOnUse" y1="2" x2="0" y2="20"><stop stop-color="#4a4448"/><stop offset=".35" stop-color="#121012"/><stop offset="1" stop-color="#080708"/></linearGradient></defs><g class="back">${seats(12, 36, [3, 4, 8])}</g><g class="front" transform="translate(0 20)">${seats(9, 50, [2, 6])}</g></svg>`
+      + (reel.length > 1 ? `<button type="button" class="thTurn thPrev" data-turn="-1" aria-label="${T('前の作品')}">‹</button><button type="button" class="thTurn thNext" data-turn="1" aria-label="${T('次の作品')}">›</button>` : '') + '</div>';
+    function project(step = 0) {
+      const box = $('#thScreen');
+      if (!box || !reel.length) return;
+      showing = (showing + step + reel.length) % reel.length;
+      const [id, title, year, path] = films[reel[showing]], name = T(title), image = poster(path, 'w342');
+      box.href = at('search.html') + '?' + new URLSearchParams({ id, search: title }); box.setAttribute('aria-label', name);
+      const frame = doc.createElement('span'); frame.className = 'thFrame';
+      frame.innerHTML = `<span class="thBack"${image ? ` style="background-image:url('${E(image)}')"` : ''}></span><span class="thPoster"${image ? ` style="background-image:url('${E(image)}')"` : ''}></span><span class="thText"><b>${E(name)}</b><small>${E(year)}</small></span>`;
+      box.append(frame);
+      while (box.children.length > 2) box.firstChild.remove();
+      const old = box.children.length > 1 ? box.firstChild : null;
+      if (old) setTimeout(() => old.remove(), calm ? 0 : 700);
+      const glow = $('.thGlow'); if (glow) glow.style.backgroundImage = image ? `url("${image}")` : '';
+    }
+    function play() {
+      clearInterval(timer); showing = 0; project();
+      if (reel.length > 1 && !calm) timer = setInterval(() => { if (!doc.hidden && $('#thScreen') && !$('#mapSheet').hidden) project(1); }, 5000);
+    }
     const placesOf = n => data.places.reduce((list, p, i) => (p[5].includes(n) ? [...list, i] : list), []);
     function filmGrid(list) {
       const rest = list.length - state.shown;
@@ -256,8 +403,10 @@
       if (!(await withFilms(name)) || state.place !== index) return;
       const list = (state.rows.find(r => r.index === index)?.films || place[5]);
       sheet(name, place[4] === COUNTRY ? T('国までしか分かっていない作品') : works(list.length), '');
-      const paint = () => { $('#sheetBody').innerHTML = filmGrid(list); mountReviews(); $('#mapMore')?.addEventListener('click', () => { state.shown += PAGE; const y = $('#sheetBody').scrollTop; paint(); $('#sheetBody').scrollTop = y; }); };
-      paint();
+      reel = list.slice(0, 20);
+      $('#sheetBody').innerHTML = theater() + '<div id="filmList"></div>'; play();
+      const fill = () => { $('#filmList').innerHTML = filmGrid(list); mountReviews(); $('#mapMore')?.addEventListener('click', () => { state.shown += PAGE; const y = $('#sheetBody').scrollTop; fill(); $('#sheetBody').scrollTop = y; }); };
+      fill();
       if (state.film === null) remember('place', place[0]);
     }
     async function openFilm(n) {
@@ -266,13 +415,13 @@
       state.film = n; state.place = null; selected = null;
       $('#mapQuery').value = T(film[1]); $('#mapClear').hidden = false;
       refresh();
-      sheet(T(film[1]), T('物語の舞台'), `<div class="sheetPlaces">${spots.map(i => `<button type="button" data-spot="${i}">${E(placeName(data.places[i]))}</button>`).join('')}</div><div class="mapFilms">${card(n)}</div>`);
-      mountReviews(); remember('film', film[0]);
+      sheet(T(film[1]), T('物語の舞台'), `${(reel = [n], theater())}<div class="sheetPlaces">${spots.map(i => `<button type="button" data-spot="${i}">${E(placeName(data.places[i]))}</button>`).join('')}</div><div class="mapFilms">${card(n)}</div>`);
+      play(); mountReviews(); remember('film', film[0]);
       if (!map) return;
       overview(spots.map(i => data.places[i]), true);
     }
     function close() {
-      $('#mapSheet').hidden = true; doc.body.classList.remove('hasSheet'); selected = null; state.place = null; remember();
+      clearInterval(timer); $('#mapSheet').hidden = true; doc.body.classList.remove('hasSheet'); selected = null; state.place = null; remember();
       if (state.film !== null) clearFilm(); else queue();
       map?.easeTo({ padding: padding(false), duration: calm ? 0 : 240 });
     }
@@ -318,6 +467,7 @@
       $('#mapKinds').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setKind(b.dataset.kind); });
       $('#sheetClose').addEventListener('click', close);
       $('#sheetBody').addEventListener('click', e => {
+        const turn = e.target.closest('[data-turn]'); if (turn) { clearInterval(timer); project(Number(turn.dataset.turn)); return; }
         const spot = e.target.closest('[data-spot]'), more = e.target.closest('[data-places]');
         if (spot) { selected = Number(spot.dataset.spot); queue(); goTo(data.places[selected]); }
         if (more) openFilm(Number(more.dataset.places));
@@ -352,13 +502,16 @@
       refresh();
       let last = 0;
       map.on('move', () => { const now = Date.now(); if (now - last > 140) { last = now; queue(); } });
+      map.on('render', paint);
       map.on('moveend', () => { queue(); refine(); });
       map.on('resize', () => { queue(); stars(); });
       stars();
+      setInterval(spinOne, 2200);
       map.on('click', e => {
         hits([]);
-        const near = map.queryRenderedFeatures([[e.point.x - 14, e.point.y - 14], [e.point.x + 14, e.point.y + 14]], { layers: ['dots'] });
-        const closest = near.map(f => { const p = data.places[f.properties.index], q = map.project([p[3], p[2]]); return [Math.hypot(q.x - e.point.x, q.y - e.point.y), f.properties.index]; }).sort((a, b) => a[0] - b[0])[0];
+        const sign = spots.filter(s => signs.has(s.row.index)).sort((a, b) => b.by - a.by).find(s => { const g = signAt(s); return Math.abs(e.point.x - g.cx) < g.w / 2 + 6 && e.point.y > g.cy - g.h / 2 - 8 && e.point.y < s.by + 20; });
+        if (sign) { openPlace(sign.row.index); return; }
+        const closest = spots.filter(p => !p.country || named.has(p.row.index)).map(p => { const n = labelAt(p); return named.has(p.row.index) && Math.abs(n.y - e.point.y) < 12 && Math.abs(n.x - e.point.x) < 40 ? { ...p, on: true } : p; }).filter(p => p.on || !p.country).map(p => p.on ? [Math.hypot((labelAt(p).x - e.point.x) / 4, labelAt(p).y - e.point.y), p.row.index] : [Math.min(Math.hypot(p.head.x - e.point.x, p.head.y - e.point.y), Math.hypot(p.bx - e.point.x, p.by - e.point.y)), p.row.index]).filter(p => p[0] < 24).sort((a, b) => a[0] - b[0])[0];
         if (closest) openPlace(closest[1]);
       });
       main.dataset.ready = 'true';
@@ -379,5 +532,5 @@
     }
     start();
   }
-  return { angle, declutter, visiblePlaces, search, normalize, boot };
+  return { angle, globe, pinHead, declutter, visiblePlaces, search, normalize, boot };
 });

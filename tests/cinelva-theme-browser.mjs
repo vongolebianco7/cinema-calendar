@@ -59,7 +59,7 @@ try {
  // WebKit reports the background poster hydration (movie-detail) as a CORS failure even with the shared mock; ignore only that exact message.
 const unexpectedErrors=errors.filter(e=>!/cinelva-api\.vongole-bianco-7\.workers\.dev\/api\/movie-detail\?[^ ]*view=poster due to access control checks/.test(e)
  // WebKit reports the globe's photo tiles this way when the next page opens mid-load; cinelva-movie-map-browser.cjs proves they are drawn.
- &&!(/^Cannot load blob:\S+ due to access control checks/.test(e)&&/vendor\/maplibre/.test(e)));
+ &&!(/^(?:Cannot load blob:|Fetch API cannot load http:\/\/127\.0\.0\.1:\d+\/assets\/map\/globe\/)\S+ due to access control checks/.test(e)&&/vendor\/maplibre/.test(e)));
 assert.deepEqual(unexpectedErrors,[],'No page errors during theme journeys');
  console.log(`Theme browser checks passed in ${name}: ${pages.length*2} routes, 390px, OS preference, override and reload.`);
 } finally {await browser.close();}

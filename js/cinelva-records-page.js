@@ -433,25 +433,6 @@
   }
   const timesOf = record => Number(record.watchCount) || 1; // Records from before the count existed were seen once.
   const normalizeRecordSearch = value => String(value || '').normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
-  /* Films seen more than once, one tap away and most watched first. */
-  let repeatOnly = false;
-  function repeatToggle() {
-    if (typeof document === 'undefined') return;
-    let button = $('recordRepeat');
-    if (!button) {
-      button = document.createElement('button'); button.type = 'button'; button.id = 'recordRepeat'; button.className = 'button';
-      button.addEventListener('click', () => { repeatOnly = !repeatOnly; renderList(); });
-      $('recordList').before(button);
-    }
-    const films = recordMovies().filter(record => timesOf(record) > 1);
-    if (!films.length) repeatOnly = false;
-    button.hidden = !films.length;
-    button.setAttribute('aria-pressed', String(repeatOnly));
-    const label = document.createElement('span'), most = document.createElement('b');
-    label.textContent = repeatOnly ? 'すべての記録に戻る' : `くり返し観た${films.length}本を多い順に見る`;
-    most.textContent = films.length ? `最多 ${Math.max(...films.map(timesOf))}回` : '';
-    button.replaceChildren(label, most);
-  }
   /* Films recorded without a score (for example from My Best 10) stay findable until they are rated. */
   const isUnrated = record => ratingValues([record]).length === 0;
   let unratedOnly = globalThis.location?.search?.includes('filter=unrated') === true;
@@ -520,12 +501,11 @@
   }
   function renderList() {
     unratedToggle();
-    repeatToggle();
     renderRecordHighlight();
     const query = normalizeRecordSearch($('recordSearch').value);
     const year = $('recordYear').value;
-    const sort = repeatOnly ? 'times' : $('recordSort').value;
-    let rows = recordMovies().map(enriched).filter(item => (!query || [item.title, item.original_title, item.originalTitle, item.director].some(value => normalizeRecordSearch(value).includes(query))) && (year === 'all' || dateOf(item).slice(0, 4) === year) && (!unratedOnly || isUnrated(item)) && (!repeatOnly || timesOf(item) > 1));
+    const sort = $('recordSort').value;
+    let rows = recordMovies().map(enriched).filter(item => (!query || [item.title, item.original_title, item.originalTitle, item.director].some(value => normalizeRecordSearch(value).includes(query))) && (year === 'all' || dateOf(item).slice(0, 4) === year) && (!unratedOnly || isUnrated(item)));
     const userScore=m=>Number(m.vote_average??m.voteAverage??m.tmdbRating??m.score??metadataFor(m.id).vote_average??metadataFor(m.id).score??-1);
     const release=m=>String(m.release_date||m.releaseDate||m.date||m.year||'');
     rows.sort(sort==='times'?(a,b)=>timesOf(b)-timesOf(a)||dateOf(b).localeCompare(dateOf(a)):sort==='userRating'?(a,b)=>userScore(b)-userScore(a)||a.title.localeCompare(b.title,'ja'):sort==='releaseNew'?(a,b)=>release(b).localeCompare(release(a)):sort==='releaseOld'?(a,b)=>release(a).localeCompare(release(b)):sort === 'title' ? (a, b) => a.title.localeCompare(b.title, 'ja') : sort === 'rating' ? (a, b) => (b.rating ?? -1) - (a.rating ?? -1) || dateOf(b).localeCompare(dateOf(a)) : (a, b) => dateOf(b).localeCompare(dateOf(a)) || a.title.localeCompare(b.title, 'ja'));

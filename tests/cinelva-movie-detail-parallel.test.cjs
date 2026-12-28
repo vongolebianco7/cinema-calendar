@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const medium=require('../js/cinelva-film-medium.js');
 function route(fetch){
  const code=require('node:module').stripTypeScriptTypes(fs.readFileSync('backend/app/api/movie-detail/route.ts','utf8'),{mode:'transform'}).replace(/^import .*;\n/gm,'').replaceAll('export ','');
- const ctx={...medium,FilmMedium:medium,PersonNameJa:require('../js/cinelva-person-name-ja.js'),featureIndex:require('../data/director-feature-index.json'),URL,AbortSignal,console,process:{env:{TMDB_API_KEY:'test'}},fetch,json:(body,opts)=>({body,status:opts?.status||200}),jaTitle:(_,title)=>title,rateLimited:()=>null,options:()=>null,Promise,setTimeout};
+ const ctx={...medium,FilmMedium:medium,PersonNameJa:require('../js/cinelva-person-name-ja.js'),featureIndex:require('../data/director-feature-index.json'),URL,AbortSignal,console,process:{env:{TMDB_API_KEY:'test'}},fetch,json:(body,opts)=>({body,status:opts?.status||200}),jaTitle:(_,title)=>title,readablePoster:p=>p||null,rateLimited:()=>null,options:()=>null,Promise,setTimeout};
  vm.runInNewContext(code+';globalThis.get=GET',ctx);return ctx.get;
 }
 

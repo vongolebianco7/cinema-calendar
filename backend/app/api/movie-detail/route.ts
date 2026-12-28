@@ -3,7 +3,7 @@ const { isFilmMedium, filmMediumMetadata } = FilmMedium;
 import PersonNameJa from "../../../../js/cinelva-person-name-ja.js";
 import { json, rateLimited, options } from "../../../lib/http";
 import { pickPoster } from "../../../lib/poster-pick";
-import { jaTitle } from "../../../lib/ja-title";
+import { jaTitle, readablePoster } from "../../../lib/ja-title";
 import featureIndex from "../../../../data/director-feature-index.json";
 export const dynamic="force-dynamic";
 const BASE="https://api.themoviedb.org/3";
@@ -24,7 +24,7 @@ async function loadDetail(request:Request){const limited=rateLimited(request,60)
   const headers=auth(url);if(!headers)return json({error:"TMDB not configured"},{status:503});
   const r=await fetch(url,{headers,next:{revalidate:86400}});if(!r.ok)return json({error:"movie not found"},{status:r.status});
   const m:any=await r.json();
-  m.title=jaTitle(id,m.title);
+  m.title=jaTitle(id,m.title);m.poster_path=readablePoster(m.poster_path);
   const override=WORK_OVERRIDES[id];
   if(override){Object.assign(m,override,{original_title:override.title,backdrop_path:null,videos:{results:[]}});if(postersView)m.images={posters:[{iso_639_1:"ja",file_path:override.poster_path}]}}
   /* Language variants of the poster (Japanese / English release art): the most voted one per language. posterRule marks this rule so clients can ignore answers cached under the old one. */

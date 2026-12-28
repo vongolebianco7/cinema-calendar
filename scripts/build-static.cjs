@@ -22,7 +22,7 @@ for (const directory of ['assets', 'js', 'data', 'preview', 'my-cinelva']) {
   fs.cpSync(path.join(root, directory), path.join(output, directory), {
     recursive: true,
     // Retired Ocean is never published; its old URLs are redirected in _redirects.
-    filter: source => !/^(preview\/ocean(\/|$)|data\/en-catalog\.json$|data\/best10-en\.json$)/.test(path.relative(root, source).split(path.sep).join('/')),
+    filter: source => !/^(preview\/ocean(\/|$)|data\/en-catalog\.json$|data\/ja-titles\.json$|data\/best10-en\.json$)/.test(path.relative(root, source).split(path.sep).join('/')),
   });
 }
 if (cinelvaDemo.shouldIncludeDemo(process.env)) {
@@ -39,6 +39,7 @@ const englishPages = fs.existsSync(path.join(root, 'i18n/en-pages.json')) ? extr
 if (englishPages) console.log(`Built ${englishPages.pages} English pages with ${englishPages.names} names; ${englishPages.missing.length} texts still Japanese.`);
 require('./build-lite-data.cjs').writeLiteData(root, output);
 const moviePages = require('./build-movie-pages.cjs').writeMoviePages(root, output, englishPages);
+console.log(`Put Japanese titles on ${require('./ja-titles.cjs').writeJapaneseTitles(root, output)} rows.`);
 console.log(`Built ${moviePages.pages} work pages, sitemap.xml and robots.txt (${moviePages.skipped} works skipped for lack of facts).`);
 fs.writeFileSync(path.join(output, 'data/source-status.json'), JSON.stringify(require('./source-status.cjs').fromRoot(root), null, 2) + '\n');
 // Without a 404 page Cloudflare Pages answers every unknown URL with the top page and HTTP 200.

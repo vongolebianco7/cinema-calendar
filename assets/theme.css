@@ -524,3 +524,6 @@ html[lang="en"] body main.wrap #discounts .discountTableScroll table.discountTab
 html[lang="en"] body :is(.tvWeekMovies>.tvMovie,.streamingWeekMovies>.streamMovie):not(:has(>.cinelva-rating-controls)):not(#_)::after{content:"No rating data"}
 html[lang="en"] body .cinelva-rating-controls .cinelva-inline-score:not(#_)::before,html[lang="en"] body .cinelva-rating-controls .cinelva-inline-score:not(#_)::after{content:"Score"!important}
 html[lang="en"] body .cf.hit .nt:not(#_)::after{content:"In both!"}
+/* The rounded search box clips its field's focus ring to one stray upright line: mark the whole box instead. */
+html body .gTop .gSearch:not(#_):is(:focus,:focus-visible){outline:0!important;box-shadow:none!important}
+html body .gTop .gSearchForm:not(#_):focus-within{border-color:var(--text)!important}

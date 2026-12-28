@@ -7,7 +7,7 @@ function route(seen){
  const pickPoster=(ps,lang)=>ps.find(p=>p.iso_639_1===lang)?.file_path||null;
  const upstream={id:Number(film.tmdbId),title:'TMDB title',original_title:'TMDB title',poster_path:'/default.jpg',backdrop_path:'/back.jpg',release_date:'2025-10-31',images:{posters:[{iso_639_1:'ja',file_path:'/default.jpg'},{iso_639_1:'en',file_path:'/en.jpg'}]},videos:{results:[{site:'YouTube',type:'Trailer',key:'x'}]},credits:{crew:[{id:7,name:'山本淳一',job:'Director'}],cast:[]},genres:[]};
  const fetch=async u=>{seen.push(String(u));return {ok:true,json:async()=>String(u).includes('/recommendations')?{results:[{id:8,title:'Other'}]}:structuredClone(upstream)}};
- const ctx={jaTitle:(id,t)=>t,...medium,FilmMedium:medium,PersonNameJa:require('../js/cinelva-person-name-ja.js'),featureIndex:{directors:{}},pickPoster,URL,AbortSignal,console,process:{env:{TMDB_API_KEY:'test'}},fetch,json:(body,o)=>({body,status:o?.status||200}),rateLimited:()=>null,options:()=>null,Promise,setTimeout};
+ const ctx={jaTitle:(id,t)=>t,readablePoster:p=>p||null,...medium,FilmMedium:medium,PersonNameJa:require('../js/cinelva-person-name-ja.js'),featureIndex:{directors:{}},pickPoster,URL,AbortSignal,console,process:{env:{TMDB_API_KEY:'test'}},fetch,json:(body,o)=>({body,status:o?.status||200}),rateLimited:()=>null,options:()=>null,Promise,setTimeout};
  vm.runInNewContext(code+';globalThis.get=GET',ctx);return ctx.get;
 }
 test('a work with an approved title and poster never shows the TMDB default ones',async()=>{

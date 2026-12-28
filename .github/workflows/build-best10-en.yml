@@ -24,6 +24,10 @@ jobs:
           python-version: '3.x'
       - name: Verify source permissions
         run: python scripts/check_sources.py
+      - name: Fetch missing Japanese titles through the approved TMDB API
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: python scripts/build_ja_titles.py
       - name: Fetch English film data through the approved TMDB API
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
@@ -34,9 +38,9 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/best10-en.json data/en-catalog.json
+          git add data/best10-en.json data/en-catalog.json data/ja-titles.json
           if git diff --cached --quiet; then echo 'No change'; exit 0; fi
-          git commit -m 'Refresh English film data'
+          git commit -m 'Refresh English and Japanese film titles'
           for attempt in 1 2 3 4 5; do
             git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0
             sleep $((attempt * 5))

@@ -16,6 +16,14 @@ class JaTitles(unittest.TestCase):
         self.assertFalse(b.needs_title('東京物語') or b.needs_title('愛がきこえる') or b.needs_title('国宝'))
         self.assertEqual(b.pick_title({'title': '长津湖'}), '')
 
+    def test_chinese_films_in_plain_kanji_need_a_title_unless_japan_uses_it(self):
+        film = {'original_language': 'cn', 'title': '無間道', 'original_title': '無間道',
+                'alternative_titles': {'titles': [{'iso_3166_1': 'JP', 'title': 'インファナル・アフェア', 'type': ''}]}}
+        self.assertTrue(b.untranslated_chinese(film))
+        self.assertEqual(b.pick_title(film), 'インファナル・アフェア')
+        self.assertFalse(b.untranslated_chinese({**film, 'translations': {'translations': [{'iso_639_1': 'ja', 'data': {'title': '無間道'}}]}}))
+        self.assertFalse(b.untranslated_chinese({'original_language': 'ja', 'title': '国宝', 'original_title': '国宝'}))
+
     def test_plain_japanese_release_title_wins(self):
         rows = [{'iso_3166_1': 'JP', 'title': 'Kao', 'type': ''}, {'iso_3166_1': 'JP', 'title': '仮題', 'type': 'working title'},
                 {'iso_3166_1': 'JP', 'title': '顔', 'type': ''}, {'iso_3166_1': 'TW', 'title': '臉', 'type': ''}]

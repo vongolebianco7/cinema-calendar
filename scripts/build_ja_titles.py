@@ -22,7 +22,7 @@ from build_best10_en import Client
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'data/ja-titles.json'
 RECHECK_DAYS = 14
-VERSION = 3  # Raise it to ask about every film again.
+VERSION = 4  # Raise it to ask about every film again.
 JAPANESE = re.compile(r'[\u3040-\u30ff\u4e00-\u9fff]')
 # Characters written only in simplified Chinese: a title with one is not Japanese (不说话的爱).
 CHINESE = re.compile('[们说话这对开关门见车马鸟鱼东乐师华从习书买仅众优伤传乡妈让谁谈赵钱铁长阳阴飞风龙齐决寻诀给济广庆运镖赛爱时间亲战场电贝剑军红绿蓝纪报约级维结绝续终练绍经织问题头颜颗额顾顿预领验骄骗银错锋锁镇镜闪闯闻阅队际陆陈险隐难]')
@@ -42,15 +42,20 @@ def needs_title(title):
     return bool(OTHER_SCRIPT.search(title) or CHINESE.search(title)) and not is_japanese(title)
 
 
-def film_ids(root=ROOT):
-    """Ids of every film shown somewhere under a title Japanese readers cannot read."""
+def kanji_only(title):
+    """国宝 or 無間道: the characters alone cannot tell Japanese from Chinese, so TMDB is asked for the language."""
+    return is_japanese(title) and not KANA.search(str(title))
+
+
+def film_ids(root=ROOT, wanted=needs_title):
+    """Ids of every film shown somewhere under a title Japanese readers cannot read (or another kind of title)."""
     found = set()
 
     def walk(node, key=''):
         if isinstance(node, dict):
             # Some files list films as {id: row} without repeating the id in the row.
             film = node.get('tmdbId') or node.get('tmdb_id') or node.get('id') or key
-            if str(film or '').isdigit() and needs_title(node.get('title')):
+            if str(film or '').isdigit() and wanted(node.get('title')):
                 found.add(str(film))
             for name, value in node.items():
                 walk(value, name)
@@ -64,10 +69,19 @@ def film_ids(root=ROOT):
     return sorted(found, key=int)
 
 
+def untranslated_chinese(detail):
+    """A Chinese-language film whose kanji title is only the original one, with no Japanese translation behind it."""
+    detail = detail or {}
+    if detail.get('original_language') not in ('zh', 'cn') or not kanji_only(detail.get('title')) or detail['title'] != detail.get('original_title'):
+        return False
+    rows = (detail.get('translations') or {}).get('translations', [])
+    return not any(r.get('iso_639_1') == 'ja' and (r.get('data') or {}).get('title') for r in rows)
+
+
 def pick_title(detail):
     """TMDB's own Japanese title first, then the plain JP alternative title before working or variant ones."""
     detail = detail or {}
-    if is_japanese(detail.get('title')):
+    if is_japanese(detail.get('title')) and not untranslated_chinese(detail):
         return article_title(detail['title'])
     rows = [r for r in (detail.get('alternative_titles') or {}).get('titles', [])
             if r.get('iso_3166_1') == 'JP' and is_japanese(r.get('title'))]
@@ -150,9 +164,16 @@ def main():
     today = datetime.date.today()
     saved = json.loads(OUT.read_text(encoding='utf-8')) if OUT.exists() else {}
     known = saved.get('films', {}) if saved.get('version') == VERSION else {}
-    ids = film_ids()
-    wanted = [i for i in ids if due(known.get(i), today)]
     client = JapaneseClient(key)
+    # Kanji-only titles are asked about once: `japanese` keeps the ids that turned out fine.
+    kanji = film_ids(wanted=kanji_only)
+    japanese = set(saved.get('japanese', []) if saved.get('version') == VERSION else [])
+    unsure = [i for i in kanji if int(i) not in japanese and i not in known]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        chinese = {i for i, d in zip(unsure, pool.map(client.movie, unsure)) if untranslated_chinese(d)}
+    japanese = (japanese & {int(i) for i in kanji}) | {int(i) for i in unsure if i not in chinese}
+    ids = sorted({*film_ids(), *chinese, *(i for i in kanji if i in known)}, key=int)
+    wanted = [i for i in ids if due(known.get(i), today)]
     with ThreadPoolExecutor(max_workers=8) as pool:
         details = dict(zip(wanted, pool.map(client.movie, wanted)))
     titles = {i: pick_title(d) for i, d in details.items()}
@@ -170,13 +191,15 @@ def main():
         if i in titles:
             films[i] = {'title': titles[i]} if titles[i] else {'title': extra[i], 'source': 'wikidata'} if i in extra else {'checked': today.isoformat()}
             if 'title' not in films[i] and pick_english(details[i]):
-                films[i].update({'en': pick_english(details[i]), 'from': details[i]['title']})
+                films[i]['en'] = pick_english(details[i])
+            if details[i] and ('en' in films[i] or i in chinese):
+                films[i]['from'] = details[i]['title']
             if pick_poster(details[i]):
                 films[i]['poster'] = pick_poster(details[i])
         elif i in known:
             films[i] = known[i]
     rows = ',\n'.join(f'{json.dumps(i)}:{json.dumps(row, ensure_ascii=False, separators=(",", ":"))}' for i, row in films.items())
-    OUT.write_text(f'{{"source":"TMDB, Wikidata","version":{VERSION},"films":{{\n' + rows + '\n}}\n', encoding='utf-8')
+    OUT.write_text(f'{{"source":"TMDB, Wikidata","version":{VERSION},"japanese":{json.dumps(sorted(japanese), separators=(",", ":"))},"films":{{\n' + rows + '\n}}\n', encoding='utf-8')
     print(f'{sum("title" in r for r in films.values())} of {len(films)} films have a Japanese title; asked TMDB about {len(wanted)}')
 
 

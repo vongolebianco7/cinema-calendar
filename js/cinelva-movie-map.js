@@ -100,13 +100,13 @@
 
     /* ---------- 地図 ---------- */
     const palette = () => (doc.documentElement.dataset.theme === 'light'
-      ? { water: '#a9d2ee', land: '#ffffff', border: '#b4bcc4', state: '#d8dde2', dot: '#1c1d1f', ring: '#ffffff', sky: '#ffffff' }
-      : { water: '#101418', land: '#2a2f36', border: '#56606b', state: '#3a4149', dot: '#f2f2f2', ring: '#101418', sky: '#0a0a0a' });
+      ? { water: '#b9dcf2', land: '#fbf9f4', border: '#b9b3a6', state: '#e4dfd4', dot: '#1c1d1f', ring: '#ffffff', sky: '#ffffff' }
+      : { water: '#13202e', land: '#2b323b', border: '#56606b', state: '#3a4149', dot: '#f2f2f2', ring: '#101418', sky: '#0a0a0a' });
     const feature = geometry => ({ type: 'Feature', properties: {}, geometry });
     const collection = part => ({ type: 'FeatureCollection', features: (part?.geometries || []).map(feature) });
     const empty = { type: 'FeatureCollection', features: [] };
     /* From afar the globe is NASA's Blue Marble photograph; on the way in the drawn map takes over and only a tint of terrain stays. */
-    const PHOTO_LAYER = { id: 'photo', type: 'raster', source: 'photo', paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 3.8, 1, 5, 0.75, 6.5, 0.4, 10, 0.25], 'raster-fade-duration': 200 } };
+    const PHOTO_LAYER = { id: 'photo', type: 'raster', source: 'photo', paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 3.6, 1, 4.6, 0.55, 5.4, 0.12, 7, 0], 'raster-fade-duration': 200 } };
     const photo = () => ({ type: 'raster', tiles: [at('assets/map/globe/') + '{z}/{x}/{y}.webp?v=2'], tileSize: 256, maxzoom: 3 });
     const sky = () => ({ 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 4, 0.8, 6, 0] });
     function style(base) {
@@ -156,14 +156,14 @@
     /* ---------- ピン ----------
        Every pin is painted on one canvas in step with the map, so hundreds can stand on the globe at once.
        The named ones also get an invisible button, for keyboards and screen readers. */
-    const GLOW = { all: '255,122,20', seen: '255,186,0', want: '30,140,255' };
+    const GLOW = { all: '255,138,31', seen: '240,176,0', want: '30,140,255' };
     const hue = () => GLOW[state.film === null ? state.kind : 'all'];
     const lamps = {};
     /* A lamp has to read on a sunlit Earth: a white heart, a full-coloured body and a wide soft glow. */
     function lamp() {
       const rgb = hue(); if (lamps[rgb]) return lamps[rgb];
       const c = doc.createElement('canvas'), pen = c.getContext('2d'), g = pen.createRadialGradient(64, 64, 0, 64, 64, 64); c.width = c.height = 128;
-      g.addColorStop(0, '#fff'); g.addColorStop(0.13, '#fffbe9'); g.addColorStop(0.21, `rgba(${rgb},1)`); g.addColorStop(0.32, `rgba(${rgb},.55)`); g.addColorStop(0.6, `rgba(${rgb},.16)`); g.addColorStop(1, `rgba(${rgb},0)`);
+      g.addColorStop(0, '#fff'); g.addColorStop(0.13, '#fffbe9'); g.addColorStop(0.2, `rgba(${rgb},1)`); g.addColorStop(0.27, `rgba(${rgb},.5)`); g.addColorStop(0.5, `rgba(${rgb},.12)`); g.addColorStop(1, `rgba(${rgb},0)`);
       pen.fillStyle = g; pen.fillRect(0, 0, 128, 128);
       return (lamps[rgb] = c);
     }
@@ -178,11 +178,11 @@
       return prints.get(path);
     };
     const filmsOn = row => row.films.slice(0, films ? 8 : 3).map(n => (films ? films[n][3] : data.covers[n])).filter(Boolean);
-    const signSize = s => { const w = (wide.matches ? 40 : 34) + 12 * Math.min(1, Math.log10(s.row.films.length + 1) / 3); return { w, h: w * 1.5 }; };
+    const signSize = s => { const w = (wide.matches ? 50 : 44) + 12 * Math.min(1, Math.log10(s.row.films.length + 1) / 3); return { w, h: w * 1.5 }; };
     /* Where the sign stands: the foot is the town, the pole leans with the pin, the card hangs from its head. */
     function signAt(s) {
-      const { w, h } = signSize(s), dx = s.head.x - s.bx, dy = s.head.y - s.by, tilt = Math.max(-0.5, Math.min(0.5, Math.atan2(dx, -dy)));
-      const pole = 30, cx = s.bx + Math.sin(tilt) * (pole + h / 2), cy = s.by - Math.cos(tilt) * (pole + h / 2);
+      const { w, h } = signSize(s), dx = s.head.x - s.bx, dy = s.head.y - s.by, tilt = 0.45 * Math.max(-0.5, Math.min(0.5, Math.atan2(dx, -dy)));
+      const pole = 22, cx = s.bx + Math.sin(tilt) * (pole + h / 2), cy = s.by - Math.cos(tilt) * (pole + h / 2);
       return { w, h, tilt, cx, cy, box: [Math.min(cx - w / 2 - 5, s.bx - (s.half || 0)), cy - h / 2 - 8, Math.max(cx + w / 2 + 5, s.bx + (s.half || 0)), s.by + 22] };
     }
     const moving = () => { const now = performance.now(); return [...signs.values()].some(g => now - g.up < 520 || g.turn && now - g.turn < 700); };
@@ -202,24 +202,26 @@
     const grown = (s, g) => { const t = calm ? 1 : Math.min(1, (performance.now() - g.up) / 500); return 1 - (1 - t) ** 3; };
     function paintLights(pen, order) {
       const glow = lamp();
-      for (const s of order) { const size = (6 + 14 * Math.min(1, Math.log10(s.row.films.length + 1) / 3)) * (s.row.index === selected ? 1.8 : 1), flat = 1 - 0.35 * Math.min(1, s.away / 80); pen.drawImage(glow, s.bx - size, s.by - size * flat, size * 2, size * 2 * flat); }
+      for (const s of order) { const size = (4.5 + 15 * Math.min(1, Math.log10(s.row.films.length + 1) / 3) ** 1.6) * (s.row.index === selected ? 1.8 : 1), flat = 1 - 0.35 * Math.min(1, s.away / 80); pen.globalAlpha = s.row.index === selected ? 1 : 0.75 + 0.25 * Math.min(1, s.row.films.length / 12); pen.drawImage(glow, s.bx - size, s.by - size * flat, size * 2, size * 2 * flat); }
+      pen.globalAlpha = 1;
     }
     function paintBeam(pen, s, g) {
-      const rise = grown(s, g), { w, h, tilt } = signAt(s), gap = 30, t = performance.now(), big = s.row.index === selected ? 1.18 : 1;
+      const rise = grown(s, g), { w, h, tilt } = signAt(s), gap = 22, t = performance.now(), big = s.row.index === selected ? 1.18 : 1;
       const phase = g.turn && t - g.turn < 700 ? (t - g.turn) / 700 : 1, path = g.reel[phase < 0.5 ? g.from : g.at], image = print(path);
       pen.save(); pen.translate(s.bx, s.by); pen.rotate(tilt); pen.scale(big, big);
       const top = -(gap + h) * rise - 26 * rise;
-      const rgb = hue(), beam = pen.createLinearGradient(0, 0, 0, top);
-      beam.addColorStop(0, 'rgba(255,255,255,1)'); beam.addColorStop(0.12, 'rgba(255,248,215,.92)'); beam.addColorStop(0.4, 'rgba(255,240,190,.5)'); beam.addColorStop(1, 'rgba(255,240,190,0)');
-      pen.drawImage(lamp(), -30, -24, 60, 48);
-      pen.fillStyle = beam;
-      for (const spread of [0.5, 0.68, 0.86]) { pen.globalAlpha = 0.6; pen.beginPath(); pen.moveTo(-2, 0); pen.lineTo(2, 0); pen.lineTo(w * spread, top); pen.lineTo(-w * spread, top); pen.fill(); }
-      pen.globalAlpha = 1;
+      const beam = pen.createLinearGradient(0, 0, 0, top), warm = view.zoom > 4.6 && doc.documentElement.dataset.theme === 'light' ? '255,176,74' : '255,246,214';
+      beam.addColorStop(0, 'rgba(255,255,255,.95)'); beam.addColorStop(0.25, `rgba(${warm},.62)`); beam.addColorStop(1, `rgba(${warm},0)`);
+      pen.drawImage(lamp(), -22, -17, 44, 34);
+      pen.fillStyle = beam; pen.beginPath(); pen.moveTo(-1.5, 0); pen.lineTo(1.5, 0); pen.lineTo(w * 0.62, top); pen.lineTo(-w * 0.62, top); pen.fill();
       const y = -(gap + h) * rise;
       pen.globalAlpha = rise * (phase < 1 ? Math.abs(1 - 2 * phase) : 1);
-      pen.shadowColor = `rgba(${rgb},.9)`; pen.shadowBlur = 16 * Math.min(root.devicePixelRatio || 1, 2);
-      pen.fillStyle = '#fffdf6'; pen.fillRect(-w / 2 - 1.5, y - 1.5, w + 3, h + 3); pen.shadowBlur = 0;
-      if (!image.ready) { pen.fillStyle = '#23262c'; pen.fillRect(-w / 2, y, w, h); }
+      const dots = Math.min(root.devicePixelRatio || 1, 2), corner = (x, top1, wide1, tall, r) => { pen.beginPath(); pen.roundRect ? pen.roundRect(x, top1, wide1, tall, r) : pen.rect(x, top1, wide1, tall); };
+      pen.shadowColor = 'rgba(10,25,50,.38)'; pen.shadowBlur = 12 * dots; pen.shadowOffsetY = 4 * dots;
+      pen.fillStyle = '#fff'; corner(-w / 2 - 1.5, y - 1.5, w + 3, h + 3, 6.5); pen.fill();
+      pen.shadowColor = 'transparent'; pen.shadowBlur = 0; pen.shadowOffsetY = 0;
+      corner(-w / 2, y, w, h, 5); pen.clip();
+      pen.fillStyle = '#23262c'; pen.fillRect(-w / 2, y, w, h);
       if (image.ready) pen.drawImage(image, -w / 2, y, w, h);
       pen.restore();
     }
@@ -269,7 +271,7 @@
         if (!named.has(s.row.index)) continue;
         const at = labelAt(s), text = placeName(s.row.place);
         pen.font = s.country ? '600 12px -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif' : '700 13px -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif';
-        pen.strokeStyle = light ? 'rgba(255,255,255,.92)' : 'rgba(0,6,18,.78)'; pen.lineWidth = 3.5; pen.strokeText(text, at.x, at.y);
+        pen.strokeStyle = light ? 'rgba(255,255,255,.92)' : 'rgba(0,6,18,.78)'; pen.lineWidth = 3; pen.strokeText(text, at.x, at.y);
         pen.fillStyle = light ? (s.country ? '#3d4650' : '#1c1d1f') : (s.country ? '#c9d6e6' : '#ffffff'); pen.fillText(text, at.x, at.y);
       }
     }
@@ -296,8 +298,9 @@
       const controls = [0, -999, wide.matches ? 424 : now.w, 112];
       // Signs first, for the fullest towns with room around them; then names for as many of the others as fit.
       const least = state.film !== null || state.kind !== 'all' ? 1 : now.zoom < 3 ? 12 : now.zoom < 5 ? 4 : 1;
-      const board = front(now.list.filter(s => !s.country && filmsOn(s.row).length && s.by > 60 && s.bx > 12 && s.bx < now.w - 12 && s.row.films.length >= least).map(s => ({ ...s, box: signAt({ ...s, half: wideName(s) }).box })));
-      const raised = declutter(board, state.film !== null ? 40 : wide.matches ? 20 : 9, [controls]), up = new Set(raised.map(s => s.row.index)), used = new Set();
+      const board = front(now.list.filter(s => !s.country && filmsOn(s.row).length && s.by > 60 && s.bx > 12 && s.bx < now.w - 12 && s.row.films.length >= least).map(s => { const b = signAt({ ...s, half: wideName(s) }).box; return { ...s, box: [b[0] - 8, b[1] - 6, b[2] + 8, b[3] + 6] }; }));
+      const whole = board.filter(s => s.row.index === selected || s.box[0] > -10 && s.box[2] < now.w + 10);
+      const raised = declutter(whole, state.film !== null ? 40 : wide.matches ? 14 : 6, [controls]), up = new Set(raised.map(s => s.row.index)), used = new Set();
       for (const index of [...signs.keys()]) if (!up.has(index)) signs.delete(index);
       for (const { row } of raised) {
         const reel = filmsOn(row), key = row.films.slice(0, 8).join(), old = signs.get(row.index);
@@ -305,8 +308,9 @@
         const at = state.film !== null ? 0 : Math.max(0, reel.findIndex(c => !used.has(c)));
         used.add(reel[at]); print(reel[at]); signs.set(row.index, { key, reel, at, from: at, turn: 0, up: performance.now() });
       }
-      const rest = front(now.list.filter(s => !up.has(s.row.index)).map(s => ({ ...labelAt(s), half: wideName(s), row: s.row })));
-      named = new Set([...up, ...declutter(rest, wide.matches ? 34 : 14, [controls, ...raised.map(s => s.box)]).map(s => s.row.index)]);
+      // Countries are named once the view is close enough to tell them apart, small towns only once there is room for them.
+      const rest = front(now.list.filter(s => !up.has(s.row.index) && (now.zoom > 4 || s.away < 55 || s.row.index === selected) && (s.row.index === selected || state.film !== null || state.kind !== 'all' || (s.country ? now.zoom > 3.2 : s.row.films.length >= (now.zoom < 4.5 ? 40 : now.zoom < 6.5 ? 5 : 1)))).map(s => ({ ...labelAt(s), half: wideName(s) + 6, row: s.row })));
+      named = new Set([...up, ...declutter(rest, wide.matches ? 14 : 5, [controls, ...raised.map(s => s.box)]).map(s => s.row.index)]);
       for (const row of state.rows) if (named.has(row.index)) buttonFor(row);
       for (const [index, pin] of pins) if (!named.has(index)) { pin.marker.remove(); pins.delete(index); }
       animate();
@@ -547,7 +551,7 @@
         const [module, base] = await Promise.all([import(at('js/vendor/maplibre/maplibre-gl.mjs')), json('assets/map/world-base.json?v=20261228')]);
         lib = module;
         const small = !wide.matches;
-        map = new lib.Map({ container: $('#mapCanvas'), style: style(base), center: [128, 30], zoom: small ? 1.7 : 2.4, minZoom: 0.8, maxZoom: 10, attributionControl: false,
+        map = new lib.Map({ container: $('#mapCanvas'), style: style(base), center: [128, 30], zoom: small ? 1.5 : 2.4, minZoom: 0.8, maxZoom: 10, attributionControl: false,
           dragRotate: false, pitchWithRotate: false, touchPitch: false, renderWorldCopies: false, fadeDuration: 0, maxPitch: 0 });
         map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation();
         await new Promise((resolve, reject) => { map.once('load', resolve); setTimeout(() => reject(new Error('map timeout')), 20000); });

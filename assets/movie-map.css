@@ -105,3 +105,9 @@ html body .mapMore:not(#_){display:block;width:100%;min-height:48px;margin:16px 
 }
 @media(hover:hover){html body .mapHits button:hover:not(#_){background:var(--panel2,#1a1c20)!important}}
 @media(prefers-reduced-motion:reduce){.mapSheet,.mapCanvas .maplibregl-marker{transition:none}}
+
+/* 操作部は地図の上に浮かぶ1枚にまとめ、枠線は使わない */
+html body .mapFind input:not(#_){border-color:transparent!important;border-radius:12px}
+.mapKinds{gap:0;justify-self:start;padding:0 4px;border-radius:999px;background:var(--panel);box-shadow:var(--mm-shade)}
+html body .mapKinds button:not(#_),html body .mapKinds button[aria-pressed="true"]:not(#_),html body .isFar .mapKinds button[aria-pressed="true"]:not(#_){position:relative;isolation:isolate;border-color:transparent!important;background:transparent!important;box-shadow:none}
+html body .mapKinds button[aria-pressed="true"]:not(#_)::before{content:"";position:absolute;z-index:-1;inset:4px 0;border-radius:999px;background:var(--text)}

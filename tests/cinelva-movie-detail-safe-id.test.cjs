@@ -12,7 +12,7 @@ function detailRoute(fetch){
     FilmMedium:medium,PersonNameJa:require('../js/cinelva-person-name-ja.js'),
     URL, console, process:{env:{TMDB_API_KEY:'fixture'}},
     featureIndex:require('../data/director-feature-index.json'),
-    rateLimited:()=>null, options:()=>null,
+    jaTitle:(_,title)=>title,rateLimited:()=>null, options:()=>null,
     json:(body,init={})=>({body,status:init.status||200}), fetch,
   };
   vm.runInNewContext(source+';globalThis.get=GET',context);

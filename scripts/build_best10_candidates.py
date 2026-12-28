@@ -134,7 +134,13 @@ def add_manual(out: dict[str, list[dict]]) -> None:
                     original_title=row.get("original_title"), poster=row.get("poster"),
                     director=row.get("director"), runtime=row.get("runtime"))
         year = str(row.get("year") or "")
-        if not item or year not in out or any(f["id"] == item["id"] for f in out[year]):
+        if not item or year not in out:
+            continue
+        # The hand-checked Japanese release year wins over the year of the original release.
+        for other in out:
+            if other != year:
+                out[other] = [f for f in out[other] if f.get("id") != item["id"]]
+        if any(f["id"] == item["id"] for f in out[year]):
             continue
         item.pop("rank", None)
         if row.get("aliases"):

@@ -32,5 +32,14 @@ test('a poster in another script gives way to its stand-in, other posters stay',
 test('a one-character title leads the suggestions for that character',()=>{
  const rank=require('../js/cinelva-search-rank.js');rank.setData({local:[{id:1,title:'君の顔では泣けない',votes:900},{id:2,title:'顔 -かお-',aliases:['顔'],votes:44},{id:3,title:'六つの顔',votes:5}]});
  assert.equal(rank.matches('顔')[0].id,2);
+ // The daily list and the API name the same film without its short form.
+ assert.equal(rank.sort([{id:1,title:'君の顔では泣けない',votes:900},{id:2,title:'顔 -かお-'}],'顔')[0].id,2);
  assert.match(fs.readFileSync('js/cinelva-global-search.js','utf8'),/term\.length<2&&!\/\\p\{Script=Han\}\/u/);
+});
+test('an English stand-in replaces only the exact title it was collected for',()=>{
+ const rows=Object.entries(read('data/ja-titles.json').films).filter(([,r])=>r.en&&!r.title),f=load();
+ assert.ok(rows.length>100);const [id,row]=rows[0];
+ assert.equal(f(id,row.from),row.en);assert.equal(f(id,'破果'),'破果');
+ const {needsTitle}=require('../scripts/ja-titles.cjs');
+ assert.ok(needsTitle('不说话的爱')&&needsTitle('长津湖')&&!needsTitle('国宝')&&!needsTitle('東京物語')&&!needsTitle('宝島'));
 });

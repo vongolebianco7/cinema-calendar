@@ -7,6 +7,7 @@
   const own=(object,key)=>Object.prototype.hasOwnProperty.call(object,key);
   const validId=id=>/^[1-9]\d*$/.test(String(id));
   const validScore=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=5&&Math.round(value*10)===value*10;
+  const validCount=value=>Number.isInteger(value)&&value>=1&&value<=999;
   const validDate=value=>{
     if(value===null) return true;
     if(typeof value!=='string'||!/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(value)) return false;
@@ -68,6 +69,7 @@
       throw new Error('鑑賞方法が不正です');
     if(movie.hasSpoilers!==undefined && typeof movie.hasSpoilers!=='boolean') throw new Error('ネタバレ設定が不正です');
     if(movie.viewingVenue!==undefined && (typeof movie.viewingVenue!=='string'||movie.viewingVenue.length>120)) throw new Error('鑑賞先は120文字以内で入力してください');
+    if(movie.watchCount!==undefined&&!validCount(movie.watchCount)) throw new Error('観た回数は1〜999回で入力してください');
     const old=current[id]||{}, source=older[id]||{};
     const stored=own(current,id)?old:source, priorIdentity=stored.tmdbId??stored.tmdb_id, nextIdentity=movie.tmdbId??movie.tmdb_id;
     if((own(current,id)||own(older,id))&&priorIdentity==null&&nextIdentity!=null&&!(String(stored.title)===String(movie.title)&&Number(stored.year)>0&&Number(stored.year)===Number(movie.year)))throw new Error('保存IDが別の作品に使われています。作品ID未確認の既存記録は変更していません');

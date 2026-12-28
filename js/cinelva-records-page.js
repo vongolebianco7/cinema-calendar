@@ -360,13 +360,13 @@
   }
   function card(movie) {
     const id=escapeHTML(movie.id),title=escapeHTML(movie.title||'作品名不明');
-    const canonical=globalThis.CinelvaMovieIdentity?.id(movie);
+    const canonical=globalThis.CinelvaMovieIdentity?.id(movie), times=Number(movie.watchCount)||1;
     const detail=escapeHTML('../search.html?'+(canonical?'id='+encodeURIComponent(canonical)+'&':'')+'search='+encodeURIComponent(movie.title||''));
     const releaseCandidate=String(movie.release_date||movie.releaseDate||movie.releaseDateJP||movie.release_date_jp||metadataFor(movie.tmdbId??movie.tmdb_id??movie.id).release_date||metadataFor(movie.tmdbId??movie.tmdb_id??movie.id).releaseDate||'').trim();
     const releaseDate=/^\d{4}-\d{2}-\d{2}$/.test(releaseCandidate)?releaseCandidate.replaceAll('-','/'):(movie.year?String(movie.year)+'年':'');
     const movieFacts=[Number(movie.runtime)>0?Number(movie.runtime)+'分':'',releaseDate].filter(Boolean).join(' · ');
     return '<article class="movie cinelva-unified-record-card" data-record-card="'+id+'">'+
-      '<a class="cinelva-record-poster" href="'+detail+'" aria-label="作品詳細：'+title+'">'+posterHTML(movie,'ポスター未確認')+'</a>'+
+      '<a class="cinelva-record-poster" href="'+detail+'" aria-label="作品詳細：'+title+'">'+posterHTML(movie,'ポスター未確認')+(times>1?'<span class="record-times">'+times+'回</span>':'')+'</a>'+
       '<a class="cinelva-record-title" href="'+detail+'">'+title+'</a>'+
       '<div class="cinelva-record-meta"><small>'+escapeHTML(movieFacts)+'</small></div>'+
       '<div class="cinelva-record-review" data-record-review-id="'+id+'"></div></article>';
@@ -420,6 +420,7 @@
     const fields=[
       ['鑑賞日', date?formatDate(date):'未登録'],
       ['鑑賞方法',method||'未登録'],
+      ['観た回数',timesOf(record)+'回'],
       ['公開年',movie.year||'不明'],
     ];
     body.innerHTML='<div class="review-detail-film">'+posterHTML(movie)
@@ -430,6 +431,7 @@
     $('reviewDetailEdit').dataset.reviewEdit=String(record.id);
     dialog.showModal();
   }
+  const timesOf = record => Number(record.watchCount) || 1; // Records from before the count existed were seen once.
   const normalizeRecordSearch = value => String(value || '').normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
   /* Films recorded without a score (for example from My Best 10) stay findable until they are rated. */
   const isUnrated = record => ratingValues([record]).length === 0;
@@ -506,7 +508,7 @@
     let rows = recordMovies().map(enriched).filter(item => (!query || [item.title, item.original_title, item.originalTitle, item.director].some(value => normalizeRecordSearch(value).includes(query))) && (year === 'all' || dateOf(item).slice(0, 4) === year) && (!unratedOnly || isUnrated(item)));
     const userScore=m=>Number(m.vote_average??m.voteAverage??m.tmdbRating??m.score??metadataFor(m.id).vote_average??metadataFor(m.id).score??-1);
     const release=m=>String(m.release_date||m.releaseDate||m.date||m.year||'');
-    rows.sort(sort==='userRating'?(a,b)=>userScore(b)-userScore(a)||a.title.localeCompare(b.title,'ja'):sort==='releaseNew'?(a,b)=>release(b).localeCompare(release(a)):sort==='releaseOld'?(a,b)=>release(a).localeCompare(release(b)):sort === 'title' ? (a, b) => a.title.localeCompare(b.title, 'ja') : sort === 'rating' ? (a, b) => (b.rating ?? -1) - (a.rating ?? -1) || dateOf(b).localeCompare(dateOf(a)) : (a, b) => dateOf(b).localeCompare(dateOf(a)) || a.title.localeCompare(b.title, 'ja'));
+    rows.sort(sort==='times'?(a,b)=>timesOf(b)-timesOf(a)||dateOf(b).localeCompare(dateOf(a)):sort==='userRating'?(a,b)=>userScore(b)-userScore(a)||a.title.localeCompare(b.title,'ja'):sort==='releaseNew'?(a,b)=>release(b).localeCompare(release(a)):sort==='releaseOld'?(a,b)=>release(a).localeCompare(release(b)):sort === 'title' ? (a, b) => a.title.localeCompare(b.title, 'ja') : sort === 'rating' ? (a, b) => (b.rating ?? -1) - (a.rating ?? -1) || dateOf(b).localeCompare(dateOf(a)) : (a, b) => dateOf(b).localeCompare(dateOf(a)) || a.title.localeCompare(b.title, 'ja'));
     $('recordList').innerHTML = rows.length ? (sort === 'date' && !query ? timelineHTML(rows) : rows.map(card).join('')) : `<div class="empty" style="grid-column:1/-1"><strong>${recordMovies().length ? '条件に合う鑑賞記録はありません。' : 'ここから、映画の記録がはじまります。'}</strong><p>作品検索から鑑賞日と評価を保存できます。</p><a class="button primary" href="../search.html">映画を検索して記録</a></div>`;
     mountRecordReviewAreas($('recordList'));
   }

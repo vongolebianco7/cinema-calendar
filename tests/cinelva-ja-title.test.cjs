@@ -32,5 +32,7 @@ test('a poster in another script gives way to its stand-in, other posters stay',
 test('a one-character title leads the suggestions for that character',()=>{
  const rank=require('../js/cinelva-search-rank.js');rank.setData({local:[{id:1,title:'君の顔では泣けない',votes:900},{id:2,title:'顔 -かお-',aliases:['顔'],votes:44},{id:3,title:'六つの顔',votes:5}]});
  assert.equal(rank.matches('顔')[0].id,2);
+ // The daily list and the API name the same film without its short form.
+ assert.equal(rank.sort([{id:1,title:'君の顔では泣けない',votes:900},{id:2,title:'顔 -かお-'}],'顔')[0].id,2);
  assert.match(fs.readFileSync('js/cinelva-global-search.js','utf8'),/term\.length<2&&!\/\\p\{Script=Han\}\/u/);
 });

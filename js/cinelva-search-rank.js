@@ -46,7 +46,7 @@
   // Prefer the original release date, so a revival screening does not reorder a series.
   const rows=(list||[]).map((m,i)=>{
    const k=known.get(idOf(m))||{},votes=Math.max(Number(m.votes??m.vote_count)||0,Number(k.votes)||0);
-   return {m,i,hit:exact.length===1&&titles(m).some(t=>strict(t)===exact)?3:!key||titles(m).some(t=>strict(t).includes(exact))?2:titles(m).some(t=>fold(t).includes(key))?1:0,now:isNowShowing(m)?1:0,pop:nowShowing.get(idOf(m))||0,votes,date:String(k.release_date||m.release_date||'').slice(0,10)||dateOf(m)||dateOf(k),series:seriesKey(m.title||m.name)};
+   return {m,i,hit:exact.length===1&&[...titles(m),...titles(k)].some(t=>strict(t)===exact)?3:!key||titles(m).some(t=>strict(t).includes(exact))?2:titles(m).some(t=>fold(t).includes(key))?1:0,now:isNowShowing(m)?1:0,pop:nowShowing.get(idOf(m))||0,votes,date:String(k.release_date||m.release_date||'').slice(0,10)||dateOf(m)||dateOf(k),series:seriesKey(m.title||m.name)};
   });
   const better=(a,b)=>b.hit-a.hit||b.now-a.now||b.pop-a.pop||b.votes-a.votes||a.i-b.i;
   const groups=new Map();

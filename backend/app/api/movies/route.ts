@@ -1,4 +1,4 @@
-import { jaTitle, readablePoster } from "../../../lib/ja-title";
+import { jaTitle, jaPeople, readablePoster, readableTitles, releaseTitle, unreadableTitle } from "../../../lib/ja-title";
 import { readWithSnapshot, movieSnapshot } from "../../../lib/catalog-snapshot.cjs";
 import { searchMovies } from "../../../lib/movie-search.cjs";
 import { prisma } from "../../../lib/prisma";
@@ -100,7 +100,7 @@ export async function GET(request: Request) {
       score: m.score ?? 0,
       votes: m.votes ?? 0,
       runtime: m.runtime ?? 0,
-      director: m.director ?? "",
+      director: jaPeople(m.director),
       genres: Array.isArray(m.genres) ? m.genres : [],
       countries: Array.isArray(m.countries) ? m.countries : [],
       poster: m.posterUrl ? String(m.posterUrl).replace(/\/[\w-]{20,}\.\w+$/, p => readablePoster(p) || p) : null,
@@ -151,6 +151,7 @@ export async function GET(request: Request) {
             tmdbId: m.id,
             title: jaTitle(m.id, m.title),
             original_title: m.original_title,
+            original_language: m.original_language,
             overview: m.overview,
             date: m.release_date,
             release_date: m.release_date || "",
@@ -188,9 +189,20 @@ export async function GET(request: Request) {
             if (!m || seen.has(String(m.id))) continue;
             if (!(foldKana(m.title).includes(foldKey) || foldKana(m.original_title).includes(foldKey))) continue;
             seen.add(String(m.id));
-            external.push({ id: m.id, tmdbId: m.id, title: jaTitle(m.id, m.title), original_title: m.original_title, overview: m.overview, date: m.release_date, release_date: m.release_date || "", release_date_source: "tmdb_region_with_primary_fallback", release_date_region_requested: "JP", year: (m.release_date || "").slice(0, 4), score: m.vote_average, votes: m.vote_count, poster: m.poster_path ? `https://image.tmdb.org/t/p/w342${readablePoster(m.poster_path)}` : null, event: "catalog", service: "作品カタログ", source: "tmdb", catalog: true });
+            external.push({ id: m.id, tmdbId: m.id, title: jaTitle(m.id, m.title), original_title: m.original_title, original_language: m.original_language, overview: m.overview, date: m.release_date, release_date: m.release_date || "", release_date_source: "tmdb_region_with_primary_fallback", release_date_region_requested: "JP", year: (m.release_date || "").slice(0, 4), score: m.vote_average, votes: m.vote_count, poster: m.poster_path ? `https://image.tmdb.org/t/p/w342${readablePoster(m.poster_path)}` : null, event: "catalog", service: "作品カタログ", source: "tmdb", catalog: true });
           }
         }
+        // Films whose title is still in another script: the Japanese release title for the first few, else the English one.
+        const english = async (path: string, params: Record<string, string>) => {
+          const url = new URL(TMDB_BASE + path), auth = tmdbAuth(url);
+          for (const [name, value] of Object.entries(params)) url.searchParams.set(name, value);
+          const res = await fetch(url, { headers: auth || headers, next: { revalidate: 86400 }, signal: AbortSignal.timeout(2500) });
+          return res.ok ? res.json() : {};
+        };
+        await Promise.all(external.filter(unreadableTitle).slice(0, 6).map(async (m: any) => {
+          try { const title = releaseTitle(await english(`/movie/${m.id}`, { language: "ja-JP", append_to_response: "alternative_titles,translations" })); if (title) m.title = title; } catch { /* keep the original */ }
+        }));
+        await readableTitles(external, async () => (await english("/search/movie", { query: q, language: "en-US", region: "JP", include_adult: "false" }) as any).results || []);
       } else externalSearch.incomplete = true;
     } catch (e) { externalSearch.incomplete = true; console.warn("TMDB search unavailable"); }
   }

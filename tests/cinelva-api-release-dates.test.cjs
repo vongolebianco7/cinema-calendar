@@ -5,7 +5,7 @@ function route(name,results,rows=[],catalogMovies=[]){
  let code=require('node:module').stripTypeScriptTypes(fs.readFileSync(`backend/app/api/${name}/route.ts`,'utf8'),{mode:'transform'});
  code=code.replace(/^import .*?;\n/gm,'').replaceAll('export ','');
  const requested=[];
- const context={URL,AbortSignal,searchMovies:require('../backend/lib/movie-search.cjs').searchMovies,process:{env:{TMDB_API_KEY:'fixture'}},console,
+ const context={...require('./helpers/ja-title.cjs'),PersonNameJa:require('../js/cinelva-person-name-ja.js'),URL,AbortSignal,searchMovies:require('../backend/lib/movie-search.cjs').searchMovies,process:{env:{TMDB_API_KEY:'fixture'}},console,
   fetch:async url=>{requested.push(String(url));return {ok:true,json:async()=>({results,page:1})}},
   json:body=>body,jaTitle:(_,title)=>title,readablePoster:p=>p||null,rateLimited:()=>null,options:()=>null,
   readWithSnapshot:read=>read(),movieSnapshot:()=>({movies:[]}),calendarSnapshot:()=>({movies:catalogMovies}),

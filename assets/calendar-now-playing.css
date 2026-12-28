@@ -58,3 +58,10 @@ html body .viewSeg>button.active,html body .viewSeg>button[aria-pressed="true"]{
 .calPick:focus-within{outline:2px solid var(--text);outline-offset:2px}
 @media(min-width:600px){.calPick{flex:0 0 auto;min-width:150px}}
 @media(max-width:599px){html body main>.hero{padding:16px 0 0!important}html body main>.hero h1{margin:0 0 2px!important}}
+
+/* Date and status share one line and wrap when the text is large, so they never cover each other. */
+.nowGrid .presetCardPoster{display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:space-between;gap:4px;padding:4px;box-sizing:border-box}
+.nowGrid .presetCardPoster>img,.nowGrid .presetCardPoster>[data-poster-fallback]{position:absolute;inset:0;box-sizing:border-box}
+.nowGrid .presetCardPoster>:is(.nowDateTag,.cinelva-now-playing-label){position:relative;inset:auto;flex:none;padding:4px}
+.nowGrid .presetCardPoster>.cinelva-now-playing-label{order:1;margin-left:auto}
+.calPick{height:auto;min-height:36px;padding-block:4px;box-sizing:border-box}

@@ -37,6 +37,7 @@ function nameReader(root) {
   const learn = (original, name) => { if (original && name && OTHER_SCRIPT.test(original) && !OTHER_SCRIPT.test(name) && !japanese.has(original)) japanese.set(original, name); };
   for (const row of Object.values(readJson(root, 'director_name_readings.json')?.directors || {})) learn(row.original_name, row.nameJa);
   for (const row of Object.values(readJson(root, 'directors.json')?.directors || {})) for (const name of [row.original_name, ...(row.also_known_as || [])]) learn(name, row.nameJa);
+  for (const [original, name] of Object.entries(readJson(root, 'person-names-manual.json')?.names || {})) learn(original, name);
   return (id, names, role) => {
     const credits = (films[id]?.[role] || []).map(credit => String(credit[1] || ''));
     const same = names.every((name, i) => !OTHER_SCRIPT.test(name) || (credits[i] && !OTHER_SCRIPT.test(credits[i]) && soundsAlike(name, credits[i])));
@@ -167,4 +168,4 @@ function writeMoviePages(root, output, english = null) {
   return { pages: works.length, skipped: all.length - works.length };
 }
 
-module.exports = { collectWorks, hasSubstance, renderPage, renderSitemap, writeMoviePages, ROBOTS };
+module.exports = { nameReader, OTHER_SCRIPT, collectWorks, hasSubstance, renderPage, renderSitemap, writeMoviePages, ROBOTS };

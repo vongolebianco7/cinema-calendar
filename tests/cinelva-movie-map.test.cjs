@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const {angle,globe,pinHead,declutter,visiblePlaces,search}=require('../js/cinelva-movie-map.js');
+const {angle,globe,horizon,pinHead,declutter,visiblePlaces,search}=require('../js/cinelva-movie-map.js');
 const map=JSON.parse(fs.readFileSync('data/movie-map.json','utf8')),{films}=JSON.parse(fs.readFileSync('data/movie-map-films.json','utf8'));
 
 test('every pin has a Japanese name, a real position and films that exist',()=>{
@@ -51,6 +51,14 @@ test('wards that exist in several cities say which city',()=>{
 test('Wikipedia and NASA are credited',()=>{
  const html=fs.readFileSync('credits.html','utf8');
  assert.match(html,/ウィキペディア日本語版[\s\S]*creativecommons\.org\/licenses\/by-sa\/4\.0/);assert.match(html,/NASA Blue Marble/);
+});
+test('towns on the far side of the Earth are hidden at every zoom',()=>{
+ const at=name=>map.places.find(p=>p[0]===name),tokyo=at('東京'),rio=at('リオデジャネイロ'),kamakura=at('鎌倉市');
+ const apart=(a,b)=>angle(a[3],a[2],b[3],b[2]);
+ for(let zoom=.8;zoom<=10;zoom+=.4)for(const height of [600,850,1200]){
+  const seen=horizon(globe(zoom,tokyo[2],height).reach);
+  assert.ok(apart(tokyo,rio)>seen,`Rio at zoom ${zoom}`);assert.ok(apart(tokyo,kamakura)<seen,`Kamakura at zoom ${zoom}`);
+ }
 });
 test('distance on the globe',()=>{assert.ok(Math.abs(angle(0,0,90,0)-90)<1e-6);assert.ok(angle(179,0,-179,0)<2.1)});
 test('the map asks no outside server for tiles, scripts or fonts',()=>{

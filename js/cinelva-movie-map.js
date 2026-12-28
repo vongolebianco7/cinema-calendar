@@ -32,6 +32,8 @@
     const radius = 512 * 2 ** zoom / (2 * Math.PI) / Math.cos(lat * Math.PI / 180), camera = 1.5 * height;
     return { radius, edge: camera * radius / Math.sqrt((radius + camera) ** 2 - radius ** 2), reach: Math.acos(radius / (radius + camera)) * 180 / Math.PI };
   }
+  /* How far from the middle a place may be before the Earth hides it, a little short of the very edge. */
+  const horizon = reach => reach * 0.985;
   /* Head of a pin stuck into the ground at x, y: it leans away from the middle of the globe and always stands up a little. */
   function pinHead(x, y, cx, cy, away, count) {
     const size = Math.min(1, Math.log10(count + 1) / 3), height = 11 + 25 * size, far = Math.hypot(x - cx, y - cy) || 1, lean = Math.sin(Math.min(90, away) * Math.PI / 180) * height;
@@ -104,7 +106,7 @@
     const collection = part => ({ type: 'FeatureCollection', features: (part?.geometries || []).map(feature) });
     const empty = { type: 'FeatureCollection', features: [] };
     /* From afar the globe is NASA's Blue Marble photograph; on the way in the drawn map takes over and only a tint of terrain stays. */
-    const PHOTO_LAYER = { id: 'photo', type: 'raster', source: 'photo', paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 3.8, 1, 5, 0.6, 6, 0.25, 7.5, 0], 'raster-fade-duration': 200 } };
+    const PHOTO_LAYER = { id: 'photo', type: 'raster', source: 'photo', paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 3.8, 1, 5, 0.6, 6, 0.3, 10, 0.22], 'raster-fade-duration': 200 } };
     const photo = () => ({ type: 'raster', tiles: [at('assets/map/globe/') + '{z}/{x}/{y}.webp?v=1'], tileSize: 256, maxzoom: 3 });
     const sky = () => ({ 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 4, 0.8, 6, 0] });
     function style(base) {
@@ -220,13 +222,14 @@
     }
     let spots = [], named = new Set(), view = null;
     function measure() {
-      const box = map.getContainer(), w = box.clientWidth, h = box.clientHeight, zoom = map.getZoom(), centre = map.getCenter(), c = map.project(centre), g = globe(zoom, centre.lat, h), list = [];
+      const box = map.getContainer(), w = box.clientWidth, h = box.clientHeight, zoom = map.getZoom(), centre = map.getCenter(), c = map.project(centre), g = globe(zoom, centre.lat, h), seen = horizon(g.reach), list = [];
       for (const row of state.rows) {
         const [, , lat, lng, level] = row.place, country = level === COUNTRY;
         // A country is an area, not a spot: its name steps aside once single towns fill the screen.
         if (country && zoom > 6 && row.index !== selected) continue;
         const away = angle(centre.lng, centre.lat, lng, lat);
-        if (zoom < 6 && away > g.reach - 1) continue;
+        // Close up as well: a town on the far side projects onto the same screen, straight through the Earth.
+        if (away > seen) continue;
         const p = map.project([lng, lat]);
         if (p.x < -40 || p.y < -10 || p.x > w + 40 || p.y > h + 50) continue;
         list.push({ row, country, away: zoom < 6 ? away : 0, bx: p.x, by: p.y, head: country ? { x: p.x, y: p.y, r: 0 } : pinHead(p.x, p.y, c.x, c.y, zoom < 6 ? away : 0, row.films.length) });
@@ -532,5 +535,5 @@
     }
     start();
   }
-  return { angle, globe, pinHead, declutter, visiblePlaces, search, normalize, boot };
+  return { angle, globe, horizon, pinHead, declutter, visiblePlaces, search, normalize, boot };
 });

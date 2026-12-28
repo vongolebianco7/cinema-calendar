@@ -47,3 +47,21 @@ test('build writes pages for the real catalog without duplicates', () => {
   assert.equal(new Set(dirs).size, result.pages);
   assert.ok(fs.existsSync(path.join(out, 'sitemap.xml')) && fs.existsSync(path.join(out, 'robots.txt')));
 });
+
+require('node:test')('foreign posters and names become readable, and a doubtful credit keeps its original spelling', () => {
+  const assert = require('node:assert/strict'), fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pages-')), write = (name, data) => fs.writeFileSync(path.join(root, 'data', name), JSON.stringify(data));
+  fs.mkdirSync(path.join(root, 'data'));
+  const image = file => `https://image.tmdb.org/t/p/w500${file}`, ko = '/koreanposterabcdefghijk.jpg', ja = '/japaneseposterabcdefghi.jpg';
+  write('movies.json', { movies: [
+    { id: 1, title: '作品', poster: image(ko), director: '김태용', cast: ['チェ・ウシク', '김소혜'] },
+    { id: 2, title: '別の作品', director: 'Martin, Gudjencio', cast: ['성훈', '선우'] },
+  ] });
+  write('director_name_readings.json', { directors: { 9: { original_name: '김태용', nameJa: 'キム・テヨン' } } });
+  write('en-catalog.json', { films: { 1: { cast: [[1, 'Choi Woo-shik'], [2, 'Kim So-hye']] }, 2: { cast: [[3, 'Yang Jung-won'], [4, 'Jake Sim']] } } });
+  write('poster-swaps.json', { films: { 1: { [ko]: ja } } });
+  const { works } = require('../scripts/build-movie-pages.cjs').collectWorks(root);
+  assert.deepEqual([works[0].poster, works[0].director, works[0].cast], [ja, 'キム・テヨン', ['チェ・ウシク', 'Kim So-hye']]);
+  assert.deepEqual([works[1].director, works[1].cast], ['Martin, Gudjencio', ['성훈', '선우']]);
+  fs.rmSync(root, { recursive: true });
+});

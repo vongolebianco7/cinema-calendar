@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261201-fullbleed">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="assets/theme.css?v=20261228-names">
-  <script src="js/theme.js?v=20261228-names"></script><style id="cinelvaNoDoubleTapZoom">html{touch-action:manipulation}</style><script src="js/cinelva-search-rank.js?v=20261228-touch"></script>
+  <script src="js/theme.js?v=20261228-android"></script><style id="cinelvaNoDoubleTapZoom">html{touch-action:manipulation}</style><script src="js/cinelva-search-rank.js?v=20261228-touch"></script>
   <style>
     :root{color-scheme:dark;--bg:#090909;--panel:#111;--panel2:#171717;--text:#f4f4f4;--muted:#999;--line:#292929;--blue:#38a9ff;--gold:#e5b64d;--green:#37d08b}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}.wrap{max-width:900px;margin:auto;padding:0 16px}
@@ -385,7 +385,7 @@ html body .action.primary:not(:disabled),html[data-theme="light"] body .action.p
     const saveCard = document.createElement('button'); saveCard.type='button'; saveCard.className='saveCardButton'; saveCard.textContent='PNGを保存';
     saveCard.addEventListener('click', async () => { try { downloadShareFile(await shareFilePromise); status.textContent='結果画像を保存しました'; } catch { status.textContent='画像を作成できませんでした。'; } });
     const photoDialog = document.createElement('dialog'); photoDialog.className = 'photoSaveDialog'; photoDialog.setAttribute('aria-label', '写真に保存');
-    photoDialog.innerHTML = '<button type="button" class="photoSaveClose" aria-label="閉じる">×</button><h2>写真に保存</h2><p>下の画像を長押しして「写真に保存」を選んでください。表示されない場合はSafariで開いてください。</p><img alt="保存する診断結果画像">';
+    photoDialog.innerHTML = '<button type="button" class="photoSaveClose" aria-label="閉じる">×</button><h2>写真に保存</h2><p>下の画像を長押しして「写真に保存」を選んでください。表示されない場合はSafariやChromeで開いてください。</p><img alt="保存する診断結果画像">';
     photoDialog.querySelector('.photoSaveClose').addEventListener('click', () => photoDialog.close());
     photoDialog.addEventListener('close', () => { const img = photoDialog.querySelector('img'); if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src); img.removeAttribute('src'); });
     result.append(photoDialog);
@@ -393,6 +393,8 @@ html body .action.primary:not(:disabled),html[data-theme="light"] body .action.p
     savePhoto.addEventListener('click', async () => {
       try {
         const file = await shareFilePromise;
+        // Android's share sheet has no "save to photos"; a download shows up in the photo app by itself.
+        if (/Android/i.test(navigator.userAgent) && !/; wv\)/.test(navigator.userAgent)) { downloadShareFile(file); status.textContent = '画像を保存しました。「フォト」や「Files」アプリのダウンロードで見られます。'; return; }
         if (typeof navigator.share === 'function' && navigator.canShare?.({files:[file]})) {
           try { await navigator.share({files:[file], title:'組分け帽子診断'}); status.textContent = '共有メニューから「写真に保存」を選べます。'; return; }
           catch (error) { if (error.name === 'AbortError') return; }

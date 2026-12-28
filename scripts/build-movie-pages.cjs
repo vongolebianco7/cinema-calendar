@@ -22,8 +22,32 @@ const year = value => (String(value || '').match(/^(\d{4})/) || [])[1] || '';
 const posterPath = value => (String(value || '').match(/^https:\/\/image\.tmdb\.org\/t\/p\/\w+(\/[\w-]+\.(?:jpg|jpeg|png|webp))$/) || [])[1] || '';
 const list = value => (Array.isArray(value) ? value : []).map(v => String(v || '').trim()).filter(Boolean);
 
+// People credited in another script (김태용): the Japanese name we hold, else the English credit of the same film.
+const OTHER_SCRIPT = /[\u0370-\u1dff\ua000-\ud7ff]/;
+// Letters an English spelling may use for the first Korean consonant, in Unicode order.
+const KOREAN_INITIAL = ['KG', 'KG', 'N', 'DT', 'DT', 'RLN', 'M', 'BP', 'BP', 'S', 'S', 'AEIOUYWLR', 'JCZ', 'JCZ', 'C', 'KC', 'T', 'P', 'H'];
+/* English credits are matched by billing order, so a name that cannot sound alike means the orders differ. */
+function soundsAlike(original, english) {
+  const code = original.charCodeAt(0) - 0xac00, words = text => text.trim().split(/\s+/);
+  if (code >= 0 && code < 11172) return words(english.toUpperCase()).some(word => KOREAN_INITIAL[Math.floor(code / 588)].includes(word[0]));
+  return Math.abs(words(original).length - words(english).length) <= 1;
+}
+function nameReader(root) {
+  const japanese = new Map(), films = readJson(root, 'en-catalog.json')?.films || {};
+  const learn = (original, name) => { if (original && name && OTHER_SCRIPT.test(original) && !OTHER_SCRIPT.test(name) && !japanese.has(original)) japanese.set(original, name); };
+  for (const row of Object.values(readJson(root, 'director_name_readings.json')?.directors || {})) learn(row.original_name, row.nameJa);
+  for (const row of Object.values(readJson(root, 'directors.json')?.directors || {})) for (const name of [row.original_name, ...(row.also_known_as || [])]) learn(name, row.nameJa);
+  return (id, names, role) => {
+    const credits = (films[id]?.[role] || []).map(credit => String(credit[1] || ''));
+    const same = names.every((name, i) => !OTHER_SCRIPT.test(name) || (credits[i] && !OTHER_SCRIPT.test(credits[i]) && soundsAlike(name, credits[i])));
+    return names.map((name, i) => (OTHER_SCRIPT.test(name) ? japanese.get(name) || (same ? credits[i] : name) : name));
+  };
+}
+
 function collectWorks(root) {
-  const byId = new Map(), japanese = jaTitles.titleMap(root);
+  const byId = new Map(), japanese = jaTitles.titleMap(root), posters = jaTitles.posterMap(root), readable = nameReader(root);
+  const posterOf = value => { const file = posterPath(value); return posters.get(file) || file; };
+  const directorsOf = (id, names) => (OTHER_SCRIPT.test(names) ? readable(id, names.split(/[,、]\s*/).filter(Boolean), 'directors').join('、') : names);
   const add = (movie, extra = {}) => {
     const id = toId(movie?.tmdbId ?? movie?.tmdb_id ?? movie?.id);
     const own = String(movie?.title || '').trim(), title = jaTitles.needsTitle(own) && japanese.get(id) || own;
@@ -35,9 +59,9 @@ function collectWorks(root) {
       title: prev.title || title,
       originalTitle: prev.originalTitle || String(movie.original_title || '').trim(),
       year: prev.year || year(movie.date || movie.release_date || movie.year || movie.release_year),
-      poster: prev.poster || posterPath(movie.poster),
-      director: prev.director || String(movie.director || '').trim(),
-      cast: prev.cast?.length ? prev.cast : list(movie.cast).slice(0, 4),
+      poster: prev.poster || posterOf(movie.poster),
+      director: prev.director || directorsOf(id, String(movie.director || '').trim()),
+      cast: prev.cast?.length ? prev.cast : readable(id, list(movie.cast).slice(0, 4), 'cast'),
       runtime: prev.runtime || (Number(movie.runtime) > 0 ? Number(movie.runtime) : 0),
       genres: prev.genres?.length ? prev.genres : list(movie.genres).slice(0, 4),
       ...extra,
@@ -51,7 +75,7 @@ function collectWorks(root) {
   for (const work of byId.values()) {
     const entry = watch[work.id];
     if (!entry) continue;
-    work.poster = work.poster || posterPath(entry.poster);
+    work.poster = work.poster || posterOf(entry.poster);
     work.flatrate = list(entry.flatrate);
     work.rent = list(entry.rent);
     work.checkedAt = String(entry.checked_at || '').slice(0, 10);

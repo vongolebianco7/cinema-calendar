@@ -53,6 +53,18 @@ const { chromium } = require("playwright"),
     await page.locator('.cinelva-suggestion-column').nth(1).waitFor();
     await page.locator('.cinelva-suggestion-heading').first().click();await page.waitForTimeout(300);
     assert.equal(await page.locator('.cinelva-search-suggestions.is-split').isVisible(),true);
+    // Android keyboards keep a word in conversion while it is typed: suggestions must come before it ends.
+    const phone=await browser.newContext({viewport:{width:360,height:740},isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36'}),typing=await phone.newPage();
+    await typing.route("**/api/**",r=>r.fulfill({json:{people:[],movies:[],external:[{id:7200,tmdbId:7200,title:'検証花子の映画',year:'2000',catalog:true}]},headers:{"access-control-allow-origin":"*"}}));
+    await typing.goto(`http://127.0.0.1:${port}/discover.html`,{waitUntil:'domcontentloaded'});
+    await typing.locator('.gSearch[role="combobox"]').tap();
+    const keyboard=await phone.newCDPSession(typing);
+    await keyboard.send('Input.imeSetComposition',{text:'検証花子',selectionStart:4,selectionEnd:4});
+    await typing.locator('.cinelva-search-suggestions [role="option"]').first().waitFor();
+    // The back gesture closes the menu, not the page.
+    await typing.locator('.gMenuBtn').tap();await typing.locator('.gDrawer.show').waitFor();
+    await typing.keyboard.press('Escape');await typing.waitForFunction(()=>!document.querySelector('.gDrawer').classList.contains('show'));
+    await phone.close();
     await page.unroute("**/api/people?*");await page.unroute("**/api/movies?*");
     await page.route("**/api/people?*", r=>r.fulfill({json:{people:[]},headers:{"access-control-allow-origin":"*"}}));
     const films=Array.from({length:45},(_,i)=>({id:10000+i,tmdbId:10000+i,title:'スター・ウォーズ 検証映画'+(i+1),year:'2000',catalog:true}));

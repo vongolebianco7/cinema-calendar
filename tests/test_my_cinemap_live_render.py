@@ -10,7 +10,7 @@ def test_template_preview_css_is_available_without_helper_js():
     assert '.templatePreview .previewRank' in HTML
 
 def test_helper_script_cache_key_is_bumped():
-    assert 'my-cinemap-tools.js?v=20261228-perf' in ART
+    assert 'my-cinemap-tools.js?v=20261228-android' in ART
     assert 'my-cinemap-preview-v9' not in ART
 
 def test_existing_selected_movies_backfill_missing_poster():

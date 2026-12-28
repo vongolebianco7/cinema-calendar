@@ -76,7 +76,7 @@ module.exports = {
       ['<b>このリストはこの端末にだけ保存されます</b><span>データ削除や機種変更の前にバックアップを。</span><a href="data-backup.html">バックアップを保存する</a>', '<b>This list is saved only on this device</b><span>Save your image before clearing browser data or changing phones.</span>'],
       ['MY評価から', 'From my ratings'], ['上位10作品を反映', 'Use my top 10'], ['>基準<', '>Based on<'], ['年の基準', 'Year based on'], ['>観た年<', '>Year watched<'], ['>公開年<', '>Release year<'], ['>対象年<', '>Year<'], ['MY評価上位を反映する対象年', 'Year to take top ratings from'],
       ['対象年のMY評価上位10作品を確認してください。', 'Check your 10 highest-rated movies for this year.'], ['キャンセル', 'Cancel'], ['上書きして反映', 'Replace my list'],
-      ['下の画像を長押しして「写真に保存」を選んでください。表示されない場合はSafariで開いてください。', 'Press and hold the image below, then choose “Save to Photos”. If the option does not appear, open this page in Safari.'], ['保存するランキング画像', 'Ranking image to save'],
+      ['下の画像を長押しして「写真に保存」を選んでください。表示されない場合はSafariやChromeで開いてください。', 'Press and hold the image below, then choose “Save to Photos”. If the option does not appear, open this page in Safari or Chrome.'], ['保存するランキング画像', 'Ranking image to save'],
       ['上映時間未確認', ''], ['順位を上げる', 'Move up'], ['順位を下げる', 'Move down'], ['作品を削除', 'Remove'],
       // Behavior: shared list in, English titles on screen.
       ['picks=picks.filter(m=>m&&typeof m.title==="string").slice(0,10)', 'picks=picks.filter(m=>m&&typeof m.title==="string").slice(0,10).map(CinelvaBest10En.toEn)'], SAVE('"'), SETTINGS,
@@ -112,6 +112,7 @@ module.exports = {
       ['Xを選ぶと、画像付きで投稿できます。', 'Choose X to post with your image.'], ['投稿したいアプリを選ぶと、画像付きで投稿できます。', 'Choose an app to post with your image.'], ['キャプションをコピーしました。Instagramの投稿画面で貼り付けてください。', 'Caption copied. Paste it into your Instagram post.'], ['Instagramを選んで投稿してください。', 'Choose Instagram to post.'],
       ['共有できませんでした。「写真に保存」から保存して投稿してください。', 'Sharing did not work. Use “Save to Photos”, then post the saved image.'], ["'（投稿文もコピー済み）'", "' (text copied too)'"], ["'（キャプションもコピー済み）'", "' (caption copied too)'"], ["'画像を保存しました'", "'Image saved'"],
       ['。投稿したいSNSで、保存した画像を添付してください。', '. Attach the saved image to your post.'], ['画像を保存しました。開いたXの投稿画面で、保存した画像を添付してください。', 'Image saved. Attach it to the X post that just opened.'], ['。Instagramはスマホのアプリから投稿してください。', '. Post to Instagram from the app on your phone.'],
+      ['画像を保存しました。「フォト」や「Files」アプリのダウンロードで見られます。', 'Image saved. Find it in your Photos app or under Downloads.'],
       ['PNGをダウンロードしました。iPhoneでは「写真に保存」から画像を長押ししてください。', 'PNG downloaded. On iPhone, use “Save to Photos” to add it to your photos.'], ['画像を保存できませんでした。もう一度お試しください。', 'Could not save the image. Please try again.'], ['共有メニューから「写真に保存」を選べます。', 'Choose “Save Image” in the share menu.'],
     ],
     'js/my-cinemap-cinema-templates.js': [YEAR_TITLE, EMPTY_IMAGE, IMAGE_LABEL],

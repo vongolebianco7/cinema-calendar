@@ -1,7 +1,8 @@
 """Find Japanese titles for films our data still lists in another script (Hangul, Devanagari, Cyrillic, Thai ...).
 
 TMDB answers with the original title when a film has no Japanese translation, but often lists the Japanese
-release title under "alternative titles (JP)". Approved TMDB API only, rate limited, no scraping.
+release title under "alternative titles (JP)". Films still missing are looked up in Wikidata by TMDB id: the
+Japanese Wikipedia article name first, then the Japanese label. Approved APIs only, rate limited, no scraping.
 Films without one are asked about again after RECHECK_DAYS. The file is written only after the run succeeds.
 """
 import datetime
@@ -9,7 +10,9 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.parse
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -66,6 +69,42 @@ class JapaneseClient(Client):
         return urllib.parse.urlencode({'api_key': self.key, 'language': 'ja-JP', 'append_to_response': 'alternative_titles'})
 
 
+WIKIDATA = 'https://query.wikidata.org/sparql'
+AGENT = 'CinelvaTitleBot/1.0 (https://cinelva.app/credits; https://github.com/vongolebianco7/cinema-calendar)'
+
+
+def article_title(name):
+    """「母なる証明 (映画)」 -> 「母なる証明」"""
+    return re.sub(r'\s*[(（][^()（）]*(?:映画|フィルム|作品)[^()（）]*[)）]$', '', name or '').strip()
+
+
+def pick_wikidata(rows):
+    """{tmdb id: title}. An id that points at two different works is left out."""
+    found = {}
+    for row in rows:
+        film = row['tmdb']['value']
+        name = article_title(row.get('article', {}).get('value')) or row.get('label', {}).get('value', '').strip()
+        if JAPANESE.search(name):
+            found.setdefault(film, {})[row['item']['value']] = name
+    return {film: next(iter(names.values())) for film, names in found.items() if len(names) == 1}
+
+
+def wikidata_titles(ids, size=200):
+    titles = {}
+    for start in range(0, len(ids), size):
+        values = ' '.join(f'"{int(i)}"' for i in ids[start:start + size])
+        query = f"""SELECT ?tmdb ?item ?article ?label WHERE {{
+ VALUES ?tmdb {{ {values} }} ?item wdt:P4947 ?tmdb.
+ OPTIONAL {{ ?page schema:about ?item; schema:isPartOf <https://ja.wikipedia.org/>; schema:name ?article. }}
+ OPTIONAL {{ ?item rdfs:label ?label. FILTER(LANG(?label)="ja") }} }}"""
+        request = urllib.request.Request(WIKIDATA, urllib.parse.urlencode({'query': query}).encode(),
+                                         {'User-Agent': AGENT, 'Accept': 'application/sparql-results+json'})
+        with urllib.request.urlopen(request, timeout=90) as response:
+            titles.update(pick_wikidata(json.load(response)['results']['bindings']))
+        time.sleep(3)
+    return titles
+
+
 def due(row, today):
     if not row:
         return True
@@ -85,14 +124,23 @@ def main():
     client = JapaneseClient(key)
     with ThreadPoolExecutor(max_workers=8) as pool:
         titles = dict(zip(wanted, pool.map(lambda i: pick_title(client.movie(i)), wanted)))
+    missing = [i for i in wanted if not titles[i]]
+    try:
+        extra = wikidata_titles(missing)
+    except (OSError, ValueError, KeyError) as error:
+        # Never blocks the daily run: these films are simply asked about again next time.
+        print(f'Wikidata skipped: {error}')
+        for i in missing:
+            titles.pop(i)
+        extra = {}
     films = {}
     for i in ids:
         if i in titles:
-            films[i] = {'title': titles[i]} if titles[i] else {'checked': today.isoformat()}
-        else:
+            films[i] = {'title': titles[i]} if titles[i] else {'title': extra[i], 'source': 'wikidata'} if i in extra else {'checked': today.isoformat()}
+        elif i in known:
             films[i] = known[i]
     rows = ',\n'.join(f'{json.dumps(i)}:{json.dumps(row, ensure_ascii=False, separators=(",", ":"))}' for i, row in films.items())
-    OUT.write_text('{"source":"TMDB","films":{\n' + rows + '\n}}\n', encoding='utf-8')
+    OUT.write_text('{"source":"TMDB, Wikidata","films":{\n' + rows + '\n}}\n', encoding='utf-8')
     print(f'{sum("title" in r for r in films.values())} of {len(films)} films have a Japanese title; asked TMDB about {len(wanted)}')
 
 

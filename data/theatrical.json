@@ -1,40 +1,17 @@
 {
-  "generated_at": "2026-12-27T22:15:25.746628+00:00",
+  "generated_at": "2026-12-28T04:36:47.292286+00:00",
   "refresh_policy": {
     "near_term": [
-      "2026-11-27",
-      "2027-04-26"
+      "2026-11-28",
+      "2027-04-27"
     ],
     "background_slice": [
-      "2026-08-24",
-      "2026-10-22"
+      "2026-10-24",
+      "2026-12-22"
     ],
     "max_detail_requests": 40
   },
   "movies": [
-    {
-      "id": 1534286,
-      "title": "福⼭☆冬の⼤感謝祭 其の⼆⼗三",
-      "original_title": "福⼭☆冬の⼤感謝祭 其の⼆⼗三",
-      "date": "2025-12-27",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/xN1mIlfFODR7cpjNP4mdzofVaCw.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "福⼭☆冬の⼤感謝祭 其の⼆⼗⼆",
-      "tmdb": "https://www.themoviedb.org/movie/1534286",
-      "director": null,
-      "director_id": null,
-      "cast": [
-        "福山雅治"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 0,
-      "genres": []
-    },
     {
       "id": 1663842,
       "title": "ミュージカル十二国記 -月の影 影の海-",
@@ -14143,6 +14120,44 @@
       "overview_checked_at": "2026-12-26T21:52:05.510874+00:00"
     },
     {
+      "id": 1241624,
+      "title": "怪速急行■■行き",
+      "original_title": "괴기열차",
+      "date": "2026-07-31",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/rQU1xFuTwTIuj9civR4r6cjWqBJ.jpg",
+      "score": 7.244,
+      "votes": 166,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1241624",
+      "director": "Tak Se-woong",
+      "director_id": 3762018,
+      "cast": [
+        "チュ・ヒョニョン",
+        "チョン・ベス",
+        "최보민",
+        "김지인"
+      ],
+      "countries": [
+        "South Korea"
+      ],
+      "runtime": 95,
+      "genres": [
+        "ホラー",
+        "謎"
+      ],
+      "keywords": [
+        "subway",
+        "anthology",
+        "horror anthology",
+        "youtuber"
+      ],
+      "checked_at": "2026-12-28T04:36:47.292286+00:00",
+      "manual_source": "https://eiga.com/movie/106065/",
+      "overview_checked_at": "2026-12-28T04:41:34.244547+00:00"
+    },
+    {
       "id": 1374315,
       "title": "ハワの手習い",
       "original_title": "حوا",
@@ -15544,6 +15559,44 @@
         "ドラマ"
       ],
       "checked_at": "2026-09-27T18:28:52.872090+00:00"
+    },
+    {
+      "id": 1316719,
+      "title": "顔 -かお-",
+      "original_title": "얼굴",
+      "date": "2026-08-28",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/gKxhGFwbaMq9LMnKJrsuZGodULk.jpg",
+      "score": 6.8,
+      "votes": 44,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1316719",
+      "director": "ヨン・サンホ",
+      "director_id": 939147,
+      "cast": [
+        "パク・ジョンミン",
+        "クォン・ヘヒョ",
+        "한지현",
+        "イム・ソンジェ"
+      ],
+      "countries": [
+        "South Korea"
+      ],
+      "runtime": 102,
+      "genres": [
+        "謎",
+        "スリラー",
+        "ドラマ"
+      ],
+      "keywords": [
+        "based on graphic novel",
+        "depressed"
+      ],
+      "checked_at": "2026-12-28T04:36:47.292286+00:00",
+      "manual_source": "https://eiga.com/movie/106195/",
+      "poster_ja": false,
+      "overview_checked_at": "2026-12-28T04:41:34.244547+00:00"
     },
     {
       "id": 1761076,
@@ -17760,7 +17813,7 @@
       "genres": [],
       "keywords": [],
       "checked_at": "2026-12-14T00:18:57.949115+00:00",
-      "overview_checked_at": "2026-12-14T00:23:08.239270+00:00"
+      "overview_checked_at": "2026-12-28T04:41:34.244547+00:00"
     },
     {
       "id": 1884135,
@@ -18151,7 +18204,7 @@
       "genres": [],
       "keywords": [],
       "checked_at": "2026-12-14T00:18:57.949115+00:00",
-      "overview_checked_at": "2026-12-14T00:23:08.239270+00:00"
+      "overview_checked_at": "2026-12-28T04:41:34.244547+00:00"
     },
     {
       "id": 1862360,
@@ -18184,7 +18237,7 @@
       ],
       "keywords": [],
       "checked_at": "2026-12-14T00:18:57.949115+00:00",
-      "overview_checked_at": "2026-12-14T00:23:08.239270+00:00"
+      "overview_checked_at": "2026-12-28T04:41:34.244547+00:00"
     },
     {
       "id": 1666802,
@@ -20237,6 +20290,39 @@
       "overview_checked_at": "2026-12-26T21:52:05.510874+00:00"
     },
     {
+      "id": 1887770,
+      "title": "イエロー・マシマシ・ラプソディ（仮）",
+      "original_title": "イエロー・マシマシ・ラプソディ（仮）",
+      "date": "2026-10-31",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/qLr9F3Xoqb5FwfcPf55tiz5gqWe.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "愛妻家で童貞のまこっちゃんは、結婚1周年の日に妻に内緒で家へ戻る。そこで妻はジロリアンの「豚野郎」に奪われていた。妻を取り戻すため、まこっちゃんはラーメンのマシマシ注文で勝負を挑む。",
+      "tmdb": "https://www.themoviedb.org/movie/1887770",
+      "director": "齋藤允宏",
+      "director_id": 6756110,
+      "cast": [
+        "幸知正悟",
+        "小池樹里杏",
+        "青山一澄",
+        "ならた"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 26,
+      "genres": [
+        "コメディ"
+      ],
+      "keywords": [
+        "ramen",
+        "short film"
+      ],
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
+    },
+    {
       "id": 1849481,
       "title": "土俵際",
       "original_title": "土俵際",
@@ -21956,6 +22042,55 @@
       "checked_at": "2026-11-22T22:59:29.319532+00:00"
     },
     {
+      "id": 1887520,
+      "title": "はじまりのさよなら",
+      "original_title": "はじまりのさよなら",
+      "date": "2026-11-20",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/hyLJn5ft6UpOdkenXK52xVKYoZu.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "はじまりのさようなら",
+      "tmdb": "https://www.themoviedb.org/movie/1887520",
+      "director": null,
+      "director_id": null,
+      "cast": [],
+      "countries": [],
+      "runtime": 92,
+      "genres": [],
+      "keywords": [],
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
+    },
+    {
+      "id": 1845190,
+      "title": "新解釈番町皿屋敷 お菊寺 怨の章",
+      "original_title": "新解釈番町皿屋敷 お菊寺 怨の章",
+      "date": "2026-11-20",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/3zCyeRwC49ykYCffS0Ey6rye2l0.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "なぜか歩道橋から出られず、恐怖で正気を失っていく人々。そこは呪われた怨念が渦巻く場所だった…（「歩道凶」）。居酒屋での陽気な会話。しかし、酒が進むにつれ、次第に怨念が潜む“恐ろしい酒のさかな”へと変貌していく…（「色地獄」）ほか。",
+      "tmdb": "https://www.themoviedb.org/movie/1845190",
+      "director": "藤井秀剛",
+      "director_id": 1400678,
+      "cast": [
+        "有岡紗香",
+        "宮下純",
+        "越智貴広",
+        "松山豊子"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 83,
+      "genres": [],
+      "keywords": [],
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
+    },
+    {
       "id": 1457866,
       "title": "ザ・ファーザー・ミスアドベンチャー・オブ・クリフ・ブース",
       "original_title": "THE FURTHER MIS-ADVENTURES OF CLIFF BOOTH",
@@ -23485,7 +23620,7 @@
         "based on light novel",
         "pirates"
       ],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1317512,
@@ -23745,7 +23880,7 @@
         "ドキュメンタリー"
       ],
       "keywords": [],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1800641,
@@ -23774,7 +23909,7 @@
         "音楽"
       ],
       "keywords": [],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1170608,
@@ -23784,8 +23919,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/1MQA1Wg2dK7KmvsM5UOXXdMqrDd.jpg",
-      "score": 7.442,
-      "votes": 465,
+      "score": 7.419,
+      "votes": 875,
       "overview": "帝国を掌握してから20年近くが経過した今、ポール・アトレイデスは冷酷な皇帝となっていた。かつての同盟者たちが姿を現し、恐るべき新たな脅威が台頭する中、彼は自らの統治がもたらした結果と向き合わねばならない。至る所に裏切りの影が潜む中、帝国崩壊の幻影と、長年行方不明だった最愛の女性の再来に苦しめられるポールは、壮大な陰謀の渦中へと引きずり込まれていく。その謎の中心にいるのは、チャニであった。敵が迫り来る中、ポールは「権力の真の代償」と、最も愛する者たちの運命に直面することになる。",
       "tmdb": "https://www.themoviedb.org/movie/1170608",
       "director": "ドゥニ・ヴィルヌーヴ",
@@ -23803,7 +23938,8 @@
       "runtime": 150,
       "genres": [
         "サイエンスフィクション",
-        "ドラマ"
+        "ドラマ",
+        "アクション"
       ],
       "keywords": [
         "based on novel or book",
@@ -23817,7 +23953,7 @@
         "messianic",
         "political conspiracy"
       ],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1003596,
@@ -23827,8 +23963,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/sayTzWRvCFtDh9UzYMN0vLeXINF.jpg",
-      "score": 6.665,
-      "votes": 845,
+      "score": 6.6,
+      "votes": 1519,
       "overview": "異なる3つの世界から集いし愛すべき英雄たちが、破滅的な衝突の運命に直面する。彼らは、これまで経験したことのないような、存亡をかけた脅威に立ち向かうことになる。",
       "tmdb": "https://www.themoviedb.org/movie/1003596",
       "director": "ジョー・ルッソ",
@@ -23849,15 +23985,24 @@
         "アドベンチャー"
       ],
       "keywords": [
+        "witch",
+        "sacrifice",
         "superhero",
+        "mutant",
         "based on comic",
         "sequel",
+        "end of the world",
+        "revenge",
         "superhero team",
+        "aftercreditsstinger",
+        "duringcreditsstinger",
         "marvel cinematic universe (mcu)",
+        "planet earth",
+        "save the world",
         "team up",
         "multiverse"
       ],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1220564,
@@ -23867,8 +24012,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/j4uObYUBht95uiIxGy8VqVmHwet.jpg",
-      "score": 7.123,
-      "votes": 1009,
+      "score": 7.125,
+      "votes": 1021,
       "overview": "1977 年、軍事政権下のブラジル。カーニバルの喧騒に紛れ、男は再び街へと舞い戻る。過去を消し身分を隠し、抑圧された僅かな自由にすがる人々と猜疑心渦巻くこの国で、「ある目的」を果たすために……。",
       "tmdb": "https://www.themoviedb.org/movie/1220564",
       "director": "クレベール・メンドンサ・フィリオ",
@@ -23904,7 +24049,7 @@
         "brazil",
         "ditadura militar brasileira"
       ],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1790602,
@@ -23935,7 +24080,7 @@
         "コメディ"
       ],
       "keywords": [],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1111876,
@@ -24064,8 +24209,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/vWigdAG9Q4xrlbcWcBOYkIJZ4sb.jpg",
-      "score": 5.1,
-      "votes": 344,
+      "score": 5.12,
+      "votes": 346,
       "overview": "1999年12月31日、冴えない高校生イーライと親友ダニーは、憧れの同級生ローラが参加するニューイヤー・パーティーに潜り込む。新年を迎えた瞬間、2000年問題が現実となり、街中の家電やコンピュータ、おもちゃが次々と若者たちの命を奪っていく。",
       "tmdb": "https://www.themoviedb.org/movie/1094274",
       "director": "カイル・ムーニー",
@@ -24112,7 +24257,7 @@
         "wry",
         "android horror"
       ],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1397364,
@@ -24122,8 +24267,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/u0T49BdcduXtpQeUywCYt04QjOc.jpg",
-      "score": 7.31,
-      "votes": 480,
+      "score": 7.313,
+      "votes": 483,
       "overview": "イタリア共和国大統領マリアーノ・デ・サンティスは、任期満了まで6か月を残し、亡き妻への想いと国家の未来を左右する重大な決断に直面する。",
       "tmdb": "https://www.themoviedb.org/movie/1397364",
       "director": "パオロ・ソレンティーノ",
@@ -24145,7 +24290,7 @@
         "moral crisis",
         "presidency"
       ],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1284016,
@@ -24155,8 +24300,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/q35pPgKa3wiyd2OX9YgrAdqSjO9.jpg",
-      "score": 7.091,
-      "votes": 160,
+      "score": 7.082,
+      "votes": 164,
       "overview": "アイルランドでウェディング・バンドのフロントマンとして活動するリックは、かつて故郷のカンザスでシンガーソングライターになる夢を抱いていた。ある結婚式で元人気アイドルのダニーと出会い、意気投合するが、半年後、リックの未完の曲がダニーによって世界的ヒットを記録する。",
       "tmdb": "https://www.themoviedb.org/movie/1284016",
       "director": "ジョン・カーニー",
@@ -24183,7 +24328,7 @@
         "music",
         "past their prime"
       ],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1117898,
@@ -24194,7 +24339,7 @@
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/ltbl17lqYWdbHfgfsm5BPujOS4f.jpg",
       "score": 7.1,
-      "votes": 59,
+      "votes": 89,
       "overview": "新しい街に引っ越してきた姉弟ギャビーとセバスチャンは、慣れない生活に戸惑い、孤独を感じていた。そんな彼らの前に、赤と白の縞模様の帽子をかぶった不思議なネコ・キャットが現れる。キャットは持ち前の陽気さと想像力で姉弟を笑顔にしようとするが、その自由奔放な振る舞いが思わぬ大騒動を巻き起こす。姉弟はキャットとの奇想天外な冒険を通じて、本当に大切なものを見つめ直していく。",
       "tmdb": "https://www.themoviedb.org/movie/1117898",
       "director": "Erica Rivinoja",
@@ -24237,7 +24382,7 @@
         "ridiculous",
         "dr. seuss"
       ],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1757707,
@@ -24278,7 +24423,7 @@
         "abandoned village",
         "based on urban legend"
       ],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1657317,
@@ -24311,7 +24456,7 @@
       "keywords": [
         "sapporo, hokkaido, japan"
       ],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1621673,
@@ -24321,8 +24466,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/75A08il8gi8ToPCEAFqWdCwoZ1.jpg",
-      "score": 0.0,
-      "votes": 0,
+      "score": 8.0,
+      "votes": 1,
       "overview": "1963年、全米ビルボードチャートで3週連続1位を記録した名曲「上を向いて歩こう」の誕生秘話と、その生みの親である作曲家・中村八大、作詞家・永六輔、歌手・坂本九の“六八九トリオ”の友情を描いた作品",
       "tmdb": "https://www.themoviedb.org/movie/1621673",
       "director": "瀬々敬久",
@@ -24349,7 +24494,7 @@
         "based on real person",
         "orchestral music"
       ],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1260649,
@@ -24359,8 +24504,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/qGFuvcXqQdXS5ZNblDlVTOmK6mq.jpg",
-      "score": 8.5,
-      "votes": 4,
+      "score": 6.9,
+      "votes": 84,
       "overview": "雪が舞い落ちるクリスマスの町に、ゲーム「ジュマンジ」のキャラクターや動物たちが現実世界に現れる。ゲームと現実の境界が崩壊し、町は大混乱に陥る。スペンサーは家族と協力し、暴走するジュマンジを元の世界に戻す方法を探し、平和なクリスマスを取り戻そうと奮闘する。",
       "tmdb": "https://www.themoviedb.org/movie/1260649",
       "director": "ジェイク・カスダン",
@@ -24378,7 +24523,8 @@
       "genres": [
         "アドベンチャー",
         "コメディ",
-        "ファンタジー"
+        "ファンタジー",
+        "アクション"
       ],
       "keywords": [
         "based on novel or book",
@@ -24390,10 +24536,9 @@
         "body swap",
         "christmas",
         "animal",
-        "based on game",
-        "2026"
+        "based on game"
       ],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1824798,
@@ -24423,7 +24568,7 @@
       "keywords": [
         "stage show"
       ],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1825680,
@@ -24435,7 +24580,7 @@
       "poster": "https://image.tmdb.org/t/p/w500/3q45ehdOez7k8yDG2jhnmkeF85B.jpg",
       "score": 0.0,
       "votes": 0,
-      "overview": "優護（江口 慶）は、幼い頃から「他人の聞いている音」が聞こえる少年だった。 その声を書き留めた「音ノート」は、中学2年生になった今、82冊を数える。\r 彼には幼少期に母から愛されなかったトラウマがある。現在は優しい里母と寡黙な里父（佐藤二朗）の元で穏やかに暮らしているが、家でも学校でも本音を隠し、波風を立てないよう息を潜めて生きている。クラスでいじめのターゲットになっている乙木理穂（具志川莉央）に対しても、優護は自分を守るため見て見ぬふりをしていた。\r 夏休みを控えたある日の放課後。優護は下校途中で、廃屋で“フォーリー”（映画の効果音）作りに打ち込む理穂の姿を目撃する。フォーリーアーティストになるのが夢だと語る理穂。それは、優護が未知の世界に触れた瞬間だった。\r 夏休み。理穂と仲良しの古道具屋のおっちゃん（柄本明）が貸してくれたフォーリーに関する本を片手に、2人はフォーリー作りに挑戦することに。\r 手持ち花火の音、ローファーの足音、空を切り裂く棒の音ーー。\r 身近なものから、映像に合わせた音を生み出していく魔法のようなフォーリーに、優護はたちまち魅了され、次々とアイデアを出していく。一方の理穂も、仲間と一緒に作る喜びを感じながら、表現を通して自分の殻を破っていく。誰にも理解されないと思っていた孤独な2人は「音」を通して共鳴し、お互いにかけがえのない存在になっていく。\r 自由で楽しかった夏休みが終わり、2学期が始まった。フォーリーの出来栄えの良さに、映画部が2人を勧誘する。ところが、教室の過酷な現実が再び2人を追い詰めていくーー。",
+      "overview": "優護（江口 慶）は、幼い頃から「他人の聞いている音」が聞こえる少年だった。 その声を書き留めた「音ノート」は、中学2年生になった今、82冊を数える。  彼には幼少期に母から愛されなかったトラウマがある。現在は優しい里母と寡黙な里父（佐藤二朗）の元で穏やかに暮らしているが、家でも学校でも本音を隠し、波風を立てないよう息を潜めて生きている。クラスでいじめのターゲットになっている乙木理穂（具志川莉央）に対しても、優護は自分を守るため見て見ぬふりをしていた。  夏休みを控えたある日の放課後。優護は下校途中で、廃屋で“フォーリー”（映画の効果音）作りに打ち込む理穂の姿を目撃する。フォーリーアーティストになるのが夢だと語る理穂。それは、優護が未知の世界に触れた瞬間だった。  夏休み。理穂と仲良しの古道具屋のおっちゃん（柄本明）が貸してくれたフォーリーに関する本を片手に、2人はフォーリー作りに挑戦することに。  手持ち花火の音、ローファーの足音、空を切り裂く棒の音ーー。  身近なものから、映像に合わせた音を生み出していく魔法のようなフォーリーに、優護はたちまち魅了され、次々とアイデアを出していく。一方の理穂も、仲間と一緒に作る喜びを感じながら、表現を通して自分の殻を破っていく。誰にも理解されないと思っていた孤独な2人は「音」を通して共鳴し、お互いにかけがえのない存在になっていく。  自由で楽しかった夏休みが終わり、2学期が始まった。フォーリーの出来栄えの良さに、映画部が2人を勧誘する。ところが、教室の過酷な現実が再び2人を追い詰めていくーー。",
       "tmdb": "https://www.themoviedb.org/movie/1825680",
       "director": "空下慎",
       "director_id": 6660785,
@@ -24447,9 +24592,11 @@
       ],
       "countries": [],
       "runtime": 98,
-      "genres": [],
+      "genres": [
+        "ドラマ"
+      ],
       "keywords": [],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1799209,
@@ -24514,7 +24661,7 @@
       "poster": "https://image.tmdb.org/t/p/w500/qSYXXdvJbu5ToIxQgl8p5ifgUGW.jpg",
       "score": 0.0,
       "votes": 0,
-      "overview": "",
+      "overview": "政府職員として採用され村に戻ったアビマンは、村人たちが読み書きに苦労しているのを見て、村に残って力を尽くすことを選ぶ。やがてジュンと恋に落ちる。",
       "tmdb": "https://www.themoviedb.org/movie/1696095",
       "director": "भुवन केसी",
       "director_id": 1943244,
@@ -24542,8 +24689,7 @@
         "anmol kc",
         "lover seperation"
       ],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00",
-      "overview_checked_at": "2026-12-21T01:18:37.330952+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1891204,
@@ -24602,7 +24748,7 @@
         "farewell concert",
         "concert footage"
       ],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1167307,
@@ -24612,8 +24758,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/7lFG1WrCwAxBfyGK8ahlBVzXno7.jpg",
-      "score": 8.044,
-      "votes": 215,
+      "score": 8.1,
+      "votes": 218,
       "overview": "羊飼いの少年ダビデは、預言者サムエルによって密かに将来の王として選ばれる。巨人ゴリアテとの戦いで知恵と勇気を武器に勝利し英雄となるが、現王サウルの嫉妬を招き命を狙われる。逃亡と試練の日々の中で家族と仲間をアマレク人に奪われ、自責の念にとらわれるが、母の言葉を思い出し自らの原点を取り戻す。捕らわれた人々の前で歌い始めると、その想いが人々に勇気を与え運命を切り開く力となる。王冠ではなく王国の魂を守る者として、ダビデは真の王へと歩みを進める。",
       "tmdb": "https://www.themoviedb.org/movie/1167307",
       "director": "Phil Cunningham",
@@ -24658,7 +24804,7 @@
         "faith in god",
         "winners vs. losers"
       ],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 840464,
@@ -24668,8 +24814,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/z2tqCJLsw6uEJ8nJV8BsQXGa3dr.jpg",
-      "score": 6.3,
-      "votes": 1707,
+      "score": 6.329,
+      "votes": 1716,
       "overview": "巨大隕石の衝突から5年後、地下シェルターで生活するジョン・ギャリティとその家族は、フランスに存在するとされる「約束の地」を目指して命懸けの移住を決意する。荒廃した世界で新たな脅威に立ち向かう彼らの姿を描く。",
       "tmdb": "https://www.themoviedb.org/movie/840464",
       "director": "リック・ローマン・ウォー",
@@ -24710,7 +24856,7 @@
         "parental sacrifice",
         "lawless zones"
       ],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1375646,
@@ -24720,8 +24866,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/zrYz4XEfT4Rx6Div0wPFfQwyFqK.jpg",
-      "score": 8.1,
-      "votes": 1733,
+      "score": 8.124,
+      "votes": 1755,
       "overview": "ソウル都心の超高層ビル。突如発生した未知のバイオテロにより封鎖され逃げ場なきビルに残されたバイオテクノロジー教授であるクォン・セジョン（チョン・ジヒョン）らは、粘る糸を引きながら猛スピードで襲い来る“未知の感染者たち”が、集団知性を持ち、進化し続けることに気づく。生存者たちはヤツらから逃げ切り、超高層ビルから脱出することが出来るのかー──？",
       "tmdb": "https://www.themoviedb.org/movie/1375646",
       "director": "ヨン・サンホ",
@@ -24748,7 +24894,7 @@
         "apathetic",
         "frustrated"
       ],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1481955,
@@ -24783,7 +24929,7 @@
         "foreign language adaptation",
         "based on movie"
       ],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1887136,
@@ -24906,8 +25052,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/gXKK70iltV8zMUlAFeZMNCGAveZ.jpg",
-      "score": 6.332,
-      "votes": 1024,
+      "score": 6.312,
+      "votes": 1035,
       "overview": "⽶国⼀の製薬会社の弁護⼠として働くエリオットは娘のリドリーを連れて、創業家のレオポルド⼀族が待つ別荘に向かう道中、⼦どものユニコーンを轢いてしまう。ユニコーンに病気を癒す不思議な⼒があると知った彼らは⼀儲けしようと画策するが、我が⼦を奪われた怒れる親ユニコーンが容赦なく襲い掛かる。",
       "tmdb": "https://www.themoviedb.org/movie/1153714",
       "director": "Alex Scharfman",
@@ -24944,7 +25090,7 @@
         "broken bond",
         "reluctant accomplice"
       ],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1740088,
@@ -24976,7 +25122,7 @@
         "ドラマ"
       ],
       "keywords": [],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1628271,
@@ -25011,7 +25157,7 @@
         "based on comic",
         "based on manga"
       ],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1520395,
@@ -25041,7 +25187,7 @@
         "ドラマ"
       ],
       "keywords": [],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1725084,
@@ -25058,15 +25204,20 @@
       "director": "Eriko Katagiri",
       "director_id": 4544883,
       "cast": [
-        "モトーラ世理奈"
+        "モトーラ世理奈",
+        "カトウシンスケ",
+        "塚田美津代",
+        "吉岡睦雄"
       ],
       "countries": [
         "Japan"
       ],
       "runtime": 86,
-      "genres": [],
+      "genres": [
+        "ホラー"
+      ],
       "keywords": [],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1284465,
@@ -25076,8 +25227,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/zxH5rmJQuJMfCKzuEmIncFVySd1.jpg",
-      "score": 6.66,
-      "votes": 701,
+      "score": 6.644,
+      "votes": 724,
       "overview": "裕福な者から財産を奪い、貧しい人々に分け与える英雄として知られるロビン・フッド。しかし、戦乱の世を生き抜くために殺戮と略奪を繰り返してきた無法者であり、年老いた彼は孤独な生活を送っていた。ある日、かつての仲間リトル・ジョンとの再会をきっかけに、再び戦いに巻き込まれて重傷を負い、人里離れた修道院へと辿り着く。",
       "tmdb": "https://www.themoviedb.org/movie/1284465",
       "director": "マイケル・サルノスキ",
@@ -25096,7 +25247,8 @@
       "genres": [
         "アドベンチャー",
         "ドラマ",
-        "アクション"
+        "アクション",
+        "ホラー"
       ],
       "keywords": [
         "robin hood",
@@ -25106,7 +25258,7 @@
         "salvation",
         "grimdark"
       ],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1400336,
@@ -25116,16 +25268,16 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/bZhYdECsSuCrmbfYhKAc2bgsNz.jpg",
-      "score": 6.957,
-      "votes": 175,
+      "score": 6.877,
+      "votes": 195,
       "overview": "グレッグ（ベン・スティラー）は、息子ヘンリー（スカイラー・ギソンド）の恋人オリヴィア（アリアナ・グランデ）との初対面に臨む。元FBI交渉人のオリヴィアは、義父ジャック（ロバート・デ・ニーロ）との関係を築こうとするが、グレッグは息子の純粋さを心配し、二人の関係に反対する。家族間で繰り広げられるコミカルなバトルが描かれる。",
       "tmdb": "https://www.themoviedb.org/movie/1400336",
       "director": "John Hamburg",
       "director_id": 17871,
       "cast": [
         "ベン・スティラー",
-        "ロバート・デ・ニーロ",
         "アリアナ・グランデ",
+        "ロバート・デ・ニーロ",
         "スカイラー・ギソンド"
       ],
       "countries": [
@@ -25148,7 +25300,7 @@
         "amused",
         "familiar"
       ],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1820676,
@@ -25173,7 +25325,7 @@
         "音楽"
       ],
       "keywords": [],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1321179,
@@ -25184,7 +25336,7 @@
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/p7DknPO3chBXfFkCSE5NyLiMnx0.jpg",
       "score": 6.9,
-      "votes": 35,
+      "votes": 36,
       "overview": "朝鮮王朝第6代王イ・ホンウィは、叔父のクーデターにより退位し上王となるが、臣下たちが復位を図ったことが発覚し流刑に処されてしまう。一方、寧越・鉱泉谷の村長オム・フンドは、高官の流刑地になれば村が豊かになると考え、“陸の孤島”と呼ばれる清泠浦に流刑となった高官を受け入れることを決める。フンドと村人たちは村の未来を託すことになる罪人を待つが、送られてきたのは期待していた高官ではなく、王位を追われ失意に暮れる若者イ・ホンウィだった。",
       "tmdb": "https://www.themoviedb.org/movie/1321179",
       "director": "장항준",
@@ -25218,7 +25370,7 @@
         "based on real person",
         "the gyeyu rebellion"
       ],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1889723,
@@ -25308,7 +25460,7 @@
         "ドキュメンタリー"
       ],
       "keywords": [],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1549686,
@@ -25334,7 +25486,7 @@
         "ドラマ"
       ],
       "keywords": [],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1887141,
@@ -26989,8 +27141,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/pL1Oc01uCmKytbwYyRY9CtnhaDC.jpg",
-      "score": 8.1,
-      "votes": 1103,
+      "score": 8.121,
+      "votes": 1105,
       "overview": "かつて教師をしていたドーラは、今はリオデジャネイロの中央駅で代筆業を営んでいる。字の書けない人のために手紙を書くのが彼女の仕事だが、次第に何の感情も持たないようになり、その手紙を実際に出すことはほとんどなくなっていた。",
       "tmdb": "https://www.themoviedb.org/movie/666",
       "director": "ウォルター・サレス",
@@ -27032,7 +27184,7 @@
         "train station",
         "letter writer"
       ],
-      "checked_at": "2026-12-21T01:14:28.693951+00:00"
+      "checked_at": "2026-12-28T04:36:47.292286+00:00"
     },
     {
       "id": 1400501,

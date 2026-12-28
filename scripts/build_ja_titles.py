@@ -119,6 +119,7 @@ AGENT = 'CinelvaTitleBot/1.0 (https://cinelva.app/credits; https://github.com/vo
 def article_title(name):
     """「母なる証明 (映画)」 -> 「母なる証明」"""
     name = re.sub(r'[\ufeff\u200b]', '', name or '').replace('\u3000', ' ').strip()
+    name = re.sub(r'\s*\([A-Z][^()]*[ôûîâêōū][^()]*\)$', '', name)  # romanised copy: 「盗聴犯 (Tôchôhan)」
     return re.sub(r'\s*[(（][^()（）]*(?:映画|フィルム|作品)[^()（）]*[)）]$', '', name)
 
 

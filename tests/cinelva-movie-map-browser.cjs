@@ -17,6 +17,12 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   const drawn=await page.locator('#movieMap[data-ready]').count()===1;
   if(name==='chromium')assert.ok(drawn,'the globe draws');
   if(drawn){
+   // The photographed sea is strongly blue; the drawn map under it is not. Proves the tiles reach the screen in this engine.
+   await page.waitForTimeout(3000);
+   const shot=(await page.screenshot({path:process.env.CINELVA_SHOT})).toString('base64');
+   const blue=await page.evaluate(async data=>{const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();const c=document.createElement('canvas');c.width=image.width;c.height=image.height;const g=c.getContext('2d');g.drawImage(image,0,0);const d=g.getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i+2]>d[i]+40)n++;return n/(d.length/4)},shot);
+   console.log(name,'blue share',blue.toFixed(3));
+   assert.ok(blue>.1,'the photographed globe is on screen, blue share '+blue);
    const pin=page.locator('.mapPin[aria-label^="東京 "]');await pin.waitFor();await pin.click();
    assert.equal(await page.locator('#sheetName').innerText(),'東京');
   }else await page.locator('[data-list]',{hasText:'東京'}).click();

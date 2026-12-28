@@ -1,0 +1,286 @@
+{
+ "note": "映画の舞台マップ「どのシーンの場所か」の下書き。未公開。confirmed=公式ページで場所と場面を確認、place_only=場所だけ確認、todo=公式の出典を未確認",
+ "films": [
+  {
+   "title": "ドライブ・マイ・カー",
+   "year": 2021,
+   "tmdb_id": 758866,
+   "status": "confirmed",
+   "places": [
+    {
+     "name": "広島国際会議場",
+     "scene": "家福が演出を任される演劇祭の会場"
+    },
+    {
+     "name": "広島市環境局 中工場",
+     "scene": "家福とみさきが車で訪れるごみ処理施設"
+    }
+   ],
+   "source": "広島県",
+   "source_url": "https://www.pref.hiroshima.lg.jp/lab/topics/20220328/01/",
+   "checked": "2026-12-28"
+  },
+  {
+   "title": "映画 聲の形",
+   "year": 2016,
+   "tmdb_id": 378064,
+   "status": "confirmed",
+   "places": [
+    {
+     "name": "美登鯉橋",
+     "scene": "将也や硝子たちが集まる橋"
+    },
+    {
+     "name": "虹の橋（四季の広場）",
+     "scene": "将也の母と硝子の母が向き合う橋"
+    },
+    {
+     "name": "大垣市総合福祉会館",
+     "scene": "硝子が通う手話教室"
+    }
+   ],
+   "source": "岐阜県観光連盟",
+   "source_url": "https://www.kankou-gifu.jp/blog/detail_132.html",
+   "checked": "2026-12-28"
+  },
+  {
+   "title": "この世界の片隅に",
+   "year": 2016,
+   "tmdb_id": 378108,
+   "status": "confirmed",
+   "places": [
+    {
+     "name": "すずさん家（呉市畝原町）",
+     "scene": "すずが嫁いだ家のモデルの跡地"
+    }
+   ],
+   "source": "呉市",
+   "source_url": "https://www.city.kure.lg.jp/uploaded/attachment/107227.pdf",
+   "checked": "2026-12-28"
+  },
+  {
+   "title": "竜とそばかすの姫",
+   "year": 2021,
+   "tmdb_id": 776305,
+   "status": "confirmed",
+   "places": [
+    {
+     "name": "高知駅前 高速バスターミナル",
+     "scene": "すずが高速バスに乗る場所"
+    }
+   ],
+   "source": "こうち旅広場（公式ガイドMAP）",
+   "source_url": "https://kochiekimaekanko.jp/wp-content/themes/kochiekimaekanko/top/pdf/guidemap.pdf",
+   "checked": "2026-12-28"
+  },
+  {
+   "title": "君の名は。",
+   "year": 2016,
+   "tmdb_id": 372058,
+   "status": "place_only",
+   "places": [
+    {
+     "name": "飛騨古川駅",
+     "scene": ""
+    },
+    {
+     "name": "気多若宮神社",
+     "scene": ""
+    },
+    {
+     "name": "飛騨市図書館",
+     "scene": ""
+    }
+   ],
+   "source": "政府広報",
+   "source_url": "https://www.gov-online.go.jp/eng/publicity/book/hlj/html/201702/201702_08_jp.html",
+   "checked": "2026-12-28"
+  },
+  {
+   "title": "国宝",
+   "year": 2025,
+   "tmdb_id": 1379266,
+   "status": "place_only",
+   "places": [
+    {
+     "name": "びわ湖大津館",
+     "scene": ""
+    }
+   ],
+   "source": "滋賀県",
+   "source_url": "https://www.pref.shiga.lg.jp/kensei/koho/e-shinbun/oshirase/344509.html",
+   "checked": "2026-12-28"
+  },
+  {
+   "title": "おくりびと",
+   "year": 2008,
+   "tmdb_id": 16804,
+   "status": "place_only",
+   "places": [
+    {
+     "name": "日和山 小幡楼",
+     "scene": ""
+    }
+   ],
+   "source": "東北観光推進機構",
+   "source_url": "https://www.tohokukanko.jp/attractions/detail_1009803.html",
+   "checked": "2026-12-28"
+  },
+  {
+   "title": "Love Letter",
+   "year": 1995,
+   "tmdb_id": 47002,
+   "status": "place_only",
+   "places": [
+    {
+     "name": "旧日本郵船小樽支店",
+     "scene": ""
+    }
+   ],
+   "source": "小樽市",
+   "source_url": "https://www.city.otaru.lg.jp/docs/2020100900015/file_contents/koukaizoudo.pdf",
+   "checked": "2026-12-28"
+  },
+  {
+   "title": "砂の器",
+   "year": 1974,
+   "tmdb_id": null,
+   "status": "place_only",
+   "places": [
+    {
+     "name": "湯野神社",
+     "scene": ""
+    }
+   ],
+   "source": "JR西日本（ドラマ版のロケ地として記載。映画版は要確認）",
+   "source_url": "https://www.westjr.co.jp/company/info/issue/bsignal/11_vol_134/landscape/index.html",
+   "checked": "2026-12-28"
+  },
+  {
+   "title": "サマーウォーズ",
+   "year": 2009,
+   "tmdb_id": 28874,
+   "status": "todo"
+  },
+  {
+   "title": "シン・エヴァンゲリオン劇場版:||",
+   "year": 2021,
+   "tmdb_id": 283566,
+   "status": "todo"
+  },
+  {
+   "title": "天気の子",
+   "year": 2019,
+   "tmdb_id": 568160,
+   "status": "todo"
+  },
+  {
+   "title": "すずめの戸締まり",
+   "year": 2022,
+   "tmdb_id": 916224,
+   "status": "todo"
+  },
+  {
+   "title": "言の葉の庭",
+   "year": 2013,
+   "tmdb_id": 198375,
+   "status": "todo"
+  },
+  {
+   "title": "崖の上のポニョ",
+   "year": 2008,
+   "tmdb_id": 12429,
+   "status": "todo"
+  },
+  {
+   "title": "おもいでぽろぽろ",
+   "year": 1991,
+   "tmdb_id": 15080,
+   "status": "todo"
+  },
+  {
+   "title": "心が叫びたがってるんだ。",
+   "year": 2015,
+   "tmdb_id": 364111,
+   "status": "todo"
+  },
+  {
+   "title": "転校生",
+   "year": 1982,
+   "tmdb_id": null,
+   "status": "todo"
+  },
+  {
+   "title": "時をかける少女",
+   "year": 1983,
+   "tmdb_id": 62385,
+   "status": "todo"
+  },
+  {
+   "title": "海街diary",
+   "year": 2015,
+   "tmdb_id": 315846,
+   "status": "todo"
+  },
+  {
+   "title": "るろうに剣心",
+   "year": 2012,
+   "tmdb_id": 127533,
+   "status": "todo"
+  },
+  {
+   "title": "東京物語",
+   "year": 1953,
+   "tmdb_id": 18148,
+   "status": "todo"
+  },
+  {
+   "title": "天国と地獄",
+   "year": 1963,
+   "tmdb_id": 12493,
+   "status": "todo"
+  },
+  {
+   "title": "秒速5センチメートル",
+   "year": 2007,
+   "tmdb_id": 38142,
+   "status": "todo"
+  },
+  {
+   "title": "風立ちぬ",
+   "year": 2013,
+   "tmdb_id": 149870,
+   "status": "todo"
+  },
+  {
+   "title": "孤狼の血",
+   "year": 2018,
+   "tmdb_id": 474538,
+   "status": "todo"
+  },
+  {
+   "title": "たそがれ清兵衛",
+   "year": 2002,
+   "tmdb_id": 12496,
+   "status": "todo"
+  },
+  {
+   "title": "リング",
+   "year": 1998,
+   "tmdb_id": 2671,
+   "status": "todo"
+  },
+  {
+   "title": "思い出のマーニー",
+   "year": 2014,
+   "tmdb_id": 242828,
+   "status": "todo"
+  },
+  {
+   "title": "ロスト・イン・トランスレーション",
+   "year": 2003,
+   "tmdb_id": 153,
+   "status": "todo"
+  }
+ ]
+}

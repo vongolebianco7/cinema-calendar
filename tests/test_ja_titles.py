@@ -11,6 +11,11 @@ class JaTitles(unittest.TestCase):
         self.assertTrue(b.needs_title('얼굴') and b.needs_title('Ночной дозор'))
         self.assertFalse(b.needs_title('RRR') or b.needs_title('顔') or b.needs_title('Amélie'))
 
+    def test_chinese_titles_are_not_taken_for_japanese(self):
+        self.assertTrue(b.needs_title('不说话的爱') and b.needs_title('长津湖'))
+        self.assertFalse(b.needs_title('東京物語') or b.needs_title('愛がきこえる') or b.needs_title('国宝'))
+        self.assertEqual(b.pick_title({'title': '长津湖'}), '')
+
     def test_plain_japanese_release_title_wins(self):
         rows = [{'iso_3166_1': 'JP', 'title': 'Kao', 'type': ''}, {'iso_3166_1': 'JP', 'title': '仮題', 'type': 'working title'},
                 {'iso_3166_1': 'JP', 'title': '顔', 'type': ''}, {'iso_3166_1': 'TW', 'title': '臉', 'type': ''}]

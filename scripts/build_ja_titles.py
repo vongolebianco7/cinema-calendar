@@ -24,14 +24,22 @@ OUT = ROOT / 'data/ja-titles.json'
 RECHECK_DAYS = 14
 VERSION = 2  # Raise it to ask about every film again.
 JAPANESE = re.compile(r'[\u3040-\u30ff\u4e00-\u9fff]')
+# Characters written only in simplified Chinese: a title with one is not Japanese (不说话的爱).
+CHINESE = re.compile('[们说话这对开关门见车马鸟鱼东乐师华从习书买仅众优伤传乡妈让谁谈赵钱铁长阳阴飞风龙齐决寻诀给济广庆运镖赛爱时间亲战场机电宝贝剑军红绿蓝纪报约级维结绝续终练绍经织问题头颜颗额顾顿预领验骄骗银错锋锁镇镜闪闯闻阅队际陆陈险隐难]')
+KANA = re.compile(r'[\u3040-\u30ff]')
 # Any letter outside Latin; signs and digits do not count.
 OTHER_SCRIPT = re.compile(r'[\u0370-\u1dff\ua000-\ud7ff]')
 SKIP = {'en-catalog.json', 'best10-en.json', 'ja-titles.json'}
 
 
+def is_japanese(title):
+    title = str(title or '')
+    return bool(KANA.search(title) or JAPANESE.search(title) and not CHINESE.search(title))
+
+
 def needs_title(title):
     title = str(title or '')
-    return bool(OTHER_SCRIPT.search(title)) and not JAPANESE.search(title)
+    return bool(OTHER_SCRIPT.search(title) or CHINESE.search(title)) and not is_japanese(title)
 
 
 def film_ids(root=ROOT):
@@ -59,10 +67,10 @@ def film_ids(root=ROOT):
 def pick_title(detail):
     """TMDB's own Japanese title first, then the plain JP alternative title before working or variant ones."""
     detail = detail or {}
-    if JAPANESE.search(str(detail.get('title') or '')):
+    if is_japanese(detail.get('title')):
         return article_title(detail['title'])
     rows = [r for r in (detail.get('alternative_titles') or {}).get('titles', [])
-            if r.get('iso_3166_1') == 'JP' and JAPANESE.search(str(r.get('title') or ''))]
+            if r.get('iso_3166_1') == 'JP' and is_japanese(r.get('title'))]
     rows.sort(key=lambda r: bool(r.get('type')))
     return article_title(rows[0]['title']) if rows else ''
 
@@ -106,7 +114,7 @@ def pick_wikidata(rows):
     for row in rows:
         film = row['tmdb']['value']
         name = article_title(row.get('article', {}).get('value')) or article_title(row.get('label', {}).get('value'))
-        if JAPANESE.search(name):
+        if is_japanese(name):
             found.setdefault(film, {})[row['item']['value']] = name
     return {film: next(iter(names.values())) for film, names in found.items() if len(names) == 1}
 

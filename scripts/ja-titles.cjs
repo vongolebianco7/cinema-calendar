@@ -3,7 +3,9 @@
 // Hand-checked titles win over data/ja-titles.json; a title that already has Japanese in it is never touched.
 const fs = require('node:fs'), path = require('node:path');
 const JAPANESE = /[\u3040-\u30ff\u4e00-\u9fff]/, OTHER_SCRIPT = /[\u0370-\u1dff\ua000-\ud7ff]/;
-const needsTitle = title => typeof title === 'string' && OTHER_SCRIPT.test(title) && !JAPANESE.test(title);
+// Characters written only in simplified Chinese; same list as in scripts/build_ja_titles.py.
+const CHINESE = /[们说话这对开关门见车马鸟鱼东乐师华从习书买仅众优伤传乡妈让谁谈赵钱铁长阳阴飞风龙齐决寻诀给济广庆运镖赛爱时间亲战场机电宝贝剑军红绿蓝纪报约级维结绝续终练绍经织问题头颜颗额顾顿预领验骄骗银错锋锁镇镜闪闯闻阅队际陆陈险隐难]/, KANA = /[\u3040-\u30ff]/;
+const needsTitle = title => typeof title === 'string' && !KANA.test(title) && (CHINESE.test(title) || OTHER_SCRIPT.test(title) && !JAPANESE.test(title));
 
 function titleMap(root) {
   const read = name => { try { return JSON.parse(fs.readFileSync(path.join(root, 'data', name), 'utf8')); } catch { return {}; } };
@@ -40,7 +42,7 @@ function writeJapaneseTitles(root, output) {
     const file = path.join(dir, name), source = fs.readFileSync(file, 'utf8');
     const text = source.replace(/\/[\w-]{20,}\.(?:jpg|png|webp)/g, poster => posters.get(poster) || poster);
     if (text !== source) fs.writeFileSync(file, text);
-    if (!OTHER_SCRIPT.test(text) && !/\\u0?[3-9a-d]/i.test(text)) continue;
+    if (!OTHER_SCRIPT.test(text) && !CHINESE.test(text) && !/\\u0?[3-9a-d]/i.test(text)) continue;
     const data = JSON.parse(text), changed = localize(data, map, found);
     if (changed) { fs.writeFileSync(file, JSON.stringify(data)); count += changed; }
   }

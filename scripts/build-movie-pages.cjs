@@ -4,6 +4,7 @@
 // decision of 2026-12-27, the same TMDB poster as the rest of the site, with the TMDB credit below. The interactive detail view stays in search.html?id=<id>.
 const fs = require('node:fs');
 const path = require('node:path');
+const jaTitles = require('./ja-titles.cjs');
 
 const ORIGIN = 'https://cinelva.app';
 const OG_IMAGE = `${ORIGIN}/assets/cinelva-og.png?v=20261201-icon`;
@@ -22,11 +23,12 @@ const posterPath = value => (String(value || '').match(/^https:\/\/image\.tmdb\.
 const list = value => (Array.isArray(value) ? value : []).map(v => String(v || '').trim()).filter(Boolean);
 
 function collectWorks(root) {
-  const byId = new Map();
+  const byId = new Map(), japanese = jaTitles.titleMap(root);
   const add = (movie, extra = {}) => {
     const id = toId(movie?.tmdbId ?? movie?.tmdb_id ?? movie?.id);
-    const title = String(movie?.title || '').trim();
+    const own = String(movie?.title || '').trim(), title = jaTitles.needsTitle(own) && japanese.get(id) || own;
     if (!id || !title) return;
+    if (title !== own && !movie.original_title) movie = { ...movie, original_title: own };
     const prev = byId.get(id) || {};
     byId.set(id, {
       id,

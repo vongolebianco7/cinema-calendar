@@ -92,7 +92,7 @@ export async function GET(request: Request) {
     return {
       id: m.tmdbId ?? m.id,
       tmdbId: m.tmdbId ?? null,
-      title: m.title,
+      title: jaTitle(m.tmdbId, m.title),
       original_title: m.originalTitle ?? "",
       overview: m.overview ?? "",
       date,

@@ -57,11 +57,11 @@ def pick_title(detail):
     """TMDB's own Japanese title first, then the plain JP alternative title before working or variant ones."""
     detail = detail or {}
     if JAPANESE.search(str(detail.get('title') or '')):
-        return detail['title'].strip()
+        return article_title(detail['title'])
     rows = [r for r in (detail.get('alternative_titles') or {}).get('titles', [])
             if r.get('iso_3166_1') == 'JP' and JAPANESE.search(str(r.get('title') or ''))]
     rows.sort(key=lambda r: bool(r.get('type')))
-    return rows[0]['title'].strip() if rows else ''
+    return article_title(rows[0]['title']) if rows else ''
 
 
 class JapaneseClient(Client):
@@ -75,7 +75,8 @@ AGENT = 'CinelvaTitleBot/1.0 (https://cinelva.app/credits; https://github.com/vo
 
 def article_title(name):
     """「母なる証明 (映画)」 -> 「母なる証明」"""
-    return re.sub(r'\s*[(（][^()（）]*(?:映画|フィルム|作品)[^()（）]*[)）]$', '', name or '').strip()
+    name = re.sub(r'[\ufeff\u200b]', '', name or '').replace('\u3000', ' ').strip()
+    return re.sub(r'\s*[(（][^()（）]*(?:映画|フィルム|作品)[^()（）]*[)）]$', '', name)
 
 
 def pick_wikidata(rows):
@@ -83,7 +84,7 @@ def pick_wikidata(rows):
     found = {}
     for row in rows:
         film = row['tmdb']['value']
-        name = article_title(row.get('article', {}).get('value')) or row.get('label', {}).get('value', '').strip()
+        name = article_title(row.get('article', {}).get('value')) or article_title(row.get('label', {}).get('value'))
         if JAPANESE.search(name):
             found.setdefault(film, {})[row['item']['value']] = name
     return {film: next(iter(names.values())) for film, names in found.items() if len(names) == 1}

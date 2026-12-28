@@ -11,7 +11,7 @@ function endpoint(fetch) {
  const context = {URL,AbortSignal,console,process:{env:{TMDB_API_KEY:'test-key'}},fetch,
   searchMovies,movieSnapshot,readWithSnapshot:async(read)=>read(),
   prisma:{movie:{findMany:async()=>[]},$queryRaw:async()=>[]},
-  json:body=>body,jaTitle:(_,title)=>title,rateLimited:()=>null,options:()=>null};
+  json:body=>body,jaTitle:(_,title)=>title,readablePoster:p=>p||null,rateLimited:()=>null,options:()=>null};
  vm.createContext(context);
  vm.runInContext(stripTypeScriptTypes(source)+'\nthis.GET = GET;',context);
  return context.GET;

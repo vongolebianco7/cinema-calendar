@@ -16,3 +16,24 @@
 
 /chain-quiz
   Cache-Control: no-cache, must-revalidate
+
+/assets/map/globe/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/vendor/maplibre/maplibre-gl.mjs
+  Cache-Control: public, max-age=31536000, immutable
+
+/data/movie-map-films/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/data/movie-map-places/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/data/movie-map-titles/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/data/movie-map-covers.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/data/movie-map-ids.json
+  Cache-Control: public, max-age=31536000, immutable

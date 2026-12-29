@@ -29,11 +29,14 @@ JA = re.compile('[ぁ-ゖァ-ヺ\u3400-\u9fff]')
 LATIN = re.compile(r'^[\x20-\x7e\u00a0-\u024f\u2010-\u2030\u2150-\u218f]+$')
 KANA = re.compile('[ぁ-ゖァ-ヺ]')
 POSTER = re.compile(r'(/[A-Za-z0-9_-]+\.(?:jpg|png|webp))$')
-SKIP_FILES = {'en-catalog.json', 'best10-en.json', 'tv.json', 'movie-map.json', 'movie-map-films.json', 'movie-map-extra.json', 'movie-map-ids.json'}
+SKIP_FILES = {'en-catalog.json', 'best10-en.json', 'tv.json', 'movie-map.json', 'movie-map-extra.json', 'movie-map-ids.json', 'movie-map-covers.json'}
 # The films are stored by popularity in files of this many, so a visitor loads only what is on screen.
-PART = 2000
+PART = 250  # films in one file
+TITLES = 8000  # titles in one file of the search
+SHOWN = 36  # films that come complete with their place
+FIRST_SIGNS = 150  # places whose posters come with the map itself
 # Films a place carries itself; the rest of its list is a file of its own.
-TOP = 24
+TOP = 6
 
 COUNTRY, REGION, CITY = 0, 1, 2
 # Wikidata classes (P31).
@@ -335,7 +338,7 @@ def local_films(root):
                 walk(value)
 
     for path in sorted((root / 'data').rglob('*.json')):
-        if path.name not in SKIP_FILES and path.parent.name not in ('movie-map-films', 'movie-map-places'):
+        if path.name not in SKIP_FILES and path.parent.name not in ('movie-map-films', 'movie-map-places', 'movie-map-titles'):
             walk(json.loads(path.read_text(encoding='utf-8')))
     # Films nobody lists elsewhere on the site yet; collected from TMDB by fetch_movie_map_films.py.
     extra = root / 'data/movie-map-extra.json'
@@ -421,19 +424,25 @@ def build(source, films, min_votes):
 
 
 def write_out(folder, stamp, places, films):
-    """Small files, so a visitor reads only what is on screen: the places with their best-known films, the films by popularity,
-    the full list of each larger place, and the TMDB numbers alone."""
+    """Small files, so a visitor reads only what is on screen: the places with a few films each (needed to draw the map), the
+    posters of the signs, one file for each place that is opened, the films by popularity, and the titles alone for the search."""
     where = [[] for _ in films]
     for index, place in enumerate(places):
         for n in place[5]:
             where[n].append(index)
+    record = lambda n: [*films[n][:5], where[n]]
+    posters = lambda rows: {str(n): films[n][3] for r in rows for n in r[5][:2]}
+    fullest = sorted(places, key=lambda r: -len(r[5]))[:FIRST_SIGNS]
     pins = {'generated_at': stamp, 'source': 'Wikidata P840 (CC0); Wikipedia film setting categories (CC BY-SA 4.0); TMDB', 'fields': ['name', 'en', 'lat', 'lng', 'level', 'films', 'best known'],
-            'count': len(films), 'part': PART, 'covers': {str(n): films[n][3] for r in places for n in r[5][:2]}, 'places': [[*r[:5], len(r[5]), r[5][:TOP]] for r in places]}
-    files = {'movie-map.json': pins, 'movie-map-ids.json': [f[0] for f in films]}
+            'count': len(films), 'part': PART, 'titles': TITLES, 'covers': posters(fullest), 'places': [[*r[:5], len(r[5]), r[5][:TOP]] for r in places]}
+    files = {'movie-map.json': pins, 'movie-map-covers.json': posters(places), 'movie-map-ids.json': [f[0] for f in films]}
     for n in range(0, len(films), PART):
-        files[f'movie-map-films/{n // PART}.json'] = {'source': 'TMDB', 'fields': ['id', 'title', 'year', 'poster', 'votes', 'places'], 'films': [[*f[:5], where[n + k]] for k, f in enumerate(films[n:n + PART])]}
-    files.update({f'movie-map-places/{index}.json': r[5] for index, r in enumerate(places) if len(r[5]) > TOP})
-    for name in ('movie-map-films', 'movie-map-places'):
+        files[f'movie-map-films/{n // PART}.json'] = {'source': 'TMDB', 'fields': ['id', 'title', 'year', 'poster', 'votes', 'places'], 'films': [record(k) for k in range(n, min(n + PART, len(films)))]}
+    for n in range(0, len(films), TITLES):
+        files[f'movie-map-titles/{n // TITLES}.json'] = {'source': 'TMDB', 'titles': [f[1] for f in films[n:n + TITLES]], 'years': [f[2] for f in films[n:n + TITLES]]}
+    # The films a visitor sees first come complete, each led by its number; the rest are numbers only.
+    files.update({f'movie-map-places/{index}.json': {'source': 'TMDB', 'films': [[n, *record(n)] for n in r[5][:SHOWN]], 'rest': r[5][SHOWN:]} for index, r in enumerate(places)})
+    for name in ('movie-map-films', 'movie-map-places', 'movie-map-titles'):
         shutil.rmtree(folder / name, ignore_errors=True)
         (folder / name).mkdir()
     for name, data in files.items():

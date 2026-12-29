@@ -409,7 +409,7 @@ def build(source, films, min_votes):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--min-votes', type=int, default=5)
+    parser.add_argument('--min-votes', type=int, default=1)
     parser.add_argument('--categories', help='a saved copy of the category listing')
     parser.add_argument('--wanted', help='write the TMDB ids that have a setting but no local title or poster')
     parser.add_argument('--cache', help='read or write the Wikidata answers here instead of asking again')

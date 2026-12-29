@@ -1,7 +1,7 @@
 """Titles and posters for films on the settings map that no other list on the site carries (approved TMDB API).
 
 Usage: python scripts/fetch_movie_map_films.py wanted.json
-Keeps films with a poster that have a Japanese title, or enough votes to be recognised by their Latin title.
+Keeps films with a poster that have a readable title and at least one vote.
 Rate limited. Films checked before are not asked again; the file is written only when the run succeeds.
 """
 import concurrent.futures
@@ -47,9 +47,9 @@ def movie(film, key, interval=0.05):
 
 
 # Votes a film needs to be kept without a Japanese title.
-LEAST = 5
+LEAST = 1
 # Raise when the rule below changes: films left out by an older rule are then asked for again.
-RULE = 3
+RULE = 4
 
 
 def keep(row):

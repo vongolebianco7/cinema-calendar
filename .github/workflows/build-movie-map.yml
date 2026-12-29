@@ -23,7 +23,7 @@ jobs:
       - name: Verify source permissions
         run: |
           python scripts/check_sources.py
-          python -m py_compile scripts/build_movie_settings.py
+          python -m py_compile scripts/build_movie_settings.py scripts/add_place_keywords.py
       - name: Reuse collected settings
         if: inputs.settings_run
         uses: actions/download-artifact@v4
@@ -33,6 +33,12 @@ jobs:
           run-id: ${{ inputs.settings_run }}
           github-token: ${{ github.token }}
       - name: Collect settings from Wikidata and Wikipedia
+        run: python scripts/build_movie_settings.py --cache "$RUNNER_TEMP/settings.json"
+      - name: Add films by TMDB place tags
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: python scripts/add_place_keywords.py "$RUNNER_TEMP/settings.json"
+      - name: List the films without a title or poster
         run: python scripts/build_movie_settings.py --cache "$RUNNER_TEMP/settings.json" --wanted "$RUNNER_TEMP/wanted.json"
       - name: Keep the collected settings
         uses: actions/upload-artifact@v4

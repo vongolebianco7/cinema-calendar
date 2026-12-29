@@ -5,7 +5,7 @@ import sys
 VERSIONS = {
     'my-cinemap.html': (
         r'js/my-cinemap-art\.js\?v=[^"\'<>]+',
-        'js/my-cinemap-art.js?v=20261228-android',
+        'js/my-cinemap-art.js?v=20261229-xattach',
     ),
     'js/my-cinemap-art.js': (
         r'js/my-cinemap-art-direction\.js\?v=[^"\'`<>]+',

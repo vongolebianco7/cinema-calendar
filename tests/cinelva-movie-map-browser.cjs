@@ -33,6 +33,10 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   assert.equal(await page.locator('.mapFilm').count(),12);
   await page.locator('#mapFilms').evaluate(row=>{row.scrollLeft=row.scrollWidth});await page.waitForFunction(()=>document.querySelectorAll('.mapFilm').length>12);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390,'no sideways overflow');
+  // On a short screen the suggestions reach over the strip: every one of them has to stay on top.
+  await page.setViewportSize({width:390,height:600});await page.locator('#mapQuery').fill('パリ');await page.locator('#mapHits button').nth(5).waitFor();
+  assert.ok(await page.locator('#mapHits').evaluate(list=>{const r=list.getBoundingClientRect();return list.contains(document.elementFromPoint(r.left+40,r.bottom-12))}),'suggestions lie above the list of films');
+  await page.setViewportSize({width:390,height:844});
   await page.locator('#mapQuery').fill('ローマの休日');await page.locator('#mapHits button').first().click();
   await page.locator('.sheetPlaces button',{hasText:'ローマ'}).waitFor();
   await page.locator('.mapFilm .cinelva-rate-button').first().waitFor();

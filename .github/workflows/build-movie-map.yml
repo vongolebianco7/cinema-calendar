@@ -63,11 +63,12 @@ jobs:
             data/movie-map*.json
             data/movie-map-films/
             data/movie-map-places/
+            data/movie-map-titles/
       - name: Commit the snapshot to the selected branch
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A data/movie-map.json data/movie-map-ids.json data/movie-map-films data/movie-map-places data/movie-map-extra.json
+          git add -A data/movie-map.json data/movie-map-ids.json data/movie-map-covers.json data/movie-map-films data/movie-map-places data/movie-map-titles data/movie-map-extra.json
           if git diff --cached --quiet; then echo 'No change'; exit 0; fi
           git commit -m 'Refresh movie settings map'
           for attempt in 1 2 3 4 5; do

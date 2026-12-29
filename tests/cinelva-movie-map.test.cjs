@@ -1,12 +1,13 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const {angle,globe,horizon,declutter,visiblePlaces,search}=require('../js/cinelva-movie-map.js');
+const {angle,globe,camera,arrow,horizon,declutter,visiblePlaces}=require('../js/cinelva-movie-map.js'),{index}=require('../js/cinelva-movie-map-search.js');
 const read=name=>JSON.parse(fs.readFileSync(`data/${name}.json`,'utf8')),map=read('movie-map'),films=Array.from({length:Math.ceil(map.count/map.part)},(_,k)=>JSON.parse(fs.readFileSync(`data/movie-map-films/${k}.json`,'utf8')).films).flat();
 
 test('every pin has a Japanese name, a real position and films that exist',()=>{
  assert.ok(map.places.length>1000);
  const seen=new Set();
  for(const [index,[name,en,lat,lng,level,count,top]] of map.places.entries()){
-  const list=count>top.length?read(`movie-map-places/${index}`):top;
+  const town=read(`movie-map-places/${index}`),list=[...town.films.map(f=>f[0]),...town.rest];
+  for(const [n,...film] of town.films)assert.deepEqual(film,films[n],name);
   assert.equal(list.length,count,name);assert.deepEqual(list.slice(0,top.length),top,name);assert.ok(list.every(n=>films[n][5].includes(index)),name);
   assert.match(name,/[ぁ-ヺ一-鿿]/);assert.ok(en);
   assert.ok(Math.abs(lat)<=90&&Math.abs(lng)<=180,name);assert.ok([0,1,2].includes(level));
@@ -36,11 +37,26 @@ test('the saved-films filter keeps only places that have one of them',()=>{
  assert.deepEqual(visiblePlaces(places,[[1,[0,2]]]).map(r=>[r.index,r.films]),[[0,[1]],[2,[1]]]);
  assert.equal(visiblePlaces(places,null)[0].index,2);
 });
+const titles=Array.from({length:Math.ceil(map.count/map.titles)},(_,k)=>read(`movie-map-titles/${k}`));
 test('search finds places and films, exact names first',()=>{
- const hits=search('パリ',map.places,films);
- assert.equal(hits[0].kind,'place');assert.equal(hits[0].name,'パリ');assert.ok(hits.some(h=>h.kind==='film'));
- assert.equal(search('ローマの休日',map.places,films)[0].name,'ローマの休日');
- assert.deepEqual(search('　',map.places,films),[]);
+ assert.deepEqual(titles.flatMap(t=>t.titles),films.map(f=>f[1]));assert.deepEqual(titles.flatMap(t=>t.years),films.map(f=>f[2]));
+ const store=index(map.places.map(p=>[p[0],p[1],p[5]]));for(const t of titles)store.add(t.titles,t.years);
+ const hits=store.find('パリ');
+ assert.equal(hits[0].kind,'place');assert.equal(hits[0].name,'パリ');assert.ok(hits.some(h=>h.kind==='film'));assert.ok(hits.length<=8);
+ const rome=store.find('ローマの休日')[0];assert.equal(rome.name,'ローマの休日');assert.equal(films[rome.index][1],'ローマの休日');
+ assert.deepEqual(store.find('　'),[]);
+ const english=index([],t=>t==='ローマの休日'?'Roman Holiday':'');english.add(['ローマの休日'],['1953']);
+ assert.equal(english.find('roman')[0].index,0);assert.equal(english.find('ローマ')[0].index,0);
+});
+test('the first screen stays light, and its signs have their posters',()=>{
+ assert.ok(fs.statSync('data/movie-map.json').size<300000);
+ const covers=read('movie-map-covers');for(const p of map.places)for(const n of p[6].slice(0,2))assert.equal(covers[n],films[n][3]);
+ for(const [n,path] of Object.entries(map.covers))assert.equal(path,films[n][3]);
+});
+test('the plain-number camera puts towns where they belong',()=>{
+ const eye=camera(139.7,35.7,3,600),[x,y]=eye.project(arrow(35.7,139.7));assert.ok(Math.hypot(x,y)<1e-6);
+ const east=eye.project(arrow(35.7,150)),north=eye.project(arrow(50,139.7));assert.ok(east[0]>10);assert.ok(north[1]<-10&&Math.abs(north[0])<1e-6);
+ const seoul=[37.57,126.98],near=eye.facing(arrow(...seoul));assert.ok(Math.abs(Math.acos(near)*180/Math.PI-angle(139.7,35.7,seoul[1],seoul[0]))<1e-6);
 });
 test('wards that exist in several cities say which city',()=>{
  for(const p of map.places)assert.doesNotMatch(p[0],/^(中央|港|北|南|西|東|中)区$/);

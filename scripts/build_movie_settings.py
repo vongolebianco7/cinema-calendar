@@ -55,7 +55,7 @@ REGION_ITEMS = {'Q23148', 'Q327', 'Q188736'}
 # Too wide or too loaded to stand for one spot: the Caribbean, Greater Tokyo as a region, the Empire of Japan.
 LEFT_OUT = {'Q664609', 'Q188712', 'Q328121'}
 # Categories about an age or an organisation, not a spot.
-LEFT_NAMES = {'江戸時代', '連邦捜査局', '北欧'}
+LEFT_NAMES = {'江戸時代', '連邦捜査局', '北欧', '元', '殷', '西夏'}
 
 
 def sparql(query, attempts=5):
@@ -283,6 +283,8 @@ def read_place(item, row):
     types = {qid(t) for t in row['types'].split()}
     point = re.fullmatch(r'Point\((-?[\d.eE-]+) (-?[\d.eE-]+)\)', row['coord'] or '')
     name = NAMES.get(item) or re.sub(r'\s*[(（][^()（）]*[)）]$', '', row['ja'] or '')
+    if re.fullmatch(r'\d+区', name) and (row['en'] or '').endswith('of Paris'):
+        name = 'パリ' + name
     if item in LEFT_OUT or name in LEFT_NAMES or FORMER_STATE in types and item not in KEPT_FORMER | REGION_ITEMS or not point or types & (TOO_WIDE_TYPES | FICTION_TYPES) and item not in CITY_ITEMS or not JA.search(name):
         return None
     return {'name': name, 'en': row['en'] or name, 'lng': round(float(point[1]), 4), 'lat': round(float(point[2]), 4),

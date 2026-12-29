@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-29T08:29:15.632Z",
+  "generated_at": "2026-12-29T11:45:46.948Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -98,7 +98,7 @@
       "status": "automated",
       "source": "しょぼいカレンダー公開番組表 API（映画カテゴリ）",
       "source_url": "https://docs.cal.syoboi.jp/spec/rss2.php/",
-      "source_observed_at": "2026-12-29T07:53:25.369Z",
+      "source_observed_at": "2026-12-29T11:44:07.653Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-tv-movie-broadcasts.yml",
@@ -140,13 +140,13 @@
       "status": "manual",
       "source": "Wikidata narrative location (P840), CC0; Wikipedia film setting categories (ja, en, fr, it, es, de, ko, pt, ru), CC BY-SA 4.0",
       "source_url": "https://www.wikidata.org/wiki/Property:P840",
-      "source_observed_at": "2026-12-28T11:36:08.000Z",
+      "source_observed_at": "2026-12-29T08:05:03.000Z",
       "max_age_hours": 8760,
       "freshness": "within_window",
       "workflow": ".github/workflows/build-movie-map.yml",
       "trigger": "manual",
       "coverage": "films in the local catalogue whose story setting is recorded in Wikidata or Wikipedia categories with coordinates; not every film",
-      "record_count": 1980
+      "record_count": 2753
     },
     {
       "id": "awards",
@@ -207,7 +207,7 @@
       "status": "automated",
       "source": "TMDB API",
       "source_url": "https://developer.themoviedb.org/",
-      "source_observed_at": "2026-12-29T07:51:41.108Z",
+      "source_observed_at": "2026-12-29T11:45:44.542Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-now-playing.yml",

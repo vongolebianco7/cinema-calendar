@@ -25,7 +25,7 @@ module.exports = {
       ['10本選ぶだけで、シェア画像ができる。登録不要・無料。', 'Pick ten movies and get an image to share. Free, no sign-up.'],
       ['https://cinelva.app/my-best10"><script', 'https://cinelva.app/en/my-best10"><script'],
       ['<meta property="og:url" content="https://cinelva.app/my-best10">', '<meta property="og:url" content="https://cinelva.app/en/my-best10">'],
-      ['assets/og-best10.png', 'assets/og-best10-en.png'], ['assets/best10-sample.webp', 'assets/best10-sample-en.webp'],
+      ['assets/og-best10-invite.jpg', 'assets/og-best10-invite-en.jpg'], ['画像を付けてXに投稿', 'Post to X with your image'], ['Xの投稿画面を開く', 'Open X'], ['Xに付ける画像', 'Image to attach'], ['assets/best10-sample.webp', 'assets/best10-sample-en.webp'],
       // One sort choice is no choice: the row shows only once the visitor has ratings to sort by.
       ['</style><meta property="og:image"', '.qpSort:has([data-sort="mine"][hidden]){display:none}</style><script src="js/best10-en.js?v=20261224"></script><meta property="og:image"'],
       [' <form class="gSearchForm" action="search.html" method="get">\n  <input class="gSearch" name="search" type="search" placeholder="映画・監督・俳優" autocomplete="off" aria-label="作品・監督・キャストを検索">\n  <button class="gSearchBtn" type="submit" aria-label="検索">⌕</button>\n </form>\n', ''],
@@ -113,7 +113,7 @@ module.exports = {
       ['画像を準備中です。少し待ってからもう一度押してください。', 'Your image is still loading. Please try again in a moment.'], ['画像を準備中です。少し待ってからお試しください。', 'Your image is still loading. Please try again in a moment.'],
       ['Xを選ぶと、画像付きで投稿できます。', 'Choose X to post with your image.'], ['投稿したいアプリを選ぶと、画像付きで投稿できます。', 'Choose an app to post with your image.'], ['キャプションをコピーしました。Instagramの投稿画面で貼り付けてください。', 'Caption copied. Paste it into your Instagram post.'], ['Instagramを選んで投稿してください。', 'Choose Instagram to post.'],
       ['共有できませんでした。「写真に保存」から保存して投稿してください。', 'Sharing did not work. Use “Save to Photos”, then post the saved image.'], ["'（投稿文もコピー済み）'", "' (text copied too)'"], ["'（キャプションもコピー済み）'", "' (caption copied too)'"], ["'画像を保存しました'", "'Image saved'"],
-      ['。投稿したいSNSで、保存した画像を添付してください。', '. Attach the saved image to your post.'], ['画像を保存しました。開いたXの投稿画面で、保存した画像を添付してください。', 'Image saved. Attach it to the X post that just opened.'], ['。Instagramはスマホのアプリから投稿してください。', '. Post to Instagram from the app on your phone.'],
+      ['。投稿したいSNSで、保存した画像を添付してください。', '. Attach the saved image to your post.'], ['画像をコピーしました。Xの投稿画面を開いたら、貼り付け（Ctrl＋V、Macは⌘＋V）で画像が付きます。', 'Image copied. Open X, then paste it into your post (Ctrl+V, or ⌘V on Mac).'], ['下の画像を長押しして保存してから、Xの投稿画面で画像を選んでください。', 'Press and hold the image below to save it, then choose it in your X post.'], ['画像を保存しました。Xの投稿画面で画像のボタンを押し、保存した画像を選んでください。', 'Image saved. In your X post, tap the photo button and choose it.'], ['。Instagramはスマホのアプリから投稿してください。', '. Post to Instagram from the app on your phone.'],
       ['画像を保存しました。「フォト」や「Files」アプリのダウンロードで見られます。', 'Image saved. Find it in your Photos app or under Downloads.'],
       ['PNGをダウンロードしました。iPhoneでは「写真に保存」から画像を長押ししてください。', 'PNG downloaded. On iPhone, use “Save to Photos” to add it to your photos.'], ['画像を保存できませんでした。もう一度お試しください。', 'Could not save the image. Please try again.'], ['共有メニューから「写真に保存」を選べます。', 'Choose “Save Image” in the share menu.'],
     ],

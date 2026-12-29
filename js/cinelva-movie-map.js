@@ -255,7 +255,7 @@
       main.classList.toggle('isFar', map.getZoom() < 4.6);
       const now = measure(), wideName = s => Math.min(150, [...placeName(s.row.place)].reduce((n, ch) => n + (ch.charCodeAt(0) > 255 ? 13 : 7.5), 0)) / 2 + 6;
       const front = rows => { const at = rows.findIndex(s => s.row.index === selected); if (at > 0) rows.unshift(...rows.splice(at, 1)); return rows; };
-      const controls = [0, -999, wide.matches ? 424 : now.w, 112], floor = now.h - covered();
+      const controls = [0, -999, wide.matches ? 424 : now.w, wide.matches ? 112 : 60], floor = now.h - covered();
       // Signs first, for the fullest towns with room around them; then names for as many of the others as fit.
       const least = state.film !== null || state.kind !== 'all' ? 1 : now.zoom < 3 ? 12 : now.zoom < 5 ? 4 : 1;
       const board = front(now.list.filter(s => !s.country && coversOf(s.row).length && s.by > 60 && s.bx > 12 && s.bx < now.w - 12 && s.by < floor - 30 && s.row.films.length >= least).map(s => { const b = signAt({ ...s, half: wideName(s) }).box; return { ...s, box: [b[0] - 8, b[1] - 6, b[2] + 8, b[3] + 6] }; }));
@@ -283,9 +283,10 @@
       say('');
     }
 
-    /* The strip covers the foot of the map, so the target sits in what is left. */
+    /* The strip covers the foot of the map, so the target sits in what is left,
+       low enough for its poster to stand clear of the search box. */
     const covered = () => ($('#mapSheet').hidden || !map ? 0 : $('#mapSheet').offsetHeight);
-    const padding = () => ({ top: wide.matches ? 0 : 104, left: 0, right: 0, bottom: covered() });
+    const padding = () => ({ top: wide.matches ? 0 : state.place !== null ? 144 : 120, left: 0, right: 0, bottom: covered() });
     const fly = options => (calm ? map.jumpTo({ ...options }) : map.flyTo({ duration: 1400, essential: false, ...options }));
     function goTo(place) {
       if (!map) return;
@@ -312,11 +313,11 @@
     }
     /* Every card says where its film is set; the place is a button that flies there. */
     function card(n) {
-      const [id, title, year, path] = films[n], name = T(title), href = at('search.html') + '?' + new URLSearchParams({ id, search: title });
+      const [id, title, , path] = films[n], name = T(title), href = at('search.html') + '?' + new URLSearchParams({ id, search: title });
       const image = poster(path, 'w342'), places = placesOf(n), here = places.includes(state.place) ? state.place : places.find(i => inView.has(i)) ?? places[0];
-      const text = (english ? 'Set in ' : '舞台 ') + placeName(data.places[here]) + (places.length > 1 ? (english ? ` +${places.length - 1}` : ` ほか${places.length - 1}か所`) : '');
-      return `<article class="mapFilm" data-film="${n}"><a class="filmArt" href="${E(href)}" tabindex="-1" aria-hidden="true">${image ? `<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${E(image)}" alt="">` : ''}</a><div class="filmText"><a href="${E(href)}"><h3>${E(name)}</h3></a><span class="filmYear">${E(year)}</span>`
-        + (state.film === null ? `<button type="button" class="filmPlaces" data-places="${n}">${E(text)}</button>` : '') + '<div class="filmReview cinelva-review-slot"></div></div></article>';
+      const text = (english ? 'Set in ' : '舞台 ') + placeName(data.places[here]) + (places.length > 1 ? (english ? ` +${places.length - 1}` : 'ほか') : '');
+      return `<article class="mapFilm" data-film="${n}"><a class="filmArt" href="${E(href)}" tabindex="-1" aria-hidden="true">${image ? `<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${E(image)}" alt="">` : ''}</a><a href="${E(href)}"><h3>${E(name)}</h3></a>`
+        + (state.film === null ? `<button type="button" class="filmPlaces" data-places="${n}">${E(text)}</button>` : '') + '<div class="filmReview cinelva-review-slot"></div></article>';
     }
     function mountReviews() {
       for (const node of doc.querySelectorAll('#sheetBody .mapFilm:not([data-on])')) {
@@ -328,25 +329,26 @@
     }
     let settings = null;
     const placesOf = n => { if (!settings) { settings = new Map(); data.places.forEach((p, i) => { for (const f of p[5]) { if (settings.has(f)) settings.get(f).push(i); else settings.set(f, [i]); } }); } return settings.get(n) || []; };
+    const LEGAL = $('.sheetLegal').outerHTML;
     let inView = new Set(), strip = [], stripKey = '';
     /* One row of films, scrolled sideways; more are added as the end comes near. */
     function lay(list, before = '') {
       strip = list; state.shown = 0;
-      $('#sheetBody').innerHTML = `${before}<div class="mapFilms" id="mapFilms"></div>`;
+      $('#sheetBody').innerHTML = `${before}<div class="mapFilms" id="mapFilms">${LEGAL}</div>`;
       const row = $('#mapFilms');
       row.addEventListener('scroll', () => { if (row.scrollLeft + row.clientWidth * 2 > row.scrollWidth) more(); }, { passive: true });
       more();
     }
     function more() {
       if (state.shown >= strip.length) return;
-      $('#mapFilms').insertAdjacentHTML('beforeend', strip.slice(state.shown, state.shown + PAGE).map(card).join(''));
+      $('#mapFilms > .sheetLegal').insertAdjacentHTML('beforebegin', strip.slice(state.shown, state.shown + PAGE).map(card).join(''));
       state.shown += PAGE; mountReviews();
     }
     /* With nothing chosen the strip lists films set in whatever part of the world is on screen, a few from each town. */
     function browse() {
       if (!map || !films || state.place !== null || state.film !== null) return;
       const floor = map.getContainer().clientHeight - covered();
-      const rows = measure().list.filter(s => !s.country && s.bx > 0 && s.bx < map.getContainer().clientWidth && s.by > 104 && s.by < floor).map(s => s.row).sort((a, b) => signs.has(b.index) - signs.has(a.index) || b.films.length - a.films.length);
+      const rows = measure().list.filter(s => !s.country && s.bx > 0 && s.bx < map.getContainer().clientWidth && s.by > 56 && s.by < floor).map(s => s.row).sort((a, b) => signs.has(b.index) - signs.has(a.index) || b.films.length - a.films.length);
       inView = new Set(rows.map(r => r.index));
       const list = [], seen = new Set();
       for (let turn = 0; turn < 8 && list.length < 120; turn++) for (const r of rows) { const n = r.films[turn]; if (n !== undefined && !seen.has(n)) { seen.add(n); list.push(n); } }

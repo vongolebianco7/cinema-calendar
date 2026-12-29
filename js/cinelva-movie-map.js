@@ -173,9 +173,9 @@
     }
     let ticking = 0;
     function animate() { if (!ticking) ticking = root.requestAnimationFrame(() => { ticking = 0; paint(); if ([...signs.values()].some(g => performance.now() - g.up < 260)) animate(); }); }
-    const dotSize = s => 2.2 + 2.4 * Math.min(1, Math.log10(s.row.films.length + 1) / 2);
+    const dotSize = s => 1.5 + 1.5 * Math.min(1, Math.log10(s.row.films.length + 1) / 2);
     function paintDots(pen, order) {
-      pen.fillStyle = tint(); pen.strokeStyle = '#fff'; pen.lineWidth = 2;
+      pen.fillStyle = tint(); pen.strokeStyle = '#fff'; pen.lineWidth = 1.4;
       for (const s of order) { pen.beginPath(); pen.arc(s.bx, s.by, dotSize(s) + (s.row.index === selected ? 3 : 0), 0, 7); pen.stroke(); pen.fill(); }
     }
     function paintSign(pen, s, sign) {

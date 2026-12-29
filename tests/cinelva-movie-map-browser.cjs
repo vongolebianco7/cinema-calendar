@@ -11,6 +11,9 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
  try{
   const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
   await context.route(u=>u.hostname!=='127.0.0.1',r=>r.request().url().includes('image.tmdb.org')?r.fulfill({contentType:'image/png',body:pixel}):r.abort());
+  // The deploy step makes this file; here one fresh answer and one that is too old to show.
+  const hour=ago=>new Date(Date.now()-ago*36e5).toISOString().slice(0,13);
+  await context.route(u=>u.pathname==='/data/availability-tags.json',r=>r.fulfill({json:{names:['Netflix','U-NEXT','FOD'],times:[hour(5),hour(24*9)],movies:{372058:[0,[0,2,1]],568160:[1,[0]]}}}));
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>{if(!/access control checks/.test(e.message))errors.push(e.message)});page.on('console',m=>{if(/Map unavailable|Content Security Policy/.test(m.text()))console.log(name,m.text().slice(0,300))});
   await page.goto(base+'/movie-map.html');
   await page.locator('#movieMap[data-ready],body.noMap').first().waitFor({timeout:60000});
@@ -31,8 +34,21 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   }else await page.locator('[data-list]',{hasText:'東京'}).click();
   await page.locator('.mapFilm').first().waitFor();
   assert.equal(await page.locator('.mapFilm').count(),12);
+  // The cards carry what the cards of the other screens carry: subscriptions and the rating box.
+  assert.equal(await page.locator('.mapFilm .cinelva-rate-button').count(),12);
+  if(drawn){
+   const tagged=title=>page.locator('.mapFilm',{has:page.locator('h3',{hasText:title})}).locator('.svcTag');
+   await tagged('君の名は。').first().waitFor();assert.deepEqual(await tagged('君の名は。').allInnerTexts(),['Netflix','U-NEXT']);assert.equal(await tagged('天気の子').count(),0,'an answer older than a week is not shown');
+  }
   await page.locator('#mapFilms').evaluate(row=>{row.scrollLeft=row.scrollWidth});await page.waitForFunction(()=>document.querySelectorAll('.mapFilm').length>12);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390,'no sideways overflow');
+  if(drawn){
+   // iPhone Safari with its bars: the chosen town stands between the buttons and the list.
+   await page.setViewportSize({width:390,height:664});await page.goto(base+'/movie-map.html?place='+encodeURIComponent('東京'));
+   const town=page.locator('.mapPin[aria-label^="東京 "]');await town.waitFor({timeout:60000});await page.locator('.mapFilm .svcTag').first().waitFor();await page.waitForTimeout(500);
+   const [low,top]=await Promise.all([town.boundingBox(),page.locator('#mapSheet').boundingBox()]);assert.ok(low.y>200&&low.y+low.height<top.y+32,`town at ${low.y}, list at ${top.y}`);
+   await page.setViewportSize({width:390,height:844});
+  }
   // On a short screen the suggestions reach over the strip: every one of them has to stay on top.
   await page.setViewportSize({width:390,height:600});await page.locator('#mapQuery').fill('パリ');await page.locator('#mapHits button').nth(5).waitFor();
   assert.ok(await page.locator('#mapHits').evaluate(list=>{const r=list.getBoundingClientRect();return list.contains(document.elementFromPoint(r.left+40,r.bottom-12))}),'suggestions lie above the list of films');

@@ -132,3 +132,10 @@ html body .filmPlaces:not(#_){color:var(--muted)!important}
 
 /* 検索の候補は、作品の一覧より手前に出す */
 .mapTop:has(.mapHits:not([hidden])){z-index:6}
+
+/* サブスクのタグと評価は、他の画面の作品カードと同じ部品。タグは狭いカードに合わせて小さく */
+/* 2段ぶんの場所を先に取り、タグが後から届いても地図の位置が動かないようにする */
+.filmServices{min-height:44px;padding:4px 0}
+.mapSheet:has(.sheetPlaces) .filmServices{min-height:24px}
+.filmServices .svcTags{display:flex;margin:0}
+.filmServices .svcTag{padding:0 4px;font-size:11px}

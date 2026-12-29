@@ -320,11 +320,64 @@
     }
 
     /* ---------- 一覧 ---------- */
+    /* The strip closes with × or a swipe down and stays closed while the globe turns; a town, a search or the button at the foot
+       brings it back. */
+    let open = true;
+    function hideList() {
+      if (!map || !open) return;
+      open = false; stripKey = '';
+      $('#mapSheet').hidden = true; $('#mapList').hidden = false;
+      if (state.place !== null) { selected = null; state.place = null; remember(); }
+      queue();
+    }
+    /* The map now has the whole screen: the globe glides to its middle, while a close view keeps the ground where it is. */
+    function resettle() {
+      if (map.getZoom() < 4) { map.easeTo({ padding: padding(), duration: calm ? 0 : 300 }); return; }
+      const box = map.getContainer(), pad = padding();
+      map.jumpTo({ center: map.unproject([box.clientWidth / 2, (pad.top + box.clientHeight - pad.bottom) / 2]), padding: pad });
+    }
+    function shut() {
+      if (!map) { close(); return; }
+      if (state.film !== null) clearFilm();
+      hideList(); resettle();
+    }
+    /* The strip follows the finger down and closes when let go far enough or fast enough. Sideways moves scroll the films. */
+    function swipeDown() {
+      const box = $('#mapSheet');
+      let from = null, down = 0, moved = false;
+      box.addEventListener('pointerdown', e => { moved = false; if (map && e.isPrimary && e.pointerType !== 'mouse') { from = { x: e.clientX, y: e.clientY, at: e.timeStamp }; down = 0; } });
+      box.addEventListener('pointermove', e => {
+        if (!from) return;
+        const dy = e.clientY - from.y;
+        if (!moved) {
+          if (Math.hypot(e.clientX - from.x, dy) < 8) return;
+          if (dy <= Math.abs(e.clientX - from.x)) { from = null; return; }
+          moved = true; box.style.transition = 'none';
+          try { box.setPointerCapture(e.pointerId); } catch { /* the finger has already left */ }
+        }
+        down = Math.max(0, dy); box.style.transform = `translateY(${down}px)`;
+      });
+      const end = e => {
+        if (!from) return;
+        const speed = down / Math.max(1, e.timeStamp - from.at), leave = moved && e.type === 'pointerup' && (down > box.offsetHeight * 0.25 || down > 24 && speed > 0.5);
+        from = null;
+        if (!moved) return;
+        const done = () => { box.style.transition = ''; box.style.transform = ''; if (leave) shut(); };
+        if (calm) { done(); return; }
+        box.style.transition = 'transform .2s ease-out'; box.style.transform = leave ? 'translateY(100%)' : 'none'; setTimeout(done, 200);
+      };
+      box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+      box.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    }
+    function showList() {
+      if (state.film !== null) { openFilm(state.film); return; }
+      open = true; stripKey = ''; browse();
+    }
     function sheet(title, note, html) {
       const box = $('#mapSheet');
-      box.hidden = false; doc.body.classList.add('hasSheet');
+      box.hidden = false; open = true; $('#mapList').hidden = true;
       $('#sheetName').textContent = title; $('#sheetNote').textContent = note; $('#sheetNote').hidden = !note;
-      $('#sheetClose').hidden = state.place === null && state.film === null;
+      $('#sheetClose').hidden = !map && state.place === null && state.film === null;
       $('#sheetBody').innerHTML = html;
     }
     /* Every card says where its film is set; the place is a button that flies there. */
@@ -352,7 +405,7 @@
       strip = list; state.shown = 0;
       $('#sheetBody').innerHTML = `${before}<div class="mapFilms" id="mapFilms">${LEGAL}</div>`;
       const row = $('#mapFilms');
-      row.addEventListener('scroll', () => { if (row.scrollLeft + row.clientWidth * 2 > row.scrollWidth) more(); }, { passive: true });
+      row.addEventListener('scroll', () => { if (row.scrollLeft + row.clientWidth * 5 > row.scrollWidth) more(); }, { passive: true });
       more();
     }
     let adding = null;
@@ -366,7 +419,7 @@
     }
     /* With nothing chosen the strip lists films set in whatever part of the world is on screen, a few from each town. */
     async function browse() {
-      if (!map || state.place !== null || state.film !== null) return;
+      if (!map || !open || state.place !== null || state.film !== null) return;
       const floor = map.getContainer().clientHeight - covered();
       const rows = measure().list.filter(s => !s.country && s.bx > 0 && s.bx < map.getContainer().clientWidth && s.by > 56 && s.by < floor).map(s => s.row).sort((a, b) => signs.has(b.index) - signs.has(a.index) || b.films.length - a.films.length);
       inView = new Set(rows.map(r => r.index));
@@ -375,7 +428,7 @@
       const key = list.join(); if (key === stripKey && $('#mapFilms')) return; stripKey = key;
       // The strip on screen stays until the films of the new one are here.
       try { await need(list.slice(0, PAGE)); } catch { if (stripKey === key) stripKey = ''; return; }
-      if (stripKey !== key || state.place !== null || state.film !== null) return;
+      if (!open || stripKey !== key || state.place !== null || state.film !== null) return;
       queue();
       const title = state.kind === 'seen' ? (english ? 'Films you have seen, set here' : 'いま見えている場所が舞台の鑑賞済み作品') : state.kind === 'want' ? (english ? 'Bookmarked films set here' : 'いま見えている場所が舞台のブックマーク') : (english ? 'Films set in this part of the map' : 'いま見えている場所が舞台の映画');
       sheet(title, '', list.length ? '' : `<p class="stripNone">${state.rows.length ? (english ? 'No films are set here. Move the map.' : 'この範囲が舞台の映画はありません。地図を動かしてください。') : T(state.kind === 'seen' ? '舞台が分かる鑑賞済みの作品はまだありません。' : '舞台が分かるブックマークはまだありません。')}</p>`);
@@ -435,10 +488,11 @@
       doc.querySelectorAll('#mapKinds button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kind === kind)));
       if (state.film !== null) clearFilm();
       if (kind !== 'all') { try { await loadFilms(); } catch { say(T('作品を読み込めませんでした。通信を確認して、もう一度開いてください。')); return; } }
-      close(); refresh(); stripKey = ''; browse();
+      open = true; close(); refresh(); stripKey = ''; browse();
       if (kind !== 'all' && state.rows.length && map) overview(state.rows.map(r => r.place));
     }
     function controls() {
+      if (english) $('#mapList').textContent = 'Show films';
       const input = $('#mapQuery');
       input.addEventListener('focus', () => loadFilms().catch(() => {}));
       input.addEventListener('input', async () => {
@@ -452,13 +506,15 @@
       $('#mapHits').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(b.dataset.kind, Number(b.dataset.index)); });
       $('#mapClear').addEventListener('click', () => { input.value = ''; $('#mapClear').hidden = true; hits([]); close(); });
       $('#mapKinds').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setKind(b.dataset.kind); });
-      $('#sheetClose').addEventListener('click', close);
+      $('#sheetClose').addEventListener('click', shut);
+      swipeDown();
+      $('#mapList').addEventListener('click', showList);
       $('#sheetBody').addEventListener('click', e => {
         const spot = e.target.closest('[data-spot]'), more = e.target.closest('[data-places]');
         if (spot) { selected = Number(spot.dataset.spot); queue(); goTo(data.places[selected]); }
         if (more) openFilm(Number(more.dataset.places));
       });
-      doc.addEventListener('keydown', e => { if (e.key === 'Escape' && (state.place !== null || state.film !== null) && !doc.querySelector('dialog[open]')) close(); });
+      doc.addEventListener('keydown', e => { if (e.key === 'Escape' && open && !doc.querySelector('dialog[open]')) $('#sheetClose').click(); });
       for (const name of ['cinelva-record-updated', 'cinelva-bookmarks-updated']) root.addEventListener(name, () => { if (state.kind !== 'all') { refresh(); stripKey = ''; browse(); } });
     }
 

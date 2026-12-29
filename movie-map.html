@@ -33,7 +33,7 @@
 .gBrandWord{color:#f2dfbb;font:600 22px/1 Georgia,"Times New Roman",serif;letter-spacing:-.045em;white-space:nowrap}
 @media(max-width:374px){.gBrandImage{width:29px!important;height:29px!important}.gBrandWord{font-size:17px}}</style>
 <link rel="preload" href="data/movie-map.json" as="fetch" crossorigin>
-</head><body class="mapPage"><link rel="stylesheet" href="assets/desktop-common.css?v=20261227-ds" media="(min-width:900px)"><link rel="stylesheet" href="assets/desktop-layout.css?v=20261227-ds"><link rel="stylesheet" href="assets/global-search.css?v=20261228-touch"><link rel="stylesheet" href="assets/movie-map.css?v=20261229films"><header class="gTop"><div class="wrap gNav">
+</head><body class="mapPage"><link rel="stylesheet" href="assets/desktop-common.css?v=20261227-ds" media="(min-width:900px)"><link rel="stylesheet" href="assets/desktop-layout.css?v=20261227-ds"><link rel="stylesheet" href="assets/global-search.css?v=20261228-touch"><link rel="stylesheet" href="assets/movie-map.css?v=20261229list"><header class="gTop"><div class="wrap gNav">
  <a class="gBrand" href="index.html" aria-label="Cinelva"><img class="gBrandImage" srcset="assets/cinelva-icon-128.png?v=20261201-icon 128w" sizes="36px" src="assets/cinelva-icon.png?v=20261201-icon" alt=""><span class="gBrandWord">Cinelva</span></a>
  <form class="gSearchForm" action="search.html" method="get">
   <input class="gSearch" name="search" type="search" placeholder="映画・監督・俳優" autocomplete="off" aria-label="作品・監督・キャストを検索">
@@ -62,6 +62,7 @@
 <div class="mapTop"><form class="mapFind" id="mapFind" role="search"><input id="mapQuery" type="search" placeholder="作品名・場所" autocomplete="off" enterkeyhint="search" aria-label="作品名・場所で探す" aria-controls="mapHits"><button type="button" class="mapClear" id="mapClear" aria-label="消す" hidden>×</button><ul class="mapHits" id="mapHits" hidden></ul></form>
 <div class="mapKinds" id="mapKinds" role="group" aria-label="表示する作品"><button type="button" data-kind="all" aria-pressed="true">すべて</button><button type="button" data-kind="seen" aria-pressed="false">鑑賞済み</button><button type="button" data-kind="want" aria-pressed="false">ブックマーク</button></div></div>
 <p class="mapState" id="mapState" role="status" hidden></p>
+<button type="button" class="mapList" id="mapList" hidden>作品一覧</button>
 <section class="mapSheet" id="mapSheet" aria-labelledby="sheetName" hidden><div class="sheetHead"><div class="sheetTitle"><h2 id="sheetName"></h2><p id="sheetNote"></p></div><button type="button" class="sheetClose" id="sheetClose" aria-label="閉じる">×</button></div><div class="sheetBody" id="sheetBody"></div><p class="sheetLegal">This product uses the TMDB API but is not endorsed or certified by TMDB. <a class="mapCredit" href="credits.html">データの出典</a></p></section>
 </main>
 <script src="js/cinelva-library-records.js?v=20261228-times"></script><script src="js/cinelva-quick-rate.js?v=20261228-android"></script><script src="js/cinelva-movie-map.js?v=20261229films"></script><script src="js/cinelva-rail-nav.js?v=20261223" defer></script>

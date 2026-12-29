@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-29T18:56:55.558Z",
+  "generated_at": "2026-12-29T23:29:46.826Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -8,15 +8,15 @@
       "status": "automated",
       "source": "TMDB watch/providers (JustWatch)",
       "source_url": "https://developer.themoviedb.org/reference/movie-watch-providers",
-      "source_observed_at": "2026-12-29T16:27:00.355Z",
+      "source_observed_at": "2026-12-29T19:01:58.333Z",
       "max_age_hours": 168,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-movies.yml",
       "trigger": "daily 18:17 UTC and manual",
       "coverage": "Japan observations for configured providers; 7-day UI freshness is evaluated per movie checked_at. Successful observations become due after6days; daily capacity adapts from 60 to 3,000 with a hard cap and twelve-minute batch deadline, proportional to the eligible catalogue. API failures and overflow remain explicit; not a complete provider catalogue.",
       "observations": {
-        "total": 18465,
-        "fresh": 18458,
+        "total": 18490,
+        "fresh": 18483,
         "stale": 7,
         "unknown": 0
       }
@@ -126,13 +126,13 @@
       "status": "automated",
       "source": "TMDB API plus source-reviewed release records",
       "source_url": "https://developer.themoviedb.org/",
-      "source_observed_at": "2026-12-29T16:25:36.026Z",
+      "source_observed_at": "2026-12-29T18:59:51.747Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-movies.yml",
       "trigger": "daily 18:17 UTC and manual",
       "coverage": "configured calendar/discovery catalogue; poster fallback remains explicit",
-      "record_count": 1566
+      "record_count": 1567
     },
     {
       "id": "movie-settings",
@@ -181,7 +181,7 @@
       "status": "automated",
       "source": "TMDB API",
       "source_url": "https://developer.themoviedb.org/",
-      "source_observed_at": "2026-12-28T20:07:12.217Z",
+      "source_observed_at": "2026-12-29T18:59:51.883Z",
       "max_age_hours": 72,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-movies.yml",
@@ -207,7 +207,7 @@
       "status": "automated",
       "source": "TMDB API",
       "source_url": "https://developer.themoviedb.org/",
-      "source_observed_at": "2026-12-29T18:56:52.992Z",
+      "source_observed_at": "2026-12-29T23:29:44.435Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-now-playing.yml",

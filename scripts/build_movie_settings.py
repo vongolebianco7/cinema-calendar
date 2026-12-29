@@ -289,6 +289,8 @@ def read_place(item, row):
     name = NAMES.get(item) or re.sub(r'\s*[(（][^()（）]*[)）]$', '', row['ja'] or '')
     if re.fullmatch(r'\d+区', name) and (row['en'] or '').endswith('of Paris'):
         name = 'パリ' + name
+    if name == '5区' and row['en'] == 'District 5' and 'Q881' in row['countries']:
+        name = 'ホーチミン市5区'
     if item in LEFT_OUT or name in LEFT_NAMES or FORMER_STATE in types and item not in KEPT_FORMER | REGION_ITEMS or not point or types & (TOO_WIDE_TYPES | FICTION_TYPES) and item not in CITY_ITEMS or not JA.search(name):
         return None
     return {'name': name, 'en': row['en'] or name, 'lng': round(float(point[1]), 4), 'lat': round(float(point[2]), 4),

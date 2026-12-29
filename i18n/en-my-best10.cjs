@@ -25,7 +25,7 @@ module.exports = {
       ['10本選ぶだけで、シェア画像ができる。登録不要・無料。', 'Pick ten movies and get an image to share. Free, no sign-up.'],
       ['https://cinelva.app/my-best10"><script', 'https://cinelva.app/en/my-best10"><script'],
       ['<meta property="og:url" content="https://cinelva.app/my-best10">', '<meta property="og:url" content="https://cinelva.app/en/my-best10">'],
-      ['assets/og-best10-invite.jpg', 'assets/og-best10-invite-en.jpg'], ['画像を付けてXに投稿', 'Post to X with your image'], ['Xの投稿画面を開く', 'Open X'], ['Xに付ける画像', 'Image to attach'], ['assets/best10-sample.webp', 'assets/best10-sample-en.webp'],
+      ['assets/og-best10-card.jpg', 'assets/og-best10-card-en.jpg'], ['画像を付けてXに投稿', 'Post to X with your image'], ['Xの投稿画面を開く', 'Open X'], ['Xに付ける画像', 'Image to attach'], ['assets/best10-sample.webp', 'assets/best10-sample-en.webp'],
       // One sort choice is no choice: the row shows only once the visitor has ratings to sort by.
       ['</style><meta property="og:image"', '.qpSort:has([data-sort="mine"][hidden]){display:none}</style><script src="js/best10-en.js?v=20261224"></script><meta property="og:image"'],
       [' <form class="gSearchForm" action="search.html" method="get">\n  <input class="gSearch" name="search" type="search" placeholder="映画・監督・俳優" autocomplete="off" aria-label="作品・監督・キャストを検索">\n  <button class="gSearchBtn" type="submit" aria-label="検索">⌕</button>\n </form>\n', ''],

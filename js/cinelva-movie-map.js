@@ -71,11 +71,19 @@
     const wide = root.matchMedia('(min-width:900px)');
     const state = { kind: 'all', film: null, place: null, rows: [], shown: PAGE };
     const pins = new Map();
-    let map, lib, data, films = null, filmsReady, selected = null, frame = 0, fine = false;
+    let map, lib, data, films = [], selected = null, frame = 0, fine = false;
 
     const say = text => { const box = $('#mapState'); box.hidden = !text; box.textContent = text || ''; };
     const json = async path => { const r = await fetch(at(path)); if (!r.ok) throw new Error(path + ' ' + r.status); return r.json(); };
-    const loadFilms = () => filmsReady || (filmsReady = json('data/movie-map-films.json').then(d => (films = d.films)).catch(e => { filmsReady = null; throw e; }));
+    /* Films come in files ordered by popularity; only those with a film on screen are fetched. Search and the saved lists need all. */
+    const parts = new Map();
+    const loadPart = k => { if (!parts.has(k)) parts.set(k, json(`data/movie-map-films/${k}.json?v=${encodeURIComponent(data.generated_at)}`).then(d => d.films.forEach((f, i) => { films[k * data.part + i] = f; })).catch(e => { parts.delete(k); throw e; })); return parts.get(k); };
+    const need = list => Promise.all([...new Set(list.filter(n => !films[n]).map(n => Math.floor(n / data.part)))].map(loadPart));
+    const loadFilms = () => Promise.all(Array.from({ length: Math.ceil(data.count / data.part) }, (_, k) => loadPart(k)));
+    async function findFilm(id) {
+      for (let k = 0; k * data.part < data.count; k++) { await loadPart(k); const n = films.findIndex((f, i) => i >= k * data.part && f && f[0] === id); if (n >= 0) return n; }
+      return -1;
+    }
     const poster = (path, size) => (/^\/[\w-]+\.(jpg|png|webp)$/.test(path || '') ? `https://image.tmdb.org/t/p/${size}${path}` : '');
 
     const sharp = () => Math.min(root.devicePixelRatio || 1, 3);
@@ -89,9 +97,9 @@
     }
     function allowed() {
       if (state.film !== null) return new Set([state.film]);
-      if (state.kind === 'all' || !films) return null;
+      if (state.kind === 'all') return null;
       const ids = savedIds(state.kind);
-      return new Set(films.flatMap((f, n) => (ids.has(f[0]) ? [n] : [])));
+      return new Set(films.flatMap((f, n) => (f && ids.has(f[0]) ? [n] : [])));
     }
 
     /* ---------- 地図 ---------- */
@@ -100,7 +108,7 @@
     const empty = { type: 'FeatureCollection', features: [] };
     /* One bright map in both themes and at every distance: NASA's Blue Marble with mountains and the sea floor.
        The finest level exists only around places on the map; elsewhere the level above it stays on screen. */
-    const TILES = 'assets/map/globe/', EDITION = '4';
+    const TILES = 'assets/map/globe/', EDITION = '5';
     const CLEAR = Uint8Array.from(root.atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='), c => c.charCodeAt(0));
     function serveNear(list) {
       const near = new Set(list);
@@ -164,7 +172,7 @@
       }
       return prints.get(path);
     };
-    const coversOf = row => row.films.slice(0, films ? 8 : 3).map(n => (films ? films[n][3] : data.covers[n])).filter(Boolean);
+    const coversOf = row => row.films.slice(0, 8).map(n => films[n]?.[3] || data.covers[n]).filter(Boolean);
     const POLE = 8;
     const signSize = s => { const w = Math.round(((wide.matches ? 52 : 46) + 10 * Math.min(1, Math.log10(s.row.films.length + 1) / 3)) * (s.row.index === selected ? 1.2 : 1)); return { w, h: Math.round(w * 1.5) }; };
     function signAt(s) {
@@ -312,11 +320,64 @@
     }
 
     /* ---------- 一覧 ---------- */
+    /* The strip closes with × or a swipe down and stays closed while the globe turns; a town, a search or the button at the foot
+       brings it back. */
+    let open = true;
+    function hideList() {
+      if (!map || !open) return;
+      open = false; stripKey = '';
+      $('#mapSheet').hidden = true; $('#mapList').hidden = false;
+      if (state.place !== null) { selected = null; state.place = null; remember(); }
+      queue();
+    }
+    /* The map now has the whole screen: the globe glides to its middle, while a close view keeps the ground where it is. */
+    function resettle() {
+      if (map.getZoom() < 4) { map.easeTo({ padding: padding(), duration: calm ? 0 : 300 }); return; }
+      const box = map.getContainer(), pad = padding();
+      map.jumpTo({ center: map.unproject([box.clientWidth / 2, (pad.top + box.clientHeight - pad.bottom) / 2]), padding: pad });
+    }
+    function shut() {
+      if (!map) { close(); return; }
+      if (state.film !== null) clearFilm();
+      hideList(); resettle();
+    }
+    /* The strip follows the finger down and closes when let go far enough or fast enough. Sideways moves scroll the films. */
+    function swipeDown() {
+      const box = $('#mapSheet');
+      let from = null, down = 0, moved = false;
+      box.addEventListener('pointerdown', e => { moved = false; if (map && e.isPrimary && e.pointerType !== 'mouse') { from = { x: e.clientX, y: e.clientY, at: e.timeStamp }; down = 0; } });
+      box.addEventListener('pointermove', e => {
+        if (!from) return;
+        const dy = e.clientY - from.y;
+        if (!moved) {
+          if (Math.hypot(e.clientX - from.x, dy) < 8) return;
+          if (dy <= Math.abs(e.clientX - from.x)) { from = null; return; }
+          moved = true; box.style.transition = 'none';
+          try { box.setPointerCapture(e.pointerId); } catch { /* the finger has already left */ }
+        }
+        down = Math.max(0, dy); box.style.transform = `translateY(${down}px)`;
+      });
+      const end = e => {
+        if (!from) return;
+        const speed = down / Math.max(1, e.timeStamp - from.at), leave = moved && e.type === 'pointerup' && (down > box.offsetHeight * 0.25 || down > 24 && speed > 0.5);
+        from = null;
+        if (!moved) return;
+        const done = () => { box.style.transition = ''; box.style.transform = ''; if (leave) shut(); };
+        if (calm) { done(); return; }
+        box.style.transition = 'transform .2s ease-out'; box.style.transform = leave ? 'translateY(100%)' : 'none'; setTimeout(done, 200);
+      };
+      box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+      box.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    }
+    function showList() {
+      if (state.film !== null) { openFilm(state.film); return; }
+      open = true; stripKey = ''; browse();
+    }
     function sheet(title, note, html) {
       const box = $('#mapSheet');
-      box.hidden = false; doc.body.classList.add('hasSheet');
+      box.hidden = false; open = true; $('#mapList').hidden = true;
       $('#sheetName').textContent = title; $('#sheetNote').textContent = note; $('#sheetNote').hidden = !note;
-      $('#sheetClose').hidden = state.place === null && state.film === null;
+      $('#sheetClose').hidden = !map && state.place === null && state.film === null;
       $('#sheetBody').innerHTML = html;
     }
     /* Every card says where its film is set; the place is a button that flies there. */
@@ -344,45 +405,53 @@
       strip = list; state.shown = 0;
       $('#sheetBody').innerHTML = `${before}<div class="mapFilms" id="mapFilms">${LEGAL}</div>`;
       const row = $('#mapFilms');
-      row.addEventListener('scroll', () => { if (row.scrollLeft + row.clientWidth * 2 > row.scrollWidth) more(); }, { passive: true });
+      row.addEventListener('scroll', () => { if (row.scrollLeft + row.clientWidth * 5 > row.scrollWidth) more(); }, { passive: true });
       more();
     }
-    function more() {
-      if (state.shown >= strip.length) return;
-      $('#mapFilms > .sheetLegal').insertAdjacentHTML('beforebegin', strip.slice(state.shown, state.shown + PAGE).map(card).join(''));
+    let adding = null;
+    async function more() {
+      if (state.shown >= strip.length || adding === strip) return;
+      const list = strip, next = list.slice(state.shown, state.shown + PAGE), late = next.some(n => !films[n]);
+      if (late) { adding = list; try { await need(next); } catch { return; } finally { if (adding === list) adding = null; } }
+      if (list !== strip || !$('#mapFilms')) return;
+      $('#mapFilms > .sheetLegal').insertAdjacentHTML('beforebegin', next.map(card).join(''));
       state.shown += PAGE; mountReviews();
     }
     /* With nothing chosen the strip lists films set in whatever part of the world is on screen, a few from each town. */
-    function browse() {
-      if (!map || !films || state.place !== null || state.film !== null) return;
+    async function browse() {
+      if (!map || !open || state.place !== null || state.film !== null) return;
       const floor = map.getContainer().clientHeight - covered();
       const rows = measure().list.filter(s => !s.country && s.bx > 0 && s.bx < map.getContainer().clientWidth && s.by > 56 && s.by < floor).map(s => s.row).sort((a, b) => signs.has(b.index) - signs.has(a.index) || b.films.length - a.films.length);
       inView = new Set(rows.map(r => r.index));
       const list = [], seen = new Set();
       for (let turn = 0; turn < 8 && list.length < 120; turn++) for (const r of rows) { const n = r.films[turn]; if (n !== undefined && !seen.has(n)) { seen.add(n); list.push(n); } }
       const key = list.join(); if (key === stripKey && $('#mapFilms')) return; stripKey = key;
+      // The strip on screen stays until the films of the new one are here.
+      try { await need(list.slice(0, PAGE)); } catch { if (stripKey === key) stripKey = ''; return; }
+      if (!open || stripKey !== key || state.place !== null || state.film !== null) return;
+      queue();
       const title = state.kind === 'seen' ? (english ? 'Films you have seen, set here' : 'いま見えている場所が舞台の鑑賞済み作品') : state.kind === 'want' ? (english ? 'Bookmarked films set here' : 'いま見えている場所が舞台のブックマーク') : (english ? 'Films set in this part of the map' : 'いま見えている場所が舞台の映画');
       sheet(title, '', list.length ? '' : `<p class="stripNone">${state.rows.length ? (english ? 'No films are set here. Move the map.' : 'この範囲が舞台の映画はありません。地図を動かしてください。') : T(state.kind === 'seen' ? '舞台が分かる鑑賞済みの作品はまだありません。' : '舞台が分かるブックマークはまだありません。')}</p>`);
       if (list.length) lay(list);
     }
     const remember = (key, value) => { const u = new URL(root.location.href); u.searchParams.delete('place'); u.searchParams.delete('film'); if (key) u.searchParams.set(key, value); root.history.replaceState(null, '', u); };
-    async function withFilms(title) {
-      if (films) return true;
+    async function withFilms(title, list) {
+      if (list.every(n => films[n])) return true;
       sheet(title, '', `<p>${T('読み込み中…')}</p>`);
-      try { await loadFilms(); return true; } catch { sheet(title, '', `<p>${T('作品を読み込めませんでした。通信を確認して、もう一度開いてください。')}</p>`); return false; }
+      try { await need(list); return true; } catch { sheet(title, '', `<p>${T('作品を読み込めませんでした。通信を確認して、もう一度開いてください。')}</p>`); return false; }
     }
     async function openPlace(index, move = true) {
       const place = data.places[index], name = placeName(place), title = english ? `Films set in ${name}` : `${name}が舞台の映画`;
       selected = index; state.place = index; stripKey = ''; queue();
-      if (!(await withFilms(title)) || state.place !== index) return;
       const list = (state.rows.find(r => r.index === index)?.films || place[5]);
+      if (!(await withFilms(title, list.slice(0, PAGE))) || state.place !== index) return;
       sheet(title, works(list.length) + (place[4] === COUNTRY ? (english ? ' (city unknown)' : '（街は不明）') : ''), '');
       lay(list);
       if (move) goTo(place);
       if (state.film === null) remember('place', place[0]);
     }
     async function openFilm(n) {
-      if (!(await withFilms(T('読み込み中…')))) return;
+      if (!(await withFilms(T('読み込み中…'), [n]))) return;
       const film = films[n], spots = placesOf(n), name = T(film[1]);
       state.film = n; state.place = null; selected = null; stripKey = '';
       $('#mapQuery').value = name; $('#mapClear').hidden = false;
@@ -419,30 +488,33 @@
       doc.querySelectorAll('#mapKinds button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kind === kind)));
       if (state.film !== null) clearFilm();
       if (kind !== 'all') { try { await loadFilms(); } catch { say(T('作品を読み込めませんでした。通信を確認して、もう一度開いてください。')); return; } }
-      close(); refresh(); stripKey = ''; browse();
+      open = true; close(); refresh(); stripKey = ''; browse();
       if (kind !== 'all' && state.rows.length && map) overview(state.rows.map(r => r.place));
     }
     function controls() {
+      if (english) $('#mapList').textContent = 'Show films';
       const input = $('#mapQuery');
       input.addEventListener('focus', () => loadFilms().catch(() => {}));
       input.addEventListener('input', async () => {
         const q = input.value; $('#mapClear').hidden = !q;
         if (!q.trim()) { hits([]); return; }
         try { await loadFilms(); } catch { /* places can still be found */ }
-        if (input.value === q) hits(search(q, data.places, films || [], 8, T), true);
+        if (input.value === q) hits(search(q, data.places, films, 8, T), true);
       });
       input.addEventListener('keydown', e => { if (e.key === 'Escape') hits([]); });
       $('#mapFind').addEventListener('submit', e => { e.preventDefault(); $('#mapHits button')?.click(); });
       $('#mapHits').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(b.dataset.kind, Number(b.dataset.index)); });
       $('#mapClear').addEventListener('click', () => { input.value = ''; $('#mapClear').hidden = true; hits([]); close(); });
       $('#mapKinds').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setKind(b.dataset.kind); });
-      $('#sheetClose').addEventListener('click', close);
+      $('#sheetClose').addEventListener('click', shut);
+      swipeDown();
+      $('#mapList').addEventListener('click', showList);
       $('#sheetBody').addEventListener('click', e => {
         const spot = e.target.closest('[data-spot]'), more = e.target.closest('[data-places]');
         if (spot) { selected = Number(spot.dataset.spot); queue(); goTo(data.places[selected]); }
         if (more) openFilm(Number(more.dataset.places));
       });
-      doc.addEventListener('keydown', e => { if (e.key === 'Escape' && (state.place !== null || state.film !== null) && !doc.querySelector('dialog[open]')) close(); });
+      doc.addEventListener('keydown', e => { if (e.key === 'Escape' && open && !doc.querySelector('dialog[open]')) $('#sheetClose').click(); });
       for (const name of ['cinelva-record-updated', 'cinelva-bookmarks-updated']) root.addEventListener(name, () => { if (state.kind !== 'all') { refresh(); stripKey = ''; browse(); } });
     }
 
@@ -483,14 +555,13 @@
         if (closest) openPlace(closest[1]);
       });
       main.dataset.ready = 'true';
-      if (!(await openWanted())) (root.requestIdleCallback || setTimeout)(() => loadFilms().then(() => { queue(); browse(); map.easeTo({ padding: padding(), duration: calm ? 0 : 400 }); }).catch(() => {}));
+      if (!(await openWanted())) { draw(); await browse(); map.easeTo({ padding: padding(), duration: calm ? 0 : 400 }); }
     }
     /* Links to one film or place: /movie-map?film=<TMDB id>, /movie-map?place=<name>. */
     async function openWanted() {
       const wanted = new URL(root.location.href).searchParams, film = Number(wanted.get('film')), place = wanted.get('place');
       if (film) {
-        try { await loadFilms(); } catch { return false; }
-        const n = films.findIndex(f => f[0] === film);
+        let n; try { n = await findFilm(film); } catch { return false; }
         if (n >= 0) openFilm(n);
         return n >= 0;
       }

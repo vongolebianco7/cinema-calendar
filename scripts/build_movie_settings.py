@@ -29,6 +29,8 @@ LATIN = re.compile(r'^[\x20-\x7e\u00a0-\u024f\u2010-\u2030\u2150-\u218f]+$')
 KANA = re.compile('[ぁ-ゖァ-ヺ]')
 POSTER = re.compile(r'(/[A-Za-z0-9_-]+\.(?:jpg|png|webp))$')
 SKIP_FILES = {'en-catalog.json', 'best10-en.json', 'tv.json', 'movie-map.json', 'movie-map-films.json', 'movie-map-extra.json'}
+# The films are stored by popularity in files of this many, so a visitor loads only what is on screen.
+PART = 3000
 
 COUNTRY, REGION, CITY = 0, 1, 2
 # Wikidata classes (P31).
@@ -52,6 +54,8 @@ KEPT_FORMER = {'Q15180', 'Q8733', 'Q28179', 'Q1747689', 'Q2277', 'Q34266', 'Q125
 REGION_ITEMS = {'Q23148', 'Q327', 'Q188736'}
 # Too wide or too loaded to stand for one spot: the Caribbean, Greater Tokyo as a region, the Empire of Japan.
 LEFT_OUT = {'Q664609', 'Q188712', 'Q328121'}
+# Categories about an age or an organisation, not a spot.
+LEFT_NAMES = {'江戸時代', '連邦捜査局', '北欧', '元', '殷', '西夏'}
 
 
 def sparql(query, attempts=5):
@@ -279,7 +283,9 @@ def read_place(item, row):
     types = {qid(t) for t in row['types'].split()}
     point = re.fullmatch(r'Point\((-?[\d.eE-]+) (-?[\d.eE-]+)\)', row['coord'] or '')
     name = NAMES.get(item) or re.sub(r'\s*[(（][^()（）]*[)）]$', '', row['ja'] or '')
-    if item in LEFT_OUT or FORMER_STATE in types and item not in KEPT_FORMER | REGION_ITEMS or not point or types & (TOO_WIDE_TYPES | FICTION_TYPES) and item not in CITY_ITEMS or not JA.search(name):
+    if re.fullmatch(r'\d+区', name) and (row['en'] or '').endswith('of Paris'):
+        name = 'パリ' + name
+    if item in LEFT_OUT or name in LEFT_NAMES or FORMER_STATE in types and item not in KEPT_FORMER | REGION_ITEMS or not point or types & (TOO_WIDE_TYPES | FICTION_TYPES) and item not in CITY_ITEMS or not JA.search(name):
         return None
     return {'name': name, 'en': row['en'] or name, 'lng': round(float(point[1]), 4), 'lat': round(float(point[2]), 4),
             'level': level_of(item, types), 'countries': {qid(c) for c in row['countries'].split()}}
@@ -318,7 +324,7 @@ def local_films(root):
                 walk(value)
 
     for path in sorted((root / 'data').rglob('*.json')):
-        if path.name not in SKIP_FILES:
+        if path.name not in SKIP_FILES and path.parent.name != 'movie-map-films':
             walk(json.loads(path.read_text(encoding='utf-8')))
     # Films nobody lists elsewhere on the site yet; collected from TMDB by fetch_movie_map_films.py.
     extra = root / 'data/movie-map-extra.json'
@@ -365,7 +371,7 @@ def build(source, films, min_votes):
     for film, place in source['pairs']:
         row = films.get(film)
         place = inside.get(place) or place
-        if row and (row['votes'] >= min_votes or JA.search(row['title']) and row['votes'] >= 3):
+        if row and (row['votes'] >= min_votes or JA.search(row['title']) and row['votes'] >= 1):
             settings.setdefault(film, []).append(SAME_AS.get(place, place))
     chosen = {f: narrow(items, places, source['parents']) for f, items in settings.items()}
     order = sorted((f for f, items in chosen.items() if items), key=lambda f: (-films[f]['votes'], int(f)))
@@ -403,7 +409,7 @@ def build(source, films, min_votes):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--min-votes', type=int, default=30)
+    parser.add_argument('--min-votes', type=int, default=5)
     parser.add_argument('--categories', help='a saved copy of the category listing')
     parser.add_argument('--wanted', help='write the TMDB ids that have a setting but no local title or poster')
     parser.add_argument('--cache', help='read or write the Wikidata answers here instead of asking again')
@@ -423,14 +429,19 @@ def main():
         Path(args.wanted).write_text(json.dumps([int(f) for f in wanted]) + '\n', encoding='utf-8')
         print('wanted from TMDB:', len(wanted))
     places, films = build(source, local, args.min_votes)
-    if len(places) < 1000 or len(films) < 5000:
+    if len(places) < 1000 or len(films) < 20000:
         raise SystemExit(f'Suspiciously small result ({len(places)} places, {len(films)} films); previous snapshot preserved')
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     # The pins need only a few posters for each place; the full film list loads after the map is up.
     pins = {'generated_at': stamp, 'source': 'Wikidata P840 (CC0); Wikipedia film setting categories (CC BY-SA 4.0)', 'fields': ['name', 'en', 'lat', 'lng', 'level', 'films'],
             'covers': {str(n): films[n][3] for r in places for n in r[5][:3]}, 'places': places}
-    detail = {'generated_at': stamp, 'source': 'TMDB', 'fields': ['id', 'title', 'year', 'poster', 'votes'], 'films': films}
-    for name, data in (('movie-map.json', pins), ('movie-map-films.json', detail)):
+    pins.update(count=len(films), part=PART)
+    folder = ROOT / 'data/movie-map-films'
+    folder.mkdir(exist_ok=True)
+    for old in folder.glob('*.json'):
+        old.unlink()
+    parts = {f'movie-map-films/{n // PART}.json': {'source': 'TMDB', 'fields': ['id', 'title', 'year', 'poster', 'votes'], 'films': films[n:n + PART]} for n in range(0, len(films), PART)}
+    for name, data in (('movie-map.json', pins), *parts.items()):
         (ROOT / 'data' / name).write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     print('wrote', len(places), 'places', len(films), 'films')
 

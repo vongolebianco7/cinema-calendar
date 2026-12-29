@@ -36,6 +36,22 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   assert.match(page.url(),/film=\d+/);
   assert.match(await page.locator('#sheetName').innerText(),/ローマの休日/);
   if(drawn)assert.deepEqual(await page.locator('.mapPin .pinName').allTextContents(),['ローマ']);
+  if(drawn){
+   await page.waitForTimeout(1800);
+   await page.locator('#sheetClose').click();assert.equal(await page.locator('#mapSheet').isVisible(),false,'x closes the list');
+   await page.locator('#mapList').click();await page.locator('.mapFilm').first().waitFor();
+   await page.mouse.move(195,200);await page.mouse.down();await page.mouse.move(120,210,{steps:6});await page.mouse.up();await page.waitForTimeout(800);
+   assert.equal(await page.locator('#mapSheet').isVisible(),true,'the list stays while the globe turns');
+   const swipe=by=>page.evaluate(async by=>{
+    const box=document.querySelector('#mapSheet'),r=box.getBoundingClientRect(),send=(type,y)=>box.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:7,pointerType:'touch',isPrimary:true,clientX:100,clientY:r.top+20+y}));
+    send('pointerdown',0);for(let k=1;k<=8;k++){send('pointermove',by*k/8);await new Promise(d=>setTimeout(d,40))}send('pointerup',by);await new Promise(d=>setTimeout(d,500));
+   },by);
+   await swipe(30);assert.equal(await page.locator('#mapSheet').isVisible(),true,'a short pull springs back');
+   await swipe(200);assert.equal(await page.locator('#mapSheet').isVisible(),false,'a swipe down closes the list');
+   await page.mouse.move(195,300);await page.mouse.down();await page.mouse.move(150,305,{steps:6});await page.mouse.up();await page.waitForTimeout(800);
+   assert.equal(await page.locator('#mapSheet').isVisible(),false,'it stays closed while the globe turns');
+   await page.locator('#mapQuery').fill('ローマの休日');await page.locator('#mapHits button').first().click();await page.locator('.sheetPlaces button',{hasText:'ローマ'}).waitFor();
+  }
   await page.reload();await page.locator('.sheetPlaces button',{hasText:'ローマ'}).waitFor({timeout:60000});
   assert.deepEqual(errors,[]);
   console.log(`${name}: movie map passed at 390px (${drawn?'globe':'list fallback, no WebGL here'})`);

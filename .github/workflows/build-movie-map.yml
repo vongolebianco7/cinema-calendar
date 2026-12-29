@@ -1,8 +1,13 @@
 name: Build movie settings map
 on:
   workflow_dispatch:
+    inputs:
+      settings_run:
+        description: 'Run id whose collected settings are used again instead of asking Wikipedia'
+        required: false
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: movie-map
   cancel-in-progress: false
@@ -19,6 +24,14 @@ jobs:
         run: |
           python scripts/check_sources.py
           python -m py_compile scripts/build_movie_settings.py
+      - name: Reuse collected settings
+        if: inputs.settings_run
+        uses: actions/download-artifact@v4
+        with:
+          name: settings
+          path: ${{ runner.temp }}
+          run-id: ${{ inputs.settings_run }}
+          github-token: ${{ github.token }}
       - name: Collect settings from Wikidata and Wikipedia
         run: python scripts/build_movie_settings.py --cache "$RUNNER_TEMP/settings.json" --wanted "$RUNNER_TEMP/wanted.json"
       - name: Keep the collected settings
@@ -38,12 +51,14 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: movie-map
-          path: data/movie-map*.json
+          path: |
+            data/movie-map*.json
+            data/movie-map-films/
       - name: Commit the snapshot to the selected branch
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/movie-map.json data/movie-map-films.json data/movie-map-extra.json
+          git add -A data/movie-map.json data/movie-map-films data/movie-map-extra.json
           if git diff --cached --quiet; then echo 'No change'; exit 0; fi
           git commit -m 'Refresh movie settings map'
           for attempt in 1 2 3 4 5; do

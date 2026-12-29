@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const {angle,globe,horizon,declutter,visiblePlaces,search}=require('../js/cinelva-movie-map.js');
-const map=JSON.parse(fs.readFileSync('data/movie-map.json','utf8')),{films}=JSON.parse(fs.readFileSync('data/movie-map-films.json','utf8'));
+const map=JSON.parse(fs.readFileSync('data/movie-map.json','utf8')),films=Array.from({length:Math.ceil(map.count/map.part)},(_,k)=>JSON.parse(fs.readFileSync(`data/movie-map-films/${k}.json`,'utf8')).films).flat();
 
 test('every pin has a Japanese name, a real position and films that exist',()=>{
  assert.ok(map.places.length>1000);

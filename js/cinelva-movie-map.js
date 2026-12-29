@@ -593,7 +593,7 @@
       try { data = await json('data/movie-map.json'); } catch { say(T('地図を読み込めませんでした。通信を確認して、もう一度開いてください。')); return; }
       controls(); refresh(); say(T('読み込み中…'));
       try {
-        const [module, base, near] = await Promise.all([import(at('js/vendor/maplibre/maplibre-gl.mjs')), json('assets/map/world-base.json?v=20261229b'), json(`${TILES}near.json?v=20261229b`)]);
+        const [module, base, near] = await Promise.all([import(at('js/vendor/maplibre/maplibre-gl.mjs')), json('assets/map/world-base.json?v=20261229b'), json(`${TILES}near.json?v=20261229c`)]);
         lib = module; serveNear(near);
         const small = !wide.matches;
         map = new lib.Map({ container: $('#mapCanvas'), style: style(base), center: [128, 30], zoom: small ? 1.2 : 2, minZoom: 0.8, maxZoom: 9, attributionControl: false,

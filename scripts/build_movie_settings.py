@@ -297,6 +297,11 @@ def read_place(item, row):
             'level': level_of(item, types), 'countries': {qid(c) for c in row['countries'].split()}}
 
 
+# Wrestling and fight nights are filed as films; overviews that were read wrongly.
+SHOWS = re.compile(r'\b(?:NJPW|WWE|WWF|WCW|UFC|TNA|ROH|AEW|ECW|WrestleMania|SummerSlam|Royal Rumble|Wrestle Kingdom)\b')
+MISREAD = {'1152243', '1310292', '1827626', '73463', '1507302', '477391', '723612'}
+
+
 def container(item, source, places):
     """The smallest shown city or region around a place that has no Japanese name of its own."""
     row = source['info'].get(item)
@@ -376,6 +381,8 @@ def build(source, films, min_votes):
     settings = {}
     for film, place in source['pairs']:
         row = films.get(film)
+        if row and SHOWS.search(row['title']) or film in MISREAD:
+            continue
         place = inside.get(place) or place
         if row and (row['votes'] >= min_votes or JA.search(row['title'])):
             settings.setdefault(film, []).append(SAME_AS.get(place, place))

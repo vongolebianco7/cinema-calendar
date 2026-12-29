@@ -9,7 +9,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,8 +19,15 @@ jobs:
         run: |
           python scripts/check_sources.py
           python -m py_compile scripts/build_movie_settings.py
-      - name: Collect settings from Wikidata and Japanese Wikipedia
+      - name: Collect settings from Wikidata and Wikipedia
         run: python scripts/build_movie_settings.py --cache "$RUNNER_TEMP/settings.json" --wanted "$RUNNER_TEMP/wanted.json"
+      - name: Keep the collected settings
+        uses: actions/upload-artifact@v4
+        with:
+          name: settings
+          path: |
+            ${{ runner.temp }}/settings.json
+            ${{ runner.temp }}/wanted.json
       - name: Fetch missing titles and posters through the approved TMDB API
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}

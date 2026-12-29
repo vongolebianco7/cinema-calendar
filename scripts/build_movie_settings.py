@@ -1,10 +1,12 @@
-"""Build the story-setting map (data/movie-map*.json) from Wikidata, Japanese Wikipedia and the local film data.
+"""Build the story-setting map (data/movie-map*.json) from Wikidata, Wikipedia and the local film data.
 
-Two sources say where a story takes place (not where it was filmed): Wikidata's "narrative location" (P840, CC0)
-and the Japanese Wikipedia categories "◯◯を舞台とした映画作品" (CC BY-SA 4.0). Only the fact
+Two kinds of source say where a story takes place (not where it was filmed): Wikidata's "narrative location" (P840, CC0)
+and Wikipedia's categories: "◯◯を舞台とした映画作品" in Japanese, "Films set in ◯◯" in English and the same
+categories in the languages linked to them (CC BY-SA 4.0). Only the fact
 "film X is listed under place Y" is taken from Wikipedia, never article text. See COMPLIANCE.md.
 Nothing is guessed. Fictional places, other planets, continents and oceans are left out, and a film that
-is only recorded as "Japan" stays a country-level entry instead of getting an exact-looking pin.
+is only recorded as "Japan" stays a country-level entry instead of getting an exact-looking pin. A town without a
+Japanese name is shown as the city or region that contains it.
 On any failure the previous snapshot is kept: files are written only after everything succeeded.
 """
 import argparse
@@ -141,11 +143,111 @@ def resolve_listed(settings):
     return sorted({(films[t], places[alias.get(n, n)]) for t, n in settings if films.get(t, '').isdigit() and alias.get(n, n) in places})
 
 
+# The official MediaWiki API, one request at a time, with maxlag, as its etiquette asks.
+SET_IN = re.compile(r'^Category:(?:[A-Z][\w-]+ )?[Ff]ilms set (?:in|on|at) (?:the )?(.+)$')
+NOT_PLACES = re.compile(r'\b(?:by|\d{3,4}s?|century|centuries|BC|decades?|future|past)\b')
+OTHER_WIKIS = ('fr', 'it', 'es', 'de', 'ko', 'pt', 'ru')
+
+
+def wiki(language, **params):
+    """Every page of one API answer, continuation included."""
+    params = {'action': 'query', 'format': 'json', 'formatversion': '2', 'maxlag': '5', **params}
+    more = {}
+    while True:
+        for attempt in range(7):
+            try:
+                request = urllib.request.Request(f'https://{language}.wikipedia.org/w/api.php', urllib.parse.urlencode({**params, **more}).encode(), {'User-Agent': AGENT})
+                with urllib.request.urlopen(request, timeout=60) as response:
+                    answer = json.load(response)
+                if 'error' in answer:
+                    raise RuntimeError(answer['error'].get('code'))
+                break
+            except Exception as error:
+                print('retry', language, repr(error)[:100], flush=True)
+                time.sleep(5 * (attempt + 1))
+        else:
+            raise SystemExit(f'{language}.wikipedia.org did not answer; previous snapshot preserved')
+        time.sleep(.1)
+        yield answer.get('query', {})
+        if 'continue' not in answer:
+            return
+        more = answer['continue']
+
+
+def items_of(language, titles):
+    """{title as asked: Wikidata item}, redirects followed."""
+    found, titles = {}, sorted(titles)
+    for start in range(0, len(titles), 50):
+        asked = titles[start:start + 50]
+        moved, items = {}, {}
+        for part in wiki(language, titles='|'.join(asked), redirects='1', prop='pageprops', ppprop='wikibase_item'):
+            moved.update({m['from']: m['to'] for kind in ('normalized', 'redirects') for m in part.get(kind, ())})
+            items.update({p['title']: p['pageprops']['wikibase_item'] for p in part.get('pages', ()) if p.get('pageprops', {}).get('wikibase_item')})
+        for title in asked:
+            end = title
+            for _ in range(4):
+                end = moved.get(end, end)
+            if end in items:
+                found[title] = items[end]
+    return found
+
+
+def members_of(language, categories):
+    """[(film item, place item)] for {category: place}."""
+    found = set()
+    for n, (category, place) in enumerate(sorted(categories.items())):
+        for part in wiki(language, generator='categorymembers', gcmtitle=category, gcmtype='page', gcmnamespace='0', gcmlimit='500', prop='pageprops', ppprop='wikibase_item'):
+            found |= {(p['pageprops']['wikibase_item'], place) for p in part.get('pages', ()) if p.get('pageprops', {}).get('wikibase_item')}
+        if n % 1000 == 0:
+            print(language, n, 'of', len(categories), 'categories,', len(found), 'rows', flush=True)
+    return found
+
+
+def fetch_wikipedias():
+    """[(tmdb id, place item)] from "Films set in ◯◯" in English and the matching categories of other languages."""
+    names = {c['category'] for start in ('in ', 'on ', 'at ') for part in wiki('en', list='allcategories', acprefix='Films set ' + start, acmin='1', aclimit='500') for c in part['allcategories']}
+    places = {}
+    for name in names:
+        match = SET_IN.match('Category:' + name)
+        if match and not NOT_PLACES.search(match[1]):
+            places['Category:' + name] = match[1][0].upper() + match[1][1:]
+    where = items_of('en', set(places.values()))
+    on_earth = set()
+    ids = sorted(set(where.values()))
+    for start in range(0, len(ids), 300):
+        on_earth |= {qid(r['p']) for r in sparql('SELECT DISTINCT ?p WHERE { VALUES ?p { ' + ' '.join('wd:' + i for i in ids[start:start + 300]) + ' } ?p wdt:P625 ?c }')}
+        time.sleep(1.5)
+    english = {c: where[n] for c, n in places.items() if where.get(n) in on_earth}
+    print('English categories:', len(names), 'read as places:', len(places), 'on the map:', len(english), flush=True)
+    linked, others = items_of('en', set(english)), {}
+    by_item = {item: english[c] for c, item in linked.items()}
+    ids = sorted(by_item)
+    for start in range(0, len(ids), 200):
+        values = ' '.join('wd:' + i for i in ids[start:start + 200])
+        sites = ' '.join(f'<https://{x}.wikipedia.org/>' for x in OTHER_WIKIS)
+        for r in sparql(f'SELECT ?c ?n ?s WHERE {{ VALUES ?c {{ {values} }} VALUES ?s {{ {sites} }} ?page schema:about ?c; schema:isPartOf ?s; schema:name ?n }}'):
+            others.setdefault(r['s'].split('//')[1].split('.')[0], {})[r['n']] = by_item[qid(r['c'])]
+        time.sleep(1.5)
+    print('other languages:', {k: len(v) for k, v in others.items()}, flush=True)
+    # One wiki after the other: the API etiquette asks for requests in series.
+    rows = set().union(*(members_of(*x) for x in [('en', english), *sorted(others.items())]))
+    films, ids = {}, sorted({f for f, _ in rows})
+    for start in range(0, len(ids), 400):
+        for r in sparql('SELECT ?i ?t WHERE { VALUES ?i { ' + ' '.join('wd:' + i for i in ids[start:start + 400]) + ' } ?i wdt:P4947 ?t }'):
+            if r['t'].isdigit():
+                films.setdefault(qid(r['i']), r['t'])
+        time.sleep(1)
+    print('Wikipedia rows:', len(rows), 'articles:', len(ids), 'with a TMDB id:', len(films), flush=True)
+    return sorted({(films[f], p) for f, p in rows if f in films})
+
+
 def fetch(categories=None):
     rows = sparql('SELECT ?tmdb ?place WHERE { ?item wdt:P4947 ?tmdb; wdt:P840 ?place }')
     pairs = sorted({(r['tmdb'], qid(r['place'])) for r in rows if '/entity/Q' in r['place'] and r['tmdb'].isdigit()})
     listed = resolve_listed(listed_settings(categories or fetch_categories()))
-    pairs = sorted(set(pairs) | set(listed))
+    known = len({f for f, _ in pairs + listed})
+    pairs = sorted(set(pairs) | set(listed) | set(fetch_wikipedias()))
+    print('films with a setting:', known, '->', len({f for f, _ in pairs}), flush=True)
     ids = sorted({p for _, p in pairs})
     info, parents = {}, {}
     for start in range(0, len(ids), 400):
@@ -181,6 +283,16 @@ def read_place(item, row):
         return None
     return {'name': name, 'en': row['en'] or name, 'lng': round(float(point[1]), 4), 'lat': round(float(point[2]), 4),
             'level': level_of(item, types), 'countries': {qid(c) for c in row['countries'].split()}}
+
+
+def container(item, source, places):
+    """The smallest shown city or region around a place that has no Japanese name of its own."""
+    row = source['info'].get(item)
+    if not row or item in LEFT_OUT or JA.search(row['ja'] or '') or {qid(t) for t in row['types'].split()} & (TOO_WIDE_TYPES | FICTION_TYPES | {FORMER_STATE}):
+        return None
+    around = [a for a in source['parents'].get(item, ()) if a in places] or [qid(c) for c in row['countries'].split() if qid(c) in places]
+    # The one that lies inside the others.
+    return min(around, key=lambda a: (-places[a]['level'], -len(source['parents'].get(a, ())), a), default=None)
 
 
 def local_films(root):
@@ -248,9 +360,11 @@ def build(source, films, min_votes):
             city = next((places[a]['name'] for a in source['parents'].get(item, ()) if a in places and places[a]['name'].endswith('市')), '') or \
                 ('東京都' if 'Q1490' in source['parents'].get(item, ()) else '')
             p['name'] = city + p['name']
+    inside = {i: container(i, source, places) for i in source['info'] if i not in places}
     settings = {}
     for film, place in source['pairs']:
         row = films.get(film)
+        place = inside.get(place) or place
         if row and (row['votes'] >= min_votes or JA.search(row['title']) and row['votes'] >= 3):
             settings.setdefault(film, []).append(SAME_AS.get(place, place))
     chosen = {f: narrow(items, places, source['parents']) for f, items in settings.items()}
@@ -303,7 +417,8 @@ def main():
             cache.write_text(json.dumps(source, ensure_ascii=False), encoding='utf-8')
     local = local_films(ROOT)
     if args.wanted:
-        usable = {i for i, r in source['info'].items() if read_place(i, r)}
+        places = {i: p for i, p in ((i, read_place(i, r)) for i, r in source['info'].items()) if p}
+        usable = set(places) | {i for i in source['info'] if i not in places and container(i, source, places)}
         wanted = sorted({f for f, p in source['pairs'] if SAME_AS.get(p, p) in usable} - set(local), key=int)
         Path(args.wanted).write_text(json.dumps([int(f) for f in wanted]) + '\n', encoding='utf-8')
         print('wanted from TMDB:', len(wanted))
@@ -312,7 +427,7 @@ def main():
         raise SystemExit(f'Suspiciously small result ({len(places)} places, {len(films)} films); previous snapshot preserved')
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     # The pins need only a few posters for each place; the full film list loads after the map is up.
-    pins = {'generated_at': stamp, 'source': 'Wikidata P840 (CC0); Japanese Wikipedia film setting categories (CC BY-SA 4.0)', 'fields': ['name', 'en', 'lat', 'lng', 'level', 'films'],
+    pins = {'generated_at': stamp, 'source': 'Wikidata P840 (CC0); Wikipedia film setting categories (CC BY-SA 4.0)', 'fields': ['name', 'en', 'lat', 'lng', 'level', 'films'],
             'covers': {str(n): films[n][3] for r in places for n in r[5][:3]}, 'places': places}
     detail = {'generated_at': stamp, 'source': 'TMDB', 'fields': ['id', 'title', 'year', 'poster', 'votes'], 'films': films}
     for name, data in (('movie-map.json', pins), ('movie-map-films.json', detail)):

@@ -197,10 +197,10 @@
       "generated_at_field": "generated_at",
       "max_age_hours": 8760,
       "freshness_enforced": false,
-      "source": "Wikidata narrative location (P840), CC0; Japanese Wikipedia film setting categories, CC BY-SA 4.0",
+      "source": "Wikidata narrative location (P840), CC0; Wikipedia film setting categories (ja, en, fr, it, es, de, ko, pt, ru), CC BY-SA 4.0",
       "source_url": "https://www.wikidata.org/wiki/Property:P840",
-      "acquisition": "manual workflow; Wikidata Query Service, sequential requests",
-      "coverage": "films in the local catalogue whose story setting is recorded in Wikidata with coordinates; not every film",
+      "acquisition": "manual workflow; Wikidata Query Service and MediaWiki API, sequential requests",
+      "coverage": "films in the local catalogue whose story setting is recorded in Wikidata or Wikipedia categories with coordinates; not every film",
       "workflow": ".github/workflows/build-movie-map.yml",
       "trigger": "manual",
       "ui_routes": [

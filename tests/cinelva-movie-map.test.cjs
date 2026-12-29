@@ -45,7 +45,7 @@ test('wards that exist in several cities say which city',()=>{
 });
 test('Wikipedia and NASA are credited',()=>{
  const html=fs.readFileSync('credits.html','utf8');
- assert.match(html,/ウィキペディア日本語版[\s\S]*creativecommons\.org\/licenses\/by-sa\/4\.0/);assert.match(html,/NASA Blue Marble/);
+ assert.match(html,/ウィキペディア（日本語・英語[\s\S]*creativecommons\.org\/licenses\/by-sa\/4\.0/);assert.match(html,/NASA Blue Marble/);
 });
 test('towns on the far side of the Earth are hidden at every zoom',()=>{
  const at=name=>map.places.find(p=>p[0]===name),tokyo=at('東京'),rio=at('リオデジャネイロ'),kamakura=at('鎌倉市');

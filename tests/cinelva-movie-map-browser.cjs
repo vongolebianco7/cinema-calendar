@@ -17,12 +17,12 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   const drawn=await page.locator('#movieMap[data-ready]').count()===1;
   if(name==='chromium')assert.ok(drawn,'the globe draws');
   if(drawn){
-   // The drawn sea is blue; plain land under it is not. Proves the globe reaches the screen in this engine.
+   // Blue is also the colour behind the photo, so land has to show as well: that proves the tiles reach the screen.
    await page.waitForTimeout(3000);
    const shot=(await page.screenshot({path:process.env.CINELVA_SHOT})).toString('base64');
-   const blue=await page.evaluate(async data=>{const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();const c=document.createElement('canvas');c.width=image.width;c.height=image.height;const g=c.getContext('2d');g.drawImage(image,0,0);const d=g.getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i+2]>d[i]+40)n++;return n/(d.length/4)},shot);
-   console.log(name,'blue share',blue.toFixed(3));
-   assert.ok(blue>.1,'the globe is on screen, blue share '+blue);
+   const [blue,land]=await page.evaluate(async data=>{const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();const c=document.createElement('canvas');c.width=image.width;c.height=image.height;const g=c.getContext('2d');g.drawImage(image,0,0);const d=g.getImageData(0,0,c.width,c.height).data;let n=0,m=0;for(let i=0;i<d.length;i+=4){if(d[i+2]>d[i]+40)n++;if(d[i+1]>d[i+2]+25&&d[i]>d[i+2]+10)m++}return [n/(d.length/4),m/(d.length/4)]},shot);
+   console.log(name,'blue share',blue.toFixed(3),'land share',land.toFixed(3));
+   assert.ok(blue>.1,'the globe is on screen, blue share '+blue);assert.ok(land>.02,'the photo of the land is on screen, share '+land);
    assert.match(await page.locator('#sheetName').innerText(),/舞台の映画/);assert.match(await page.locator('.filmPlaces').first().innerText(),/^舞台 /);
    const pin=page.locator('.mapPin[aria-label^="東京 "]');await pin.waitFor();await pin.press('Enter');
    assert.equal(await page.locator('#sheetName').innerText(),'東京が舞台の映画');

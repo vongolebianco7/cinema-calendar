@@ -7,7 +7,7 @@ APPROVED_AUTOMATED_SOURCES = {
     "tmdb",
     "justwatch_via_tmdb",
     "wikidata",
-    "wikipedia_ja_setting_categories",
+    "wikipedia_setting_categories",
     "syoboi_calendar",
     "official_event_page_change_watch",
 }

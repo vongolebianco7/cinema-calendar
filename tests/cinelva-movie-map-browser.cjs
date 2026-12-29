@@ -17,22 +17,24 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   const drawn=await page.locator('#movieMap[data-ready]').count()===1;
   if(name==='chromium')assert.ok(drawn,'the globe draws');
   if(drawn){
-   // The photographed sea is strongly blue; the drawn map under it is not. Proves the tiles reach the screen in this engine.
+   // The drawn sea is blue; plain land under it is not. Proves the globe reaches the screen in this engine.
    await page.waitForTimeout(3000);
    const shot=(await page.screenshot({path:process.env.CINELVA_SHOT})).toString('base64');
    const blue=await page.evaluate(async data=>{const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();const c=document.createElement('canvas');c.width=image.width;c.height=image.height;const g=c.getContext('2d');g.drawImage(image,0,0);const d=g.getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i+2]>d[i]+40)n++;return n/(d.length/4)},shot);
    console.log(name,'blue share',blue.toFixed(3));
-   assert.ok(blue>.1,'the photographed globe is on screen, blue share '+blue);
+   assert.ok(blue>.1,'the globe is on screen, blue share '+blue);
+   assert.match(await page.locator('#sheetName').innerText(),/舞台の映画/);assert.match(await page.locator('.filmPlaces').first().innerText(),/^舞台 /);
    const pin=page.locator('.mapPin[aria-label^="東京 "]');await pin.waitFor();await pin.press('Enter');
-   assert.equal(await page.locator('#sheetName').innerText(),'東京');
+   assert.equal(await page.locator('#sheetName').innerText(),'東京が舞台の映画');
   }else await page.locator('[data-list]',{hasText:'東京'}).click();
   await page.locator('.mapFilm .cinelva-rate-button').first().waitFor();
   assert.equal(await page.locator('.mapFilm').count(),30);
+  await page.locator('#mapFilms').evaluate(row=>{row.scrollLeft=row.scrollWidth});await page.waitForFunction(()=>document.querySelectorAll('.mapFilm').length===60);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390,'no sideways overflow');
   await page.locator('#mapQuery').fill('ローマの休日');await page.locator('#mapHits button').first().click();
   await page.locator('.sheetPlaces button',{hasText:'ローマ'}).waitFor();
   assert.match(page.url(),/film=\d+/);
-  await page.locator('#thScreen .thPoster').first().waitFor();
+  assert.match(await page.locator('#sheetName').innerText(),/ローマの休日/);
   if(drawn)assert.deepEqual(await page.locator('.mapPin .pinName').allTextContents(),['ローマ']);
   await page.reload();await page.locator('.sheetPlaces button',{hasText:'ローマ'}).waitFor({timeout:60000});
   assert.deepEqual(errors,[]);

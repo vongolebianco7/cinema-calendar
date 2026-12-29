@@ -13,6 +13,8 @@ await mockBackendApi(context);
 const page=await context.newPage();
 const errors=[];
 page.on('pageerror',error=>errors.push(error.stack||error.message));
+// The map page fills its film strip after load; leaving mid-request makes WebKit report the cancelled request as an error.
+const settled=file=>file==='movie-map.html'?page.waitForLoadState('networkidle',{timeout:20000}).catch(()=>{}):null;
 fs.mkdirSync('artifacts/mobile-smoke',{recursive:true});
 try {
  for (const prefix of ['']) for (const file of pages) {
@@ -42,6 +44,7 @@ try {
   await page.emulateMedia({colorScheme:'light'});
   await select.selectOption('dark');
   assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+  await settled(file);
   await page.reload({waitUntil:'domcontentloaded'});
   assert.equal(await page.locator('html').getAttribute('data-theme'),'dark',prefix+file+' reload persistence');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)<=2,prefix+file+' dark overflow');
@@ -51,6 +54,7 @@ try {
   await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
   await page.emulateMedia({colorScheme:'light'});
   await page.waitForFunction(()=>document.documentElement.dataset.theme==='light');
+  await settled(file);
   if(['index.html','my-cinemap.html','discover.html'].includes(file)&&!prefix) {
    if(await menu.count())await page.locator('#gDrawerClose').click();
    await page.screenshot({path:`artifacts/mobile-smoke/${name}-theme-light-${file}.png`,fullPage:true});

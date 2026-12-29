@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T01:52:58.499410+00:00",
+  "generated_at": "2026-12-29T05:06:05.871925+00:00",
   "refresh_policy": {
     "near_term": [
       "2026-11-29",
@@ -1111,6 +1111,44 @@
         "ドラマ"
       ],
       "overview_checked_at": "2026-12-26T21:52:05.510874+00:00"
+    },
+    {
+      "id": 1220515,
+      "title": "旅の終わりのたからもの",
+      "original_title": "Treasure",
+      "date": "2026-01-16",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/iZWgDOg6Oc6kDkJSAJCttfh8dpq.jpg",
+      "score": 6.375,
+      "votes": 48,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1220515",
+      "director": "Julia von Heinz",
+      "director_id": 66936,
+      "cast": [
+        "レナ・ダナム",
+        "スティーヴン・フライ",
+        "Zbigniew Zamachowski",
+        "Iwona Bielska"
+      ],
+      "countries": [
+        "France",
+        "Germany",
+        "United States",
+        "Poland",
+        "Hungary",
+        "Belgium"
+      ],
+      "runtime": 111,
+      "genres": [
+        "ドラマ",
+        "コメディ"
+      ],
+      "keywords": [],
+      "checked_at": "2026-12-29T04:40:17.661370+00:00",
+      "manual_source": "https://eiga.com/movie/104595/",
+      "overview_checked_at": "2026-12-29T04:43:28.890760+00:00"
     },
     {
       "id": 1047001,
@@ -25881,7 +25919,7 @@
       "countries": [
         "Japan"
       ],
-      "runtime": 0,
+      "runtime": 99,
       "genres": [
         "ドラマ",
         "ロマンス"

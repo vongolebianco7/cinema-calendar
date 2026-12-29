@@ -1,6 +1,6 @@
 /* 映画の舞台マップ (/movie-map). Colours follow the theme; sizes follow docs/design-system.md. */
-:root{--mm-water:#101418;--mm-pin:#f2f2f2;--mm-shade:0 1px 4px rgba(0,0,0,.45)}
-html[data-theme="light"]{--mm-water:#d3dce3;--mm-pin:#ffffff;--mm-shade:0 1px 4px rgba(28,29,31,.28)}
+:root{--mm-shade:0 1px 4px rgba(0,0,0,.45)}
+html[data-theme="light"]{--mm-shade:0 1px 4px rgba(28,29,31,.28)}
 html body.mapPage{margin:0;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
 .mapPage .gTop{flex:none;width:100%}
 .mapPage main.mapMain{position:relative;flex:1;min-height:0;width:100%;max-width:none;margin:0;padding:0;overflow:hidden;background:var(--bg)}
@@ -45,66 +45,40 @@ html body .mapPin:not(#_){display:block;width:44px;height:44px;padding:0;border:
 .mapPin .pinName{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .mapPin:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:8px}
 
-/* 小さな映画館: 明るい画面でも客席は暗い */
-.theater{position:relative;overflow:hidden;margin:-12px -16px 16px;padding:20px 16px 64px;background:#07080a;isolation:isolate}
-.thGlow{position:absolute;z-index:-1;inset:-20% -10%;background-position:center;background-size:cover;filter:blur(40px) saturate(1.3);opacity:.42;transition:background-image .7s;-webkit-mask-image:radial-gradient(closest-side,#000 40%,transparent);mask-image:radial-gradient(closest-side,#000 40%,transparent)}
-.thScreen{position:relative;display:block;width:min(100%,360px);margin:0 auto;aspect-ratio:1.9;border-radius:4px;background:#000;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 0 40px rgba(255,255,255,.12);perspective:900px}
-.thFrame{position:absolute;inset:0;overflow:hidden;border-radius:4px;background:#000;display:flex;align-items:center;gap:16px;padding:12px 16px;color:#fff}
-.thBack{position:absolute;inset:-16px;background-position:center 30%;background-size:cover;filter:blur(12px) brightness(.6) saturate(1.2)}
-.thPoster{position:relative;flex:0 0 31%;aspect-ratio:2/3;background:#15171b center/cover;border-radius:2px;box-shadow:0 4px 16px rgba(0,0,0,.5)}
-.thText{position:relative;min-width:0;display:grid;gap:4px}
-.thText b{font-size:17px;font-weight:700;line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;overflow-wrap:anywhere;text-shadow:0 1px 4px rgba(0,0,0,.6)}
-.thText small{font-size:13px;color:rgba(255,255,255,.8)}
-.theater::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:96px;background:linear-gradient(transparent,rgba(0,0,0,.8))}
-.thSeats{position:absolute;left:0;right:0;bottom:0;width:100%;height:72px;overflow:visible;pointer-events:none}
-.thSeats .back{fill:url(#thRow1)}
-.thSeats .front{fill:url(#thRow2)}
-.thSeats .who{fill:url(#thWho)}
-html body .thTurn:not(#_){position:absolute;top:50%;width:44px;height:64px;margin-top:-40px;border:0!important;background:transparent!important;color:#fff!important;font-size:28px;line-height:1;text-shadow:0 0 4px #000}
-.thPrev{left:0}.thNext{right:0}
-.pgHalf,.pgFace{position:absolute;inset:0}
-.pgLeft{clip-path:inset(0 50% 0 0)}
-.pgRight{clip-path:inset(0 0 0 50%)}
-.pgLeaf{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
-.pgFace{-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.pgBack{transform:rotateY(180deg)}
-.pgFace i{position:absolute;inset:0;background:linear-gradient(90deg,#000 20%,transparent 50%,#000 80%);opacity:0}
-.pgShade{position:absolute;inset:0;background:linear-gradient(90deg,transparent 50%,rgba(0,0,0,.8) 50%,transparent 96%);opacity:0}
-
-/* 場所・作品の一覧 */
-.mapSheet{position:absolute;z-index:5;left:0;right:0;bottom:0;height:60%;display:flex;flex-direction:column;background:var(--bg);color:var(--text);border-top:1px solid var(--line);border-radius:16px 16px 0 0;transform:translateY(0);transition:transform .24s ease;box-shadow:0 -4px 16px rgba(0,0,0,.24)}
+/* 地図の下に置く、横に送る作品の列 */
+.mapSheet{position:absolute;z-index:5;left:0;right:0;bottom:0;display:flex;flex-direction:column;background:var(--bg);color:var(--text);border-radius:16px 16px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.2)}
 .mapSheet[hidden]{display:none}
-.sheetHead{flex:none;display:flex;align-items:flex-start;gap:8px;padding:12px 4px 8px 16px;border-bottom:1px solid var(--line)}
-.sheetTitle{flex:1;min-width:0;padding-top:4px}
-.sheetTitle h2{margin:0;font-size:20px;line-height:1.35;overflow-wrap:anywhere}
-.sheetTitle p{margin:4px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+.sheetHead{flex:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 4px 0 16px}
+.sheetTitle{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px}
+.sheetTitle h2{margin:0;min-width:0;font-size:17px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheetTitle p{flex:none;margin:0;color:var(--muted);font-size:13px;line-height:1.5}
 html body .sheetClose:not(#_){flex:none;width:44px;height:44px;border:0!important;background:transparent!important;color:var(--text)!important;font-size:22px;line-height:1}
-.sheetBody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px 24px}
-.sheetLegal{flex:none;margin:0;padding:4px 16px max(4px,env(safe-area-inset-bottom));border-top:1px solid var(--line);color:var(--muted);font-size:11px;line-height:1.5}
-.sheetPlaces{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
-html body .sheetPlaces button:not(#_){min-height:44px;padding:0 16px;border:1px solid var(--line)!important;border-radius:8px;background:var(--panel)!important;color:var(--text)!important;font:inherit;font-size:15px}
-.mapFilms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px;align-items:stretch}
-.mapFilm{display:flex;flex-direction:column;min-width:0}
-.mapFilm a{display:block;color:inherit;text-decoration:none}
-.mapFilm .filmArt{display:grid;place-items:center;width:100%;aspect-ratio:2/3;overflow:hidden;border-radius:4px;background:var(--panel2,#1a1c20);color:var(--muted);font-size:12px;text-align:center}
+html body .sheetClose[hidden]:not(#_){display:none}
+.sheetBody{min-height:0;padding:0 0 8px}
+.sheetBody>p{margin:0;padding:8px 16px 16px;color:var(--muted);font-size:15px}
+.sheetLegal{flex:none;margin:0;padding:4px 16px max(4px,env(safe-area-inset-bottom));color:var(--muted);font-size:11px;line-height:1.5}
+.sheetPlaces{display:flex;gap:8px;overflow-x:auto;padding:0 16px 8px;scrollbar-width:none}
+.sheetPlaces::-webkit-scrollbar,.mapFilms::-webkit-scrollbar{display:none}
+html body .sheetPlaces button:not(#_){flex:none;min-height:44px;padding:0 16px;border:1px solid var(--line)!important;border-radius:8px;background:var(--panel)!important;color:var(--text)!important;font:inherit;font-size:15px}
+.mapFilms{display:flex;gap:16px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;scroll-padding-left:16px;padding:0 16px;scrollbar-width:none}
+.mapFilm{flex:0 0 288px;min-width:0;display:flex;gap:12px;scroll-snap-align:start}
+.mapFilm a{color:inherit;text-decoration:none}
+.mapFilm .filmArt{flex:0 0 100px;align-self:flex-start;aspect-ratio:2/3;overflow:hidden;border-radius:4px;background:var(--panel2,#1a1c20)}
 .mapFilm img{display:block;width:100%;height:100%;object-fit:cover}
-.mapFilm h3{margin:8px 0 0;font-size:13px;font-weight:600;line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.mapFilm .filmText{flex:1;min-width:0;display:flex;flex-direction:column}
+.mapFilm h3{margin:0;font-size:15px;font-weight:600;line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .mapFilm .filmYear{color:var(--muted);font-size:12px;line-height:1.5}
 .mapFilm .filmReview{margin-top:auto;min-width:0;min-height:44px}
-html body .filmPlaces:not(#_){width:100%;min-height:44px;margin:0 0 4px;padding:0;border:0!important;background:transparent!important;color:var(--muted)!important;font:inherit;font-size:12px;text-align:left;text-decoration:underline;text-underline-offset:2px}
-html body .mapMore:not(#_){display:block;width:100%;min-height:48px;margin:16px 0 0;border:1px solid var(--line)!important;border-radius:8px;background:var(--panel)!important;color:var(--text)!important;font:inherit;font-size:15px;font-weight:600}
+html body .filmPlaces:not(#_){min-height:32px;padding:0;border:0!important;background:transparent!important;color:var(--text)!important;font:inherit;font-size:13px;font-weight:600;line-height:1.4;text-align:left;text-decoration:underline;text-underline-offset:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mapState{position:absolute;z-index:3;left:16px;right:16px;bottom:48px;margin:auto;width:max-content;max-width:calc(100% - 32px);padding:12px 16px;border-radius:8px;background:var(--panel);color:var(--text);font-size:15px;line-height:1.5;box-shadow:var(--mm-shade)}
 .mapState[hidden]{display:none}
-.mapCredit{position:absolute;z-index:2;right:8px;bottom:max(4px,env(safe-area-inset-bottom));margin:0;font-size:11px;line-height:1.5}
-.mapCredit a{display:block;padding:4px 8px;border-radius:4px;background:var(--bg);color:var(--muted)}
+html body .mapSheet a.mapCredit:not(#_){display:inline;min-height:0;padding:0;color:var(--muted)!important;font-size:11px;line-height:1.5}
 .mapPage.noMap .mapCanvas{display:none}
-.mapPage.noMap .mapSheet{height:auto;top:120px;border-radius:0;box-shadow:none}
-@media(min-width:900px){
- .mapSheet{left:auto;right:0;top:0;bottom:0;width:400px;height:auto;border-radius:0;border-top:0;border-left:1px solid var(--line);box-shadow:none}
- .mapPage.hasSheet .mapCredit{right:408px}
-}
+.mapPage.noMap .mapSheet{top:120px;border-radius:0;box-shadow:none}
+.mapPage.noMap .sheetBody{flex:1;overflow-y:auto}
+.mapPage.noMap .sheetPlaces{flex-wrap:wrap}
 @media(hover:hover){html body .mapHits button:hover:not(#_){background:var(--panel2,#1a1c20)!important}}
-@media(prefers-reduced-motion:reduce){.mapSheet,.mapCanvas .maplibregl-marker{transition:none}}
+@media(prefers-reduced-motion:reduce){.mapCanvas .maplibregl-marker{transition:none}}
 
 /* 操作部は地図の上に浮かぶ1枚にまとめ、枠線は使わない */
 html body .mapFind input:not(#_){border-color:transparent!important;border-radius:12px}

@@ -25,7 +25,7 @@ lock, last = threading.Lock(), [0.0]
 
 
 def movie(film, key, interval=0.05):
-    query = urllib.parse.urlencode({'api_key': key, 'language': 'ja-JP'})
+    query = urllib.parse.urlencode({'api_key': key, 'language': 'ja-JP', 'append_to_response': 'translations'})
     for attempt in range(6):
         with lock:
             wait = interval - (time.monotonic() - last[0])
@@ -46,8 +46,10 @@ def movie(film, key, interval=0.05):
     raise RuntimeError(f'TMDB did not answer for {film}')
 
 
-# Votes a film needs to be kept with a Latin title; the map build applies its own, higher bar.
+# Votes a film needs to be kept without a Japanese title.
 LEAST = 5
+# Raise when the rule below changes: films left out by an older rule are then asked for again.
+RULE = 3
 
 
 def keep(row):
@@ -57,7 +59,11 @@ def keep(row):
     title, votes, language = (row.get('title') or '').strip(), int(row.get('vote_count') or 0), row.get('original_language')
     # A Chinese film's own kanji title is not a Japanese title.
     japanese = JA.search(title) and not (language in ('zh', 'cn') and title == row.get('original_title') and not re.search('[ぁ-ヺ]', title))
-    if not (japanese and votes >= 1 or LATIN.match(title) and votes >= LEAST):
+    if not japanese and not LATIN.match(title):
+        # Neither Japanese nor readable letters (한국어, русский…): TMDB's English title, when it has one.
+        english = [t['data'].get('title') for t in (row.get('translations') or {}).get('translations', ()) if t.get('iso_639_1') == 'en' and t.get('data')]
+        title = next((t.strip() for t in english if t and LATIN.match(t.strip())), '')
+    if not title or votes < (1 if japanese else LEAST):
         return None
     return [title, (row.get('release_date') or '')[:4], row['poster_path'], votes, int(language == 'ja')]
 
@@ -67,7 +73,7 @@ def main():
     if not key:
         raise SystemExit('TMDB_API_KEY is required; previous snapshot preserved')
     old = json.loads(OUT.read_text(encoding='utf-8')) if OUT.exists() else {'films': {}, 'left_out': []}
-    if old.get('least') != LEAST:  # left out by another rule: ask again
+    if old.get('rule') != RULE:
         old['left_out'] = []
     asked = {int(i) for i in old['films']} | set(old['left_out'])
     todo = [i for i in json.loads(Path(sys.argv[1]).read_text(encoding='utf-8')) if i not in asked]
@@ -82,7 +88,7 @@ def main():
             if n % 2000 == 0:
                 print(n, 'of', len(todo), 'kept', len(films), flush=True)
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-    OUT.write_text(json.dumps({'generated_at': stamp, 'source': 'TMDB', 'least': LEAST, 'films': dict(sorted(films.items(), key=lambda x: int(x[0]))), 'left_out': sorted(left)},
+    OUT.write_text(json.dumps({'generated_at': stamp, 'source': 'TMDB', 'rule': RULE, 'films': dict(sorted(films.items(), key=lambda x: int(x[0]))), 'left_out': sorted(left)},
                               ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     print('kept', len(films), 'left out', len(left))
 

@@ -40,11 +40,16 @@ test('X and Instagram buttons always attach the image',async()=>{
  assert.equal(r.calls.shares[0].files[0].name,'my-cinelva.png','X share carries the PNG');assert.match(r.calls.shares[0].text,/cinelva\.app\/best10/);
  await r.context.shareToSocial('instagram');
  assert.equal(r.calls.shares[1].files[0].name,'my-cinelva.png','Instagram share carries the PNG');
- assert.match(copies[1],/#2026年映画ベスト10/,'Instagram caption is copied for pasting');
+ assert.match(copies[0],/#2026年映画ベスト10/,'Instagram caption is copied for pasting');
  /* No share sheet: the image is saved before opening the X composer. */
  const saved=[];r.context.navigator.canShare=()=>false;vm.runInContext('downloadArtwork=f=>window.__saved=(window.__saved||[]).concat(f.name)',r.context);
+ let shown=0;r.elements.artCanvas.toDataURL=()=>'data:';for(const id of ['xAttachHow','xAttachPreview','xAttachOpen','xAttachClose'])r.elements[id]={};r.elements.xAttachDialog={showModal(){shown++},close(){}};
  await r.context.shareToSocial('x');
- assert.deepEqual([...r.context.__saved],['my-cinelva.png']);assert.equal(r.calls.opened.length,1,'X composer opens after the image is saved');void saved;
+ assert.deepEqual([...r.context.__saved],['my-cinelva.png']);assert.equal(shown,1);assert.equal(r.calls.opened.length,0,'X never opens before the visitor is told to attach the image');
+ r.elements.xAttachOpen.onclick();assert.equal(r.calls.opened.length,1);
+ /* A computer gets the image on its clipboard, ready to paste. */
+ r.context.ClipboardItem=function(items){this.items=items};let pasted=0;r.context.navigator.clipboard.write=async()=>{pasted++};
+ await r.context.shareToSocial('x');assert.equal(pasted,1);assert.equal(r.context.__saved.length,1,'no second download');assert.match(r.elements.xAttachHow.textContent,/貼り付け/);void saved;
  const html=fs.readFileSync('my-best10.html','utf8');assert.match(html,/id="postInsta"/);assert.match(html,/shareToSocial\("instagram"\)/);assert.match(html,/id="share"[^>]*>その他のSNSに投稿/);assert.match(html,/shareToSocial\("other"\)/);
 });
 test('the other-SNS button shares the image and never opens the X composer',async()=>{
@@ -62,9 +67,9 @@ test('the page is reachable at /best10 with a large link preview',()=>{
  assert.match(redirects,/^\/best10 \/my-best10 302$/m);
  assert.ok(redirects.indexOf('/best10 ')<redirects.indexOf('/cinelva/*'),'rewrite precedes wildcard rules');
  const firstOg=html.match(/property="og:image" content="([^"]+)"/)[1];
- assert.equal(firstOg,'https://cinelva.app/assets/og-best10.png');
+ assert.equal(firstOg,'https://cinelva.app/assets/og-best10-invite.jpg');
  assert.match(html,/name="twitter:card" content="summary_large_image"/);
- assert.ok(fs.statSync('assets/og-best10.png').size>1000);
+ assert.ok(fs.statSync('assets/og-best10-invite.jpg').size>1000);
  assert.match(html,/id="postX"/);assert.doesNotMatch(html,/id="copy"/,'text-only copy button stays removed so shares carry the image');
  assert.match(html,/js\/best10-quick-picker\.js\?v=/);assert.match(html,/id="quickPicker"/);
 });

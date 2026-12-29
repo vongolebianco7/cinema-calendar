@@ -345,6 +345,20 @@ function openXPost(){
   window.open(url,'_blank','noopener');
 }
 function best10InstagramCaption(){return best10ShareText()+'\n'+CINELVA_BEST10_URL.replace('https://','')}
+/* A web link to X carries text only. Opening it straight away let people post without their image, so this
+   dialog shows the image, puts it on the clipboard (computers) or in the downloads, and says how to attach it. */
+async function attachForX(file){
+  const dialog=document.getElementById('xAttachDialog'),how=document.getElementById('xAttachHow'),desktop=!/Android|iPhone|iPad|Mobile/i.test(phoneAgent());
+  let copied=false;
+  if(desktop&&navigator.clipboard?.write&&globalThis.ClipboardItem){try{await navigator.clipboard.write([new ClipboardItem({'image/png':file})]);copied=true}catch{}}
+  const inApp=insideApp()||/FBAN|FBAV|Instagram|Line\/|Twitter/i.test(phoneAgent());
+  if(!copied&&!inApp)downloadArtwork(file);
+  how.textContent=copied?'画像をコピーしました。Xの投稿画面を開いたら、貼り付け（Ctrl＋V、Macは⌘＋V）で画像が付きます。':inApp?'下の画像を長押しして保存してから、Xの投稿画面で画像を選んでください。':'画像を保存しました。Xの投稿画面で画像のボタンを押し、保存した画像を選んでください。';
+  document.getElementById('xAttachPreview').src=document.getElementById('artCanvas').toDataURL('image/png');
+  document.getElementById('xAttachOpen').onclick=()=>{openXPost();dialog.close?.()};
+  document.getElementById('xAttachClose').onclick=()=>dialog.close?.();
+  if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','');
+}
 /* Post to X / Instagram with the image always attached.
    Web intents cannot attach images (and Instagram has none), so the PNG goes through the OS share sheet,
    where the user picks the X or Instagram app. Without a share sheet, the image is saved first. */
@@ -352,20 +366,20 @@ async function shareToSocial(target){
   const msg=document.getElementById('msg'),file=artworkFile;
   if(!file||!artworkReady()){msg.textContent='画像を準備中です。少し待ってからもう一度押してください。';return}
   const isX=target==='x',isOther=target==='other',caption=(isX||isOther)?best10ShortShareText()+'\n'+CINELVA_BEST10_URL:best10InstagramCaption();
-  const copied=navigator.clipboard?.writeText?navigator.clipboard.writeText(caption).then(()=>true,()=>false):Promise.resolve(false);
+  const copied=!isX&&navigator.clipboard?.writeText?navigator.clipboard.writeText(caption).then(()=>true,()=>false):Promise.resolve(false);
   const payload=(isX||isOther)?{files:[file],text:caption}:{files:[file]};
   if(navigator.canShare?.(payload)&&navigator.share){
     try{
       await navigator.share(payload);
       countExport(isX?'share-x':isOther?'share-other':'share-ig');
       msg.textContent=isX?'Xを選ぶと、画像付きで投稿できます。':isOther?'投稿したいアプリを選ぶと、画像付きで投稿できます。':(await copied?'キャプションをコピーしました。Instagramの投稿画面で貼り付けてください。':'Instagramを選んで投稿してください。');
-    }catch(e){if(e?.name!=='AbortError')msg.textContent='共有できませんでした。「写真に保存」から保存して投稿してください。'}
+    }catch(e){if(e?.name==='AbortError')return;if(isX)return attachForX(file);msg.textContent='共有できませんでした。「写真に保存」から保存して投稿してください。'}
     return;
   }
+  if(isX)return attachForX(file);
   downloadArtwork(file);
   if(isOther){msg.textContent='画像を保存しました'+(await copied?'（投稿文もコピー済み）':'')+'。投稿したいSNSで、保存した画像を添付してください。';return}
-  if(isX){openXPost();msg.textContent='画像を保存しました。開いたXの投稿画面で、保存した画像を添付してください。'}
-  else msg.textContent='画像を保存しました'+(await copied?'（キャプションもコピー済み）':'')+'。Instagramはスマホのアプリから投稿してください。';
+  msg.textContent='画像を保存しました'+(await copied?'（キャプションもコピー済み）':'')+'。Instagramはスマホのアプリから投稿してください。';
 }
 /* One list area for every template, so switching templates never moves the content. */
 const ART_LIST_TOP=270,ART_LIST_BOTTOM=1840;
@@ -439,9 +453,9 @@ const phoneAgent=()=>String(globalThis.navigator?.userAgent||''),onAndroid=()=>/
 async function openImageForSaving(){if(onAndroid()&&!insideApp())return saveArtwork();if(!artworkReady()){document.getElementById('msg').textContent='画像を準備中です。少し待ってからお試しください。';return}const msg=document.getElementById('msg');try{const file=artworkFile||await new Promise((resolve,reject)=>document.getElementById('artCanvas').toBlob(b=>b?resolve(new File([b],'my-cinelva.png',{type:'image/png'})):reject(new Error('encode')),'image/png'));if(navigator.canShare?.({files:[file]})&&navigator.share){await navigator.share({files:[file],title:artValue('title')});countExport('share-sheet');msg.textContent='共有メニューから「写真に保存」を選べます。';return}}catch(e){if(e.name==='AbortError')return}const dialog=document.getElementById('saveImageDialog'),image=document.getElementById('saveImagePreview');image.src=document.getElementById('artCanvas').toDataURL('image/png');if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','')}
 window.addEventListener('DOMContentLoaded',()=>{
   const s=document.createElement('script');
-  s.src='js/my-cinemap-tools.js?v=20261228-android';
+  s.src='js/my-cinemap-tools.js?v=20261229-xattach';
   s.defer=true;
-  s.onload=()=>{const a=document.createElement('script');a.src='js/my-cinemap-art-direction.js?v=20261228-android';a.defer=true;document.body.appendChild(a)};
+  s.onload=()=>{const a=document.createElement('script');a.src='js/my-cinemap-art-direction.js?v=20261229-xattach';a.defer=true;document.body.appendChild(a)};
   document.body.appendChild(s)
 });
 window.addEventListener('pagehide',()=>{if(artworkURL)URL.revokeObjectURL(artworkURL)});

@@ -92,6 +92,9 @@ html body .mapKinds button[aria-pressed="true"]:not(#_)::before{content:"";posit
 @media(max-width:899px){
 .mapTop{grid-template-columns:minmax(0,1fr) auto;max-width:none}
 html body .mapKinds button:not(#_){padding:0 8px}
-.mapTop:has(.mapFind input:focus) .mapKinds,.mapTop:has(.mapHits:not([hidden])) .mapKinds{display:none}
-.mapTop:has(.mapFind input:focus) .mapFind,.mapTop:has(.mapHits:not([hidden])) .mapFind{grid-column:1/-1}
+.mapTop:has(.mapFind input:focus) .mapKinds,.mapTop:has(.mapClear:not([hidden])) .mapKinds{display:none}
+.mapTop:has(.mapFind input:focus) .mapFind,.mapTop:has(.mapClear:not([hidden])) .mapFind{grid-column:1/-1}
 }
+
+/* 何も入力していない間は「消す」の場所を空けない */
+html body .mapFind input:placeholder-shown:not(#_){padding-right:8px}

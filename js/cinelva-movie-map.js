@@ -95,27 +95,35 @@
     }
 
     /* ---------- 地図 ---------- */
-    /* One bright map in both themes: the look must not change on the way in. */
-    const INK = { water: '#8fc7ea', deep: '#7fbbe2', land: '#f3efe4', border: '#8b8474', state: '#c9c1b0' };
     const feature = geometry => ({ type: 'Feature', properties: {}, geometry });
     const collection = part => ({ type: 'FeatureCollection', features: (part?.geometries || []).map(feature) });
     const empty = { type: 'FeatureCollection', features: [] };
-    /* NASA's Blue Marble gives the land its colour; the sea is drawn over it, so every coast is a sharp edge.
-       Close up the photograph has nothing more to show and thins out into plain land of the same brightness. */
-    const PHOTO_LAYER = { id: 'photo', type: 'raster', source: 'photo', paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 3, 1, 4.4, 0.55, 5.4, 0.16, 6.4, 0], 'raster-fade-duration': 200 } };
-    const photo = () => ({ type: 'raster', tiles: [at('assets/map/globe/') + '{z}/{x}/{y}.webp?v=3'], tileSize: 256, maxzoom: 3 });
+    /* One bright map in both themes and at every distance: NASA's Blue Marble with mountains and the sea floor.
+       The finest level exists only around places on the map; elsewhere the level above it stays on screen. */
+    const TILES = 'assets/map/globe/', EDITION = '4';
+    const CLEAR = Uint8Array.from(root.atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='), c => c.charCodeAt(0));
+    function serveNear(list) {
+      const near = new Set(list);
+      lib.addProtocol('near', async ({ url }, abort) => {
+        const tile = url.slice('near://'.length);
+        if (!near.has(tile)) return { data: CLEAR.slice().buffer };
+        const r = await fetch(at(`${TILES}6/${tile}.webp?v=${EDITION}`), { signal: abort.signal });
+        if (!r.ok) throw new Error('tile ' + r.status);
+        return { data: await r.arrayBuffer() };
+      });
+    }
     const sky = () => ({ 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 4, 0.8, 6, 0] });
     function style(base) {
-      const geo = d => ({ type: 'geojson', data: d, tolerance: 0.2 });
+      const geo = d => ({ type: 'geojson', data: d, tolerance: 0.2 }), fade = { 'raster-fade-duration': 200 };
       return { version: 8, projection: { type: 'globe' }, sky: sky(), light: { anchor: 'viewport', position: [1.5, 0, 0] },
-        sources: { photo: photo(), ocean: geo(collection(base.ocean)), borders: geo(collection(base.borders)), lakes: geo(collection(base.lakes)), states: geo(empty) },
+        sources: { photo: { type: 'raster', tiles: [at(TILES) + `{z}/{x}/{y}.webp?v=${EDITION}`], tileSize: 256, maxzoom: 5 }, near: { type: 'raster', tiles: ['near://{x}/{y}'], tileSize: 256, minzoom: 6, maxzoom: 6 },
+          borders: geo(collection(base.borders)), states: geo(empty) },
         layers: [
-          { id: 'land', type: 'background', paint: { 'background-color': INK.land } },
-          PHOTO_LAYER,
-          { id: 'states', type: 'line', source: 'states', minzoom: 3.5, paint: { 'line-color': INK.state, 'line-width': 0.8 } },
-          { id: 'borders', type: 'line', source: 'borders', paint: { 'line-color': INK.border, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0.35, 5, 0.9], 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.5, 6, 1.2] } },
-          { id: 'ocean', type: 'fill', source: 'ocean', paint: { 'fill-color': INK.water, 'fill-antialias': false } },
-          { id: 'lakes', type: 'fill', source: 'lakes', paint: { 'fill-color': INK.water } },
+          { id: 'sea', type: 'background', paint: { 'background-color': '#4c93cf' } },
+          { id: 'photo', type: 'raster', source: 'photo', paint: fade },
+          { id: 'near', type: 'raster', source: 'near', minzoom: 5, paint: fade },
+          { id: 'states', type: 'line', source: 'states', minzoom: 3.5, paint: { 'line-color': '#ffffff', 'line-opacity': 0.4, 'line-width': 0.8 } },
+          { id: 'borders', type: 'line', source: 'borders', paint: { 'line-color': '#ffffff', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0.35, 5, 0.8], 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.5, 6, 1.4] } },
         ] };
     }
     /* A quiet star field behind the dark globe, the same on every visit. */
@@ -132,13 +140,13 @@
       }
     }
 
-    /* Finer coastlines are only fetched by people who zoom in. */
+    /* Finer borders are only fetched by people who zoom in. */
     async function refine() {
       if (fine || map.getZoom() < 3.4) return;
       fine = true;
       try {
-        const d = await json('assets/map/world-fine.json?v=20261229');
-        map.getSource('ocean').setData(collection(d.ocean)); map.getSource('borders').setData(collection(d.borders)); map.getSource('states').setData(collection(d.states));
+        const d = await json('assets/map/world-fine.json?v=20261229b');
+        map.getSource('borders').setData(collection(d.borders)); map.getSource('states').setData(collection(d.states));
       } catch { fine = false; }
     }
 
@@ -353,8 +361,8 @@
       const list = [], seen = new Set();
       for (let turn = 0; turn < 8 && list.length < 120; turn++) for (const r of rows) { const n = r.films[turn]; if (n !== undefined && !seen.has(n)) { seen.add(n); list.push(n); } }
       const key = list.join(); if (key === stripKey && $('#mapFilms')) return; stripKey = key;
-      const title = state.kind === 'seen' ? (english ? 'Films you have seen, set here' : 'この地図が舞台の「観た」映画') : state.kind === 'want' ? (english ? 'Films you want to see, set here' : 'この地図が舞台の「観たい」映画') : (english ? 'Films set in this part of the map' : 'いま見えている場所が舞台の映画');
-      sheet(title, '', list.length ? '' : `<p class="stripNone">${state.rows.length ? (english ? 'No films are set here. Move the map.' : 'この範囲が舞台の映画はありません。地図を動かしてください。') : T(state.kind === 'seen' ? '舞台が分かる「観た」作品はまだありません。' : '舞台が分かる「観たい」作品はまだありません。')}</p>`);
+      const title = state.kind === 'seen' ? (english ? 'Films you have seen, set here' : 'いま見えている場所が舞台の鑑賞済み作品') : state.kind === 'want' ? (english ? 'Bookmarked films set here' : 'いま見えている場所が舞台のブックマーク') : (english ? 'Films set in this part of the map' : 'いま見えている場所が舞台の映画');
+      sheet(title, '', list.length ? '' : `<p class="stripNone">${state.rows.length ? (english ? 'No films are set here. Move the map.' : 'この範囲が舞台の映画はありません。地図を動かしてください。') : T(state.kind === 'seen' ? '舞台が分かる鑑賞済みの作品はまだありません。' : '舞台が分かるブックマークはまだありません。')}</p>`);
       if (list.length) lay(list);
     }
     const remember = (key, value) => { const u = new URL(root.location.href); u.searchParams.delete('place'); u.searchParams.delete('film'); if (key) u.searchParams.set(key, value); root.history.replaceState(null, '', u); };
@@ -452,10 +460,10 @@
       try { data = await json('data/movie-map.json'); } catch { say(T('地図を読み込めませんでした。通信を確認して、もう一度開いてください。')); return; }
       controls(); refresh(); say(T('読み込み中…'));
       try {
-        const [module, base] = await Promise.all([import(at('js/vendor/maplibre/maplibre-gl.mjs')), json('assets/map/world-base.json?v=20261229')]);
-        lib = module;
+        const [module, base, near] = await Promise.all([import(at('js/vendor/maplibre/maplibre-gl.mjs')), json('assets/map/world-base.json?v=20261229b'), json(`${TILES}near.json?v=${EDITION}`)]);
+        lib = module; serveNear(near);
         const small = !wide.matches;
-        map = new lib.Map({ container: $('#mapCanvas'), style: style(base), center: [128, 30], zoom: small ? 1.2 : 2, minZoom: 0.8, maxZoom: 10, attributionControl: false,
+        map = new lib.Map({ container: $('#mapCanvas'), style: style(base), center: [128, 30], zoom: small ? 1.2 : 2, minZoom: 0.8, maxZoom: 9, attributionControl: false,
           dragRotate: false, pitchWithRotate: false, touchPitch: false, renderWorldCopies: false, fadeDuration: 0, maxPitch: 0 });
         map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation();
         await new Promise((resolve, reject) => { map.once('load', resolve); setTimeout(() => reject(new Error('map timeout')), 20000); });

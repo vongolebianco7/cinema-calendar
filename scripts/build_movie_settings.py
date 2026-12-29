@@ -15,6 +15,7 @@ import datetime
 import io
 import json
 import re
+import shutil
 import sys
 import time
 import urllib.parse
@@ -28,9 +29,11 @@ JA = re.compile('[ぁ-ゖァ-ヺ\u3400-\u9fff]')
 LATIN = re.compile(r'^[\x20-\x7e\u00a0-\u024f\u2010-\u2030\u2150-\u218f]+$')
 KANA = re.compile('[ぁ-ゖァ-ヺ]')
 POSTER = re.compile(r'(/[A-Za-z0-9_-]+\.(?:jpg|png|webp))$')
-SKIP_FILES = {'en-catalog.json', 'best10-en.json', 'tv.json', 'movie-map.json', 'movie-map-films.json', 'movie-map-extra.json'}
+SKIP_FILES = {'en-catalog.json', 'best10-en.json', 'tv.json', 'movie-map.json', 'movie-map-films.json', 'movie-map-extra.json', 'movie-map-ids.json'}
 # The films are stored by popularity in files of this many, so a visitor loads only what is on screen.
-PART = 3000
+PART = 2000
+# Films a place carries itself; the rest of its list is a file of its own.
+TOP = 24
 
 COUNTRY, REGION, CITY = 0, 1, 2
 # Wikidata classes (P31).
@@ -325,7 +328,7 @@ def local_films(root):
                 walk(value)
 
     for path in sorted((root / 'data').rglob('*.json')):
-        if path.name not in SKIP_FILES and path.parent.name != 'movie-map-films':
+        if path.name not in SKIP_FILES and path.parent.name not in ('movie-map-films', 'movie-map-places'):
             walk(json.loads(path.read_text(encoding='utf-8')))
     # Films nobody lists elsewhere on the site yet; collected from TMDB by fetch_movie_map_films.py.
     extra = root / 'data/movie-map-extra.json'
@@ -408,6 +411,26 @@ def build(source, films, min_votes):
     return rows, [[int(f), films[f]['title'], films[f]['year'], films[f]['poster'], films[f]['votes']] for f in order]
 
 
+def write_out(folder, stamp, places, films):
+    """Small files, so a visitor reads only what is on screen: the places with their best-known films, the films by popularity,
+    the full list of each larger place, and the TMDB numbers alone."""
+    where = [[] for _ in films]
+    for index, place in enumerate(places):
+        for n in place[5]:
+            where[n].append(index)
+    pins = {'generated_at': stamp, 'source': 'Wikidata P840 (CC0); Wikipedia film setting categories (CC BY-SA 4.0); TMDB', 'fields': ['name', 'en', 'lat', 'lng', 'level', 'films', 'best known'],
+            'count': len(films), 'part': PART, 'covers': {str(n): films[n][3] for r in places for n in r[5][:2]}, 'places': [[*r[:5], len(r[5]), r[5][:TOP]] for r in places]}
+    files = {'movie-map.json': pins, 'movie-map-ids.json': [f[0] for f in films]}
+    for n in range(0, len(films), PART):
+        files[f'movie-map-films/{n // PART}.json'] = {'source': 'TMDB', 'fields': ['id', 'title', 'year', 'poster', 'votes', 'places'], 'films': [[*f[:5], where[n + k]] for k, f in enumerate(films[n:n + PART])]}
+    files.update({f'movie-map-places/{index}.json': r[5] for index, r in enumerate(places) if len(r[5]) > TOP})
+    for name in ('movie-map-films', 'movie-map-places'):
+        shutil.rmtree(folder / name, ignore_errors=True)
+        (folder / name).mkdir()
+    for name, data in files.items():
+        (folder / name).write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--min-votes', type=int, default=0)
@@ -439,17 +462,7 @@ def main():
     if len(places) < 1000 or len(films) < 20000:
         raise SystemExit(f'Suspiciously small result ({len(places)} places, {len(films)} films); previous snapshot preserved')
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-    # The pins need only a few posters for each place; the full film list loads after the map is up.
-    pins = {'generated_at': stamp, 'source': 'Wikidata P840 (CC0); Wikipedia film setting categories (CC BY-SA 4.0)', 'fields': ['name', 'en', 'lat', 'lng', 'level', 'films'],
-            'covers': {str(n): films[n][3] for r in places for n in r[5][:3]}, 'places': places}
-    pins.update(count=len(films), part=PART)
-    folder = ROOT / 'data/movie-map-films'
-    folder.mkdir(exist_ok=True)
-    for old in folder.glob('*.json'):
-        old.unlink()
-    parts = {f'movie-map-films/{n // PART}.json': {'source': 'TMDB', 'fields': ['id', 'title', 'year', 'poster', 'votes'], 'films': films[n:n + PART]} for n in range(0, len(films), PART)}
-    for name, data in (('movie-map.json', pins), *parts.items()):
-        (ROOT / 'data' / name).write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+    write_out(ROOT / 'data', stamp, places, films)
     print('wrote', len(places), 'places', len(films), 'films')
 
 

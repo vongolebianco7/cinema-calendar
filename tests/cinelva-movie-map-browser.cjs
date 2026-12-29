@@ -26,10 +26,12 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
    assert.match(await page.locator('#sheetName').innerText(),/舞台の映画/);assert.match(await page.locator('.filmPlaces').first().innerText(),/^舞台 /);
    const pin=page.locator('.mapPin[aria-label^="東京 "]');await pin.waitFor();await pin.press('Enter');
    assert.equal(await page.locator('#sheetName').innerText(),'東京が舞台の映画');
+   await page.waitForTimeout(700);
+   const [spot,list]=await Promise.all([pin.boundingBox(),page.locator('#mapSheet').boundingBox()]);assert.ok(spot.y+spot.height<list.y,'the chosen town is in view above the list');
   }else await page.locator('[data-list]',{hasText:'東京'}).click();
   await page.locator('.mapFilm .cinelva-rate-button').first().waitFor();
-  assert.equal(await page.locator('.mapFilm').count(),30);
-  await page.locator('#mapFilms').evaluate(row=>{row.scrollLeft=row.scrollWidth});await page.waitForFunction(()=>document.querySelectorAll('.mapFilm').length===60);
+  assert.equal(await page.locator('.mapFilm').count(),12);
+  await page.locator('#mapFilms').evaluate(row=>{row.scrollLeft=row.scrollWidth});await page.waitForFunction(()=>document.querySelectorAll('.mapFilm').length>12);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390,'no sideways overflow');
   await page.locator('#mapQuery').fill('ローマの休日');await page.locator('#mapHits button').first().click();
   await page.locator('.sheetPlaces button',{hasText:'ローマ'}).waitFor();

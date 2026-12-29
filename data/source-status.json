@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-29T16:23:09.200Z",
+  "generated_at": "2026-12-29T18:56:55.558Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -8,15 +8,15 @@
       "status": "automated",
       "source": "TMDB watch/providers (JustWatch)",
       "source_url": "https://developer.themoviedb.org/reference/movie-watch-providers",
-      "source_observed_at": "2026-12-29T12:15:09.308Z",
+      "source_observed_at": "2026-12-29T16:27:00.355Z",
       "max_age_hours": 168,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-movies.yml",
       "trigger": "daily 18:17 UTC and manual",
       "coverage": "Japan observations for configured providers; 7-day UI freshness is evaluated per movie checked_at. Successful observations become due after6days; daily capacity adapts from 60 to 3,000 with a hard cap and twelve-minute batch deadline, proportional to the eligible catalogue. API failures and overflow remain explicit; not a complete provider catalogue.",
       "observations": {
-        "total": 18446,
-        "fresh": 18439,
+        "total": 18465,
+        "fresh": 18458,
         "stale": 7,
         "unknown": 0
       }
@@ -126,7 +126,7 @@
       "status": "automated",
       "source": "TMDB API plus source-reviewed release records",
       "source_url": "https://developer.themoviedb.org/",
-      "source_observed_at": "2026-12-29T12:13:47.202Z",
+      "source_observed_at": "2026-12-29T16:25:36.026Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-movies.yml",
@@ -140,7 +140,7 @@
       "status": "manual",
       "source": "Wikidata narrative location (P840), CC0; Wikipedia film setting categories (ja, en, fr, it, es, de, ko, pt, ru), CC BY-SA 4.0",
       "source_url": "https://www.wikidata.org/wiki/Property:P840",
-      "source_observed_at": "2026-12-29T12:14:01.000Z",
+      "source_observed_at": "2026-12-29T17:44:00.000Z",
       "max_age_hours": 8760,
       "freshness": "within_window",
       "workflow": ".github/workflows/build-movie-map.yml",
@@ -207,7 +207,7 @@
       "status": "automated",
       "source": "TMDB API",
       "source_url": "https://developer.themoviedb.org/",
-      "source_observed_at": "2026-12-29T16:23:06.780Z",
+      "source_observed_at": "2026-12-29T18:56:52.992Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-now-playing.yml",

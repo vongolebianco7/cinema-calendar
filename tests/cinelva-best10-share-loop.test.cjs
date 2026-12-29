@@ -67,9 +67,9 @@ test('the page is reachable at /best10 with a large link preview',()=>{
  assert.match(redirects,/^\/best10 \/my-best10 302$/m);
  assert.ok(redirects.indexOf('/best10 ')<redirects.indexOf('/cinelva/*'),'rewrite precedes wildcard rules');
  const firstOg=html.match(/property="og:image" content="([^"]+)"/)[1];
- assert.equal(firstOg,'https://cinelva.app/assets/og-best10-invite.jpg');
+ assert.equal(firstOg,'https://cinelva.app/assets/og-best10-card.jpg');
  assert.match(html,/name="twitter:card" content="summary_large_image"/);
- assert.ok(fs.statSync('assets/og-best10-invite.jpg').size>1000);
+ assert.ok(fs.statSync('assets/og-best10-card.jpg').size>1000);
  assert.match(html,/id="postX"/);assert.doesNotMatch(html,/id="copy"/,'text-only copy button stays removed so shares carry the image');
  assert.match(html,/js\/best10-quick-picker\.js\?v=/);assert.match(html,/id="quickPicker"/);
 });

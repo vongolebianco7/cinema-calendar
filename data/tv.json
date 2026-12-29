@@ -2,30 +2,9 @@
   "generated_at": "2026-12-05",
   "note": "Partial television schedule coverage: curated records plus anime-related movie broadcasts from a public feed. This is not a nationwide all-channel listing; schedules may change and source links are retained per item.",
   "automation_source": "syoboi_calendar",
-  "automation_generated_at": "2026-12-29T11:44:07.626004Z",
-  "automation_checked_at": "2026-12-29T11:44:07.653552Z",
+  "automation_generated_at": "2026-12-29T12:09:14.420910Z",
+  "automation_checked_at": "2026-12-29T12:09:14.437458Z",
   "automated_movies": [
-    {
-      "title": "名探偵コナン 天空の難破船(ロスト・シップ)",
-      "date": "2026-12-29",
-      "time": "20:54",
-      "event": "tv",
-      "service": "BS日テレ",
-      "program": "名探偵コナン 天空の難破船(ロスト・シップ)",
-      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
-      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
-      "source_id": "syoboi_calendar",
-      "collection_method": "automated_public_api",
-      "source_program_id": "729442",
-      "source_title_id": "2672",
-      "original_title": "Detective Conan The Lost Ship in The Sky",
-      "release_year": 2010,
-      "year": 2010,
-      "id": 97375,
-      "tmdb": "https://www.themoviedb.org/movie/97375",
-      "poster": "https://image.tmdb.org/t/p/w500/z9T3Gtq6K9ymGZbfyvArCEX70gK.jpg",
-      "runtime": 103
-    },
     {
       "title": "ずんだホライずん",
       "date": "2026-12-29",
@@ -304,7 +283,6 @@
       "id": 38973,
       "tmdb": "https://www.themoviedb.org/movie/38973",
       "poster": "https://image.tmdb.org/t/p/w500/48AHpedVGxljPdze25fqhiK11ee.jpg",
-      "poster_match_status": "matched",
       "runtime": 69
     },
     {
@@ -2014,27 +1992,6 @@
       "runtime": 105
     },
     {
-      "title": "名探偵コナン 天空の難破船(ロスト・シップ)",
-      "date": "2026-12-29",
-      "time": "20:54",
-      "event": "tv",
-      "service": "BS日テレ",
-      "program": "名探偵コナン 天空の難破船(ロスト・シップ)",
-      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
-      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
-      "source_id": "syoboi_calendar",
-      "collection_method": "automated_public_api",
-      "source_program_id": "729442",
-      "source_title_id": "2672",
-      "original_title": "Detective Conan The Lost Ship in The Sky",
-      "release_year": 2010,
-      "year": 2010,
-      "id": 97375,
-      "tmdb": "https://www.themoviedb.org/movie/97375",
-      "poster": "https://image.tmdb.org/t/p/w500/z9T3Gtq6K9ymGZbfyvArCEX70gK.jpg",
-      "runtime": 103
-    },
-    {
       "title": "ずんだホライずん",
       "date": "2026-12-29",
       "time": "22:00",
@@ -2312,7 +2269,6 @@
       "id": 38973,
       "tmdb": "https://www.themoviedb.org/movie/38973",
       "poster": "https://image.tmdb.org/t/p/w500/48AHpedVGxljPdze25fqhiK11ee.jpg",
-      "poster_match_status": "matched",
       "runtime": 69
     },
     {

@@ -13,8 +13,8 @@ await mockBackendApi(context);
 const page=await context.newPage();
 const errors=[];
 page.on('pageerror',error=>errors.push(error.stack||error.message));
-// The map page fills its film strip after load; leaving mid-request makes WebKit report the cancelled request as an error.
-const settled=file=>file==='movie-map.html'?page.waitForLoadState('networkidle',{timeout:20000}).catch(()=>{}):null;
+// Pages go on reading ratings and films after load; leaving mid-request makes WebKit report the cancelled request as an error.
+const settled=()=>page.waitForLoadState('networkidle',{timeout:3000}).catch(()=>{});
 fs.mkdirSync('artifacts/mobile-smoke',{recursive:true});
 try {
  for (const prefix of ['']) for (const file of pages) {

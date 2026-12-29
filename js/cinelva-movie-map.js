@@ -504,9 +504,8 @@
       selected = index; state.place = index; stripKey = ''; queue();
       const own = state.kind !== 'all' || state.film !== null ? state.rows.find(r => r.index === index)?.films : null;
       // The strip keeps its height, so the camera can leave at once.
-      const early = move && map && !arriving && $('#mapFilms') && !$('#mapSheet').hidden;
+      const early = move && map && !arriving && $('#mapFilms') && !$('#mapSheet').hidden, work = own ? need(own.slice(0, PAGE)).then(() => own) : loadPlace(index);
       if (early) { $('#sheetName').textContent = title; $('#sheetNote').textContent = works(place[5]); $('#sheetNote').hidden = !!own; goTo(place); }
-      const work = own ? need(own.slice(0, PAGE)).then(() => own) : loadPlace(index);
       if (!(await withFilms(title, work)) || state.place !== index) return;
       const list = [...await work];
       sheet(title, works(list.length) + (place[4] === COUNTRY ? (english ? ' (city unknown)' : '（街は不明）') : ''), '');
@@ -563,7 +562,7 @@
       helper.onmessage = ({ data: found }) => {
         if (found.turn !== turn || !found.hits.length && !found.done) return;
         const key = JSON.stringify([turn, found.hits.map(h => [h.kind, h.index])]);
-        if (key !== shown || $('#mapHits').hidden) { shown = key; hits(found.hits, true); }
+        if (key !== shown || $('#mapHits').hidden) { shown = key; hits(found.hits, true); for (const h of found.hits) if (h.kind === 'place') loadPlace(h.index).catch(() => {}); }
       };
       const files = Array.from({ length: Math.ceil(data.count / data.titles) }, (_, k) => at(`data/movie-map-titles/${k}.json`) + `?v=${encodeURIComponent(data.generated_at)}`);
       helper.postMessage({ places: data.places.map(p => [p[0], p[1], p[5]]), files, names: english ? [at('/en/data/names.json'), at('/en/data/names-more.json')] : [] });
@@ -631,7 +630,11 @@
       let last = 0;
       map.on('move', () => { const now = Date.now(); if (now - last > 140) { last = now; queue(); } });
       map.on('render', follow);
-      map.on('moveend', () => { queue(); refine(); browse(); });
+      // The towns with a poster are the ones to be tapped next: their films (a few KB each) are fetched once the globe rests.
+      let rest = 0;
+      const ready = () => { for (const index of signs.keys()) loadPlace(index).catch(() => {}); };
+      map.on('movestart', () => clearTimeout(rest));
+      map.on('moveend', () => { queue(); refine(); browse(); clearTimeout(rest); rest = setTimeout(ready, 700); });
       map.on('resize', () => { queue(); stars(); });
       stars();
       map.on('click', e => {
@@ -647,7 +650,7 @@
       if (!wanted) { await browse(); if (Math.abs(map.getPadding().bottom - covered()) > 4) map.jumpTo({ padding: padding() }); }
       // The posters of the smaller towns can wait until the globe stands.
       const later = root.requestIdleCallback || (f => setTimeout(f, 600));
-      later(() => stamped('data/movie-map-covers.json').then(all => { Object.assign(data.covers, all); queue(); }).catch(() => {}));
+      later(() => stamped('data/movie-map-covers.json').then(all => { Object.assign(data.covers, all); queue(); }).catch(() => {}).then(ready));
     }
     /* Links to one film or place: /movie-map?film=<TMDB id>, /movie-map?place=<name>. */
     async function openWanted() {

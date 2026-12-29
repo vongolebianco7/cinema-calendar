@@ -67,6 +67,9 @@ def reader(source):
         found = {}
         for rule in rules:
             for m in rule.finditer(text):
+                # "the Moscow International Film Festival" is not Moscow, and an invented Verona is not Verona.
+                if re.match(r' [A-Z]', text[m.end():]) or 'fictional' in text[max(0, m.start() - 50):m.end()] or m[0].startswith(('took place at', 'takes place at', 'taking place at')):
+                    continue
                 owners, after = names[m['p']], plain((m['after'] or '')[2:])
                 known = [i for i in owners if after and after in around[i]]
                 if known:

@@ -129,3 +129,6 @@ html body .mapKinds button[aria-pressed="true"]:not(#_)::before{content:none}
 .mapFilms{gap:12px}
 html body .mapFilm h3:not(#cinelva-type):not(#_){margin:8px 0 0!important;height:auto;font-weight:600!important;line-height:1.5!important;-webkit-line-clamp:1;overflow-wrap:normal;word-break:break-all}
 html body .filmPlaces:not(#_){color:var(--muted)!important}
+
+/* 検索の候補は、作品の一覧より手前に出す */
+.mapTop:has(.mapHits:not([hidden])){z-index:6}

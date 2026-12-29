@@ -37,6 +37,15 @@ def from_tmdb(answer):
     return next((r for r in rows if KANA.search(r)), rows[0] if rows else '')
 
 
+def titles_in_japan(film, key):
+    try:
+        return tmdb(f'movie/{film}/alternative_titles', key, country='JP')
+    except RuntimeError as error:
+        if '404' in str(error):  # the film has been removed from TMDB
+            return None
+        raise
+
+
 def main():
     key = os.environ.get('TMDB_API_KEY')
     if not key:
@@ -56,7 +65,7 @@ def main():
     print('from Wikidata', sum(f in found for f in todo), flush=True)
     rest = [f for f in todo if f not in found]
     with concurrent.futures.ThreadPoolExecutor(12) as pool:
-        for film, answer in zip(rest, pool.map(lambda f: tmdb(f'movie/{f}/alternative_titles', key, country='JP'), rest)):
+        for film, answer in zip(rest, pool.map(lambda f: titles_in_japan(f, key), rest)):
             title = from_tmdb(answer)
             if title:
                 found[film] = title

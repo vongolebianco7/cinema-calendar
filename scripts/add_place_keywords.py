@@ -98,13 +98,13 @@ def main():
         item, keyword, name = entry
         found, page = set(), 1
         while True:
-            answer = tmdb('discover/movie', key, with_keywords=keyword, without_genres=99, include_adult='false', page=page, sort_by='vote_count.desc', **{'vote_count.gte': 1})
+            answer = tmdb('discover/movie', key, with_keywords=keyword, without_genres=99, include_adult='false', page=page, sort_by='vote_count.desc', **{'with_runtime.gte': 41})
             found |= {str(r['id']) for r in answer.get('results', ()) if r.get('poster_path')}
             if page >= min(500, answer.get('total_pages', 1)):
                 return item, name, found
             page += 1
 
-    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+    with concurrent.futures.ThreadPoolExecutor(16) as pool:
         tags = [t for found in pool.map(keywords, wanted.items()) for t in found]
         print('places asked:', len(wanted), 'place tags:', len(tags), flush=True)
         before, pairs, sizes = {f for f, _ in source['pairs']}, {tuple(p) for p in source['pairs']}, []

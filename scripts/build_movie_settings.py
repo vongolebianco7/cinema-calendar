@@ -151,6 +151,7 @@ def resolve_listed(settings):
 SET_IN = re.compile(r'^Category:(?:[A-Z][\w-]+ )?[Ff]ilms set (?:in|on|at) (?:the )?(.+)$')
 NOT_PLACES = re.compile(r'\b(?:by|\d{3,4}s?|century|centuries|BC|decades?|future|past)\b')
 OTHER_WIKIS = ('fr', 'it', 'es', 'de', 'ko', 'pt', 'ru')
+MORE_WIKIS = ('zh', 'nl', 'pl', 'sv', 'tr', 'cs', 'uk', 'fa', 'ar', 'hi', 'id', 'da', 'no', 'fi', 'hu', 'he', 'ca', 'ro', 'el', 'vi', 'th', 'sr', 'bn', 'ta')
 
 
 def wiki(language, **params):
@@ -207,7 +208,7 @@ def members_of(language, categories):
     return found
 
 
-def fetch_wikipedias():
+def fetch_wikipedias(others_wanted=OTHER_WIKIS + MORE_WIKIS, english_too=True):
     """[(tmdb id, place item)] from "Films set in ◯◯" in English and the matching categories of other languages."""
     names = {c['category'] for start in ('in ', 'on ', 'at ') for part in wiki('en', list='allcategories', acprefix='Films set ' + start, acmin='1', aclimit='500') for c in part['allcategories']}
     places = {}
@@ -228,13 +229,13 @@ def fetch_wikipedias():
     ids = sorted(by_item)
     for start in range(0, len(ids), 200):
         values = ' '.join('wd:' + i for i in ids[start:start + 200])
-        sites = ' '.join(f'<https://{x}.wikipedia.org/>' for x in OTHER_WIKIS)
+        sites = ' '.join(f'<https://{x}.wikipedia.org/>' for x in others_wanted)
         for r in sparql(f'SELECT ?c ?n ?s WHERE {{ VALUES ?c {{ {values} }} VALUES ?s {{ {sites} }} ?page schema:about ?c; schema:isPartOf ?s; schema:name ?n }}'):
             others.setdefault(r['s'].split('//')[1].split('.')[0], {})[r['n']] = by_item[qid(r['c'])]
         time.sleep(1.5)
     print('other languages:', {k: len(v) for k, v in others.items()}, flush=True)
     # One wiki after the other: the API etiquette asks for requests in series.
-    rows = set().union(*(members_of(*x) for x in [('en', english), *sorted(others.items())]))
+    rows = set().union(*(members_of(*x) for x in [*([('en', english)] if english_too else ()), *sorted(others.items())]))
     films, ids = {}, sorted({f for f, _ in rows})
     for start in range(0, len(ids), 400):
         for r in sparql('SELECT ?i ?t WHERE { VALUES ?i { ' + ' '.join('wd:' + i for i in ids[start:start + 400]) + ' } ?i wdt:P4947 ?t }'):
@@ -371,7 +372,7 @@ def build(source, films, min_votes):
     for film, place in source['pairs']:
         row = films.get(film)
         place = inside.get(place) or place
-        if row and (row['votes'] >= min_votes or JA.search(row['title']) and row['votes'] >= 1):
+        if row and (row['votes'] >= min_votes or JA.search(row['title'])):
             settings.setdefault(film, []).append(SAME_AS.get(place, place))
     chosen = {f: narrow(items, places, source['parents']) for f, items in settings.items()}
     order = sorted((f for f, items in chosen.items() if items), key=lambda f: (-films[f]['votes'], int(f)))
@@ -409,9 +410,10 @@ def build(source, films, min_votes):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--min-votes', type=int, default=1)
+    parser.add_argument('--min-votes', type=int, default=0)
     parser.add_argument('--categories', help='a saved copy of the category listing')
     parser.add_argument('--wanted', help='write the TMDB ids that have a setting but no local title or poster')
+    parser.add_argument('--more-wikis', action='store_true', help='add the smaller Wikipedias to a cache collected before they were read')
     parser.add_argument('--cache', help='read or write the Wikidata answers here instead of asking again')
     args = parser.parse_args()
     cache = Path(args.cache) if args.cache else None
@@ -419,6 +421,11 @@ def main():
         source = json.loads(cache.read_text(encoding='utf-8'))
     else:
         source = fetch(json.loads(Path(args.categories).read_text(encoding='utf-8')) if args.categories else None)
+        if cache:
+            cache.write_text(json.dumps(source, ensure_ascii=False), encoding='utf-8')
+    if args.more_wikis and not source.get('more_wikis'):
+        source['pairs'] = sorted({tuple(p) for p in source['pairs']} | {(f, p) for f, p in fetch_wikipedias(MORE_WIKIS, False) if p in source['info']})
+        source['more_wikis'] = True
         if cache:
             cache.write_text(json.dumps(source, ensure_ascii=False), encoding='utf-8')
     local = local_films(ROOT)

@@ -1,7 +1,7 @@
 """Titles and posters for films on the settings map that no other list on the site carries (approved TMDB API).
 
 Usage: python scripts/fetch_movie_map_films.py wanted.json
-Keeps films with a poster that have a readable title and at least one vote.
+Keeps films with a poster that have a readable title.
 Rate limited. Films checked before are not asked again; the file is written only when the run succeeds.
 """
 import concurrent.futures
@@ -24,7 +24,7 @@ LATIN = re.compile(r'^[\x20-\x7e\u00a0-\u024f\u2010-\u2030\u2150-\u218f]+$')
 lock, last = threading.Lock(), [0.0]
 
 
-def movie(film, key, interval=0.05):
+def movie(film, key, interval=0.03):
     query = urllib.parse.urlencode({'api_key': key, 'language': 'ja-JP', 'append_to_response': 'translations'})
     for attempt in range(6):
         with lock:
@@ -47,9 +47,9 @@ def movie(film, key, interval=0.05):
 
 
 # Votes a film needs to be kept without a Japanese title.
-LEAST = 1
+LEAST = 0
 # Raise when the rule below changes: films left out by an older rule are then asked for again.
-RULE = 4
+RULE = 5
 
 
 def keep(row):
@@ -63,7 +63,7 @@ def keep(row):
         # Neither Japanese nor readable letters (한국어, русский…): TMDB's English title, when it has one.
         english = [t['data'].get('title') for t in (row.get('translations') or {}).get('translations', ()) if t.get('iso_639_1') == 'en' and t.get('data')]
         title = next((t.strip() for t in english if t and LATIN.match(t.strip())), '')
-    if not title or votes < (1 if japanese else LEAST):
+    if not title or votes < LEAST:
         return None
     return [title, (row.get('release_date') or '')[:4], row['poster_path'], votes, int(language == 'ja')]
 
@@ -78,7 +78,7 @@ def main():
     asked = {int(i) for i in old['films']} | set(old['left_out'])
     todo = [i for i in json.loads(Path(sys.argv[1]).read_text(encoding='utf-8')) if i not in asked]
     films, left = dict(old['films']), set(old['left_out'])
-    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+    with concurrent.futures.ThreadPoolExecutor(24) as pool:
         for n, (film, row) in enumerate(zip(todo, pool.map(lambda i: movie(i, key), todo))):
             kept = keep(row)
             if kept:

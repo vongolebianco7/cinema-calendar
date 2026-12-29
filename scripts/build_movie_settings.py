@@ -15,6 +15,7 @@ import datetime
 import io
 import json
 import re
+import shutil
 import sys
 import time
 import urllib.parse
@@ -28,9 +29,11 @@ JA = re.compile('[ぁ-ゖァ-ヺ\u3400-\u9fff]')
 LATIN = re.compile(r'^[\x20-\x7e\u00a0-\u024f\u2010-\u2030\u2150-\u218f]+$')
 KANA = re.compile('[ぁ-ゖァ-ヺ]')
 POSTER = re.compile(r'(/[A-Za-z0-9_-]+\.(?:jpg|png|webp))$')
-SKIP_FILES = {'en-catalog.json', 'best10-en.json', 'tv.json', 'movie-map.json', 'movie-map-films.json', 'movie-map-extra.json'}
+SKIP_FILES = {'en-catalog.json', 'best10-en.json', 'tv.json', 'movie-map.json', 'movie-map-films.json', 'movie-map-extra.json', 'movie-map-ids.json'}
 # The films are stored by popularity in files of this many, so a visitor loads only what is on screen.
-PART = 3000
+PART = 2000
+# Films a place carries itself; the rest of its list is a file of its own.
+TOP = 24
 
 COUNTRY, REGION, CITY = 0, 1, 2
 # Wikidata classes (P31).
@@ -151,6 +154,7 @@ def resolve_listed(settings):
 SET_IN = re.compile(r'^Category:(?:[A-Z][\w-]+ )?[Ff]ilms set (?:in|on|at) (?:the )?(.+)$')
 NOT_PLACES = re.compile(r'\b(?:by|\d{3,4}s?|century|centuries|BC|decades?|future|past)\b')
 OTHER_WIKIS = ('fr', 'it', 'es', 'de', 'ko', 'pt', 'ru')
+MORE_WIKIS = ('zh', 'nl', 'pl', 'sv', 'tr', 'cs', 'uk', 'fa', 'ar', 'hi', 'id', 'da', 'no', 'fi', 'hu', 'he', 'ca', 'ro', 'el', 'vi', 'th', 'sr', 'bn', 'ta')
 
 
 def wiki(language, **params):
@@ -207,7 +211,7 @@ def members_of(language, categories):
     return found
 
 
-def fetch_wikipedias():
+def fetch_wikipedias(others_wanted=OTHER_WIKIS + MORE_WIKIS, english_too=True):
     """[(tmdb id, place item)] from "Films set in ◯◯" in English and the matching categories of other languages."""
     names = {c['category'] for start in ('in ', 'on ', 'at ') for part in wiki('en', list='allcategories', acprefix='Films set ' + start, acmin='1', aclimit='500') for c in part['allcategories']}
     places = {}
@@ -228,13 +232,13 @@ def fetch_wikipedias():
     ids = sorted(by_item)
     for start in range(0, len(ids), 200):
         values = ' '.join('wd:' + i for i in ids[start:start + 200])
-        sites = ' '.join(f'<https://{x}.wikipedia.org/>' for x in OTHER_WIKIS)
+        sites = ' '.join(f'<https://{x}.wikipedia.org/>' for x in others_wanted)
         for r in sparql(f'SELECT ?c ?n ?s WHERE {{ VALUES ?c {{ {values} }} VALUES ?s {{ {sites} }} ?page schema:about ?c; schema:isPartOf ?s; schema:name ?n }}'):
             others.setdefault(r['s'].split('//')[1].split('.')[0], {})[r['n']] = by_item[qid(r['c'])]
         time.sleep(1.5)
     print('other languages:', {k: len(v) for k, v in others.items()}, flush=True)
     # One wiki after the other: the API etiquette asks for requests in series.
-    rows = set().union(*(members_of(*x) for x in [('en', english), *sorted(others.items())]))
+    rows = set().union(*(members_of(*x) for x in [*([('en', english)] if english_too else ()), *sorted(others.items())]))
     films, ids = {}, sorted({f for f, _ in rows})
     for start in range(0, len(ids), 400):
         for r in sparql('SELECT ?i ?t WHERE { VALUES ?i { ' + ' '.join('wd:' + i for i in ids[start:start + 400]) + ' } ?i wdt:P4947 ?t }'):
@@ -285,6 +289,8 @@ def read_place(item, row):
     name = NAMES.get(item) or re.sub(r'\s*[(（][^()（）]*[)）]$', '', row['ja'] or '')
     if re.fullmatch(r'\d+区', name) and (row['en'] or '').endswith('of Paris'):
         name = 'パリ' + name
+    if name == '5区' and row['en'] == 'District 5' and 'Q881' in row['countries']:
+        name = 'ホーチミン市5区'
     if item in LEFT_OUT or name in LEFT_NAMES or FORMER_STATE in types and item not in KEPT_FORMER | REGION_ITEMS or not point or types & (TOO_WIDE_TYPES | FICTION_TYPES) and item not in CITY_ITEMS or not JA.search(name):
         return None
     return {'name': name, 'en': row['en'] or name, 'lng': round(float(point[1]), 4), 'lat': round(float(point[2]), 4),
@@ -324,7 +330,7 @@ def local_films(root):
                 walk(value)
 
     for path in sorted((root / 'data').rglob('*.json')):
-        if path.name not in SKIP_FILES and path.parent.name != 'movie-map-films':
+        if path.name not in SKIP_FILES and path.parent.name not in ('movie-map-films', 'movie-map-places'):
             walk(json.loads(path.read_text(encoding='utf-8')))
     # Films nobody lists elsewhere on the site yet; collected from TMDB by fetch_movie_map_films.py.
     extra = root / 'data/movie-map-extra.json'
@@ -371,7 +377,7 @@ def build(source, films, min_votes):
     for film, place in source['pairs']:
         row = films.get(film)
         place = inside.get(place) or place
-        if row and (row['votes'] >= min_votes or JA.search(row['title']) and row['votes'] >= 1):
+        if row and (row['votes'] >= min_votes or JA.search(row['title'])):
             settings.setdefault(film, []).append(SAME_AS.get(place, place))
     chosen = {f: narrow(items, places, source['parents']) for f, items in settings.items()}
     order = sorted((f for f, items in chosen.items() if items), key=lambda f: (-films[f]['votes'], int(f)))
@@ -407,11 +413,32 @@ def build(source, films, min_votes):
     return rows, [[int(f), films[f]['title'], films[f]['year'], films[f]['poster'], films[f]['votes']] for f in order]
 
 
+def write_out(folder, stamp, places, films):
+    """Small files, so a visitor reads only what is on screen: the places with their best-known films, the films by popularity,
+    the full list of each larger place, and the TMDB numbers alone."""
+    where = [[] for _ in films]
+    for index, place in enumerate(places):
+        for n in place[5]:
+            where[n].append(index)
+    pins = {'generated_at': stamp, 'source': 'Wikidata P840 (CC0); Wikipedia film setting categories (CC BY-SA 4.0); TMDB', 'fields': ['name', 'en', 'lat', 'lng', 'level', 'films', 'best known'],
+            'count': len(films), 'part': PART, 'covers': {str(n): films[n][3] for r in places for n in r[5][:2]}, 'places': [[*r[:5], len(r[5]), r[5][:TOP]] for r in places]}
+    files = {'movie-map.json': pins, 'movie-map-ids.json': [f[0] for f in films]}
+    for n in range(0, len(films), PART):
+        files[f'movie-map-films/{n // PART}.json'] = {'source': 'TMDB', 'fields': ['id', 'title', 'year', 'poster', 'votes', 'places'], 'films': [[*f[:5], where[n + k]] for k, f in enumerate(films[n:n + PART])]}
+    files.update({f'movie-map-places/{index}.json': r[5] for index, r in enumerate(places) if len(r[5]) > TOP})
+    for name in ('movie-map-films', 'movie-map-places'):
+        shutil.rmtree(folder / name, ignore_errors=True)
+        (folder / name).mkdir()
+    for name, data in files.items():
+        (folder / name).write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--min-votes', type=int, default=5)
+    parser.add_argument('--min-votes', type=int, default=0)
     parser.add_argument('--categories', help='a saved copy of the category listing')
     parser.add_argument('--wanted', help='write the TMDB ids that have a setting but no local title or poster')
+    parser.add_argument('--more-wikis', action='store_true', help='add the smaller Wikipedias to a cache collected before they were read')
     parser.add_argument('--cache', help='read or write the Wikidata answers here instead of asking again')
     args = parser.parse_args()
     cache = Path(args.cache) if args.cache else None
@@ -419,6 +446,11 @@ def main():
         source = json.loads(cache.read_text(encoding='utf-8'))
     else:
         source = fetch(json.loads(Path(args.categories).read_text(encoding='utf-8')) if args.categories else None)
+        if cache:
+            cache.write_text(json.dumps(source, ensure_ascii=False), encoding='utf-8')
+    if args.more_wikis and not source.get('more_wikis'):
+        source['pairs'] = sorted({tuple(p) for p in source['pairs']} | {(f, p) for f, p in fetch_wikipedias(MORE_WIKIS, False) if p in source['info']})
+        source['more_wikis'] = True
         if cache:
             cache.write_text(json.dumps(source, ensure_ascii=False), encoding='utf-8')
     local = local_films(ROOT)
@@ -432,17 +464,7 @@ def main():
     if len(places) < 1000 or len(films) < 20000:
         raise SystemExit(f'Suspiciously small result ({len(places)} places, {len(films)} films); previous snapshot preserved')
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-    # The pins need only a few posters for each place; the full film list loads after the map is up.
-    pins = {'generated_at': stamp, 'source': 'Wikidata P840 (CC0); Wikipedia film setting categories (CC BY-SA 4.0)', 'fields': ['name', 'en', 'lat', 'lng', 'level', 'films'],
-            'covers': {str(n): films[n][3] for r in places for n in r[5][:3]}, 'places': places}
-    pins.update(count=len(films), part=PART)
-    folder = ROOT / 'data/movie-map-films'
-    folder.mkdir(exist_ok=True)
-    for old in folder.glob('*.json'):
-        old.unlink()
-    parts = {f'movie-map-films/{n // PART}.json': {'source': 'TMDB', 'fields': ['id', 'title', 'year', 'poster', 'votes'], 'films': films[n:n + PART]} for n in range(0, len(films), PART)}
-    for name, data in (('movie-map.json', pins), *parts.items()):
-        (ROOT / 'data' / name).write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+    write_out(ROOT / 'data', stamp, places, films)
     print('wrote', len(places), 'places', len(films), 'films')
 
 

@@ -50,7 +50,7 @@ def save(picture, z, x, y, quality):
 def near_places():
     """Level 6 tiles that hold a place, or touch the edge of one that does."""
     found, size = set(), 1 << NEAR
-    for _, _, lat, lng, level, films in json.loads((ROOT / 'data/movie-map.json').read_text(encoding='utf-8'))['places']:
+    for _, _, lat, lng, level, *_ in json.loads((ROOT / 'data/movie-map.json').read_text(encoding='utf-8'))['places']:
         if level == 0 or abs(lat) > 80:
             continue
         x = (lng + 180) / 360 * size

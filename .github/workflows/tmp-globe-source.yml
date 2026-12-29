@@ -1,0 +1,27 @@
+name: Fetch globe photo
+on:
+  push:
+    branches: [claude/globe-source]
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - run: |
+          pip install -q pillow
+          get(){ for u in "$@"; do echo "try $u"; curl -fsSL --retry 3 -m 600 -A "CinelvaSettingBot/1.0 (https://cinelva.app/credits)" -o "$OUT" "$u" && ls -la "$OUT" && return 0; done; return 1; }
+          OUT=bmng.jpg get https://eoimages.gsfc.nasa.gov/images/imagerecords/73000/73751/world.topo.bathy.200407.3x21600x10800.jpg https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/july/world.topo.bathy.200407.3x21600x10800.jpg https://eoimages.gsfc.nasa.gov/images/imagerecords/73000/73751/world.topo.bathy.200407.3x21600x10800.png
+          python - <<'P'
+          from PIL import Image
+          Image.MAX_IMAGE_PIXELS=None
+          i=Image.open('bmng.jpg').convert('RGB');print(i.size)
+          i.resize((16384,8192),Image.LANCZOS).save('bmng16k.jpg',quality=93)
+          P
+          ls -la
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bmng
+          path: bmng16k.jpg
+          retention-days: 5

@@ -48,6 +48,14 @@ class PosterSwaps(unittest.TestCase):
             (Path(folder) / 'data/poster-quiz.json').write_text(json.dumps([{'id': 7, 'title': 'B', 'poster': path}]))
             self.assertEqual(b.shown_posters(Path(folder)), ({'42': {path}}, {'42'}))
 
+    def test_a_year_is_not_a_film(self):
+        # The yearly charts list films under "2003", which is also the number of a film on TMDB.
+        path = '/abcdefghijklmnopqrstuvwxyz1.jpg'
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / 'data').mkdir()
+            (Path(folder) / 'data/boxoffice.json').write_text(json.dumps({'by_year': {'2003': [{'title': 'A', 'poster': path}, {'title': 'B', 'tmdbId': 5, 'poster': path}]}}))
+            self.assertEqual(dict(b.shown_posters(Path(folder))[0]), {'5': {path}})
+
 
 if __name__ == '__main__':
     unittest.main()

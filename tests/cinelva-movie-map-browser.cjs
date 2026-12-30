@@ -108,6 +108,16 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   const film=await context.newPage();await film.goto(base+'/search.html?id=804');const link=film.locator('.detailPlaces');await link.waitFor();
   assert.match(await link.innerText(),/舞台\s*ローマ/);assert.equal(await link.getAttribute('href'),'movie-map.html?film=804');assert.equal(await film.evaluate(()=>document.documentElement.scrollWidth),390);
   await film.close();
+  // Places of films one has seen are marked in gold; with nothing recorded, the list of film ids is not fetched for it.
+  for(const seen of [false,true]){
+   const own=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'}),tab=await own.newPage();let asked=0;
+   await own.route(u=>!u.href.startsWith(base),r=>r.abort());tab.on('request',r=>{if(r.url().includes('movie-map-ids.json'))asked++});
+   if(seen)await own.addInitScript(()=>localStorage.setItem('cinelva-library-records-v2',JSON.stringify({804:{id:'804',tmdbId:804,title:'ローマの休日',rating:4,watched:true}})));
+   await tab.goto(base+'/movie-map.html');
+   if(seen){await tab.locator('.hasGold').waitFor({timeout:60000});await tab.locator('[data-kind="seen"]').click();await tab.waitForFunction(()=>/^1作品・\d+か所$/.test(document.querySelector('#sheetNote').textContent)||document.querySelector('.stripNone,.mapFilm'));}
+   else{await tab.waitForTimeout(4000);assert.equal(await tab.locator('.hasGold').count(),0);assert.equal(asked,0,'nothing extra is downloaded')}
+   await own.close();
+  }
   assert.deepEqual(errors,[]);
   console.log(`${name}: movie map passed at 390px (${drawn?'globe':'list fallback, no WebGL here'})`);
  }finally{await browser.close();server.close()}

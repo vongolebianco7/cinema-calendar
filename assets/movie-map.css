@@ -153,3 +153,6 @@ html body .sheetSort select:not(#_){position:absolute;inset:0;width:100%;height:
 /* 一覧の上の、地図が透けて見える部分は地図として触れる */
 .mapPage:not(.noMap) .mapSheet{pointer-events:none}
 .mapPage:not(.noMap) .mapSheet>*{pointer-events:auto}
+
+/* 観た映画の舞台は地図の上で金色に光る。その色の見本を「鑑賞済み」に付ける */
+html body .hasGold .mapKinds button[data-kind="seen"]:not(#_)::before,html body .hasGold .mapKinds button[data-kind="seen"][aria-pressed="true"]:not(#_)::before{content:"";position:static;inset:auto;display:inline-block;width:8px;height:8px;margin-right:4px;border-radius:50%;background:#e0a92a}

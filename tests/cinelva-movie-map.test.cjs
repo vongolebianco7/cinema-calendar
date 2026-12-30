@@ -32,6 +32,17 @@ test('every score belongs to a film of this very map',{skip:!fs.existsSync('data
  const score=id=>(own.scores.charCodeAt(films.findIndex(f=>f[0]===id))-35)/10;assert.ok(score(372058)>3.8&&score(372058)<4.8);
  assert.ok(Object.values(own.films).every(list=>list.length&&list.every(n=>own.names[n])));
 });
+test('a film page finds the places of its film in one small file',()=>{
+ let count=0;
+ for(let k=0;k<512;k++)for(const [id,places] of Object.entries(read(`movie-map-by-film/${k}`).films)){assert.equal(Number(id)%512,k);count++;assert.ok(places.length&&places.every(p=>p.length===2&&p[0]&&p[1]))}
+ assert.equal(count,films.length);
+ for(const film of films.slice(0,500))assert.deepEqual(read(`movie-map-by-film/${film[0]%512}`).films[film[0]].map(p=>p[0]),film[5].map(i=>map.places[i][0]));
+ assert.match(fs.readFileSync('search.html','utf8'),/movie-map-by-film\/"\+\(id%512\)/);
+});
+test('little-known films without a Japanese title come last',()=>{
+ const strange=n=>!/[ぁ-ヺ㐀-鿿]/.test(films[n][1])&&films[n][4]<2000;
+ for(const name of ['プラハ','パリ','ロンドン']){const index=map.places.findIndex(p=>p[0]===name),town=read(`movie-map-places/${index}`),list=[...town.films.map(f=>f[0]),...town.rest];assert.ok(list.slice(0,24).filter(strange).length<=1,name)}
+});
 test('names never overlap and the fullest places win',()=>{
  const spots=[{x:100,y:100},{x:110,y:105},{x:300,y:100},{x:300,y:400}];
  assert.deepEqual(declutter(spots,9),[spots[0],spots[2],spots[3]]);

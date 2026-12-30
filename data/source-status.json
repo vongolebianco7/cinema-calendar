@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-30T05:34:34.365Z",
+  "generated_at": "2026-12-30T06:32:55.759Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -20,6 +20,19 @@
         "stale": 7,
         "unknown": 0
       }
+    },
+    {
+      "id": "movie-map-services",
+      "name": "舞台マップの作品の配信先",
+      "status": "automated",
+      "source": "TMDB watch/providers (JustWatch)",
+      "source_url": "https://developer.themoviedb.org/reference/movie-watch-providers",
+      "source_observed_at": "2026-12-30T05:09:13.000Z",
+      "max_age_hours": 168,
+      "freshness": "within_window",
+      "workflow": ".github/workflows/build-movie-map.yml",
+      "trigger": "毎週火曜・金曜の0時37分（日本時間）と手動",
+      "coverage": "舞台マップに載せた作品の、日本のサブスク配信先とTMDB評価。確認から7日を過ぎた配信先は表示しない。"
     },
     {
       "id": "streaming-premieres",
@@ -140,7 +153,7 @@
       "status": "manual",
       "source": "Wikidata narrative location (P840), CC0; Wikipedia film setting categories (ja, en, fr, it, es, de, ko, pt, ru), CC BY-SA 4.0",
       "source_url": "https://www.wikidata.org/wiki/Property:P840",
-      "source_observed_at": "2026-12-29T17:44:00.000Z",
+      "source_observed_at": "2026-12-30T06:23:06.000Z",
       "max_age_hours": 8760,
       "freshness": "within_window",
       "workflow": ".github/workflows/build-movie-map.yml",

@@ -305,7 +305,14 @@ def read_place(item, row):
 
 # Wrestling and fight nights are filed as films; overviews that were read wrongly.
 SHOWS = re.compile(r'\b(?:NJPW|WWE|WWF|WCW|UFC|TNA|ROH|AEW|ECW|WrestleMania|SummerSlam|Royal Rumble|Wrestle Kingdom)\b')
+# Japanese promotions. Films called "Stardom" or "Marigold" exist: a show always carries a year or a day as well.
+SHOWS_JAPAN = re.compile(r'(?i:\b(?:stardom|marigold)\b.*\d)|スターダム旗揚げ|ゴッデス・オブ・スターダム|スターライト・キッド デビュー|GRAND QUEENDOM'
+                         r'|\bNEW BLOOD \d|\b(?:TJPW|GCW)\b|DDT Judgement|HYBRID PERFORMER 20\d\d|東京女子プロレス|センダイガールズプロレス')
 MISREAD = {'1152243', '1310292', '1827626', '73463', '1507302', '477391', '723612'}
+
+
+def is_show(title):
+    return bool(SHOWS.search(title) or SHOWS_JAPAN.search(title))
 
 
 def container(item, source, places):
@@ -393,7 +400,7 @@ def build(source, films, min_votes):
     settings = {}
     for film, place in source['pairs']:
         row = films.get(film)
-        if row and SHOWS.search(row['title']) or film in MISREAD:
+        if row and is_show(row['title']) or film in MISREAD:
             continue
         place = inside.get(place) or place
         if row and (row['votes'] >= min_votes or JA.search(row['title'])):

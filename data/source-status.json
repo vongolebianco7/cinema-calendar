@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-30T14:43:28.927Z",
+  "generated_at": "2026-12-30T15:17:17.099Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -220,7 +220,7 @@
       "status": "automated",
       "source": "TMDB API",
       "source_url": "https://developer.themoviedb.org/",
-      "source_observed_at": "2026-12-30T14:43:26.739Z",
+      "source_observed_at": "2026-12-30T15:17:15.261Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-now-playing.yml",

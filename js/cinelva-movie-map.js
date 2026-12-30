@@ -97,6 +97,19 @@
     }
     let saved = [];
     /* The films of 鑑賞済み or ブックマーク that the map knows, ready to show. */
+    /* The places of the films the visitor has seen, each with those films, best known first. They shine gold on the map.
+       Someone who has recorded nothing downloads nothing for this. */
+    let gold = new Map();
+    async function readGold() {
+      const wanted = savedIds('seen'), next = new Map();
+      if (wanted.size) {
+        const list = (await loadIds()).flatMap((id, n) => (wanted.has(id) ? [n] : []));
+        await need(list);
+        for (const n of list) for (const i of placesOf(n)) next.set(i, [...next.get(i) || [], n]);
+      }
+      gold = next; main.classList.toggle('hasGold', gold.size > 0);
+      if (map) queue();
+    }
     async function readSaved() {
       const wanted = savedIds(state.kind);
       saved = wanted.size ? (await loadIds()).flatMap((id, n) => (wanted.has(id) ? [n] : [])) : [];
@@ -191,7 +204,8 @@
       }
       return c;
     }
-    const coversOf = row => row.films.slice(0, 8).map(n => films[n]?.[3] || data.covers[n]).filter(Boolean);
+    /* A town where one has seen a film shows that film. */
+    const coversOf = row => [...(state.film === null && gold.get(row.index) || []).slice(0, 3), ...row.films.slice(0, 8)].map(n => films[n]?.[3] || data.covers[n]).filter(Boolean);
     const POLE = 6;
     /* Places that share a spot with the chosen town (マンハッタン in ニューヨーク, エッフェル塔 in パリ) would lie under its poster.
        They open around it as small posters instead, each tied to its true place by a thin line. */
@@ -232,27 +246,30 @@
     const dotSize = s => (view.zoom < 3.4 ? 1.25 : 5) + (view.zoom < 3.4 ? 1.25 : 2) * Math.min(1, Math.log10(s.row.count + 1) / 2);
     const dots = new Map();
     const clapper = (p, r) => { p.fillRect(-r, -r * 0.2, r * 2, r * 1.1); p.save(); p.translate(-r, -r * 0.36); p.rotate(-0.22); for (let k = 0; k < 3; k++) { p.beginPath(); p.moveTo(k * r * 0.72, 0); p.lineTo(k * r * 0.72 + r * 0.42, 0); p.lineTo(k * r * 0.72 + r * 0.62, -r * 0.42); p.lineTo(k * r * 0.72 + r * 0.2, -r * 0.42); p.fill(); } p.restore(); };
-    const dotOf = r => { let d = dots.get(r); if (!d) { const box = r * 1.2 + 3; dots.set(r, d = stamp(`dot|${r}`, box * 2, box * 2, sharp(), p => { p.translate(box, box); p.shadowColor = 'rgba(4,14,28,.85)'; p.shadowBlur = 3 * sharp(); p.fillStyle = '#fff'; if (r < 4.5) { p.beginPath(); p.arc(0, 0, r, 0, 7); p.fill(); } else clapper(p, r); })); } return d; };
+    const GOLD = '#ffcf4d';
+    const dotOf = (r, own) => { const key = own ? -r : r; let d = dots.get(key); if (!d) { const box = r * 1.2 + 3; dots.set(key, d = stamp(`dot|${key}`, box * 2, box * 2, sharp(), p => { p.translate(box, box); p.shadowColor = 'rgba(4,14,28,.85)'; p.shadowBlur = 3 * sharp(); p.fillStyle = own ? GOLD : '#fff'; if (r < 4.5) { p.beginPath(); p.arc(0, 0, r, 0, 7); p.fill(); } else clapper(p, r); })); } return d; };
     /* No dot is drawn under a poster or its name. Towns pile up along the edge of the globe, so they fade out towards it. */
     function paintDots(pen, cards) {
       const { reach } = view.g;
-      for (const s of spots) {
+      // One's own places are drawn last, on top of the white ones.
+      for (const own of gold.size ? [false, true] : [false]) for (const s of spots) {
+        if (gold.has(s.row.index) !== own) continue;
         const on = s.row.index === selected;
         if (s.country || signs.has(s.row.index) || under.has(s.row.index) || !on && cards.some(b => s.bx > b[0] + 2 && s.bx < b[2] - 2 && s.by > b[1] && s.by < b[3])) continue;
         const alpha = on ? 1 : Math.min(0.9, (reach * 0.94 - s.away) / (reach * 0.25));
         if (alpha <= 0) continue;
-        const dot = dotOf(Math.round((dotSize(s) + (on ? 2 : 0)) * 4) / 4);
+        const dot = dotOf(Math.round((dotSize(s) + (on ? 2 : 0) + (own ? 1 : 0)) * 4) / 4, own);
         pen.globalAlpha = alpha; pen.drawImage(dot, s.bx - dot.w / 2, s.by - dot.h / 2, dot.w, dot.h);
       }
       pen.globalAlpha = 1;
     }
     function paintSign(pen, s, sign) {
-      const { w, h } = signSize(s), image = print(sign.path), on = s.row.index === selected, edge = 14;
-      const card = stamp(`sign|${sign.path}|${w}|${on ? 1 : 0}|${image.ready ? 1 : 0}`, w + edge * 2, h + POLE + edge * 2, sharp(), p => {
+      const { w, h } = signSize(s), image = print(sign.path), on = s.row.index === selected, own = gold.has(s.row.index), edge = 14;
+      const card = stamp(`sign|${sign.path}|${w}|${on ? 1 : 0}|${own ? 1 : 0}|${image.ready ? 1 : 0}`, w + edge * 2, h + POLE + edge * 2, sharp(), p => {
         const dots = sharp(), shape = (grow, r) => { p.beginPath(); if (p.roundRect) p.roundRect(edge - grow, edge - grow, w + grow * 2, h + grow * 2, r); else p.rect(edge - grow, edge - grow, w + grow * 2, h + grow * 2); };
-        // No frame: only the chosen town gets a thin white edge.
-        p.fillStyle = on ? '#fff' : '#2a2e35'; p.shadowColor = 'rgba(4,12,24,.5)'; p.shadowBlur = 10 * dots; p.shadowOffsetY = 3 * dots;
-        shape(on ? 2 : 0, on ? 8 : 6); p.fill();
+        // No frame: only the chosen town gets a thin white edge, and one's own places a gold one.
+        p.fillStyle = own ? GOLD : on ? '#fff' : '#2a2e35'; p.shadowColor = 'rgba(4,12,24,.5)'; p.shadowBlur = 10 * dots; p.shadowOffsetY = 3 * dots;
+        shape(on || own ? 2 : 0, on || own ? 8 : 6); p.fill();
         p.shadowColor = 'transparent'; shape(0, 6); p.clip(); p.fillStyle = '#2a2e35'; p.fillRect(edge, edge, w, h);
         if (image.ready) { p.imageSmoothingQuality = 'high'; p.drawImage(image, edge, edge, w, h); }
       });
@@ -290,7 +307,7 @@
         const country = row.place[4] === COUNTRY;
         if (row.index !== selected) {
           // The fullest come first: nothing after this one can qualify, except the chosen town.
-          if (row.count < least) { if (selected === null) break; continue; }
+          if (row.count < least && !gold.has(row.index)) { if (selected === null && !gold.size) break; continue; }
           // A country is an area, not a spot: its name steps aside once single towns fill the screen.
           if (country && zoom > 6) continue;
         }
@@ -586,8 +603,8 @@
       try { await need(list.slice(0, PAGE)); } catch { if (stripKey === key) stripKey = ''; return; }
       if (!open || stripKey !== key || state.place !== null || state.film !== null) return;
       queue();
-      const title = state.kind === 'seen' ? (english ? 'Films you have seen, set here' : 'ここが舞台の鑑賞済み作品') : state.kind === 'want' ? (english ? 'Bookmarked films set here' : 'ここが舞台のブックマーク') : (english ? 'Films set here' : 'ここが舞台の映画');
-      sheet(title, '', list.length ? '' : `<p class="stripNone">${state.rows.length ? (english ? 'No films are set here. Move the map.' : 'この範囲が舞台の映画はありません。地図を動かしてください。') : T(state.kind === 'seen' ? '舞台が分かる鑑賞済みの作品はまだありません。' : '舞台が分かるブックマークはまだありません。')}</p>`);
+      const title = state.kind === 'seen' ? (english ? 'Films you have seen' : '鑑賞済みの舞台') : state.kind === 'want' ? (english ? 'Bookmarked films set here' : 'ここが舞台のブックマーク') : (english ? 'Films set here' : 'ここが舞台の映画');
+      sheet(title, state.kind === 'seen' && list.length ? (english ? `${saved.length} films, ${state.rows.length} places` : `${saved.length}作品・${state.rows.length}か所`) : '', list.length ? '' : `<p class="stripNone">${state.rows.length ? (english ? 'No films are set here. Move the map.' : 'この範囲が舞台の映画はありません。地図を動かしてください。') : T(state.kind === 'seen' ? '舞台が分かる鑑賞済みの作品はまだありません。' : '舞台が分かるブックマークはまだありません。')}</p>`);
       if (list.length) lay(list);
     }
     const remember = (key, value) => { const u = new URL(root.location.href); u.searchParams.delete('place'); u.searchParams.delete('film'); if (key) u.searchParams.set(key, value); root.history.replaceState(null, '', u); };
@@ -700,7 +717,7 @@
         if (more) openFilm(Number(more.dataset.places));
       });
       doc.addEventListener('keydown', e => { if (e.key === 'Escape' && open && !doc.querySelector('dialog[open]')) $('#sheetClose').click(); });
-      for (const name of ['cinelva-record-updated', 'cinelva-bookmarks-updated']) root.addEventListener(name, () => { if (state.kind !== 'all') readSaved().then(() => { refresh(); stripKey = ''; browse(); }).catch(() => {}); });
+      for (const name of ['cinelva-record-updated', 'cinelva-bookmarks-updated']) root.addEventListener(name, () => { if (name === 'cinelva-record-updated') readGold().catch(() => {}); if (state.kind !== 'all') readSaved().then(() => { refresh(); stripKey = ''; browse(); }).catch(() => {}); });
     }
 
     /* Without WebGL the same places are still reachable as a list. */
@@ -759,6 +776,7 @@
       const later = root.requestIdleCallback || (f => setTimeout(f, 600));
       later(() => stamped('data/movie-map-covers.json').then(all => { Object.assign(data.covers, all); queue(); }).catch(() => {}).then(ready));
       later(() => readServices().finally(scoresDone));
+      later(() => readGold().catch(() => {}));
     }
     /* Links to one film or place: /movie-map?film=<TMDB id>, /movie-map?place=<name>. */
     async function openWanted() {

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T05:07:04.187435+00:00",
+  "generated_at": "2026-12-30T05:25:12.394655+00:00",
   "note": "Calendar events only: verified Japan theatrical releases plus separately curated official streaming premiere dates. Current-availability snapshots are excluded.",
   "movies": [
     {
@@ -22070,7 +22070,7 @@
       "date": "2026-10-01",
       "event": "streaming",
       "service": "Prime Video",
-      "score": 6.557,
+      "score": 6.6,
       "votes": 2201,
       "overview": "00メンバーらによるジブラルタルでのNATOの演習訓練中、「スパイに死を」との標札とともに、004が殺害された。訓練に参加していた007ことボンドは暗殺者を追跡。死闘の末に暗殺者を倒す。  その後、ボンドはソ連が支配する東側のチェコスロバキアにいた。ソ連の重要人物コスコフ将軍から、ボンドを名指ししての亡命の協力依頼が英国情報部に入りその任務のために現地へ潜入していた。先に潜入していた同僚のソーンダースとともに、クラシック演奏会場から脱出したコスコフを援護する。",
       "poster": "https://image.tmdb.org/t/p/w500/aqkRLEByz9F01JhO5GOK83Mp3fv.jpg",
@@ -29183,10 +29183,10 @@
       "date": "2026-10-26",
       "event": "streaming",
       "service": "Prime Video",
-      "score": 8.505,
-      "votes": 27621,
+      "score": 8.511,
+      "votes": 28210,
       "overview": "昼なお暗いモルドールの山。フロドが眠る隣でゴラムは、彼の“愛しいしと”たる指輪を初めて手に入れたときのことを思い出していた。彼はホビットの支族ストゥア族で スメアゴルと呼ばれていた。ある日、いっしょに川で魚を釣っていたデアゴルが川に落ちてたまたま指輪を拾う。スメアゴルはその指輪を見た瞬間に指輪に魅せられ、それを奪おうとしてデアゴルを殺してしまった。そのために村を追放された彼は、指輪だけを友に長い年月を過ごすうちに指輪の魔力に蝕まれ、徐々に心身ともに変貌し現在の姿になったのだ。眠りから目覚めたサムはゴラムの邪心を疑うが、フロドはそんなサムをいさめる。",
-      "poster": "https://image.tmdb.org/t/p/w500/1ERoOlu6Icv5J7Wnx79H5QmA7uH.jpg",
+      "poster": "https://image.tmdb.org/t/p/w500/yL4kTxYweMR4YW94V08AfhmWJu5.jpg",
       "source": "Amazon Japan公式 2026年10月新着配信",
       "source_url": "https://www.aboutamazon.jp/news/entertainment/amazon-prime-video-new-content-october-2026",
       "type": "見放題",
@@ -29206,9 +29206,16 @@
       ],
       "countries": [
         "New Zealand",
-        "United States of America"
+        "United States"
       ],
-      "identity_verified_at": "2026-10-20"
+      "identity_verified_at": "2026-10-20",
+      "id": 122,
+      "cast": [
+        "イライジャ・ウッド",
+        "イアン・マッケラン",
+        "ヴィゴ・モーテンセン",
+        "ショーン・アスティン"
+      ]
     },
     {
       "original_title": "Kandahar",
@@ -29234,8 +29241,8 @@
     {
       "original_title": "泣くな赤鬼",
       "overview": "城南工業野球部監督・小渕隆（堤 真一）。陽に焼けた赤い顔と、鬼のような熱血指導でかつては「赤鬼」と呼ばれていた。その厳しさで、甲子園出場一歩手前までいきながらも、その夢は一度として叶わぬまま、10年の月日が流れた。今では、野球への情熱は随分と衰え、身体のあちこちにガタもきている50代の疲れた中年になっていた。ある日、診察を受けた病院でかつての教え子、斎藤智之＜愛称ゴルゴ＞（柳楽優弥）と偶然再会する。ゴルゴは非凡な野球センスがありながら、堪え性のない性格ゆえに努力もせず、途中で挫折し、高校を中退した生徒である。今では、20代半ばを越え、妻・雪乃（川栄李奈）と息子・集と幸せな家庭を築き、立派な大人に変貌していた。そのゴルゴが末期がんで余命半年であることを知らされる。赤鬼はゴルゴのために、かつて彼が挑むはずだった甲子園出場を賭けた決勝戦の再現試合を企画する。10年という歳月を経て、それぞれの秘めた思いを胸に、ゴルゴにとって最後の試合が行われるのであった―。",
-      "poster": "https://image.tmdb.org/t/p/w342/dtzQqiVWWUZOObINawFxj7oPNSZ.jpg",
-      "score": 8,
+      "poster": "https://image.tmdb.org/t/p/w500/dtzQqiVWWUZOObINawFxj7oPNSZ.jpg",
+      "score": 8.0,
       "votes": 1,
       "title": "泣くな赤鬼",
       "release_year": 2019,
@@ -29250,7 +29257,22 @@
       "event": "streaming",
       "tmdb": "https://www.themoviedb.org/movie/593562",
       "checked_at": "2026-10-26T08:48:50.008240+00:00",
-      "runtime": 111
+      "runtime": 111,
+      "director": "兼重淳",
+      "director_id": 224409,
+      "cast": [
+        "堤真一",
+        "柳楽優弥",
+        "川栄李奈",
+        "キムラ緑子"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "genres": [
+        "ドラマ",
+        "ファミリー"
+      ]
     },
     {
       "title": "トイ・ストーリー５",

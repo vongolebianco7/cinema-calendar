@@ -23,6 +23,26 @@
       "count_field": "movies"
     },
     {
+      "id": "movie-map-services",
+      "category": "streaming",
+      "status": "automated",
+      "dataset": "data/movie-map-services.json",
+      "generated_at_field": "generated_at",
+      "max_age_hours": 168,
+      "freshness_enforced": false,
+      "source": "TMDB watch/providers (JustWatch)",
+      "source_url": "https://developer.themoviedb.org/reference/movie-watch-providers",
+      "acquisition": "official API through TMDB; no scraping",
+      "coverage": "Japanese subscriptions for the films of the settings map that data/availability.json does not cover. The page hides the whole snapshot after seven days.",
+      "workflow": ".github/workflows/build-movie-map.yml",
+      "trigger": "Mondays and Thursdays 15:37 UTC and manual",
+      "ui_routes": [
+        "movie-map.html"
+      ],
+      "name": "舞台マップの作品の配信先",
+      "count_field": "films"
+    },
+    {
       "id": "streaming-premieres",
       "category": "streaming",
       "status": "manual",

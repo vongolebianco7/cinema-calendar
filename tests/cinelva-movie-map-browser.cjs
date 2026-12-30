@@ -14,6 +14,7 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   // The deploy step makes this file; here one fresh answer and one that is too old to show.
   const hour=ago=>new Date(Date.now()-ago*36e5).toISOString().slice(0,13);
   await context.route(u=>u.pathname==='/data/availability-tags.json',r=>r.fulfill({json:{names:['Netflix','U-NEXT','FOD'],times:[hour(5),hour(24*9)],movies:{372058:[0,[0,2,1]],568160:[1,[0]]}}}));
+  await context.route(u=>u.pathname==='/data/movie-map-services.json',r=>r.fulfill({json:{generated_at:hour(30)+':00:00Z',names:['Hulu'],films:{508883:[0],568160:[0]}}}));
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>{if(!/access control checks/.test(e.message))errors.push(e.message)});page.on('console',m=>{if(/Map unavailable|Content Security Policy/.test(m.text()))console.log(name,m.text().slice(0,300))});
   await page.goto(base+'/movie-map.html');
   await page.locator('#movieMap[data-ready],body.noMap').first().waitFor({timeout:60000});
@@ -39,6 +40,7 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   if(drawn){
    const tagged=title=>page.locator('.mapFilm',{has:page.locator('h3',{hasText:title})}).locator('.svcTag');
    await tagged('君の名は。').first().waitFor();assert.deepEqual(await tagged('君の名は。').allInnerTexts(),['Netflix','U-NEXT']);assert.equal(await tagged('天気の子').count(),0,'an answer older than a week is not shown');
+   assert.deepEqual(await tagged('君たちはどう生きるか').allInnerTexts(),['Hulu'],'films outside the daily list have tags too');
   }
   await page.locator('#mapFilms').evaluate(row=>{row.scrollLeft=row.scrollWidth});await page.waitForFunction(()=>document.querySelectorAll('.mapFilm').length>12);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390,'no sideways overflow');

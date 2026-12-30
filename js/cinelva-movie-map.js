@@ -438,17 +438,17 @@
       $('#sheetClose').hidden = !map && state.place === null && state.film === null;
       $('#sheetBody').innerHTML = html;
     }
-    /* Where each film can be streamed: the small file behind the coloured tags of the other screens. It is read once the globe stands. */
+    /* Where each film can be streamed: the small file behind the coloured tags of the other screens, and for the films
+       those screens do not list a file of the map's own. Both are read once the globe stands. */
     let services = null;
-    const SERVICES = 'data/availability-tags.json';
     async function readServices() {
-      const d = await json(SERVICES).catch(() => null);
-      if (!d?.names) return;
+      const [daily, own] = await Promise.all(['data/availability-tags.json', 'data/movie-map-services.json'].map(path => json(path).catch(() => null)));
+      // The same limit as elsewhere: an answer older than a week no longer says what is on now.
+      const fresh = at => !!root.CinelvaDataQuality?.availabilityIsFresh({ checked_at: at }), current = fresh(own?.generated_at);
       services = id => {
-        const row = d.movies[id];
-        // The same limit as elsewhere: an answer older than a week no longer says what is on now.
-        if (!row || !root.CinelvaDataQuality?.availabilityIsFresh({ checked_at: d.times[row[0]] + ':00:00Z' })) return [];
-        const names = (row[1] || []).map(n => d.names[n]), main = names.filter(root.CinelvaServiceTags.isMain);
+        const row = daily?.movies?.[id];
+        const names = row ? (fresh(daily.times[row[0]] + ':00:00Z') ? row[1] || [] : []).map(n => daily.names[n]) : current ? (own.films[id] || []).map(n => own.names[n]) : [];
+        const main = names.filter(root.CinelvaServiceTags.isMain);
         return main.length ? main : names.slice(0, 1);
       };
       for (const node of doc.querySelectorAll('#sheetBody .mapFilm')) node.querySelector('.filmServices').innerHTML = tags(films[node.dataset.film][0]);

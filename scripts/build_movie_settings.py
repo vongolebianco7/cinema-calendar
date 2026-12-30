@@ -439,6 +439,9 @@ def keep_scores(folder, stamp, films):
     if not path.exists() or not ids.exists():
         return
     data = json.loads(path.read_text(encoding='utf-8'))
+    # Scores of any other map would land on the wrong films; the page ignores them until the next collection.
+    if data['order'] != json.loads((folder / 'movie-map.json').read_text(encoding='utf-8'))['generated_at']:
+        return
     old = dict(zip(json.loads(ids.read_text(encoding='utf-8')), data['scores']))
     data.update(order=stamp, scores=''.join(old.get(film[0], '#') for film in films))
     path.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')

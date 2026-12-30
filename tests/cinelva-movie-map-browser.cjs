@@ -14,8 +14,8 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   const map=JSON.parse(require('node:fs').readFileSync('data/movie-map.json','utf8'));
   // The deploy step makes this file; here one fresh answer and one that is too old to show.
   const hour=ago=>new Date(Date.now()-ago*36e5).toISOString().slice(0,13);
-  await context.route(u=>u.pathname==='/data/availability-tags.json',r=>r.fulfill({json:{names:['Netflix','U-NEXT','FOD'],times:[hour(5),hour(24*9)],movies:{372058:[0,[0,2,1]],177572:[1,[0]]}}}));
-  await context.route(u=>u.pathname==='/data/movie-map-services.json',r=>r.fulfill({json:{generated_at:hour(30)+':00:00Z',names:['Hulu'],films:{383498:[0],177572:[0]},order:map.generated_at,scores:String.fromCharCode(35+42).repeat(map.count)}}));
+  await context.route(u=>u.pathname==='/data/availability-tags.json',r=>r.fulfill({json:{names:['Netflix','U-NEXT','FOD'],times:[hour(5),hour(24*9)],movies:{372058:[0,[0,2,1]],153:[1,[0]]}}}));
+  await context.route(u=>u.pathname==='/data/movie-map-services.json',r=>r.fulfill({json:{generated_at:hour(30)+':00:00Z',names:['Hulu'],films:{616:[0],153:[0]},order:map.generated_at,scores:String.fromCharCode(35+42).repeat(map.count)}}));
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>{if(!/access control checks/.test(e.message))errors.push(e.message)});page.on('console',m=>{if(/Map unavailable|Content Security Policy/.test(m.text()))console.log(name,m.text().slice(0,300))});
   await page.goto(base+'/movie-map.html');
   await page.locator('#movieMap[data-ready],body.noMap').first().waitFor({timeout:60000});
@@ -41,8 +41,8 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   assert.deepEqual([...new Set(await page.locator('.mapFilm .rating-value').filter({hasText:/\d/}).allInnerTexts())],['4.2'],'scores come with the page');
   {
    const tagged=title=>page.locator('.mapFilm',{has:page.locator('h3',{hasText:title})}).locator('.svcTag');
-   await tagged('君の名は。').first().waitFor();assert.deepEqual(await tagged('君の名は。').allInnerTexts(),['Netflix','U-NEXT']);assert.equal(await tagged('ベイマックス').count(),0,'an answer older than a week is not shown');
-   assert.deepEqual(await tagged('デッドプール2').allInnerTexts(),['Hulu'],'films outside the daily list have tags too');
+   await tagged('君の名は。').first().waitFor();assert.deepEqual(await tagged('君の名は。').allInnerTexts(),['Netflix','U-NEXT']);assert.equal(await tagged('ロスト・イン・トランスレーション').count(),0,'an answer older than a week is not shown');
+   assert.deepEqual(await tagged('ラスト・サムライ').allInnerTexts(),['Hulu'],'films outside the daily list have tags too');
   }
   await page.locator('#mapFilms').evaluate(row=>{row.scrollLeft=row.scrollWidth});await page.waitForFunction(()=>document.querySelectorAll('.mapFilm').length>12);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390,'no sideways overflow');
@@ -64,6 +64,17 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
    await page.locator('#sheetSort').selectOption('home');await page.waitForFunction(()=>document.querySelector('.mapFilm h3').innerText==='君の名は。');
    await page.reload();await page.locator('.mapFilm').first().waitFor({timeout:60000});assert.equal(await page.locator('#sheetSort').inputValue(),'home');
    await page.locator('#sheetSort').selectOption('popular');
+  }
+  if(drawn){
+   // Places that lie on top of each other open around the chosen town, and each can be tapped, on a tall and on a short screen.
+   for(const height of [844,664]){
+    await page.setViewportSize({width:390,height});await page.goto(base+'/movie-map.html?place='+encodeURIComponent('ニューヨーク'));
+    const pin=name=>page.locator(`.mapPin[aria-label^="${name} "]`);await pin('マンハッタン').waitFor({timeout:60000});await page.waitForTimeout(900);
+    const [city,part]=await Promise.all([pin('ニューヨーク').boundingBox(),pin('マンハッタン').boundingBox()]);assert.ok(Math.hypot(city.x-part.x,city.y-part.y)>60,'they stand apart');
+    await page.mouse.click(part.x+22,part.y+14);await page.waitForFunction(()=>document.querySelector('#sheetName').innerText.startsWith('マンハッタン'));
+   }
+   assert.ok(await page.evaluate(()=>{const r=document.querySelector('#mapSheet').getBoundingClientRect();return document.elementFromPoint(195,r.top+16).matches('canvas')}),'the see-through edge of the list belongs to the map');
+   await page.setViewportSize({width:390,height:844});
   }
   // On a short screen the suggestions reach over the strip: every one of them has to stay on top.
   await page.setViewportSize({width:390,height:600});await page.locator('#mapQuery').fill('パリ');await page.locator('#mapHits button').nth(5).waitFor();

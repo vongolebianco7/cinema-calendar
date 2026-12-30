@@ -5,6 +5,10 @@ on:
     - cron: '37 15 * * 1,4'
   workflow_dispatch:
     inputs:
+      mentions_only:
+        description: 'Only count how often places occur in the films'' articles'
+        type: boolean
+        default: false
       services_only:
         description: 'Only refresh where the films can be streamed'
         type: boolean
@@ -46,8 +50,33 @@ jobs:
             sleep $((attempt * 5))
           done
           exit 1
+  mentions:
+    if: inputs.mentions_only
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Count the places in the films' Wikipedia articles
+        run: |
+          python scripts/check_sources.py
+          python scripts/count_place_mentions.py
+      - name: Commit the numbers to the selected branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/movie-map-mentions.json
+          if git diff --cached --quiet; then echo 'No change'; exit 0; fi
+          git commit -m 'Count places in the articles of films'
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0
+            sleep $((attempt * 5))
+          done
+          exit 1
   build:
-    if: github.event_name != 'schedule' && !inputs.services_only
+    if: github.event_name != 'schedule' && !inputs.services_only && !inputs.mentions_only
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
@@ -94,7 +123,10 @@ jobs:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: python scripts/add_japanese_titles.py "$RUNNER_TEMP/settings.json"
       - name: Build the map data
-        run: python scripts/build_movie_settings.py --cache "$RUNNER_TEMP/settings.json"
+        run: |
+          python scripts/build_movie_settings.py --cache "$RUNNER_TEMP/settings.json" --every
+          python scripts/count_place_mentions.py
+          python scripts/build_movie_settings.py --cache "$RUNNER_TEMP/settings.json"
       - name: Keep a copy of the snapshot as a build artifact
         uses: actions/upload-artifact@v4
         with:
@@ -109,7 +141,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A data/movie-map.json data/movie-map-ids.json data/movie-map-covers.json data/movie-map-services.json data/movie-map-order.json data/movie-map-films data/movie-map-places data/movie-map-titles data/movie-map-by-film data/movie-map-extra.json data/movie-map-ja.json
+          git add -A data/movie-map.json data/movie-map-ids.json data/movie-map-covers.json data/movie-map-services.json data/movie-map-order.json data/movie-map-films data/movie-map-places data/movie-map-titles data/movie-map-by-film data/movie-map-extra.json data/movie-map-ja.json data/movie-map-mentions.json
           if git diff --cached --quiet; then echo 'No change'; exit 0; fi
           git commit -m 'Refresh movie settings map'
           for attempt in 1 2 3 4 5; do

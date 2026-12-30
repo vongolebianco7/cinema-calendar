@@ -60,6 +60,8 @@ For influence, homage, remake, source material, version differences, restoration
 
 Reviewed 2026-12-28 at the owner's request. The movie settings map reads which films are listed under the categories 「◯◯を舞台とした映画作品」, through the Wikidata Query Service's MediaWiki bridge: one request at a time, a descriptive User-Agent, manual runs only. On 2026-12-29 the owner asked for far more films, so the matching categories of the English, French, Italian, Spanish, German, Korean, Portuguese, Russian and 24 smaller editions were added under the same licence, read through the official MediaWiki API (requests in series, `maxlag`, the same User-Agent, manual runs only). No article text or image is copied. Wikipedia is CC BY-SA 4.0, so `credits.html` names it, links to the source and the licence, says the listing was adapted and offers the adapted listing under the same licence.
 
+On 2026-12-30 the owner asked to leave out places a film only passes through. For films listed under several places the job reads the film's article through the Wikipedia API (one request at a time, manual runs only) and stores two counts per place: mentions in the introduction and in the plot. No article text is stored or shown.
+
 ## Third-party review services
 
 For services such as Filmarks, where CINEMA DAYS does not have an explicit data-use agreement or licensed API:

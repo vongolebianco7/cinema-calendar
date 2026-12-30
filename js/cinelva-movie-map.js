@@ -193,22 +193,52 @@
     }
     const coversOf = row => row.films.slice(0, 8).map(n => films[n]?.[3] || data.covers[n]).filter(Boolean);
     const POLE = 6;
-    const signSize = s => { const w = Math.round(((wide.matches ? 46 : 40) + 8 * Math.min(1, Math.log10(s.row.count + 1) / 3)) * (s.row.index === selected ? 1.2 : 1)); return { w, h: Math.round(w * 1.5) }; };
+    /* Places that share a spot with the chosen town (マンハッタン in ニューヨーク, エッフェル塔 in パリ) would lie under its poster.
+       They open around it as small posters instead, each tied to its true place by a thin line. */
+    const fan = new Map(), under = new Set(), SLOTS = [[-84, -58], [84, -58], [-84, 34], [84, 34], [-152, -12], [152, -12]];
+    function spread(now, floor) {
+      const middle = state.film === null && now.list.find(s => s.row.index === selected && !s.country), before = new Map(fan);
+      fan.clear(); under.clear();
+      if (!middle) return;
+      const x = middle.bx, y = middle.by;
+      const free = SLOTS.filter(([dx, dy]) => x + dx > 38 && x + dx < now.w - 38 && y + dy > 118 && y + dy + 22 < floor);
+      const close = now.list.filter(s => s !== middle && !s.country && s.row.place[4] !== 1 && coversOf(s.row).length && Math.hypot((s.tx ?? s.bx) - x, (s.ty ?? s.by) - y) < 30).sort((a, b) => b.row.count - a.row.count);
+      for (const s of close.splice(free.length)) under.add(s.row.index);
+      // A place keeps its seat while the map moves.
+      for (const s of close) { const seat = before.get(s.row.index); if (seat && free.includes(seat)) { fan.set(s.row.index, seat); free.splice(free.indexOf(seat), 1); } }
+      for (const s of close) if (!fan.has(s.row.index)) fan.set(s.row.index, free.shift());
+      seat(now.list);
+    }
+    function seat(list) {
+      if (!fan.size) return;
+      const middle = list.find(s => s.row.index === selected);
+      for (const s of list) {
+        const to = middle && fan.get(s.row.index);
+        if (s.tx === undefined) { s.tx = s.bx; s.ty = s.by; }
+        // They slide out from the town they belong to.
+        const age = calm || !to ? 1 : Math.min(1, (performance.now() - (signs.get(s.row.index)?.up ?? 0)) / 260), way = 1 - (1 - age) ** 3;
+        s.fanned = !!to; s.bx = to ? s.tx + (middle.bx + to[0] - s.tx) * way : s.tx; s.by = to ? s.ty + (middle.by + to[1] - s.ty) * way : s.ty;
+      }
+    }
+    const short = (name, most) => { let n = 0, out = ''; for (const ch of name) { n += ch.charCodeAt(0) > 255 ? 11 : 6.5; if (n > most) return out + '…'; out += ch; } return out; };
+    const signSize = s => { const w = Math.round(((wide.matches ? 46 : 40) + 8 * Math.min(1, Math.log10(s.row.count + 1) / 3)) * (s.row.index === selected ? 1.2 : s.fanned ? 0.72 : 1)); return { w, h: Math.round(w * 1.5) }; };
     function signAt(s) {
-      const { w, h } = signSize(s), half = Math.max(w / 2 + 4, s.half || 0);
+      const { w, h } = signSize(s), half = s.fanned ? 36 : Math.max(w / 2 + 4, s.half || 0);
       return { w, h, cx: s.bx, cy: s.by - POLE - h / 2, box: [s.bx - half, s.by - POLE - h - 6, s.bx + half, s.by + 22] };
     }
     let ticking = 0;
     function animate() { if (!ticking) ticking = root.requestAnimationFrame(() => { ticking = 0; paint(); if ([...signs.values()].some(g => performance.now() - g.up < 260)) animate(); }); }
-    const dotSize = s => 1.25 + 1.25 * Math.min(1, Math.log10(s.row.count + 1) / 2);
+    /* A town without room for a poster is a small clapperboard. From afar, where hundreds are in view, it stays a plain dot. */
+    const dotSize = s => (view.zoom < 3.4 ? 1.25 : 5) + (view.zoom < 3.4 ? 1.25 : 2) * Math.min(1, Math.log10(s.row.count + 1) / 2);
     const dots = new Map();
-    const dotOf = r => { let d = dots.get(r); if (!d) { const box = r + 2; dots.set(r, d = stamp(`dot|${r}`, box * 2, box * 2, sharp(), p => { p.fillStyle = 'rgba(8,20,36,.45)'; p.beginPath(); p.arc(box, box, r + 1, 0, 7); p.fill(); p.fillStyle = '#fff'; p.beginPath(); p.arc(box, box, r, 0, 7); p.fill(); })); } return d; };
+    const clapper = (p, r) => { p.fillRect(-r, -r * 0.2, r * 2, r * 1.1); p.save(); p.translate(-r, -r * 0.36); p.rotate(-0.22); for (let k = 0; k < 3; k++) { p.beginPath(); p.moveTo(k * r * 0.72, 0); p.lineTo(k * r * 0.72 + r * 0.42, 0); p.lineTo(k * r * 0.72 + r * 0.62, -r * 0.42); p.lineTo(k * r * 0.72 + r * 0.2, -r * 0.42); p.fill(); } p.restore(); };
+    const dotOf = r => { let d = dots.get(r); if (!d) { const box = r * 1.2 + 3; dots.set(r, d = stamp(`dot|${r}`, box * 2, box * 2, sharp(), p => { p.translate(box, box); p.shadowColor = 'rgba(4,14,28,.85)'; p.shadowBlur = 3 * sharp(); p.fillStyle = '#fff'; if (r < 4.5) { p.beginPath(); p.arc(0, 0, r, 0, 7); p.fill(); } else clapper(p, r); })); } return d; };
     /* No dot is drawn under a poster or its name. Towns pile up along the edge of the globe, so they fade out towards it. */
     function paintDots(pen, cards) {
       const { reach } = view.g;
       for (const s of spots) {
         const on = s.row.index === selected;
-        if (s.country || signs.has(s.row.index) || !on && cards.some(b => s.bx > b[0] + 2 && s.bx < b[2] - 2 && s.by > b[1] && s.by < b[3])) continue;
+        if (s.country || signs.has(s.row.index) || under.has(s.row.index) || !on && cards.some(b => s.bx > b[0] + 2 && s.bx < b[2] - 2 && s.by > b[1] && s.by < b[3])) continue;
         const alpha = on ? 1 : Math.min(0.9, (reach * 0.94 - s.away) / (reach * 0.25));
         if (alpha <= 0) continue;
         const dot = dotOf(Math.round((dotSize(s) + (on ? 2 : 0)) * 4) / 4);
@@ -271,6 +301,7 @@
         if (bx < -40 || by < -10 || bx > w + 40 || by > h + 50) continue;
         list.push({ row, country, away: Math.acos(Math.min(1, facing)) * 180 / Math.PI, bx, by });
       }
+      seat(list);
       return { w, h, zoom, c, g, list };
     }
     let seenFrom = '';
@@ -290,12 +321,19 @@
       if (far) { const half = 300 * g.edge / 256; pen.globalAlpha = far; pen.drawImage(daylight(), c.x - half, c.y - half, half * 2, half * 2); pen.globalAlpha = 1; }
       const standing = spots.filter(s => signs.has(s.row.index)).sort((a, b) => (a.row.index === selected) - (b.row.index === selected) || a.by - b.by), cards = standing.map(s => signAt(s).box);
       paintDots(pen, cards);
+      const middle = fan.size && spots.find(s => s.row.index === selected);
+      if (middle) {
+        pen.strokeStyle = 'rgba(255,255,255,.75)'; pen.lineWidth = 1; pen.beginPath();
+        for (const s of standing) if (s.fanned) { pen.moveTo(s.tx, s.ty); pen.lineTo(s.bx, s.by - POLE); }
+        pen.stroke();
+      }
       for (const s of standing) paintSign(pen, s, signs.get(s.row.index));
       for (const s of spots) {
         if (!named.has(s.row.index)) continue;
         const at = labelAt(s), name = placeName(s.row.place);
         if (s.country) { paintLabel(pen, name, at.x, at.y, '600 11px', 'rgba(255,255,255,.8)'); continue; }
-        paintLabel(pen, name, at.x, at.y, '600 13px', '#fff');
+        if (s.fanned) paintLabel(pen, short(name, 66), at.x, at.y - 1, '600 11px', '#fff');
+        else paintLabel(pen, name, at.x, at.y, '600 13px', '#fff');
       }
     }
     const labelAt = s => (s.country ? { x: s.bx, y: s.by } : signs.has(s.row.index) ? { x: s.bx, y: s.by + 11 } : { x: s.bx, y: s.by - 15 });
@@ -320,12 +358,14 @@
       const now = measure(), wideName = s => (s.row.wide ||= Math.min(150, [...placeName(s.row.place)].reduce((n, ch) => n + (ch.charCodeAt(0) > 255 ? 13 : 7.5), 0)) / 2 + 6);
       const front = rows => { const at = rows.findIndex(s => s.row.index === selected); if (at > 0) rows.unshift(...rows.splice(at, 1)); return rows; };
       const controls = [0, -999, wide.matches ? 424 : now.w, wide.matches ? 112 : 60], floor = now.h - covered();
+      spread(now, floor);
+      const around = now.list.filter(s => s.fanned).map(s => signAt(s).box);
       // Signs first, for the fullest towns with room around them; then names for as many of the others as fit.
       const least = state.film !== null || state.kind !== 'all' ? 1 : now.zoom < 3 ? 12 : now.zoom < 5 ? 4 : 1;
-      const board = front(now.list.filter(s => !s.country && coversOf(s.row).length && s.by > 60 && s.bx > 12 && s.bx < now.w - 12 && s.by < floor - (s.row.index === selected ? 0 : 30) && s.row.count >= least).map(s => { const b = signAt({ ...s, half: wideName(s) }).box; return { ...s, box: [b[0] - 8, b[1] - 6, b[2] + 8, b[3] + 6] }; }));
+      const board = front(now.list.filter(s => !s.country && !s.fanned && !under.has(s.row.index) && coversOf(s.row).length && s.by > 60 && s.bx > 12 && s.bx < now.w - 12 && s.by < floor - (s.row.index === selected ? 0 : 30) && s.row.count >= least).map(s => { const b = signAt({ ...s, half: wideName(s) }).box; return { ...s, box: [b[0] - 8, b[1] - 6, b[2] + 8, b[3] + 6] }; }));
       // A poster stands whole on the screen and on the face of the globe, never out in space.
       const whole = board.filter(s => s.row.index === selected || state.film !== null || s.box[0] > -4 && s.box[2] < now.w + 4 && s.away < now.g.reach * 0.66);
-      const raised = declutter(whole, state.film !== null ? 40 : wide.matches ? 16 : 8, [controls]), up = new Set(raised.map(s => s.row.index)), used = new Set();
+      const chosen = around.length ? whole.filter(s => s.row.index === selected) : [], raised = [...chosen, ...declutter(whole.filter(s => !chosen.includes(s)), state.film !== null ? 40 : wide.matches ? 16 : 8, [controls, ...around, ...chosen.map(s => s.box)]), ...now.list.filter(s => s.fanned).map(s => ({ ...s, box: signAt(s).box }))], up = new Set(raised.map(s => s.row.index)), used = new Set();
       for (const index of [...signs.keys()]) if (!up.has(index)) signs.delete(index);
       for (const { row } of raised) {
         const covers = coversOf(row), old = signs.get(row.index), path = old && covers.includes(old.path) ? old.path : covers.find(c => !used.has(c)) || covers[0];
@@ -333,7 +373,7 @@
         if (old?.path !== path) { print(path); signs.set(row.index, { path, up: performance.now() }); }
       }
       // Countries are named once the view is close enough to tell them apart, small towns only once there is room for them.
-      const rest = front(now.list.filter(s => labelAt(s).y < floor - 12 && !up.has(s.row.index) && (now.zoom > 4 || s.away < 55 || s.row.index === selected) && (s.row.index === selected || state.film !== null || state.kind !== 'all' || (s.country ? now.zoom > 3.2 : s.row.count >= (now.zoom < 4.5 ? 40 : now.zoom < 6.5 ? 5 : 1)))).map(s => ({ ...labelAt(s), half: wideName(s) + 6, row: s.row })).filter(s => s.row.index === selected || s.x - s.half > -4 && s.x + s.half < now.w + 4));
+      const rest = front(now.list.filter(s => labelAt(s).y < floor - 12 && !under.has(s.row.index) && !up.has(s.row.index) && (now.zoom > 4 || s.away < 55 || s.row.index === selected) && (s.row.index === selected || state.film !== null || state.kind !== 'all' || (s.country ? now.zoom > 3.2 : s.row.count >= (now.zoom < 4.5 ? 40 : now.zoom < 6.5 ? 5 : 1)))).map(s => ({ ...labelAt(s), half: wideName(s) + 6, row: s.row })).filter(s => s.row.index === selected || s.x - s.half > -4 && s.x + s.half < now.w + 4));
       named = new Set([...up, ...declutter(rest, wide.matches ? 14 : 5, [controls, ...raised.map(s => s.box)]).map(s => s.row.index)]);
       for (const [index, button] of pins) if (!named.has(index)) { button.remove(); pins.delete(index); }
       for (const s of now.list) if (named.has(s.row.index)) buttonFor(s);
@@ -689,7 +729,7 @@
       say(T('読み込み中…'));
       // The globe and the films are fetched side by side.
       const ground = raise(); ground.catch(() => {});
-      try { data = await json('data/movie-map.json?v=20261230order'); } catch { say(T('地図を読み込めませんでした。通信を確認して、もう一度開いてください。')); return; }
+      try { data = await json('data/movie-map.json?v=20261230main'); } catch { say(T('地図を読み込めませんでした。通信を確認して、もう一度開いてください。')); return; }
       loadPart(0).catch(() => {});
       controls(); refresh(); say(T('読み込み中…'));
       try { map = await ground; } catch (error) { console.warn('Map unavailable:', error); say(''); listOnly(); arriving = false; openWanted(); readServices().finally(scoresDone); return; }
@@ -708,7 +748,7 @@
         hits([]);
         const sign = spots.filter(s => signs.has(s.row.index)).sort((a, b) => b.by - a.by).find(s => { const g = signAt(s); return Math.abs(e.point.x - g.cx) < g.w / 2 + 6 && e.point.y > g.cy - g.h / 2 - 8 && e.point.y < s.by + 24; });
         if (sign) { openPlace(sign.row.index); return; }
-        const closest = spots.filter(p => !p.country || named.has(p.row.index)).map(p => { const n = labelAt(p); return named.has(p.row.index) && Math.abs(n.y - e.point.y) < 12 && Math.abs(n.x - e.point.x) < 40 ? { ...p, on: true } : p; }).filter(p => p.on || !p.country).map(p => p.on ? [Math.hypot((labelAt(p).x - e.point.x) / 4, labelAt(p).y - e.point.y), p.row.index] : [Math.hypot(p.bx - e.point.x, p.by - e.point.y), p.row.index]).filter(p => p[0] < 24).sort((a, b) => a[0] - b[0])[0];
+        const closest = spots.filter(p => !under.has(p.row.index) && (!p.country || named.has(p.row.index))).map(p => { const n = labelAt(p); return named.has(p.row.index) && Math.abs(n.y - e.point.y) < 12 && Math.abs(n.x - e.point.x) < 40 ? { ...p, on: true } : p; }).filter(p => p.on || !p.country).map(p => p.on ? [Math.hypot((labelAt(p).x - e.point.x) / 4, labelAt(p).y - e.point.y), p.row.index] : [Math.hypot(p.bx - e.point.x, p.by - e.point.y), p.row.index]).filter(p => p[0] < 24).sort((a, b) => a[0] - b[0])[0];
         if (closest) openPlace(closest[1]);
       });
       draw(); main.dataset.ready = 'true';

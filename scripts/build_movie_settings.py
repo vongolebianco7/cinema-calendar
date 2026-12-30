@@ -30,7 +30,7 @@ JA = re.compile('[ぁ-ゖァ-ヺ\u3400-\u9fff]')
 LATIN = re.compile(r'^[\x20-\x7e\u00a0-\u024f\u2010-\u2030\u2150-\u218f]+$')
 KANA = re.compile('[ぁ-ゖァ-ヺ]')
 POSTER = re.compile(r'(/[A-Za-z0-9_-]+\.(?:jpg|png|webp))$')
-SKIP_FILES = {'en-catalog.json', 'best10-en.json', 'tv.json', 'movie-map.json', 'movie-map-extra.json', 'movie-map-ids.json', 'movie-map-covers.json', 'movie-map-services.json', 'movie-map-ja.json', 'movie-map-order.json'}
+SKIP_FILES = {'en-catalog.json', 'best10-en.json', 'tv.json', 'movie-map.json', 'movie-map-extra.json', 'movie-map-ids.json', 'movie-map-covers.json', 'movie-map-services.json', 'movie-map-ja.json', 'movie-map-order.json', 'movie-map-mentions.json'}
 # The films are stored by popularity in files of this many, so a visitor loads only what is on screen.
 PART = 250  # films in one file
 TITLES = 8000  # titles in one file of the search
@@ -305,7 +305,14 @@ def read_place(item, row):
 
 # Wrestling and fight nights are filed as films; overviews that were read wrongly.
 SHOWS = re.compile(r'\b(?:NJPW|WWE|WWF|WCW|UFC|TNA|ROH|AEW|ECW|WrestleMania|SummerSlam|Royal Rumble|Wrestle Kingdom)\b')
+# Japanese promotions. Films called "Stardom" or "Marigold" exist: a show always carries a year or a day as well.
+SHOWS_JAPAN = re.compile(r'(?i:\b(?:stardom|marigold)\b.*\d)|スターダム旗揚げ|ゴッデス・オブ・スターダム|スターライト・キッド デビュー|GRAND QUEENDOM'
+                         r'|\bNEW BLOOD \d|\b(?:TJPW|GCW)\b|DDT Judgement|HYBRID PERFORMER 20\d\d|東京女子プロレス|センダイガールズプロレス')
 MISREAD = {'1152243', '1310292', '1827626', '73463', '1507302', '477391', '723612'}
+
+
+def is_show(title):
+    return bool(SHOWS.search(title) or SHOWS_JAPAN.search(title))
 
 
 def container(item, source, places):
@@ -393,7 +400,7 @@ def build(source, films, min_votes):
     settings = {}
     for film, place in source['pairs']:
         row = films.get(film)
-        if row and SHOWS.search(row['title']) or film in MISREAD:
+        if row and is_show(row['title']) or film in MISREAD:
             continue
         place = inside.get(place) or place
         if row and (row['votes'] >= min_votes or JA.search(row['title'])):
@@ -432,6 +439,50 @@ def build(source, films, min_votes):
     rows = [[p['name'], p['en'], p['lat'], p['lng'], p['level'], sorted(m, key=closeness(p))] for p, m in merged.values()]
     rows.sort(key=lambda r: (-len(r[5]), r[0]))
     return rows, [[int(f), films[f]['title'], films[f]['year'], films[f]['poster'], films[f]['votes']] for f in order]
+
+
+# Stories told in several parts of Japan whose English article names the region ("Kyushu", "the countryside") and not the prefecture:
+# they keep every place. すずめの戸締まり, 秒速5センチメートル, 思い出のマーニー, おもいでぽろぽろ, 浅田家！
+ALL_MAIN = {916224, 38142, 242828, 15080, 586393}
+
+
+def main_settings(numbers):
+    """The places a story is mainly set in, out of {place: [mentions in the introduction, mentions in the plot]}.
+
+    The plot decides; the introduction also names where a film was shot or shown, so it only adds weight. A film that lists many
+    places visits most of them for a scene: there a place has to stand out more. Without any mention two or three places are
+    left as they are, and a longer list is not trusted at all."""
+    plots = any(plot for _, plot in numbers.values())
+    score = {place: plot + (lead > 0) if plot or not plots else 0 for place, (lead, plot) in numbers.items()}
+    top = max(score.values(), default=0)
+    if not top:
+        return set(numbers) if len(numbers) < 4 else set()
+    return {place for place, n in score.items() if n and n > top * (.5 if len(numbers) > 3 else .3)}
+
+
+def trim(places, films, mentions):
+    """Takes films out of the places they only pass through, then the places and films nothing is left of."""
+    where = {}
+    for i, place in enumerate(places):
+        for n in place[5]:
+            where.setdefault(n, []).append(i)
+    out = set()
+    for n, spots in where.items():
+        if films[n][0] in ALL_MAIN:
+            continue
+        numbers = mentions.get(str(films[n][0]))
+        # Two places in Japan: a town that the article calls by a made-up name counts as well.
+        if len(spots) < 2 or not numbers or len(spots) == 2 and all(24 < places[i][2] < 46 and 122 < places[i][3] < 146 and places[i][4] for i in spots):
+            continue
+        # Counted by English name; a place added since then has no number yet and stays.
+        main = main_settings({places[i][1]: numbers[places[i][1]] for i in spots if places[i][1] in numbers})
+        out |= {(i, n) for i in spots if places[i][1] in numbers and places[i][1] not in main}
+    left = [[*p[:5], [n for n in p[5] if (i, n) not in out]] for i, p in enumerate(places)]
+    kept = sorted({n for p in left for n in p[5]})
+    number = {n: k for k, n in enumerate(kept)}
+    rows = [[*p[:5], [number[n] for n in p[5]]] for p in left if p[5]]
+    rows.sort(key=lambda r: (-len(r[5]), r[0]))
+    return rows, [films[n] for n in kept]
 
 
 def keep_scores(folder, stamp, films):
@@ -494,6 +545,7 @@ def main():
     parser.add_argument('--categories', help='a saved copy of the category listing')
     parser.add_argument('--wanted', help='write the TMDB ids that have a setting but no local title or poster')
     parser.add_argument('--more-wikis', action='store_true', help='add the smaller Wikipedias to a cache collected before they were read')
+    parser.add_argument('--every', action='store_true', help='keep every listed place, also those a film only passes through')
     parser.add_argument('--cache', help='read or write the Wikidata answers here instead of asking again')
     args = parser.parse_args()
     cache = Path(args.cache) if args.cache else None
@@ -516,6 +568,11 @@ def main():
         Path(args.wanted).write_text(json.dumps([int(f) for f in wanted]) + '\n', encoding='utf-8')
         print('wanted from TMDB:', len(wanted))
     places, films = build(source, local, args.min_votes)
+    counted = ROOT / 'data/movie-map-mentions.json'
+    if counted.exists() and not args.every:
+        before = sum(len(p[5]) for p in places), len(films)
+        places, films = trim(places, films, json.loads(counted.read_text(encoding='utf-8'))['films'])
+        print('left out', before[0] - sum(len(p[5]) for p in places), 'places a film only passes through and', before[1] - len(films), 'films')
     if len(places) < 1000 or len(films) < 20000:
         raise SystemExit(f'Suspiciously small result ({len(places)} places, {len(films)} films); previous snapshot preserved')
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')

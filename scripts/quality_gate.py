@@ -23,6 +23,7 @@ active_node_tests=sorted(str(p.relative_to(ROOT)) for p in (ROOT/'tests').glob('
 commands.append(['python','-m','unittest','discover','-s','tests','-p','test_streaming_poster_enrichment.py'])
 commands.append(['python','-m','unittest','tests.test_boxoffice_poster_backfill'])
 commands.append(['python','-m','unittest','tests.test_added_works_posters'])
+commands.append(['python','-m','unittest','tests.test_movie_map_shows'])
 run(['node','--test',*active_node_tests])
 run(['python','-m','unittest','tests.test_streaming_discovery_compliance'])
 run(['python','-m','unittest','discover','-s','tests','-p','test_streaming_sirat_catalog_regression.py'])

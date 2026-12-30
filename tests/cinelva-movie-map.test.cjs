@@ -50,6 +50,11 @@ test('the list can be put in every order from one small file',()=>{
  for(const p of map.places){const town=read(`movie-map-places/${map.places.indexOf(p)}`);if(map.places.indexOf(p)>400)break;assert.deepEqual(town.films.map(f=>f[0]),[...town.order].sort((a,b)=>a-b).slice(0,36));}
  for(const p of map.places)assert.ok(!p[7].some(n=>p[6].includes(n)));
 });
+test('a film stands only where its story is mainly set',()=>{
+ const where=id=>films.find(f=>f[0]===id)?.[5].map(i=>map.places[i][0])||[];
+ for(const id of [27205,299534,118,14161])assert.ok(!where(id).includes('東京'),`${id} only passes through Tokyo`);
+ assert.deepEqual(where(954),['プラハ']);assert.ok(where(372058).includes('東京')&&where(372058).includes('岐阜県'));assert.ok(where(24).includes('東京'));
+});
 test('names never overlap and the fullest places win',()=>{
  const spots=[{x:100,y:100},{x:110,y:105},{x:300,y:100},{x:300,y:400}];
  assert.deepEqual(declutter(spots,9),[spots[0],spots[2],spots[3]]);

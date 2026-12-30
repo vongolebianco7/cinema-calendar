@@ -47,8 +47,9 @@ def shown_posters(root=ROOT):
             for name, value in node.items():
                 walk(value, name, new)
         elif isinstance(node, list):
+            # Rows of a list are not named by its key: in the yearly charts that is the year ("2003" is a film's number on TMDB too).
             for value in node:
-                walk(value, key, new)
+                walk(value, '', new)
 
     for path in sorted((root / 'data').rglob('*.json')):
         if path.name not in SKIP and 'quiz' not in path.name:
@@ -133,6 +134,7 @@ def main():
     films = {}
     for film in sorted(shown, key=int):
         row = fresh[film] if film in fresh else saved.get('films', {}).get(film)
+        row = {old: new for old, new in (row or {}).items() if old in shown[film]}
         if row:
             films[film] = row
     rows = ',\n'.join(f'{json.dumps(i)}:{json.dumps(row, separators=(",", ":"))}' for i, row in films.items())

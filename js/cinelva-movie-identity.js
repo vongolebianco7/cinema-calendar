@@ -14,7 +14,7 @@
     pending = new Map(),
     bound = new WeakSet(),
     imageContexts = new WeakMap();
-  const CACHE_KEY = "cinelva-poster-registry-v2",
+  const CACHE_KEY = "cinelva-poster-registry-v3",
     BAD_KEY = "cinelva-broken-posters-v1",
     MAX_CACHE = 3000;
   // Titles are normalized repeatedly while matching records to cards.
@@ -129,6 +129,10 @@
     broken = [];
   try {
     stored = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}") || {};
+  } catch {}
+  // v2 can hold the poster of another film (a year was read as a film number); v3 starts afresh.
+  try {
+    localStorage.removeItem("cinelva-poster-registry-v2");
   } catch {}
   try {
     broken = JSON.parse(localStorage.getItem(BAD_KEY) || "[]");

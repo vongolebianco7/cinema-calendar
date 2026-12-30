@@ -13,6 +13,9 @@ on:
         description: 'Only refresh where the films can be streamed'
         type: boolean
         default: false
+      terrain:
+        description: 'Only build the sharper ground: "all", or names of places separated by commas for a trial'
+        required: false
       settings_run:
         description: 'Run id whose collected settings are used again instead of asking Wikipedia'
         required: false
@@ -75,8 +78,42 @@ jobs:
             sleep $((attempt * 5))
           done
           exit 1
+  terrain:
+    if: inputs.terrain
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Build the ground around the places from open satellite pictures
+        env:
+          PLACES: ${{ inputs.terrain }}
+          GDAL_DISABLE_READDIR_ON_OPEN: EMPTY_DIR
+          GDAL_HTTP_MAX_RETRY: '5'
+          GDAL_HTTP_RETRY_DELAY: '2'
+        run: |
+          python scripts/check_sources.py
+          pip install numpy pillow opencv-python-headless rasterio
+          mkdir "$RUNNER_TEMP/marble" && cd "$RUNNER_TEMP/marble"
+          npm pack @freetiler/nasa-bluemarble@1.0.17 --ignore-scripts && tar xzf ./*.tgz && cd -
+          if [ "$PLACES" = all ]; then PLACES=; fi
+          python scripts/build_terrain_tiles.py "$RUNNER_TEMP/marble/package/tiles" --only "$PLACES"
+      - name: Commit the pictures to the selected branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/map/globe
+          if git diff --cached --quiet; then echo 'No change'; exit 0; fi
+          git commit -qm 'Build the sharper ground of the settings map'
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0
+            sleep $((attempt * 5))
+          done
+          exit 1
   build:
-    if: github.event_name != 'schedule' && !inputs.services_only && !inputs.mentions_only
+    if: github.event_name != 'schedule' && !inputs.services_only && !inputs.mentions_only && !inputs.terrain
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:

@@ -141,3 +141,12 @@ html body .filmPlaces:not(#_){color:var(--muted)!important}
 .filmServices .svcTag{padding:0 4px;font-size:11px}
 /* 評価エリアも、届く前から同じ高さを取っておく */
 .mapFilm .filmReview{min-height:62px}
+
+/* 並び順。見えるのは選んだ名前だけで、選択欄はその上に透明に重ねる（幅がいちばん長い項目に引っ張られないように） */
+.sheetSort{position:relative;flex:none;display:flex;align-items:center;min-height:44px;color:var(--muted);font-size:13px;line-height:1.5}
+.sheetSort>span{padding-right:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23808690' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E") right center/12px no-repeat}
+html body .sheetSort select:not(#_){position:absolute;inset:0;width:100%;height:100%;min-width:0;margin:0;opacity:0;font-size:16px;cursor:pointer}
+.sheetSort:has(select[hidden]){display:none}
+.sheetSort:has(select:focus-visible){outline:2px solid currentColor;border-radius:8px}
+/* 件数は、入りきらないときだけ見出しに場所をゆずる */
+.sheetTitle{flex-wrap:wrap;max-height:24px;overflow:hidden}

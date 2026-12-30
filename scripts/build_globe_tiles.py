@@ -36,7 +36,7 @@ def daylight(rgb):
     land = np.clip(grey + (x - grey) * 1.25, 0, 1) * 1.0 + .03
     # depth: 0 deep trench .. 1 shelf
     d = cv2.GaussianBlur(np.clip((b + g * .6) / 200, 0, 1) ** .62, (0, 0), .8)[..., None]
-    deep, mid, shelf = (np.array(c, 'float32') / 255 for c in ((42, 104, 168), (72, 146, 205), (128, 199, 229)))
+    deep, mid, shelf = (np.array(c, 'float32') / 255 for c in ((22, 74, 136), (42, 110, 174), (98, 174, 213)))
     water = np.where(d < .55, deep + (mid - deep) * (d / .55), mid + (shelf - mid) * ((d - .55) / .45))
     return (np.clip(land * (1 - sea) + water * sea, 0, 1) * 255).astype('uint8')
 

@@ -156,3 +156,10 @@ html body .sheetSort select:not(#_){position:absolute;inset:0;width:100%;height:
 
 /* 観た映画の舞台は地図の上で金色に光る。その色の見本を「鑑賞済み」に付ける */
 html body .hasGold .mapKinds button[data-kind="seen"]:not(#_)::before,html body .hasGold .mapKinds button[data-kind="seen"][aria-pressed="true"]:not(#_)::before{content:"";position:static;inset:auto;display:inline-block;width:8px;height:8px;margin-right:4px;border-radius:50%;background:#e0a92a}
+
+/* 選んだ街のすぐ近くの舞台。地図では重なるので、名前で選べるようにする */
+.sheetNear{flex:none;display:flex;gap:4px;margin:-8px 0 0;padding:0 12px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+.sheetNear[hidden]{display:none}
+.sheetNear::-webkit-scrollbar{display:none}
+html body .sheetNear button:not(#_){flex:none;min-height:44px;padding:0 4px;border:0!important;background:none!important;color:var(--text)!important;font:inherit;font-size:13px;box-shadow:none}
+.sheetNear span{display:block;padding:4px 12px;border-radius:999px;background:var(--panel);box-shadow:var(--mm-shade)}

@@ -14,6 +14,7 @@ import math
 import re
 import shutil
 import sys
+import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -199,12 +200,12 @@ def main():
     for x, y in sorted(seven | {(x // 2, y // 2) for x, y in eight}):
         jobs.append((x, y, (x, y) in seven, [(i, j) for i in (0, 1) for j in (0, 1) if (x * 2 + i, y * 2 + j) in eight],
                      known))
-    done = []
-    with concurrent.futures.ProcessPoolExecutor(12) as pool:
+    done, start = [], time.time()
+    with concurrent.futures.ProcessPoolExecutor(4) as pool:
         for n, part in enumerate(pool.map(work, jobs), 1):
             done += part
-            if n % 50 == 0:
-                print(n, 'of', len(jobs), flush=True)
+            if n % 50 == 0 or n < 4:
+                print(n, 'of', len(jobs), jobs[n - 1][:2], round(time.time() - start), 's', flush=True)
     (OUT / 'fine.json').write_text(json.dumps(sorted(done), separators=(',', ':')) + '\n')
     weight = sum(f.stat().st_size for z in (7, 8) for f in (OUT / str(z)).rglob('*.webp'))
     print(len(done), 'tiles,', round(weight / 1e6, 1), 'MB')

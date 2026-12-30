@@ -353,7 +353,8 @@ def local_films(root):
     english = json.loads((root / 'data/en-catalog.json').read_text(encoding='utf-8'))['films']
     # Collected by add_japanese_titles.py for films whose title is in another language everywhere else.
     more = root / 'data/movie-map-ja.json'
-    japanese = json.loads(more.read_text(encoding='utf-8'))['films'] if more.exists() else {}
+    more = json.loads(more.read_text(encoding='utf-8')) if more.exists() else {}
+    japanese, latin = more.get('films', {}), {str(film) for film in more.get('latin', ())}
     films = {}
     for film, row in found.items():
         collected = names['films'].get(film) or {}
@@ -364,7 +365,7 @@ def local_films(root):
             title = japanese.get(film) or title
         year = str((english.get(film) or {}).get('year') or row['year'])
         if title and row['poster']:
-            films[film] = {'title': title, 'poster': row['poster'], 'year': year, 'votes': row['votes'], 'domestic': row['domestic']}
+            films[film] = {'title': title, 'poster': row['poster'], 'year': year, 'votes': row['votes'], 'domestic': row['domestic'], 'latin': film in latin}
     return films
 
 
@@ -424,7 +425,7 @@ def build(source, films, min_votes):
             film = films[order[n]]
             home = 40 if film['domestic'] and 'Q17' in place['countries'] else 1
             # Little-known films without a Japanese title are hard to recognise in the list: they come last.
-            foreign = not JA.search(film['title']) and not film['domestic'] and film['votes'] < WELL_KNOWN
+            foreign = not JA.search(film['title']) and not film['domestic'] and not film['latin'] and film['votes'] < WELL_KNOWN
             return foreign, -film['votes'] * home / spread[n] ** 2, n
         return key
     rows = [[p['name'], p['en'], p['lat'], p['lng'], p['level'], sorted(m, key=closeness(p))] for p, m in merged.values()]

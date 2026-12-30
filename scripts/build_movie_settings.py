@@ -441,6 +441,11 @@ def build(source, films, min_votes):
     return rows, [[int(f), films[f]['title'], films[f]['year'], films[f]['poster'], films[f]['votes']] for f in order]
 
 
+# Stories told in several parts of Japan whose English article names the region ("Kyushu", "the countryside") and not the prefecture:
+# they keep every place. すずめの戸締まり, 秒速5センチメートル, 思い出のマーニー, おもいでぽろぽろ, 浅田家！
+ALL_MAIN = {916224, 38142, 242828, 15080, 586393}
+
+
 def main_settings(numbers):
     """The places a story is mainly set in, out of {place: [mentions in the introduction, mentions in the plot]}.
 
@@ -463,6 +468,8 @@ def trim(places, films, mentions):
             where.setdefault(n, []).append(i)
     out = set()
     for n, spots in where.items():
+        if films[n][0] in ALL_MAIN:
+            continue
         numbers = mentions.get(str(films[n][0]))
         # Two places in Japan: a town that the article calls by a made-up name counts as well.
         if len(spots) < 2 or not numbers or len(spots) == 2 and all(24 < places[i][2] < 46 and 122 < places[i][3] < 146 and places[i][4] for i in spots):

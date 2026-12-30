@@ -1,10 +1,10 @@
-"""Wrestling shows that TMDB files as films stay off the settings map; films with a similar name stay on it."""
+"""Settings map: wrestling shows stay off it, films with a similar name stay on it, and journeys through Japan keep all their places."""
 import sys
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from build_movie_settings import is_show  # noqa: E402
+from build_movie_settings import is_show, trim  # noqa: E402
 
 
 class ShowsTest(unittest.TestCase):
@@ -18,6 +18,14 @@ class ShowsTest(unittest.TestCase):
         for title in ('Marigold', 'Marigold Fields Forever', 'Marigolds in Flower', 'Stardom', '大阪プロレス飯店', 'ヘッド・ロック ＧＯ！ＧＯ！アメリカン・プロレス',
                       'New Blood', 'Pride and Prejudice', 'The Wrestler', 'スターダム'):
             self.assertFalse(is_show(title), title)
+
+    def test_journeys_keep_their_places(self):
+        names = ('Tokyo', 'Kobe', 'Miyazaki Prefecture')
+        places = [[n, n, 35, 135, 1, [0, 1]] for n in names]
+        films = [[916224, 'すずめの戸締まり', '2022', '/a.jpg', 9], [1, 'Another film', '2022', '/b.jpg', 1]]
+        counts = {'Tokyo': [0, 4], 'Kobe': [0, 1], 'Miyazaki Prefecture': [0, 0]}
+        rows, _ = trim(places, films, {'916224': counts, '1': counts})
+        self.assertEqual({r[0]: r[5] for r in rows}, {'Tokyo': [0, 1], 'Kobe': [0], 'Miyazaki Prefecture': [0]})
 
 
 if __name__ == '__main__':

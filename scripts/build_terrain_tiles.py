@@ -14,6 +14,7 @@ import math
 import re
 import shutil
 import sys
+import tempfile
 import time
 import urllib.parse
 import urllib.request
@@ -98,34 +99,64 @@ def blue_marble(x, y):
     return np.clip(grow(day.astype('float32')), 0, 255), np.clip(grow(sea), 0, 1)
 
 
-def sentinel(x, y, known):
+def corners(x, y):
+    """The working picture of one level-7 tile: longitude of each column, latitude of each row."""
+    side = SIZE + 2 * PAD
+    at = (np.arange(side) + .5 - PAD) / SIZE
+    lng = (x + at) / 128 * 360 - 180
+    lat = np.degrees(np.arctan(np.sinh(math.pi * (1 - 2 * (y + at) / 128))))
+    return lng, lat
+
+
+def squares(x, y):
+    lng, lat = corners(x, y)
+    return [(a, o) for a in range(math.floor(lat.min()), math.floor(lat.max()) + 1)
+            for o in range(math.floor(lng.min()), math.floor(lng.max()) + 1)]
+
+
+def fetch(job):
+    """One 1-degree picture at a sixteenth of its size, read from the small copies inside the file and kept on disk."""
     import rasterio
-    from rasterio.enums import Resampling
-    from rasterio.vrt import WarpedVRT
-    from rasterio.windows import Window
-    from rasterio.transform import from_origin
-    width = 2 * HALF / 128
-    step = width / SIZE
-    left, top, side = -HALF + x * width - PAD * step, HALF - y * width + PAD * step, SIZE + 2 * PAD
-    lat = lambda m: math.degrees(math.atan(math.sinh(m / HALF * math.pi)))
-    west, east = left / HALF * 180, (left + side * step) / HALF * 180
-    north, south = lat(top), lat(top - side * step)
+    where, key, path = job
+    for attempt in range(4):
+        try:
+            with rasterio.open('/vsicurl/' + BUCKET + key) as src:
+                small = src.overviews(1)
+                if not small or max(small) < 8:
+                    raise SystemExit(f'{key} has no small copies: {small}')
+                data = src.read([1, 2, 3, 4], out_shape=(4, 750, 750), resampling=rasterio.enums.Resampling.nearest)
+            break
+        except rasterio.errors.RasterioIOError:
+            if attempt == 3:
+                raise
+            time.sleep(3 * (attempt + 1))
+    np.save(path, data)
+    return small
+
+
+def sentinel(x, y, known):
+    lng, lat = corners(x, y)
+    side = len(lng)
     out = np.zeros((4, side, side), 'float32')
-    for a in range(math.floor(south), math.floor(north) + 1):
-        for o in range(math.floor(west), math.floor(east) + 1):
-            key = known.get((a, (o + 180) % 360 - 180))
-            if not key or not -180 <= o < 180:
-                continue
-            for attempt in range(4):
-                try:
-                    with rasterio.open('/vsicurl/' + BUCKET + key) as src, WarpedVRT(src, crs='EPSG:3857', transform=from_origin(left, top, step, step), width=side, height=side, resampling=Resampling.average, src_nodata=0, nodata=0) as v:
-                        part = v.read([1, 2, 3, 4]).astype('float32')
-                    break
-                except rasterio.errors.RasterioIOError:
-                    if attempt == 3:
-                        raise
-            ok = part.min(axis=0) > 0
-            out[:, ok] = part[:, ok]
+    for a, o in squares(x, y):
+        path = known.get((a, (o + 180) % 360 - 180))
+        if not path:
+            continue
+        data = np.load(path).astype('float32')
+        cols, rows = np.nonzero((lng >= o) & (lng < o + 1))[0], np.nonzero((lat >= a) & (lat < a + 1))[0]
+        if not len(cols) or not len(rows):
+            continue
+        across, down = np.meshgrid(((lng[cols] - o) * 750 - .5).astype('float32'), ((a + 1 - lat[rows]) * 750 - .5).astype('float32'))
+        # Smoothed to the size of an output pixel, so that nothing flickers between the samples.
+        full = (data.min(axis=0) > 0).astype('float32')
+        weight = cv2.GaussianBlur(full, (0, 0), .8)
+        pick = lambda b: cv2.remap(b, across, down, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        ok = pick(full) > .5
+        share = np.maximum(pick(weight), .01)
+        for k in range(4):
+            part = pick(cv2.GaussianBlur(data[k] * full, (0, 0), .8)) / share
+            view = out[k][rows[0]:rows[-1] + 1, cols[0]:cols[-1] + 1]
+            view[ok] = np.maximum(part, 1)[ok]
     return out
 
 
@@ -195,12 +226,20 @@ def main():
     seven, eight = tiles(7, .4, only), tiles(8, .4, only)
     for z in (7, 8):
         shutil.rmtree(OUT / str(z), ignore_errors=True)
-    known = scenes()
+    start, places = time.time(), sorted(seven | {(x // 2, y // 2) for x, y in eight})
+    keys, store = scenes(), Path(tempfile.mkdtemp())
+    wanted = {(a, (o + 180) % 360 - 180) for x, y in places for a, o in squares(x, y)} & keys.keys()
+    known = {w: str(store / f'{w[0]}_{w[1]}.npy') for w in wanted}
+    print(len(places), 'areas from', len(wanted), 'pictures', flush=True)
+    with concurrent.futures.ThreadPoolExecutor(12) as pool:
+        for n, small in enumerate(pool.map(fetch, [(w, keys[w], known[w]) for w in sorted(wanted)]), 1):
+            if n % 200 == 0 or n == 1:
+                print('read', n, small, round(time.time() - start), 's', flush=True)
     jobs = []
-    for x, y in sorted(seven | {(x // 2, y // 2) for x, y in eight}):
+    for x, y in places:
         jobs.append((x, y, (x, y) in seven, [(i, j) for i in (0, 1) for j in (0, 1) if (x * 2 + i, y * 2 + j) in eight],
                      known))
-    done, start = [], time.time()
+    done = []
     with concurrent.futures.ProcessPoolExecutor(4) as pool:
         for n, part in enumerate(pool.map(work, jobs), 1):
             done += part

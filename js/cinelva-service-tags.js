@@ -1,6 +1,6 @@
 /* One look for streaming service names everywhere: the same colored tags as 配信中. */
 (()=>{
- const MAIN={"Netflix":["Netflix","netflix"],"Prime Video":["Prime","prime"],"Amazon Prime Video":["Prime","prime"],"U-NEXT":["U-NEXT","unext"],"Hulu":["Hulu","hulu"],"Disney+":["Disney+","disney"],"Disney Plus":["Disney+","disney"]};
+ const MAIN={"Netflix":["Netflix","netflix"],"Prime":["Prime","prime"],"Prime Video":["Prime","prime"],"Amazon Prime Video":["Prime","prime"],"U-NEXT":["U-NEXT","unext"],"Hulu":["Hulu","hulu"],"Disney+":["Disney+","disney"],"Disney Plus":["Disney+","disney"]};
  const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
  const norm=name=>String(name??"").replace(/\s+(Standard\s+)?with Ads$/i,"");const chip=name=>{name=norm(name);const main=MAIN[name];return '<span class="svcTag '+(main?main[1]:"other")+'">'+esc(main?main[0]:name)+'</span>'};
  const list=names=>'<span class="svcTags">'+[...new Set((names||[]).map(x=>{const n=norm(x),m=MAIN[n];return m?m[0]:n}))].map(chip).join("")+'</span>';

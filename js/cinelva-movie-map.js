@@ -322,7 +322,7 @@
       const controls = [0, -999, wide.matches ? 424 : now.w, wide.matches ? 112 : 60], floor = now.h - covered();
       // Signs first, for the fullest towns with room around them; then names for as many of the others as fit.
       const least = state.film !== null || state.kind !== 'all' ? 1 : now.zoom < 3 ? 12 : now.zoom < 5 ? 4 : 1;
-      const board = front(now.list.filter(s => !s.country && coversOf(s.row).length && s.by > 60 && s.bx > 12 && s.bx < now.w - 12 && s.by < floor - 30 && s.row.count >= least).map(s => { const b = signAt({ ...s, half: wideName(s) }).box; return { ...s, box: [b[0] - 8, b[1] - 6, b[2] + 8, b[3] + 6] }; }));
+      const board = front(now.list.filter(s => !s.country && coversOf(s.row).length && s.by > 60 && s.bx > 12 && s.bx < now.w - 12 && s.by < floor - (s.row.index === selected ? 0 : 30) && s.row.count >= least).map(s => { const b = signAt({ ...s, half: wideName(s) }).box; return { ...s, box: [b[0] - 8, b[1] - 6, b[2] + 8, b[3] + 6] }; }));
       // A poster stands whole on the screen and on the face of the globe, never out in space.
       const whole = board.filter(s => s.row.index === selected || state.film !== null || s.box[0] > -4 && s.box[2] < now.w + 4 && s.away < now.g.reach * 0.66);
       const raised = declutter(whole, state.film !== null ? 40 : wide.matches ? 16 : 8, [controls]), up = new Set(raised.map(s => s.row.index)), used = new Set();
@@ -351,7 +351,14 @@
     /* The strip covers the foot of the map, so the target sits in what is left,
        low enough for its poster to stand clear of the search box. */
     const covered = () => ($('#mapSheet').hidden || !map ? 0 : $('#mapSheet').offsetHeight);
-    const padding = () => ({ top: wide.matches ? 0 : state.place !== null ? 144 : 120, left: 0, right: 0, bottom: covered() });
+    /* On a short screen the chosen town moves down as far as its name allows. */
+    function headroom() {
+      if (wide.matches) return 0;
+      if (state.place === null) return 120;
+      const floor = map.getContainer().clientHeight - covered();
+      return Math.max(144, Math.min(472 - floor, floor - 60));
+    }
+    const padding = () => ({ top: headroom(), left: 0, right: 0, bottom: covered() });
     /* A link straight to a town or film starts there, without a flight across the globe. */
     let arriving = true;
     const fly = options => (calm || arriving ? map.jumpTo({ ...options }) : map.flyTo({ duration: 1400, essential: false, ...options }));
@@ -431,20 +438,35 @@
       $('#sheetClose').hidden = !map && state.place === null && state.film === null;
       $('#sheetBody').innerHTML = html;
     }
-    /* A poster and a title. The place is added only where the heading does not already name it, the rating box only for a single film. */
+    /* Where each film can be streamed: the small file behind the coloured tags of the other screens. It is read once the globe stands. */
+    let services = null;
+    const SERVICES = 'data/availability-tags.json';
+    async function readServices() {
+      const d = await json(SERVICES).catch(() => null);
+      if (!d?.names) return;
+      services = id => {
+        const row = d.movies[id];
+        // The same limit as elsewhere: an answer older than a week no longer says what is on now.
+        if (!row || !root.CinelvaDataQuality?.availabilityIsFresh({ checked_at: d.times[row[0]] + ':00:00Z' })) return [];
+        const names = (row[1] || []).map(n => d.names[n]), main = names.filter(root.CinelvaServiceTags.isMain);
+        return main.length ? main : names.slice(0, 1);
+      };
+      for (const node of doc.querySelectorAll('#sheetBody .mapFilm')) node.querySelector('.filmServices').innerHTML = tags(films[node.dataset.film][0]);
+    }
+    const tags = id => { const names = services?.(id) || []; return names.length ? root.CinelvaServiceTags.list(names) : ''; };
+    /* The same parts as the film cards of the other screens. The place is added only where the heading does not already name it. */
     function card(n) {
       const [id, title, , path] = films[n], name = T(title), href = at('search.html') + '?' + new URLSearchParams({ id, search: title });
       const image = poster(path, 'w342'), places = placesOf(n), here = places.includes(state.place) ? state.place : places.find(i => inView.has(i)) ?? places[0];
       const text = placeName(data.places[here]) + (places.length > 1 ? (english ? ` +${places.length - 1}` : 'ほか') : ''), alone = state.film !== null;
       return `<article class="mapFilm" data-film="${n}"><a class="filmArt" href="${E(href)}" tabindex="-1" aria-hidden="true">${image ? `<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${E(image)}" alt="">` : ''}</a><a href="${E(href)}"><h3>${E(name)}</h3></a>`
-        + (!alone && state.place === null ? `<button type="button" class="filmPlaces" data-places="${n}" aria-label="${E((english ? 'Set in ' : '舞台 ') + text)}">${E(text)}</button>` : '') + (alone ? '<div class="filmReview cinelva-review-slot"></div>' : '') + '</article>';
+        + (!alone && state.place === null ? `<button type="button" class="filmPlaces" data-places="${n}" aria-label="${E((english ? 'Set in ' : '舞台 ') + text)}">${E(text)}</button>` : '') + `<div class="filmServices">${tags(id)}</div><div class="filmReview cinelva-review-slot"></div></article>`;
     }
     function mountReviews() {
       for (const node of doc.querySelectorAll('#sheetBody .mapFilm:not([data-on])')) {
         node.dataset.on = '';
         const [id, title, year, path] = films[node.dataset.film];
-        const slot = node.querySelector('.filmReview');
-        if (slot) root.CinelvaQuickRate?.mountInline(slot, { id, tmdbId: id, title, year: Number(year) || null, poster: poster(path, 'w500') });
+        root.CinelvaQuickRate?.mountInline(node.querySelector('.filmReview'), { id, tmdbId: id, title, year: Number(year) || null, poster: poster(path, 'w500') });
         node.querySelector('img')?.addEventListener('error', e => { e.target.replaceWith(e.target.alt); }, { once: true });
       }
     }
@@ -606,7 +628,7 @@
     const listOnlyAgain = () => { $('#sheetClose').removeEventListener('click', listOnlyAgain); listOnly(); };
 
     /* The strip will take this much of the foot of the screen, so the globe stands in its final place from the first frame. */
-    const footing = () => Math.round(Math.min(116, Math.max(100, (root.innerWidth - 48) / 3.25)) * 1.5 + 126);
+    const footing = () => Math.round(Math.min(116, Math.max(100, (root.innerWidth - 48) / 3.25)) * 1.5 + 200);
     async function raise() {
       lib = await import(at('js/vendor/maplibre/maplibre-gl.mjs?v=6.23.1'));
       // One helper is plenty: only borders need it.
@@ -651,6 +673,7 @@
       // The posters of the smaller towns can wait until the globe stands.
       const later = root.requestIdleCallback || (f => setTimeout(f, 600));
       later(() => stamped('data/movie-map-covers.json').then(all => { Object.assign(data.covers, all); queue(); }).catch(() => {}).then(ready));
+      later(readServices);
     }
     /* Links to one film or place: /movie-map?film=<TMDB id>, /movie-map?place=<name>. */
     async function openWanted() {

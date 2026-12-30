@@ -41,7 +41,7 @@
       const by = new Map();
       for (const [film, spots] of picked) for (const index of spots) { if (by.has(index)) by.get(index).push(film); else by.set(index, [film]); }
       rows = [...by].map(([index, films]) => ({ index, place: places[index], films: films.sort((a, b) => a - b), count: films.length }));
-    } else rows = places.map((place, index) => ({ index, place, films: place[6], count: place[5] }));
+    } else rows = places.map((place, index) => ({ index, place, films: place[6], more: place[7] || [], count: place[5] }));
     return rows.sort((a, b) => b.count - a.count || a.index - b.index);
   }
   /* Where a place points from the middle of the Earth. */
@@ -78,7 +78,7 @@
     const parts = new Map(), towns = new Map(), stamped = path => json(`${path}?v=${encodeURIComponent(data.generated_at)}`);
     const once = (store, key, read) => { if (!store.has(key)) store.set(key, read().catch(e => { store.delete(key); throw e; })); return store.get(key); };
     const loadPart = k => once(parts, k, () => stamped(`data/movie-map-films/${k}.json`).then(d => d.films.forEach((f, i) => { films[k * data.part + i] = f; })));
-    const loadPlace = index => once(towns, index, () => stamped(`data/movie-map-places/${index}.json`).then(d => { for (const [n, ...f] of d.films) films[n] = f; return [...d.films.map(f => f[0]), ...d.rest]; }));
+    const loadPlace = index => once(towns, index, () => stamped(`data/movie-map-places/${index}.json`).then(d => { for (const [n, ...f] of d.films) films[n] = f; return d.order; }));
     const need = list => Promise.all([...new Set(list.filter(n => !films[n]).map(n => Math.floor(n / data.part)))].map(loadPart));
     /* TMDB numbers of all films in the same order, for links to a film and for the saved lists. */
     let ids = null;
@@ -113,13 +113,13 @@
     const empty = { type: 'FeatureCollection', features: [] };
     /* One bright map in both themes and at every distance: NASA's Blue Marble with mountains and the sea floor.
        The finest level exists only around places on the map; elsewhere the level above it stays on screen. */
-    const TILES = 'assets/map/globe/', EDITION = '5';
+    const TILES = 'assets/map/globe/', EDITION = '6';
     const CLEAR = Uint8Array.from(root.atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='), c => c.charCodeAt(0));
     let nearList = null;
     function serveNear() {
       lib.addProtocol('near', async ({ url }, abort) => {
         const tile = url.slice('near://'.length);
-        nearList ||= json(`${TILES}near.json?v=20261229c`).then(list => new Set(list)).catch(e => { nearList = null; throw e; });
+        nearList ||= json(`${TILES}near.json?v=20261230`).then(list => new Set(list)).catch(e => { nearList = null; throw e; });
         if (!(await nearList).has(tile)) return { data: CLEAR.slice().buffer };
         const r = await fetch(at(`${TILES}6/${tile}.webp?v=${EDITION}`), { signal: abort.signal });
         if (!r.ok) throw new Error('tile ' + r.status);
@@ -134,7 +134,7 @@
         sources: { photo: { type: 'raster', tiles: [at(TILES) + `{z}/{x}/{y}.webp?v=${EDITION}`], tileSize: 256, maxzoom: 5 }, near: { type: 'raster', tiles: ['near://{x}/{y}'], tileSize: 256, minzoom: 6, maxzoom: 6 },
           borders: lines(), states: lines() },
         layers: [
-          { id: 'sea', type: 'background', paint: { 'background-color': '#4c93cf' } },
+          { id: 'sea', type: 'background', paint: { 'background-color': '#2f74b5' } },
           { id: 'photo', type: 'raster', source: 'photo', paint: fade },
           { id: 'near', type: 'raster', source: 'near', minzoom: 5, paint: fade },
           { id: 'states', type: 'line', source: 'states', minzoom: 4.4, paint: { 'line-color': '#ffffff', 'line-opacity': 0.22, 'line-width': 0.6 } },
@@ -436,11 +436,13 @@
       box.hidden = false; open = true; $('#mapList').hidden = true;
       $('#sheetName').textContent = title; $('#sheetNote').textContent = note; $('#sheetNote').hidden = !note;
       $('#sheetClose').hidden = !map && state.place === null && state.film === null;
+      $('#sheetSort').hidden = state.film !== null || !map && state.place === null;
       $('#sheetBody').innerHTML = html;
     }
     /* Where each film can be streamed: the small file behind the coloured tags of the other screens, and for the films
        those screens do not list a file of the map's own. Both are read once the globe stands. */
-    let services = null, scoreOf = () => 0;
+    let services = null, scoreOf = () => 0, scoresDone;
+    const scoresRead = new Promise(done => { scoresDone = done; });
     async function readServices() {
       const [daily, own] = await Promise.all(['data/availability-tags.json', 'data/movie-map-services.json'].map(path => json(path).catch(() => null)));
       // The same limit as elsewhere: an answer older than a week no longer says what is on now.
@@ -478,6 +480,26 @@
     const placesOf = n => films[n]?.[5] || [];
     const LEGAL = $('.sheetLegal').outerHTML;
     let inView = new Set(), strip = [], stripKey = '';
+    /* ---------- 並べ替え ----------
+       Films are numbered by popularity, so 話題順 needs nothing more. "home" is the order the data comes in: films set only here first.
+       The other orders read one small file when they are first chosen. */
+    const SORTS = [['popular', '話題順'], ['score', '評価順'], ['new', '新しい順'], ['old', '古い順'], ['home', '主な舞台順']];
+    let sort = 'popular', facts = null;
+    try { const saved = root.localStorage.getItem('cinelva.mapSort'); if (SORTS.some(([key]) => key === saved)) sort = saved; } catch { /* the choice lasts for this visit */ }
+    const readFacts = () => (facts ||= Promise.all([stamped('data/movie-map-order.json'), scoresRead]).then(([d]) => {
+      const at = (text, n) => { const c = text.charCodeAt(n) - 35; return c > 57 ? c - 1 : c; };
+      // A 10.0 from three people does not beat a 8.5 from thousands: few votes pull a score towards the middle.
+      const worth = n => { const votes = 2 ** (at(d.votes, n) / 4) - 1, score = scoreOf(n); return score ? (votes * score + 300 * 6) / (votes + 300) : 0; };
+      return { year: n => at(d.centuries, n) * 100 + at(d.years, n), worth };
+    }).catch(e => { facts = null; throw e; }));
+    /* A sorted copy. A film without a year or a score goes last; equals keep the order of popularity. */
+    async function sorted(list) {
+      if (sort === 'home') return [...list];
+      const out = [...list].sort((a, b) => a - b);
+      if (sort === 'popular') return out;
+      const f = await readFacts(), key = new Map(out.map(n => [n, sort === 'score' ? f.worth(n) : f.year(n)]));
+      return out.sort((a, b) => !key.get(a) - !key.get(b) || (sort === 'old' ? key.get(a) - key.get(b) : key.get(b) - key.get(a)) || a - b);
+    }
     /* One row of films, scrolled sideways; more are added as the end comes near. */
     function lay(list, before = '') {
       strip = list; state.shown = 0;
@@ -502,16 +524,24 @@
       } catch { /* the next scroll tries again */ } finally { if (adding === id) adding = null; }
     }
     /* With nothing chosen the strip lists films set in whatever part of the world is on screen, a few from each town. */
+    let looking = 0;
     async function browse() {
       if (!map || !open || state.place !== null || state.film !== null) return;
       const floor = map.getContainer().clientHeight - covered();
       const rows = measure().list.filter(s => !s.country && s.bx > 0 && s.bx < map.getContainer().clientWidth && s.by > 56 && s.by < floor).map(s => s.row).sort((a, b) => signs.has(b.index) - signs.has(a.index) || b.films.length - a.films.length);
       inView = new Set(rows.map(r => r.index));
-      const list = [], seen = new Set();
-      for (let turn = 0; turn < 8 && list.length < 120; turn++) for (const r of rows) { const n = r.films[turn]; if (n !== undefined && !seen.has(n)) { seen.add(n); list.push(n); } }
-      // Well-known films first; they also share one file.
-      list.sort((a, b) => Math.floor(a / data.part) - Math.floor(b / data.part));
-      const key = list.join(); if (key === stripKey && $('#mapFilms')) return; stripKey = key;
+      let list;
+      if (sort === 'home') {
+        list = []; const seen = new Set();
+        for (let turn = 0; turn < 8 && list.length < 120; turn++) for (const r of rows) { const n = r.films[turn]; if (n !== undefined && !seen.has(n)) { seen.add(n); list.push(n); } }
+        // Better-known films first; they also share one file.
+        list.sort((a, b) => Math.floor(a / data.part) - Math.floor(b / data.part));
+      } else {
+        const asked = ++looking;
+        try { list = (await sorted(new Set(rows.flatMap(r => [...r.films, ...r.more || []])))).slice(0, 120); } catch { return; }
+        if (asked !== looking || !open || state.place !== null || state.film !== null) return;
+      }
+      const key = sort + list.join(); if (key === stripKey && $('#mapFilms')) return; stripKey = key;
       // The strip on screen stays until the films of the new one are here.
       try { await need(list.slice(0, PAGE)); } catch { if (stripKey === key) stripKey = ''; return; }
       if (!open || stripKey !== key || state.place !== null || state.film !== null) return;
@@ -531,9 +561,10 @@
       selected = index; state.place = index; stripKey = ''; queue();
       const own = state.kind !== 'all' || state.film !== null ? state.rows.find(r => r.index === index)?.films : null;
       // The strip keeps its height, so the camera can leave at once.
-      const early = move && map && !arriving && $('#mapFilms') && !$('#mapSheet').hidden, work = own ? need(own.slice(0, PAGE)).then(() => own) : loadPlace(index);
+      const early = move && map && !arriving && $('#mapFilms') && !$('#mapSheet').hidden, work = (own ? Promise.resolve(own) : loadPlace(index)).then(sorted).then(async list => { await need(list.slice(0, PAGE)); return list; });
       if (early) { $('#sheetName').textContent = title; $('#sheetNote').textContent = works(place[5]); $('#sheetNote').hidden = !!own; goTo(place); }
-      if (!(await withFilms(title, work)) || state.place !== index) return;
+      const order = sort;
+      if (!(await withFilms(title, work)) || state.place !== index || order !== sort) return;
       const list = [...await work];
       sheet(title, works(list.length) + (place[4] === COUNTRY ? (english ? ' (city unknown)' : '（街は不明）') : ''), '');
       lay(list);
@@ -602,6 +633,15 @@
       wake().postMessage({ turn, query });
     }
     function controls() {
+      const order = $('#sheetSort');
+      order.innerHTML = SORTS.map(([key, name]) => `<option value="${key}">${E(english ? { popular: 'Popular', score: 'Top rated', new: 'Newest', old: 'Oldest', home: 'Set mainly here' }[key] : name)}</option>`).join('');
+      const shown = () => { $('#sortName').textContent = order.selectedOptions[0].textContent; };
+      order.value = sort; shown();
+      order.addEventListener('change', () => {
+        sort = order.value; stripKey = ''; shown();
+        try { root.localStorage.setItem('cinelva.mapSort', sort); } catch { /* the choice lasts for this visit */ }
+        if (state.place !== null) openPlace(state.place, false); else browse();
+      });
       if (english) $('#mapList').textContent = 'Show films';
       const input = $('#mapQuery');
       input.addEventListener('focus', wake);
@@ -649,10 +689,10 @@
       say(T('読み込み中…'));
       // The globe and the films are fetched side by side.
       const ground = raise(); ground.catch(() => {});
-      try { data = await json('data/movie-map.json?v=20261230tags'); } catch { say(T('地図を読み込めませんでした。通信を確認して、もう一度開いてください。')); return; }
+      try { data = await json('data/movie-map.json?v=20261230order'); } catch { say(T('地図を読み込めませんでした。通信を確認して、もう一度開いてください。')); return; }
       loadPart(0).catch(() => {});
       controls(); refresh(); say(T('読み込み中…'));
-      try { map = await ground; } catch (error) { console.warn('Map unavailable:', error); say(''); listOnly(); arriving = false; openWanted(); readServices(); return; }
+      try { map = await ground; } catch (error) { console.warn('Map unavailable:', error); say(''); listOnly(); arriving = false; openWanted(); readServices().finally(scoresDone); return; }
       refresh();
       let last = 0;
       map.on('move', () => { const now = Date.now(); if (now - last > 140) { last = now; queue(); } });
@@ -678,7 +718,7 @@
       // The posters of the smaller towns can wait until the globe stands.
       const later = root.requestIdleCallback || (f => setTimeout(f, 600));
       later(() => stamped('data/movie-map-covers.json').then(all => { Object.assign(data.covers, all); queue(); }).catch(() => {}).then(ready));
-      later(readServices);
+      later(() => readServices().finally(scoresDone));
     }
     /* Links to one film or place: /movie-map?film=<TMDB id>, /movie-map?place=<name>. */
     async function openWanted() {

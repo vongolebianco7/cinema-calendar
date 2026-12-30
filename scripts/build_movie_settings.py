@@ -14,6 +14,7 @@ import csv
 import datetime
 import io
 import json
+import math
 import re
 import shutil
 import sys
@@ -29,7 +30,7 @@ JA = re.compile('[ぁ-ゖァ-ヺ\u3400-\u9fff]')
 LATIN = re.compile(r'^[\x20-\x7e\u00a0-\u024f\u2010-\u2030\u2150-\u218f]+$')
 KANA = re.compile('[ぁ-ゖァ-ヺ]')
 POSTER = re.compile(r'(/[A-Za-z0-9_-]+\.(?:jpg|png|webp))$')
-SKIP_FILES = {'en-catalog.json', 'best10-en.json', 'tv.json', 'movie-map.json', 'movie-map-extra.json', 'movie-map-ids.json', 'movie-map-covers.json', 'movie-map-services.json', 'movie-map-ja.json'}
+SKIP_FILES = {'en-catalog.json', 'best10-en.json', 'tv.json', 'movie-map.json', 'movie-map-extra.json', 'movie-map-ids.json', 'movie-map-covers.json', 'movie-map-services.json', 'movie-map-ja.json', 'movie-map-order.json'}
 # The films are stored by popularity in files of this many, so a visitor loads only what is on screen.
 PART = 250  # films in one file
 TITLES = 8000  # titles in one file of the search
@@ -447,6 +448,11 @@ def keep_scores(folder, stamp, films):
     path.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
 
 
+def pack(numbers, top):
+    """One character per film: "#" plus a small whole number, skipping the backslash JSON would double."""
+    return ''.join(chr(35 + n + (n >= 57)) for n in (max(0, min(top, int(n))) for n in numbers))
+
+
 def write_out(folder, stamp, places, films):
     """Small files, so a visitor reads only what is on screen: the places with a few films each (needed to draw the map), the
     posters of the signs, one file for each place that is opened, the films by popularity, and the titles alone for the search."""
@@ -458,15 +464,19 @@ def write_out(folder, stamp, places, films):
     record = lambda n: [*films[n][:5], where[n]]
     posters = lambda rows: {str(n): films[n][3] for r in rows for n in r[5][:2]}
     fullest = sorted(places, key=lambda r: -len(r[5]))[:FIRST_SIGNS]
-    pins = {'generated_at': stamp, 'source': 'Wikidata P840 (CC0); Wikipedia film setting categories (CC BY-SA 4.0); TMDB', 'fields': ['name', 'en', 'lat', 'lng', 'level', 'films', 'best known'],
-            'count': len(films), 'part': PART, 'titles': TITLES, 'covers': posters(fullest), 'places': [[*r[:5], len(r[5]), r[5][:TOP]] for r in places]}
-    files = {'movie-map.json': pins, 'movie-map-covers.json': posters(places), 'movie-map-ids.json': [f[0] for f in films]}
+    pins = {'generated_at': stamp, 'source': 'Wikidata P840 (CC0); Wikipedia film setting categories (CC BY-SA 4.0); TMDB', 'fields': ['name', 'en', 'lat', 'lng', 'level', 'films', 'most at home here', 'most popular of the others'],
+            'count': len(films), 'part': PART, 'titles': TITLES, 'covers': posters(fullest), 'places': [[*r[:5], len(r[5]), r[5][:TOP], sorted(set(sorted(r[5])[:TOP]) - set(r[5][:TOP]))] for r in places]}
+    files = {'movie-map.json': pins, 'movie-map-covers.json': posters(places), 'movie-map-ids.json': [f[0] for f in films],
+             # What the other orders of the list need, one character per film: the year (two of them, century and rest) and the votes in quarter powers of two.
+             'movie-map-order.json': {'centuries': pack([int(f[2] or 0) // 100 for f in films], 40), 'years': pack([int(f[2] or 0) % 100 for f in films], 99),
+                                      'votes': pack([4 * math.log2(f[4] + 1) for f in films], 80)}}
     for n in range(0, len(films), PART):
         files[f'movie-map-films/{n // PART}.json'] = {'source': 'TMDB', 'fields': ['id', 'title', 'year', 'poster', 'votes', 'places'], 'films': [record(k) for k in range(n, min(n + PART, len(films)))]}
     for n in range(0, len(films), TITLES):
         files[f'movie-map-titles/{n // TITLES}.json'] = {'source': 'TMDB', 'titles': [f[1] for f in films[n:n + TITLES]], 'years': [f[2] for f in films[n:n + TITLES]]}
-    # The films a visitor sees first come complete, each led by its number; the rest are numbers only.
-    files.update({f'movie-map-places/{index}.json': {'source': 'TMDB', 'films': [[n, *record(n)] for n in r[5][:SHOWN]], 'rest': r[5][SHOWN:]} for index, r in enumerate(places)})
+    # The most popular films, which a visitor sees first, come complete, each led by its number. "order" lists all of them,
+    # those most at home in the place first.
+    files.update({f'movie-map-places/{index}.json': {'source': 'TMDB', 'films': [[n, *record(n)] for n in sorted(r[5])[:SHOWN]], 'order': r[5]} for index, r in enumerate(places)})
     by_film = [{} for _ in range(BY_FILM)]
     for n, film in enumerate(films):
         by_film[film[0] % BY_FILM][film[0]] = [places[i][:2] for i in where[n]]

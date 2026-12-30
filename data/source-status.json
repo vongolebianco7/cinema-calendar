@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-30T08:03:27.861Z",
+  "generated_at": "2026-12-30T09:24:22.185Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -153,7 +153,7 @@
       "status": "manual",
       "source": "Wikidata narrative location (P840), CC0; Wikipedia film setting categories (ja, en, fr, it, es, de, ko, pt, ru), CC BY-SA 4.0",
       "source_url": "https://www.wikidata.org/wiki/Property:P840",
-      "source_observed_at": "2026-12-30T06:23:06.000Z",
+      "source_observed_at": "2026-12-30T07:12:19.000Z",
       "max_age_hours": 8760,
       "freshness": "within_window",
       "workflow": ".github/workflows/build-movie-map.yml",

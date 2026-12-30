@@ -6,7 +6,7 @@ test('every pin has a Japanese name, a real position and films that exist',()=>{
  assert.ok(map.places.length>1000);
  const seen=new Set();
  for(const [index,[name,en,lat,lng,level,count,top]] of map.places.entries()){
-  const town=read(`movie-map-places/${index}`),list=[...town.films.map(f=>f[0]),...town.rest];
+  const town=read(`movie-map-places/${index}`),list=town.order;
   for(const [n,...film] of town.films)assert.deepEqual(film,films[n],name);
   assert.equal(list.length,count,name);assert.deepEqual(list.slice(0,top.length),top,name);assert.ok(list.every(n=>films[n][5].includes(index)),name);
   assert.match(name,/[ぁ-ヺ一-鿿]/);assert.ok(en);
@@ -41,7 +41,14 @@ test('a film page finds the places of its film in one small file',()=>{
 });
 test('little-known films without a Japanese title come last',()=>{
  const strange=n=>!/[ぁ-ヺ㐀-鿿]/.test(films[n][1])&&films[n][4]<2000;
- for(const name of ['プラハ','パリ','ロンドン']){const index=map.places.findIndex(p=>p[0]===name),town=read(`movie-map-places/${index}`),list=[...town.films.map(f=>f[0]),...town.rest];assert.ok(list.slice(0,24).filter(strange).length<=1,name)}
+ for(const name of ['プラハ','パリ','ロンドン']){const index=map.places.findIndex(p=>p[0]===name),town=read(`movie-map-places/${index}`),list=town.order;assert.ok(list.slice(0,24).filter(strange).length<=1,name)}
+});
+test('the list can be put in every order from one small file',()=>{
+ const o=read('movie-map-order'),at=(text,n)=>{const c=text.charCodeAt(n)-35;return c>57?c-1:c};
+ for(const text of Object.values(o))assert.equal(text.length,films.length);
+ for(let n=0;n<films.length;n+=7){assert.equal(at(o.centuries,n)*100+at(o.years,n),Number(films[n][2]||0));assert.ok(Math.abs(2**(at(o.votes,n)/4)-1-films[n][4])<=films[n][4]*.2+1)}
+ for(const p of map.places){const town=read(`movie-map-places/${map.places.indexOf(p)}`);if(map.places.indexOf(p)>400)break;assert.deepEqual(town.films.map(f=>f[0]),[...town.order].sort((a,b)=>a-b).slice(0,36));}
+ for(const p of map.places)assert.ok(!p[7].some(n=>p[6].includes(n)));
 });
 test('names never overlap and the fullest places win',()=>{
  const spots=[{x:100,y:100},{x:110,y:105},{x:300,y:100},{x:300,y:400}];

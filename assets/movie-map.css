@@ -139,3 +139,5 @@ html body .filmPlaces:not(#_){color:var(--muted)!important}
 .mapSheet:has(.sheetPlaces) .filmServices{min-height:24px}
 .filmServices .svcTags{display:flex;margin:0}
 .filmServices .svcTag{padding:0 4px;font-size:11px}
+/* 評価エリアも、届く前から同じ高さを取っておく */
+.mapFilm .filmReview{min-height:62px}

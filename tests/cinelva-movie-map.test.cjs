@@ -27,6 +27,11 @@ test('a film set in a town is not also pinned on its country',()=>{
  assert.deepEqual(of('君の名は。').sort(),['岐阜県','東京'].sort());
  assert.deepEqual(of('千と千尋の神隠し'),['日本'],'country-level records stay at country level');
 });
+test('every score belongs to a film of this very map',{skip:!fs.existsSync('data/movie-map-services.json')},()=>{
+ const own=read('movie-map-services');assert.equal(own.order,map.generated_at);assert.equal(own.scores.length,map.count);assert.ok(/^[#-U]+$/.test(own.scores));
+ const score=id=>(own.scores.charCodeAt(films.findIndex(f=>f[0]===id))-35)/10;assert.ok(score(372058)>3.8&&score(372058)<4.8);
+ assert.ok(Object.values(own.films).every(list=>list.length&&list.every(n=>own.names[n])));
+});
 test('names never overlap and the fullest places win',()=>{
  const spots=[{x:100,y:100},{x:110,y:105},{x:300,y:100},{x:300,y:400}];
  assert.deepEqual(declutter(spots,9),[spots[0],spots[2],spots[3]]);

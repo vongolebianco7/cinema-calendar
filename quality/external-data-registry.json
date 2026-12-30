@@ -33,7 +33,7 @@
       "source": "TMDB watch/providers (JustWatch)",
       "source_url": "https://developer.themoviedb.org/reference/movie-watch-providers",
       "acquisition": "official API through TMDB; no scraping",
-      "coverage": "Japanese subscriptions for the films of the settings map that data/availability.json does not cover. The page hides the whole snapshot after seven days.",
+      "coverage": "Japanese subscriptions and TMDB scores for every film of the settings map; data/availability.json goes first where it has the film. The page hides the subscriptions after seven days.",
       "workflow": ".github/workflows/build-movie-map.yml",
       "trigger": "Mondays and Thursdays 15:37 UTC and manual",
       "ui_routes": [

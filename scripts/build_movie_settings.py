@@ -423,9 +423,21 @@ def build(source, films, min_votes):
     return rows, [[int(f), films[f]['title'], films[f]['year'], films[f]['poster'], films[f]['votes']] for f in order]
 
 
+def keep_scores(folder, stamp, films):
+    """update_map_services.py stores one score per film in the order of the map: put them in the order of the new one."""
+    path, ids = folder / 'movie-map-services.json', folder / 'movie-map-ids.json'
+    if not path.exists() or not ids.exists():
+        return
+    data = json.loads(path.read_text(encoding='utf-8'))
+    old = dict(zip(json.loads(ids.read_text(encoding='utf-8')), data['scores']))
+    data.update(order=stamp, scores=''.join(old.get(film[0], '#') for film in films))
+    path.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+
+
 def write_out(folder, stamp, places, films):
     """Small files, so a visitor reads only what is on screen: the places with a few films each (needed to draw the map), the
     posters of the signs, one file for each place that is opened, the films by popularity, and the titles alone for the search."""
+    keep_scores(folder, stamp, films)
     where = [[] for _ in films]
     for index, place in enumerate(places):
         for n in place[5]:

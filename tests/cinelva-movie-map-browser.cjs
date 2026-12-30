@@ -11,10 +11,11 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
  try{
   const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
   await context.route(u=>u.hostname!=='127.0.0.1',r=>r.request().url().includes('image.tmdb.org')?r.fulfill({contentType:'image/png',body:pixel}):r.abort());
+  const map=JSON.parse(require('node:fs').readFileSync('data/movie-map.json','utf8'));
   // The deploy step makes this file; here one fresh answer and one that is too old to show.
   const hour=ago=>new Date(Date.now()-ago*36e5).toISOString().slice(0,13);
   await context.route(u=>u.pathname==='/data/availability-tags.json',r=>r.fulfill({json:{names:['Netflix','U-NEXT','FOD'],times:[hour(5),hour(24*9)],movies:{372058:[0,[0,2,1]],568160:[1,[0]]}}}));
-  await context.route(u=>u.pathname==='/data/movie-map-services.json',r=>r.fulfill({json:{generated_at:hour(30)+':00:00Z',names:['Hulu'],films:{508883:[0],568160:[0]}}}));
+  await context.route(u=>u.pathname==='/data/movie-map-services.json',r=>r.fulfill({json:{generated_at:hour(30)+':00:00Z',names:['Hulu'],films:{508883:[0],568160:[0]},order:map.generated_at,scores:String.fromCharCode(35+42).repeat(map.count)}}));
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>{if(!/access control checks/.test(e.message))errors.push(e.message)});page.on('console',m=>{if(/Map unavailable|Content Security Policy/.test(m.text()))console.log(name,m.text().slice(0,300))});
   await page.goto(base+'/movie-map.html');
   await page.locator('#movieMap[data-ready],body.noMap').first().waitFor({timeout:60000});
@@ -36,8 +37,9 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   await page.locator('.mapFilm').first().waitFor();
   assert.equal(await page.locator('.mapFilm').count(),12);
   // The cards carry what the cards of the other screens carry: subscriptions and the rating box.
-  assert.equal(await page.locator('.mapFilm .cinelva-rate-button').count(),12);
-  if(drawn){
+  await page.locator('.mapFilm .cinelva-rate-button').nth(11).waitFor();
+  assert.deepEqual([...new Set(await page.locator('.mapFilm .rating-value').filter({hasText:/\d/}).allInnerTexts())],['4.2'],'scores come with the page');
+  {
    const tagged=title=>page.locator('.mapFilm',{has:page.locator('h3',{hasText:title})}).locator('.svcTag');
    await tagged('君の名は。').first().waitFor();assert.deepEqual(await tagged('君の名は。').allInnerTexts(),['Netflix','U-NEXT']);assert.equal(await tagged('天気の子').count(),0,'an answer older than a week is not shown');
    assert.deepEqual(await tagged('君たちはどう生きるか').allInnerTexts(),['Hulu'],'films outside the daily list have tags too');

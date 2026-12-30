@@ -128,13 +128,14 @@
        The finest level exists only around places on the map; elsewhere the level above it stays on screen. */
     const TILES = 'assets/map/globe/', EDITION = '6';
     const CLEAR = Uint8Array.from(root.atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4XmNgYGBgAAAABQABGWkDzwAAAABJRU5ErkJggg=='), c => c.charCodeAt(0));
-    let nearList = null;
+    const lists = {};
     function serveNear() {
       lib.addProtocol('near', async ({ url }, abort) => {
         const tile = url.slice('near://'.length);
-        nearList ||= json(`${TILES}near.json?v=20261230`).then(list => new Set(list)).catch(e => { nearList = null; throw e; });
-        if (!(await nearList).has(tile)) return { data: CLEAR.slice().buffer };
-        const r = await fetch(at(`${TILES}6/${tile}.webp?v=${EDITION}`), { signal: abort.signal });
+        // near.json lists level 6 as x/y, fine.json levels 7 and 8 as z/x/y.
+        const file = tile.startsWith('6/') ? 'near' : 'fine', list = lists[file] ||= json(`${TILES}${file}.json?v=20261230b`).then(all => new Set(all)).catch(e => { lists[file] = null; throw e; });
+        if (!(await list).has(file === 'near' ? tile.slice(2) : tile)) return { data: CLEAR.slice().buffer };
+        const r = await fetch(at(`${TILES}${tile}.webp?v=${EDITION}`), { signal: abort.signal });
         if (!r.ok) throw new Error('tile ' + r.status);
         return { data: await r.arrayBuffer() };
       });
@@ -143,13 +144,17 @@
        Borders appear only once the view is close enough to tell countries apart. */
     function style() {
       const lines = () => ({ type: 'geojson', data: empty, tolerance: 0.5 }), fade = { 'raster-fade-duration': 200 };
+      // Satellite pictures around the places; asked for a little early, so that a town is sharp when the camera arrives.
+      const fine = z => ({ type: 'raster', tiles: ['near://{z}/{x}/{y}'], tileSize: 192, minzoom: z, maxzoom: z });
       return { version: 8, projection: { type: 'globe' },
-        sources: { photo: { type: 'raster', tiles: [at(TILES) + `{z}/{x}/{y}.webp?v=${EDITION}`], tileSize: 256, maxzoom: 5 }, near: { type: 'raster', tiles: ['near://{x}/{y}'], tileSize: 256, minzoom: 6, maxzoom: 6 },
+        sources: { photo: { type: 'raster', tiles: [at(TILES) + `{z}/{x}/{y}.webp?v=${EDITION}`], tileSize: 256, maxzoom: 5 }, near: { type: 'raster', tiles: ['near://{z}/{x}/{y}'], tileSize: 256, minzoom: 6, maxzoom: 6 }, fine7: fine(7), fine8: fine(8),
           borders: lines(), states: lines() },
         layers: [
           { id: 'sea', type: 'background', paint: { 'background-color': '#2f74b5' } },
           { id: 'photo', type: 'raster', source: 'photo', paint: fade },
           { id: 'near', type: 'raster', source: 'near', minzoom: 5, paint: fade },
+          { id: 'fine7', type: 'raster', source: 'fine7', minzoom: 5.4, paint: fade },
+          { id: 'fine8', type: 'raster', source: 'fine8', minzoom: 6.4, paint: fade },
           { id: 'states', type: 'line', source: 'states', minzoom: 4.4, paint: { 'line-color': '#ffffff', 'line-opacity': 0.22, 'line-width': 0.6 } },
           { id: 'borders', type: 'line', source: 'borders', minzoom: 2.6, paint: { 'line-color': '#ffffff', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 2.6, 0, 3.2, 0.3, 5, 0.5], 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.4, 6, 1] } },
         ] };

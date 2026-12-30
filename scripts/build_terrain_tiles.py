@@ -41,8 +41,8 @@ def tiles(level, reach, only):
             continue
         x = (lng + 180) / 360 * size
         y = (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * size
-        for dx in (-reach, reach):
-            for dy in (-reach, reach):
+        for dx in (-reach, 0, reach):
+            for dy in (-reach, 0, reach):
                 found.add((int(x + dx) % size, min(size - 1, max(0, int(y + dy)))))
     return found
 
@@ -185,9 +185,12 @@ def picture(x, y, known):
     # Fine structure against its own surroundings, laid over the colours of the Blue Marble.
     mean = spread(rgb, ground, 18, np.float32([.5, .5, .4]))
     detail = np.clip(rgb / np.maximum(mean, .08), .45, 2.1) ** .85
-    colour = spread(base, 1 - sea, 10, np.float32([120, 130, 90]))
+    # The enlarged Blue Marble blurs its coasts, so land and sea each take their colour a little away from the shore.
+    inland = cv2.erode(ground, np.ones((9, 9), 'uint8')) * (1 - sea)
+    near = np.clip(soft(inland, 6)[..., None] * 12, 0, 1)
+    colour = spread(base, inland, 6, np.float32([0, 0, 0])) * near + spread(base, ground * (1 - sea), 24, np.float32([120, 130, 90])) * (1 - near)
     land = np.clip(colour * detail, 0, 255)
-    deep = spread(base, np.clip(sea * 1.4 - .4, 0, 1), 10, np.float32([52, 120, 180]))
+    deep = spread(base, cv2.erode(np.clip(sea * 1.4 - .4, 0, 1), np.ones((9, 9), 'uint8')), 12, np.float32([52, 120, 180]))
     wet = np.clip(np.maximum(water, (1 - seen) * sea), 0, 1)[..., None]
     out = land * (1 - wet) + deep * wet
     # Nothing was photographed here (snow, open sea): the enlarged Blue Marble fills in without an edge.
@@ -223,7 +226,7 @@ def main():
     parser.add_argument('--only', default='')
     args = parser.parse_args()
     only = set(filter(None, args.only.split(',')))
-    seven, eight = tiles(7, .4, only), tiles(8, .4, only)
+    seven, eight = tiles(7, 1, only), tiles(8, .4, only)
     for z in (7, 8):
         shutil.rmtree(OUT / str(z), ignore_errors=True)
     start, places = time.time(), sorted(seven | {(x // 2, y // 2) for x, y in eight})

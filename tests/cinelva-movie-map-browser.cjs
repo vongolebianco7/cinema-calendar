@@ -50,7 +50,7 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
    // iPhone Safari with its bars: the chosen town stands between the buttons and the list.
    await page.setViewportSize({width:390,height:664});await page.goto(base+'/movie-map.html?place='+encodeURIComponent('東京'));
    const town=page.locator('.mapPin[aria-label^="東京 "]');await town.waitFor({timeout:60000});await page.locator('.mapFilm .svcTag').first().waitFor();await page.waitForTimeout(500);
-   const [low,top]=await Promise.all([town.boundingBox(),page.locator('#mapSheet').boundingBox()]);assert.ok(low.y>200&&low.y+low.height<top.y+32,`town at ${low.y}, list at ${top.y}`);
+   const [low,top]=await Promise.all([town.boundingBox(),page.locator('#mapSheet').boundingBox()]);assert.ok(low.y>170&&low.y+low.height<top.y+32,`town at ${low.y}, list at ${top.y}`);
    await page.setViewportSize({width:390,height:844});
   }
   {
@@ -66,12 +66,14 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
    await page.locator('#sheetSort').selectOption('popular');
   }
   if(drawn){
-   // Places that lie on top of each other open around the chosen town, and each can be tapped, on a tall and on a short screen.
+   // The chosen town holds its films like a hand of cards, on a tall and on a short screen; towns too close to tell apart are listed by name.
    for(const height of [844,664]){
     await page.setViewportSize({width:390,height});await page.goto(base+'/movie-map.html?place='+encodeURIComponent('ニューヨーク'));
-    const pin=name=>page.locator(`.mapPin[aria-label^="${name} "]`);await pin('マンハッタン').waitFor({timeout:60000});await page.waitForTimeout(900);
-    const [city,part]=await Promise.all([pin('ニューヨーク').boundingBox(),pin('マンハッタン').boundingBox()]);assert.ok(Math.hypot(city.x-part.x,city.y-part.y)>60,'they stand apart');
-    await page.mouse.click(part.x+22,part.y+14);await page.waitForFunction(()=>document.querySelector('#sheetName').innerText.startsWith('マンハッタン'));
+    const pin=page.locator('.mapPin[aria-label^="ニューヨーク "]');await pin.waitFor({timeout:60000});await page.locator('.mapFilm').first().waitFor();await page.waitForTimeout(1200);
+    const at=await pin.boundingBox();await page.mouse.click(at.x+22+50,at.y+38-54);await page.waitForFunction(()=>/^「.+」の舞台$/.test(document.querySelector('#sheetName').innerText));
+    assert.equal(await page.locator('#sheetNear').isVisible(),false,'one film has its own list of places');
+    await page.goto(base+'/movie-map.html?place='+encodeURIComponent('ニューヨーク'));await page.locator('#sheetNear button',{hasText:'マンハッタン'}).click({timeout:60000});
+    await page.waitForFunction(()=>document.querySelector('#sheetName').innerText.startsWith('マンハッタン'));
    }
    assert.ok(await page.evaluate(()=>{const r=document.querySelector('#mapSheet').getBoundingClientRect();return document.elementFromPoint(195,r.top+16).matches('canvas')}),'the see-through edge of the list belongs to the map');
    await page.setViewportSize({width:390,height:844});

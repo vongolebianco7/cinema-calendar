@@ -438,20 +438,23 @@
       $('#sheetClose').hidden = !map && state.place === null && state.film === null;
       $('#sheetBody').innerHTML = html;
     }
-    /* Where each film can be streamed: the small file behind the coloured tags of the other screens. It is read once the globe stands. */
-    let services = null;
-    const SERVICES = 'data/availability-tags.json';
+    /* Where each film can be streamed: the small file behind the coloured tags of the other screens, and for the films
+       those screens do not list a file of the map's own. Both are read once the globe stands. */
+    let services = null, scoreOf = () => 0;
     async function readServices() {
-      const d = await json(SERVICES).catch(() => null);
-      if (!d?.names) return;
+      const [daily, own] = await Promise.all(['data/availability-tags.json', 'data/movie-map-services.json'].map(path => json(path).catch(() => null)));
+      // The same limit as elsewhere: an answer older than a week no longer says what is on now.
+      const fresh = at => !!root.CinelvaDataQuality?.availabilityIsFresh({ checked_at: at }), current = fresh(own?.generated_at);
+      // Scores follow the order of the films in the map they were collected for.
+      if (own?.order === data.generated_at) scoreOf = n => (own.scores.charCodeAt(n) - 35) / 5 || 0;
       services = id => {
-        const row = d.movies[id];
-        // The same limit as elsewhere: an answer older than a week no longer says what is on now.
-        if (!row || !root.CinelvaDataQuality?.availabilityIsFresh({ checked_at: d.times[row[0]] + ':00:00Z' })) return [];
-        const names = (row[1] || []).map(n => d.names[n]), main = names.filter(root.CinelvaServiceTags.isMain);
+        const row = daily?.movies?.[id];
+        const names = row ? (fresh(daily.times[row[0]] + ':00:00Z') ? row[1] || [] : []).map(n => daily.names[n]) : current ? (own.films[id] || []).map(n => own.names[n]) : [];
+        const main = names.filter(root.CinelvaServiceTags.isMain);
         return main.length ? main : names.slice(0, 1);
       };
       for (const node of doc.querySelectorAll('#sheetBody .mapFilm')) node.querySelector('.filmServices').innerHTML = tags(films[node.dataset.film][0]);
+      mountReviews();
     }
     const tags = id => { const names = services?.(id) || []; return names.length ? root.CinelvaServiceTags.list(names) : ''; };
     /* The same parts as the film cards of the other screens. The place is added only where the heading does not already name it. */
@@ -463,10 +466,12 @@
         + (!alone && state.place === null ? `<button type="button" class="filmPlaces" data-places="${n}" aria-label="${E((english ? 'Set in ' : '舞台 ') + text)}">${E(text)}</button>` : '') + `<div class="filmServices">${tags(id)}</div><div class="filmReview cinelva-review-slot"></div></article>`;
     }
     function mountReviews() {
+      // The scores come with the services, so the rating boxes wait for them instead of asking for one film at a time.
+      if (!services) return;
       for (const node of doc.querySelectorAll('#sheetBody .mapFilm:not([data-on])')) {
         node.dataset.on = '';
-        const [id, title, year, path] = films[node.dataset.film];
-        root.CinelvaQuickRate?.mountInline(node.querySelector('.filmReview'), { id, tmdbId: id, title, year: Number(year) || null, poster: poster(path, 'w500') });
+        const n = Number(node.dataset.film), [id, title, year, path, votes] = films[n], score = scoreOf(n);
+        root.CinelvaQuickRate?.mountInline(node.querySelector('.filmReview'), { id, tmdbId: id, title, year: Number(year) || null, poster: poster(path, 'w500'), ...(score && { vote_average: score, vote_count: votes }) });
         node.querySelector('img')?.addEventListener('error', e => { e.target.replaceWith(e.target.alt); }, { once: true });
       }
     }
@@ -644,10 +649,10 @@
       say(T('読み込み中…'));
       // The globe and the films are fetched side by side.
       const ground = raise(); ground.catch(() => {});
-      try { data = await json('data/movie-map.json?v=20261229fast'); } catch { say(T('地図を読み込めませんでした。通信を確認して、もう一度開いてください。')); return; }
+      try { data = await json('data/movie-map.json?v=20261230tags'); } catch { say(T('地図を読み込めませんでした。通信を確認して、もう一度開いてください。')); return; }
       loadPart(0).catch(() => {});
       controls(); refresh(); say(T('読み込み中…'));
-      try { map = await ground; } catch (error) { console.warn('Map unavailable:', error); say(''); listOnly(); arriving = false; openWanted(); return; }
+      try { map = await ground; } catch (error) { console.warn('Map unavailable:', error); say(''); listOnly(); arriving = false; openWanted(); readServices(); return; }
       refresh();
       let last = 0;
       map.on('move', () => { const now = Date.now(); if (now - last > 140) { last = now; queue(); } });

@@ -23,6 +23,26 @@
       "count_field": "movies"
     },
     {
+      "id": "movie-map-services",
+      "category": "streaming",
+      "status": "automated",
+      "dataset": "data/movie-map-services.json",
+      "generated_at_field": "generated_at",
+      "max_age_hours": 168,
+      "freshness_enforced": false,
+      "source": "TMDB watch/providers (JustWatch)",
+      "source_url": "https://developer.themoviedb.org/reference/movie-watch-providers",
+      "acquisition": "official API through TMDB; no scraping",
+      "coverage": "舞台マップに載せた作品の、日本のサブスク配信先とTMDB評価。確認から7日を過ぎた配信先は表示しない。",
+      "workflow": ".github/workflows/build-movie-map.yml",
+      "trigger": "毎週火曜・金曜の0時37分（日本時間）と手動",
+      "ui_routes": [
+        "movie-map.html"
+      ],
+      "name": "舞台マップの作品の配信先",
+      "count_field": "films"
+    },
+    {
       "id": "streaming-premieres",
       "category": "streaming",
       "status": "manual",

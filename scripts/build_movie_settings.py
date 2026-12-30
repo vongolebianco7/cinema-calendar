@@ -29,11 +29,13 @@ JA = re.compile('[ぁ-ゖァ-ヺ\u3400-\u9fff]')
 LATIN = re.compile(r'^[\x20-\x7e\u00a0-\u024f\u2010-\u2030\u2150-\u218f]+$')
 KANA = re.compile('[ぁ-ゖァ-ヺ]')
 POSTER = re.compile(r'(/[A-Za-z0-9_-]+\.(?:jpg|png|webp))$')
-SKIP_FILES = {'en-catalog.json', 'best10-en.json', 'tv.json', 'movie-map.json', 'movie-map-extra.json', 'movie-map-ids.json', 'movie-map-covers.json'}
+SKIP_FILES = {'en-catalog.json', 'best10-en.json', 'tv.json', 'movie-map.json', 'movie-map-extra.json', 'movie-map-ids.json', 'movie-map-covers.json', 'movie-map-services.json', 'movie-map-ja.json'}
 # The films are stored by popularity in files of this many, so a visitor loads only what is on screen.
 PART = 250  # films in one file
 TITLES = 8000  # titles in one file of the search
 SHOWN = 36  # films that come complete with their place
+WELL_KNOWN = 2000  # votes from which a film is known by its original title too
+BY_FILM = 512  # files that say where a film is set, for the film's own page
 FIRST_SIGNS = 150  # places whose posters come with the map itself
 # Films a place carries itself; the rest of its list is a file of its own.
 TOP = 6
@@ -338,7 +340,7 @@ def local_films(root):
                 walk(value)
 
     for path in sorted((root / 'data').rglob('*.json')):
-        if path.name not in SKIP_FILES and path.parent.name not in ('movie-map-films', 'movie-map-places', 'movie-map-titles'):
+        if path.name not in SKIP_FILES and path.parent.name not in ('movie-map-films', 'movie-map-places', 'movie-map-titles', 'movie-map-by-film'):
             walk(json.loads(path.read_text(encoding='utf-8')))
     # Films nobody lists elsewhere on the site yet; collected from TMDB by fetch_movie_map_films.py.
     extra = root / 'data/movie-map-extra.json'
@@ -349,15 +351,21 @@ def local_films(root):
     manual = {str(m['id']): m['title_hint'] for m in json.loads((root / 'data/manual-theatrical.json').read_text(encoding='utf-8')).get('movies', []) if m.get('title_hint')}
     manual.update({str(m['tmdbId']): m['title'] for m in json.loads((root / 'data/best10-manual-additions.json').read_text(encoding='utf-8')).get('films', [])})
     english = json.loads((root / 'data/en-catalog.json').read_text(encoding='utf-8'))['films']
+    # Collected by add_japanese_titles.py for films whose title is in another language everywhere else.
+    more = root / 'data/movie-map-ja.json'
+    more = json.loads(more.read_text(encoding='utf-8')) if more.exists() else {}
+    japanese, latin = more.get('films', {}), {str(film) for film in more.get('latin', ())}
     films = {}
     for film, row in found.items():
         collected = names['films'].get(film) or {}
         title = manual.get(film) or collected.get('title') or next((t for t in row['titles'] if KANA.search(t)), '') \
             or next((t for t in row['titles'] if JA.search(t) and film in known), '') \
             or next((t for t in row['titles'] if LATIN.match(t)), '')
+        if not JA.search(title):
+            title = japanese.get(film) or title
         year = str((english.get(film) or {}).get('year') or row['year'])
         if title and row['poster']:
-            films[film] = {'title': title, 'poster': row['poster'], 'year': year, 'votes': row['votes'], 'domestic': row['domestic']}
+            films[film] = {'title': title, 'poster': row['poster'], 'year': year, 'votes': row['votes'], 'domestic': row['domestic'], 'latin': film in latin}
     return films
 
 
@@ -416,16 +424,33 @@ def build(source, films, min_votes):
         def key(n):
             film = films[order[n]]
             home = 40 if film['domestic'] and 'Q17' in place['countries'] else 1
-            return -film['votes'] * home / spread[n] ** 2, n
+            # Little-known films without a Japanese title are hard to recognise in the list: they come last.
+            foreign = not JA.search(film['title']) and not film['domestic'] and not film['latin'] and film['votes'] < WELL_KNOWN
+            return foreign, -film['votes'] * home / spread[n] ** 2, n
         return key
     rows = [[p['name'], p['en'], p['lat'], p['lng'], p['level'], sorted(m, key=closeness(p))] for p, m in merged.values()]
     rows.sort(key=lambda r: (-len(r[5]), r[0]))
     return rows, [[int(f), films[f]['title'], films[f]['year'], films[f]['poster'], films[f]['votes']] for f in order]
 
 
+def keep_scores(folder, stamp, films):
+    """update_map_services.py stores one score per film in the order of the map: put them in the order of the new one."""
+    path, ids = folder / 'movie-map-services.json', folder / 'movie-map-ids.json'
+    if not path.exists() or not ids.exists():
+        return
+    data = json.loads(path.read_text(encoding='utf-8'))
+    # Scores of any other map would land on the wrong films; the page ignores them until the next collection.
+    if data['order'] != json.loads((folder / 'movie-map.json').read_text(encoding='utf-8'))['generated_at']:
+        return
+    old = dict(zip(json.loads(ids.read_text(encoding='utf-8')), data['scores']))
+    data.update(order=stamp, scores=''.join(old.get(film[0], '#') for film in films))
+    path.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+
+
 def write_out(folder, stamp, places, films):
     """Small files, so a visitor reads only what is on screen: the places with a few films each (needed to draw the map), the
     posters of the signs, one file for each place that is opened, the films by popularity, and the titles alone for the search."""
+    keep_scores(folder, stamp, films)
     where = [[] for _ in films]
     for index, place in enumerate(places):
         for n in place[5]:
@@ -442,7 +467,11 @@ def write_out(folder, stamp, places, films):
         files[f'movie-map-titles/{n // TITLES}.json'] = {'source': 'TMDB', 'titles': [f[1] for f in films[n:n + TITLES]], 'years': [f[2] for f in films[n:n + TITLES]]}
     # The films a visitor sees first come complete, each led by its number; the rest are numbers only.
     files.update({f'movie-map-places/{index}.json': {'source': 'TMDB', 'films': [[n, *record(n)] for n in r[5][:SHOWN]], 'rest': r[5][SHOWN:]} for index, r in enumerate(places)})
-    for name in ('movie-map-films', 'movie-map-places', 'movie-map-titles'):
+    by_film = [{} for _ in range(BY_FILM)]
+    for n, film in enumerate(films):
+        by_film[film[0] % BY_FILM][film[0]] = [places[i][:2] for i in where[n]]
+    files.update({f'movie-map-by-film/{k}.json': {'source': pins['source'], 'films': rows} for k, rows in enumerate(by_film)})
+    for name in ('movie-map-films', 'movie-map-places', 'movie-map-titles', 'movie-map-by-film'):
         shutil.rmtree(folder / name, ignore_errors=True)
         (folder / name).mkdir()
     for name, data in files.items():

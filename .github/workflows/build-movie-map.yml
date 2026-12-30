@@ -1,7 +1,14 @@
 name: Build movie settings map
 on:
+  schedule:
+    # Twice a week, because the page shows an answer for seven days: subscriptions only, see the job "services".
+    - cron: '37 15 * * 1,4'
   workflow_dispatch:
     inputs:
+      services_only:
+        description: 'Only refresh where the films can be streamed'
+        type: boolean
+        default: false
       settings_run:
         description: 'Run id whose collected settings are used again instead of asking Wikipedia'
         required: false
@@ -12,7 +19,35 @@ concurrency:
   group: movie-map
   cancel-in-progress: false
 jobs:
+  services:
+    if: github.event_name == 'schedule' || inputs.services_only
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Ask TMDB where the films can be streamed
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: |
+          python scripts/check_sources.py
+          python scripts/update_map_services.py
+      - name: Commit the snapshot to the selected branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/movie-map-services.json
+          if git diff --cached --quiet; then echo 'No change'; exit 0; fi
+          git commit -m 'Refresh streaming services of the settings map'
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0
+            sleep $((attempt * 5))
+          done
+          exit 1
   build:
+    if: github.event_name != 'schedule' && !inputs.services_only
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
@@ -23,7 +58,7 @@ jobs:
       - name: Verify source permissions
         run: |
           python scripts/check_sources.py
-          python -m py_compile scripts/build_movie_settings.py scripts/add_place_keywords.py scripts/add_place_sentences.py
+          python -m py_compile scripts/build_movie_settings.py scripts/add_place_keywords.py scripts/add_place_sentences.py scripts/add_japanese_titles.py
       - name: Reuse collected settings
         if: inputs.settings_run
         uses: actions/download-artifact@v4
@@ -35,6 +70,7 @@ jobs:
       - name: Collect settings from Wikidata and Wikipedia
         run: python scripts/build_movie_settings.py --more-wikis --cache "$RUNNER_TEMP/settings.json"
       - name: Add films by TMDB place tags and overviews
+        if: ${{ !inputs.settings_run }}
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: |
@@ -53,6 +89,10 @@ jobs:
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: python scripts/fetch_movie_map_films.py "$RUNNER_TEMP/wanted.json"
+      - name: Look up Japanese titles
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: python scripts/add_japanese_titles.py "$RUNNER_TEMP/settings.json"
       - name: Build the map data
         run: python scripts/build_movie_settings.py --cache "$RUNNER_TEMP/settings.json"
       - name: Keep a copy of the snapshot as a build artifact
@@ -64,11 +104,12 @@ jobs:
             data/movie-map-films/
             data/movie-map-places/
             data/movie-map-titles/
+            data/movie-map-by-film/
       - name: Commit the snapshot to the selected branch
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A data/movie-map.json data/movie-map-ids.json data/movie-map-covers.json data/movie-map-films data/movie-map-places data/movie-map-titles data/movie-map-extra.json
+          git add -A data/movie-map.json data/movie-map-ids.json data/movie-map-covers.json data/movie-map-services.json data/movie-map-films data/movie-map-places data/movie-map-titles data/movie-map-by-film data/movie-map-extra.json data/movie-map-ja.json
           if git diff --cached --quiet; then echo 'No change'; exit 0; fi
           git commit -m 'Refresh movie settings map'
           for attempt in 1 2 3 4 5; do

@@ -71,6 +71,10 @@ function collectWorks(root) {
   for (const movie of readJson(root, 'movies.json')?.movies || []) add(movie);
   for (const movie of readJson(root, 'now_playing.json')?.movies || []) add(movie, { nowPlaying: true });
   for (const movie of readJson(root, 'discover-catalog.json')?.movies || []) add(movie);
+  // Where the story is set, from the settings map.
+  const settings = new Map();
+  const placesOf = id => { const k = Number(id) % 512; if (!settings.has(k)) settings.set(k, readJson(root, `movie-map-by-film/${k}.json`)?.films || {}); return settings.get(k)[id] || []; };
+  for (const work of byId.values()) work.places = placesOf(work.id);
   const availability = readJson(root, 'availability.json') || {};
   const watch = availability.movies || {};
   for (const work of byId.values()) {
@@ -97,6 +101,7 @@ function renderPage(work) {
   if (work.cast.length) facts.push(`出演：${work.cast.join('、')}`);
   if (work.runtime) facts.push(`上映時間：${work.runtime}分`);
   if (work.genres.length) facts.push(`ジャンル：${work.genres.join('、')}`);
+  const places = (work.places || []).map(([name]) => name);
   const watch = [];
   if (work.flatrate?.length) watch.push(`見放題：${work.flatrate.join('、')}`);
   if (work.rent?.length) watch.push(`レンタル：${work.rent.join('、')}`);
@@ -129,7 +134,8 @@ function renderPage(work) {
 ${work.originalTitle && work.originalTitle !== work.title ? `<p class="orig">${esc(work.originalTitle)}</p>` : '<p class="orig"></p>'}
 <ul>${facts.map(line => `<li>${esc(line)}</li>`).join('')}</ul></div></div>
 ${watch.length ? `<ul>${watch.map(line => `<li>${esc(line)}</li>`).join('')}</ul>` : ''}
-<a class="cta" href="${detail}">Cinelvaで上映方式・配信の詳細を見る</a>
+${places.length ? `<ul><li>舞台：<a href="/movie-map?film=${work.id}">${esc(places.join('、'))}</a></li></ul>
+` : ''}<a class="cta" href="${detail}">Cinelvaで上映方式・配信の詳細を見る</a>
 <div class="sub"><a href="/experience">上映方式ガイド</a><a href="/discover">映画作品を探す</a><a href="/">カレンダー</a></div>
 <p class="note">${work.checkedAt ? `配信状況の確認日：${esc(work.checkedAt)}。` : ''}情報は変更される場合があります。This product uses the TMDB API but is not endorsed or certified by TMDB. <a href="/credits.html">クレジット</a></p>
 </main></body></html>
@@ -139,8 +145,8 @@ ${watch.length ? `<ul>${watch.map(line => `<li>${esc(line)}</li>`).join('')}</ul
 /* English version of a work page, for films with an English title. */
 function renderEnglishPage(work, english) {
   const film = english.film(work.id); if (!film.title) return '';
-  const html = renderPage({ ...work, title: film.title, originalTitle: '', director: (film.directors || []).map(d => d[1]).join(', ') || english.translate(work.director), cast: (film.cast || []).slice(0, 4).map(c => c[1]).concat(film.cast ? [] : work.cast.map(english.translate)) });
-  return english.html(html).replace(/(https:\/\/cinelva\.app|href=")\/(movie\/|search|experience|discover|credits)/g, '$1/en/$2').replace('href="/"', 'href="/en/"').replace(/href="\/"/g, 'href="/en/"')
+  const html = renderPage({ ...work, places: (work.places || []).map(([, name]) => [name]), title: film.title, originalTitle: '', director: (film.directors || []).map(d => d[1]).join(', ') || english.translate(work.director), cast: (film.cast || []).slice(0, 4).map(c => c[1]).concat(film.cast ? [] : work.cast.map(english.translate)) });
+  return english.html(html).replace('<li>舞台：<a', '<li>Set in: <a').replace(/(https:\/\/cinelva\.app|href=")\/(movie\/|movie-map|search|experience|discover|credits)/g, '$1/en/$2').replace('href="/"', 'href="/en/"').replace(/href="\/"/g, 'href="/en/"')
     .replace('<link rel="canonical"', `<link rel="alternate" hreflang="ja" href="${ORIGIN}/movie/${work.id}/"><link rel="canonical"`).replace('<html lang="ja"', '<html lang="en"');
 }
 

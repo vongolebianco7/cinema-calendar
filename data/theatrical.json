@@ -1,45 +1,17 @@
 {
-  "generated_at": "2026-12-29T23:36:33.208896+00:00",
+  "generated_at": "2026-12-30T05:05:59.261943+00:00",
   "refresh_policy": {
     "near_term": [
-      "2026-11-29",
-      "2027-04-28"
+      "2026-11-30",
+      "2027-04-29"
     ],
     "background_slice": [
-      "2026-12-24",
-      "2027-02-21"
+      "2027-02-23",
+      "2027-04-23"
     ],
     "max_detail_requests": 40
   },
   "movies": [
-    {
-      "id": 1663842,
-      "title": "ミュージカル十二国記 -月の影 影の海-",
-      "original_title": "ミュージカル十二国記 -月の影 影の海-",
-      "date": "2025-12-29",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/xZfiThcoAKf1HqbCRnjx7iPFOvw.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1663842",
-      "director": "Kazuya Yamada",
-      "director_id": 2114449,
-      "cast": [
-        "柚香光",
-        "加藤梨里香",
-        "太田基裕",
-        "牧島輝"
-      ],
-      "countries": [],
-      "runtime": 180,
-      "genres": [
-        "ファンタジー",
-        "音楽"
-      ],
-      "overview_checked_at": "2026-12-26T21:52:05.510874+00:00"
-    },
     {
       "id": 324544,
       "title": "ロストランズ 闇を狩る者",
@@ -24243,6 +24215,34 @@
       "checked_at": "2026-12-23T13:29:44.679048+00:00"
     },
     {
+      "id": 1887119,
+      "title": "阪神タイガース THE OFFICIAL MOVIE 2026 ―熱覇の記憶―",
+      "original_title": "阪神タイガース THE OFFICIAL MOVIE 2026 ―熱覇の記憶―",
+      "date": "2026-12-18",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/whjoes615VUYGoVdB8rs3CJ1uxu.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "藤川球児監督の就任1年目に史上最速で優勝を果たした翌2026年、阪神タイガースは「熱覇」を掲げて球団初の連覇に挑んだ。春季キャンプでのリリーフエースの負傷や、主力打者の骨折による離脱など、王者としての重圧のなかで試練に向き合ったチームは、2年連続8度目のセ・リーグ優勝をつかみ取る。試合映像と球団密着カメラが捉えた舞台裏、監督や選手へのインタビューで連覇までの一年をたどる公式ドキュメンタリー。ナレーションは段田安則と山本彩。",
+      "tmdb": "https://www.themoviedb.org/movie/1887119",
+      "director": "今村圭介",
+      "director_id": 6699070,
+      "cast": [
+        "段田安則",
+        "山本彩"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 119,
+      "genres": [
+        "ドキュメンタリー"
+      ],
+      "keywords": [],
+      "checked_at": "2026-12-30T05:05:59.261943+00:00"
+    },
+    {
       "id": 1620525,
       "title": "妖怪、化物をひろう",
       "original_title": "妖怪、化物をひろう",
@@ -27413,7 +27413,7 @@
       "countries": [
         "Japan"
       ],
-      "runtime": 0,
+      "runtime": 128,
       "genres": [
         "謎",
         "ドラマ"
@@ -27563,7 +27563,7 @@
       "countries": [
         "Japan"
       ],
-      "runtime": 0,
+      "runtime": 101,
       "genres": [
         "アクション",
         "犯罪",
@@ -27952,6 +27952,32 @@
       ],
       "checked_at": "2026-12-23T13:29:44.679048+00:00",
       "overview_checked_at": "2026-12-23T13:34:32.961833+00:00"
+    },
+    {
+      "id": 1893245,
+      "title": "OTAKU",
+      "original_title": "OTAKU",
+      "date": "2027-02-26",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/rrl6zCAi7FfKYTKhAkMiKN389iP.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1893245",
+      "director": "荻颯太郎",
+      "director_id": 5740964,
+      "cast": [
+        "坂東龍汰",
+        "南沙良",
+        "本多力"
+      ],
+      "countries": [],
+      "runtime": 0,
+      "genres": [],
+      "keywords": [],
+      "checked_at": "2026-12-30T05:05:59.261943+00:00",
+      "overview_checked_at": "2026-12-30T05:12:02.765490+00:00"
     },
     {
       "id": 1823077,

@@ -201,7 +201,8 @@ def picture(level, x, y, keys):
     bare = np.clip((.32 - green_share) / .15, 0, 1) * np.clip((colour[..., 1] - colour[..., 0]) / 12, 0, 1)
     top += (np.float32([1.06, 1, .87]) * light - top) * (bare * .75)[..., None]
     snow = np.clip((bright - .8) / .2, 0, 1) * np.clip((blue / np.maximum(red, 1) - .85) / .1, 0, 1)
-    snow *= np.clip((16 - (colour[..., 0] - colour[..., 1])) / 10, 0, 1)  # the brightest sand is as white, but lies in brown country
+    red_over = colour[..., :1] - colour[..., 1:]
+    snow *= 1 - np.clip((red_over[..., 0] + 4) / 6, 0, 1) * np.clip((red_over[..., 1] - 14) / 12, 0, 1)  # the brightest sand is as white, but lies in brown country
     top += (np.float32([240, 243, 246]) - top) * (snow * .9)[..., None]
     # Rivers too narrow for the levels above take the colour of the sea.
     open_sea = bluish * np.clip(wet * 1.2 + (1 - quarter(seen)), 0, 1)

@@ -171,7 +171,9 @@ write('js/' + f, text.replace(/(["'`])\.\.\/(data|assets|js)\//g, '$1/$2/')); ch
   const quizTitles = readJson(root, 'data/poster-quiz-titles.json', null), quizFilms = readJson(root, 'data/poster-quiz-catalog.json', null);
   if (quizTitles) write('data/poster-quiz-titles.json', JSON.stringify({ ...quizTitles, titles: quizTitles.titles.map(r => [r[0], titled(r[0]) || r[1], ...r.slice(2)]) }));
   if (quizFilms) write('data/poster-quiz-catalog.json', JSON.stringify(quizFilms, (k, v) => (v && v.tmdbId && v.title ? { ...v, title: titled(v.tmdbId) || v.title } : v)));
-  const quiz = new Set(); for (const f of ['poster-quiz-catalog', 'chain-quiz-game', 'diagnosis-film-pool']) for (const m of JSON.stringify(readJson(root, `data/${f}.json`, {})).matchAll(/\/([\w-]+\.(?:jpg|png|webp))/g)) quiz.add('/' + m[1]);
+  const quizLevels = readJson(root, 'data/poster-quiz-levels.json', null);
+  if (quizLevels) write('data/poster-quiz-levels.json', JSON.stringify(quizLevels, (k, v) => (v && v.tmdbId && v.title ? { ...v, title: titled(v.tmdbId) || v.title } : v)));
+  const quiz = new Set(); for (const f of ['poster-quiz-catalog', 'poster-quiz-levels', 'chain-quiz-game', 'diagnosis-film-pool']) for (const m of JSON.stringify(readJson(root, `data/${f}.json`, {})).matchAll(/\/([\w-]+\.(?:jpg|png|webp))/g)) quiz.add('/' + m[1]);
   /* English posters, by the first 8 characters of the file a Japanese page shows: one file for the lists people open first,
      one each for the quizzes and rankings, and 64 small parts for everything else (js/cinelva-en.js reads them). */
   const pairs = keep => ({ posters: Object.fromEntries([...names.posters].filter(([p]) => keep(p)).map(([ja, en]) => [ja.slice(1, 9), en.slice(1)])) });

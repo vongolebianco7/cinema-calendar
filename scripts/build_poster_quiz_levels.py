@@ -15,7 +15,7 @@ PATH = pathlib.Path(__file__).resolve().parents[1] / 'data' / 'poster-quiz-level
 
 def japan_year(detail):
     dates = [item['release_date'][:10] for row in detail.get('release_dates', {}).get('results', [])
-             if row['iso_3166_1'] == 'JP' for item in row['release_dates'] if item['type'] in (1, 2, 3)]
+             if row['iso_3166_1'] == 'JP' for item in row['release_dates'] if item['type'] in (2, 3)]
     first = detail.get('release_date') or ''
     # The listed year stays unless TMDB has a Japanese release close to the original one: re-releases do not count.
     if dates and first and int(min(dates)[:4]) - int(first[:4]) <= 3:

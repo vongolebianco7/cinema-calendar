@@ -111,6 +111,9 @@
     [56832, ["ガンツ"]],
     [420426, ["ブリーチ"]],
     [823, ["じんろう"]],
+    [29657, ["ナナ"]],
+    [51550, ["ヒーロー"]],
+    [956, ["ミッションインポッシブル3", "エムアイスリー"]],
   ];
   for (const [id, readings] of TITLE_READINGS) TITLE_ALIASES.set(id, [...(TITLE_ALIASES.get(id) || []), ...readings]);
 
@@ -252,6 +255,38 @@
   }
 
   const RANK_NAMES = { SSS: '覚醒した救世主', HEIST: '金庫を狙う11人組', SS: 'ファミリーの首領', S: '光の剣の達人', A: '空飛ぶ車の発明者', B: '恐竜の島の生き残り', PIRATE: '呪われた海賊船のクルー', C: '銀スプレーの戦士', D: 'お化け退治の専門業者', NEWHAND: '湯屋で働き始めた新人', E: '9と3/4番線の前で迷子の人' };
+  // The middle level is the original quiz: its films, verdicts, art and share picture stay as they were.
+  const LEVELS = [{ id: 'easy', name: '初級' }, { id: 'mid', name: '中級' }, { id: 'hard', name: '上級' }, { id: 'oni', name: '鬼' }];
+  const LEVEL_RANK_NAMES = {
+    easy: { SSS: '音より速く飛ぶ伝説の教官', SS: '体が入れ替わった高校生', S: '遺跡の罠に慣れた考古学者', A: '減速できないバスの乗客', HEIST: '金の当たり券を引いた少年', B: '裸足で高層ビルを守る刑事', PIRATE: '雨のバス停で妹と待つ姉', C: '指輪を捨てに行く旅人', D: '無理難題を頼まれる新人秘書', NEWHAND: '黒服に着替えたばかりの捜査官', E: '家族旅行に置いていかれた末っ子' },
+    hard: { SSS: '一人だけ無罪に手を挙げた陪審員', SS: '村を守るために雇われた侍', S: '寝台列車に乗り合わせた名探偵', HEIST: '鏡に話しかけるタクシー運転手', A: '生卵を飲んで走り込むボクサー', B: '隣人をのぞく足を折ったカメラマン', PIRATE: '古代ローマから来た風呂の設計技師', C: '同じ朝を繰り返す気象予報士', D: '物音を立てられない一家の父', NEWHAND: '白夜の祭りに招かれた旅行者', E: '昨夜の記憶がない花婿の友人' },
+    oni: { SSS: '夢の中の夢でも迷わない男', SS: '牢屋から事件を解く美食家の博士', S: '刑務所で税金相談に乗る元銀行員', A: '見えないはずの人が見える少年', HEIST: '血が出てもドラムを叩く音大生', B: 'すぐ忘れるので体にメモする男', PIRATE: '冬のホテルで筆が進まない小説家', C: '沈む船で演奏を続ける楽団', D: 'トイレで電波を探す半地下の家族', NEWHAND: 'バレーボールが親友の遭難者', E: '人生が生中継だと知らない男' }
+  };
+  const ONI_KEY = 'cinelva_poster_quiz_oni';
+  const ONI_UNLOCK_SCORE = 70;
+  const HARD_NEW_FILMS = 6;
+
+  function rankName(rank, level) {
+    return (LEVEL_RANK_NAMES[level] || RANK_NAMES)[rank];
+  }
+  function rankArt(rank, level) {
+    return 'assets/quiz/ranks/' + (LEVEL_RANK_NAMES[level] ? level + '-' : '') + rank.toLowerCase() + '.svg?v=13';
+  }
+
+  // Hard mixes six films from outside the 500 with four from it, leaving out the films everyone knows.
+  function pickLevelQuestions(level, candidates, levels, count, random) {
+    if (!levels || !LEVEL_RANK_NAMES[level]) return pickQuestions(candidates, count, random);
+    const easy = new Set(levels.easy);
+    if (level === 'easy') return pickQuestions(candidates.filter(movie => easy.has(movie.tmdbId)), count, random);
+    if (level === 'oni') {
+      const oni = new Set(levels.oni);
+      return pickQuestions(candidates.filter(movie => oni.has(movie.tmdbId)).concat(levels.oni_extra), count, random);
+    }
+    const fresh = pickQuestions(levels.hard_extra, Math.min(count, HARD_NEW_FILMS), random);
+    const known = pickQuestions(candidates.filter(movie => !easy.has(movie.tmdbId)), count - fresh.length, random);
+    return pickQuestions(fresh.concat(known), count, random);
+  }
+
   // The share picture breaks each name between phrases.
   const RANK_LINES = { SSS: ['覚醒した', '救世主'], HEIST: ['金庫を狙う', '11人組'], SS: ['ファミリーの', '首領'], S: ['光の剣の', '達人'], A: ['空飛ぶ車の', '発明者'], B: ['恐竜の島の', '生き残り'], PIRATE: ['呪われた海賊船の', 'クルー'], C: ['銀スプレーの', '戦士'], D: ['お化け退治の', '専門業者'], NEWHAND: ['湯屋で働き始めた', '新人'], E: ['9と3/4番線の前で', '迷子の人'] };
 
@@ -289,7 +324,7 @@
     return { lines: [title], size };
   }
 
-  function drawShareCard(canvas, outcomes, score, maxScore, icon, art) {
+  function drawShareCard(canvas, outcomes, score, maxScore, icon, art, level) {
     const W = canvas.width = 1080;
     const H = canvas.height = 1350;
     const ctx = canvas.getContext('2d');
@@ -324,10 +359,15 @@
     };
     framed(24, 30, 3);
     framed(36, 24, 1);
-    text('映画ポスタークイズ', W / 2, 108, 46, ink, 850);
+    const levelName = LEVEL_RANK_NAMES[level] ? LEVELS.find(item => item.id === level).name : '';
+    text('映画ポスタークイズ' + (levelName ? ' ' + levelName : ''), W / 2, 108, 46, ink, 850);
     const rank = verdictFor(score, maxScore);
     if (art) ctx.drawImage(art, W / 2 - 190, 126, 380, 380);
-    text(RANK_NAMES[rank], W / 2, 574, 50, '#4a4945', 800);
+    let nameSize = 50;
+    ctx.font = '800 50px ' + sans;
+    const nameWidth = ctx.measureText(rankName(rank, level)).width;
+    if (nameWidth > 900) nameSize = Math.floor(50 * 900 / nameWidth);
+    text(rankName(rank, level), W / 2, 574, nameSize, '#4a4945', 800);
     // The score in gold, what it is out of in black, centred as one line.
     const big = String(score).replace('-', '−');
     const tail = ' / ' + maxScore + ' 点';
@@ -415,7 +455,10 @@
     const opts = options || {};
     const count = Math.max(1, Math.floor(Number(opts.count) || 5));
     const random = typeof opts.random === 'function' ? opts.random : Math.random;
-    const questions = pickQuestions(candidates, count, random);
+    const levels = opts.levels || null;
+    const level = levels && LEVELS.some(item => item.id === opts.level) ? opts.level : 'mid';
+    const questions = pickLevelQuestions(level, candidates, levels, count, random);
+    const known = levels ? candidates.concat(levels.hard_extra, levels.oni_extra) : candidates;
     const doc = container.ownerDocument;
     const el = (tag, className, label) => {
       const node = doc.createElement(tag);
@@ -428,6 +471,44 @@
       node.type = 'button';
       return node;
     };
+
+    // The oni level opens after 70 points on hard. Without storage it opens for this visit only.
+    const oniOpen = () => {
+      if (container.dataset.oni === 'open') return true;
+      try { return doc.defaultView.localStorage.getItem(ONI_KEY) === '1'; } catch (error) { return false; }
+    };
+    const openOni = () => {
+      container.dataset.oni = 'open';
+      try { doc.defaultView.localStorage.setItem(ONI_KEY, '1'); } catch (error) { /* this visit only */ }
+    };
+    function levelPicker() {
+      const box = el('div', 'posterLevels');
+      const row = el('div', 'posterLevelRow');
+      row.setAttribute('role', 'group');
+      row.setAttribute('aria-label', '難易度');
+      const note = el('p', 'posterLevelNote');
+      note.setAttribute('aria-live', 'polite');
+      for (const item of LEVELS) {
+        const locked = item.id === 'oni' && !oniOpen();
+        const choice = button('posterLevel', item.name);
+        choice.dataset.level = item.id;
+        choice.dataset.locked = String(locked);
+        choice.setAttribute('aria-pressed', String(item.id === level));
+        if (locked) choice.setAttribute('aria-label', item.name + '（上級で' + ONI_UNLOCK_SCORE + '点を取ると開きます）');
+        choice.addEventListener('click', () => {
+          if (item.id === 'oni' && !oniOpen()) {
+            note.textContent = '上級で' + ONI_UNLOCK_SCORE + '点を取ると開きます';
+            return;
+          }
+          if (item.id === level && !box.dataset.replay) return;
+          mount(container, candidates, { ...opts, level: item.id });
+          view?.scrollTo(0, 0);
+        });
+        row.append(choice);
+      }
+      box.append(row, note);
+      return box;
+    }
 
     if (!questions.length) {
       container.textContent = 'ポスターを読み込めませんでした。時間をおいて再度お試しください。';
@@ -450,7 +531,7 @@
     // Until the larger list arrives (or if it fails), the quiz films alone are offered.
     // The list is large (about 200 KB compressed), so it is fetched once the first poster has
     // appeared, or when the player first focuses the answer field, or after a short delay.
-    let pool = candidates;
+    let pool = known;
     let titlesRequested = false;
     function loadTitleList() {
       if (titlesRequested || typeof fetch !== 'function') return;
@@ -458,7 +539,7 @@
       fetch('data/poster-quiz-titles.json')
         .then(response => response.ok ? response.json() : null)
         .then(list => {
-          pool = suggestionPool(candidates, list);
+          pool = suggestionPool(known, list);
           if (!selected) updateSuggestions();
         })
         .catch(() => {});
@@ -553,6 +634,10 @@
     attributionLink.rel = 'noopener noreferrer';
     attribution.append(attributionLink);
     container.replaceChildren(top, content, attribution);
+    // The level is chosen on the first question; from the second the screen is the quiz alone.
+    const picker = levels ? levelPicker() : null;
+    if (picker) container.prepend(picker);
+    container.dataset.picking = String(Boolean(picker));
 
     function updateTop() {
       counter.textContent = (questionIndex + 1) + ' / ' + questions.length + ' 問';
@@ -710,6 +795,10 @@
 
     function renderQuestion() {
       const movie = questions[questionIndex];
+      if (picker && questionIndex > 0) {
+        picker.remove();
+        container.dataset.picking = 'false';
+      }
       revealCount = 0;
       wrongCount = 0;
       answered = false;
@@ -795,7 +884,10 @@
     function showResults() {
       const maxScore = questions.length * POINTS_PER_POSTER;
       const rank = verdictFor(totalScore, maxScore);
-      const shareText = '映画ポスタークイズ ' + totalScore + '／' + maxScore + '点\n判定は「' + RANK_NAMES[rank] + '」\n#映画ポスタークイズ #Cinelva\nhttps://cinelva.app/poster-quiz';
+      const levelName = level === 'mid' ? '' : LEVELS.find(item => item.id === level).name + ' ';
+      const opened = level === 'hard' && totalScore >= ONI_UNLOCK_SCORE && !oniOpen();
+      if (opened) openOni();
+      const shareText = '映画ポスタークイズ ' + levelName + totalScore + '／' + maxScore + '点\n判定は「' + rankName(rank, level) + '」\n#映画ポスタークイズ #Cinelva\nhttps://cinelva.app/poster-quiz';
       container.replaceChildren();
       const result = el('section', 'posterQuizResult');
       const total = el('p', 'posterQuizResultScore', totalScore + ' / ' + maxScore + ' 点');
@@ -803,11 +895,11 @@
       const correct = el('p', 'posterQuizCorrectCount', correctCount + ' / ' + questions.length + ' 問正解');
       const verdict = el('p', 'posterQuizVerdict');
       verdict.prepend(el('small', '', 'あなたの判定'));
-      verdict.append(el('span', '', RANK_NAMES[rank]));
+      verdict.append(el('span', '', rankName(rank, level)));
       const art = el('img', 'posterQuizRankArt');
       art.alt = '';
       art.width = art.height = 200;
-      art.src = 'assets/quiz/ranks/' + rank.toLowerCase() + '.svg?v=13';
+      art.src = rankArt(rank, level);
       const wall = el('ul', 'posterResultWall');
       questions.forEach((movie, index) => {
         const outcome = outcomes[index] || { state: 'skip', points: 0 };
@@ -840,7 +932,7 @@
       });
       const render = () => {
         if (!card.getContext || !drawShareCard(card, outcomes, totalScore, maxScore,
-          loaded(brandIcon) ? brandIcon : null, loaded(art) ? art : null)) return;
+          loaded(brandIcon) ? brandIcon : null, loaded(art) ? art : null, level)) return;
         preview.src = card.toDataURL('image/png');
         card.toBlob(blob => {
           if (blob && typeof File === 'function') file = new File([blob], 'cinelva-poster-quiz.png', { type: 'image/png' });
@@ -882,6 +974,12 @@
         next.append(link);
       });
       result.append(art, verdict, total, correct, wall, preview, share, status, restart, next);
+      if (levels) {
+        const again = levelPicker();
+        again.dataset.replay = 'true';
+        again.prepend(el('h2', '', opened ? '鬼が開きました' : '難易度を選んで遊ぶ'));
+        restart.replaceWith(again);
+      }
       container.append(result);
     }
 
@@ -968,5 +1066,5 @@
     return { questions, get score() { return totalScore; }, get correctCount() { return correctCount; } };
   }
 
-  return { POINTS_PER_POSTER, pickQuestions, normalizeTitle, matchesAnswer, isCorrectChoice, suggestionPool, movieSuggestions, scoreForAnswer, scoreTier, drawShareCard, mount };
+  return { POINTS_PER_POSTER, LEVELS, pickQuestions, pickLevelQuestions, rankName, rankArt, normalizeTitle, matchesAnswer, isCorrectChoice, suggestionPool, movieSuggestions, scoreForAnswer, scoreTier, drawShareCard, mount };
 });

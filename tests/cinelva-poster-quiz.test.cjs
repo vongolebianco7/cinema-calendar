@@ -9,7 +9,7 @@ const diagnosis = require('../js/house-diagnosis.js');
 test('ポスタークイズは古い画面部品を再利用しないようHTMLを再検証し、実行部品とカタログを版指定する', () => {
   const html = fs.readFileSync(path.join(__dirname, '../poster-quiz.html'), 'utf8');
   const headers = fs.readFileSync(path.join(__dirname, '../_headers'), 'utf8');
-  assert.match(html, /cinelva-poster-quiz\.js\?v=20261228-perf/);
+  assert.match(html, /cinelva-poster-quiz\.js\?v=20270101-levels/);
   assert.match(html, /poster-quiz-catalog\.json\?v=20261215-years/);
   assert.match(html, /\.posterCanvas/);
   assert.match(html, /cache:"no-cache"/);
@@ -182,4 +182,37 @@ test('シェア画像にはポスターを描かず、0点の作品名も薄い�
 test('演出は点数で5段階に変わる', () => {
   assert.deepEqual([10, 8, 5, 2, 0].map(points => quiz.scoreTier(points)), ['perfect', 'great', 'good', 'close', 'miss']);
   assert.equal(quiz.scoreTier(72, 100), 'great');
+});
+
+test('中級は元の500作のままで、上級は新しい6作と元の4作、鬼と初級はそれぞれの作品だけから出る', () => {
+  const read = name => JSON.parse(fs.readFileSync(path.join(__dirname, '../data', name), 'utf8'));
+  const films = read('poster-quiz-catalog.json').questions;
+  const levels = read('poster-quiz-levels.json');
+  const base = new Set(films.map(movie => movie.tmdbId));
+  const extras = [...levels.hard_extra, ...levels.oni_extra];
+  assert.equal(levels.hard_extra.length, 300);
+  assert.equal(levels.oni_extra.length, 192);
+  assert.equal(new Set(extras.map(movie => movie.tmdbId)).size, 492);
+  assert.ok(extras.every(movie => !base.has(movie.tmdbId) && !movie.adult && /^\d{4}$/.test(movie.year)));
+  assert.ok([...levels.easy, ...levels.oni].every(id => base.has(id)));
+  const fixed = () => 0.37;
+  assert.deepEqual(quiz.pickLevelQuestions('mid', films, levels, 10, fixed), quiz.pickQuestions(films, 10, fixed));
+  for (let round = 0; round < 40; round++) {
+    const hard = quiz.pickLevelQuestions('hard', films, levels, 10);
+    assert.equal(new Set(hard.map(movie => movie.tmdbId)).size, 10);
+    assert.equal(hard.filter(movie => !base.has(movie.tmdbId)).length, 6);
+    assert.ok(hard.every(movie => !levels.easy.includes(movie.tmdbId)));
+    assert.ok(quiz.pickLevelQuestions('easy', films, levels, 10).every(movie => levels.easy.includes(movie.tmdbId)));
+    const oni = new Set([...levels.oni, ...levels.oni_extra.map(movie => movie.tmdbId)]);
+    assert.ok(quiz.pickLevelQuestions('oni', films, levels, 10).every(movie => oni.has(movie.tmdbId)));
+  }
+});
+
+test('段階ごとに11種類の判定と絵があり、名前は重ならない', () => {
+  const ranks = ['SSS', 'SS', 'S', 'A', 'HEIST', 'B', 'PIRATE', 'C', 'D', 'NEWHAND', 'E'];
+  const names = quiz.LEVELS.flatMap(level => ranks.map(rank => quiz.rankName(rank, level.id)));
+  assert.equal(new Set(names).size, 44);
+  assert.ok(names.every(Boolean));
+  assert.equal(quiz.rankArt('SSS', 'mid'), 'assets/quiz/ranks/sss.svg?v=13');
+  for (const level of quiz.LEVELS) for (const rank of ranks) assert.ok(fs.existsSync(path.join(__dirname, '..', quiz.rankArt(rank, level.id).split('?')[0])));
 });

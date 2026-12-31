@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'assets/map/globe'
 BUCKET = 'https://esa-worldcover.s3.eu-central-1.amazonaws.com/'
 BUILT, FINE, COARSE = 50, 1125, 300  # class of the map; dots along the 3 degrees of one file, for levels 7 and 8 and for the others
-CITY = np.float32([181, 175, 167])
+CITY = np.float32([172, 165, 153])
 QUALITY = {3: 76, 4: 76, 5: 78, 6: 72, 7: 68, 8: 62}
 
 
@@ -112,9 +112,12 @@ def paint(job):
     path = OUT / str(z) / str(x) / f'{y}.webp'
     picture = np.asarray(Image.open(path).convert('RGB')).astype('float32')
     light = picture @ np.float32([.3, .59, .11])
-    relief = np.clip(light / np.maximum(cv2.GaussianBlur(light, (0, 0), 14), 20), .6, 1.6) ** 1.25
+    # Light and shade of a town against the rest of the town: measured against dark woods around it, a village would turn white.
+    houses_only = share + .02
+    usual = cv2.GaussianBlur(light * houses_only, (0, 0), 14) / cv2.GaussianBlur(houses_only, (0, 0), 14)
+    relief = np.clip((light / np.maximum(usual, 20)) ** 1.3, .62, 1.24)
     town = CITY * relief[..., None]
-    cover = (share ** .75 * .86)[..., None]
+    cover = (share ** .8 * .84)[..., None]
     Image.fromarray(np.clip(picture * (1 - cover) + town * cover, 0, 255).astype('uint8')).save(path, quality=QUALITY[z], method=6)
     return 1
 

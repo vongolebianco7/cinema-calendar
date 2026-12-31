@@ -350,7 +350,7 @@ def local_films(root):
                 walk(value)
 
     for path in sorted((root / 'data').rglob('*.json')):
-        if path.name not in SKIP_FILES and path.parent.name not in ('movie-map-films', 'movie-map-places', 'movie-map-titles', 'movie-map-by-film'):
+        if path.name not in SKIP_FILES and path.parent.name not in ('movie-map-films', 'movie-map-places', 'movie-map-titles', 'movie-map-by-film', 'movie-map-eras'):
             walk(json.loads(path.read_text(encoding='utf-8')))
     # Films nobody lists elsewhere on the site yet; collected from TMDB by fetch_movie_map_films.py.
     extra = root / 'data/movie-map-extra.json'
@@ -506,6 +506,24 @@ def pack(numbers, top):
     return ''.join(chr(35 + n + (n >= 57)) for n in (max(0, min(top, int(n))) for n in numbers))
 
 
+def eras(places, films):
+    """One file per decade for the filter of the map: the places with films of that decade, how many, the first few of them,
+    and the posters of the signs. Everything before 1930 is one file."""
+    out = {}
+    for index, place in enumerate(places):
+        rows = {}
+        for n in place[5]:
+            year = int(films[n][2] or 0)
+            if year:
+                rows.setdefault(max(1920, year // 10 * 10), []).append(n)
+        for era, numbers in rows.items():
+            data = out.setdefault(era, {'places': [], 'covers': {}})
+            first = numbers[:TOP] + sorted(set(sorted(numbers)[:TOP]) - set(numbers[:TOP]))
+            data['places'].append([index, len(numbers), first])
+            data['covers'].update({str(n): films[n][3] for n in first[:5 if len(numbers) > 9 else 2] if films[n][3]})
+    return {f'movie-map-eras/{era}.json': {'source': 'TMDB', 'fields': ['place', 'films', 'first films'], **data} for era, data in sorted(out.items())}
+
+
 def write_out(folder, stamp, places, films):
     """Small files, so a visitor reads only what is on screen: the places with a few films each (needed to draw the map), the
     posters of the signs, one file for each place that is opened, the films by popularity, and the titles alone for the search."""
@@ -534,7 +552,8 @@ def write_out(folder, stamp, places, films):
     for n, film in enumerate(films):
         by_film[film[0] % BY_FILM][film[0]] = [places[i][:2] for i in where[n]]
     files.update({f'movie-map-by-film/{k}.json': {'source': pins['source'], 'films': rows} for k, rows in enumerate(by_film)})
-    for name in ('movie-map-films', 'movie-map-places', 'movie-map-titles', 'movie-map-by-film'):
+    files.update(eras(places, films))
+    for name in ('movie-map-films', 'movie-map-places', 'movie-map-titles', 'movie-map-by-film', 'movie-map-eras'):
         shutil.rmtree(folder / name, ignore_errors=True)
         (folder / name).mkdir()
     for name, data in files.items():

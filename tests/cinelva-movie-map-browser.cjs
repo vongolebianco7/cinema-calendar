@@ -123,6 +123,18 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
    else{await tab.waitForTimeout(4000);assert.equal(await tab.locator('.hasGold').count(),0);assert.equal(asked,0,'nothing extra is downloaded')}
    await own.close();
   }
+  // 年代: map and list follow the chosen decade, the address keeps it, and a town without such films opens with all of them.
+  {
+   const own=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'}),tab=await own.newPage();
+   await own.route(u=>!u.href.startsWith(base),r=>r.abort());await tab.goto(base+'/movie-map.html?place='+encodeURIComponent('東京'));
+   const note=()=>tab.evaluate(()=>parseInt(document.querySelector('#sheetNote').textContent));
+   await tab.locator('.mapFilm').first().waitFor({timeout:60000});const all=await note();
+   await tab.locator('#mapEra').selectOption('1990');await tab.waitForFunction(n=>{const now=parseInt(document.querySelector('#sheetNote').textContent);return now>0&&now<n},all);
+   assert.equal(new URL(tab.url()).searchParams.get('era'),'1990');assert.equal(await tab.locator('#eraName').textContent(),'1990年代');
+   const nineties=await note();await tab.goto(base+'/movie-map.html?era=1990&place='+encodeURIComponent('東京'));await tab.waitForFunction(n=>parseInt(document.querySelector('#sheetNote').textContent)===n,nineties,{timeout:60000});
+   await tab.locator('#mapEra').selectOption('');await tab.waitForFunction(n=>parseInt(document.querySelector('#sheetNote').textContent)===n,all);
+   await own.close();
+  }
   assert.deepEqual(errors,[]);
   console.log(`${name}: movie map passed at 390px (${drawn?'globe':'list fallback, no WebGL here'})`);
  }finally{await browser.close();server.close()}

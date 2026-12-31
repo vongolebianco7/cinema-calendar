@@ -83,6 +83,48 @@ def block(args):
     return x, y, small
 
 
+def calm_poles():
+    """The pictures end at 85 degrees, and the map draws the outermost row on to the pole, as rays. Towards that row the colours
+    are therefore blended along the parallel until it has a single one. In the north that is the white of the sea ice, which
+    covers the pole all year and which the pictures leave out. Works on the finished tiles, each level by itself."""
+    # The edge of the ice: soft noise on a plane seen from above the pole, 40 dots a degree.
+    ragged = np.zeros((640, 640), 'float32')
+    for sigma, part in ((44, .6), (16, .3), (5, .1)):
+        noise = cv2.GaussianBlur(np.random.default_rng(sigma).standard_normal((640, 640)).astype('float32'), (0, 0), sigma)
+        ragged += part * noise / noise.std()
+    height = lambda lat: .5 - math.asinh(math.tan(math.radians(lat))) / math.pi / 2
+    for z in range(TOP + 1):
+        side = 512 << z
+        for north, lat in ((True, 79), (False, 79)):
+            depth = math.ceil(height(lat) * side)
+            count = min(1 << z, math.ceil(depth / 512))
+            rows = range(count) if north else range((1 << z) - count, 1 << z)
+            read = lambda x, y: np.asarray(Image.open(OUT / str(z) / str(x) / f'{y}.webp').convert('RGB'))
+            band = np.concatenate([np.concatenate([read(x, y) for x in range(1 << z)], 1) for y in rows]).astype('float32')
+            if not north:
+                band = band[::-1]
+            depth = min(depth, len(band))
+            wave = np.arange(side // 2 + 1, dtype='float32')[None, :]
+            reach = (0 if north else 3.2) * (1 - np.arange(depth, dtype='float32') / depth)[:, None] ** 2
+            damp = np.exp(-(wave * reach) ** 2 / 2)
+            for c in range(3):
+                band[:depth, :, c] = np.fft.irfft(np.fft.rfft(band[:depth, :, c], axis=1) * damp, n=side, axis=1)
+            if north:
+                y = 1 - 2 * (np.arange(depth, dtype='float32') + .5) / side
+                away = 90 - np.degrees(np.arctan(np.sinh(math.pi * y)))[:, None]
+                turn = (np.arange(side, dtype='float32')[None, :] + .5) / side * 2 * math.pi
+                edge = cv2.remap(ragged, (320 + 24 * away * np.cos(turn)).astype('float32'), (320 + 24 * away * np.sin(turn)).astype('float32'), cv2.INTER_LINEAR)
+                ice = np.clip((7.4 + np.clip(edge, -1.8, 1.8) * .9 - away) / .9, 0, 1)
+                ice = (ice * ice * (3 - 2 * ice))[..., None]
+                band[:depth] = band[:depth] * (1 - ice) + np.float32([238, 244, 248]) * ice
+            else:
+                band = band[::-1]
+            picture = np.clip(band + .5, 0, 255).astype('uint8')
+            for k, y in enumerate(rows):
+                for x in range(1 << z):
+                    save(picture[k * 512:(k + 1) * 512, x * 512:(x + 1) * 512], z, x, y, 78)
+
+
 def main():
     shutil.rmtree(OUT, ignore_errors=True)
     near, side = near_places(), 1 << TOP
@@ -95,6 +137,7 @@ def main():
         for x in range(1 << z):
             for y in range(1 << z):
                 save(level[y * 512:(y + 1) * 512, x * 512:(x + 1) * 512], z, x, y, 76)
+    calm_poles()
     (OUT / 'near.json').write_text(json.dumps(sorted(f'{x}/{y}' for x, y in near), separators=(',', ':')) + '\n')
 
 

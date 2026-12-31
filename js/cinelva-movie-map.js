@@ -184,7 +184,7 @@
     const empty = { type: 'FeatureCollection', features: [] };
     /* One bright map in both themes and at every distance: NASA's Blue Marble with mountains and the sea floor.
        The finest level exists only around places on the map; elsewhere the level above it stays on screen. */
-    const TILES = 'assets/map/globe/', EDITION = '6', WHOLE = '7';
+    const TILES = 'assets/map/globe/', EDITION = '7', WHOLE = '8';
     const lists = {};
     /* The ground is one layer with one set of pictures. Levels 0 to 5 cover the world, 6 to 8 only the surroundings of the places:
        where a finer picture is missing the request fails, and the library goes on showing the coarser one it already has. */

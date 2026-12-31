@@ -23,6 +23,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from adult_films import adult_films
+
 ROOT = Path(__file__).resolve().parents[1]
 WIKIDATA = 'https://query.wikidata.org/sparql'
 AGENT = 'CinelvaSettingBot/1.0 (https://cinelva.app/credits; https://github.com/vongolebianco7/cinema-calendar)'
@@ -30,7 +32,7 @@ JA = re.compile('[ぁ-ゖァ-ヺ\u3400-\u9fff]')
 LATIN = re.compile(r'^[\x20-\x7e\u00a0-\u024f\u2010-\u2030\u2150-\u218f]+$')
 KANA = re.compile('[ぁ-ゖァ-ヺ]')
 POSTER = re.compile(r'(/[A-Za-z0-9_-]+\.(?:jpg|png|webp))$')
-SKIP_FILES = {'en-catalog.json', 'best10-en.json', 'tv.json', 'movie-map.json', 'movie-map-extra.json', 'movie-map-ids.json', 'movie-map-covers.json', 'movie-map-services.json', 'movie-map-ja.json', 'movie-map-order.json', 'movie-map-mentions.json'}
+SKIP_FILES = {'en-catalog.json', 'best10-en.json', 'tv.json', 'movie-map.json', 'movie-map-extra.json', 'movie-map-ids.json', 'movie-map-covers.json', 'movie-map-services.json', 'movie-map-ja.json', 'movie-map-order.json', 'movie-map-mentions.json', 'movie-map-adult.json'}
 # The films are stored by popularity in files of this many, so a visitor loads only what is on screen.
 PART = 250  # films in one file
 TITLES = 8000  # titles in one file of the search
@@ -385,7 +387,7 @@ def narrow(items, places, parents):
         or places[i]['level'] == COUNTRY and any(places[o]['level'] != COUNTRY and i in places[o]['countries'] for o in kept))]
 
 
-def build(source, films, min_votes):
+def build(source, films, min_votes, left_out=frozenset()):
     places = {i: p for i, p in ((i, read_place(i, r)) for i, r in source['info'].items()) if p}
     # 中央区, 港区, 北区… exist in several cities: say which one.
     count = {}
@@ -400,7 +402,7 @@ def build(source, films, min_votes):
     settings = {}
     for film, place in source['pairs']:
         row = films.get(film)
-        if row and is_show(row['title']) or film in MISREAD:
+        if row and is_show(row['title']) or film in MISREAD or int(film) in left_out:
             continue
         place = inside.get(place) or place
         if row and (row['votes'] >= min_votes or JA.search(row['title'])):
@@ -567,7 +569,8 @@ def main():
         wanted = sorted({f for f, p in source['pairs'] if SAME_AS.get(p, p) in usable} - set(local), key=int)
         Path(args.wanted).write_text(json.dumps([int(f) for f in wanted]) + '\n', encoding='utf-8')
         print('wanted from TMDB:', len(wanted))
-    places, films = build(source, local, args.min_votes)
+    adult = adult_films(ROOT / 'data/movie-map-adult.json', lambda film: (local.get(str(film)) or {'votes': 0})['votes'])
+    places, films = build(source, local, args.min_votes, adult)
     counted = ROOT / 'data/movie-map-mentions.json'
     if counted.exists() and not args.every:
         before = sum(len(p[5]) for p in places), len(films)

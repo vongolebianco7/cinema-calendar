@@ -135,6 +135,14 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
    await tab.locator('#mapEra').selectOption('');await tab.waitForFunction(n=>parseInt(document.querySelector('#sheetNote').textContent)===n,all);
    await own.close();
   }
+  // From the globe down to a town about 100 pictures are fetched (170 once, when layers were swapped on the way).
+  {
+   const own=await browser.newContext({viewport:{width:390,height:664},reducedMotion:'reduce'}),tab=await own.newPage();let pictures=0;
+   await own.route(u=>!u.href.startsWith(base),r=>r.abort());tab.on('request',r=>{if(/globe\/\d/.test(r.url()))pictures++});
+   await tab.goto(base+'/movie-map.html');await tab.locator('.mapFilm').first().waitFor({timeout:60000});await tab.locator('#sheetClose').click();await tab.waitForTimeout(800);
+   await tab.mouse.move(195,300);for(let i=0;i<40;i++){await tab.mouse.wheel(0,-70);await tab.waitForTimeout(40)}await tab.waitForTimeout(2000);
+   assert.ok(pictures>10&&pictures<130,pictures+' pictures');await own.close();
+  }
   assert.deepEqual(errors,[]);
   console.log(`${name}: movie map passed at 390px (${drawn?'globe':'list fallback, no WebGL here'})`);
  }finally{await browser.close();server.close()}

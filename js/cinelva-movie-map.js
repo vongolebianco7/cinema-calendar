@@ -160,36 +160,31 @@
     /* One bright map in both themes and at every distance: NASA's Blue Marble with mountains and the sea floor.
        The finest level exists only around places on the map; elsewhere the level above it stays on screen. */
     const TILES = 'assets/map/globe/', EDITION = '6', WHOLE = '7';
-    const CLEAR = Uint8Array.from(root.atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4XmNgYGBgAAAABQABGWkDzwAAAABJRU5ErkJggg=='), c => c.charCodeAt(0));
     const lists = {};
-    function serveNear() {
-      lib.addProtocol('near', async ({ url }, abort) => {
-        const tile = url.slice('near://'.length);
-        // near.json lists level 6 as x/y, fine.json levels 7 and 8 as z/x/y.
-        const file = tile.startsWith('6/') ? 'near' : 'fine', list = lists[file] ||= json(`${TILES}${file}.json?v=20261230b`).then(all => new Set(all)).catch(e => { lists[file] = null; throw e; });
-        if (!(await list).has(file === 'near' ? tile.slice(2) : tile)) return { data: CLEAR.slice().buffer };
-        const r = await fetch(at(`${TILES}${tile}.webp?v=${EDITION}`), { signal: abort.signal });
+    /* The ground is one layer with one set of pictures. Levels 0 to 5 cover the world, 6 to 8 only the surroundings of the places:
+       where a finer picture is missing the request fails, and the library goes on showing the coarser one it already has. */
+    const missing = new Error('no finer picture here');
+    function serveGround() {
+      lib.addProtocol('ground', async ({ url }, abort) => {
+        const tile = url.slice('ground://'.length), level = Number(tile[0]);
+        if (level > 5) {
+          // near.json lists level 6 as x/y, fine.json levels 7 and 8 as z/x/y.
+          const file = level === 6 ? 'near' : 'fine', list = lists[file] ||= json(`${TILES}${file}.json?v=20261230b`).then(all => new Set(all)).catch(e => { lists[file] = null; throw e; });
+          if (!(await list).has(level === 6 ? tile.slice(2) : tile)) throw missing;
+        }
+        const r = await fetch(at(level > 5 ? `${TILES}${tile}.webp?v=${EDITION}` : `${TILES}${tile}.webp?v=${WHOLE}`), { signal: abort.signal });
         if (!r.ok) throw new Error('tile ' + r.status);
         return { data: await r.arrayBuffer() };
       });
     }
-    /* The atmosphere is painted once in daylight() below: the library's own is worked out again for every pixel of every frame.
-       Borders appear only once the view is close enough to tell countries apart. */
     function style() {
       const lines = () => ({ type: 'geojson', data: empty, tolerance: 0.5 }), fade = { 'raster-fade-duration': 200, 'raster-saturation': -0.1 };
-      // Satellite pictures around the places; asked for a little early, so that a town is sharp when the camera arrives.
-      const whole = tileSize => ({ type: 'raster', tiles: [at(TILES) + `{z}/{x}/{y}.webp?v=${WHOLE}`], tileSize, maxzoom: 5 });
-      const fine = z => ({ type: 'raster', tiles: ['near://{z}/{x}/{y}'], tileSize: 192, minzoom: z, maxzoom: z });
       return { version: 8, projection: { type: 'globe' },
-        sources: { photo: whole(256), photo1: whole(128), photo2: whole(64), photo3: whole(32), near: { type: 'raster', tiles: ['near://{z}/{x}/{y}'], tileSize: 256, minzoom: 6, maxzoom: 6 }, fine7: fine(7), fine8: fine(8),
+        sources: { ground: { type: 'raster', tiles: ['ground://{z}/{x}/{y}'], tileSize: 256, maxzoom: 8 },
           borders: lines(), states: lines() },
         layers: [
           { id: 'sea', type: 'background', paint: { 'background-color': '#2f74b5' } },
-          { id: 'photo', type: 'raster', source: 'photo', paint: fade },
-          ...[1, 2, 3].map(n => ({ id: `photo${n}`, type: 'raster', source: `photo${n}`, layout: { visibility: 'none' }, paint: fade })),
-          { id: 'near', type: 'raster', source: 'near', minzoom: 5, paint: fade },
-          { id: 'fine7', type: 'raster', source: 'fine7', minzoom: 5.4, paint: fade },
-          { id: 'fine8', type: 'raster', source: 'fine8', minzoom: 6.4, paint: fade },
+          { id: 'ground', type: 'raster', source: 'ground', paint: fade },
           { id: 'states', type: 'line', source: 'states', minzoom: 4.4, paint: { 'line-color': '#ffffff', 'line-opacity': 0.22, 'line-width': 0.6 } },
           { id: 'borders', type: 'line', source: 'borders', minzoom: 2.6, paint: { 'line-color': '#ffffff', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 2.6, 0, 3.2, 0.3, 5, 0.5], 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.4, 6, 1] } },
         ] };
@@ -238,7 +233,7 @@
     function stamp(key, w, h, scale, draw) {
       let c = stamps.get(key);
       if (!c) {
-        if (stamps.size > 300) for (const old of [...stamps.keys()].slice(0, 100)) stamps.delete(old);
+        if (stamps.size > 180) for (const old of [...stamps.keys()].slice(0, 60)) stamps.delete(old);
         c = doc.createElement('canvas'); c.width = Math.ceil(w * scale); c.height = Math.ceil(h * scale); c.w = w; c.h = h;
         const pen = c.getContext('2d'); pen.scale(scale, scale); draw(pen); stamps.set(key, c);
       }
@@ -411,18 +406,12 @@ const hand = handAt(s);
       return { w, h, zoom: near, c, g, eye, list };
     }
     /* The zoom of the map is that of a flat map, where the far north is drawn many times too large: near the poles it is so low that
-       the library would take the coarsest pictures. Finer ones, one level for each halving of the parallel, make up for it. */
+       the library would take the coarsest pictures. raise() has it take finer ones there, by this much. */
     const lostZoom = () => -Math.log2(Math.cos(Math.min(85.05, Math.abs(map.getCenter().lat)) * Math.PI / 180));
     /* How near the view is, the same in the far north as around Tokyo. */
     const nearness = () => map.getZoom() + Math.max(0, lostZoom() - 0.35);
-    let finer = 0;
-    function sharpen() {
-      const lost = lostZoom(), want = lost < 0.6 ? 0 : lost < 1.5 ? 1 : lost < 2.5 ? 2 : 3;
-      if (want === finer) return;
-      if (want) map.setLayoutProperty(`photo${want}`, 'visibility', 'visible');
-      if (finer) map.setLayoutProperty(`photo${finer}`, 'visibility', 'none');
-      finer = want;
-    }
+    // While the globe turns, the posters are laid over it a little less finely; at rest they get every pixel of the screen.
+    let moving = false;
     let seenFrom = '';
     /* The map also redraws while its tiles arrive; the overlay is only repainted when the view has moved. */
     function follow() {
@@ -431,7 +420,7 @@ const hand = handAt(s);
     }
     function paint() {
       if (!map) return;
-      const canvas = $('#mapPins'), ratio = sharp();
+      const canvas = $('#mapPins'), ratio = moving ? Math.min(2, sharp()) : sharp();
       view = measure(); spots = view.list;
       const { w, h, zoom, c, g } = view;
       if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) { canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); }
@@ -475,12 +464,14 @@ const hand = handAt(s);
       const now = measure(), widthOf = text => Math.min(150, [...text].reduce((n, ch) => n + (ch.charCodeAt(0) > 255 ? 13 : 7.5), 0)) / 2 + 6, wideName = s => widthOf(captionOf(s.row, now.zoom));
       const front = rows => { const at = rows.findIndex(s => s.row.index === selected); if (at > 0) rows.unshift(...rows.splice(at, 1)); return rows; };
       const controls = [0, -999, wide.matches ? 424 : now.w, wide.matches ? 160 : 60], era = [0, 0, wide.matches ? 0 : 116, 98], floor = now.h - covered();
-      const inSight = new Set(now.list.map(s => s.row.index));
-      for (const index of [...hands.keys()]) if (!inSight.has(index)) hands.delete(index);
-      for (const s of now.list) if (!s.country && (s.row.count > 1 || s.row.index === selected)) deal(s.row);
       // Signs first, for the fullest towns with room around them; then names for as many of the others as fit.
       const least = state.film !== null || state.kind !== 'all' ? 1 : now.zoom < 3 ? (state.era ? 4 : 12) : now.zoom < 5 ? (state.era ? 2 : 4) : 1;
-      const board = front(now.list.filter(s => !s.country && coversOf(s.row).length && s.by > 60 && s.bx > 12 && s.bx < now.w - 12 && s.by < floor - (s.row.index === selected ? 0 : 30) && s.row.count >= least).map(s => { const b = signAt({ ...s, half: wideName(s) }).box; return { ...s, box: [b[0] - 8, b[1] - 6, b[2] + 8, b[3] + 6] }; }));
+      // Only the best-known towns in view compete for a poster; preparing a hand for hundreds would hold up the movement.
+      let room = 60;
+      const able = now.list.filter(s => !s.country && s.by > 60 && s.bx > 12 && s.bx < now.w - 12 && s.by < floor - (s.row.index === selected ? 0 : 30) && s.row.count >= least && (s.row.index === selected || state.film !== null || room-- > 0) && coversOf(s.row).length), considered = new Set(able.map(s => s.row.index));
+      for (const index of [...hands.keys()]) if (!considered.has(index)) hands.delete(index);
+      for (const s of able) if (s.row.count > 1 || s.row.index === selected) deal(s.row);
+      const board = front(able.map(s => { const b = signAt({ ...s, half: wideName(s) }).box; return { ...s, box: [b[0] - 8, b[1] - 6, b[2] + 8, b[3] + 6] }; }));
       // A poster stands whole on the screen and on the face of the globe, never out in space.
       const taken = new Set(), once1 = s => { if (!isAbroad(now.zoom) || s.row.index === selected) return true; const land = landOf(s.row); if (land >= 0 && taken.has(land)) return false; taken.add(land); return true; };
       const whole = board.filter(s => s.row.index === selected || state.film !== null || s.box[0] > -4 && s.box[2] < now.w + 4 && s.away < now.g.reach * 0.66).filter(once1);
@@ -861,12 +852,19 @@ const hand = handAt(s);
     async function raise() {
       lib = await import(at('js/vendor/maplibre/maplibre-gl.mjs?v=6.23.1'));
       // One helper is plenty: only borders need it.
-      lib.setWorkerCount?.(1); serveNear();
-      const m = new lib.Map({ container: $('#mapCanvas'), style: style(), center: [128, 30], zoom: wide.matches ? 2 : 1.2, minZoom: 0.8, maxZoom: 9, attributionControl: false, refreshExpiredTiles: false,
+      lib.setWorkerCount?.(1); serveGround();
+      const m = new lib.Map({ container: $('#mapCanvas'), style: style(), center: [128, 30], zoom: wide.matches ? 2 : 1.2, minZoom: 0.8, maxZoom: 9, maxTileCacheSize: 40, attributionControl: false, refreshExpiredTiles: false,
         dragRotate: false, pitchWithRotate: false, touchPitch: false, renderWorldCopies: false, fadeDuration: 0, maxPitch: 0, pixelRatio: Math.min(root.devicePixelRatio || 1, 2) });
       m.touchZoomRotate.disableRotation(); m.keyboard.disableRotation();
+      // Missing finer pictures are expected; anything else is still worth a line in the console.
+      m.on('error', e => { if (e.error?.message !== missing.message) console.warn('Map:', e.error); });
       m.setPadding({ top: wide.matches ? 0 : 120, left: 0, right: 0, bottom: footing() });
       try { await new Promise((resolve, reject) => { m.once('style.load', resolve); setTimeout(() => reject(new Error('map timeout')), 20000); }); } catch (error) { m.remove(); throw error; }
+      // The library's own rule for a map seen from straight above, coarser towards the edge of the globe, plus what the far north lacks.
+      m.getSource('ground').calculateTileZoom = (wanted, across, down, middle) => {
+        const lost = -Math.log2(Math.cos(Math.min(85.05, Math.abs(m.getCenter().lat)) * Math.PI / 180));
+        return wanted + Math.log2(middle / Math.hypot(across, down)) + (2.3 - Math.max(0, Math.min(2, lost - 0.8))) * Math.log2(Math.cos(Math.atan(across / down))) + Math.max(0, 1.25 * lost - 0.6);
+      };
       return m;
     }
     async function start() {
@@ -879,13 +877,13 @@ const hand = handAt(s);
       try { map = await ground; } catch (error) { console.warn('Map unavailable:', error); say(''); listOnly(); arriving = false; openWanted(); readServices().finally(scoresDone); return; }
       refresh();
       let last = 0;
-      map.on('move', () => { const now = Date.now(); if (now - last > 140) { last = now; queue(); sharpen(); } });
+      map.on('move', () => { const now = Date.now(); if (now - last > 200) { last = now; queue(); } });
       map.on('render', follow);
       // The towns with a poster are the ones to be tapped next: their films (a few KB each) are fetched once the globe rests.
       let rest = 0;
       const ready = () => { for (const index of signs.keys()) loadPlace(index).catch(() => {}); };
-      map.on('movestart', () => clearTimeout(rest));
-      map.on('moveend', () => { queue(); sharpen(); refine(); browse(); clearTimeout(rest); rest = setTimeout(ready, 700); });
+      map.on('movestart', () => { moving = true; clearTimeout(rest); });
+      map.on('moveend', () => { moving = false; paint(); queue(); refine(); browse(); clearTimeout(rest); rest = setTimeout(ready, 700); });
       map.on('resize', () => { queue(); stars(); });
       stars();
       map.on('click', e => {

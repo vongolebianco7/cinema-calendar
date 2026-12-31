@@ -115,7 +115,7 @@ def look(level, x, y):
     return out
 
 
-@functools.lru_cache(24)
+@functools.lru_cache(10)
 def window(key, dots, left, top, right, bottom):
     """Part of a 1-degree picture, taken from the small copies inside the file."""
     import rasterio
@@ -178,7 +178,7 @@ def picture(level, x, y, keys):
     green_share = (nir - red) / np.maximum(nir + red, 1)
     quarter = lambda a: cv2.resize(a, (SIDE // 4, SIDE // 4), interpolation=cv2.INTER_AREA)
     whole = lambda a: cv2.resize(a, (SIDE, SIDE), interpolation=cv2.INTER_CUBIC)
-    bluish = np.clip((base[..., 2] - base[..., 0] * 1.25 - 5) / 25, 0, 1)
+    bluish = np.clip((base[..., 2] - base[..., 0] * 1.25 - 5) / 25, 0, 1) * np.clip((base[..., 2] - base[..., 1]) / 12, 0, 1)
     # Haze and thin clouds far out at sea are no land; whatever grows there is.
     far_out = np.clip(whole(cv2.erode(bluish, np.ones((13, 13), 'uint8'))), 0, 1)
     water = np.maximum(water, far_out * np.clip((.3 - green_share) / .1, 0, 1) * seen)
@@ -191,10 +191,17 @@ def picture(level, x, y, keys):
     # Half of what single dots add in colour is noise: roofs would turn pink.
     detail = detail * .65 + detail.mean(axis=2, keepdims=True) * .35
     top = np.clip(colour * detail, 0, 255)
-    # Woods and crops are green, also where the ground around them is yellow.
-    leaves = np.clip((green_share - .42) / .2, 0, 1) * (.35 + .35 * np.clip((.36 - rgb.mean(axis=2)) / .08, 0, 1))
-    light = top @ np.float32([.3, .59, .11])
-    top += (np.float32([.82, 1.12, .52]) * light[..., None] - top) * leaves[..., None]
+    # Woods and crops are green, also where the ground around them is yellow; sand never is.
+    bright = rgb.mean(axis=2)
+    leaves = (np.clip((green_share - .42) / .2, 0, 1) * np.clip((.56 - bright) / .1, 0, 1) * np.clip((green / np.maximum(red, 1) - .85) / .15, 0, 1)
+              * (.35 + .35 * np.clip((.36 - bright) / .08, 0, 1)))
+    light = (top @ np.float32([.3, .59, .11]))[..., None]
+    top += (np.float32([.82, 1.12, .52]) * light - top) * leaves[..., None]
+    # Bare rock and roofs among green fields are grey, and snow is white.
+    bare = np.clip((.32 - green_share) / .15, 0, 1) * np.clip((colour[..., 1] - colour[..., 0]) / 12, 0, 1)
+    top += (np.float32([1.06, 1, .87]) * light - top) * (bare * .75)[..., None]
+    snow = np.clip((bright - .8) / .2, 0, 1) * np.clip((blue / np.maximum(red, 1) - .85) / .1, 0, 1)
+    top += (np.float32([240, 243, 246]) - top) * (snow * .9)[..., None]
     # Rivers too narrow for the levels above take the colour of the sea.
     open_sea = bluish * np.clip(wet * 1.2 + (1 - quarter(seen)), 0, 1)
     deep = np.clip(cv2.erode(open_sea, np.ones((9, 9), 'uint8')), 0, 1)
@@ -227,7 +234,7 @@ def main():
         shutil.rmtree(OUT / str(level), ignore_errors=True)
         todo = sorted(tiles(level, only))
         print('level', level, len(todo), 'pictures', flush=True)
-        with concurrent.futures.ProcessPoolExecutor(6) as pool:
+        with concurrent.futures.ProcessPoolExecutor(12) as pool:
             for n, one in enumerate(pool.map(make, [((level, *t), keys) for t in todo], chunksize=6), 1):
                 if one:
                     made.append(one)

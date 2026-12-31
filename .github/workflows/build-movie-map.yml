@@ -17,6 +17,9 @@ on:
         description: 'Only refresh where the films can be streamed'
         type: boolean
         default: false
+      cities:
+        description: 'Only paint the cities on the finished pictures of the ground: "all", or names of places for a trial'
+        required: false
       terrain:
         description: 'Only build the sharper ground: "all", or names of places separated by commas for a trial'
         required: false
@@ -110,7 +113,7 @@ jobs:
           done
           exit 1
   terrain:
-    if: inputs.terrain
+    if: inputs.terrain || inputs.cities
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
@@ -121,6 +124,7 @@ jobs:
       - name: Build the ground around the places from open satellite pictures
         env:
           PLACES: ${{ inputs.terrain }}
+          CITIES: ${{ inputs.cities }}
           GDAL_DISABLE_READDIR_ON_OPEN: EMPTY_DIR
           GDAL_HTTP_MAX_RETRY: '5'
           GDAL_CACHEMAX: '256'
@@ -129,6 +133,11 @@ jobs:
         run: |
           python scripts/check_sources.py
           pip install numpy pillow opencv-python-headless rasterio
+          if [ -n "$CITIES" ]; then
+            if [ "$CITIES" = all ]; then CITIES=; fi
+            python scripts/paint_cities.py --only "$CITIES"
+            exit 0
+          fi
           mkdir "$RUNNER_TEMP/marble" && cd "$RUNNER_TEMP/marble"
           npm pack @freetiler/nasa-bluemarble@1.0.17 --ignore-scripts && tar xzf ./*.tgz && cd -
           if [ "$PLACES" = all ]; then PLACES=; fi
@@ -146,7 +155,7 @@ jobs:
           done
           exit 1
   build:
-    if: github.event_name != 'schedule' && !inputs.services_only && !inputs.mentions_only && !inputs.adult_only && !inputs.terrain
+    if: github.event_name != 'schedule' && !inputs.services_only && !inputs.mentions_only && !inputs.adult_only && !inputs.terrain && !inputs.cities
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:

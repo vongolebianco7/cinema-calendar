@@ -17,10 +17,10 @@ def japan_year(detail):
     dates = [item['release_date'][:10] for row in detail.get('release_dates', {}).get('results', [])
              if row['iso_3166_1'] == 'JP' for item in row['release_dates'] if item['type'] in (1, 2, 3)]
     first = detail.get('release_date') or ''
-    # A re-release is often the only Japanese date on file: then the film's own year is the honest one.
-    if dates and (not first or int(min(dates)[:4]) - int(first[:4]) <= 3):
+    # The listed year stays unless TMDB has a Japanese release close to the original one: re-releases do not count.
+    if dates and first and int(min(dates)[:4]) - int(first[:4]) <= 3:
         return min(dates)[:4]
-    return first[:4]
+    return ''
 
 
 def main():

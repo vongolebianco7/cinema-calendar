@@ -14,6 +14,9 @@
   const ZOOM_SCALES = [4.5, 3.5, 2.8, 2.3, 2, 1.75, 1.55, 1.4, 1.27, 1.15];
   const TILE_COLUMNS = 4;
   const TILE_ROWS = 5;
+  const REVEAL = { mosaic: MOSAIC_COLUMNS, zoom: ZOOM_SCALES, columns: TILE_COLUMNS, rows: TILE_ROWS };
+  // Oni opens the same poster the same three ways, but shows about a third as much at every hint.
+  const ONI_REVEAL = { mosaic: [7, 9, 11, 14, 17, 21, 26, 32, 40, 50], zoom: [7, 6, 5.2, 4.5, 4, 3.5, 3.1, 2.7, 2.4, 2.1], columns: 6, rows: 8 };
 
   function pickQuestions(candidates, count, random) {
     const source = (Array.isArray(candidates) ? candidates : []).filter(movie =>
@@ -278,10 +281,7 @@
     if (!levels || !LEVEL_RANK_NAMES[level]) return pickQuestions(candidates, count, random);
     const easy = new Set(levels.easy);
     if (level === 'easy') return pickQuestions(candidates.filter(movie => easy.has(movie.tmdbId)), count, random);
-    if (level === 'oni') {
-      const oni = new Set(levels.oni);
-      return pickQuestions(candidates.filter(movie => oni.has(movie.tmdbId)).concat(levels.oni_extra), count, random);
-    }
+    if (level === 'oni') return pickQuestions(levels.oni_extra, count, random);
     const fresh = pickQuestions(levels.hard_extra, Math.min(count, HARD_NEW_FILMS), random);
     const known = pickQuestions(candidates.filter(movie => !easy.has(movie.tmdbId)), count - fresh.length, random);
     return pickQuestions(fresh.concat(known), count, random);
@@ -457,6 +457,7 @@
     const random = typeof opts.random === 'function' ? opts.random : Math.random;
     const levels = opts.levels || null;
     const level = levels && LEVELS.some(item => item.id === opts.level) ? opts.level : 'mid';
+    const shown = level === 'oni' ? ONI_REVEAL : REVEAL;
     const questions = pickLevelQuestions(level, candidates, levels, count, random);
     const known = levels ? candidates.concat(levels.hard_extra, levels.oni_extra) : candidates;
     const doc = container.ownerDocument;
@@ -671,32 +672,32 @@
       ctx.clearRect(0, 0, w, h);
       if (mode === 'mosaic') {
         const small = doc.createElement('canvas');
-        small.width = MOSAIC_COLUMNS[revealCount];
+        small.width = shown.mosaic[revealCount];
         small.height = Math.round(small.width * 1.5);
         small.getContext('2d').drawImage(image, 0, 0, iw, ih, 0, 0, small.width, small.height);
         ctx.imageSmoothingEnabled = false;
         ctx.drawImage(small, 0, 0, w, h);
       } else if (mode === 'zoom') {
-        const sw = iw / ZOOM_SCALES[revealCount];
-        const sh = ih / ZOOM_SCALES[revealCount];
+        const sw = iw / shown.zoom[revealCount];
+        const sh = ih / shown.zoom[revealCount];
         const sx = Math.max(0, Math.min(iw - sw, zoomPoint[0] * iw - sw / 2));
         const sy = Math.max(0, Math.min(ih - sh, zoomPoint[1] * ih - sh / 2));
         ctx.drawImage(image, sx, sy, sw, sh, 0, 0, w, h);
       } else {
         ctx.fillStyle = '#23252a';
         ctx.fillRect(0, 0, w, h);
-        for (let tile = 0; tile < TILE_COLUMNS * TILE_ROWS; tile++) {
-          const column = tile % TILE_COLUMNS;
-          const row = Math.floor(tile / TILE_COLUMNS);
-          const x = column * w / TILE_COLUMNS;
-          const y = row * h / TILE_ROWS;
+        for (let tile = 0; tile < shown.columns * shown.rows; tile++) {
+          const column = tile % shown.columns;
+          const row = Math.floor(tile / shown.columns);
+          const x = column * w / shown.columns;
+          const y = row * h / shown.rows;
           if (openTiles.has(tile)) {
-            ctx.drawImage(image, column * iw / TILE_COLUMNS, row * ih / TILE_ROWS, iw / TILE_COLUMNS, ih / TILE_ROWS,
-              x, y, w / TILE_COLUMNS, h / TILE_ROWS);
+            ctx.drawImage(image, column * iw / shown.columns, row * ih / shown.rows, iw / shown.columns, ih / shown.rows,
+              x, y, w / shown.columns, h / shown.rows);
           } else {
             ctx.strokeStyle = '#3a3d44';
             ctx.lineWidth = 2;
-            ctx.strokeRect(x + 1, y + 1, w / TILE_COLUMNS - 2, h / TILE_ROWS - 2);
+            ctx.strokeRect(x + 1, y + 1, w / shown.columns - 2, h / shown.rows - 2);
           }
         }
       }
@@ -704,8 +705,8 @@
 
     // The bottom row usually carries the printed title, so random picks leave it until nothing else is closed.
     function randomClosedTile() {
-      const closed = Array.from({ length: TILE_COLUMNS * TILE_ROWS }, (_, tile) => tile).filter(tile => !openTiles.has(tile));
-      const upper = closed.filter(tile => tile < TILE_COLUMNS * (TILE_ROWS - 1));
+      const closed = Array.from({ length: shown.columns * shown.rows }, (_, tile) => tile).filter(tile => !openTiles.has(tile));
+      const upper = closed.filter(tile => tile < shown.columns * (shown.rows - 1));
       const source = upper.length ? upper : closed;
       return source[Math.min(source.length - 1, Math.floor((Number(random()) || 0) * source.length))];
     }

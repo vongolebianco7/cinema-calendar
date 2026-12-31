@@ -135,7 +135,8 @@ jobs:
           pip install numpy pillow opencv-python-headless rasterio
           if [ -n "$CITIES" ]; then
             if [ "$CITIES" = all ]; then CITIES=; fi
-            python scripts/paint_cities.py --only "$CITIES"
+            if [ ! -f assets/map/globe/cities.json ]; then python scripts/paint_cities.py --only "$CITIES"; fi
+            python scripts/clear_sea.py --only "$CITIES"
             exit 0
           fi
           mkdir "$RUNNER_TEMP/marble" && cd "$RUNNER_TEMP/marble"

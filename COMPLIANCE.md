@@ -157,7 +157,7 @@ Currently enabled: `www.ttcg.jp` and `www.hibiya.tokyo-midtown.com` (robots.txt 
 
 ## Satellite pictures on the settings map
 
-Reviewed 2026-12-30 at the owner's request. The closer ground around the places comes from the ESA WorldCover Sentinel-2 RGBNIR composite of 2021, published as open data on AWS (https://registry.opendata.aws/esa-worldcover-vito-composites/) under CC BY 4.0, free and without an account. `scripts/build_terrain_tiles.py` reads only the reduced copies inside the files, each file once, in a manual run of the workflow "Build movie settings map". The pictures are reduced, recoloured and hosted by the site itself; visitors contact no third party. Credit and licence are shown on `credits.html`.
+Reviewed 2026-12-30 at the owner's request. The closer ground around the places comes from the ESA WorldCover Sentinel-2 RGBNIR composite of 2021, published as open data on AWS (https://registry.opendata.aws/esa-worldcover-vito-composites/) under CC BY 4.0, free and without an account. `scripts/build_terrain_tiles.py` reads only the reduced copies inside the files, in a manual run of the workflow "Build movie settings map" (level 7 at an eighth, level 9 around the towns at a quarter of the original size). The pictures are reduced, recoloured and hosted by the site itself; visitors contact no third party. Credit and licence are shown on `credits.html`.
 
 ## Country names on the settings map
 

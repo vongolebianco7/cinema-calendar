@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-31T14:22:52.059Z",
+  "generated_at": "2026-12-31T23:29:12.360Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -16,8 +16,8 @@
       "coverage": "Japan observations for configured providers; 7-day UI freshness is evaluated per movie checked_at. Successful observations become due after6days; daily capacity adapts from 60 to 3,000 with a hard cap and twelve-minute batch deadline, proportional to the eligible catalogue. API failures and overflow remain explicit; not a complete provider catalogue.",
       "observations": {
         "total": 18570,
-        "fresh": 17523,
-        "stale": 1047,
+        "fresh": 16835,
+        "stale": 1735,
         "unknown": 0
       }
     },
@@ -27,7 +27,7 @@
       "status": "automated",
       "source": "TMDB watch/providers (JustWatch)",
       "source_url": "https://developer.themoviedb.org/reference/movie-watch-providers",
-      "source_observed_at": "2026-12-30T05:09:13.000Z",
+      "source_observed_at": "2026-12-31T21:31:23.000Z",
       "max_age_hours": 168,
       "freshness": "within_window",
       "workflow": ".github/workflows/build-movie-map.yml",
@@ -220,13 +220,13 @@
       "status": "automated",
       "source": "TMDB API",
       "source_url": "https://developer.themoviedb.org/",
-      "source_observed_at": "2026-12-31T14:22:51.445Z",
+      "source_observed_at": "2026-12-31T23:29:10.599Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-now-playing.yml",
       "trigger": "毎日18:13 UTCと手動実行。",
       "coverage": "TMDBで公開中として返る作品。全劇場の上映時間や上映館別回数ではない。",
-      "record_count": 76
+      "record_count": 83
     },
     {
       "id": "film-events",

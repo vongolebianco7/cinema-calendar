@@ -49,7 +49,8 @@ async function readJson(route){
 async function main(argv=process.argv.slice(2),env=process.env){
  if(env.CINELVA_DEPLOY_ENV!=='production'&&!argv.includes('--require')){console.log('Production CI proof: local/CI compilation; production verification is required at publication.');return;}
  const root=execFileSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8'}).trim();
- const git=(args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'});
+ // The list of files is longer than the 1 MB that Node reads by default; a list cut short would be refused.
+ const git=(args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',maxBuffer:64*1024*1024});
  const currentEntries=git(['ls-tree','-rz','--full-tree','HEAD']).split('\0').filter(Boolean).map(line=>{const [metadata,...name]=line.split('\t');const [mode,type,sha]=metadata.split(' ');return {path:name.join('\t'),mode,type,sha};});
  const dirtyPaths=[...git(['diff','--name-only','-z','HEAD']).split('\0'),...git(['ls-files','--others','--exclude-standard','-z']).split('\0')].filter(Boolean);
  const protectedDirtyPaths=dirtyPaths;

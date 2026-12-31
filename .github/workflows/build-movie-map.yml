@@ -139,10 +139,8 @@ jobs:
             python scripts/clear_sea.py --only "$CITIES"
             exit 0
           fi
-          mkdir "$RUNNER_TEMP/marble" && cd "$RUNNER_TEMP/marble"
-          npm pack @freetiler/nasa-bluemarble@1.0.17 --ignore-scripts && tar xzf ./*.tgz && cd -
           if [ "$PLACES" = all ]; then PLACES=; fi
-          python scripts/build_terrain_tiles.py "$RUNNER_TEMP/marble/package/tiles" --only "$PLACES"
+          python scripts/build_terrain_tiles.py --only "$PLACES"
       - name: Commit the pictures to the selected branch
         run: |
           git config user.name 'github-actions[bot]'

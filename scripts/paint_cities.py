@@ -5,7 +5,7 @@ map of 2021 (CC BY 4.0, open data on AWS) says "built-up", the finished pictures
 stone and concrete, the more so the denser the houses stand.
 
 Usage: python scripts/paint_cities.py [--only 東京,パリ]
-Works on the finished pictures of build_globe_tiles.py and build_terrain_tiles.py, levels 3 to 8, once: assets/map/globe/cities.json
+Works on the finished pictures of build_globe_tiles.py, levels 3 to 6, once (build_terrain_tiles.py takes its colours from them): assets/map/globe/cities.json
 says that it is done. Build the pictures anew before painting again. Needs numpy, Pillow, opencv-python-headless, rasterio.
 """
 import argparse
@@ -30,7 +30,7 @@ OUT = ROOT / 'assets/map/globe'
 BUCKET = 'https://esa-worldcover.s3.eu-central-1.amazonaws.com/'
 BUILT, FINE, COARSE = 50, 1125, 300  # class of the map; dots along the 3 degrees of one file, for levels 7 and 8 and for the others
 CITY = np.float32([172, 165, 153])
-QUALITY = {3: 76, 4: 76, 5: 78, 6: 72, 7: 68, 8: 62}
+QUALITY = {3: 76, 4: 76, 5: 78, 6: 72}
 
 
 def maps():

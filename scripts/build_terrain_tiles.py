@@ -1,20 +1,20 @@
-"""Sharper ground around the places on the settings map: levels 7 and 8 (about 600 m and 300 m a pixel), 512px each.
+"""Sharper ground around the places on the settings map, 1024px a picture: level 7 (about 300 m a pixel at the equator) for the
+surroundings of every place, level 9 (about 76 m) for the towns themselves. There is no level 8: level 7 is as fine as that would be.
 
-Detail, coasts and rivers come from the ESA WorldCover Sentinel-2 composite of 2021 (CC BY 4.0, open data on AWS, read
-in windows of its overviews); the overall colours come from the Blue Marble tiles of build_globe_tiles.py, so that the
-picture does not change its look on the way in.
+The shapes come from the ESA WorldCover Sentinel-2 composite of 2021 (CC BY 4.0, open data on AWS), read in windows of its small
+copies; the overall colours come from the finished pictures of the levels above, so that nothing changes its look on the way in.
 
-Usage: python scripts/build_terrain_tiles.py package/tiles [--only 東京,パリ]
-Writes assets/map/globe/{7,8}/{x}/{y}.webp and assets/map/globe/fine.json. Needs numpy, Pillow, opencv-python-headless, rasterio.
+Usage: python scripts/build_terrain_tiles.py [--only 東京,パリ]
+Runs after build_globe_tiles.py, paint_cities.py and clear_sea.py. Writes assets/map/globe/{7,9}/{x}/{y}.webp and
+assets/map/globe/fine.json. Needs numpy, Pillow, opencv-python-headless, rasterio.
 """
 import argparse
 import concurrent.futures
+import functools
 import json
 import math
 import re
 import shutil
-import sys
-import tempfile
 import time
 import urllib.parse
 import urllib.request
@@ -25,25 +25,25 @@ import cv2
 import numpy as np
 from PIL import Image
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-SOURCE_ARG = sys.argv[1] if len(sys.argv) > 1 else 'package/tiles'
-from build_globe_tiles import OUT, ROOT, daylight  # noqa: E402
-
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / 'assets/map/globe'
 BUCKET = 'https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/'
-HALF = 20037508.342789244
-SIZE, PAD = 1024, 64
+SIZE, PAD = 1024, 128
+SIDE = SIZE + 2 * PAD
+DOTS = {7: 1500, 9: 3000}  # samples read along one degree, of 12000
+QUALITY = {7: 54, 9: 52}
 
 
-def tiles(level, reach, only):
+def tiles(level, only):
+    """Level 7: the place and all its neighbours. Level 9: what a phone shows of a town, and a little more."""
+    across, down = ((-1, 0, 1), (-1, 0, 1)) if level == 7 else ((-.45, .45), (-.5, .5))
     found, size = set(), 1 << level
     for name, _, lat, lng, kind, *_ in json.loads((ROOT / 'data/movie-map.json').read_text(encoding='utf-8'))['places']:
         if kind < 2 or abs(lat) > 80 or only and name not in only:
             continue
         x = (lng + 180) / 360 * size
         y = (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * size
-        for dx in (-reach, 0, reach):
-            for dy in (-reach, 0, reach):
-                found.add((int(x + dx) % size, min(size - 1, max(0, int(y + dy)))))
+        found |= {(int(x + dx) % size, min(size - 1, max(0, int(y + dy)))) for dx in across for dy in down}
     return found
 
 
@@ -79,87 +79,6 @@ def scenes():
     return out
 
 
-def blue_marble(x, y):
-    """The daylight Blue Marble for one level-7 tile, enlarged to the size of the working picture, and where it is sea."""
-    first, need = 128, 8  # source level 7 tiles are 256px: a 512px level-6 tile holds four of them
-    span = SIZE // 256  # one level-7 output tile is one source tile, enlarged four times
-    big = np.zeros((3 * 256, 3 * 256, 3), 'uint8')
-    for i in range(-1, 2):
-        for j in range(-1, 2):
-            part = Image.open(Path(SOURCE_ARG) / '7' / str((x + i) % first) / f'{min(first - 1, max(0, y + j))}.jpeg').convert('RGB')
-            big[(j + 1) * 256:(j + 2) * 256, (i + 1) * 256:(i + 2) * 256] = np.asarray(part)
-    day = daylight(big)
-    edge = PAD // span + need
-    cut = slice(256 - edge, 512 + edge)
-    day, raw = day[cut, cut], big[cut, cut].astype('float32')
-    r, g, b = raw[..., 0], raw[..., 1], raw[..., 2]
-    sea = np.clip((b - np.maximum(r * 1.25, g * 1.02) - 3) / 10, 0, 1) * np.clip((175 - np.maximum(r, g)) / 50, 0, 1)
-    side, off = (256 + 2 * edge) * span, need * span
-    grow = lambda a: cv2.resize(a, (side, side), interpolation=cv2.INTER_CUBIC)[off:-off, off:-off]
-    return np.clip(grow(day.astype('float32')), 0, 255), np.clip(grow(sea), 0, 1)
-
-
-def corners(x, y):
-    """The working picture of one level-7 tile: longitude of each column, latitude of each row."""
-    side = SIZE + 2 * PAD
-    at = (np.arange(side) + .5 - PAD) / SIZE
-    lng = (x + at) / 128 * 360 - 180
-    lat = np.degrees(np.arctan(np.sinh(math.pi * (1 - 2 * (y + at) / 128))))
-    return lng, lat
-
-
-def squares(x, y):
-    lng, lat = corners(x, y)
-    return [(a, o) for a in range(math.floor(lat.min()), math.floor(lat.max()) + 1)
-            for o in range(math.floor(lng.min()), math.floor(lng.max()) + 1)]
-
-
-def fetch(job):
-    """One 1-degree picture at a sixteenth of its size, read from the small copies inside the file and kept on disk."""
-    import rasterio
-    where, key, path = job
-    for attempt in range(4):
-        try:
-            with rasterio.open('/vsicurl/' + BUCKET + key) as src:
-                small = src.overviews(1)
-                if not small or max(small) < 8:
-                    raise SystemExit(f'{key} has no small copies: {small}')
-                data = src.read([1, 2, 3, 4], out_shape=(4, 750, 750), resampling=rasterio.enums.Resampling.nearest)
-            break
-        except rasterio.errors.RasterioIOError:
-            if attempt == 3:
-                raise
-            time.sleep(3 * (attempt + 1))
-    np.save(path, data)
-    return small
-
-
-def sentinel(x, y, known):
-    lng, lat = corners(x, y)
-    side = len(lng)
-    out = np.zeros((4, side, side), 'float32')
-    for a, o in squares(x, y):
-        path = known.get((a, (o + 180) % 360 - 180))
-        if not path:
-            continue
-        data = np.load(path).astype('float32')
-        cols, rows = np.nonzero((lng >= o) & (lng < o + 1))[0], np.nonzero((lat >= a) & (lat < a + 1))[0]
-        if not len(cols) or not len(rows):
-            continue
-        across, down = np.meshgrid(((lng[cols] - o) * 750 - .5).astype('float32'), ((a + 1 - lat[rows]) * 750 - .5).astype('float32'))
-        # Smoothed to the size of an output pixel, so that nothing flickers between the samples.
-        full = (data.min(axis=0) > 0).astype('float32')
-        weight = cv2.GaussianBlur(full, (0, 0), .8)
-        pick = lambda b: cv2.remap(b, across, down, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-        ok = pick(full) > .5
-        share = np.maximum(pick(weight), .01)
-        for k in range(4):
-            part = pick(cv2.GaussianBlur(data[k] * full, (0, 0), .8)) / share
-            view = out[k][rows[0]:rows[-1] + 1, cols[0]:cols[-1] + 1]
-            view[ok] = np.maximum(part, 1)[ok]
-    return out
-
-
 def soft(a, sigma):
     return cv2.GaussianBlur(a, (0, 0), sigma)
 
@@ -170,87 +89,161 @@ def spread(colour, weight, sigma, fallback):
     return (soft(colour * weight[..., None], sigma) + fallback * .002) / (w + .002)
 
 
-def picture(x, y, known):
-    band = sentinel(x, y, known)
+@functools.lru_cache(64)
+def above(z, x, y):
+    path = OUT / str(z) / str(x % (1 << z)) / f'{y}.webp'
+    return np.asarray(Image.open(path).convert('RGB')).astype('float32') if path.exists() else None
+
+
+def look(level, x, y):
+    """The finished picture of the levels above for the same ground, at a quarter of the size, the finest there is for every part."""
+    side = SIDE // 4
+    at = (np.arange(side) + .5) * 4 - PAD
+    out = np.zeros((side, side, 3), 'float32')
+    for z in (5, 6, 7)[:2 if level == 7 else 3]:
+        wide = 1024 if z == 7 else 512
+        scale = wide / SIZE / (1 << (level - z))
+        px, py = (x * SIZE + at) * scale, (y * SIZE + at) * scale
+        for tx in range(int(px[0] // wide), int(px[-1] // wide) + 1):
+            for ty in range(int(py[0] // wide), int(py[-1] // wide) + 1):
+                part = above(z, tx, ty)
+                if part is None:
+                    continue
+                cols, rows = np.nonzero(px // wide == tx)[0], np.nonzero(py // wide == ty)[0]
+                across, down = np.meshgrid((px[cols] - tx * wide - .5).astype('float32'), (py[rows] - ty * wide - .5).astype('float32'))
+                out[rows[0]:rows[-1] + 1, cols[0]:cols[-1] + 1] = cv2.remap(part, across, down, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    return out
+
+
+@functools.lru_cache(10)
+def window(key, dots, left, top, right, bottom):
+    """Part of a 1-degree picture, taken from the small copies inside the file."""
+    import rasterio
+    from rasterio.windows import Window
+    for attempt in range(5):
+        try:
+            with rasterio.open('/vsicurl/' + BUCKET + key) as src:
+                k = src.width / dots
+                return src.read([1, 2, 3, 4], window=Window(left * k, top * k, (right - left) * k, (bottom - top) * k),
+                                out_shape=(4, bottom - top, right - left), resampling=rasterio.enums.Resampling.nearest).astype('float32')
+        except rasterio.errors.RasterioIOError:
+            if attempt == 4:
+                raise
+            time.sleep(3 * (attempt + 1))
+
+
+def sentinel(level, x, y, keys):
+    dots = DOTS[level]
+    at = (np.arange(SIDE) + .5 - PAD) / SIZE
+    lng = (x + at) / (1 << level) * 360 - 180
+    lat = np.degrees(np.arctan(np.sinh(math.pi * (1 - 2 * (y + at) / (1 << level)))))
+    out = np.zeros((4, SIDE, SIDE), 'float32')
+    for a in range(math.floor(lat.min()), math.floor(lat.max()) + 1):
+        for o in range(math.floor(lng.min()), math.floor(lng.max()) + 1):
+            key = keys.get((a, (o + 180) % 360 - 180))
+            if not key:
+                continue
+            cols, rows = np.nonzero((lng >= o) & (lng < o + 1))[0], np.nonzero((lat >= a) & (lat < a + 1))[0]
+            if not len(cols) or not len(rows):
+                continue
+            px, py = (lng[cols] - o) * dots - .5, (a + 1 - lat[rows]) * dots - .5
+            left, right = max(0, int(px[0]) - 6), min(dots, int(px[-1]) + 7)
+            top, bottom = max(0, int(py[0]) - 6), min(dots, int(py[-1]) + 7)
+            if level == 7:  # neighbouring pictures read the same files: whole ones can be used again
+                left, top, right, bottom = 0, 0, dots, dots
+            data = window(key, dots, left, top, right, bottom)
+            across, down = np.meshgrid((px - left).astype('float32'), (py - top).astype('float32'))
+            # Smoothed to the size of an output pixel, which is larger near the equator.
+            blur = max(.35, (px[-1] - px[0]) / max(1, len(px) - 1) / 2.4), max(.35, (py[-1] - py[0]) / max(1, len(py) - 1) / 2.4)
+            full = (data.min(axis=0) > 0).astype('float32')
+            pick = lambda b: cv2.remap(b, across, down, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            ok = pick(full) > .5
+            share = np.maximum(pick(cv2.GaussianBlur(full, (0, 0), blur[0], sigmaY=blur[1])), .01)
+            for k in range(4):
+                part = pick(cv2.GaussianBlur(data[k] * full, (0, 0), blur[0], sigmaY=blur[1])) / share
+                out[k][rows[0]:rows[-1] + 1, cols[0]:cols[-1] + 1][ok] = np.maximum(part, 1)[ok]
+    return out
+
+
+def picture(level, x, y, keys):
+    band = sentinel(level, x, y, keys)
     seen = (band[0] > 0).astype('float32')
-    if seen.mean() < .002:
+    if seen[PAD:-PAD, PAD:-PAD].mean() < .01:
         return None
-    base, sea = blue_marble(x, y)
-    # Bands are B02, B03, B04, B08: blue, green, red, near infrared.
-    blue, green, red, nir = band
+    blue, green, red, nir = band  # B02, B03, B04, B08
+    base = look(level, x, y)
     rgb = (np.clip(np.stack([red, green, blue], -1) / 3200, 0, 1.3) ** .62).astype('float32')
     index = (green - nir) / np.maximum(green + nir, 1)
     water = np.clip((index + .02) / .14, 0, 1) * np.clip((1900 - nir) / 500, 0, 1) * seen
+    green_share = (nir - red) / np.maximum(nir + red, 1)
+    quarter = lambda a: cv2.resize(a, (SIDE // 4, SIDE // 4), interpolation=cv2.INTER_AREA)
+    whole = lambda a: cv2.resize(a, (SIDE, SIDE), interpolation=cv2.INTER_CUBIC)
+    bluish = np.clip((base[..., 2] - base[..., 0] * 1.25 - 5) / 25, 0, 1) * np.clip((base[..., 2] - base[..., 1]) / 12, 0, 1)
+    # Haze and thin clouds far out at sea are no land; whatever grows there is.
+    far_out = np.clip(whole(cv2.erode(bluish, np.ones((13, 13), 'uint8'))), 0, 1)
+    water = np.maximum(water, far_out * np.clip((.3 - green_share) / .1, 0, 1) * seen)
     ground = seen * (1 - water)
-    # Fine structure against its own surroundings, laid over the colours of the Blue Marble.
-    mean = spread(rgb, ground, 18, np.float32([.5, .5, .4]))
-    detail = np.clip(rgb / np.maximum(mean, .08), .45, 2.1) ** .85
-    # The enlarged Blue Marble blurs its coasts, so land and sea each take their colour a little away from the shore.
-    inland = cv2.erode(ground, np.ones((9, 9), 'uint8')) * (1 - sea)
-    near = np.clip(soft(inland, 6)[..., None] * 12, 0, 1)
-    colour = spread(base, inland, 6, np.float32([0, 0, 0])) * near + spread(base, ground * (1 - sea), 24, np.float32([120, 130, 90])) * (1 - near)
-    land = np.clip(colour * detail, 0, 255)
-    deep = spread(base, cv2.erode(np.clip(sea * 1.4 - .4, 0, 1), np.ones((9, 9), 'uint8')), 12, np.float32([52, 120, 180]))
-    wet = np.clip(np.maximum(water, (1 - seen) * sea), 0, 1)[..., None]
-    out = land * (1 - wet) + deep * wet
-    # Nothing was photographed here (snow, open sea): the enlarged Blue Marble fills in without an edge.
-    gap = soft(1 - seen, 3)[..., None]
-    out = out * (1 - gap) + base * gap
+    land, wet = quarter(ground), quarter(water)
+    inland = land ** 3 * (1 - bluish)
+    middle = whole(spread(quarter(rgb), land, 10, np.float32([.5, .5, .4])))
+    colour = whole(spread(base, inland, 10, np.float32([120, 130, 90])))
+    detail = np.clip(rgb / np.maximum(middle, .08), .35, 2.4) ** 1.05
+    # Half of what single dots add in colour is noise: roofs would turn pink.
+    detail = detail * .65 + detail.mean(axis=2, keepdims=True) * .35
+    top = np.clip(colour * detail, 0, 255)
+    # Woods and crops are green, also where the ground around them is yellow; sand never is.
+    bright = rgb.mean(axis=2)
+    leaves = (np.clip((green_share - .42) / .2, 0, 1) * np.clip((.56 - bright) / .1, 0, 1) * np.clip((green / np.maximum(red, 1) - .85) / .15, 0, 1)
+              * (.35 + .35 * np.clip((.36 - bright) / .08, 0, 1)))
+    light = (top @ np.float32([.3, .59, .11]))[..., None]
+    top += (np.float32([.82, 1.12, .52]) * light - top) * leaves[..., None]
+    # Bare rock and roofs among green fields are grey, and snow is white.
+    bare = np.clip((.32 - green_share) / .15, 0, 1) * np.clip((colour[..., 1] - colour[..., 0]) / 12, 0, 1)
+    top += (np.float32([1.06, 1, .87]) * light - top) * (bare * .75)[..., None]
+    snow = np.clip((bright - .8) / .2, 0, 1) * np.clip((blue / np.maximum(red, 1) - .85) / .1, 0, 1)
+    red_over = colour[..., :1] - colour[..., 1:]
+    snow *= 1 - np.clip((red_over[..., 0] + 4) / 6, 0, 1) * np.clip((red_over[..., 1] - 14) / 12, 0, 1)  # the brightest sand is as white, but lies in brown country
+    top += (np.float32([240, 243, 246]) - top) * (snow * .9)[..., None]
+    # Rivers too narrow for the levels above take the colour of the sea.
+    open_sea = bluish * np.clip(wet * 1.2 + (1 - quarter(seen)), 0, 1)
+    deep = np.clip(cv2.erode(open_sea, np.ones((9, 9), 'uint8')), 0, 1)
+    deep = soft(deep, 3)[..., None] * deep[..., None]  # away from the coast the floor of the sea shows
+    sea = whole(spread(base, open_sea, 8, np.float32([66, 130, 182])) * (1 - deep) + base * deep)
+    cover = np.clip(np.maximum(water, (1 - seen) * whole(bluish)), 0, 1)[..., None]
+    out = top * (1 - cover) + sea * cover
+    gap = soft(1 - seen, 4)[..., None] * (1 - cover)
+    out = out * (1 - gap) + whole(base) * gap
     return np.clip(out, 0, 255).astype('uint8')[PAD:-PAD, PAD:-PAD]
 
 
-def save(image, z, x, y, quality):
-    path = OUT / str(z) / str(x) / f'{y}.webp'
+def make(job):
+    (level, x, y), keys = job
+    done = picture(level, x, y, keys)
+    if done is None:
+        return None
+    path = OUT / str(level) / str(x) / f'{y}.webp'
     path.parent.mkdir(parents=True, exist_ok=True)
-    Image.fromarray(image).save(path, quality=quality, method=6)
-
-
-def work(job):
-    x, y, seven, eight, known = job
-    image = picture(x, y, known)
-    done = []
-    if image is None:
-        return done
-    if seven:
-        save(cv2.resize(image, (512, 512), interpolation=cv2.INTER_AREA), 7, x, y, 66)
-        done.append(f'7/{x}/{y}')
-    for i, j in eight:
-        save(image[j * 512:(j + 1) * 512, i * 512:(i + 1) * 512], 8, x * 2 + i, y * 2 + j, 60)
-        done.append(f'8/{x * 2 + i}/{y * 2 + j}')
-    return done
+    Image.fromarray(done).save(path, quality=QUALITY[level], method=6)
+    return f'{level}/{x}/{y}', path.stat().st_size
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('source')
     parser.add_argument('--only', default='')
-    args = parser.parse_args()
-    only = set(filter(None, args.only.split(',')))
-    seven, eight = tiles(7, 1, only), tiles(8, .4, only)
-    for z in (7, 8):
-        shutil.rmtree(OUT / str(z), ignore_errors=True)
-    start, places = time.time(), sorted(seven | {(x // 2, y // 2) for x, y in eight})
-    keys, store = scenes(), Path(tempfile.mkdtemp())
-    wanted = {(a, (o + 180) % 360 - 180) for x, y in places for a, o in squares(x, y)} & keys.keys()
-    known = {w: str(store / f'{w[0]}_{w[1]}.npy') for w in wanted}
-    print(len(places), 'areas from', len(wanted), 'pictures', flush=True)
-    with concurrent.futures.ThreadPoolExecutor(12) as pool:
-        for n, small in enumerate(pool.map(fetch, [(w, keys[w], known[w]) for w in sorted(wanted)]), 1):
-            if n % 200 == 0 or n == 1:
-                print('read', n, small, round(time.time() - start), 's', flush=True)
-    jobs = []
-    for x, y in places:
-        jobs.append((x, y, (x, y) in seven, [(i, j) for i in (0, 1) for j in (0, 1) if (x * 2 + i, y * 2 + j) in eight],
-                     known))
-    done = []
-    with concurrent.futures.ProcessPoolExecutor(4) as pool:
-        for n, part in enumerate(pool.map(work, jobs), 1):
-            done += part
-            if n % 50 == 0 or n < 4:
-                print(n, 'of', len(jobs), jobs[n - 1][:2], round(time.time() - start), 's', flush=True)
-    (OUT / 'fine.json').write_text(json.dumps(sorted(done), separators=(',', ':')) + '\n')
-    weight = sum(f.stat().st_size for z in (7, 8) for f in (OUT / str(z)).rglob('*.webp'))
-    print(len(done), 'tiles,', round(weight / 1e6, 1), 'MB')
+    only = set(filter(None, parser.parse_args().only.split(',')))
+    keys, start, made = scenes(), time.time(), []
+    for level in (7, 9):
+        shutil.rmtree(OUT / str(level), ignore_errors=True)
+        todo = sorted(tiles(level, only))
+        print('level', level, len(todo), 'pictures', flush=True)
+        with concurrent.futures.ProcessPoolExecutor(12) as pool:
+            for n, one in enumerate(pool.map(make, [((level, *t), keys) for t in todo], chunksize=6), 1):
+                if one:
+                    made.append(one)
+                if n % 100 == 0:
+                    print(n, round(time.time() - start), 's', flush=True)
+    (OUT / 'fine.json').write_text(json.dumps(sorted(m[0] for m in made), separators=(',', ':')) + '\n')
+    print(len(made), 'pictures,', round(sum(m[1] for m in made) / 1e6, 1), 'MB,', round(time.time() - start), 's')
 
 
 if __name__ == '__main__':

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-30T23:55:52.957Z",
+  "generated_at": "2026-12-31T08:03:34.549Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -54,7 +54,7 @@
       "status": "automated",
       "source": "Netflix・Amazon Japan・Apple TV Pressの公式RSS/Atom",
       "source_url": null,
-      "source_observed_at": "2026-12-30T08:03:25.551Z",
+      "source_observed_at": "2026-12-31T08:03:34.393Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/refresh-official-streaming.yml",
@@ -153,13 +153,13 @@
       "status": "manual",
       "source": "Wikidata narrative location (P840), CC0; Wikipedia film setting categories (ja, en, fr, it, es, de, ko, pt, ru), CC BY-SA 4.0",
       "source_url": "https://www.wikidata.org/wiki/Property:P840",
-      "source_observed_at": "2026-12-30T13:26:25.000Z",
+      "source_observed_at": "2026-12-30T16:21:59.000Z",
       "max_age_hours": 8760,
       "freshness": "within_window",
       "workflow": ".github/workflows/build-movie-map.yml",
       "trigger": "manual",
       "coverage": "films in the local catalogue whose story setting is recorded in Wikidata or Wikipedia categories with coordinates; not every film",
-      "record_count": 2627
+      "record_count": 2626
     },
     {
       "id": "awards",

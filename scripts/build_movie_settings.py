@@ -40,6 +40,7 @@ SHOWN = 36  # films that come complete with their place
 WELL_KNOWN = 2000  # votes from which a film is known by its original title too
 BY_FILM = 512  # files that say where a film is set, for the film's own page
 FIRST_SIGNS = 150  # places whose posters come with the map itself
+HAND = 5  # posters a town holds when it is not chosen; all of them arrive together
 # Films a place carries itself; the rest of its list is a file of its own.
 TOP = 6
 
@@ -520,7 +521,7 @@ def eras(places, films):
             data = out.setdefault(era, {'places': [], 'covers': {}})
             first = numbers[:TOP] + sorted(set(sorted(numbers)[:TOP]) - set(numbers[:TOP]))
             data['places'].append([index, len(numbers), first])
-            data['covers'].update({str(n): films[n][3] for n in first[:5 if len(numbers) > 9 else 2] if films[n][3]})
+            data['covers'].update({str(n): films[n][3] for n in first[:HAND] if films[n][3]})
     return {f'movie-map-eras/{era}.json': {'source': 'TMDB', 'fields': ['place', 'films', 'first films'], **data} for era, data in sorted(out.items())}
 
 
@@ -533,11 +534,11 @@ def write_out(folder, stamp, places, films):
         for n in place[5]:
             where[n].append(index)
     record = lambda n: [*films[n][:5], where[n]]
-    posters = lambda rows: {str(n): films[n][3] for r in rows for n in r[5][:2]}
+    posters = lambda rows, most: {str(n): films[n][3] for r in rows for n in r[5][:most]}
     fullest = sorted(places, key=lambda r: -len(r[5]))[:FIRST_SIGNS]
     pins = {'generated_at': stamp, 'source': 'Wikidata P840 (CC0); Wikipedia film setting categories (CC BY-SA 4.0); TMDB', 'fields': ['name', 'en', 'lat', 'lng', 'level', 'films', 'most at home here', 'most popular of the others'],
-            'count': len(films), 'part': PART, 'titles': TITLES, 'covers': posters(fullest), 'places': [[*r[:5], len(r[5]), r[5][:TOP], sorted(set(sorted(r[5])[:TOP]) - set(r[5][:TOP]))] for r in places]}
-    files = {'movie-map.json': pins, 'movie-map-covers.json': posters(places), 'movie-map-ids.json': [f[0] for f in films],
+            'count': len(films), 'part': PART, 'titles': TITLES, 'covers': posters(fullest, 2), 'places': [[*r[:5], len(r[5]), r[5][:TOP], sorted(set(sorted(r[5])[:TOP]) - set(r[5][:TOP]))] for r in places]}
+    files = {'movie-map.json': pins, 'movie-map-covers.json': posters(places, HAND), 'movie-map-ids.json': [f[0] for f in films],
              # What the other orders of the list need, one character per film: the year (two of them, century and rest) and the votes in quarter powers of two.
              'movie-map-order.json': {'centuries': pack([int(f[2] or 0) // 100 for f in films], 40), 'years': pack([int(f[2] or 0) % 100 for f in films], 99),
                                       'votes': pack([4 * math.log2(f[4] + 1) for f in films], 80)}}

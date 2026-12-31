@@ -107,3 +107,24 @@ test('the map asks no outside server for tiles, scripts or fonts',()=>{
  assert.deepEqual([...new Set(hosts)],['image.tmdb.org']);
  assert.ok(fs.existsSync('js/vendor/maplibre/LICENSE.txt'));
 });
+
+test('the files of the decades hold exactly the films of each place and decade',()=>{
+ const o=read('movie-map-order'),at=(text,n)=>{const c=text.charCodeAt(n)-35;return c>57?c-1:c},year=n=>at(o.centuries,n)*100+at(o.years,n);
+ let films=0;
+ for(const era of [2020,2010,2000,1990,1980,1970,1960,1950,1940,1930,1920]){
+  const d=read(`movie-map-eras/${era}`);assert.ok(d.places.length>200);
+  for(const [index,count,first] of d.places){films+=count;assert.ok(first.length&&first.length<=count&&count<=map.places[index][5]);for(const n of first)assert.equal(Math.max(1920,Math.floor(year(n)/10)*10),era)}
+ }
+ const all=map.places.reduce((sum,p)=>sum+p[5],0);assert.ok(films<=all&&films>all*.99);
+});
+
+test('the globe keeps its size up to the pole, and every named country lies in its own part of the grid',()=>{
+ const {globe}=require('../js/cinelva-movie-map.js');
+ assert.ok(Math.abs(globe(-2.335,90,800).radius-globe(1.2,0,800).radius)<1);
+ const d=JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,'../assets/map/countries.json'),'utf8')),grid=[];
+ for(let i=0;i<d.grid.length;i+=2)for(let k=0;k<d.grid[i];k++)grid.push(d.grid[i+1]);
+ assert.equal(grid.length,720*360);
+ const land=(lat,lng)=>d.names[grid[Math.floor((90-lat)*2)*720+Math.floor((lng+180)*2)]-1]?.[0];
+ const own=name=>d.names[d.places[name]]?.[0];assert.deepEqual([own('ソウル'),own('ローマ'),own('デトロイト')],['韓国','イタリア','アメリカ']);assert.equal(d.places['エルサレム'],-1);
+ assert.deepEqual([land(35.9,139.3),land(48.6,2.6),land(40.2,-99),land(28.6,77.2),land(-29.6,28.3)],['日本','フランス','アメリカ','インド','レソト']);
+});

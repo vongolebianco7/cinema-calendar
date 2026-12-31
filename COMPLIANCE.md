@@ -158,3 +158,7 @@ Currently enabled: `www.ttcg.jp` and `www.hibiya.tokyo-midtown.com` (robots.txt 
 ## Satellite pictures on the settings map
 
 Reviewed 2026-12-30 at the owner's request. The closer ground around the places comes from the ESA WorldCover Sentinel-2 RGBNIR composite of 2021, published as open data on AWS (https://registry.opendata.aws/esa-worldcover-vito-composites/) under CC BY 4.0, free and without an account. `scripts/build_terrain_tiles.py` reads only the reduced copies inside the files, each file once, in a manual run of the workflow "Build movie settings map". The pictures are reduced, recoloured and hosted by the site itself; visitors contact no third party. Credit and licence are shown on `credits.html`.
+
+## Country names on the settings map
+
+Reviewed 2026-12-31. The names of the countries on the globe and the country of each town come from Natural Earth 1:50m "Admin 0 - Countries" (public domain, https://www.naturalearthdata.com/about/terms-of-use/), the source of the borders. `scripts/build_country_names.py` turns a downloaded copy into `assets/map/countries.json`; visitors contact no third party. Names follow everyday Japanese usage; a city whose status is disputed keeps its own name instead of a country's.

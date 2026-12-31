@@ -38,5 +38,8 @@
 /data/movie-map-ids.json
   Cache-Control: public, max-age=31536000, immutable
 
+/data/movie-map-eras/*
+  Cache-Control: public, max-age=31536000, immutable
+
 /data/movie-map-order.json
   Cache-Control: public, max-age=31536000, immutable

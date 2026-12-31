@@ -1,9 +1,6 @@
 name: Build poster quiz level posters
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/poster-quiz-levels-preview]
-    paths: [.github/workflows/build-poster-quiz-levels.yml]
 permissions:
   contents: write
 concurrency:

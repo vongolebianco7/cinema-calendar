@@ -74,7 +74,11 @@
     let map, lib, data, films = [], selected = null, frame = 0;
 
     const say = text => { const box = $('#mapState'); box.hidden = !text; box.textContent = text || ''; };
-    const json = async path => { const r = await fetch(at(path)); if (!r.ok) throw new Error(path + ' ' + r.status); return r.json(); };
+    /* A connection that stalls counts as failed after a while: a list that waits for ever helps nobody. */
+    const json = async path => {
+      const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 20000);
+      try { const r = await fetch(at(path), { signal: stop.signal }); if (!r.ok) throw new Error(path + ' ' + r.status); return await r.json(); } finally { clearTimeout(timer); }
+    };
     /* Films come in small files ordered by popularity. A place brings its first films along in a file of its own. */
     const parts = new Map(), towns = new Map(), stamped = path => json(`${path}?v=${encodeURIComponent(data.generated_at)}`);
     const once = (store, key, read) => { if (!store.has(key)) store.set(key, read().catch(e => { store.delete(key); throw e; })); return store.get(key); };
@@ -604,8 +608,9 @@ const hand = handAt(s);
     }
     /* Where each film can be streamed: the small file behind the coloured tags of the other screens, and for the films
        those screens do not list a file of the map's own. Both are read once the globe stands. */
-    let services = null, scoreOf = () => 0, scoresDone;
-    const scoresRead = new Promise(done => { scoresDone = done; });
+    let services = null, scoreOf = () => 0, reading = null;
+    /* Read once, by whoever needs it first: the tags once the globe stands, or a list in the order of the scores before that. */
+    const servicesRead = () => (reading ||= readServices().catch(() => {}));
     async function readServices() {
       const [daily, own] = await Promise.all(['data/availability-tags.json', 'data/movie-map-services.json'].map(path => json(path).catch(() => null)));
       // The same limit as elsewhere: an answer older than a week no longer says what is on now.
@@ -649,7 +654,7 @@ const hand = handAt(s);
     const SORTS = [['popular', '話題順'], ['score', '評価順'], ['new', '新しい順'], ['old', '古い順'], ['home', '主な舞台順']];
     let sort = 'popular', facts = null;
     try { const saved = root.localStorage.getItem('cinelva.mapSort'); if (SORTS.some(([key]) => key === saved)) sort = saved; } catch { /* the choice lasts for this visit */ }
-    const readFacts = () => (facts ||= Promise.all([stamped('data/movie-map-order.json'), scoresRead]).then(([d]) => {
+    const readFacts = () => (facts ||= stamped('data/movie-map-order.json').then(d => {
       const at = (text, n) => { const c = text.charCodeAt(n) - 35; return c > 57 ? c - 1 : c; };
       // A 10.0 from three people does not beat a 8.5 from thousands: few votes pull a score towards the middle.
       const worth = n => { const votes = 2 ** (at(d.votes, n) / 4) - 1, score = scoreOf(n); return score ? (votes * score + 300 * 6) / (votes + 300) : 0; };
@@ -660,7 +665,9 @@ const hand = handAt(s);
       if (sort === 'home') return [...list];
       const out = [...list].sort((a, b) => a - b);
       if (sort === 'popular') return out;
-      const f = await readFacts(), key = new Map(out.map(n => [n, sort === 'score' ? f.worth(n) : f.year(n)]));
+      let f;
+      try { f = await readFacts(); if (sort === 'score') await servicesRead(); } catch { return out; /* 話題順 is better than no list */ }
+      const key = new Map(out.map(n => [n, sort === 'score' ? f.worth(n) : f.year(n)]));
       return out.sort((a, b) => !key.get(a) - !key.get(b) || (sort === 'old' ? key.get(a) - key.get(b) : key.get(b) - key.get(a)) || a - b);
     }
     /* One row of films, scrolled sideways; more are added as the end comes near. */
@@ -874,7 +881,7 @@ const hand = handAt(s);
       try { data = await json('data/movie-map.json?v=20261230films'); } catch { say(T('地図を読み込めませんでした。通信を確認して、もう一度開いてください。')); return; }
       loadPart(0).catch(() => {});
       controls(); refresh(); say(T('読み込み中…'));
-      try { map = await ground; } catch (error) { console.warn('Map unavailable:', error); say(''); listOnly(); arriving = false; openWanted(); readServices().finally(scoresDone); return; }
+      try { map = await ground; } catch (error) { console.warn('Map unavailable:', error); say(''); listOnly(); arriving = false; openWanted(); servicesRead(); return; }
       refresh();
       let last = 0;
       map.on('move', () => { const now = Date.now(); if (now - last > 200) { last = now; queue(); } });
@@ -900,16 +907,16 @@ const hand = handAt(s);
       arriving = false;
       if (!wanted) { await browse(); if (Math.abs(map.getPadding().bottom - covered()) > 4) map.jumpTo({ padding: padding() }); }
       // The posters of the smaller towns can wait until the globe stands.
-      const later = root.requestIdleCallback || (f => setTimeout(f, 600));
+      const later = f => (root.requestIdleCallback ? root.requestIdleCallback(() => f(), { timeout: 2500 }) : setTimeout(f, 600));
       later(() => stamped('data/movie-map-covers.json').then(all => { Object.assign(data.covers, all); queue(); }).catch(() => {}).then(ready));
-      later(() => readServices().finally(scoresDone));
+      later(servicesRead);
       later(() => readGold().catch(() => {}));
       readLands().catch(() => {});
     }
     /* Links to one film or place: /movie-map?film=<TMDB id>, /movie-map?place=<name>. */
     async function openWanted() {
       const wanted = new URL(root.location.href).searchParams, era = Number(wanted.get('era'));
-      if (ERAS.includes(era)) { readServices().finally(scoresDone); await setEra(era); }
+      if (ERAS.includes(era)) await setEra(era);
       const film = Number(wanted.get('film')), place = wanted.get('place');
       if (film) {
         let n; try { n = await findFilm(film); } catch { return false; }

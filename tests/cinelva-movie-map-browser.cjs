@@ -143,6 +143,13 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
    await tab.mouse.move(195,300);for(let i=0;i<40;i++){await tab.mouse.wheel(0,-70);await tab.waitForTimeout(40)}await tab.waitForTimeout(2000);
    assert.ok(pictures>10&&pictures<130,pictures+' pictures');await own.close();
   }
+  // Someone who once chose another order gets a list on opening the map and in a town: 評価順 used to wait for scores that waited for the list.
+  for(const order of ['score','new'])for(const place of ['','?place='+encodeURIComponent('ワルシャワ')]){
+   const own=await browser.newContext({viewport:{width:390,height:664},reducedMotion:'reduce'}),tab=await own.newPage();
+   await own.addInitScript(key=>localStorage.setItem('cinelva.mapSort',key),order);await own.route(u=>!u.href.startsWith(base),r=>r.abort());
+   await tab.goto(base+'/movie-map.html'+place);await tab.locator('.mapFilm').first().waitFor({timeout:30000});await tab.locator('.mapFilm .filmServices > *').first().waitFor({timeout:30000});
+   await own.close();
+  }
   assert.deepEqual(errors,[]);
   console.log(`${name}: movie map passed at 390px (${drawn?'globe':'list fallback, no WebGL here'})`);
  }finally{await browser.close();server.close()}

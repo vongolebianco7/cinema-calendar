@@ -175,11 +175,15 @@ def picture(level, x, y, keys):
     rgb = (np.clip(np.stack([red, green, blue], -1) / 3200, 0, 1.3) ** .62).astype('float32')
     index = (green - nir) / np.maximum(green + nir, 1)
     water = np.clip((index + .02) / .14, 0, 1) * np.clip((1900 - nir) / 500, 0, 1) * seen
-    ground = seen * (1 - water)
+    green_share = (nir - red) / np.maximum(nir + red, 1)
     quarter = lambda a: cv2.resize(a, (SIDE // 4, SIDE // 4), interpolation=cv2.INTER_AREA)
     whole = lambda a: cv2.resize(a, (SIDE, SIDE), interpolation=cv2.INTER_CUBIC)
-    land, wet = quarter(ground), quarter(water)
     bluish = np.clip((base[..., 2] - base[..., 0] * 1.25 - 5) / 25, 0, 1)
+    # Haze and thin clouds far out at sea are no land; whatever grows there is.
+    far_out = np.clip(whole(cv2.erode(bluish, np.ones((13, 13), 'uint8'))), 0, 1)
+    water = np.maximum(water, far_out * np.clip((.3 - green_share) / .1, 0, 1) * seen)
+    ground = seen * (1 - water)
+    land, wet = quarter(ground), quarter(water)
     inland = land ** 3 * (1 - bluish)
     middle = whole(spread(quarter(rgb), land, 10, np.float32([.5, .5, .4])))
     colour = whole(spread(base, inland, 10, np.float32([120, 130, 90])))
@@ -187,10 +191,10 @@ def picture(level, x, y, keys):
     # Half of what single dots add in colour is noise: roofs would turn pink.
     detail = detail * .65 + detail.mean(axis=2, keepdims=True) * .35
     top = np.clip(colour * detail, 0, 255)
-    # Woods are green, also where the fields around them are yellow.
-    leaves = np.clip(((nir - red) / np.maximum(nir + red, 1) - .55) / .2, 0, 1) * np.clip((.36 - rgb.mean(axis=2)) / .08, 0, 1)
+    # Woods and crops are green, also where the ground around them is yellow.
+    leaves = np.clip((green_share - .42) / .2, 0, 1) * (.35 + .35 * np.clip((.36 - rgb.mean(axis=2)) / .08, 0, 1))
     light = top @ np.float32([.3, .59, .11])
-    top += (np.float32([.82, 1.12, .52]) * light[..., None] - top) * (leaves * .7)[..., None]
+    top += (np.float32([.82, 1.12, .52]) * light[..., None] - top) * leaves[..., None]
     # Rivers too narrow for the levels above take the colour of the sea.
     open_sea = bluish * np.clip(wet * 1.2 + (1 - quarter(seen)), 0, 1)
     deep = np.clip(cv2.erode(open_sea, np.ones((9, 9), 'uint8')), 0, 1)

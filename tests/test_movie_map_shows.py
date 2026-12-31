@@ -27,6 +27,17 @@ class ShowsTest(unittest.TestCase):
         rows, _ = trim(places, films, {'916224': counts, '1': counts})
         self.assertEqual({r[0]: r[5] for r in rows}, {'Tokyo': [0, 1], 'Kobe': [0], 'Miyazaki Prefecture': [0]})
 
+    def test_sex_films(self):
+        from adult_films import OUT, STAY, adult_films
+        import json, tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'tags.json'
+            path.write_text(json.dumps({'tags': {'pink film': [10, 35018], 'erotic movie': [11, 12], 'sexploitation': [13]}}))
+            found = adult_films(path, lambda film: {11: 5000}.get(film, 5))
+        self.assertEqual(found - OUT, {10, 12}, 'a well-known film, a checked one and an action film stay')
+        self.assertFalse(OUT & STAY)
+        self.assertFalse(OUT & {24, 393, 86666, 28830, 10995})
+
 
 if __name__ == '__main__':
     unittest.main()

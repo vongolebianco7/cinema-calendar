@@ -128,3 +128,9 @@ test('the globe keeps its size up to the pole, and every named country lies in i
  const own=name=>d.names[d.places[name]]?.[0];assert.deepEqual([own('ソウル'),own('ローマ'),own('デトロイト')],['韓国','イタリア','アメリカ']);assert.equal(d.places['エルサレム'],-1);
  assert.deepEqual([land(35.9,139.3),land(48.6,2.6),land(40.2,-99),land(28.6,77.2),land(-29.6,28.3)],['日本','フランス','アメリカ','インド','レソト']);
 });
+
+test('the ground is a single layer: every further one is drawn in full on every frame of a phone',()=>{
+ const js=require('node:fs').readFileSync(require('node:path').join(__dirname,'../js/cinelva-movie-map.js'),'utf8');
+ assert.equal((js.match(/type: 'raster', source:/g)||[]).length,1);assert.equal((js.match(/type: 'raster', tiles:/g)||[]).length,1);
+ assert.ok(!js.includes('setLayoutProperty'),'swapping layers on the way loads all pictures again');
+});

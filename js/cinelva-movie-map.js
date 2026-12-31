@@ -903,7 +903,7 @@ const hand = handAt(s);
       m.getSource('ground').calculateTileZoom = (wanted, across, down, middle) => {
         const lost = -Math.log2(Math.cos(Math.min(85.05, Math.abs(m.getCenter().lat)) * Math.PI / 180));
         const level = wanted + Math.log2(middle / Math.hypot(across, down)) + (2.3 - Math.max(0, Math.min(2, lost - 0.8))) * Math.log2(Math.cos(Math.atan(across / down))) + Math.max(0, 1.25 * lost - 0.6);
-        return level >= 7.5 && level < 8.5 ? 7 : level;
+        return level >= 8.2 ? 9 : level > 7 ? 7 : level;
       };
       return m;
     }

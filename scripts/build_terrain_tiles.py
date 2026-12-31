@@ -35,8 +35,8 @@ QUALITY = {7: 54, 9: 52}
 
 
 def tiles(level, only):
-    """Level 7: the place and all its neighbours. Level 9: what a phone shows at the closest distance with the town in the middle."""
-    across, down = ((-1, 0, 1), (-1, 0, 1)) if level == 7 else ((-.32, .32), (-.42, .42))
+    """Level 7: the place and all its neighbours. Level 9: what a phone shows of a town, and a little more."""
+    across, down = ((-1, 0, 1), (-1, 0, 1)) if level == 7 else ((-.45, .45), (-.5, .5))
     found, size = set(), 1 << level
     for name, _, lat, lng, kind, *_ in json.loads((ROOT / 'data/movie-map.json').read_text(encoding='utf-8'))['places']:
         if kind < 2 or abs(lat) > 80 or only and name not in only:
@@ -183,10 +183,19 @@ def picture(level, x, y, keys):
     inland = land ** 3 * (1 - bluish)
     middle = whole(spread(quarter(rgb), land, 10, np.float32([.5, .5, .4])))
     colour = whole(spread(base, inland, 10, np.float32([120, 130, 90])))
-    detail = np.clip(rgb / np.maximum(middle, .08), .35, 2.4) ** .95
+    detail = np.clip(rgb / np.maximum(middle, .08), .35, 2.4) ** 1.05
+    # Half of what single dots add in colour is noise: roofs would turn pink.
+    detail = detail * .65 + detail.mean(axis=2, keepdims=True) * .35
     top = np.clip(colour * detail, 0, 255)
+    # Woods are green, also where the fields around them are yellow.
+    leaves = np.clip(((nir - red) / np.maximum(nir + red, 1) - .55) / .2, 0, 1) * np.clip((.36 - rgb.mean(axis=2)) / .08, 0, 1)
+    light = top @ np.float32([.3, .59, .11])
+    top += (np.float32([.82, 1.12, .52]) * light[..., None] - top) * (leaves * .7)[..., None]
     # Rivers too narrow for the levels above take the colour of the sea.
-    sea = whole(spread(base, bluish * np.clip(wet * 1.2 + (1 - quarter(seen)), 0, 1), 8, np.float32([66, 130, 182])))
+    open_sea = bluish * np.clip(wet * 1.2 + (1 - quarter(seen)), 0, 1)
+    deep = np.clip(cv2.erode(open_sea, np.ones((9, 9), 'uint8')), 0, 1)
+    deep = soft(deep, 3)[..., None] * deep[..., None]  # away from the coast the floor of the sea shows
+    sea = whole(spread(base, open_sea, 8, np.float32([66, 130, 182])) * (1 - deep) + base * deep)
     cover = np.clip(np.maximum(water, (1 - seen) * whole(bluish)), 0, 1)[..., None]
     out = top * (1 - cover) + sea * cover
     gap = soft(1 - seen, 4)[..., None] * (1 - cover)

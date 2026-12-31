@@ -129,10 +129,19 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
    await own.route(u=>!u.href.startsWith(base),r=>r.abort());await tab.goto(base+'/movie-map.html?place='+encodeURIComponent('東京'));
    const note=()=>tab.evaluate(()=>parseInt(document.querySelector('#sheetNote').textContent));
    await tab.locator('.mapFilm').first().waitFor({timeout:60000});const all=await note();
-   await tab.locator('#mapEra').selectOption('1990');await tab.waitForFunction(n=>{const now=parseInt(document.querySelector('#sheetNote').textContent);return now>0&&now<n},all);
+   await tab.locator('#mapEra').click();await tab.locator('[data-era="1990"]').click();await tab.waitForFunction(n=>{const now=parseInt(document.querySelector('#sheetNote').textContent);return now>0&&now<n},all);
    assert.equal(new URL(tab.url()).searchParams.get('era'),'1990');assert.equal(await tab.locator('#eraName').textContent(),'1990年代');
    const nineties=await note();await tab.goto(base+'/movie-map.html?era=1990&place='+encodeURIComponent('東京'));await tab.waitForFunction(n=>parseInt(document.querySelector('#sheetNote').textContent)===n,nineties,{timeout:60000});
-   await tab.locator('#mapEra').selectOption('');await tab.waitForFunction(n=>parseInt(document.querySelector('#sheetNote').textContent)===n,all);
+   // Several decades add up, whichever is touched first; the list stays open until a touch elsewhere.
+   const shows=n=>tab.waitForFunction(n=>parseInt(document.querySelector('#sheetNote').textContent)===n,n);
+   await tab.goto(base+'/movie-map.html?era=1970&place='+encodeURIComponent('東京'));await tab.waitForFunction(()=>parseInt(document.querySelector('#sheetNote').textContent)>0,null,{timeout:60000});const seventies=await note();
+   await tab.locator('#mapEra').click();await tab.locator('[data-era="1990"]').click();await shows(nineties+seventies);assert.equal(await tab.locator('#eraName').textContent(),'1970・1990年代');
+   assert.equal(new URL(tab.url()).searchParams.get('era'),'1990-1970');await tab.locator('[data-era="1980"]').click();await tab.waitForFunction(()=>document.querySelector('#eraName').textContent==='1970〜1990年代');
+   await tab.locator('[data-era="1980"]').click();await shows(nineties+seventies);
+   await tab.locator('[data-era="1970"]').click();await shows(nineties);await tab.locator('[data-era=""]').click();await shows(all);assert.equal(new URL(tab.url()).searchParams.get('era'),null);
+   // On a short screen the last row lies over the films and can still be touched.
+   await tab.setViewportSize({width:375,height:600});for(const b of await tab.locator('#eraList button').all())assert.ok(await b.evaluate(n=>{const r=n.getBoundingClientRect();return r.bottom<=innerHeight&&n.scrollWidth<=n.clientWidth&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===n}),await b.textContent());
+   await tab.mouse.click(195,500);assert.equal(await tab.locator('#eraList').isVisible(),false);
    await own.close();
   }
   // From the globe down to a town about 100 pictures are fetched (170 once, when layers were swapped on the way).

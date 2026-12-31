@@ -105,30 +105,51 @@
     /* The places of the films the visitor has seen, each with those films, best known first. They shine gold on the map.
        Someone who has recorded nothing downloads nothing for this. */
     let gold = new Map();
-    /* 年代: the films of one decade only. The places of a decade come in a file of their own, read when it is chosen. */
+    /* 年代: the films of one or several decades. The places of a decade come in a file of their own, read when it is chosen. */
     const ERAS = [2020, 2010, 2000, 1990, 1980, 1970, 1960, 1950, 1940, 1930, 1920];
-    const eraName = era => (!era ? T('すべての年代') : era === 1920 ? (english ? '1920s and earlier' : '1920年代以前') : english ? `${era}s` : `${era}年代`);
+    const eraName = era => (era === 1920 ? (english ? '1920s and earlier' : '1920年代以前') : english ? `${era}s` : `${era}年代`);
+    /* 1990年代 / 1980〜1990年代 / 1930年代以前 / 1960・1990年代 / 3つの年代. The list is newest first. */
+    function erasName(eras) {
+      const first = eras.at(-1), last = eras[0], row = last - first === (eras.length - 1) * 10;
+      if (!eras.length) return T('すべての年代');
+      if (eras.length === 1) return eraName(last);
+      if (row && first === 1920) return english ? `${last}s and earlier` : `${last}年代以前`;
+      if (row) return english ? `${first}s–${last}s` : `${first}〜${last}年代`;
+      if (eras.length === 2 && first !== 1920) return english ? `${first}s, ${last}s` : `${first}・${last}年代`;
+      return english ? `${eras.length} decades` : `${eras.length}つの年代`;
+    }
     const eraFiles = new Map();
-    let eraRows = null, inEra = () => true, choosing = 0;
-    async function setEra(era) {
-      const turn = ++choosing;
-      $('#eraName').textContent = eraName(era); $('#mapEra').value = String(era || '');
+    // `wished` is what the buttons show at once; the map follows when the data is here.
+    let eraRows = null, inEra = () => true, choosing = 0, wished = [], applied = [];
+    function showEras(eras) {
+      wished = eras; $('#eraName').textContent = erasName(eras);
+      for (const b of doc.querySelectorAll('#eraList button')) b.setAttribute('aria-pressed', String(b.dataset.era ? eras.includes(Number(b.dataset.era)) : !eras.length));
+    }
+    async function setEras(list) {
+      const turn = ++choosing, all = ERAS.filter(era => list.includes(era)), eras = all.length === ERAS.length ? [] : all;
+      showEras(eras);
       let rows = null, within = () => true;
-      if (era) {
+      if (eras.length) {
         try {
-          const [d, f] = await Promise.all([once(eraFiles, era, () => stamped(`data/movie-map-eras/${era}.json`)), readFacts()]);
-          Object.assign(data.covers, d.covers);
-          rows = d.places.map(([index, count, first]) => ({ index, place: data.places[index], films: first, count })).sort((a, b) => b.count - a.count || a.index - b.index);
-          within = n => { const year = f.year(n); return year > 0 && (era === 1920 ? year < 1930 : year >= era && year < era + 10); };
+          const [f, ...files] = await Promise.all([readFacts(), ...eras.map(era => once(eraFiles, era, () => stamped(`data/movie-map-eras/${era}.json`)))]);
+          const by = new Map();
+          for (const d of files) {
+            Object.assign(data.covers, d.covers);
+            for (const [index, count, first] of d.places) { const row = by.get(index); if (row) { row.count += count; row.films = [...row.films, ...first]; } else by.set(index, { index, place: data.places[index], films: first, count }); }
+          }
+          rows = [...by.values()].sort((a, b) => b.count - a.count || a.index - b.index);
+          // Several decades together: the best-known films first, whatever decade they are from.
+          if (files.length > 1) for (const row of rows) row.films = [...row.films].sort((a, b) => a - b).slice(0, 12);
+          within = n => { const year = f.year(n); return year > 0 && eras.includes(Math.max(1920, Math.floor(year / 10) * 10)); };
         } catch {
-          if (turn === choosing) { $('#eraName').textContent = eraName(state.era); $('#mapEra').value = String(state.era || ''); }
+          if (turn === choosing) showEras(applied);
           return;
         }
       }
       if (turn !== choosing) return;
-      state.era = era; eraRows = rows; inEra = within; stripKey = '';
-      main.classList.toggle('hasEra', !!era);
-      const u = new URL(root.location.href); if (era) u.searchParams.set('era', era); else u.searchParams.delete('era'); root.history.replaceState(null, '', u);
+      applied = eras; state.era = eras.length > 0; eraRows = rows; inEra = within; stripKey = '';
+      main.classList.toggle('hasEra', state.era);
+      const u = new URL(root.location.href); if (eras.length) u.searchParams.set('era', eras.join('-')); else u.searchParams.delete('era'); root.history.replaceState(null, '', u);
       await Promise.all([readGold(), state.kind === 'all' ? null : readSaved()]).catch(() => {});
       if (turn !== choosing) return;
       if (state.film !== null) { refresh(); return; }
@@ -735,7 +756,7 @@ const hand = handAt(s);
     }
     async function openPlace(index, move = true) {
       // A search may lead to a town without films of the chosen decade: it then opens with all of them.
-      if (state.era && state.kind === 'all' && state.film === null && !state.rows.some(r => r.index === index)) await setEra(0);
+      if (state.era && state.kind === 'all' && state.film === null && !state.rows.some(r => r.index === index)) await setEras([]);
       const place = data.places[index], name = placeName(place), title = english ? `Films set in ${name}` : `${name}が舞台の映画`;
       selected = index; state.place = index; stripKey = ''; queue(); neighbours(index);
       const own = state.kind !== 'all' || state.film !== null ? state.rows.find(r => r.index === index)?.films : null;
@@ -829,8 +850,17 @@ const hand = handAt(s);
       $('#mapFind').addEventListener('submit', e => { e.preventDefault(); $('#mapHits button')?.click(); });
       $('#mapHits').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(b.dataset.kind, Number(b.dataset.index)); });
       $('#mapClear').addEventListener('click', () => { turn++; input.value = ''; $('#mapClear').hidden = true; hits([]); close(); });
-      $('#mapEra').innerHTML = [0, ...ERAS].map(era => `<option value="${era || ''}">${E(eraName(era))}</option>`).join('');
-      $('#mapEra').addEventListener('change', e => setEra(Number(e.target.value) || 0));
+      const eraButton = $('#mapEra'), eraList = $('#eraList'), unfold = on => { eraList.hidden = !on; eraButton.setAttribute('aria-expanded', String(on)); };
+      eraList.innerHTML = [0, ...ERAS].map(era => `<button type="button" data-era="${era || ''}">${E(era ? eraName(era) : T('すべて'))}</button>`).join('');
+      showEras([]);
+      eraButton.addEventListener('click', () => unfold(eraList.hidden));
+      eraList.addEventListener('click', e => {
+        const b = e.target.closest('button'), era = Number(b?.dataset.era);
+        if (b) setEras(!era ? [] : wished.includes(era) ? wished.filter(x => x !== era) : [...wished, era]);
+      });
+      // The list stays open for the next choice; a touch anywhere else or Escape puts it away.
+      doc.addEventListener('pointerdown', e => { if (!eraList.hidden && !e.target.closest('.mapEra')) unfold(false); }, true);
+      doc.addEventListener('keydown', e => { if (e.key === 'Escape' && !eraList.hidden) { unfold(false); eraButton.focus(); } });
       $('#mapKinds').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setKind(b.dataset.kind); });
       $('#sheetNear').addEventListener('click', e => { const b = e.target.closest('button'); if (b) openPlace(Number(b.dataset.near)); });
       $('#sheetClose').addEventListener('click', shut);
@@ -915,8 +945,8 @@ const hand = handAt(s);
     }
     /* Links to one film or place: /movie-map?film=<TMDB id>, /movie-map?place=<name>. */
     async function openWanted() {
-      const wanted = new URL(root.location.href).searchParams, era = Number(wanted.get('era'));
-      if (ERAS.includes(era)) await setEra(era);
+      const wanted = new URL(root.location.href).searchParams, eras = (wanted.get('era') || '').split('-').map(Number).filter(era => ERAS.includes(era));
+      if (eras.length) await setEras(eras);
       const film = Number(wanted.get('film')), place = wanted.get('place');
       if (film) {
         let n; try { n = await findFilm(film); } catch { return false; }

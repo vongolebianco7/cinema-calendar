@@ -23,9 +23,6 @@ on:
       terrain:
         description: 'Only build the sharper ground: "all", or names of places separated by commas for a trial'
         required: false
-      close:
-        description: 'Only build the closest ground: "all", or names of places for a trial'
-        required: false
       settings_run:
         description: 'Run id whose collected settings are used again instead of asking Wikipedia'
         required: false
@@ -116,7 +113,7 @@ jobs:
           done
           exit 1
   terrain:
-    if: inputs.terrain || inputs.cities || inputs.close
+    if: inputs.terrain || inputs.cities
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
@@ -128,7 +125,6 @@ jobs:
         env:
           PLACES: ${{ inputs.terrain }}
           CITIES: ${{ inputs.cities }}
-          CLOSE: ${{ inputs.close }}
           GDAL_DISABLE_READDIR_ON_OPEN: EMPTY_DIR
           GDAL_HTTP_MAX_RETRY: '5'
           GDAL_CACHEMAX: '256'
@@ -137,21 +133,14 @@ jobs:
         run: |
           python scripts/check_sources.py
           pip install numpy pillow opencv-python-headless rasterio
-          if [ -n "$CLOSE" ]; then
-            if [ "$CLOSE" = all ]; then CLOSE=; fi
-            python scripts/build_close_tiles.py --only "$CLOSE"
-            exit 0
-          fi
           if [ -n "$CITIES" ]; then
             if [ "$CITIES" = all ]; then CITIES=; fi
             if [ ! -f assets/map/globe/cities.json ]; then python scripts/paint_cities.py --only "$CITIES"; fi
             python scripts/clear_sea.py --only "$CITIES"
             exit 0
           fi
-          mkdir "$RUNNER_TEMP/marble" && cd "$RUNNER_TEMP/marble"
-          npm pack @freetiler/nasa-bluemarble@1.0.17 --ignore-scripts && tar xzf ./*.tgz && cd -
           if [ "$PLACES" = all ]; then PLACES=; fi
-          python scripts/build_terrain_tiles.py "$RUNNER_TEMP/marble/package/tiles" --only "$PLACES"
+          python scripts/build_terrain_tiles.py --only "$PLACES"
       - name: Commit the pictures to the selected branch
         run: |
           git config user.name 'github-actions[bot]'
@@ -165,7 +154,7 @@ jobs:
           done
           exit 1
   build:
-    if: github.event_name != 'schedule' && !inputs.services_only && !inputs.mentions_only && !inputs.adult_only && !inputs.terrain && !inputs.cities && !inputs.close
+    if: github.event_name != 'schedule' && !inputs.services_only && !inputs.mentions_only && !inputs.adult_only && !inputs.terrain && !inputs.cities
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:

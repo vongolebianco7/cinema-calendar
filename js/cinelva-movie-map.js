@@ -184,17 +184,19 @@
     const empty = { type: 'FeatureCollection', features: [] };
     /* One bright map in both themes and at every distance: NASA's Blue Marble with mountains and the sea floor.
        The finest level exists only around places on the map; elsewhere the level above it stays on screen. */
-    const TILES = 'assets/map/globe/', EDITION = '7', WHOLE = '8';
+    const TILES = 'assets/map/globe/', EDITION = '9', WHOLE = '8';
     const lists = {};
-    /* The ground is one layer with one set of pictures. Levels 0 to 5 cover the world, 6 to 8 only the surroundings of the places, 9 (twice as many dots) the towns themselves:
+    /* The ground is one layer with one set of pictures. Levels 0 to 5 cover the world, 6 and 7 only the surroundings of the places, 9 the towns
+       themselves. Levels 7 and 9 have twice as many dots, so there is no 8:
        where a finer picture is missing the request fails, and the library goes on showing the coarser one it already has. */
     const missing = new Error('no finer picture here');
     function serveGround() {
       lib.addProtocol('ground', async ({ url }, abort) => {
         const tile = url.slice('ground://'.length), level = Number(tile[0]);
+        if (level === 8) throw missing;
         if (level > 5) {
-          // near.json lists level 6 as x/y, the others name the level too.
-          const file = level === 6 ? 'near' : level === 9 ? 'close' : 'fine', list = lists[file] ||= json(`${TILES}${file}.json?v=20270101close`).then(all => new Set(all)).catch(e => { lists[file] = null; throw e; });
+          // near.json lists level 6 as x/y, fine.json the others as z/x/y.
+          const file = level === 6 ? 'near' : 'fine', list = lists[file] ||= json(`${TILES}${file}.json?v=20270101`).then(all => new Set(all)).catch(e => { lists[file] = null; throw e; });
           if (!(await list).has(level === 6 ? tile.slice(2) : tile)) throw missing;
         }
         const r = await fetch(at(level > 5 ? `${TILES}${tile}.webp?v=${EDITION}` : `${TILES}${tile}.webp?v=${WHOLE}`), { signal: abort.signal });
@@ -900,7 +902,8 @@ const hand = handAt(s);
       // The library's own rule for a map seen from straight above, coarser towards the edge of the globe, plus what the far north lacks.
       m.getSource('ground').calculateTileZoom = (wanted, across, down, middle) => {
         const lost = -Math.log2(Math.cos(Math.min(85.05, Math.abs(m.getCenter().lat)) * Math.PI / 180));
-        return wanted + Math.log2(middle / Math.hypot(across, down)) + (2.3 - Math.max(0, Math.min(2, lost - 0.8))) * Math.log2(Math.cos(Math.atan(across / down))) + Math.max(0, 1.25 * lost - 0.6);
+        const level = wanted + Math.log2(middle / Math.hypot(across, down)) + (2.3 - Math.max(0, Math.min(2, lost - 0.8))) * Math.log2(Math.cos(Math.atan(across / down))) + Math.max(0, 1.25 * lost - 0.6);
+        return level >= 7.5 && level < 8.5 ? 7 : level;
       };
       return m;
     }

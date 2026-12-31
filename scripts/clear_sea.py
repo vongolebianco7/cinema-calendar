@@ -5,7 +5,7 @@ WorldCover map of 2021 (CC BY 4.0) knows better: a green dot that it calls water
 water around it.
 
 Usage: python scripts/clear_sea.py [--only ロンドン]
-Works on the finished pictures, levels 5 to 8; running it again changes nothing more. Needs the packages of paint_cities.py.
+Works on the finished pictures, levels 5 and 6; running it again changes nothing more. Needs the packages of paint_cities.py.
 """
 import argparse
 import concurrent.futures
@@ -87,7 +87,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--only', default='')
     only = set(filter(None, parser.parse_args().only.split(',')))
-    pictures = [(int(p.parts[-3]), int(p.parts[-2]), int(p.stem)) for z in (5, 6, 7, 8) for p in (OUT / str(z)).rglob('*.webp')]
+    pictures = [(int(p.parts[-3]), int(p.parts[-2]), int(p.stem)) for z in (5, 6) for p in (OUT / str(z)).rglob('*.webp')]
     if only:
         spots = [p for p in json.loads((ROOT / 'data/movie-map.json').read_text(encoding='utf-8'))['places'] if p[0] in only]
         at = lambda p, z: ((p[3] + 180) / 360 * (1 << z), (1 - math.asinh(math.tan(math.radians(p[2]))) / math.pi) / 2 * (1 << z))

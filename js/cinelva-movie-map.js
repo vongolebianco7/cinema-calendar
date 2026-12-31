@@ -80,7 +80,7 @@
       try { const r = await fetch(at(path), { signal: stop.signal }); if (!r.ok) throw new Error(path + ' ' + r.status); return await r.json(); } finally { clearTimeout(timer); }
     };
     /* Films come in small files ordered by popularity. A place brings its first films along in a file of its own. */
-    const parts = new Map(), towns = new Map(), stamped = path => json(`${path}?v=${encodeURIComponent(data.generated_at)}`);
+    const parts = new Map(), towns = new Map(), stamped = (path, more = '') => json(`${path}?v=${encodeURIComponent(data.generated_at)}${more}`), HANDS = '&hand=5'; // these files stay in the cache for a year
     const once = (store, key, read) => { if (!store.has(key)) store.set(key, read().catch(e => { store.delete(key); throw e; })); return store.get(key); };
     const loadPart = k => once(parts, k, () => stamped(`data/movie-map-films/${k}.json`).then(d => d.films.forEach((f, i) => { films[k * data.part + i] = f; })));
     const loadPlace = index => once(towns, index, () => stamped(`data/movie-map-places/${index}.json`).then(d => { for (const [n, ...f] of d.films) films[n] = f; return d.order; }));
@@ -131,7 +131,7 @@
       let rows = null, within = () => true;
       if (eras.length) {
         try {
-          const [f, ...files] = await Promise.all([readFacts(), ...eras.map(era => once(eraFiles, era, () => stamped(`data/movie-map-eras/${era}.json`)))]);
+          const [f, ...files] = await Promise.all([readFacts(), ...eras.map(era => once(eraFiles, era, () => stamped(`data/movie-map-eras/${era}.json`, HANDS)))]);
           const by = new Map();
           for (const d of files) {
             Object.assign(data.covers, d.covers);
@@ -275,17 +275,24 @@
     /* A full hand spreads over the same angle whatever its size, so that a few cards do not look like a slipped pile. */
     const turnOf = hand => Math.min(13, (hand.chosen ? 60 : 44) / (hand.cards.length - 1)) * Math.PI / 180;
     const hands = new Map();
+    let dealt = false; // whether the posters of all towns are here
+    /* A hand is held up once its posters are known and then keeps its cards: it must not grow while one looks at it. */
     function deal(row) {
       const chosen = row.index === selected, most = chosen ? 7 : 5, own = new Set(gold.get(row.index) || []), found = new Map();
       if (state.film !== null || !chosen && nearness() < CLOSE) { hands.delete(row.index); return; }
+      const old = hands.get(row.index), key = own.size + '|' + row.films.join();
+      if (old && old.chosen === chosen && old.key === key && old.whole) return;
+      let whole = true;
       for (const n of [...own, ...row.films, ...row.more || []]) {
+        if (!films[n] && !(n in data.covers)) whole = false;
         const path = films[n]?.[3] || data.covers[n];
         if (path && !found.has(n)) found.set(n, { n, path, own: own.has(n) });
         if (found.size === most) break;
       }
-      const old = hands.get(row.index);
-      if (found.size < 2) hands.delete(row.index);
-      else hands.set(row.index, { cards: [...found.values()].reverse(), chosen, up: old && old.chosen === chosen ? old.up : performance.now() });
+      // The chosen town keeps the cards it held until the larger hand is complete.
+      if (!whole && old && old.key === key) return;
+      if (found.size < 2 || !whole && !dealt) hands.delete(row.index);
+      else hands.set(row.index, { cards: [...found.values()].reverse(), chosen, key, whole, up: old && old.chosen === chosen ? old.up : performance.now() });
     }
     const handAt = s => (s.country ? null : hands.get(s.row.index));
     /* A low town gets the full hand; near the top of a short screen the hand is smaller, so that it stays clear of the search box. */
@@ -490,7 +497,7 @@ const hand = handAt(s);
       main.classList.toggle('isFar', map.getZoom() < 4.6);
       const now = measure(), widthOf = text => Math.min(150, [...text].reduce((n, ch) => n + (ch.charCodeAt(0) > 255 ? 13 : 7.5), 0)) / 2 + 6, wideName = s => widthOf(captionOf(s.row, now.zoom));
       const front = rows => { const at = rows.findIndex(s => s.row.index === selected); if (at > 0) rows.unshift(...rows.splice(at, 1)); return rows; };
-      const controls = [0, -999, wide.matches ? 424 : now.w, wide.matches ? 160 : 60], era = [0, 0, wide.matches ? 0 : 116, 98], floor = now.h - covered();
+      const controls = [0, -999, wide.matches ? 424 : now.w, wide.matches ? 160 : 60], era = [0, 0, wide.matches ? 0 : 116, 98], foot = $('#mapList').hidden ? [0, 0, 0, 0] : [now.w / 2 - 64, now.h - 72, now.w / 2 + 64, now.h], floor = now.h - covered();
       // Signs first, for the fullest towns with room around them; then names for as many of the others as fit.
       const least = state.film !== null || state.kind !== 'all' ? 1 : now.zoom < 3 ? (state.era ? 4 : 12) : now.zoom < 5 ? (state.era ? 2 : 4) : 1;
       // Only the best-known towns in view compete for a poster; preparing a hand for hundreds would hold up the movement.
@@ -502,7 +509,7 @@ const hand = handAt(s);
       // A poster stands whole on the screen and on the face of the globe, never out in space.
       const taken = new Set(), once1 = s => { if (!isAbroad(now.zoom) || s.row.index === selected) return true; const land = landOf(s.row); if (land >= 0 && taken.has(land)) return false; taken.add(land); return true; };
       const whole = board.filter(s => s.row.index === selected || state.film !== null || s.box[0] > -4 && s.box[2] < now.w + 4 && s.away < now.g.reach * 0.66).filter(once1);
-      const chosen = whole.filter(s => s.row.index === selected), raised = [...chosen, ...declutter(whole.filter(s => !chosen.includes(s)), state.film !== null ? 40 : wide.matches ? 14 : selected === null ? 6 : 4, [controls, era, ...chosen.map(s => s.box)])], up = new Set(raised.map(s => s.row.index)), used = new Set();
+      const chosen = whole.filter(s => s.row.index === selected), raised = [...chosen, ...declutter(whole.filter(s => !chosen.includes(s)), state.film !== null ? 40 : wide.matches ? 14 : selected === null ? 6 : 4, [controls, era, foot, ...chosen.map(s => s.box)])], up = new Set(raised.map(s => s.row.index)), used = new Set();
       for (const index of [...signs.keys()]) if (!up.has(index)) signs.delete(index);
       for (const { row } of raised) {
         const covers = coversOf(row), old = signs.get(row.index), path = old && covers.includes(old.path) ? old.path : covers.find(c => !used.has(c)) || covers[0];
@@ -520,10 +527,10 @@ const hand = handAt(s);
           const [x, y] = now.eye.project(v, face), half = widthOf(landName(land)) * 0.9 + 6;
           return now.c.y + y > floor - 12 || now.c.x + x < half || now.c.x + x > now.w - half ? [] : [{ x: now.c.x + x, y: now.c.y + y, half, v, land }];
         });
-        abroad = declutter(free, wide.matches ? 16 : 7, [controls, era, ...raised.map(s => s.box)]);
+        abroad = declutter(free, wide.matches ? 16 : 7, [controls, era, foot, ...raised.map(s => s.box)]);
       }
       const rest = isAbroad(now.zoom) ? [] : front(now.list.filter(s => labelAt(s).y < floor - 12 && !up.has(s.row.index) && (now.zoom > 4 || s.away < 55 || s.row.index === selected) && (s.row.index === selected || state.film !== null || state.kind !== 'all' || (s.country ? now.zoom > 3.2 : s.row.count >= (now.zoom < 4.5 ? 40 : now.zoom < 6.5 ? 5 : 1)))).map(s => ({ ...labelAt(s), half: wideName(s) + 6, row: s.row })).filter(s => s.row.index === selected || s.x - s.half > -4 && s.x + s.half < now.w + 4));
-      named = new Set([...up, ...declutter(rest, wide.matches ? 12 : 4, [controls, era, ...raised.map(s => s.box)]).map(s => s.row.index)]);
+      named = new Set([...up, ...declutter(rest, wide.matches ? 12 : 4, [controls, era, foot, ...raised.map(s => s.box)]).map(s => s.row.index)]);
       for (const [index, button] of pins) if (!named.has(index)) { button.remove(); pins.delete(index); }
       for (const s of now.list) if (named.has(s.row.index)) buttonFor(s);
       animate();
@@ -568,8 +575,8 @@ const hand = handAt(s);
 
     /* ---------- 一覧 ---------- */
     /* The strip closes with × or a swipe down and stays closed while the globe turns; a town, a search or the button at the foot
-       brings it back. */
-    let open = true;
+       brings it back. The page starts with the globe alone. */
+    let open = false;
     function hideList() {
       if (!map || !open) return;
       open = false; stripKey = '';
@@ -616,9 +623,10 @@ const hand = handAt(s);
       box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
       box.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
     }
-    function showList() {
+    async function showList() {
       if (state.film !== null) { openFilm(state.film); return; }
-      open = true; stripKey = ''; browse();
+      open = true; stripKey = ''; await browse();
+      if (open && state.place === null && state.film === null) resettle();
     }
     function sheet(title, note, html) {
       const box = $('#mapSheet');
@@ -897,7 +905,7 @@ const hand = handAt(s);
       m.touchZoomRotate.disableRotation(); m.keyboard.disableRotation();
       // Missing finer pictures are expected; anything else is still worth a line in the console.
       m.on('error', e => { if (e.error?.message !== missing.message) console.warn('Map:', e.error); });
-      m.setPadding({ top: wide.matches ? 0 : 120, left: 0, right: 0, bottom: footing() });
+      m.setPadding({ top: wide.matches ? 0 : 120, left: 0, right: 0, bottom: /[?&](film|place)=/.test(root.location.search) ? footing() : 0 });
       try { await new Promise((resolve, reject) => { m.once('style.load', resolve); setTimeout(() => reject(new Error('map timeout')), 20000); }); } catch (error) { m.remove(); throw error; }
       // The library's own rule for a map seen from straight above, coarser towards the edge of the globe, plus what the far north lacks.
       m.getSource('ground').calculateTileZoom = (wanted, across, down, middle) => {
@@ -938,10 +946,10 @@ const hand = handAt(s);
       draw(); main.dataset.ready = 'true';
       const wanted = await openWanted();
       arriving = false;
-      if (!wanted) { await browse(); if (Math.abs(map.getPadding().bottom - covered()) > 4) map.jumpTo({ padding: padding() }); }
+      if (!wanted) { $('#mapList').hidden = open; await browse(); if (Math.abs(map.getPadding().bottom - covered()) > 4) map.jumpTo({ padding: padding() }); }
       // The posters of the smaller towns can wait until the globe stands.
       const later = f => (root.requestIdleCallback ? root.requestIdleCallback(() => f(), { timeout: 2500 }) : setTimeout(f, 600));
-      later(() => stamped('data/movie-map-covers.json').then(all => { Object.assign(data.covers, all); queue(); }).catch(() => {}).then(ready));
+      later(() => stamped('data/movie-map-covers.json', HANDS).then(all => { Object.assign(data.covers, all); }).catch(() => {}).then(() => { dealt = true; queue(); ready(); }));
       later(servicesRead);
       later(() => readGold().catch(() => {}));
       readLands().catch(() => {});

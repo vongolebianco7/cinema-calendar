@@ -185,3 +185,7 @@ html body .eraList button:not(#_){min-height:44px;margin:0;padding:0 4px;border:
 html body .eraList button[aria-pressed="true"]:not(#_){background:var(--text)!important;color:var(--bg)!important;font-weight:600}
 .mapTop:has(.mapFind input:focus) .mapEra,.mapTop:has(.mapClear:not([hidden])) .mapEra{display:none}
 .mapTop:has(.eraList:not([hidden])){z-index:9}
+/* The chosen filter is filled, as on the other screens. The clear edge keeps the button 44px high for the finger. */
+html body .mapKinds button:not(#_),html body .mapKinds button[aria-pressed="true"]:not(#_),html body .isFar .mapKinds button[aria-pressed="true"]:not(#_){border:4px solid transparent!important;background-clip:padding-box!important}
+html body .mapKinds button[aria-pressed="true"]:not(#_),html body .isFar .mapKinds button[aria-pressed="true"]:not(#_){background-color:var(--text)!important;color:var(--bg)!important}
+html body .hasEra .mapEra>button:not(#_){background:var(--text)!important;color:var(--bg)!important}

@@ -78,7 +78,7 @@ test('search finds places and films, exact names first',()=>{
 });
 test('the first screen stays light, and its signs have their posters',()=>{
  assert.ok(fs.statSync('data/movie-map.json').size<300000);
- const covers=read('movie-map-covers');for(const p of map.places)for(const n of p[6].slice(0,2))assert.equal(covers[n],films[n][3]);
+ const covers=read('movie-map-covers');for(const p of map.places)for(const n of p[6].slice(0,5))assert.equal(covers[n],films[n][3]);
  for(const [n,path] of Object.entries(map.covers))assert.equal(path,films[n][3]);
 });
 test('the plain-number camera puts towns where they belong',()=>{

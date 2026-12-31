@@ -28,6 +28,10 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
    const [blue,land]=await page.evaluate(async data=>{const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();const c=document.createElement('canvas');c.width=image.width;c.height=image.height;const g=c.getContext('2d');g.drawImage(image,0,0);const d=g.getImageData(0,0,c.width,c.height).data;let n=0,m=0;for(let i=0;i<d.length;i+=4){if(d[i+2]>d[i]+40)n++;if(d[i+1]>d[i+2]+25&&d[i]>d[i+2]+10)m++}return [n/(d.length/4),m/(d.length/4)]},shot);
    console.log(name,'blue share',blue.toFixed(3),'land share',land.toFixed(3));
    assert.ok(blue>.1,'the globe is on screen, blue share '+blue);assert.ok(land>.02,'the photo of the land is on screen, share '+land);
+   // The page starts with the globe alone; the list comes when asked for.
+   assert.equal(await page.locator('#mapSheet').isVisible(),false,'the list is closed at first');
+   assert.notEqual(...await page.locator('#mapKinds button').evaluateAll(all=>all.slice(0,2).map(b=>getComputedStyle(b).backgroundColor)),'the chosen filter is filled');
+   await page.locator('#mapList').click();await page.locator('.filmPlaces').first().waitFor();
    assert.match(await page.locator('#sheetName').innerText(),/舞台の映画/);assert.match(await page.locator('.filmPlaces').first().getAttribute('aria-label'),/^舞台 /);
    const pin=page.locator('.mapPin[aria-label^="東京 "]');await pin.waitFor();await pin.press('Enter');
    assert.equal(await page.locator('#sheetName').innerText(),'東京が舞台の映画');
@@ -148,7 +152,7 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   {
    const own=await browser.newContext({viewport:{width:390,height:664},reducedMotion:'reduce'}),tab=await own.newPage();let pictures=0;
    await own.route(u=>!u.href.startsWith(base),r=>r.abort());tab.on('request',r=>{if(/globe\/\d/.test(r.url()))pictures++});
-   await tab.goto(base+'/movie-map.html');await tab.locator('.mapFilm').first().waitFor({timeout:60000});await tab.locator('#sheetClose').click();await tab.waitForTimeout(800);
+   await tab.goto(base+'/movie-map.html');await tab.locator('#movieMap[data-ready]').waitFor({timeout:60000});await tab.waitForTimeout(2500);
    await tab.mouse.move(195,300);for(let i=0;i<40;i++){await tab.mouse.wheel(0,-70);await tab.waitForTimeout(40)}await tab.waitForTimeout(2000);
    assert.ok(pictures>10&&pictures<130,pictures+' pictures');await own.close();
   }
@@ -156,7 +160,7 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   for(const order of ['score','new'])for(const place of ['','?place='+encodeURIComponent('ワルシャワ')]){
    const own=await browser.newContext({viewport:{width:390,height:664},reducedMotion:'reduce'}),tab=await own.newPage();
    await own.addInitScript(key=>localStorage.setItem('cinelva.mapSort',key),order);await own.route(u=>!u.href.startsWith(base),r=>r.abort());
-   await tab.goto(base+'/movie-map.html'+place);await tab.locator('.mapFilm').first().waitFor({timeout:30000});await tab.locator('.mapFilm .filmServices > *').first().waitFor({timeout:30000});
+   await tab.goto(base+'/movie-map.html'+place);if(!place)await tab.locator('#mapList').click({timeout:60000});await tab.locator('.mapFilm').first().waitFor({timeout:30000});await tab.locator('.mapFilm .filmServices > *').first().waitFor({timeout:30000});
    await own.close();
   }
   assert.deepEqual(errors,[]);

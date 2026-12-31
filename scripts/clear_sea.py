@@ -1,8 +1,8 @@
 """Clears the green patches out of the sea on the globe of the settings map.
 
 Shallow and muddy water is green in the Blue Marble, and where the satellite pictures end offshore it was taken for land. The ESA
-WorldCover map of 2021 (CC BY 4.0) has no data out there, but covers every coast: a green dot without data is water and takes the
-colour of the sea around it.
+WorldCover map of 2021 (CC BY 4.0) knows better: a green dot that it calls water, or has no data for off a coast, takes the colour of the
+water around it.
 
 Usage: python scripts/clear_sea.py [--only ロンドン]
 Works on the finished pictures, levels 5 to 8; running it again changes nothing more. Needs the packages of paint_cities.py.
@@ -21,15 +21,17 @@ from PIL import Image
 
 from paint_cities import BUCKET, FINE, OUT, QUALITY, ROOT, corners, maps, squares
 
+WATER = 80  # class of the map
+
 
 def fetch(job):
-    """Where one map has no data, read from the small copies inside the file."""
+    """Where one map says water or nothing, read from the small copies inside the file."""
     import rasterio
     key, path = job
     for attempt in range(4):
         try:
             with rasterio.open('/vsicurl/' + BUCKET + key) as src:
-                blank = (src.read(1, out_shape=(FINE, FINE), resampling=rasterio.enums.Resampling.nearest, masked=False) == 0)
+                blank = np.isin(src.read(1, out_shape=(FINE, FINE), resampling=rasterio.enums.Resampling.nearest), (0, WATER))
             break
         except rasterio.errors.RasterioIOError:
             if attempt == 3:

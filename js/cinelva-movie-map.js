@@ -128,13 +128,14 @@
        The finest level exists only around places on the map; elsewhere the level above it stays on screen. */
     const TILES = 'assets/map/globe/', EDITION = '6';
     const CLEAR = Uint8Array.from(root.atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4XmNgYGBgAAAABQABGWkDzwAAAABJRU5ErkJggg=='), c => c.charCodeAt(0));
-    let nearList = null;
+    const lists = {};
     function serveNear() {
       lib.addProtocol('near', async ({ url }, abort) => {
         const tile = url.slice('near://'.length);
-        nearList ||= json(`${TILES}near.json?v=20261230`).then(list => new Set(list)).catch(e => { nearList = null; throw e; });
-        if (!(await nearList).has(tile)) return { data: CLEAR.slice().buffer };
-        const r = await fetch(at(`${TILES}6/${tile}.webp?v=${EDITION}`), { signal: abort.signal });
+        // near.json lists level 6 as x/y, fine.json levels 7 and 8 as z/x/y.
+        const file = tile.startsWith('6/') ? 'near' : 'fine', list = lists[file] ||= json(`${TILES}${file}.json?v=20261230b`).then(all => new Set(all)).catch(e => { lists[file] = null; throw e; });
+        if (!(await list).has(file === 'near' ? tile.slice(2) : tile)) return { data: CLEAR.slice().buffer };
+        const r = await fetch(at(`${TILES}${tile}.webp?v=${EDITION}`), { signal: abort.signal });
         if (!r.ok) throw new Error('tile ' + r.status);
         return { data: await r.arrayBuffer() };
       });
@@ -143,13 +144,17 @@
        Borders appear only once the view is close enough to tell countries apart. */
     function style() {
       const lines = () => ({ type: 'geojson', data: empty, tolerance: 0.5 }), fade = { 'raster-fade-duration': 200 };
+      // Satellite pictures around the places; asked for a little early, so that a town is sharp when the camera arrives.
+      const fine = z => ({ type: 'raster', tiles: ['near://{z}/{x}/{y}'], tileSize: 192, minzoom: z, maxzoom: z });
       return { version: 8, projection: { type: 'globe' },
-        sources: { photo: { type: 'raster', tiles: [at(TILES) + `{z}/{x}/{y}.webp?v=${EDITION}`], tileSize: 256, maxzoom: 5 }, near: { type: 'raster', tiles: ['near://{x}/{y}'], tileSize: 256, minzoom: 6, maxzoom: 6 },
+        sources: { photo: { type: 'raster', tiles: [at(TILES) + `{z}/{x}/{y}.webp?v=${EDITION}`], tileSize: 256, maxzoom: 5 }, near: { type: 'raster', tiles: ['near://{z}/{x}/{y}'], tileSize: 256, minzoom: 6, maxzoom: 6 }, fine7: fine(7), fine8: fine(8),
           borders: lines(), states: lines() },
         layers: [
           { id: 'sea', type: 'background', paint: { 'background-color': '#2f74b5' } },
           { id: 'photo', type: 'raster', source: 'photo', paint: fade },
           { id: 'near', type: 'raster', source: 'near', minzoom: 5, paint: fade },
+          { id: 'fine7', type: 'raster', source: 'fine7', minzoom: 5.4, paint: fade },
+          { id: 'fine8', type: 'raster', source: 'fine8', minzoom: 6.4, paint: fade },
           { id: 'states', type: 'line', source: 'states', minzoom: 4.4, paint: { 'line-color': '#ffffff', 'line-opacity': 0.22, 'line-width': 0.6 } },
           { id: 'borders', type: 'line', source: 'borders', minzoom: 2.6, paint: { 'line-color': '#ffffff', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 2.6, 0, 3.2, 0.3, 5, 0.5], 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.4, 6, 1] } },
         ] };
@@ -207,48 +212,50 @@
     /* A town where one has seen a film shows that film. */
     const coversOf = row => [...(state.film === null && gold.get(row.index) || []).slice(0, 3), ...row.films.slice(0, 8)].map(n => films[n]?.[3] || data.covers[n]).filter(Boolean);
     const POLE = 6;
-    /* The chosen town holds the posters of its films like a hand of cards: best known on top at the right, films one has seen first of all. */
-    const CARDS = 9, TURN = 10 * Math.PI / 180, CARD = { w: 62, h: 93, reach: 44, grip: 8 };
-    let hand = [], handOf = null, dealt = 0;
-    function deal() {
-      const row = selected === null || state.film !== null ? null : state.rows.find(r => r.index === selected);
-      if (handOf !== (row ? selected : null)) { handOf = row ? selected : null; dealt = performance.now(); }
-      const own = new Set(row && gold.get(row.index) || []), found = new Map();
-      for (const n of row ? [...own, ...row.films, ...row.more || []] : []) {
+    /* Close up a town holds the posters of its films like a hand of cards: best known on top at the right, films one has seen first of all.
+       The chosen town has the largest hand; from afar, where there is no room, a town shows a single poster. */
+    const TURN = 10 * Math.PI / 180, CARD = { w: 62, h: 93, reach: 44, grip: 8 }, CLOSE = 4.6;
+    const hands = new Map();
+    function deal(row) {
+      const chosen = row.index === selected, most = chosen ? 9 : 6, own = new Set(gold.get(row.index) || []), found = new Map();
+      if (state.film !== null || !chosen && map.getZoom() < CLOSE) { hands.delete(row.index); return; }
+      for (const n of [...own, ...row.films, ...row.more || []]) {
         const path = films[n]?.[3] || data.covers[n];
         if (path && !found.has(n)) found.set(n, { n, path, own: own.has(n) });
-        if (found.size === CARDS) break;
+        if (found.size === most) break;
       }
-      hand = [...found.values()].reverse();
+      const old = hands.get(row.index);
+      if (found.size < 2) hands.delete(row.index);
+      else hands.set(row.index, { cards: [...found.values()].reverse(), chosen, up: old && old.chosen === chosen ? old.up : performance.now() });
     }
-    const holds = s => s.row.index === selected && !s.country && hand.length > 1;
+    const handAt = s => (s.country ? null : hands.get(s.row.index));
     /* A low town gets the full hand; near the top of a short screen the hand is smaller, so that it stays clear of the search box. */
-    const handSize = s => (wide.matches ? 1.15 : 1) * Math.max(0.6, Math.min(1, (s.by - 60) / 129));
-    const cardTurn = k => (k - (hand.length - 1) / 2) * TURN * (calm ? 1 : 1 - (1 - Math.min(1, (performance.now() - dealt) / 380)) ** 3);
-    function handBox(s) {
-      const z = handSize(s), far = cardTurn(hand.length - 1), side = (CARD.reach + CARD.h) * Math.sin(far) + CARD.w / 2 * Math.cos(far);
+    const handSize = s => (wide.matches ? 1.15 : 1) * (s.row.index === selected ? Math.max(0.6, Math.min(1, (s.by - 60) / 129)) : 0.68);
+    const cardTurn = (hand, k) => (k - (hand.cards.length - 1) / 2) * TURN * (calm ? 1 : 1 - (1 - Math.min(1, (performance.now() - hand.up) / 380)) ** 3);
+    function handBox(s, hand) {
+      const z = handSize(s), far = (hand.cards.length - 1) / 2 * TURN, side = (CARD.reach + CARD.h) * Math.sin(far) + CARD.w / 2 * Math.cos(far);
       return [s.bx - side * z, s.by - (CARD.reach + CARD.h - CARD.grip) * z - 4, s.bx + side * z, s.by + 24];
     }
     /* The film whose card lies under the finger; the cards further right lie on top. */
-    function cardUnder(s, x, y) {
+    function cardUnder(s, hand, x, y) {
       const z = handSize(s), dx = (x - s.bx) / z, dy = (y - s.by) / z - CARD.grip;
-      for (let k = hand.length - 1; k >= 0; k--) {
-        const a = cardTurn(k), across = dx * Math.cos(a) + dy * Math.sin(a), up = dx * Math.sin(a) - dy * Math.cos(a);
-        if (Math.abs(across) <= CARD.w / 2 && up >= CARD.reach && up <= CARD.reach + CARD.h) return hand[k].n;
+      for (let k = hand.cards.length - 1; k >= 0; k--) {
+        const a = cardTurn(hand, k), across = dx * Math.cos(a) + dy * Math.sin(a), up = dx * Math.sin(a) - dy * Math.cos(a);
+        if (Math.abs(across) <= CARD.w / 2 && up >= CARD.reach && up <= CARD.reach + CARD.h) return hand.cards[k].n;
       }
       return null;
     }
-    function paintHand(pen, s) {
+    function paintHand(pen, s, hand) {
       const { w, h, reach, grip } = CARD, edge = 14, z = handSize(s);
       pen.save(); pen.translate(s.bx, s.by); pen.scale(z, z); pen.translate(0, grip);
-      hand.forEach((c, k) => {
+      hand.cards.forEach((c, k) => {
         const image = print(c.path), card = stamp(`card|${c.path}|${c.own ? 1 : 0}|${image.ready ? 1 : 0}`, w + edge * 2, h + edge * 2, sharp(), p => {
           const shape = (grow, round) => { p.beginPath(); if (p.roundRect) p.roundRect(edge - grow, edge - grow, w + grow * 2, h + grow * 2, round); else p.rect(edge - grow, edge - grow, w + grow * 2, h + grow * 2); };
           p.fillStyle = c.own ? GOLD : '#fff'; p.shadowColor = 'rgba(4,12,24,.45)'; p.shadowBlur = 7 * sharp(); p.shadowOffsetX = -1 * sharp(); shape(c.own ? 2 : 1, 7); p.fill();
           p.shadowColor = 'transparent'; shape(0, 6); p.clip(); p.fillStyle = '#2a2e35'; p.fillRect(edge, edge, w, h);
           if (image.ready) { p.imageSmoothingQuality = 'high'; p.drawImage(image, edge, edge, w, h); }
         });
-        const a = cardTurn(k);
+        const a = cardTurn(hand, k);
         pen.rotate(a); pen.drawImage(card, -w / 2 - edge, -reach - h - edge, card.w, card.h); pen.rotate(-a);
       });
       pen.restore();
@@ -256,11 +263,12 @@
     const signSize = s => { const w = Math.round(((wide.matches ? 46 : 40) + 8 * Math.min(1, Math.log10(s.row.count + 1) / 3)) * (s.row.index === selected ? 1.2 : 1)); return { w, h: Math.round(w * 1.5) }; };
     function signAt(s) {
       const { w, h } = signSize(s), half = Math.max(w / 2 + 4, s.half || 0);
-      if (holds(s)) { const box = handBox(s); return { w, h, cx: s.bx, cy: s.by - 70 * handSize(s), box: [Math.min(box[0], s.bx - half), box[1], Math.max(box[2], s.bx + half), box[3]] }; }
+const hand = handAt(s);
+      if (hand) { const box = handBox(s, hand); return { w, h, cx: s.bx, cy: s.by - 70 * handSize(s), box: [Math.min(box[0], s.bx - half), box[1], Math.max(box[2], s.bx + half), box[3]] }; }
       return { w, h, cx: s.bx, cy: s.by - POLE - h / 2, box: [s.bx - half, s.by - POLE - h - 6, s.bx + half, s.by + 22] };
     }
     let ticking = 0;
-    function animate() { if (!ticking) ticking = root.requestAnimationFrame(() => { ticking = 0; paint(); if ([...signs.values()].some(g => performance.now() - g.up < 260) || hand.length && performance.now() - dealt < 400) animate(); }); }
+    function animate() { if (!ticking) ticking = root.requestAnimationFrame(() => { ticking = 0; paint(); if ([...signs.values()].some(g => performance.now() - g.up < 260) || [...hands.values()].some(g => performance.now() - g.up < 400)) animate(); }); }
     /* A town without room for a poster is a small clapperboard. From afar, where hundreds are in view, it stays a plain dot. */
     const dotSize = s => (view.zoom < 3.4 ? 1.25 : 5) + (view.zoom < 3.4 ? 1.25 : 2) * Math.min(1, Math.log10(s.row.count + 1) / 2);
     const dots = new Map();
@@ -356,7 +364,7 @@
       if (far) { const half = 300 * g.edge / 256; pen.globalAlpha = far; pen.drawImage(daylight(), c.x - half, c.y - half, half * 2, half * 2); pen.globalAlpha = 1; }
       const standing = spots.filter(s => signs.has(s.row.index)).sort((a, b) => (a.row.index === selected) - (b.row.index === selected) || a.by - b.by), cards = standing.map(s => signAt(s).box);
       paintDots(pen, cards);
-      for (const s of standing) { if (holds(s)) paintHand(pen, s); else paintSign(pen, s, signs.get(s.row.index)); }
+      for (const s of standing) { const hand = handAt(s); if (hand) paintHand(pen, s, hand); else paintSign(pen, s, signs.get(s.row.index)); }
       for (const s of spots) {
         if (!named.has(s.row.index)) continue;
         const at = labelAt(s), name = placeName(s.row.place);
@@ -386,7 +394,9 @@
       const now = measure(), wideName = s => (s.row.wide ||= Math.min(150, [...placeName(s.row.place)].reduce((n, ch) => n + (ch.charCodeAt(0) > 255 ? 13 : 7.5), 0)) / 2 + 6);
       const front = rows => { const at = rows.findIndex(s => s.row.index === selected); if (at > 0) rows.unshift(...rows.splice(at, 1)); return rows; };
       const controls = [0, -999, wide.matches ? 424 : now.w, wide.matches ? 112 : 60], floor = now.h - covered();
-      deal();
+      const inSight = new Set(now.list.map(s => s.row.index));
+      for (const index of [...hands.keys()]) if (!inSight.has(index)) hands.delete(index);
+      for (const s of now.list) if (!s.country && (s.row.count > 1 || s.row.index === selected)) deal(s.row);
       // Signs first, for the fullest towns with room around them; then names for as many of the others as fit.
       const least = state.film !== null || state.kind !== 'all' ? 1 : now.zoom < 3 ? 12 : now.zoom < 5 ? 4 : 1;
       const board = front(now.list.filter(s => !s.country && coversOf(s.row).length && s.by > 60 && s.bx > 12 && s.bx < now.w - 12 && s.by < floor - (s.row.index === selected ? 0 : 30) && s.row.count >= least).map(s => { const b = signAt({ ...s, half: wideName(s) }).box; return { ...s, box: [b[0] - 8, b[1] - 6, b[2] + 8, b[3] + 6] }; }));
@@ -782,9 +792,9 @@
       stars();
       map.on('click', e => {
         hits([]);
-        const held = spots.find(s => signs.has(s.row.index) && holds(s)), film = held ? cardUnder(held, e.point.x, e.point.y) : null;
+        const held = spots.find(s => s.row.index === selected && signs.has(s.row.index) && handAt(s)), film = held ? cardUnder(held, handAt(held), e.point.x, e.point.y) : null;
         if (film !== null) { openFilm(film); return; }
-        const sign = spots.filter(s => signs.has(s.row.index)).sort((a, b) => b.by - a.by).find(s => { const g = signAt(s); return Math.abs(e.point.x - g.cx) < g.w / 2 + 6 && e.point.y > g.cy - g.h / 2 - 8 && e.point.y < s.by + 24; });
+        const sign = spots.filter(s => signs.has(s.row.index)).sort((a, b) => b.by - a.by).find(s => { const g = signAt(s), hand = handAt(s); if (hand) return cardUnder(s, hand, e.point.x, e.point.y) !== null || Math.abs(e.point.x - s.bx) < 30 && Math.abs(e.point.y - s.by) < 24; return Math.abs(e.point.x - g.cx) < g.w / 2 + 6 && e.point.y > g.cy - g.h / 2 - 8 && e.point.y < s.by + 24; });
         if (sign) { openPlace(sign.row.index); return; }
         const closest = spots.filter(p => !p.country || named.has(p.row.index)).map(p => { const n = labelAt(p); return named.has(p.row.index) && Math.abs(n.y - e.point.y) < 12 && Math.abs(n.x - e.point.x) < 40 ? { ...p, on: true } : p; }).filter(p => p.on || !p.country).map(p => p.on ? [Math.hypot((labelAt(p).x - e.point.x) / 4, labelAt(p).y - e.point.y), p.row.index] : [Math.hypot(p.bx - e.point.x, p.by - e.point.y), p.row.index]).filter(p => p[0] < 24).sort((a, b) => a[0] - b[0])[0];
         if (closest) openPlace(closest[1]);

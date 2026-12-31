@@ -72,6 +72,9 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     const pin=page.locator('.mapPin[aria-label^="ニューヨーク "]');await pin.waitFor({timeout:60000});await page.locator('.mapFilm').first().waitFor();await page.waitForTimeout(1200);
     const at=await pin.boundingBox();await page.mouse.click(at.x+22+50,at.y+38-54);await page.waitForFunction(()=>/^「.+」の舞台$/.test(document.querySelector('#sheetName').innerText));
     assert.equal(await page.locator('#sheetNear').isVisible(),false,'one film has its own list of places');
+    // Without anything chosen the hand is there as well, only smaller; a tap on it opens the town, not one film.
+    await page.goto(base+'/movie-map.html?place='+encodeURIComponent('ニューヨーク'));await page.locator('.mapFilm').first().waitFor({timeout:60000});await page.locator('#sheetClose').click();await page.waitForTimeout(1500);
+    const free=await pin.boundingBox();await page.mouse.click(free.x+22+34,free.y+38-37);await page.waitForFunction(()=>document.querySelector('#sheetName').innerText.startsWith('ニューヨーク'));
     await page.goto(base+'/movie-map.html?place='+encodeURIComponent('ニューヨーク'));await page.locator('#sheetNear button',{hasText:'マンハッタン'}).click({timeout:60000});
     await page.waitForFunction(()=>document.querySelector('#sheetName').innerText.startsWith('マンハッタン'));
    }

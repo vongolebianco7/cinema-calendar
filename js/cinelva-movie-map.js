@@ -186,15 +186,15 @@
        The finest level exists only around places on the map; elsewhere the level above it stays on screen. */
     const TILES = 'assets/map/globe/', EDITION = '7', WHOLE = '8';
     const lists = {};
-    /* The ground is one layer with one set of pictures. Levels 0 to 5 cover the world, 6 to 8 only the surroundings of the places:
+    /* The ground is one layer with one set of pictures. Levels 0 to 5 cover the world, 6 to 8 only the surroundings of the places, 9 (twice as many dots) the towns themselves:
        where a finer picture is missing the request fails, and the library goes on showing the coarser one it already has. */
     const missing = new Error('no finer picture here');
     function serveGround() {
       lib.addProtocol('ground', async ({ url }, abort) => {
         const tile = url.slice('ground://'.length), level = Number(tile[0]);
         if (level > 5) {
-          // near.json lists level 6 as x/y, fine.json levels 7 and 8 as z/x/y.
-          const file = level === 6 ? 'near' : 'fine', list = lists[file] ||= json(`${TILES}${file}.json?v=20261230b`).then(all => new Set(all)).catch(e => { lists[file] = null; throw e; });
+          // near.json lists level 6 as x/y, the others name the level too.
+          const file = level === 6 ? 'near' : level === 9 ? 'close' : 'fine', list = lists[file] ||= json(`${TILES}${file}.json?v=20270101close`).then(all => new Set(all)).catch(e => { lists[file] = null; throw e; });
           if (!(await list).has(level === 6 ? tile.slice(2) : tile)) throw missing;
         }
         const r = await fetch(at(level > 5 ? `${TILES}${tile}.webp?v=${EDITION}` : `${TILES}${tile}.webp?v=${WHOLE}`), { signal: abort.signal });
@@ -205,7 +205,7 @@
     function style() {
       const lines = () => ({ type: 'geojson', data: empty, tolerance: 0.5 }), fade = { 'raster-fade-duration': 200, 'raster-saturation': -0.1 };
       return { version: 8, projection: { type: 'globe' },
-        sources: { ground: { type: 'raster', tiles: ['ground://{z}/{x}/{y}'], tileSize: 256, maxzoom: 8 },
+        sources: { ground: { type: 'raster', tiles: ['ground://{z}/{x}/{y}'], tileSize: 256, maxzoom: 9 },
           borders: lines(), states: lines() },
         layers: [
           { id: 'sea', type: 'background', paint: { 'background-color': '#2f74b5' } },
@@ -890,7 +890,7 @@ const hand = handAt(s);
       lib = await import(at('js/vendor/maplibre/maplibre-gl.mjs?v=6.23.1'));
       // One helper is plenty: only borders need it.
       lib.setWorkerCount?.(1); serveGround();
-      const m = new lib.Map({ container: $('#mapCanvas'), style: style(), center: [128, 30], zoom: wide.matches ? 2 : 1.2, minZoom: 0.8, maxZoom: 9, maxTileCacheSize: 40, attributionControl: false, refreshExpiredTiles: false,
+      const m = new lib.Map({ container: $('#mapCanvas'), style: style(), center: [128, 30], zoom: wide.matches ? 2 : 1.2, minZoom: 0.8, maxZoom: 9, maxTileCacheSize: 16, attributionControl: false, refreshExpiredTiles: false,
         dragRotate: false, pitchWithRotate: false, touchPitch: false, renderWorldCopies: false, fadeDuration: 0, maxPitch: 0, pixelRatio: Math.min(root.devicePixelRatio || 1, 2) });
       m.touchZoomRotate.disableRotation(); m.keyboard.disableRotation();
       // Missing finer pictures are expected; anything else is still worth a line in the console.

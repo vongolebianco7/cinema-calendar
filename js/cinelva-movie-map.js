@@ -932,7 +932,7 @@ const hand = handAt(s);
     }).catch(e => { boxRead = null; throw e; }));
     /* 22億ドル, 3,400万ドル; $2.2B, $34M. The data is in millions. */
     const money = m => (english ? (m >= 1000 ? `$${(m / 1000).toFixed(1)}B` : m >= 1 ? `$${Math.round(m)}M` : `$${Math.round(m * 1000)}K`) : m >= 1000 ? `${(m / 100).toFixed(0)}億ドル` : m >= 100 ? `${(m / 100).toFixed(1)}億ドル` : `${Math.round(m * 100).toLocaleString('en')}万ドル`);
-    const yearName = year => (year ? (english ? String(year) : `${year}年`) : english ? 'All time' : '歴代');
+    const yearName = year => (year ? (english ? String(year) : `${year}年`) : english ? 'All time' : 'オールタイム');
     /* Another set of places takes the stage: nothing counted by the old numbers may stay. */
     function swap(next, list) {
       if (data === next) return;
@@ -941,15 +941,19 @@ const hand = handAt(s);
       for (const button of pins.values()) button.remove();
       pins.clear();
     }
+    /* 年 returns to the year last looked at. */
+    let lastYear = 0;
     function showYear() {
-      $('#yearName').textContent = yearName(state.year);
-      $('#yearPrev').disabled = state.year === LATEST.first; $('#yearNext').disabled = state.year === LATEST.year || !state.year;
+      const year = state.year || lastYear;
+      for (const b of doc.querySelectorAll('#boxSpan button')) b.setAttribute('aria-pressed', String((b.dataset.span === 'year') === !!state.year));
+      $('#mapYears').classList.toggle('isYear', !!state.year); $('#yearName').textContent = yearName(year);
+      $('#yearPrev').disabled = state.year === LATEST.first; $('#yearNext').disabled = state.year === LATEST.year;
       for (const b of doc.querySelectorAll('#yearList button')) b.setAttribute('aria-pressed', String(Number(b.dataset.year) === state.year));
     }
     async function setYear(year) {
       const place = state.place, listed = open;
       if (state.film !== null) clearFilm();
-      state.year = year; selected = null; state.place = null; stripKey = ''; showYear();
+      state.year = year; if (year) lastYear = year; else lastYear ||= LATEST.year; selected = null; state.place = null; stripKey = ''; showYear();
       signs.clear(); hands.clear(); refresh(); remember();
       const u = new URL(root.location.href); u.searchParams.set('year', year || 'all'); root.history.replaceState(null, '', u);
       // The country one is looking at stays chosen, if it has a film of that year.
@@ -967,7 +971,7 @@ const hand = handAt(s);
     }
     const views = {};
     let switching = 0;
-    async function setLayer(layer, to = null, year = state.year || null) {
+    async function setLayer(layer, to = null, year = lastYear ? state.year : null) {
       const turn = ++switching;
       if (layer === 'box') { try { await readBox(); } catch { say(T('作品を読み込めませんでした。通信を確認して、もう一度開いてください。')); return; } }
       if (layer === 'cinema') { try { await readCinemas(); } catch { say(T('映画館を読み込めませんでした。通信を確認して、もう一度開いてください。')); return; } }
@@ -1351,10 +1355,10 @@ const hand = handAt(s);
       order.querySelector('[value="popular"]').textContent = onBox() ? (english ? 'Top grossing' : '興収順') : english ? 'Popular' : SORTS[0][1];
       $('#sortName').textContent = order.selectedOptions[0].textContent;
     }
-    /* 歴代 and every year, newest first. */
+    /* Every year, newest first. */
     function years() {
       const list = $('#yearList');
-      if (!list.firstChild) list.innerHTML = [0, ...Array.from({ length: LATEST.year - LATEST.first + 1 }, (_, k) => LATEST.year - k)].map(year => `<button type="button" data-year="${year}">${yearName(year)}</button>`).join('');
+      if (!list.firstChild) list.innerHTML = Array.from({ length: LATEST.year - LATEST.first + 1 }, (_, k) => LATEST.year - k).map(year => `<button type="button" data-year="${year}">${yearName(year)}</button>`).join('');
     }
     function controls() {
       const order = $('#sheetSort');
@@ -1366,6 +1370,7 @@ const hand = handAt(s);
         try { root.localStorage.setItem('cinelva.mapSort', sort); } catch { /* the choice lasts for this visit */ }
         if (state.place !== null) openPlace(state.place, false); else browse();
       });
+      if (english) $('#boxSpan [data-span="year"]').textContent = 'By year';
       if (english) $('#mapList').textContent = 'Films';
       const input = $('#mapQuery');
       input.addEventListener('focus', wake);
@@ -1388,7 +1393,8 @@ const hand = handAt(s);
       const yearButton = $('#yearName'), yearList = $('#yearList'), unroll = on => { yearList.hidden = !on; yearButton.setAttribute('aria-expanded', String(on)); if (on) yearList.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' }); };
       yearButton.addEventListener('click', () => unroll(yearList.hidden));
       yearList.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { unroll(false); setYear(Number(b.dataset.year)); } });
-      $('#yearPrev').addEventListener('click', () => setYear(state.year ? state.year - 1 : LATEST.year));
+      $('#yearPrev').addEventListener('click', () => setYear(Math.max(LATEST.first, state.year - 1)));
+      $('#boxSpan').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.getAttribute('aria-pressed') !== 'true') { unroll(false); setYear(b.dataset.span === 'year' ? lastYear : 0); } });
       $('#yearNext').addEventListener('click', () => setYear(Math.min(LATEST.year, state.year + 1)));
       doc.addEventListener('pointerdown', e => { if (!yearList.hidden && !e.target.closest('.mapYears')) unroll(false); }, true);
       doc.addEventListener('keydown', e => { if (e.key === 'Escape' && !yearList.hidden) { unroll(false); yearButton.focus(); } });

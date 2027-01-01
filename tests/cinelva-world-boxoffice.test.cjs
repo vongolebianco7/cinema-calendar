@@ -12,5 +12,6 @@ test('every film belongs to exactly one country',()=>{
 test('the page says what the numbers are, and the three layers look different',()=>{
  const html=fs.readFileSync('movie-map.html','utf8'),js=fs.readFileSync('js/cinelva-movie-map.js','utf8');
  assert.match(html,/世界全体での興行収入を、作られた国ごとに表示/);assert.deepEqual([...html.matchAll(/data-layer="(\w+)"/g)].map(m=>m[1]),['set','cinema','box']);
+ assert.deepEqual([...html.matchAll(/data-span="(\w+)"[^>]*>([^<]+)/g)].map(m=>m.slice(1)),[['year','年'],['all','オールタイム']]);
  for(const layer of ['set','cinema','box'])assert.match(js,new RegExp(`${layer}: \\{ saturation:`));
 });

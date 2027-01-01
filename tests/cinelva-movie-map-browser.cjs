@@ -82,7 +82,7 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     await page.goto(base+'/movie-map.html?place='+encodeURIComponent('ニューヨーク'));await page.locator('#sheetNear button',{hasText:'マンハッタン'}).click({timeout:60000});
     await page.waitForFunction(()=>document.querySelector('#sheetName').innerText.startsWith('マンハッタン'));
    }
-   assert.ok(await page.evaluate(()=>{const r=document.querySelector('#mapSheet').getBoundingClientRect();return document.elementFromPoint(195,r.top+16).matches('canvas')}),'the see-through edge of the list belongs to the map');
+   assert.equal(await page.locator('.gTop .gSearchForm').isVisible(),true,'the search of the site is there as on every page');
    await page.setViewportSize({width:390,height:844});
   }
   // On a short screen the suggestions reach over the strip: every one of them has to stay on top.
@@ -98,6 +98,8 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   if(drawn){
    await page.waitForTimeout(1800);
    await page.locator('#sheetClose').click();assert.equal(await page.locator('#mapSheet').isVisible(),false,'x closes the list');
+   await page.locator('#mapList').click();await page.locator('.mapFilm').first().waitFor();
+   {const box=await page.locator('#mapSheet').boundingBox();await page.mouse.click(195,box.y+10);assert.equal(await page.locator('#mapSheet').isVisible(),false,'the bar closes the list');}
    await page.locator('#mapList').click();await page.locator('.mapFilm').first().waitFor();
    await page.mouse.move(195,200);await page.mouse.down();await page.mouse.move(120,210,{steps:6});await page.mouse.up();await page.waitForTimeout(800);
    assert.equal(await page.locator('#mapSheet').isVisible(),true,'the list stays while the globe turns');

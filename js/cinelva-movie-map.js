@@ -590,7 +590,7 @@ const hand = handAt(s);
     /* ---------- 一覧 ---------- */
     /* The strip closes with × or a swipe down and stays closed while the globe turns; a town, a search or the button at the foot
        brings it back. The page starts with the globe alone. */
-    let open = false;
+    let open = false, hinted = false;
     function hideList() {
       if (!map || !open) return;
       open = false; stripKey = '';
@@ -620,7 +620,7 @@ const hand = handAt(s);
         if (!moved) {
           if (Math.hypot(e.clientX - from.x, dy) < 8) return;
           if (dy <= Math.abs(e.clientX - from.x)) { from = null; return; }
-          moved = true; box.style.transition = 'none';
+          moved = true; box.classList.remove('hint'); box.style.transition = 'none';
           try { box.setPointerCapture(e.pointerId); } catch { /* the finger has already left */ }
         }
         down = Math.max(0, dy); box.style.transform = `translateY(${down}px)`;
@@ -635,7 +635,7 @@ const hand = handAt(s);
         box.style.transition = 'transform .2s ease-out'; box.style.transform = leave ? 'translateY(100%)' : 'none'; setTimeout(done, 200);
       };
       box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
-      box.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+      box.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } else if (map && e.target === box) shut(); /* the bar itself */ }, true);
     }
     async function showList() {
       if (state.film !== null) { openFilm(state.film); return; }
@@ -644,6 +644,8 @@ const hand = handAt(s);
     }
     function sheet(title, note, html) {
       const box = $('#mapSheet');
+      // The first time the list comes up it dips once, to show that it can be pulled down.
+      if (map && box.hidden && !hinted) { hinted = true; box.classList.add('hint'); setTimeout(() => box.classList.remove('hint'), 1500); }
       box.hidden = false; open = true; $('#mapList').hidden = true;
       $('#sheetName').textContent = title; $('#sheetNote').textContent = note; $('#sheetNote').hidden = !note;
       $('#sheetClose').hidden = !map && state.place === null && state.film === null;

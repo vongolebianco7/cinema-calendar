@@ -102,9 +102,13 @@ test('towns on the far side of the Earth are hidden at every zoom',()=>{
  }
 });
 test('distance on the globe',()=>{assert.ok(Math.abs(angle(0,0,90,0)-90)<1e-6);assert.ok(angle(179,0,-179,0)<2.1)});
-test('the map asks no outside server for tiles, scripts or fonts',()=>{
+test('only the photos close up come from outside, from two servers that allow it and are named on the map',()=>{
  const js=fs.readFileSync('js/cinelva-movie-map.js','utf8'),hosts=[...js.matchAll(/https:\/\/([\w.-]+)/g)].map(m=>m[1]);
- assert.deepEqual([...new Set(hosts)],['image.tmdb.org']);
+ assert.deepEqual([...new Set(hosts)].sort(),['cyberjapandata.gsi.go.jp','image.tmdb.org','tiles.maps.eox.at']);
+ const html=fs.readFileSync('movie-map.html','utf8'),csp=fs.readFileSync('_headers','utf8');
+ for(const link of ['https://maps.gsi.go.jp/development/ichiran.html','https://cloudless.eox.at'])assert.ok(html.includes(link)&&fs.readFileSync('credits.html','utf8').includes(link),link);
+ for(const host of ['cyberjapandata.gsi.go.jp','tiles.maps.eox.at'])assert.ok(csp.includes('https://'+host),host);
+ assert.match(js,/id: 'near'[^}]*minzoom: NEAR/,'nothing is asked of them from afar');
  assert.ok(fs.existsSync('js/vendor/maplibre/LICENSE.txt'));
 });
 
@@ -131,7 +135,7 @@ test('the globe keeps its size up to the pole, and every named country lies in i
 
 test('the ground is the world and, close up, one layer of finer pictures over it: every further one is drawn in full on every frame of a phone',()=>{
  const js=require('node:fs').readFileSync(require('node:path').join(__dirname,'../js/cinelva-movie-map.js'),'utf8');
- assert.equal((js.match(/type: 'raster', source:/g)||[]).length,2);assert.match(js,/ground: \{ type: 'raster', tiles: .*tileSize: 256, minzoom: 7/,'from afar only the world is drawn');
+ assert.equal((js.match(/type: 'raster', source:/g)||[]).length,3);assert.match(js,/id: 'ground'[^}]*maxzoom: NEAR \+ 1\.5/,'the finer pictures end where the photos have taken over');assert.match(js,/ground: \{ type: 'raster', tiles: .*tileSize: 256, minzoom: 7/,'from afar only the world is drawn');
  assert.match(js,/map\.flyTo[^;]*;[^}]*flying = true/);assert.match(js,/if \(options\.center\) warm\(options\.center/,'the ground of a destination is fetched before the flight');
  assert.ok(!js.includes('setLayoutProperty'),'swapping layers on the way loads all pictures again');
 });

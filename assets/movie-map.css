@@ -100,9 +100,9 @@ html body .mapFind input:placeholder-shown:not(#_){padding-right:8px}
 
 /* 一覧を閉じている間、下に出す小さなボタン */
 /* Who made the photos shown close up; in the free corner beside 年代, clear of the strip. */
-.mapSource{position:absolute;z-index:3;top:66px;right:12px;width:min(230px,calc(100% - 172px));margin:0;color:#fff;font-size:10px;line-height:1.35;text-align:right;text-shadow:0 0 3px rgba(4,12,24,.95),0 1px 4px rgba(4,12,24,.8)}
+.mapSource{position:absolute;z-index:3;top:66px;right:12px;width:min(230px,calc(100% - 172px));margin:0;color:#fff;font-size:11px;line-height:1.35;text-align:right;text-shadow:0 0 3px rgba(4,12,24,.95),0 1px 4px rgba(4,12,24,.8)}
 .mapSource[hidden]{display:none}
-html body .mapSource a:not(#_){display:inline;min-height:0;padding:0;color:#fff!important;font-size:10px;text-decoration:underline}
+html body .mapSource a:not(#_){display:inline;min-height:0;padding:0;color:#fff!important;font-size:11px;text-decoration:underline}
 html body .mapList:not(#_){position:absolute;z-index:4;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);min-height:44px;padding:0 20px;border:0!important;border-radius:999px;background:var(--panel)!important;color:var(--text)!important;box-shadow:var(--mm-shade);font:inherit;font-size:15px;font-weight:700}
 html body .mapList[hidden]:not(#_){display:none}
 

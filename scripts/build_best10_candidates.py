@@ -148,6 +148,16 @@ def add_manual(out: dict[str, list[dict]]) -> None:
         out[year].append(item)
 
 
+ENOUGH_RELEASED = 30
+
+
+def opening_year(by_year, this_year):
+    """The year the page opens on: the newest one of which thirty films are already out. In January that is still last year,
+    the one people are choosing their ten from; the new year's list holds a handful by then."""
+    years = sorted((int(y) for y in by_year), reverse=True)
+    return next((y for y in years if sum(bool(f.get("date")) for f in by_year[str(y)]) >= ENOUGH_RELEASED), years[0] if years else this_year)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--today", default=dt.date.today().isoformat())
@@ -163,7 +173,7 @@ def main() -> None:
         (folder / f"{year}.json").write_text(json.dumps({"year": int(year), "generated_at": args.today, "films": films},
                                                         ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     years = sorted((int(y) for y in by_year), reverse=True)
-    index = {"generated_at": args.today, "default_year": years[0] if years else today.year,
+    index = {"generated_at": args.today, "default_year": opening_year(by_year, today.year),
              "source": "data/movies.json, data/boxoffice.json, data/rankings (TMDB)",
              "years": [{"year": y, "count": len(by_year[str(y)])} for y in years]}
     (ROOT / "data/best10-candidates.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")

@@ -1,12 +1,20 @@
-name: Build world box office
+name: Build weekend number ones
 on:
   schedule:
-    - cron: '10 19 * * 0' # Mondays 04:10 in Japan, after the weekend's figures
+    - cron: '10 19 * * 2,5' # Wednesdays and Saturdays 04:10 in Japan, when most lists have the last weekend
   workflow_dispatch:
+    inputs:
+      all:
+        description: Read the lists of every year again
+        type: boolean
+        default: false
+  push:
+    branches: [claude/map-world]
+    paths: [scripts/build_number_ones.py]
 permissions:
   contents: write
 concurrency:
-  group: world-boxoffice
+  group: number-ones
   cancel-in-progress: false
 jobs:
   build:
@@ -17,19 +25,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
-      - name: Ask TMDB for the gross of each film
+      - name: Read the weekend lists of Wikipedia and find the films on TMDB
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: |
           python scripts/check_sources.py
-          python scripts/build_world_boxoffice.py
+          python scripts/build_number_ones.py ${{ inputs.all && '--all' || '' }}
       - name: Commit the data to the selected branch
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/world-boxoffice.json
+          git add data/number-ones.json
           if git diff --cached --quiet; then echo 'No change'; exit 0; fi
-          git commit -m 'Refresh world box office'
+          git commit -m 'Refresh weekend number ones'
           for attempt in 1 2 3 4 5; do
             git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0
             sleep $((attempt * 5))

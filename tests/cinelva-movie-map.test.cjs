@@ -139,3 +139,11 @@ test('the ground is the world and, close up, one layer of finer pictures over it
  assert.match(js,/map\.flyTo[^;]*;[^}]*flying = true/);assert.match(js,/if \(options\.center\) warm\(options\.center/,'the ground of a destination is fetched before the flight');
  assert.ok(!js.includes('setLayoutProperty'),'swapping layers on the way loads all pictures again');
 });
+
+test('every scene belongs to a film and a place of the map and is one short line',()=>{
+ const films=new Map(Array.from({length:Math.ceil(map.count/map.part)},(_,k)=>read('movie-map-films/'+k).films).flat().map(f=>[String(f[0]),f]));
+ for(const [id,places] of Object.entries(read('movie-map-scenes').films)){
+  const names=films.get(id)?.[5].map(i=>map.places[i][0]);assert.ok(names,id);
+  for(const [place,[spot,line]] of Object.entries(places)){assert.ok(names.includes(place),id+' '+place);assert.ok(spot&&spot.length<=14&&line.length<=32,line)}
+ }
+});

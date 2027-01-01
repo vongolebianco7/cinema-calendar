@@ -197,3 +197,13 @@ html body .hasEra .mapEra>button:not(#_){background:var(--text)!important;color:
 .mapPage:not(.noMap) .mapSheet::before{content:"";top:0;left:0;right:0;width:auto;height:24px;margin:0;border-radius:0;background:linear-gradient(var(--muted),var(--muted)) center 8px/40px 4px no-repeat;cursor:pointer}
 @media (prefers-reduced-motion:no-preference){.mapSheet.hint{animation:pullHint .9s ease-in-out .5s}}
 @keyframes pullHint{35%{transform:translateY(20px)}70%{transform:none}85%{transform:translateY(8px)}}
+
+/* ---------- この街で起きること ---------- */
+.filmScene{flex:0 0 172px;margin-left:-4px;padding:0 12px 0 0;align-self:flex-start}
+.filmScene b,.sceneList span{display:block;color:var(--muted);font-size:13px;font-weight:600;line-height:1.5}
+.filmScene p,.sceneList p{margin:4px 0 0;color:var(--text);font-size:15px;font-weight:600;line-height:1.5;text-wrap:pretty;word-break:auto-phrase}
+.sceneList{flex:0 0 calc(100vw - 160px);max-width:520px;max-height:268px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.sceneList::-webkit-scrollbar{display:none}
+html body .sceneList button:not(#_){display:block;width:100%;min-height:44px;padding:0 0 12px;margin:0 0 12px;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0;background:none!important;color:var(--text)!important;font:inherit;text-align:left}
+html body .sceneList button:last-child:not(#_){border-bottom:0!important}
+.sceneList b{font-size:17px;font-weight:700;line-height:1.5}

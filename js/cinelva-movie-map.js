@@ -863,13 +863,22 @@ const hand = handAt(s);
       mountReviews();
     }
     const tags = id => { const names = services?.(id) || []; return names.length ? root.CinelvaServiceTags.list(names) : ''; };
+    /* この街で起きること: one line for what happens there, beside the poster. In the list of a town its own; for a film one for every place. */
+    let scenes = {};
+    const sceneOf = (n, place) => scenes[films[n]?.[0]]?.[data.places[place]?.[0]];
+    // In the order of the story; places without a line come last.
+    const told = n => { const order = Object.keys(scenes[films[n][0]] || {}), rank = i => (order.indexOf(data.places[i][0]) + 1 || 99); return [...placesOf(n)].sort((a, b) => rank(a) - rank(b)); };
+    const sceneBeside = n => {
+      if (state.film === null) { const s = state.place === null ? null : sceneOf(n, state.place); return s ? `<div class="filmScene"><b>${E(s[0])}</b><p>${E(s[1])}</p></div>` : ''; }
+      return placesOf(n).some(i => sceneOf(n, i)) ? `<div class="sceneList">${told(n).map(i => { const s = sceneOf(n, i); return `<button type="button" data-spot="${i}"><b>${E(placeName(data.places[i]))}</b>${s ? `<span>${E(s[0])}</span><p>${E(s[1])}</p>` : ''}</button>`; }).join('')}</div>` : '';
+    };
     /* The same parts as the film cards of the other screens. The place is added only where the heading does not already name it. */
     function card(n) {
       const [id, title] = films[n], name = nameOf(n), href = at('search.html') + '?' + new URLSearchParams({ id, search: title });
       const image = poster(posterOf(n), 'w342'), places = placesOf(n), here = places.includes(state.place) ? state.place : places.find(i => inView.has(i)) ?? places[0];
       const text = placeName(data.places[here]) + (places.length > 1 ? (english ? ` +${places.length - 1}` : 'ほか') : ''), alone = state.film !== null;
       return `<article class="mapFilm" data-film="${n}"><a class="filmArt" href="${E(href)}" tabindex="-1" aria-hidden="true">${image ? `<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${E(image)}" alt="">` : ''}</a><a href="${E(href)}"><h3>${E(name)}</h3></a>`
-        + (!alone && state.place === null ? `<button type="button" class="filmPlaces" data-places="${n}" aria-label="${E((english ? 'Set in ' : '舞台 ') + text)}">${E(text)}</button>` : '') + `<div class="filmServices">${tags(id)}</div><div class="filmReview cinelva-review-slot"></div></article>`;
+        + (!alone && state.place === null ? `<button type="button" class="filmPlaces" data-places="${n}" aria-label="${E((english ? 'Set in ' : '舞台 ') + text)}">${E(text)}</button>` : '') + `<div class="filmServices">${tags(id)}</div><div class="filmReview cinelva-review-slot"></div></article>${sceneBeside(n)}`;
     }
     function mountReviews() {
       // The scores come with the services, so the rating boxes wait for them instead of asking for one film at a time.
@@ -993,7 +1002,7 @@ const hand = handAt(s);
       $('#mapQuery').value = name; $('#mapClear').hidden = false;
       refresh();
       sheet(english ? `Where “${name}” is set` : `「${name}」の舞台`, '', '');
-      lay([n], `<div class="sheetPlaces">${spots.map(i => `<button type="button" data-spot="${i}">${E(placeName(data.places[i]))}</button>`).join('')}</div>`);
+      lay([n], spots.some(i => sceneOf(n, i)) ? '' : `<div class="sheetPlaces">${spots.map(i => `<button type="button" data-spot="${i}">${E(placeName(data.places[i]))}</button>`).join('')}</div>`);
       remember('film', film[0]);
       if (map) overview(spots.map(i => data.places[i]));
     }
@@ -1126,6 +1135,7 @@ const hand = handAt(s);
       const ground = raise(); ground.catch(() => {});
       try { [data] = await Promise.all([json('data/movie-map.json?v=20261230films'), readCovers('first')]); } catch { say(T('地図を読み込めませんでした。通信を確認して、もう一度開いてください。')); return; }
       loadPart(0).catch(() => {});
+      if (!english) json('data/movie-map-scenes.json?v=20270101').then(d => { scenes = d.films; }).catch(() => { /* the map works without them */ });
       controls(); refresh(); say(T('読み込み中…'));
       try { map = await ground; } catch (error) { console.warn('Map unavailable:', error); say(''); listOnly(); arriving = false; openWanted(); servicesRead(); return; }
       refresh();

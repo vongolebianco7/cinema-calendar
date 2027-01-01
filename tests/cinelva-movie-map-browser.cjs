@@ -107,7 +107,7 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   assert.ok(await page.locator('#mapHits').evaluate(list=>{const r=list.getBoundingClientRect();return list.contains(document.elementFromPoint(r.left+40,r.bottom-12))}),'suggestions lie above the list of films');
   await page.setViewportSize({width:390,height:844});
   await page.locator('#mapQuery').fill('ローマの休日');await page.locator('#mapHits li:first-child button',{hasText:'ローマの休日'}).click();
-  await page.locator('.sheetPlaces button',{hasText:'ローマ'}).waitFor();
+  await page.locator('.sceneList button',{hasText:'ローマ'}).waitFor();assert.match(await page.locator('.sceneList').innerText(),/スペイン広場/);
   await page.locator('.mapFilm .cinelva-rate-button').first().waitFor();
   assert.match(page.url(),/film=\d+/);
   assert.match(await page.locator('#sheetName').innerText(),/ローマの休日/);
@@ -128,7 +128,7 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
    await swipe(200);assert.equal(await page.locator('#mapSheet').isVisible(),false,'a swipe down closes the list');
    await page.mouse.move(195,300);await page.mouse.down();await page.mouse.move(150,305,{steps:6});await page.mouse.up();await page.waitForTimeout(800);
    assert.equal(await page.locator('#mapSheet').isVisible(),false,'it stays closed while the globe turns');
-   await page.locator('#mapQuery').fill('ローマの休日');await page.locator('#mapHits li:first-child button',{hasText:'ローマの休日'}).click();await page.locator('.sheetPlaces button',{hasText:'ローマ'}).waitFor();
+   await page.locator('#mapQuery').fill('ローマの休日');await page.locator('#mapHits li:first-child button',{hasText:'ローマの休日'}).click();await page.locator('.sceneList button',{hasText:'ローマ'}).waitFor();assert.match(await page.locator('.sceneList').innerText(),/スペイン広場/);
   }
   await page.reload();await page.locator('.sheetPlaces button',{hasText:'ローマ'}).waitFor({timeout:60000});
   // The film's own page says where it is set and leads back here.

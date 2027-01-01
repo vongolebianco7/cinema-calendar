@@ -71,7 +71,7 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   }
   if(drawn){
    // The cards are on a canvas, so nothing tells when they have been dealt; drawing in software can take seconds.
-   const tapUntil=async(pin,x,y,done)=>{for(let i=0;i<4;i++){const at=await pin.boundingBox({timeout:2000}).catch(()=>null);if(at)await page.mouse.click(at.x+x,at.y+y);if(await page.waitForFunction(done,null,{timeout:10000}).then(()=>true,()=>false))return;}throw Error('no card under the finger');};
+   const tapUntil=async(pin,x,y,done)=>{for(let i=0;i<9;i++){const at=await pin.boundingBox({timeout:2000}).catch(()=>null);if(at)await page.mouse.click(at.x+x,at.y+y);if(await page.waitForFunction(done,null,{timeout:10000}).then(()=>true,()=>false))return;}throw Error('no card under the finger');};
    // The chosen town holds its films like a hand of cards, on a tall and on a short screen; towns too close to tell apart are listed by name.
    for(const height of [844,664]){
     await page.setViewportSize({width:390,height});await page.goto(base+'/movie-map.html?place='+encodeURIComponent('ニューヨーク'));

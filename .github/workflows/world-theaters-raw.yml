@@ -8,38 +8,59 @@ permissions:
 jobs:
   extract:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.x'
-      - run: pip install duckdb
-      - name: Pick the cinemas out of the published places file
+      - run: sudo apt-get update -q && sudo apt-get install -y -q osmium-tool
+      - name: Find the newest planet file of the public AWS copy
         run: |
-          python - <<'PY'
-          import duckdb, re, urllib.request, json, gzip
-          x = urllib.request.urlopen('https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/?list-type=2&prefix=release/&delimiter=/').read().decode()
-          release = sorted(re.findall(r'release/(\d{4}-\d\d-\d\d\.\d+)/', x))[-1]
-          print('release', release)
-          c = duckdb.connect(); c.execute("install httpfs; load httpfs; set s3_region='us-west-2'")
-          src = f"read_parquet('s3://overturemaps-us-west-2/release/{release}/theme=places/type=place/*')"
-          cols = c.execute(f"describe select * from {src}").fetchall()
-          for name, kind, *_ in cols: print(name, kind)
-          have = {n for n, *_ in cols}
-          kinds = [n for n in ('categories', 'basic_category', 'taxonomy') if n in have]
-          test = ' or '.join(f"regexp_matches(cast({n} as varchar), 'cinema|movie_theat|drive_in_theat|movie_house')" for n in kinds)
-          keep = [n for n in ('id', 'names', 'brand', 'confidence', 'websites', 'addresses', 'operating_status', 'sources', *kinds) if n in have]
-          rows = c.execute(f"select {', '.join(f'to_json({n})::varchar' for n in keep)}, (bbox.xmin+bbox.xmax)/2, (bbox.ymin+bbox.ymax)/2 from {src} where {test}").fetchall()
-          print('rows', len(rows))
-          with gzip.open('raw-theaters.jsonl.gz', 'wt') as f:
-              f.write(json.dumps({'release': release, 'fields': keep}) + '\n')
-              for r in rows:
-                  o = {n: json.loads(v) if v else None for n, v in zip(keep, r)}; o['lng'], o['lat'] = round(r[-2], 5), round(r[-1], 5)
-                  f.write(json.dumps(o, ensure_ascii=False) + '\n')
+          set -e
+          python3 - <<'PY' >> "$GITHUB_ENV"
+          import urllib.request, re
+          b = 'https://osm-planet-us-west-2.s3.us-west-2.amazonaws.com/'
+          get = lambda q: urllib.request.urlopen(b + '?list-type=2&' + q).read().decode()
+          keys = []
+          def walk(prefix, depth=0):
+              x = get(f'prefix={prefix}&delimiter=/')
+              keys.extend(k for k in re.findall(r'<Key>([^<]+)</Key>', x) if re.search(r'planet-\d{6}\.osm\.pbf$', k))
+              if depth < 4:
+                  for p in re.findall(r'<Prefix>([^<]+)</Prefix>', x):
+                      if p != prefix and not re.search('history|changeset|notes|replication|users|bz2', p): 
+                          if re.search(r'/20(0|1|2[0-5])\d*/$', p): continue
+                          walk(p, depth + 1)
+          walk('')
+          import sys; print(keys[-10:], file=sys.stderr)
+          k = max(keys, key=lambda k: re.search(r'planet-(\d{6})', k).group(1))
+          print('PLANET=' + b + k)
           PY
-          ls -la raw-theaters.jsonl.gz
+      - name: First reading, cinemas
+        run: |
+          set -eo pipefail
+          echo "$PLANET"; curl -sI "$PLANET" | grep -i content-length
+          time curl -sSf --retry 3 "$PLANET" | osmium tags-filter -F pbf -R -o c.osm.pbf - nwr/amenity=cinema
+          osmium fileinfo -e c.osm.pbf | tail -30
+          osmium cat c.osm.pbf -f opl -o c.opl
+          grep -c ^n c.opl; grep -c ^w c.opl; grep -c ^r c.opl || true
+          # one corner of every building is enough for its place on a globe; of a relation, the first member way
+          python3 - <<'PY'
+          import re
+          nodes, ways = set(), set()
+          for l in open('c.opl'):
+              if l[0] == 'w':
+                  m = re.search(r' N(n\d+)', l); m2 = re.findall(r'(n\d+)', l.split(' N', 1)[1]) if m else []
+                  if m2: nodes.update({m2[0], m2[len(m2) // 2]})
+              if l[0] == 'r':
+                  m = re.search(r' M(?:.*?)(w\d+)', l)
+                  if m: ways.add(m.group(1))
+          open('ids', 'w').write('\n'.join(sorted(nodes)) + '\n'); print(len(nodes), len(ways))
+          PY
+      - name: Second reading, corners of the buildings
+        run: |
+          set -eo pipefail
+          time curl -sSf --retry 3 "$PLANET" | osmium getid -F pbf -i ids -o n.osm.pbf -
+          osmium cat n.osm.pbf -f opl -o n.opl; wc -l n.opl
+          echo "$PLANET" > planet.txt; gzip -9 c.opl n.opl; ls -la *.gz
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add raw-theaters.jsonl.gz && git commit -qm 'Raw extract' && git push
+          git add c.opl.gz n.opl.gz planet.txt && git commit -qm 'Raw extract' && git push

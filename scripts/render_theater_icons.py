@@ -35,7 +35,7 @@ def grad(top,bottom,glow):
     t.links.new(c.outputs['Generated'],x.inputs[0]);t.links.new(x.outputs['Z'],r.inputs[0]);t.links.new(r.outputs[0],e.inputs[0]);t.links.new(e.outputs[0],a.inputs[0]);return m
 def build(k):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    C={'toho':'#1a2540','aeon':'#98196c','109':'#b81f2f','movix':'#d9661a','united':'#1a59b0','sunshine':'#e5a015','tjoy':'#0c7f79','mini':'#6e3a2b'}
+    C={'toho':'#27337d','aeon':'#b3218b','109':'#cc2233','movix':'#e66a15','united':'#2a97dd','sunshine':'#efb31a','tjoy':'#119a72','plex':'#7f8894','mini':'#f1e6d0'}
     body=M(C[k],.62);bez=M('#07080b',.3);S=grad('#ffffff','#bfe0ff',1.0);door=M('#ffb45a',.4,glow=1.6)
     def scr(x,y,z,w,h):box(x,y,z-.07,w+.14,.05,h+.14,bez,.02);box(x,y-.03,z,w,.03,h,S,.012)
     def ent(x,y,w,h=.3):box(x,y+.01,.13,w*.8,.03,.2,door,.008)
@@ -47,6 +47,7 @@ def build(k):
     elif k=='sunshine':
         bpy.ops.mesh.primitive_cylinder_add(radius=1.3,depth=1.5,location=(0,.2,1.3),rotation=(math.pi/2,0,0),vertices=128);fin(bpy.context.object,body,.14);box(0,.3,0,1.9,1.2,.75,body,.1);scr(0,-.56,.86,1.85,.9)
     elif k=='tjoy':box(.15,.2,0,2.4,1.8,1.95,body,.12);box(-1.2,-.35,0,.34,.7,2.75,body,.1);scr(.2,-.71,.5,1.95,1.05)
+    elif k=='plex':box(0,.2,0,3.0,1.8,1.7,body,.12);scr(-.72,-.71,.45,1.15,.85);scr(.72,-.71,.45,1.15,.85)
     else:
         n=40;pts=[(-.95,0),(.95,0)]+[(math.cos(math.pi*i/n)*.95,1.35+math.sin(math.pi*i/n)*.85)for i in range(n+1)];prism(pts,-.6,1.0,body,.1);scr(0,-.61,.62,1.45,.85)
     sc=bpy.context.scene
@@ -60,4 +61,4 @@ def build(k):
     except Exception as e:print(e)
     r.filepath=str(OUT/f'{k}.png');bpy.ops.render.render(write_still=True)
     a=Image.open(r.filepath);a=a.crop(a.getbbox());a.thumbnail((200,200),Image.LANCZOS);a.save(OUT/f'{k}.webp',quality=90,method=6);Path(r.filepath).unlink()
-for k in sys.argv[1:] or['toho','aeon','109','movix','united','sunshine','tjoy','mini']:build(k)
+for k in sys.argv[1:] or['toho','aeon','109','movix','united','sunshine','tjoy','plex','mini']:build(k)

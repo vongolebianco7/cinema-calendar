@@ -10,10 +10,10 @@ test('formats stand at the theater that has them',()=>{
  assert.ok(theaters.filter(t=>t[0]==='ユナイテッド・シネマ').every(t=>!t[4].length),'a theater without a branch name gets no format');
 });
 test('every theater has the model of its chain, and the models stay small',()=>{
- const kinds=new Set(theaters.map(t=>t[6]));assert.equal(kinds.size,8);
+ const kinds=new Set(theaters.map(t=>t[6]));assert.equal(kinds.size,9);
  for(const key of kinds)assert.ok(fs.statSync(`assets/map/theater/${key}.webp`).size<16000,key);
  const of=n=>theaters.find(t=>t[0]===n)?.[6];
- assert.equal(of('TOHOシネマズ 新宿'),'toho');assert.equal(of('新宿バルト9'),'tjoy');assert.equal(of('新宿ピカデリー'),'movix');assert.equal(of('盛岡ピカデリー'),'mini');assert.equal(of('グランドシネマサンシャイン 池袋'),'sunshine');
+ assert.equal(of('TOHOシネマズ 新宿'),'toho');assert.equal(of('新宿バルト9'),'tjoy');assert.equal(of('新宿ピカデリー'),'movix');assert.equal(of('盛岡ピカデリー'),'mini');assert.equal(of('ユーロスペース'),'mini');assert.equal(of('チネチッタ'),'plex');assert.equal(of('グランドシネマサンシャイン 池袋'),'sunshine');
 });
 test('the visitor\'s position may be asked for by Cinelva itself, and the privacy page says what happens to it',()=>{
  assert.match(fs.readFileSync('_headers','utf8'),/geolocation=\(self\)/);
@@ -22,7 +22,7 @@ test('the visitor\'s position may be asked for by Cinelva itself, and the privac
 test('the chains whose official lists were read are complete, and closed theaters are gone',()=>{
  const n=k=>theaters.filter(t=>t[6]===k).length,names=new Set(theaters.map(t=>t[0]));
  assert.equal(n('aeon'),99);assert.equal(n('109'),19);assert.equal(n('toho'),74,'73, one of them in two buildings');
- for(const gone of ['109シネマズ高崎','TOHOシネマズ 与次郎','イオンシネマ津'])assert.ok(!names.has(gone),gone);
+ for(const gone of ['109シネマズ高崎','TOHOシネマズ 与次郎','イオンシネマ津','シネスイッチ銀座'])assert.ok(!names.has(gone),gone);
  for(const there of ['丸の内ピカデリー','イオンシネマ須坂','ユナイテッド・シネマ長崎'])assert.ok(theaters.find(t=>t[0]===there)?.[4].length,there);
 });
 test('the map, its legend and its plates know every format there is',()=>{

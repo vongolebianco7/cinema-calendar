@@ -32,6 +32,11 @@ class UsListings(unittest.TestCase):
         self.assertNotIn('service', us.listing(film([('2026-12-05', 4, '')], {**one, 'rent': [{'provider_name': 'Amazon Video'}]}), *self.window))
         self.assertEqual(us.listing(film([('2026-10-05', 3, ''), ('2026-12-05', 4, 'Hulu')]), *self.window)['service'], 'Hulu')
 
+    def test_wrestling_cards_and_fireplace_loops_are_not_films(self):
+        show = lambda title, **more: us.listing({**film([('2027-01-05', 4, '')], **more), 'title': title}, '2026-12-01', '2027-02-01', '2027-01-01')
+        self.assertIsNone(show('NJPW New Year Dash !! 2027')); self.assertIsNone(show("Harry Potter and the Philosopher's Stone Yule Log"))
+        self.assertIsNotNone(show('WWE: The Story', genres=[{'id': 99}])); self.assertIsNotNone(show('The Wrestler'))
+
     def test_no_us_date_no_row(self):
         self.assertIsNone(us.listing(film([('2025-01-01', 3, '')]), *self.window))
 

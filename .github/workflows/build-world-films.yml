@@ -1,0 +1,40 @@
+name: Build world films
+on:
+  schedule:
+    - cron: '10 19 * * *' # 04:10 in Japan
+  workflow_dispatch:
+  push:
+    branches: [claude/map-world]
+    paths: [scripts/build_world_films.py]
+permissions:
+  contents: write
+concurrency:
+  group: world-films
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Ask TMDB for the films of each country
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: |
+          python scripts/check_sources.py
+          python scripts/build_world_films.py
+      - name: Commit the data to the selected branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/world-films
+          if git diff --cached --quiet; then echo 'No change'; exit 0; fi
+          git commit -m 'Refresh films of the world'
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0
+            sleep $((attempt * 5))
+          done
+          exit 1

@@ -314,8 +314,9 @@
         if (sign) a.sign = sign;
         if (sign && hand) { if (a.hand && a.hand.chosen !== hand.chosen) a.open = Math.min(a.open, 0.7); a.hand = hand; }
         if (sign && !a.here) {
-          // Nothing rises before its pictures are there, unless they are slow; then one town after another.
-          if (!a.due && (calm || shownReady(a) || now - a.since > 900)) a.due = now + (calm ? 0 : turn++ * 45);
+          // Nothing rises before its pictures are there, unless they are slow; then one town after another,
+          // and only those that are not already passed by again.
+          if (!a.due && (calm || shownReady(a) || now - a.since > 900)) a.due = now + (calm ? 0 : (moving ? 220 : 90) + turn++ * 45);
           // A town that rises with a hand unfolds it on the way up.
           if (!a.due || now < a.due) { restless = true; continue; }
         }
@@ -600,7 +601,7 @@ const hand = handAt(s);
       // A poster stands whole on the screen and on the face of the globe, never out in space.
       const taken = new Set(), once1 = s => { if (!isAbroad(now.zoom) || s.row.index === selected) return true; const land = landOf(s.row); if (land >= 0 && taken.has(land)) return false; taken.add(land); return true; };
       // A town that already shows its posters keeps them unless a much fuller one needs the room: otherwise every small move dealt anew.
-      const weight = new Map(board.map(x => [x, x.row.count * (signs.has(x.row.index) ? 4 : 1)]));
+      const weight = new Map(board.map(x => [x, x.row.count * (signs.has(x.row.index) ? 3 : 1)]));
       const whole = board.sort((x, y) => (y.row.index === selected) - (x.row.index === selected) || weight.get(y) - weight.get(x)).filter(s => s.row.index === selected || state.film !== null || s.box[0] > -4 && s.box[2] < now.w + 4 && s.away < now.g.reach * 0.66).filter(once1);
       const chosen = whole.filter(s => s.row.index === selected), raised = [...chosen, ...declutter(whole.filter(s => !chosen.includes(s)), state.film !== null ? 40 : wide.matches ? 14 : selected === null ? 6 : 4, [controls, era, foot, ...chosen.map(s => s.box)])], up = new Set(raised.map(s => s.row.index)), used = new Set();
       for (const index of [...signs.keys()]) if (!up.has(index)) signs.delete(index);

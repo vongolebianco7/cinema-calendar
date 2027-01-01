@@ -656,22 +656,37 @@ const hand = handAt(s);
     const PLATES = { IMAX: [['#4aa3e8', '#2b86d4']], 'IMAXレーザー': [['#1f86e0', '#0a66c2', '#084e99']], 'IMAX GT': [['#0b5cb8', '#06306a', '#020c22'], 'rgba(160,205,255,.75)'], 'Dolby Cinema': [['#000', '#000'], 'rgba(255,255,255,.5)'], SCREENX: [['#000', '#000'], 'rgba(255,255,255,.35)'], MX4D: [['#050608', '#050608'], 'rgba(255,255,255,.35)'], '4DX': [['#fff', '#fff'], '#9a9a9a', '#000'] };
     const wordOf = f => (f === 'SCREENX' ? 'ScreenX' : f);
     /* The chosen format first. With nothing chosen the plates wait until one is near: from afar they would hide the theaters themselves. */
-    const PLATED = 6;
+    const PLATED = 4.8;
     const platesOf = row => { const list = row.cinema[4], first = signOf(row); return !first || !state.format && view.zoom < PLATED && row.index !== selected ? [] : view.zoom > 7 || row.index === selected ? [first, ...list.filter(f => f !== first)] : [first]; };
-    const PLATE = { h: 20, gap: 2 };
-    function plateStamp(format) {
-      const word = wordOf(format), font = `700 12px ${FONT}`; ruler.font = font;
-      const w = Math.ceil(ruler.measureText(word).width) + 14, { h } = PLATE, edge = 5, [fill, line, ink = '#fff'] = PLATES[format];
-      const c = stamp(`plate|${format}`, w + edge * 2, h + edge * 2, sharp(), p => {
-        const shape = by => { p.beginPath(); if (p.roundRect) p.roundRect(edge + by, edge + by, w - by * 2, h - by * 2, 6 - by); else p.rect(edge + by, edge + by, w - by * 2, h - by * 2); };
-        const paint = p.createLinearGradient(edge, edge, edge + h * 0.5, edge + h); fill.forEach((tone, i) => paint.addColorStop(i / (fill.length - 1), tone));
-        p.shadowColor = 'rgba(4,12,24,.45)'; p.shadowBlur = 5 * sharp(); p.shadowOffsetY = 1 * sharp(); p.fillStyle = paint; shape(0); p.fill(); p.shadowColor = 'transparent';
-        if (line) { p.strokeStyle = line; p.lineWidth = 1; shape(0.5); p.stroke(); }
-        p.font = font; p.textBaseline = 'middle'; p.textAlign = 'left'; p.fillStyle = ink;
-        const y = edge + h / 2 + 0.5;
-        if (format === 'MX4D') { p.fillStyle = '#4bb8f5'; p.fillText('MX', edge + 7, y); const part = p.measureText('MX').width; p.fillStyle = '#fff'; p.fillText('4D', edge + 7 + part, y); } else p.fillText(word, edge + 7, y);
+    /* All formats of a theater share one speech bubble whose tail points at it; each keeps its own colour. */
+    const BUBBLE = { h: 21, tail: 6, edge: 6 };
+    const bubbleScale = row => (row.index === selected ? 1 : Math.round((0.76 + 0.24 * between(view.zoom, 5, 8.5)) * 20) / 20);
+    function bubbleOf(row) {
+      const formats = platesOf(row);
+      if (!formats.length) return null;
+      const scale = bubbleScale(row), font = `700 12px ${FONT}`, { h, tail, edge } = BUBBLE; ruler.font = font;
+      const widths = formats.map(f => Math.ceil(ruler.measureText(wordOf(f)).width) + 14), w = widths.reduce((a, b) => a + b, 0), c = stamp(`bubble|${formats.join()}|${scale}`, (w + edge * 2) * scale, (h + tail + edge * 2) * scale, sharp(), p => {
+        p.scale(scale, scale);
+        const x0 = edge, y0 = edge, x1 = x0 + w, y1 = y0 + h, mid = x0 + w / 2, q = 7, outline = () => {
+          p.beginPath(); p.moveTo(x0 + q, y0); p.arcTo(x1, y0, x1, y1, q); p.arcTo(x1, y1, x0, y1, q); p.lineTo(mid + 6, y1); p.lineTo(mid + 1, y1 + tail - 0.6); p.quadraticCurveTo(mid, y1 + tail, mid - 1, y1 + tail - 0.6); p.lineTo(mid - 6, y1); p.arcTo(x0, y1, x0, y0, q); p.arcTo(x0, y0, x1, y0, q); p.closePath(); };
+        p.shadowColor = 'rgba(4,12,24,.5)'; p.shadowBlur = 5 * sharp(); p.shadowOffsetY = 1 * sharp(); p.fillStyle = '#0a0c10'; outline(); p.fill(); p.shadowColor = 'transparent';
+        p.save(); outline(); p.clip();
+        let x = x0;
+        formats.forEach((f, i) => {
+          const [fill] = PLATES[f], tone = p.createLinearGradient(x, y0, x + h * 0.5, y1); fill.forEach((t, k) => tone.addColorStop(k / (fill.length - 1), t));
+          p.fillStyle = tone; p.fillRect(x, y0, widths[i], h + tail); x += widths[i];
+        });
+        p.restore();
+        p.strokeStyle = PLATES[formats[0]][1] || 'rgba(255,255,255,.35)'; p.lineWidth = 1; outline(); p.stroke();
+        p.font = font; p.textBaseline = 'middle'; p.textAlign = 'left'; x = x0;
+        formats.forEach((f, i) => {
+          const y = y0 + h / 2 + 0.5;
+          if (f === 'MX4D') { p.fillStyle = '#4bb8f5'; p.fillText('MX', x + 7, y); const part = p.measureText('MX').width; p.fillStyle = '#fff'; p.fillText('4D', x + 7 + part, y); } else { p.fillStyle = PLATES[f][2] || '#fff'; p.fillText(wordOf(f), x + 7, y); }
+          x += widths[i];
+        });
       });
-      c.edge = edge; return c;
+      // `high` is the height above the theater, `broad` the width without the room for the shadow.
+      return { c, edge: edge * scale, high: (h + tail) * scale, broad: w * scale };
     }
     /* Every theater stands on the map at every distance: tiny from afar, growing on the way in. */
     const SIZES = [[2, 5], [3.95, 10], [5.5, 14], [7.5, 19], [10, 26], [12.3, 42]];
@@ -719,14 +734,22 @@ const hand = handAt(s);
     const modelBox = row => { const m = modelOf(row.cinema[6]), size = modelSize(row), most = m.ready ? Math.max(m.naturalWidth, m.naturalHeight) : 1; return m.ready ? [size * m.naturalWidth / most, size * m.naturalHeight / most] : [size, size]; };
     /* What a theater takes up on the screen: the model stands on its place, the plates above it, the name below. */
     function cinemaBox(s, half) {
-      const [broad, tall] = modelBox(s.row), plates = platesOf(s.row), wide1 = Math.max(broad / 2, ...plates.map(f => plateStamp(f).w / 2 - 5), shownName(s.row) ? half : 0) + 2;
-      return [s.bx - wide1, s.by - tall * 0.9 - 2 - plates.length * (PLATE.h + PLATE.gap), s.bx + wide1, s.by + (shownName(s.row) ? 24 : 6)];
+      const [broad, tall] = modelBox(s.row), bubble = bubbleOf(s.row), wide1 = Math.max(broad / 2, bubble ? bubble.broad / 2 : 0, shownName(s.row) ? half : 0) + 2;
+      return [s.bx - wide1, s.by - tall * 0.9 - (bubble ? bubble.high : 2), s.bx + wide1, s.by + (shownName(s.row) ? 24 : 6)];
     }
-    const shownName = row => view.zoom > 8 || row.index === selected;
+    /* The bubble and the name find their room separately: a bubble stays even where the name would run into a neighbour. */
+    let titled = new Set();
+    const shownName = row => titled.has(row.index) || row.index === selected;
+    function cinemaParts(s, half, at) {
+      const bubble = bubbleOf(s.row), [, tall] = modelBox(s.row), parts = [];
+      if (bubble) parts.push({ ...at, half: bubble.broad / 2, bubble: true, box: [s.bx - bubble.broad / 2, s.by - tall * 0.9 - bubble.high, s.bx + bubble.broad / 2, s.by + 1] });
+      if (view.zoom > 8 || s.row.index === selected) parts.push({ ...at, title: true, box: [s.bx - half, s.by + 4, s.bx + half, s.by + 22] });
+      return parts;
+    }
     function paintCinema(pen, s, name, at) {
-      const on = s.row.index === selected, [, tall] = modelBox(s.row), plates = platesOf(s.row), a = stage.get(s.row.index).name, grow = 0.6 + 0.4 * spring(a), foot = s.by - tall * 0.9;
+      const on = s.row.index === selected, [, tall] = modelBox(s.row), bubble = bubbleOf(s.row), a = stage.get(s.row.index).name, grow = 0.6 + 0.4 * spring(a), foot = s.by - tall * 0.9 + 1;
       pen.save(); pen.translate(s.bx, foot); pen.scale(grow, grow); pen.translate(-s.bx, -foot);
-      plates.forEach((format, i) => { const c = plateStamp(format); pen.drawImage(c, crisp(s.bx - c.w / 2), crisp(foot - 2 - (plates.length - i) * (PLATE.h + PLATE.gap)) - c.edge, c.w, c.h); });
+      if (bubble) pen.drawImage(bubble.c, crisp(s.bx - bubble.c.w / 2), crisp(foot - bubble.high - bubble.edge), bubble.c.w, bubble.c.h);
       pen.restore();
       if (shownName(s.row)) paintLabel(pen, name, at.x, at.y, on ? '600 13px' : '500 11px', '#fff');
     }
@@ -797,8 +820,9 @@ const hand = handAt(s);
         });
         abroad = settle(free, s => s.held, wide.matches ? 16 : 7, raised.map(s => s.box), [controls, era, foot], 7);
       }
-      const rest = isAbroad(now.zoom) ? [] : front(now.list.filter(s => !up.has(s.row.index) && (!s.row.cinema || view && (platesOf(s.row).length || shownName(s.row))) && (calls(s.row.index) && (now.zoom > 4 || s.away < 62) || labelAt(s).y < floor - 12 && (now.zoom > 4 || s.away < 55 || s.row.index === selected) && (s.row.index === selected || state.film !== null || state.kind !== 'all' || (s.country ? now.zoom > 3.2 : s.row.count >= (now.zoom < 4.5 ? 40 : now.zoom < 6.5 ? 5 : 1))))).map(s => { const half = wideName(s) + 6, at = { ...labelAt(s), half, row: s.row }; if (!s.row.cinema) return at; const box = cinemaBox(s, half); return { ...at, half: (box[2] - box[0]) / 2, box }; }).filter(s => s.row.index === selected || calls(s.row.index) || s.x - s.half > (loose ? 16 : -4) && s.x + s.half < now.w + (loose ? -16 : 4)));
-      named = new Set([...up, ...settle(rest, s => calls(s.row.index), onCinemas() ? (wide.matches ? 40 : 24) : wide.matches ? 12 : now.zoom > WITHIN ? 9 : 4, raised.map(s => s.box), [controls, era, foot], 7).map(s => s.row.index)]);
+      const rest = isAbroad(now.zoom) ? [] : front(now.list.filter(s => !up.has(s.row.index) && (!s.row.cinema || view && (platesOf(s.row).length || view.zoom > 8 || s.row.index === selected)) && (calls(s.row.index) && (now.zoom > 4 || s.away < 62) || labelAt(s).y < floor - 12 && (now.zoom > 4 || s.away < 55 || s.row.index === selected) && (s.row.index === selected || state.film !== null || state.kind !== 'all' || (s.country ? now.zoom > 3.2 : s.row.count >= (now.zoom < 4.5 ? 40 : now.zoom < 6.5 ? 5 : 1))))).flatMap(s => { const half = wideName(s) + 6, at = { ...labelAt(s), half, row: s.row }; return s.row.cinema ? cinemaParts(s, half, at) : [at]; }).sort((a, b) => (b.row.index === selected) - (a.row.index === selected) || !!b.bubble - !!a.bubble).filter(s => s.row.index === selected || calls(s.row.index) || s.x - s.half > (loose ? 16 : -4) && s.x + s.half < now.w + (loose ? -16 : 4)));
+      const fitting = settle(rest, s => calls(s.row.index), onCinemas() ? (wide.matches ? 80 : 44) : wide.matches ? 12 : now.zoom > WITHIN ? 9 : 4, raised.map(s => s.box), [controls, era, foot], 7);
+      named = new Set([...up, ...fitting.map(s => s.row.index)]); titled = new Set(fitting.filter(s => s.title).map(s => s.row.index));
       for (const [index, button] of pins) if (!named.has(index)) { button.remove(); pins.delete(index); }
       for (const s of now.list) if (named.has(s.row.index)) buttonFor(s);
       animate();

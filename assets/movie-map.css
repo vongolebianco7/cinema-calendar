@@ -208,14 +208,14 @@ html body .mapList:not(#_){transform:translateX(calc(-50% + 76px));padding:0 16p
 /* 上映方式の絞り込み。映画館のときだけ、鑑賞済みなどの代わりに出す。検索は舞台と作品のものなので隠す */
 .mapFormats{display:none;grid-column:1/-1;grid-row:1;min-width:0;max-width:100%;justify-self:start;padding:0 4px;overflow-x:auto;scrollbar-width:none;border-radius:999px;background:var(--panel);box-shadow:var(--mm-shade)}
 .mapFormats::-webkit-scrollbar{display:none}
-html body .mapFormats button:not(#_){flex:none;padding:0 13px}
+html body .mapFormats button:not(#_){flex:none;padding:0 12px}
 .onCinemas .mapFormats{display:flex}
 .onCinemas .mapKinds,.onCinemas .mapEra,.onCinemas .mapFind{display:none}
 /* 映画館を選んだときの内容 */
 .cinemaInfo{display:grid;gap:12px;padding:4px 16px 12px}
 .cinemaFormats{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
 /* 色は上映方式ガイドの札に合わせる。地図の吹き出し（PLATES）と同じ */
-.plate{display:inline-block;padding:3px 10px;border:1px solid transparent;border-radius:7px;background:#000;color:#fff;font-size:13px;font-weight:700;line-height:1.5;white-space:nowrap}
+.plate{display:inline-block;padding:4px 8px;border:1px solid transparent;border-radius:8px;background:#000;color:#fff;font-size:13px;font-weight:700;line-height:1.5;white-space:nowrap}
 .plate b{color:#4bb8f5}
 .plate[data-format="IMAX"]{background:linear-gradient(#4aa3e8,#2b86d4) border-box}
 .plate[data-format="IMAXレーザー"]{background:linear-gradient(165deg,#1f86e0,#0a66c2 55%,#084e99) border-box}
@@ -233,7 +233,7 @@ html body .mapFormats button:not(#_){flex:none;padding:0 13px}
 /* 凡例 */
 html body .mapKey:not(#_){display:none;position:absolute;z-index:10;left:var(--gutter,16px);top:64px;min-height:44px;padding:0 12px;border:4px solid transparent!important;border-radius:999px;background:var(--panel)!important;background-clip:padding-box!important;color:var(--text)!important;font:inherit;font-size:13px;font-weight:600}
 html body .onCinemas .mapKey:not(#_){display:flex;align-items:center;gap:8px}
-.mapKey::after{content:"";width:6px;height:6px;margin-top:-3px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.mapKey::after{content:"";width:6px;height:6px;margin-top:-4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .mapKey[aria-expanded="true"]::after{margin-top:4px;transform:rotate(225deg)}
 .mapLegend{position:absolute;z-index:9;left:var(--gutter,16px);top:64px;width:max-content;max-width:calc(100% - 32px);max-height:calc(100% - 150px);overflow-y:auto;padding:40px 12px 0 16px;border-radius:16px;background:var(--panel);color:var(--text);box-shadow:var(--mm-shade)}
 .mapLegend[hidden],.mapMain:has(.mapSheet:not([hidden])) .mapLegend{display:none}
@@ -241,11 +241,11 @@ html body .onCinemas:has(.mapSheet:not([hidden])) .mapKey:not(#_){display:none}
 html body .mapLegend h3:not(#_){margin:0 0 2px;color:var(--muted);font-size:12px;font-weight:600;line-height:1.5}
 .mapLegend ul{margin:0 0 8px;padding:0;list-style:none}
 .legendChains{display:grid}
-.legendChains li{display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.4;white-space:nowrap}
+.legendChains li{display:flex;align-items:center;gap:8px;font-size:12px;line-height:1.4;white-space:nowrap}
 .legendChains img{flex:none;width:22px;height:22px;object-fit:contain}
 .mapLegend summary{min-height:44px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;cursor:pointer;list-style:none}
 .mapLegend summary::-webkit-details-marker{display:none}
-.mapLegend summary::after{content:"";width:6px;height:6px;margin-top:-3px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.mapLegend summary::after{content:"";width:6px;height:6px;margin-top:-4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .mapLegend details[open] summary::after{margin-top:4px;transform:rotate(225deg)}
 .onCinemas:has(.mapLegend:not([hidden])) .mapSource{max-width:170px}
 .legendFormats{display:grid;gap:8px}

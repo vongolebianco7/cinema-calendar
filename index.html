@@ -187,7 +187,7 @@ button.active *,.chip.active *,.dateBtn.active *{color:#111!important}.modeTab.a
  .heroAction{min-width:0!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:4px!important;text-align:center!important;padding:8px 8px!important;font-size:12px!important;white-space:normal!important;overflow:visible!important}
  .heroAction:after{position:static!important;flex:0 0 auto;font-size:15px!important;line-height:1}
 }
-</style><script src="js/screening-model-v7.js?v=20261221-srclabel"></script>
+</style><script src="js/screening-model-v7.js?v=20270101-clock"></script>
 <style>
 .posterMissing:after{content:"NO POSTER";font-size:12px;letter-spacing:.08em;color:#bbb;display:grid;place-items:center;min-height:110px}
 /* movie-detail-mobile-overflow-v1 */
@@ -256,7 +256,7 @@ button.active *,.chip.active *,.dateBtn.active *{color:#111!important}.modeTab.a
 .gBrandImage{width:33px!important;height:33px!important;object-fit:contain!important;flex:none}
 .gBrandWord{color:#f2dfbb;font:600 22px/1 Georgia,"Times New Roman",serif;letter-spacing:-.045em;white-space:nowrap}
 @media(max-width:374px){.gBrandImage{width:29px!important;height:29px!important}.gBrandWord{font-size:17px}}
-</style><link rel="stylesheet" href="assets/screening-section.css?v=20261227-ds"><link rel="stylesheet" href="assets/theme.css?v=20261228-tags">
+</style><link rel="stylesheet" href="assets/screening-section.css?v=20270101-clock"><link rel="stylesheet" href="assets/theme.css?v=20261228-tags">
 <link rel="canonical" href="https://cinelva.app/">
 <style id="cinelva-modal-compact-20261017">
 
@@ -952,7 +952,7 @@ function exploreHtml(m){
 }
 let INDEX_SCREENING_EVIDENCE_READY=false;
 let INDEX_SCREENING_EVIDENCE={default:{},films:{},title_fixtures:{}};
-Promise.all([fetch("data/screening_format_evidence.json").then(r=>r.ok?r.json():null),fetch("data/screening_live_formats.json").then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,l])=>{if(d&&l)d.live_formats=l;return d}).then(d=>{if(d)INDEX_SCREENING_EVIDENCE=d}).catch(()=>{}).finally(()=>{INDEX_SCREENING_EVIDENCE_READY=true;if(detailMovie){const h=document.querySelector("[data-screening-section]");if(h)h.outerHTML=experienceFitHtml(detailMovie)}});
+Promise.all([fetch("data/screening_format_evidence.json").then(r=>r.ok?r.json():null),fetch("data/screening_live_formats.json").then(r=>r.ok?r.json():null).catch(()=>null),fetch("data/showtime-links.json").then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,l,t])=>{if(d&&l)d.live_formats=l;if(d&&t)d.showtime_links=t;return d}).then(d=>{if(d)INDEX_SCREENING_EVIDENCE=d}).catch(()=>{}).finally(()=>{INDEX_SCREENING_EVIDENCE_READY=true;if(detailMovie){const h=document.querySelector("[data-screening-section]");if(h)h.outerHTML=experienceFitHtml(detailMovie)}});
 function indexClampScore(n){return Math.max(1,Math.min(5,Math.round(n)))}
 function indexTraitText(m){return ((m.title||"")+" "+(m.original_title||"")+" "+(m.genres||[]).join(" ")+" "+(m.overview||"")).toLowerCase()}
 function indexKeywordScore(text,patterns,base=1){let n=base;patterns.forEach(x=>{if(x.test(text))n++});return indexClampScore(n)}

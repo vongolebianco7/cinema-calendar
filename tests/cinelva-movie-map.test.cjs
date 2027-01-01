@@ -110,6 +110,7 @@ test('only the photos close up come from outside, from two servers that allow it
  const html=fs.readFileSync('movie-map.html','utf8'),csp=fs.readFileSync('_headers','utf8');
  for(const link of ['https://maps.gsi.go.jp/development/ichiran.html','https://cloudless.eox.at'])assert.ok(html.includes(link)&&fs.readFileSync('credits.html','utf8').includes(link),link);
  for(const host of ['cyberjapandata.gsi.go.jp','tiles.maps.eox.at'])assert.ok(csp.includes('https://'+host),host);
+ assert.match(js,/if \(z === AERIAL\) \{ try \{ return await toned\(await photo\(`https:\/\/cyberjapandata/,'the hazy satellite pictures of Japan stay out');
  assert.match(js,/id: 'near'[^}]*minzoom: NEAR/,'nothing is asked of them from afar');
  assert.ok(fs.existsSync('js/vendor/maplibre/LICENSE.txt'));
 });

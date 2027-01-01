@@ -265,11 +265,21 @@
         return { data: picture };
       });
     }
-    /* Close up, where single quarters of a city stand apart (渋谷, 新宿), the ground is today's: the seamless photo of 国土地理院 in Japan and the
-       cloudless Sentinel-2 mosaic of EOX elsewhere. Both may be shown straight from their servers as long as they are named (#mapSource). */
-    const NEAR = 9.3, CLOSEST = 12.3;
+    /* Close up, where single quarters of a city stand apart (渋谷, 新宿), the ground is today's: the cloudless Sentinel-2 mosaic of EOX, and in Japan,
+       at the closest level, the sharp aerial photo of 国土地理院. Its satellite pictures of the levels before that are not used: they lie under a blue
+       haze, which looked like a film over the land. Both may be shown straight from their servers as long as they are named (#mapSource). */
+    const NEAR = 9.3, CLOSEST = 12.3, AERIAL = 14;
     const JAPAN = [[122.9, 24, 131.5, 28.9], [128.6, 28.9, 132, 34.7], [131, 33, 142.3, 41.6], [139.3, 41.3, 146, 45.6], [140, 24, 143, 34]];
     const inJapan = (lng, lat) => JAPAN.some(([w, s, e, n]) => lng > w && lng < e && lat > s && lat < n);
+    /* Both are darker and bluer than the bright globe they take over from, which looked like a shade drawn over the land. In Japan they are lifted
+       to its tone, measured on the same quarters of Tokyo; black stays black and white stays white. */
+    const MOSAIC = 'rgb(85,75,67)', PHOTO = 'rgb(42,23,0)';
+    async function toned({ data }, light) {
+      const image = await createImageBitmap(new Blob([data])), c = doc.createElement('canvas'), pen = c.getContext('2d');
+      c.width = image.width; c.height = image.height; pen.drawImage(image, 0, 0); image.close?.();
+      pen.globalCompositeOperation = 'color-dodge'; pen.fillStyle = light; pen.fillRect(0, 0, c.width, c.height);
+      return { data: await createImageBitmap(c) };
+    }
     function serveNear() {
       const photo = async (url, signal) => { const r = await fetch(url, { signal, referrerPolicy: 'strict-origin-when-cross-origin' }); if (!r.ok) throw missing; return { data: await r.arrayBuffer() }; };
       lib.addProtocol('near', async ({ url }, { signal }) => {
@@ -277,8 +287,10 @@
         // Not for a globe that only flies past.
         await Promise.race([unhurried(), new Promise(go => signal.addEventListener('abort', go, { once: true }))]);
         if (signal.aborted) throw missing;
-        if (inJapan(lng, lat)) { try { return await photo(`https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/${z}/${x}/${y}.jpg`, signal); } catch (e) { if (signal.aborted) throw e; } }
-        return photo(`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/${z}/${y}/${x}.jpg`, signal);
+        const mosaic = () => photo(`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/${z}/${y}/${x}.jpg`, signal);
+        if (!inJapan(lng, lat)) return mosaic();
+        if (z === AERIAL) { try { return await toned(await photo(`https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/${z}/${x}/${y}.jpg`, signal), PHOTO); } catch (e) { if (signal.aborted) throw e; } }
+        return toned(await mosaic(), MOSAIC);
       });
     }
     function style() {

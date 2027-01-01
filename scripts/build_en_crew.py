@@ -1,4 +1,4 @@
-"""English names of each film's main crew (producers, writers, cinematography, music, editing) and its first US cinema date, from the approved TMDB API only.
+"""English names of each film's cast and main crew (producers, writers, cinematography, music, editing) and its first US cinema date, from the approved TMDB API only.
 The film API answers with Japanese names; the English film pages (/en/) use data/en-crew.json to show the English ones.
 
 Only films whose cast the English catalog already holds are asked for, and each only once unless --refresh is given.
@@ -19,7 +19,8 @@ from us_listings import us_dates  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'data/en-crew.json'
 JOBS = (({'Producer', 'Executive Producer'}, 8), ({'Screenplay', 'Writer', 'Story', 'Novel', 'Characters', 'Author', 'Original Story', 'Comic Book'}, 8),
-        ({'Director of Photography', 'Cinematography'}, 3), ({'Original Music Composer', 'Music'}, 4), ({'Editor'}, 4))
+        ({'Director of Photography', 'Cinematography'}, 3), ({'Original Music Composer', 'Music'}, 4), ({'Editor'}, 4), ({'Cast'}, 16))
+CAST = 16  # the film page lists 12; the English catalog holds only the first ones
 
 
 class Client(base.Client):
@@ -30,7 +31,8 @@ class Client(base.Client):
 def crew(detail):
     """Person ids and names, each once; a name that is not in Latin letters is left out."""
     people = {}
-    rows = ((detail or {}).get('credits') or {}).get('crew') or []
+    credits = (detail or {}).get('credits') or {}
+    rows = [{**p, 'job': 'Cast'} for p in (credits.get('cast') or [])[:CAST]] + (credits.get('crew') or [])
     for jobs, limit in JOBS:
         count = 0
         for p in rows:

@@ -268,8 +268,6 @@ html body .yearStep>button:not(#_){min-width:44px;min-height:44px;margin:0;paddi
 html body .yearStep>button:disabled:not(#_){opacity:.3}
 html body .yearStep>#yearName:not(#_){min-width:112px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 html body .weekSlide:not(#_){width:100%;min-width:0;height:44px;margin:0;padding:0;border:0!important;background:none!important;accent-color:#e9bf62;touch-action:none}
-.boxSays{grid-column:1/-1;margin:8px 0 0;color:#f6f1e4;font-size:15px;line-height:1.5;text-shadow:0 1px 4px #000,0 0 8px #000;pointer-events:none}
-.boxSays b{color:#ffd777;font-weight:700}
 .boxSource{display:none;position:absolute;z-index:3;right:12px;bottom:0;margin:0;color:#c9bd9e;font-size:11px;line-height:16px}
 .onBox .boxSource{display:block}
 .mapMain:has(.mapSheet:not([hidden])) .boxSource{display:none}

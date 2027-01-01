@@ -517,17 +517,6 @@ const hand = handAt(s);
       }
       pen.globalAlpha = 1;
     }
-    /* 日本だけ: a small golden plate across the foot of the poster. */
-    function paintAlone(pen, s) {
-      const text = english ? 'Only here' : 'ここだけ', font = `700 11px ${FONT}`; ruler.font = font;
-      const w = Math.ceil(ruler.measureText(text).width) + 12, h = 17;
-      const plate = stamp(`alone|${text}`, w, h, sharp(), p => {
-        const tone = p.createLinearGradient(0, 0, 0, h); tone.addColorStop(0, '#ffe7a8'); tone.addColorStop(1, '#dba63c');
-        p.fillStyle = tone; p.beginPath(); if (p.roundRect) p.roundRect(0, 0, w, h, 5); else p.rect(0, 0, w, h); p.fill();
-        p.font = font; p.textAlign = 'center'; p.textBaseline = 'middle'; p.fillStyle = '#2a1c02'; p.fillText(text, w / 2, h / 2 + 0.5);
-      });
-      pen.drawImage(plate, crisp(s.bx - w / 2), crisp(s.by - POLE - h + 4), w, h);
-    }
     function paintDots(pen) {
       if (onBox()) { paintGlow(pen); return; }
       const { reach } = view.g, bare = state.film === null && state.kind === 'all' && !onBox();
@@ -565,7 +554,7 @@ const hand = handAt(s);
       pen.save(); if (a.here < 1) { pen.translate(s.bx, s.by); pen.scale(scale, scale); pen.translate(-s.bx, -s.by); }
       const spread = a.hand ? Math.min(1, a.open * 5) : 0;
       // The hand unfolds out of the single poster, whose place its pile takes.
-      if (spread < 1 && a.sign) { pen.globalAlpha = solid; paintSign(pen, s, a.sign); if (onBox() && state.film === null && lone.has(s.row.index)) paintAlone(pen, s); }
+      if (spread < 1 && a.sign) { pen.globalAlpha = solid; paintSign(pen, s, a.sign); }
       if (spread) { pen.globalAlpha = solid * spread; paintHand(pen, s, a.hand, a); }
       pen.restore();
     }
@@ -918,7 +907,7 @@ const hand = handAt(s);
     }).catch(e => { cinemaRead = null; throw e; }));
     /* ---------- 週末1位 ----------
        The film that led the box office of each weekend, country by country, since 2008 (scripts/build_number_ones.py). */
-    let boxRead = null, box = null, weeks = [], firstWeek = 0, lone = new Set(), common = -1;
+    let boxRead = null, box = null, weeks = [], firstWeek = 0, lone = new Set();
     const DAY = 864e5, dayOf = week => new Date(firstWeek + week * 7 * DAY), yearOf = week => dayOf(week).getUTCFullYear();
     const readBox = () => (boxRead ||= json(`data/number-ones.json?v=${new Date().toISOString().slice(0, 10)}`).then(d => {
       const list = d.films.map(([id, title, year, path, votes, score, en]) => [id, title, String(year), path, votes, [], score, en || title, path]);
@@ -928,19 +917,11 @@ const hand = handAt(s);
       return (box = { films: list, data: { generated_at: d.generated_at, places, covers: {}, part: 250 } });
     }).catch(e => { boxRead = null; throw e; }));
     const weekName = week => { const d = dayOf(week), m = d.getUTCMonth(); return english ? `${d.toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' })}, ${d.getUTCFullYear()}` : `${d.getUTCFullYear()}年${m + 1}/${d.getUTCDate()}`; };
-    /* Which film leads in most countries this weekend, and which countries stand alone with theirs. */
+    /* The countries that stand alone with their film this weekend. */
     function weigh() {
       const row = weeks[state.week] || [], count = new Map();
       for (const n of row) if (n >= 0) count.set(n, (count.get(n) || 0) + 1);
-      const most = Math.max(0, ...count.values()); common = most > 1 ? [...count].find(([, n]) => n === most)[0] : -1;
       lone = new Set(row.flatMap((n, index) => (n >= 0 && count.get(n) === 1 ? [index] : [])));
-      return { row, most };
-    }
-    /* The weekend in one sentence: what most of the world watched, and what Japan did. */
-    function sentence() {
-      const { row, most } = weigh(), mine = row[data.places.findIndex(p => p[1] === 'Japan')] ?? -1, name = n => `<b>${english ? E(nameOf(n)) : `『${E(nameOf(n))}』`}</b>`;
-      if (english) return [common >= 0 ? `${most} countries: ${name(common)}` : 'A different film in every country', mine >= 0 ? (mine === common ? 'Japan too' : `Japan${lone.has(data.places.findIndex(p => p[1] === 'Japan')) ? ' alone' : ''}: ${name(mine)}`) : ''].filter(Boolean).join('<br>');
-      return [common >= 0 ? `${most}か国で${name(common)}` : '1位は国ごとにばらばら', mine < 0 ? '' : mine === common ? '日本も同じ' : `${lone.has(data.places.findIndex(p => p[1] === 'Japan')) ? '日本だけ' : '日本は'}${name(mine)}`].filter(Boolean).join('<br>');
     }
     /* The films that led in a country, the one of this weekend first and then back in time; each with its first weekend and how many it led. */
     function historyOf(index, most = 60) {
@@ -965,7 +946,7 @@ const hand = handAt(s);
     /* The posters of the weekends around this one are fetched ahead, so that they change at once. */
     const nearby = () => { for (const d of [1, -1, 2, -2, 3, -3]) for (const n of new Set(weeks[state.week + d] || [])) if (n >= 0 && films[n]) print(films[n][3]); };
     function showWeek() {
-      $('#yearName').textContent = weekName(state.week); $('#boxSays').innerHTML = sentence();
+      $('#yearName').textContent = weekName(state.week); weigh();
       $('#yearPrev').disabled = state.week <= 0; $('#yearNext').disabled = state.week >= weeks.length - 1;
       const slide = $('#weekSlide'); slide.max = weeks.length - 1; slide.value = state.week; slide.setAttribute('aria-valuetext', weekName(state.week));
       for (const b of doc.querySelectorAll('#yearList button')) b.setAttribute('aria-pressed', String(Number(b.dataset.year) === yearOf(state.week)));

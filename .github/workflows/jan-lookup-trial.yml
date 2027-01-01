@@ -1,0 +1,13 @@
+name: jan-lookup-trial
+on: {push: {branches: [claude/jan-lookup-trial], paths: ['trial/q.txt','trial/l.py']}}
+permissions: {contents: write}
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 trial/l.py
+        env: {TMDB_API_KEY: '${{ secrets.TMDB_API_KEY }}'}
+      - run: |
+          git config user.name t; git config user.email t@users.noreply.github.com
+          git add trial/out.json; git commit -qm out; git push

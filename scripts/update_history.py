@@ -8,6 +8,8 @@ import datetime
 import json
 from pathlib import Path
 
+from not_cinema import not_cinema
+
 DATA=Path("data")
 NOW=datetime.datetime.now(datetime.timezone.utc).isoformat()
 TODAY=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).date().isoformat()
@@ -21,7 +23,7 @@ def load(path, default):
         return default
 
 history=load(DEST,{"generated_at":None,"note":"出典付きの公開・配信開始・テレビ放映予定の掲載履歴。実際の上映・放映を保証する記録ではありません。","records":[]})
-records=history.get("records",[])
+records=[r for r in history.get("records",[]) if not (r.get("kind")=="theatrical" and not_cinema(r))]
 seen={(r.get("kind"),r.get("date"),r.get("service"),str(r.get("id") or ""),r.get("title")) for r in records}
 
 def ingest(rows, kind):

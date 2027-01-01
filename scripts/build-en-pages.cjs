@@ -119,6 +119,8 @@ function collectNames(root) {
   const walk = (node, main) => {
     if (Array.isArray(node)) { for (const x of node) walk(x, main); return; }
     if (!node || typeof node !== 'object') return;
+    /* What the calendar lists goes into the names that load first, with or without a film number, so no Japanese title shows before the English one. */
+    if (main) for (const ja of [node.title, node.display_title, node.film_title, node.program, node.director]) if (typeof ja === 'string' && JA.test(ja)) core.add(ja.replace(/\s+/g, ' ').trim());
     const id = idOf(node), f = id && film(id);
     if (f) {
       const en = f.title || latin(node.film_title) || latin(node.original_title), weight = 1 + Math.log10(1 + (Number(node.votes) || 0));
@@ -136,6 +138,9 @@ function collectNames(root) {
   const dir = path.join(root, 'data');
   const files = fs.readdirSync(dir, { recursive: true }).map(String).filter(f => f.endsWith('.json') && !/^(best10-en|en-catalog)\.json$/.test(f)).sort();
   for (const f of files) { const data = readJson(dir, f, null); walk(data, MAIN.includes(f.replace(/\.json$/, ''))); }
+  /* Well-known films open the rankings and the lists of films to watch: their titles load first too. */
+  const famous = node => { if (Array.isArray(node)) node.forEach(famous); else if (node && typeof node === 'object') { if (typeof node.title === 'string' && JA.test(node.title) && Number(node.votes) >= 8000) core.add(node.title.replace(/\s+/g, ' ').trim()); else Object.values(node).forEach(famous); } };
+  for (const f of ['rankings', 'availability', 'discover-catalog']) famous(readJson(root, `data/${f}.json`, {}));
   for (const row of readJson(root, 'data/poster-quiz-titles.json', {}).titles || []) vote(titles, row[1], film(String(row[0])).title, 1);
   for (const [id, a] of Object.entries(readJson(root, 'data/availability.json', {}).movies || {})) vote(titles, a.title, film(id).title, 1);
   const best = map => new Map([...map].map(([ja, all]) => [ja, [...all].sort((a, b) => b[1] - a[1])[0][0]]));
@@ -196,7 +201,9 @@ write('js/' + f, text.replace(/(["'`])\.\.\/(data|assets|js)\//g, '$1/$2/')); ch
   const list = [...pages.map(cleanName).map(n => n || 'index'), 'my-best10', 'my-cinelva'];
   write('js/cinelva-en-dict.js', `window.CINELVA_EN_PAGES=${JSON.stringify([...new Set(list)])};window.CINELVA_EN_DICT=${JSON.stringify(dict)};\n`);
   const all = new Map([...names.people, ...names.titles]), first = {}, rest = {};
-  for (const [ja, en] of all) (names.core.has(ja) ? first : rest)[ja] = en;
+  /* One title can be typed in two widths (Ｘ, X): either spelling puts it in the first file. */
+  const loose = ja => ja.normalize('NFKC').replace(/\s+/g, '').toLowerCase(), wanted = new Set([...names.core].map(loose));
+  for (const [ja, en] of all) (wanted.has(loose(ja)) ? first : rest)[ja] = en;
   write('data/names.json', JSON.stringify({ names: first })); write('data/openings.json', JSON.stringify(names.openings)); write('data/names-more.json', JSON.stringify({ names: rest }));
   /* The quiz compares typed answers with titles, so its two files carry the English ones. */
   const titled = id => (names.catalog[id] || names.best10[id] || {}).title;

@@ -2,6 +2,7 @@ import unicodedata
 import os,json,urllib.request,urllib.parse,datetime,re,html,difflib,time
 from atomic_json import write_json_atomic
 from manual_theatrical import load_manual,valid_entries,needs_fetch,pick_title
+from not_cinema import IDS as NOT_CINEMA_IDS,not_cinema
 KEY=os.environ["TMDB_API_KEY"]; BASE="https://api.themoviedb.org/3"
 MAX_TMDB_REQUESTS=180
 TMDB_REQUESTS=0
@@ -128,7 +129,7 @@ for e in manual_entries:
 
 for mid,m in sorted(discovered.items(),key=lambda kv:(0 if kv[0] not in items else 1,kv[1].get("release_date") or "")):
  existing=items.get(mid)
- if mid in manual_ids:
+ if mid in manual_ids or mid in NOT_CINEMA_IDS:
   continue
  if not needs_refresh(existing):
   continue
@@ -171,7 +172,7 @@ for mid in poster_ja_ids:
  if cands:row["poster"]="https://image.tmdb.org/t/p/w500"+cands[0]["file_path"]
  row["poster_ja"]=bool(cands)
 
-theatrical=sorted(items.values(),key=lambda x:x["date"])
+theatrical=sorted((x for x in items.values() if x.get("manual_source") or not not_cinema(x)),key=lambda x:x["date"])
 with open("data/theatrical.json","w",encoding="utf-8") as fh:
  json.dump({
   "generated_at":now_iso,

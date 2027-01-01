@@ -26,6 +26,8 @@ const server = http.createServer((req, res) => {
       if (u.pathname === '/api/movies') return r.fulfill({ json: { movies: [{ id: 424, tmdbId: 424, title: 'シンドラーのリスト', original_title: "Schindler's List", year: '1993', poster: 'https://image.tmdb.org/t/p/w342/a.jpg' }] }, headers: { 'Access-Control-Allow-Origin': '*' } });
       return r.fulfill({ status: 404, json: {}, headers: { 'Access-Control-Allow-Origin': '*' } });
     });
+    // This is about the languages, not the season: in January the new year's list is too short to fill ten places.
+    await page.route(/\/data\/best10-candidates\.json/, async r => { const answer = await r.fetch(), index = await answer.json(); index.default_year = index.years.find(y => y.count >= 100).year; await r.fulfill({ response: answer, json: index }); });
     const open = async url => { await page.goto(origin + url); await page.waitForSelector('.qpGrid .qpItem'); await page.waitForTimeout(1200); };
     const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('cinemap-my-list') || '[]'));
     const shot = async (name, opt = {}) => { if (shots) await page.screenshot({ path: path.join(shots, name + '.png'), ...opt }); };
@@ -58,7 +60,7 @@ const server = http.createServer((req, res) => {
     for (const tab of ['layout', 'template', 'display', 'font']) { await page.locator(`.sdTab[data-tab="${tab}"]`).tap(); await page.waitForTimeout(500); assert.deepEqual(await japanese(), [], tab); await page.locator('.styleDock').scrollIntoViewIfNeeded(); await shot('en-tab-' + tab); }
     await page.locator('.sdTab[data-tab="layout"]').tap();
     for (const layout of ['mosaic', 'single']) { await page.evaluate(v => { const s = document.getElementById('layout'); s.value = v; s.dispatchEvent(new Event('change')); render(); }, layout); await page.waitForTimeout(900); if (shots) fs.writeFileSync(path.join(shots, `en-image-${layout}.png`), Buffer.from((await page.evaluate(() => document.getElementById('artCanvas').toDataURL('image/png'))).split(',')[1], 'base64')); }
-    assert.match(await page.evaluate(() => best10ShortShareText()), /^My Best 10 Movies of 2026\n#MyBest10 #Cinelva$/); assert.ok(!JA.test(await page.locator('#artCanvas').getAttribute('aria-label')));
+    assert.match(await page.evaluate(() => best10ShortShareText()), /^My Best 10 Movies of 20\d\d\n#MyBest10 #Cinelva$/); assert.ok(!JA.test(await page.locator('#artCanvas').getAttribute('aria-label')));
     await shot('en-full', { fullPage: true });
     await page.locator('.qpGrid .qpItem:not(.on)').first().tap(); await page.locator('#qpSwap').waitFor(); assert.deepEqual(await japanese(), [], 'swap'); await shot('en-swap'); await page.locator('.qpSwapCancel').tap();
     await page.locator('#gMenuBtn').tap(); await page.waitForTimeout(500); assert.deepEqual(await japanese(), [], 'menu'); await shot('en-menu'); await page.locator('#gDrawerClose').tap(); await page.waitForTimeout(400);

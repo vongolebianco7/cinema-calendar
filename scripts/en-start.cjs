@@ -40,7 +40,9 @@ function start(root, film) {
   const films = JSON.parse(fs.readFileSync(path.join(root, 'data/movie-map.json'), 'utf8')).count, rounded = (Math.floor(films / 1000) * 1000).toLocaleString('en-US');
   const row = topRated(root, film).map(m => `<a href="search.html?id=${m.id}&amp;search=${encodeURIComponent(m.ja)}"><img src="${IMAGE}${esc(m.poster)}" alt="" width="112" height="168" loading="lazy" decoding="async">${esc(m.title)}</a>`).join('');
   /* A link to one list (?mode=…) or to the calendar's place skips the opening. */
-  return `${STYLE}<script>if(/[?&](mode|date)=/.test(location.search))document.documentElement.classList.add('enListing')</script>
+  return `${STYLE}<script>if(/[?&](mode|date)=/.test(location.search))document.documentElement.classList.add('enListing');
+/* Already on this page, the menu's Calendar only scrolls: close the menu over it. */
+document.addEventListener('click',e=>{const link=e.target.closest&&e.target.closest('a[href$="#japan"]');if(link)link.closest('aside')?.querySelector('button')?.click()})</script>
 <section class="enStart" aria-label="Start here"><h1>Explore movies, wherever you are</h1><div class="enGrid">
 <a class="enMap" href="movie-map.html"><img src="/assets/en-start-globe.webp" alt="" width="880" height="880" fetchpriority="high"><span class="enWords"><h2>Where movies take place</h2><p>${rounded}+ films on one globe</p><span class="enGo">Open the map</span></span></a>
 <div class="enPair"><a href="my-best10.html"><img src="/assets/best10-sample-en.webp" alt="" width="1200" height="630" loading="lazy"><span><h2>My Best 10</h2><p>Pick ten films, share the picture</p></span></a>

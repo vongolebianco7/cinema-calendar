@@ -184,11 +184,18 @@
     const empty = { type: 'FeatureCollection', features: [] };
     /* One bright map in both themes and at every distance: NASA's Blue Marble with mountains and the sea floor.
        The finest level exists only around places on the map; elsewhere the level above it stays on screen. */
-    const TILES = 'assets/map/globe/', EDITION = '9', WHOLE = '8';
+    const TILES = 'assets/map/globe/', EDITION = '9', WHOLE = '10';
     const lists = {};
-    /* The ground is one layer with one set of pictures. Levels 0 to 5 cover the world, 6 and 7 only the surroundings of the places, 9 the towns
-       themselves. Levels 7 and 9 have twice as many dots, so there is no 8:
-       where a finer picture is missing the request fails, and the library goes on showing the coarser one it already has. */
+    /* The ground is two layers. Below lies the whole world, levels 0 to 6: it is always there, so nothing is ever blank. Above it come the finer
+       pictures, 7 around the places and 9 for the towns themselves. They have twice as many dots, so there is no 8:
+       where a finer picture is missing the request fails, and the world below goes on showing.
+       The large ones are only asked for once the globe rests: put up in the middle of a movement they made it stumble, one square after another,
+       and most of them belonged to places that were merely passed. */
+    let atRest = null;
+    const rested = () => (moving || pause ? (atRest ||= (() => { let go; const wait = new Promise(r => { go = r; }); wait.go = go; return wait; })()) : null);
+    // Between two swipes, or two turns of a wheel, the globe stands still for a moment as well: that is no rest yet.
+    let pause = 0;
+    const release = () => { clearTimeout(pause); pause = setTimeout(() => { pause = 0; atRest?.go(); atRest = null; }, 180); };
     const missing = new Error('no finer picture here');
     function serveGround() {
       lib.addProtocol('ground', async ({ url }, abort) => {
@@ -197,21 +204,34 @@
         if (level > 5) {
           // near.json lists level 6 as x/y, fine.json the others as z/x/y.
           const file = level === 6 ? 'near' : 'fine', list = lists[file] ||= json(`${TILES}${file}.json?v=20270101`).then(all => new Set(all)).catch(e => { lists[file] = null; throw e; });
-          if (!(await list).has(level === 6 ? tile.slice(2) : tile)) throw missing;
+          if (!(await list).has(level === 6 ? tile.slice(2) : tile)) {
+            if (level > 6) throw missing;
+            // Level 6 was only made around the places; elsewhere it is a quarter of the picture above it.
+            const [, x, y] = tile.split('/').map(Number), whole = await fetch(at(`${TILES}5/${x >> 1}/${y >> 1}.webp?v=${WHOLE}`), { signal: abort.signal });
+            if (!whole.ok) throw new Error('tile ' + whole.status);
+            return { data: await createImageBitmap(await whole.blob(), (x & 1) * 256, (y & 1) * 256, 256, 256) };
+          }
         }
-        const r = await fetch(at(level > 5 ? `${TILES}${tile}.webp?v=${EDITION}` : `${TILES}${tile}.webp?v=${WHOLE}`), { signal: abort.signal });
+        if (level > 6) {
+          // A picture that is no longer wanted must not wait on: it would hold one of the library's places in the queue.
+          await Promise.race([rested(), new Promise(go => abort.signal.addEventListener('abort', go, { once: true }))]);
+          if (abort.signal.aborted) throw missing;
+        }
+        const r = await fetch(at(level > 6 ? `${TILES}${tile}.webp?v=${EDITION}` : `${TILES}${tile}.webp?v=${WHOLE}`), { signal: abort.signal });
         if (!r.ok) throw new Error('tile ' + r.status);
         return { data: await r.arrayBuffer() };
       });
     }
     function style() {
-      const lines = () => ({ type: 'geojson', data: empty, tolerance: 0.5 }), fade = { 'raster-fade-duration': 200, 'raster-saturation': -0.1 };
+      const lines = () => ({ type: 'geojson', data: empty, tolerance: 0.5 }), ground = fade => ({ 'raster-fade-duration': calm ? 0 : fade, 'raster-saturation': -0.1 });
       return { version: 8, projection: { type: 'globe' },
-        sources: { ground: { type: 'raster', tiles: ['ground://{z}/{x}/{y}'], tileSize: 256, maxzoom: 9 },
+        sources: { world: { type: 'raster', tiles: ['ground://{z}/{x}/{y}'], tileSize: 256, maxzoom: 6 },
+          ground: { type: 'raster', tiles: ['ground://{z}/{x}/{y}'], tileSize: 256, minzoom: 7, maxzoom: 9 },
           borders: lines(), states: lines() },
         layers: [
           { id: 'sea', type: 'background', paint: { 'background-color': '#2f74b5' } },
-          { id: 'ground', type: 'raster', source: 'ground', paint: fade },
+          { id: 'world', type: 'raster', source: 'world', paint: ground(200) },
+          { id: 'ground', type: 'raster', source: 'ground', paint: ground(500) },
           { id: 'states', type: 'line', source: 'states', minzoom: 4.4, paint: { 'line-color': '#ffffff', 'line-opacity': 0.22, 'line-width': 0.6 } },
           { id: 'borders', type: 'line', source: 'borders', minzoom: 2.6, paint: { 'line-color': '#ffffff', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 2.6, 0, 3.2, 0.3, 5, 0.5], 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.4, 6, 1] } },
         ] };
@@ -300,7 +320,14 @@
     const cardTurn = (hand, k) => (k - (hand.cards.length - 1) / 2) * turnOf(hand) * (calm ? 1 : 1 - (1 - Math.min(1, (performance.now() - hand.up) / 380)) ** 3);
     function handBox(s, hand) {
       const z = handSize(s), far = (hand.cards.length - 1) / 2 * turnOf(hand), side = (CARD.reach + CARD.h) * Math.sin(far) + CARD.w / 2 * Math.cos(far);
-      return [s.bx - side * z, s.by - (CARD.reach + CARD.h - CARD.grip) * z - 4, s.bx + side * z, s.by + 24];
+      const more = moreOf(s, hand) ? moreAt(s, hand) : null;
+      return [s.bx - side * z, s.by - (CARD.reach + CARD.h - CARD.grip) * z - 4, Math.max(s.bx + side * z, more ? more.x + more.w / 2 : 0), s.by + 24];
+    }
+    /* Beside the hand, under its last card: how many more films are set in the town. */
+    const moreOf = (s, hand) => { const n = s.row.count - hand.cards.length; return n > 0 ? '+' + n.toLocaleString('en') : ''; };
+    function moreAt(s, hand) {
+      const z = handSize(s), a = (hand.cards.length - 1) / 2 * turnOf(hand), w = moreOf(s, hand).length * 7 + 12;
+      return { w, h: 20, x: s.bx + (CARD.reach * Math.sin(a) + CARD.w / 2 * Math.cos(a)) * z + w / 2 - 2, y: s.by - (CARD.reach * Math.cos(a) - CARD.w / 2 * Math.sin(a) - CARD.grip) * z + 9 };
     }
     /* The film whose card lies under the finger; the cards further right lie on top. */
     function cardUnder(s, hand, x, y) {
@@ -325,6 +352,13 @@
         pen.rotate(a); pen.drawImage(card, -w / 2 - edge, -reach - h - edge, card.w, card.h); pen.rotate(-a);
       });
       pen.restore();
+      const text = moreOf(s, hand);
+      if (!text) return;
+      const at = moreAt(s, hand), pill = stamp(`more|${text}`, at.w, at.h, sharp(), p => {
+        p.fillStyle = 'rgba(16,22,32,.78)'; p.beginPath(); if (p.roundRect) p.roundRect(0, 0, at.w, at.h, at.h / 2); else p.rect(0, 0, at.w, at.h); p.fill();
+        p.font = `600 12px ${FONT}`; p.textAlign = 'center'; p.textBaseline = 'middle'; p.fillStyle = '#fff'; p.fillText(text, at.w / 2, at.h / 2 + 0.5);
+      });
+      pen.drawImage(pill, at.x - at.w / 2, at.y - at.h / 2, at.w, at.h);
     }
     const signSize = s => { const w = Math.round(((wide.matches ? 46 : 40) + 8 * Math.min(1, Math.log10(s.row.count + 1) / 3)) * (s.row.index === selected ? 1.2 : 1)); return { w, h: Math.round(w * 1.5) }; };
     function signAt(s) {
@@ -339,11 +373,13 @@ const hand = handAt(s);
     const dotSize = s => (view.zoom < 3.4 ? 1.25 : 1.75) + (view.zoom < 3.4 ? 1.25 : 2.25) * Math.min(1, Math.log10(s.row.count + 1) / 2);
     const dots = new Map();
     const GOLD = '#ffcf4d';
+    // White was lost on snow and ice. This one is found in none of the ground: sea, forest, desert or snow.
+    const DOT = '#ff5a3c';
     const dotOf = (r, own) => { const key = own ? -r : r; let d = dots.get(key); if (!d) { const box = r * 2 + 3; dots.set(key, d = stamp(`dot|${key}`, box * 2, box * 2, sharp(), p => {
       p.translate(box, box);
       const disc = (size, fill) => { p.fillStyle = fill; p.beginPath(); p.arc(0, 0, size, 0, 7); p.fill(); };
-      if (r >= 2) disc(r * 1.9, own ? 'rgba(255,207,77,.28)' : 'rgba(255,255,255,.2)');
-      p.shadowColor = 'rgba(4,14,28,.6)'; p.shadowBlur = 3 * sharp(); disc(r, own ? GOLD : '#fff');
+      if (own && r >= 2) disc(r * 1.9, 'rgba(255,207,77,.28)');
+      p.shadowColor = 'rgba(4,14,28,.35)'; p.shadowBlur = 2 * sharp(); disc(r, own ? GOLD : DOT);
     })); } return d; };
     /* No dot is drawn under a poster or its name. Towns pile up along the edge of the globe, so they fade out towards it. */
     function paintDots(pen, cards) {
@@ -576,7 +612,7 @@ const hand = handAt(s);
     /* ---------- 一覧 ---------- */
     /* The strip closes with × or a swipe down and stays closed while the globe turns; a town, a search or the button at the foot
        brings it back. The page starts with the globe alone. */
-    let open = false;
+    let open = false, hinted = false;
     function hideList() {
       if (!map || !open) return;
       open = false; stripKey = '';
@@ -606,7 +642,7 @@ const hand = handAt(s);
         if (!moved) {
           if (Math.hypot(e.clientX - from.x, dy) < 8) return;
           if (dy <= Math.abs(e.clientX - from.x)) { from = null; return; }
-          moved = true; box.style.transition = 'none';
+          moved = true; box.classList.remove('hint'); box.style.transition = 'none';
           try { box.setPointerCapture(e.pointerId); } catch { /* the finger has already left */ }
         }
         down = Math.max(0, dy); box.style.transform = `translateY(${down}px)`;
@@ -621,7 +657,7 @@ const hand = handAt(s);
         box.style.transition = 'transform .2s ease-out'; box.style.transform = leave ? 'translateY(100%)' : 'none'; setTimeout(done, 200);
       };
       box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
-      box.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+      box.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } else if (map && e.target === box) shut(); /* the bar itself */ }, true);
     }
     async function showList() {
       if (state.film !== null) { openFilm(state.film); return; }
@@ -630,6 +666,8 @@ const hand = handAt(s);
     }
     function sheet(title, note, html) {
       const box = $('#mapSheet');
+      // The first time the list comes up it dips once, to show that it can be pulled down.
+      if (map && box.hidden && !hinted) { hinted = true; box.classList.add('hint'); setTimeout(() => box.classList.remove('hint'), 1500); }
       box.hidden = false; open = true; $('#mapList').hidden = true;
       $('#sheetName').textContent = title; $('#sheetNote').textContent = note; $('#sheetNote').hidden = !note;
       $('#sheetClose').hidden = !map && state.place === null && state.film === null;
@@ -826,7 +864,7 @@ const hand = handAt(s);
     let turn = 0, shown = '', helper = null;
     function wake() {
       if (helper) return helper;
-      helper = new Worker(at('js/cinelva-movie-map-search.js?v=20261229fast'));
+      helper = new Worker(at('js/cinelva-movie-map-search.js?v=20270101fold'));
       helper.onmessage = ({ data: found }) => {
         if (found.turn !== turn || !found.hits.length && !found.done) return;
         const key = JSON.stringify([turn, found.hits.map(h => [h.kind, h.index])]);
@@ -899,7 +937,7 @@ const hand = handAt(s);
     async function raise() {
       lib = await import(at('js/vendor/maplibre/maplibre-gl.mjs?v=6.23.1'));
       // One helper is plenty: only borders need it.
-      lib.setWorkerCount?.(1); serveGround();
+      lib.setWorkerCount?.(1); lib.setMaxParallelImageRequests?.(48); serveGround();
       const m = new lib.Map({ container: $('#mapCanvas'), style: style(), center: [128, 30], zoom: wide.matches ? 2 : 1.2, minZoom: 0.8, maxZoom: 9, maxTileCacheSize: 16, attributionControl: false, refreshExpiredTiles: false,
         dragRotate: false, pitchWithRotate: false, touchPitch: false, renderWorldCopies: false, fadeDuration: 0, maxPitch: 0, pixelRatio: Math.min(root.devicePixelRatio || 1, 2) });
       m.touchZoomRotate.disableRotation(); m.keyboard.disableRotation();
@@ -908,7 +946,7 @@ const hand = handAt(s);
       m.setPadding({ top: wide.matches ? 0 : 120, left: 0, right: 0, bottom: /[?&](film|place)=/.test(root.location.search) ? footing() : 0 });
       try { await new Promise((resolve, reject) => { m.once('style.load', resolve); setTimeout(() => reject(new Error('map timeout')), 20000); }); } catch (error) { m.remove(); throw error; }
       // The library's own rule for a map seen from straight above, coarser towards the edge of the globe, plus what the far north lacks.
-      m.getSource('ground').calculateTileZoom = (wanted, across, down, middle) => {
+      m.getSource('world').calculateTileZoom = m.getSource('ground').calculateTileZoom = (wanted, across, down, middle) => {
         const lost = -Math.log2(Math.cos(Math.min(85.05, Math.abs(m.getCenter().lat)) * Math.PI / 180));
         const level = wanted + Math.log2(middle / Math.hypot(across, down)) + (2.3 - Math.max(0, Math.min(2, lost - 0.8))) * Math.log2(Math.cos(Math.atan(across / down))) + Math.max(0, 1.25 * lost - 0.6);
         return level >= 8.2 ? 9 : level > 7 ? 7 : level;
@@ -930,15 +968,15 @@ const hand = handAt(s);
       // The towns with a poster are the ones to be tapped next: their films (a few KB each) are fetched once the globe rests.
       let rest = 0;
       const ready = () => { for (const index of signs.keys()) loadPlace(index).catch(() => {}); };
-      map.on('movestart', () => { moving = true; clearTimeout(rest); });
-      map.on('moveend', () => { moving = false; paint(); queue(); refine(); browse(); clearTimeout(rest); rest = setTimeout(ready, 700); });
+      map.on('movestart', () => { moving = true; clearTimeout(rest); clearTimeout(pause); pause = 0; });
+      map.on('moveend', () => { moving = false; release(); paint(); queue(); refine(); browse(); clearTimeout(rest); rest = setTimeout(ready, 700); });
       map.on('resize', () => { queue(); stars(); });
       stars();
       map.on('click', e => {
         hits([]);
         const held = spots.find(s => s.row.index === selected && signs.has(s.row.index) && handAt(s)), film = held ? cardUnder(held, handAt(held), e.point.x, e.point.y) : null;
         if (film !== null) { openFilm(film); return; }
-        const sign = spots.filter(s => signs.has(s.row.index)).sort((a, b) => b.by - a.by).find(s => { const g = signAt(s), hand = handAt(s); if (hand) return cardUnder(s, hand, e.point.x, e.point.y) !== null || Math.abs(e.point.x - s.bx) < 30 && Math.abs(e.point.y - s.by) < 24; return Math.abs(e.point.x - g.cx) < g.w / 2 + 6 && e.point.y > g.cy - g.h / 2 - 8 && e.point.y < s.by + 24; });
+        const sign = spots.filter(s => signs.has(s.row.index)).sort((a, b) => b.by - a.by).find(s => { const g = signAt(s), hand = handAt(s); const more = hand && moreOf(s, hand) ? moreAt(s, hand) : null; if (more && Math.abs(e.point.x - more.x) < more.w / 2 + 8 && Math.abs(e.point.y - more.y) < 20) return true; if (hand) return cardUnder(s, hand, e.point.x, e.point.y) !== null || Math.abs(e.point.x - s.bx) < 30 && Math.abs(e.point.y - s.by) < 24; return Math.abs(e.point.x - g.cx) < g.w / 2 + 6 && e.point.y > g.cy - g.h / 2 - 8 && e.point.y < s.by + 24; });
         if (sign) { openPlace(sign.row.index); return; }
         const closest = spots.filter(p => !p.country || named.has(p.row.index)).map(p => { const n = labelAt(p); return named.has(p.row.index) && Math.abs(n.y - e.point.y) < 12 && Math.abs(n.x - e.point.x) < 40 ? { ...p, on: true } : p; }).filter(p => p.on || !p.country).map(p => p.on ? [Math.hypot((labelAt(p).x - e.point.x) / 4, labelAt(p).y - e.point.y), p.row.index] : [Math.hypot(p.bx - e.point.x, p.by - e.point.y), p.row.index]).filter(p => p[0] < 24).sort((a, b) => a[0] - b[0])[0];
         if (closest) openPlace(closest[1]);

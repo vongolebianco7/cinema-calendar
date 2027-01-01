@@ -70,26 +70,28 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
    await page.locator('#sheetSort').selectOption('popular');
   }
   if(drawn){
+   // The cards are on a canvas, so nothing tells when they have been dealt; drawing in software can take seconds.
+   const tapUntil=async(pin,x,y,done)=>{for(let i=0;i<4;i++){const at=await pin.boundingBox({timeout:2000}).catch(()=>null);if(at)await page.mouse.click(at.x+x,at.y+y);if(await page.waitForFunction(done,null,{timeout:10000}).then(()=>true,()=>false))return;}throw Error('no card under the finger');};
    // The chosen town holds its films like a hand of cards, on a tall and on a short screen; towns too close to tell apart are listed by name.
    for(const height of [844,664]){
     await page.setViewportSize({width:390,height});await page.goto(base+'/movie-map.html?place='+encodeURIComponent('ニューヨーク'));
     const pin=page.locator('.mapPin[aria-label^="ニューヨーク "]');await pin.waitFor({timeout:60000});await page.locator('.mapFilm').first().waitFor();await page.waitForTimeout(1200);
-    const at=await pin.boundingBox();await page.mouse.click(at.x+22+50,at.y+38-54);await page.waitForFunction(()=>/^「.+」の舞台$/.test(document.querySelector('#sheetName').innerText));
+    await tapUntil(pin,22+50,38-54,()=>/^「.+」の舞台$/.test(document.querySelector('#sheetName').innerText));
     assert.equal(await page.locator('#sheetNear').isVisible(),false,'one film has its own list of places');
     // Without anything chosen the hand is there as well, only smaller; a tap on it opens the town, not one film.
     await page.goto(base+'/movie-map.html?place='+encodeURIComponent('ニューヨーク'));await page.locator('.mapFilm').first().waitFor({timeout:60000});await page.locator('#sheetClose').click();await page.waitForTimeout(1500);
-    const free=await pin.boundingBox();await page.mouse.click(free.x+22+34,free.y+38-37);await page.waitForFunction(()=>document.querySelector('#sheetName').innerText.startsWith('ニューヨーク'));
+    await tapUntil(pin,22+34,38-37,()=>document.querySelector('#sheetName').innerText.startsWith('ニューヨーク')&&!document.querySelector('#mapSheet').hidden);
     await page.goto(base+'/movie-map.html?place='+encodeURIComponent('ニューヨーク'));await page.locator('#sheetNear button',{hasText:'マンハッタン'}).click({timeout:60000});
     await page.waitForFunction(()=>document.querySelector('#sheetName').innerText.startsWith('マンハッタン'));
    }
-   assert.ok(await page.evaluate(()=>{const r=document.querySelector('#mapSheet').getBoundingClientRect();return document.elementFromPoint(195,r.top+16).matches('canvas')}),'the see-through edge of the list belongs to the map');
+   assert.equal(await page.locator('.gTop .gSearchForm').isVisible(),true,'the search of the site is there as on every page');
    await page.setViewportSize({width:390,height:844});
   }
   // On a short screen the suggestions reach over the strip: every one of them has to stay on top.
   await page.setViewportSize({width:390,height:600});await page.locator('#mapQuery').fill('パリ');await page.locator('#mapHits button').nth(5).waitFor();
   assert.ok(await page.locator('#mapHits').evaluate(list=>{const r=list.getBoundingClientRect();return list.contains(document.elementFromPoint(r.left+40,r.bottom-12))}),'suggestions lie above the list of films');
   await page.setViewportSize({width:390,height:844});
-  await page.locator('#mapQuery').fill('ローマの休日');await page.locator('#mapHits button').first().click();
+  await page.locator('#mapQuery').fill('ローマの休日');await page.locator('#mapHits li:first-child button',{hasText:'ローマの休日'}).click();
   await page.locator('.sheetPlaces button',{hasText:'ローマ'}).waitFor();
   await page.locator('.mapFilm .cinelva-rate-button').first().waitFor();
   assert.match(page.url(),/film=\d+/);
@@ -98,6 +100,8 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   if(drawn){
    await page.waitForTimeout(1800);
    await page.locator('#sheetClose').click();assert.equal(await page.locator('#mapSheet').isVisible(),false,'x closes the list');
+   await page.locator('#mapList').click();await page.locator('.mapFilm').first().waitFor();
+   {const box=await page.locator('#mapSheet').boundingBox();await page.mouse.click(195,box.y+10);assert.equal(await page.locator('#mapSheet').isVisible(),false,'the bar closes the list');}
    await page.locator('#mapList').click();await page.locator('.mapFilm').first().waitFor();
    await page.mouse.move(195,200);await page.mouse.down();await page.mouse.move(120,210,{steps:6});await page.mouse.up();await page.waitForTimeout(800);
    assert.equal(await page.locator('#mapSheet').isVisible(),true,'the list stays while the globe turns');
@@ -109,7 +113,7 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
    await swipe(200);assert.equal(await page.locator('#mapSheet').isVisible(),false,'a swipe down closes the list');
    await page.mouse.move(195,300);await page.mouse.down();await page.mouse.move(150,305,{steps:6});await page.mouse.up();await page.waitForTimeout(800);
    assert.equal(await page.locator('#mapSheet').isVisible(),false,'it stays closed while the globe turns');
-   await page.locator('#mapQuery').fill('ローマの休日');await page.locator('#mapHits button').first().click();await page.locator('.sheetPlaces button',{hasText:'ローマ'}).waitFor();
+   await page.locator('#mapQuery').fill('ローマの休日');await page.locator('#mapHits li:first-child button',{hasText:'ローマの休日'}).click();await page.locator('.sheetPlaces button',{hasText:'ローマ'}).waitFor();
   }
   await page.reload();await page.locator('.sheetPlaces button',{hasText:'ローマ'}).waitFor({timeout:60000});
   // The film's own page says where it is set and leads back here.

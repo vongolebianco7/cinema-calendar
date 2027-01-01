@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-30T05:24:06.149172+00:00",
+  "generated_at": "2027-01-01T04:29:03.962634+00:00",
   "refresh_policy": {
     "near_term": [
-      "2026-11-30",
-      "2027-04-29"
+      "2026-12-02",
+      "2027-05-01"
     ],
     "background_slice": [
-      "2027-02-23",
-      "2027-04-23"
+      "2027-06-25",
+      "2027-08-23"
     ],
     "max_detail_requests": 40
   },
@@ -19952,7 +19952,7 @@
       "countries": [
         "Japan"
       ],
-      "runtime": 0,
+      "runtime": 110,
       "genres": [
         "ドラマ"
       ],
@@ -23260,9 +23260,13 @@
       ],
       "countries": [],
       "runtime": 71,
-      "genres": [],
+      "genres": [
+        "ドラマ",
+        "ホラー",
+        "犯罪"
+      ],
       "keywords": [],
-      "checked_at": "2026-12-23T13:29:44.679048+00:00"
+      "checked_at": "2027-01-01T04:29:03.962634+00:00"
     },
     {
       "id": 1889610,
@@ -23274,19 +23278,23 @@
       "poster": "https://image.tmdb.org/t/p/w500/rt5y1VuvRdmPse8llhhrfvqftev.jpg",
       "score": 0.0,
       "votes": 0,
-      "overview": "",
+      "overview": "MR.BIGのボーカリスト、エリック・マーティンの歩みをたどる公式ドキュメンタリー。本人への密着取材や関係者、長年のファンへのインタビューを通して、日本との40年にわたるつながりを描く。",
       "tmdb": "https://www.themoviedb.org/movie/1889610",
-      "director": null,
-      "director_id": null,
-      "cast": [],
+      "director": "川岸才門",
+      "director_id": 6766379,
+      "cast": [
+        "Eric Martin",
+        "松本孝弘",
+        "武井壮",
+        "Li-sa-X"
+      ],
       "countries": [],
       "runtime": 106,
       "genres": [
         "ドキュメンタリー"
       ],
       "keywords": [],
-      "checked_at": "2026-12-24T13:39:50.373522+00:00",
-      "overview_checked_at": "2026-12-24T13:42:57.554250+00:00"
+      "checked_at": "2027-01-01T04:29:03.962634+00:00"
     },
     {
       "id": 1782930,
@@ -23802,8 +23810,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/tHBwS4Xt9odNoYo3HywaXjWWdPh.jpg",
-      "score": 0.0,
-      "votes": 0,
+      "score": 0.5,
+      "votes": 1,
       "overview": "薬師の少女・猫猫が、宦官・壬氏とともに様々な難事件を解決する大人気謎解きエンタテインメントが新規映像追加で金曜ロードショーに登場",
       "tmdb": "https://www.themoviedb.org/movie/1875670",
       "director": "中野剛",
@@ -23843,7 +23851,7 @@
         "based on light novel",
         "apothecary"
       ],
-      "checked_at": "2026-12-23T13:29:44.679048+00:00"
+      "checked_at": "2027-01-01T04:29:03.962634+00:00"
     },
     {
       "id": 1848569,
@@ -23870,7 +23878,7 @@
         "ドキュメンタリー"
       ],
       "keywords": [],
-      "checked_at": "2026-12-24T12:24:46.078461+00:00"
+      "checked_at": "2027-01-01T04:29:03.962634+00:00"
     },
     {
       "id": 1890538,
@@ -24187,7 +24195,7 @@
         "ファンタジー"
       ],
       "keywords": [],
-      "checked_at": "2026-12-23T13:29:44.679048+00:00"
+      "checked_at": "2027-01-01T04:29:03.962634+00:00"
     },
     {
       "id": 1887122,
@@ -24201,8 +24209,8 @@
       "votes": 0,
       "overview": "福岡移転後初のリーグ3連覇を目指した、福岡ソフトバンクホークスの2026年シーズンに密着した長編ドキュメンタリー。球団の公式カメラが、試合の勝負どころだけでなく、練習やロッカールーム、移動の合間といった普段は見られない場面まで記録し、選手やスタッフが向き合った葛藤や決断を描き出す。球団制作の映画としては4作目。ナレーションは内田真礼、主題歌はSixTONES「一秒」。",
       "tmdb": "https://www.themoviedb.org/movie/1887122",
-      "director": null,
-      "director_id": null,
+      "director": "内藤賢志郎",
+      "director_id": 6776479,
       "cast": [
         "内田真礼"
       ],
@@ -24212,7 +24220,7 @@
         "ドキュメンタリー"
       ],
       "keywords": [],
-      "checked_at": "2026-12-23T13:29:44.679048+00:00"
+      "checked_at": "2027-01-01T04:29:03.962634+00:00"
     },
     {
       "id": 1887119,
@@ -24696,7 +24704,7 @@
         "音楽"
       ],
       "keywords": [],
-      "checked_at": "2026-12-23T22:25:53.913090+00:00",
+      "checked_at": "2027-01-01T04:29:03.962634+00:00",
       "revival": true,
       "original_jp_release_date": "2023-12-08",
       "revival_evidence": "TMDB JP theatrical release history"
@@ -24713,16 +24721,18 @@
       "votes": 0,
       "overview": "春季キャンプから千葉ロッテマリーンズに密着し、選手たちの素顔や試合の裏側など、2026年シーズンのチームのさまざまな表情を記録したドキュメンタリー。2023年から続くシリーズの4作目。監督は志真健太郎と林晃平。",
       "tmdb": "https://www.themoviedb.org/movie/1887123",
-      "director": null,
-      "director_id": null,
-      "cast": [],
+      "director": "Kentaro Shima",
+      "director_id": 3138157,
+      "cast": [
+        "ピエール瀧"
+      ],
       "countries": [],
       "runtime": 94,
       "genres": [
         "ドキュメンタリー"
       ],
       "keywords": [],
-      "checked_at": "2026-12-24T01:22:16.944444+00:00"
+      "checked_at": "2027-01-01T04:29:03.962634+00:00"
     },
     {
       "id": 1696095,
@@ -25031,7 +25041,7 @@
         "ファミリー"
       ],
       "keywords": [],
-      "checked_at": "2026-12-23T13:29:44.679048+00:00"
+      "checked_at": "2027-01-01T04:29:03.962634+00:00"
     },
     {
       "id": 1887135,
@@ -25059,7 +25069,7 @@
         "ドキュメンタリー"
       ],
       "keywords": [],
-      "checked_at": "2026-12-23T13:29:44.679048+00:00"
+      "checked_at": "2027-01-01T04:29:03.962634+00:00"
     },
     {
       "id": 1887137,
@@ -25087,7 +25097,7 @@
         "ドキュメンタリー"
       ],
       "keywords": [],
-      "checked_at": "2026-12-23T13:29:44.679048+00:00"
+      "checked_at": "2027-01-01T04:29:03.962634+00:00"
     },
     {
       "id": 1887139,
@@ -25476,8 +25486,8 @@
         "stage show",
         "home sweet home"
       ],
-      "checked_at": "2026-12-24T22:52:53.325307+00:00",
-      "overview_checked_at": "2026-12-24T22:56:18.532142+00:00"
+      "checked_at": "2027-01-01T04:29:03.962634+00:00",
+      "overview_checked_at": "2027-01-01T04:40:17.284123+00:00"
     },
     {
       "id": 1887140,
@@ -25587,7 +25597,7 @@
         "ドラマ"
       ],
       "keywords": [],
-      "checked_at": "2026-12-23T13:29:44.679048+00:00"
+      "checked_at": "2027-01-01T04:29:03.962634+00:00"
     },
     {
       "id": 1887178,
@@ -26076,8 +26086,8 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/gwCkxybuaslQpdlSfKax172meB8.jpg",
-      "score": 7.2,
-      "votes": 40,
+      "score": 7.207,
+      "votes": 41,
       "overview": "かつて悪魔憑きの少女を救えず、今も悪夢に苦しむ退魔師（エクソシスト）のパク神父。彼の元に、旧友の僧侶チャンが現れ、強大な超能力を秘めた少年ジュヌの護衛を依頼する。少年を狙うのは、世界の破滅を企てる邪悪な教団「海東（ヘドン）密教」のソ教主。右腕に呪いを宿した青年ヒョナムも加わり、それぞれが宿命を背負いながら、世界の命運を懸けた戦いに挑む。",
       "tmdb": "https://www.themoviedb.org/movie/1233199",
       "director": "김동철",
@@ -26102,7 +26112,7 @@
         "based on novel or book",
         "exorcism"
       ],
-      "checked_at": "2026-12-23T13:29:44.679048+00:00"
+      "checked_at": "2027-01-01T04:29:03.962634+00:00"
     },
     {
       "id": 1361054,
@@ -26114,7 +26124,7 @@
       "poster": "https://image.tmdb.org/t/p/w500/4jgPDvgeq24T2rVJYeu2rYmF7sK.jpg",
       "score": 6.0,
       "votes": 2,
-      "overview": "",
+      "overview": "北朝鮮の平壌で、監視下に暮らすスウェーデン人外交官ボーリは、交通警察官のボクジュと人目を忍んで会い、心を通わせていた。帰国を前に、ボーリは通訳官ミョンジュンにもう一度ボクジュに会うための助けを求める。彼らを見守ってきたミョンジュンもまた、自身の思いと向き合うことになる。",
       "tmdb": "https://www.themoviedb.org/movie/1361054",
       "director": "Kim Bo-sol",
       "director_id": 3587863,
@@ -26136,8 +26146,7 @@
       "keywords": [
         "pyongyang, north korea"
       ],
-      "checked_at": "2026-12-23T13:29:44.679048+00:00",
-      "overview_checked_at": "2026-12-23T13:34:32.961833+00:00"
+      "checked_at": "2027-01-01T04:29:03.962634+00:00"
     },
     {
       "id": 1887142,
@@ -26165,7 +26174,7 @@
         "アニメーション"
       ],
       "keywords": [],
-      "checked_at": "2026-12-23T13:29:44.679048+00:00"
+      "checked_at": "2027-01-01T04:29:03.962634+00:00"
     },
     {
       "id": 1887143,
@@ -26448,22 +26457,24 @@
       "genres": [
         "ドキュメンタリー"
       ],
-      "keywords": [],
-      "checked_at": "2026-12-24T01:22:16.944444+00:00"
+      "keywords": [
+        "fighting games"
+      ],
+      "checked_at": "2027-01-01T04:29:03.962634+00:00"
     },
     {
       "id": 656908,
-      "title": "रामायणम्",
+      "title": "ラーマーヤナ　伝説誕生",
       "original_title": "रामायणम्",
       "date": "2027-01-29",
       "event": "theatrical",
       "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/6Ly3oq7xwK1jeh13YMWbhkv9UCm.jpg",
-      "score": 7.414,
-      "votes": 116,
-      "overview": "",
+      "poster": "https://image.tmdb.org/t/p/w500/6BRF7HRIOsLXoYV2UkYDbGO81M.jpg",
+      "score": 7.373,
+      "votes": 138,
+      "overview": "神々にも止められない力を得て三つの世界を支配するラーヴァナ。彼を倒すため、人の子として生まれたヴィシュヌ神の化身ラーマは、王座を離れて妻シーターと弟とともに森へ向かう。やがてラーヴァナにシーターをさらわれたラーマは、妻を取り戻すため立ち上がる。",
       "tmdb": "https://www.themoviedb.org/movie/656908",
-      "director": "Nitesh Tiwari",
+      "director": "नितेश तिवारी",
       "director_id": 1042010,
       "cast": [
         "ランビール・カプール",
@@ -26493,8 +26504,7 @@
         "epic fantasy",
         "epic"
       ],
-      "checked_at": "2026-12-24T12:24:46.078461+00:00",
-      "overview_checked_at": "2026-12-24T12:28:29.031336+00:00"
+      "checked_at": "2027-01-01T04:29:03.962634+00:00"
     },
     {
       "id": 1596332,
@@ -26580,7 +26590,7 @@
         "ドラマ"
       ],
       "keywords": [],
-      "checked_at": "2026-12-23T13:29:44.679048+00:00"
+      "checked_at": "2027-01-01T04:29:03.962634+00:00"
     },
     {
       "id": 1887147,
@@ -26604,8 +26614,10 @@
       "genres": [
         "ドキュメンタリー"
       ],
-      "keywords": [],
-      "checked_at": "2026-12-23T22:55:11.387093+00:00"
+      "keywords": [
+        "japanese cinema"
+      ],
+      "checked_at": "2027-01-01T04:29:03.962634+00:00"
     },
     {
       "id": 1725017,
@@ -26855,7 +26867,7 @@
       "keywords": [
         "remake"
       ],
-      "checked_at": "2026-12-23T13:29:44.679048+00:00"
+      "checked_at": "2027-01-01T04:29:03.962634+00:00"
     },
     {
       "id": 1535977,
@@ -26867,7 +26879,7 @@
       "poster": "https://image.tmdb.org/t/p/w500/4Yqz9Feljs6sB6uXKVsFG4ksvPH.jpg",
       "score": 7.5,
       "votes": 2,
-      "overview": "",
+      "overview": "釜山国際映画祭の創設者キム・ドンホが、世界各地の映画館を訪ね、ポン・ジュノや是枝裕和ら映画人と対話する。映画館を取り巻く環境が変わるなか、彼らの言葉を通して映画館の未来を見つめるドキュメンタリー。",
       "tmdb": "https://www.themoviedb.org/movie/1535977",
       "director": "김동호",
       "director_id": 2792584,
@@ -26885,8 +26897,7 @@
         "ドキュメンタリー"
       ],
       "keywords": [],
-      "checked_at": "2026-12-23T13:29:44.679048+00:00",
-      "overview_checked_at": "2026-12-23T13:34:32.961833+00:00"
+      "checked_at": "2027-01-01T04:29:03.962634+00:00"
     },
     {
       "id": 1147572,
@@ -27130,7 +27141,7 @@
       "keywords": [
         "based on novel or book"
       ],
-      "checked_at": "2026-12-23T13:29:44.679048+00:00"
+      "checked_at": "2027-01-01T04:29:03.962634+00:00"
     },
     {
       "id": 1425859,
@@ -27294,7 +27305,7 @@
         "based on movie",
         "inter-floor noise"
       ],
-      "checked_at": "2026-12-23T13:29:44.679048+00:00"
+      "checked_at": "2027-01-01T04:29:03.962634+00:00"
     },
     {
       "id": 1265831,
@@ -27602,7 +27613,7 @@
         "ロマンス"
       ],
       "keywords": [],
-      "checked_at": "2026-12-23T13:29:44.679048+00:00"
+      "checked_at": "2027-01-01T04:29:03.962634+00:00"
     },
     {
       "id": 1889916,
@@ -27614,17 +27625,22 @@
       "poster": "https://image.tmdb.org/t/p/w500/clErj2658UY7hh73TZDrlfxuDHK.jpg",
       "score": 0.0,
       "votes": 0,
-      "overview": "",
+      "overview": "14歳の風見ハヤトは、父が設計したサイバーフォーミュラ・マシンのドライバーに登録され、ワールド・チャンピオンシップに初参戦する。そこで加賀や新条らライバルたちと出会う。",
       "tmdb": "https://www.themoviedb.org/movie/1889916",
-      "director": null,
-      "director_id": null,
+      "director": "福田己津央",
+      "director_id": 1241824,
       "cast": [],
-      "countries": [],
+      "countries": [
+        "Japan"
+      ],
       "runtime": 0,
-      "genres": [],
+      "genres": [
+        "アニメーション",
+        "サイエンスフィクション",
+        "アクション"
+      ],
       "keywords": [],
-      "checked_at": "2026-12-24T22:52:53.325307+00:00",
-      "overview_checked_at": "2026-12-24T22:56:18.532142+00:00"
+      "checked_at": "2027-01-01T04:29:03.962634+00:00"
     },
     {
       "id": 1889923,
@@ -27925,9 +27941,9 @@
       "event": "theatrical",
       "service": "劇場公開",
       "poster": "https://image.tmdb.org/t/p/w500/flnb7COkqD4dZNZiCacNkai22vz.jpg",
-      "score": 7.7,
-      "votes": 85,
-      "overview": "",
+      "score": 7.8,
+      "votes": 91,
+      "overview": "17世紀半ば、三十年戦争で混乱するドイツの村に、男装した兵士ローゼが現れる。放置されていた農場の後継者だと契約書を示し、村で暮らし始めた彼女は、敬虔な人物として受け入れられる。やがて結婚話が持ち上がる。",
       "tmdb": "https://www.themoviedb.org/movie/1176962",
       "director": "Markus Schleinzer",
       "director_id": 28605,
@@ -27946,12 +27962,16 @@
         "ドラマ"
       ],
       "keywords": [
+        "village",
         "17th century",
         "thirty years' war (1618-1648)",
-        "harsh"
+        "woman soldier",
+        "protestantism",
+        "secret",
+        "harsh",
+        "ownership"
       ],
-      "checked_at": "2026-12-23T13:29:44.679048+00:00",
-      "overview_checked_at": "2026-12-23T13:34:32.961833+00:00"
+      "checked_at": "2027-01-01T04:29:03.962634+00:00"
     },
     {
       "id": 1893245,
@@ -27973,7 +27993,7 @@
         "本多力"
       ],
       "countries": [],
-      "runtime": 0,
+      "runtime": 125,
       "genres": [],
       "keywords": [],
       "checked_at": "2026-12-30T05:05:59.261943+00:00",
@@ -28273,7 +28293,7 @@
       "poster": "https://image.tmdb.org/t/p/w500/qk8qWJxM9hZSbSjSoEz0LAzcoPb.jpg",
       "score": 6.4,
       "votes": 11,
-      "overview": "",
+      "overview": "ニュージャージー州に暮らす内気な主婦モナは、地元の劇団のミュージカルオーディションで端役を得る。演出家ジェリーの指導で演技の喜びを知るが、次第に情熱がエスカレートし、役作りに没頭する。やがて台本を無視し独自の表現を追求するモナに、劇団員たちは困惑する。",
       "tmdb": "https://www.themoviedb.org/movie/1391239",
       "director": "ジェシー・アイゼンバーグ",
       "director_id": 44735,
@@ -28303,8 +28323,7 @@
         "actress-director relationship",
         "opening night"
       ],
-      "checked_at": "2026-12-17T15:00:53.028260+00:00",
-      "overview_checked_at": "2026-12-17T15:08:28.814840+00:00"
+      "checked_at": "2026-12-17T15:00:53.028260+00:00"
     },
     {
       "id": 1729133,
@@ -28573,7 +28592,7 @@
       "poster": "https://image.tmdb.org/t/p/w500/t58awGW0ZN37GXbVi645O7QHjp.jpg",
       "score": 0.0,
       "votes": 0,
-      "overview": "",
+      "overview": "女性との交際経験がなく創作に悩む成人向け漫画家の遼は、腐女子で同人作家の亜美と出会う。現実の男性に好印象を持てず、プロのイラストレーターになる夢を諦めた亜美。異なる世界を生きる二人は、他者と関わることに戸惑いながら向き合っていく。",
       "tmdb": "https://www.themoviedb.org/movie/823271",
       "director": "川尻将由",
       "director_id": 2315074,
@@ -28603,8 +28622,7 @@
         "mangaka",
         "fujoshi"
       ],
-      "checked_at": "2026-12-17T22:03:14.917137+00:00",
-      "overview_checked_at": "2026-12-17T22:08:22.198309+00:00"
+      "checked_at": "2026-12-17T22:03:14.917137+00:00"
     },
     {
       "id": 1680650,
@@ -28867,7 +28885,7 @@
       "countries": [
         "Japan"
       ],
-      "runtime": 0,
+      "runtime": 113,
       "genres": [
         "ドラマ",
         "ロマンス"
@@ -29123,7 +29141,7 @@
         "life‑changing mishaps"
       ],
       "checked_at": "2026-12-17T01:21:46.902093+00:00",
-      "overview_checked_at": "2026-12-17T01:29:40.271158+00:00"
+      "overview_checked_at": "2027-01-01T04:40:17.284123+00:00"
     },
     {
       "id": 1847695,
@@ -29464,6 +29482,38 @@
         "multiverse"
       ],
       "checked_at": "2026-12-19T14:12:18.871266+00:00"
+    },
+    {
+      "id": 1754789,
+      "title": "ONE PIECE FILM GOD VALLEY",
+      "original_title": "ONE PIECE FILM GOD VALLEY",
+      "date": "2027-08-06",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/cAFhW8bgGXjyXw5c8Noi889mwJ0.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1754789",
+      "director": "小山保徳",
+      "director_id": 4202867,
+      "cast": [],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 0,
+      "genres": [
+        "アドベンチャー",
+        "コメディ",
+        "アクション",
+        "アニメーション"
+      ],
+      "keywords": [
+        "based on manga",
+        "anime"
+      ],
+      "checked_at": "2027-01-01T04:29:03.962634+00:00",
+      "overview_checked_at": "2027-01-01T04:40:17.284123+00:00"
     },
     {
       "id": 1847156,

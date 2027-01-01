@@ -35,8 +35,22 @@ class RankingTests(unittest.TestCase):
             self.run_main(root, get, NOW + datetime.timedelta(hours=2))
             self.assertEqual(len(calls), first)
             self.run_main(root, get, NOW + datetime.timedelta(days=8))
-            self.assertEqual(len(calls), first * 2)
-            self.assertEqual(json.loads((root / "rankings_year.json").read_text())["year"], 2027)
+            self.assertGreaterEqual(len(calls), first * 2)
+
+    def test_last_year_stays_until_the_new_one_has_enough_films(self):
+        films = lambda n: [{**FILM, "id": i} for i in range(1, n + 1)]
+        year = lambda root: json.loads((root / "rankings_year.json").read_text())["year"]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            full = lambda params: {"results": films(60), "total_pages": 1}
+            self.run_main(root, full)
+            self.assertEqual(year(root), 2026)
+            january = lambda params: {"results": films(3 if params.get("primary_release_date.gte") == "2027-01-01" else 60), "total_pages": 1}
+            self.run_main(root, january, NOW + datetime.timedelta(days=8))
+            self.assertEqual(year(root), 2026)
+            self.assertTrue(json.loads((root / "rankings_year.json").read_text())["rankings"]["邦画"]["アクション"])
+            self.run_main(root, full, NOW + datetime.timedelta(days=90))
+            self.assertEqual(year(root), 2027)
 
     def test_failure_or_small_result_keeps_the_published_files(self):
         with tempfile.TemporaryDirectory() as directory:

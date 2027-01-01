@@ -748,7 +748,7 @@ const hand = handAt(s);
     }
     const dotOf = zoom => Math.max(0.9, 0.9 + (zoom - 1.4) * 0.55);
     function paintSwarm(pen) {
-      const size = dotOf(view.zoom);
+      const size = dotOf(view.zoom) + (state.format ? 0.8 : 0);
       for (const group of swarm) {
         const alpha = 1 - between(view.zoom, group.from + 0.1, group.from + 0.45);
         if (alpha <= 0) continue;
@@ -911,7 +911,7 @@ const hand = handAt(s);
     const KINDS = { toho: ['TOHOシネマズ', '#3b4bb0'], aeon: ['イオンシネマ', '#d23aa6'], united: ['ユナイテッド・シネマ', '#2a97dd'], movix: ['MOVIX・ピカデリー', '#f0761e'], 109: ['109シネマズ', '#e03243'], tjoy: ['T・ジョイ', '#1bb384'], sunshine: ['シネマサンシャイン', '#f2b92a'],
       plex: ['そのほかのシネコン', '#98a2b0'], mini: ['小さめの映画館', '#f4ead6'], other: ['規模の分からない映画館', '#c9a987'] };
     const kindOf = key => { const [label, tint] = KINDS[key] || KINDS.other; return { label: T(label), tint }; };
-    const MEANING = { 'IMAX GT': '縦にも大きい最大級のIMAX', 'IMAXレーザー': 'レーザー映写のIMAX', IMAX: 'デジタル映写のIMAX', 'Dolby Cinema': '専用の映像と立体音響', 'ULTRA 4DX': '4DXと3面スクリーン', ScreenX: '正面と左右の3面に映す', '4DX': '座席の動きと風や水の演出', MX4D: '座席の動きと風や水の演出', 'Dolby Atmos': '天井からも鳴る立体音響', ULTIRA: 'イオンシネマの大型スクリーン', TCX: 'TOHOシネマズの大型スクリーン', BESTIA: 'シネマサンシャインの大型スクリーン', '轟音': 'TOHOシネマズの重低音シアター' };
+    const MEANING = { 'IMAX GT': '縦にも大きい最大級のIMAX', 'IMAXレーザー': 'レーザー映写のIMAX', IMAX: 'デジタル映写のIMAX。海外は種類を問わない', 'Dolby Cinema': '専用の映像と立体音響', 'ULTRA 4DX': '4DXと3面スクリーン', ScreenX: '正面と左右の3面に映す', '4DX': '座席の動きと風や水の演出', MX4D: '座席の動きと風や水の演出', 'Dolby Atmos': '天井からも鳴る立体音響', ULTIRA: 'イオンシネマの大型スクリーン', TCX: 'TOHOシネマズの大型スクリーン', BESTIA: 'シネマサンシャインの大型スクリーン', '轟音': 'TOHOシネマズの重低音シアター' };
     const plateHtml = f => `<span class="plate" data-format="${E(f)}">${f === 'MX4D' ? '<b>MX</b>4D' : E(f)}</span>`;
     /* The key to the colours is open from the start, as the colours say little without it, and stays closed once it was closed. */
     let keyed = true, explained = '';
@@ -950,7 +950,7 @@ const hand = handAt(s);
     /* The rest of the world, after Japan. One file holds where the theaters stand and whose they are; their names come by region,
        once the view is close enough to read them. */
     let worldRead = null, regions = [];
-    const readWorld = () => (worldRead ||= json('data/world-theaters.json?v=20270102').then(d => {
+    const readWorld = () => (worldRead ||= json('data/world-theaters.json?v=20270102formats').then(d => {
       for (const [key, label, tint] of d.chains) KINDS[key] = [label, tint];
       const codes = [...d.kinds], first = cinemas.length; let n = 0, lat = 0, lng = 0;
       regions = d.regions.map(([key, size]) => { const from = first + n; 
@@ -962,11 +962,13 @@ const hand = handAt(s);
         }
         return { key, from, size };
       });
+      // One with a large format comes first where room is short, after those of Japan.
+      for (const [format, list] of Object.entries(d.formats)) for (const i of list) { const row = cinemas[first + i]; row.cinema[4].push(format); row.count = 5000; }
       let cell = 0; for (const { from, size } of regions) { for (let i = from; i < from + size; i++) cinemas[i].cell = cell; cell += 1; }
       if (onCinemas()) { gather(); refresh(); explain(); browseNames(); }
     }).catch(e => { worldRead = null; throw e; }));
     const named1 = new Map();
-    const readNames = cell => once(named1, cell, () => json(`data/world-theaters/${regions[cell].key}.json?v=20270102`).then(list => {
+    const readNames = cell => once(named1, cell, () => json(`data/world-theaters/${regions[cell].key}.json?v=20270102formats`).then(list => {
       list.forEach(([name, ja, en, country, site], i) => {
         const row = cinemas[regions[cell].from + i]; row.place[0] = ja || name; row.place[1] = en || name;
         row.cinema[0] = name; row.cinema[3] = country; row.cinema[5] = site || '';

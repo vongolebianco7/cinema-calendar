@@ -67,6 +67,43 @@ def kind(t, country):
     return "plex" if BIG.search(" ".join(t.get(k, "") for k in ("brand", "name", "operator"))) else "other"
 
 
+# 上映方式: 表示の順。日本（map_theater_formats.json）と同じ名前を使う。
+FORMATS = {"IMAX": r"(?<![a-z])imax(?![a-z])", "Dolby Cinema": r"dolby cinema", "ScreenX": r"(?<![a-z])screen ?x(?![a-z])", "4DX": r"(?<![a-z0-9])4dx", "MX4D": r"mx4d", "Dolby Atmos": r"dolby atmos|杜比全景声"}
+KEYS = {"IMAX": ("cinema:IMAX",), "Dolby Cinema": ("cinema:dolby_cinema", "cinem:dolby_cinema"), "4DX": ("cinema:4DX", "cinema:4dx"), "Dolby Atmos": ("cinema:dolby_atmos",)}
+
+
+def formats_of(t):
+    """OpenStreetMapに書かれている方式。「ない」と書かれていれば名前より優先する。"""
+    text, found = " ".join(v for k, v in t.items() if k.startswith(("name", "alt_name", "official_name", "branch", "description"))), set()
+    for f, rule in FORMATS.items():
+        said = [t[k].lower() for k in KEYS.get(f, ()) if k in t]
+        if any(v != "no" for v in said) or not said and re.search(rule, text, re.I): found.add(f)
+    return found
+
+
+def add_formats(rows):
+    """ほかの一覧の方式を、同じ場所（250m以内、同じ系列を優先）または国と館名で結びつける。"""
+    table = json.loads((ROOT / "data/world_theater_formats.json").read_text()); grid, lost = {}, []
+    for r in rows: grid.setdefault((r["lat"] // 100, r["lng"] // 100), []).append(r)
+    for name, lat, lng, found in table["overture"]["hits"]:
+        a, b = round(lat * 1e4), round(lng * 1e4); own = next((c[0] for c in CHAINS if re.search(c[3], name, re.I)), None)
+        near = [(math.hypot((r["lat"] - a) * 11.1, (r["lng"] - b) * 11.1 * math.cos(math.radians(lat))), r) for i in (-1, 0, 1) for j in (-1, 0, 1) for r in grid.get((a // 100 + i, b // 100 + j), [])]
+        near = [(d + (150 if own and r["kind"] != own else 0), r) for d, r in near if d < 250]
+        if near: min(near, key=lambda n: n[0])[1]["formats"].update(found)
+    for f, lists in table["named"].items():
+        for rule in (x for names in lists.values() for x in names):
+            # 支店名のない館は「国|館名|緯度,経度」で、その場所から2km以内の同じ系列のいちばん近い館とする。
+            land, name, *spot = re.split(r"\|(?=[^()]*(?:\(|$))", rule)
+            if spot:
+                a, b = (float(v) * 1e4 for v in spot[0].split(",")); chain = next(c[0] for c in CHAINS if re.search(c[3], name.replace(".*", " ").replace("é", "e"), re.I) or re.search(c[3], name, re.I))
+                near = sorted(((math.hypot(r["lat"] - a, (r["lng"] - b) * math.cos(math.radians(a / 1e4))) * 11.1, r["line"][0], r) for r in rows if r["line"][3] == land and r["kind"] == chain), key=lambda n: n[0])
+                home = [n[2] for n in near[:1] if n[0] < 2000]
+            else: home = [r for r in rows if r["line"][3] == land and re.search(name, " ".join(r["line"][:3]), re.I)]
+            if len(home) == 1: home[0]["formats"].add(f)
+            else: lost.append((rule, f, [r["line"][0] for r in home]))
+    print("not found or not unique:", lost)
+
+
 def main(cinemas, corners):
     rows = [(at, t) for at, t in theaters(cinemas, corners) if not leave_out(t)]
     with tempfile.TemporaryDirectory() as d:
@@ -85,18 +122,21 @@ def main(cinemas, corners):
         twins.append((lat, lng))
         site = t.get("website") or t.get("contact:website") or ""; site = site.split("#")[0].split("?")[0] if re.match(r"https://[\w.-]+(/[^\s\"<>]*)?$", site.split("?")[0].split("#")[0]) else ""
         line = [name, t.get("name:ja", ""), t.get("name:en", ""), land, site]
-        cells.setdefault((lat // 100000, lng // 100000), []).append((lat, lng, kind(t, land), line))
-    used = Counter(k for c in cells.values() for _, _, k, _ in c)
+        cells.setdefault((lat // 100000, lng // 100000), []).append({"lat": lat, "lng": lng, "kind": kind(t, land), "line": line, "formats": formats_of(t)})
+    add_formats([r for c in cells.values() for r in c])
+    used = Counter(r["kind"] for c in cells.values() for r in c)
     kinds = ["plex", "mini", "other", *(c[0] for c in CHAINS if used[c[0]])]
-    where, who, regions, last = [], "", [], (0, 0)
+    where, who, regions, last, screens = [], "", [], (0, 0), {f: [] for f in FORMATS}
     folder = ROOT / "data/world-theaters"; shutil.rmtree(folder, ignore_errors=True); folder.mkdir()
     for (a, b), rows in sorted(cells.items()):
-        rows.sort(key=lambda r: (r[0], r[1])); key = f"{a * 10}_{b * 10}"; regions.append([key, len(rows)])
-        for lat, lng, k, _ in rows: where += [lat - last[0], lng - last[1]]; last = (lat, lng); who += chr(48 + kinds.index(k))
-        (folder / f"{key}.json").write_text(json.dumps([r[3] if r[3][4] else r[3][:4] for r in rows], ensure_ascii=False, separators=(",", ":")) + "\n")
-    out = {"source": "OpenStreetMap contributors (ODbL 1.0)", "checked": "2026-12-28", "kinds": kinds, "chains": [[k, label, tint] for k, label, tint, *_ in CHAINS if used[k]], "regions": regions, "who": who, "at": where}
+        rows.sort(key=lambda r: (r["lat"], r["lng"])); key = f"{a * 10}_{b * 10}"; regions.append([key, len(rows)])
+        for r in rows:
+            for f in r["formats"]: screens[f].append(len(who))
+            lat, lng, k = r["lat"], r["lng"], r["kind"]; where += [lat - last[0], lng - last[1]]; last = (lat, lng); who += chr(48 + kinds.index(k))
+        (folder / f"{key}.json").write_text(json.dumps([r["line"] if r["line"][4] else r["line"][:4] for r in rows], ensure_ascii=False, separators=(",", ":")) + "\n")
+    out = {"source": "OpenStreetMap contributors (ODbL 1.0)", "checked": "2026-12-28", "kinds": kinds, "chains": [[k, label, tint] for k, label, tint, *_ in CHAINS if used[k]], "formats": screens, "regions": regions, "who": who, "at": where}
     (ROOT / "data/world-theaters.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n")
-    print(len(who), "theaters", len(regions), "regions"); print(used.most_common())
+    print(len(who), "theaters", len(regions), "regions"); print(used.most_common()); print({f: len(v) for f, v in screens.items()})
 
 
 if __name__ == "__main__": main(*sys.argv[1:3])

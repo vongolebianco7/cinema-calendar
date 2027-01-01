@@ -40,6 +40,8 @@ test('the theaters of the world fit together: places, chains, regions and names'
   const names=JSON.parse(fs.readFileSync(`data/world-theaters/${key}.json`,'utf8')),[a,b]=key.split('_').map(Number);assert.equal(names.length,size,key);
   for(const [name,,,land,site] of names){lat+=w.at[n*2];lng+=w.at[n*2+1];assert.ok(name);assert.notEqual(land,'JP',name);assert.ok(!site||site.startsWith('https://'),name);assert.ok(lat/1e4>=a&&lat/1e4<a+10&&lng/1e4>=b&&lng/1e4<b+10,name);assert.ok(w.kinds[w.who.charCodeAt(n)-48]);n++}
  }
+ const known=js.slice(js.indexOf('const PLATES = {'),js.indexOf('const SHORT'));for(const [format,list] of Object.entries(w.formats)){assert.ok(known.includes(format),format);assert.ok(list.every(i=>i>=0&&i<w.who.length));assert.equal(new Set(list).size,list.length)}
+ assert.ok(w.formats.IMAX.length>500);
  for(const key of w.kinds)assert.ok(fs.statSync(`assets/map/theater/${key}.webp`).size<16000,key);
  for(const [key,label,tint] of w.chains){assert.ok(w.kinds.includes(key)&&label);assert.match(tint,/^#[0-9a-f]{6}$/)}
  for(const [,key] of js.matchAll(/^ {6}(plex|mini|other): \[/gm))assert.ok(w.kinds.includes(key));

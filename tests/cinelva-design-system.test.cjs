@@ -42,6 +42,7 @@ test('the English cinema page says it covers Japan only, and the Japanese page i
 test('the English calendar and movie finder say which country their dates are for, and let the reader choose',()=>{
  const build=fs.readFileSync('scripts/build-en-pages.cjs','utf8');
  assert.match(build,/streaming dates for <span data-region-choice>/);assert.match(build,/streaming for <span data-region-choice>/);assert.match(build,/TV listings are for Japan/);
+ assert.match(css,/html\[lang="en"\][^{]*discountTable[^{]*\{content:"Member "/);
 });
 
 test('the language icon swaps with the page language and never paints its letter in a page colour',()=>{

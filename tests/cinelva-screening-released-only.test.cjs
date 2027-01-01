@@ -71,3 +71,12 @@ test('a Dolby Cinema release without film-specific data still says it is screene
   const html=model.detailSection(movie,{default:{},films:{1:{dolby_cinema_release:true}}});
   assert.match(html,/Dolby Cinema上映あり/);assert.doesNotMatch(html,/Dolby版の情報は|sfxRelease/);
 });
+
+test('the showtimes link opens the partner page for listed films only, and a stale table hides it',()=>{
+  const day=864e5,at=Date.parse('2027-01-01'),db={showtime_links:{checked_at:'2027-01-01',films:{1:223564}}};
+  assert.match(model.showtimesHtml({id:1},db,at+day),/href="https:\/\/eigaland\.com\/movie\/223564\/booking"/);
+  assert.equal(model.showtimesHtml({id:2},db,at),'');
+  assert.equal(model.showtimesHtml({id:1},db,at+15*day),'');
+  assert.match(model.showtimesHtml({id:1,_currentlyPlaying:true},db,at+15*day),/booking/);
+  assert.equal(model.showtimesHtml({id:1},{showtime_links:{checked_at:'2027-01-01',films:{1:'"><script>'}}},at),'');
+});

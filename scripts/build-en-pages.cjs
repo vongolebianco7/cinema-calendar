@@ -4,6 +4,7 @@
 // js/cinelva-en.js swaps text the scripts draw later. My Best 10 has its own builder (build-en-best10.cjs).
 const fs = require('node:fs'), path = require('node:path');
 const { create, styleText, JA } = require('../js/cinelva-en.js');
+const { openEnglishHome } = require('./en-start.cjs');
 const SHOWN = /[ぁ-んァ-ヶ一-龥々（）、。：｜「」『』・／]/;
 const ORIGIN = 'https://cinelva.app';
 /* The owner's screens stay Japanese. My Best 10 is built separately. */
@@ -94,6 +95,7 @@ function renderPage(file, html, t, changedScripts) {
   html = html.replace(/<link rel="(?:canonical|alternate)"[^>]*>/g, '');
   html = html.replace(/(<meta property="og:url" content=")[^"]*"/, `$1${ORIGIN}${en}"`);
   html = shareCard(name, html, en);
+  html = html.replace(/<a href="((?:\.\.\/)?index\.html)">Calendar</g, '<a href="$1#japan">Calendar<');
   const head = `<link rel="canonical" href="${ORIGIN}${en}"><link rel="alternate" hreflang="ja" href="${ORIGIN}${url}"><link rel="alternate" hreflang="en" href="${ORIGIN}${en}">`
     + '<script src="/en/js/cinelva-en-dict.js"></script><script src="/js/cinelva-en.js?v=20270101-map"></script>';
   // Before every other script, so nothing is drawn untranslated.
@@ -184,7 +186,7 @@ write('js/' + f, text.replace(/(["'`])\.\.\/(data|assets|js)\//g, '$1/$2/')); ch
   const pages = pageFiles(root), missing = [];
   for (const file of pages) {
     const html = renderPage(file, fs.readFileSync(path.join(root, file), 'utf8'), engine.translate, changed);
-    write(file, html);
+    write(file, file === 'index.html' ? openEnglishHome(html, root, id => names.catalog[id] || names.best10[id] || {}) : html);
     const visible = html.replace(/<(script|style)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g, '');
     for (const m of visible.matchAll(/[^<>"]*[ぁ-んァ-ヶ一-龥][^<>"]*/g)) missing.push(`${file}: ${m[0].trim()}`);
   }

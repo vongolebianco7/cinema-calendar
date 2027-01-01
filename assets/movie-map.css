@@ -229,3 +229,9 @@ html body .mapSheet .cinemaLinks a:not(#_){flex:1;display:flex;align-items:cente
 .mapMain:has(.mapSheet:not([hidden])) .cinemaSource{top:66px;bottom:auto}
 .mapMain.onCinemas:has(.mapSheet:not([hidden])) .mapSource{top:82px}
 html body .cinemaSource a:not(#_){display:inline;min-height:0;padding:0;color:#fff!important;font-size:11px;text-decoration:underline}
+/* 現在地から一番近い映画館 */
+html body .mapNear:not(#_){display:none;position:absolute;z-index:4;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(calc(-50% + 84px));min-height:44px;padding:0 16px 0 36px;border:0!important;border-radius:999px;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%230a84ff'%3E%3Cpath d='M15 1 1 7.2l6 1.8 1.8 6z'/%3E%3C/svg%3E") 14px 50%/16px no-repeat!important;color:var(--text)!important;box-shadow:var(--mm-shade);font:inherit;font-size:13px;font-weight:600;white-space:nowrap}
+html body .onCinemas .mapNear:not(#_){display:block}
+.onCinemas .mapLayers{transform:translateX(calc(-50% - 72px))}
+.mapMain:has(.mapSheet:not([hidden])) .mapNear:not(#_),.mapPage.noMap .mapNear:not(#_){display:none!important}
+.onCinemas .sheetNear{margin:0 0 8px}

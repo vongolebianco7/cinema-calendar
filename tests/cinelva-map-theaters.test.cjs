@@ -15,3 +15,7 @@ test('every theater has the model of its chain, and the models stay small',()=>{
  const of=n=>theaters.find(t=>t[0]===n)?.[6];
  assert.equal(of('TOHOシネマズ 新宿'),'toho');assert.equal(of('新宿バルト9'),'tjoy');assert.equal(of('新宿ピカデリー'),'movix');assert.equal(of('盛岡ピカデリー'),'mini');assert.equal(of('グランドシネマサンシャイン 池袋'),'sunshine');
 });
+test('the visitor\'s position may be asked for by Cinelva itself, and the privacy page says what happens to it',()=>{
+ assert.match(fs.readFileSync('_headers','utf8'),/geolocation=\(self\)/);
+ assert.match(fs.readFileSync('privacy.html','utf8'),/現在地をCinelvaに送信・保存することはありません/);
+});

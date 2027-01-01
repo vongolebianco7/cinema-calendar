@@ -342,12 +342,19 @@
     return `<div class="sfxCard recommended sfxRelease"><div class="sfxHead"><b>${escapeHtml(n.title)}</b><span class="sfxLabels"><span class="sfxBadge">特殊上映</span><span class="sfxBadge">おすすめ</span></span></div>${line('sfxReason','判定の理由',n.reason)}${line('sfxAbout','認定の内容',n.about||'')}<a class="sfxMore" target="_blank" rel="noopener noreferrer" href="${escapeHtml(n.url)}">${escapeHtml(n.label||'公式情報')} ↗</a></div>`;
   }
   // Showtimes open on the partner site. The table holds film numbers only and is trusted for two weeks after its last check.
+  // A film in cinemas without a number gets a cinema search instead, so a missing button never looks like "not showing".
+  const CLOCK='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
   function showtimesHtml(m,db,now){
     const table=(db&&db.showtime_links)||{},number=Number((table.films||{})[String(m.tmdbId||m.id||'')]);
-    if(!Number.isSafeInteger(number)||number<=0)return '';
-    const age=((now||Date.now())-Date.parse(table.checked_at))/864e5;
-    if(m._currentlyPlaying!==true&&!(age<=14))return '';
-    return `<a class="sfxShowtimes" target="_blank" rel="noopener noreferrer" href="https://eigaland.com/movie/${number}/booking"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>上映時間を見る（映画ランド）</span></a>`;
+    const button=(url,label)=>`<a class="sfxShowtimes" target="_blank" rel="noopener noreferrer" href="${url}">${CLOCK}<span>${label}</span></a>`;
+    const age=((now||Date.now())-Date.parse(table.checked_at))/864e5,playing=m._currentlyPlaying===true;
+    if(Number.isSafeInteger(number)&&number>0&&(playing||age<=14))return button(`https://eigaland.com/movie/${number}/booking`,'上映時間を見る（映画ランド）');
+    return playing&&m.title?button('https://filmarks.com/search/movies?q='+encodeURIComponent(m.title).replace(/'/g,'%27'),'上映館を探す（Filmarks）'):'';
+  }
+  // Long-running films and revivals outside the now-showing list: the button alone, without the format cards.
+  function showtimesSection(m,db,now){
+    const link=showtimesHtml(m,db,now);
+    return link?`<section class="section detailSection sfx" data-screening-section><h3>劇場で観る</h3>${link}</section>`:'';
   }
   function detailSection(m,db){
     const e=evidenceFor(m,db),rows=scoreMovie(m,db),best=pickBest(rows);
@@ -374,5 +381,5 @@
       .map(([name,url])=>`<a target="_blank" rel="noopener noreferrer" href="${escapeHtml(url)}">${escapeHtml(name)} ↗</a>`).join('');
     return `<section class="section detailSection sfx" data-screening-section><h3>劇場で観るなら、どの上映方式？</h3>${showtimesHtml(m,db)}${releasePickHtml(release)}${grid(all.filter(r=>r.released!==false))}${group('公開未確認',all.filter(r=>r.released===false&&!r.unavailable))}${group('この方式での公開なし',all.filter(r=>r.released===false&&r.unavailable))}<p class="sfxNote">料金は割増の目安（2026年12月時点）</p><div class="sfxLinks">${links}<a href="experience.html">上映方式の違いを見る →</a></div></section>`;
   }
-  return {detailSection,showtimesHtml,ORDER,LABELS,stars,normTitle,evidenceFor,extractedTraits,scoreMovie,pickBest,unconfirmedNote,affinityHints,renderReason};
+  return {detailSection,showtimesHtml,showtimesSection,ORDER,LABELS,stars,normTitle,evidenceFor,extractedTraits,scoreMovie,pickBest,unconfirmedNote,affinityHints,renderReason};
 });

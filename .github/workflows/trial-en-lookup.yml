@@ -1,0 +1,12 @@
+name: Trial English lookup
+on: {push: {branches: [claude/en-lookup]}}
+permissions: {contents: read}
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 trial/ask.py
+        env: {TMDB_API_KEY: '${{ secrets.TMDB_API_KEY }}'}
+      - uses: actions/upload-artifact@v4
+        with: {name: answer, path: trial/answer.json}

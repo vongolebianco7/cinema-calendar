@@ -37,9 +37,11 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
   // 公開日のない作品（年だけ分かる作品）は、どちらの順でも先頭に来ない。
   const undatedTitles=new Set(films.filter(f=>!f.date).map(f=>f.title));
   assert.ok(undatedTitles.size>0,'fixture year has undated films');
-  assert.equal((await firstTitles(page,20)).some(x=>undatedTitles.has(x)),false,'undated films are not among the newest');
+  // Early in January the new year's list is short: no more films can lead it than have a date.
+  const leading=Math.min(20,films.length-films.filter(undated).length);
+  assert.equal((await firstTitles(page,leading)).some(x=>undatedTitles.has(x)),false,'undated films are not among the newest');
   await page.click('.qpSort [data-sort=old]');
-  assert.equal((await firstTitles(page,20)).some(x=>undatedTitles.has(x)),false,'undated films are not among the oldest');
+  assert.equal((await firstTitles(page,leading)).some(x=>undatedTitles.has(x)),false,'undated films are not among the oldest');
   await page.click('.qpSort [data-sort=new]');
   assert.equal(await page.locator('.qpSort [data-sort=old]').getAttribute('aria-pressed'),'false');
   await page.click('.qpSort [data-sort=pop]');

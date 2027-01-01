@@ -209,7 +209,7 @@
             return { data: await createImageBitmap(await whole.blob(), (x & 1) * 256, (y & 1) * 256, 256, 256) };
           }
         }
-        const r = await fetch(at(`${TILES}${tile}.webp?v=${level > 6 ? EDITION : WHOLE}`), { signal: abort.signal });
+        const r = await fetch(at(level > 6 ? `${TILES}${tile}.webp?v=${EDITION}` : `${TILES}${tile}.webp?v=${WHOLE}`), { signal: abort.signal });
         if (!r.ok) throw new Error('tile ' + r.status);
         const picture = await r.arrayBuffer();
         if (level > 6) { await rested(); if (abort.signal.aborted) throw missing; }

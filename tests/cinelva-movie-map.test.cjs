@@ -129,8 +129,9 @@ test('the globe keeps its size up to the pole, and every named country lies in i
  assert.deepEqual([land(35.9,139.3),land(48.6,2.6),land(40.2,-99),land(28.6,77.2),land(-29.6,28.3)],['日本','フランス','アメリカ','インド','レソト']);
 });
 
-test('the ground is a single layer: every further one is drawn in full on every frame of a phone',()=>{
+test('the ground is the world and, close up, one layer of finer pictures over it: every further one is drawn in full on every frame of a phone',()=>{
  const js=require('node:fs').readFileSync(require('node:path').join(__dirname,'../js/cinelva-movie-map.js'),'utf8');
- assert.equal((js.match(/type: 'raster', source:/g)||[]).length,1);assert.equal((js.match(/type: 'raster', tiles:/g)||[]).length,1);
+ assert.equal((js.match(/type: 'raster', source:/g)||[]).length,2);assert.match(js,/ground: \{ type: 'raster'[^}]*minzoom: 7/,'from afar only the world is drawn');
+ assert.match(js,/if \(level > 6\) \{ await rested\(\)/,'large pictures wait until the globe rests');
  assert.ok(!js.includes('setLayoutProperty'),'swapping layers on the way loads all pictures again');
 });

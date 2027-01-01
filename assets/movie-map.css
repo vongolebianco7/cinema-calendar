@@ -281,7 +281,7 @@ html body .onBox .mapLayers button[aria-pressed="true"]:not(#_){background-color
 .onBox .filmPlaces:not(#_){font-weight:700}
 /* 切り替えが3つになったので、右のボタンと並べて画面に収める */
 html body .mapLayers button:not(#_){padding:0 12px}
-.mapMain:has(.mapList:not([hidden])) .mapLayers{transform:translateX(calc(-50% - 46px))}
-html body .mapList:not(#_){transform:translateX(calc(-50% + 106px))}
-html body .mapNear:not(#_){transform:translateX(calc(-50% + 104px));padding:0 12px 0 32px;background-position:12px 50%!important}
+.mapMain:has(.mapList:not([hidden])) .mapLayers{transform:translateX(calc(-50% - 48px))}
+html body .mapList:not(#_){transform:translateX(calc(-50% + 118px))}
+html body .mapNear:not(#_){transform:translateX(calc(-50% + 118px));padding:0 12px 0 32px;background-position:12px 50%!important}
 @media(max-width:359px){html body .mapLayers button:not(#_){padding:0 8px}}

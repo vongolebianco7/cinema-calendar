@@ -1,0 +1,114 @@
+{
+  "note": "Works missing from the TMDB-derived rankings, added by hand for My Best 10 search. Match identity by TMDB id; poster must be that work's own TMDB poster. keep_poster: the approved title and poster differ from TMDB's default; keep WORK_OVERRIDES in backend/app/api/movie-detail/route.ts the same.",
+  "films": [
+    {
+      "tmdbId": "969050",
+      "title": "マッド・フェイト 狂運",
+      "original_title": "命案",
+      "aliases": [
+        "マッドフェイト",
+        "Mad Fate",
+        "命案"
+      ],
+      "year": "2023",
+      "date": "2023-04-20",
+      "poster": "https://image.tmdb.org/t/p/w342/j5cAg97yLaqDwzLhOQ6S2TfsmyT.jpg",
+      "director": "ソイ・チェン",
+      "runtime": "108"
+    },
+    {
+      "tmdbId": "1109086",
+      "title": "WAR/バトル・オブ・フェイト",
+      "original_title": "War 2",
+      "aliases": [
+        "WAR バトル・オブ・フェイト",
+        "WAR!バトルオブフェイト",
+        "ウォー2",
+        "War 2",
+        "WAR 2"
+      ],
+      "year": "2026",
+      "date": "2026-01-02",
+      "poster": "https://image.tmdb.org/t/p/w342/2Yc8Kl2ldPpDzLrG2M5Ddv62FXB.jpg",
+      "director": "アヤーン・ムカルジー",
+      "runtime": "174"
+    },
+    {
+      "tmdbId": "1572053",
+      "title": "誘惑エンジェル危機一発",
+      "original_title": "誘惑エンジェル危機一発",
+      "aliases": [
+        "誘惑エンジェル危機1発",
+        "誘惑エンジェル危機一髪",
+        "サイバーパンク☆エンジェル 一番街の精愛"
+      ],
+      "year": "2025",
+      "date": "2025-11-30",
+      "poster": "https://image.tmdb.org/t/p/w342/bqVHNm2yX9TuUIhBMCyvVILJ95T.jpg",
+      "director": "山本淳一",
+      "runtime": "70",
+      "keep_poster": true
+    },
+    {
+      "tmdbId": "1316719",
+      "title": "顔 -かお-",
+      "original_title": "얼굴",
+      "aliases": [
+        "顔",
+        "かお",
+        "The Ugly"
+      ],
+      "year": "2026",
+      "date": "2026-08-28",
+      "poster": "https://image.tmdb.org/t/p/w342/sNLTSYHRfQJ2gpdrA2UXjkfEije.jpg",
+      "director": "ヨン・サンホ",
+      "runtime": "103"
+    },
+    {
+      "tmdbId": "1241624",
+      "title": "怪速急行■■行き",
+      "original_title": "괴기열차",
+      "aliases": [
+        "怪速急行",
+        "怪速急行ピー行き",
+        "かいそくきゅうこうぴーいき",
+        "Ghost Train"
+      ],
+      "year": "2026",
+      "date": "2026-07-31",
+      "poster": "https://image.tmdb.org/t/p/w342/rQU1xFuTwTIuj9civR4r6cjWqBJ.jpg",
+      "director": "タク・セウン",
+      "runtime": "95"
+    },
+    {
+      "tmdbId": "1404734",
+      "title": "愛がきこえる",
+      "original_title": "不说话的爱",
+      "aliases": [
+        "愛が聞こえる",
+        "愛が聴こえる",
+        "あいがきこえる",
+        "Mumu"
+      ],
+      "year": "2026",
+      "date": "2026-01-09",
+      "poster": "https://image.tmdb.org/t/p/w342/cbhzykZTGggl7MMiLAhtvWyayaX.jpg",
+      "director": "シャー・モー",
+      "runtime": "111"
+    },
+    {
+      "tmdbId": "1220515",
+      "title": "旅の終わりのたからもの",
+      "original_title": "Treasure",
+      "aliases": [
+        "旅の終わりの宝物",
+        "たびのおわりのたからもの"
+      ],
+      "year": "2026",
+      "date": "2026-01-16",
+      "poster": "https://image.tmdb.org/t/p/w342/iZWgDOg6Oc6kDkJSAJCttfh8dpq.jpg",
+      "director": "ユリア・フォン・ハインツ",
+      "runtime": "112"
+    }
+  ]
+}

@@ -502,7 +502,7 @@ const hand = handAt(s);
     });
     /* The posters lie over the dots and do not switch them off: a poster passing by made them blink. Dots fade out towards the edge of the
        globe, where towns pile up, and in as one comes near enough for the smaller towns. */
-    /* The takings of a country: a pool of golden light, its area as large as the sum. */
+    /* The takings of a country: a pool of golden light, larger the larger the sum (damped, or America alone would be seen). */
     function paintGlow(pen) {
       const most = Math.max(...state.rows.map(r => r.gross), 1), { reach } = view.g, full = (wide.matches ? 120 : 92) * (0.75 + 0.5 * between(view.zoom, 1.2, 4));
       const light = stamp('glow', 200, 200, 1, p => {
@@ -511,7 +511,7 @@ const hand = handAt(s);
         p.fillStyle = g; p.fillRect(0, 0, 200, 200);
       });
       for (const s of spots) {
-        const alpha = Math.min(1, (reach * 0.96 - s.away) / (reach * 0.25)), size = Math.max(5, full * Math.sqrt(s.row.gross / most));
+        const alpha = Math.min(1, (reach * 0.96 - s.away) / (reach * 0.25)), size = Math.max(7, full * (s.row.gross / most) ** 0.36);
         if (alpha <= 0.01) continue;
         pen.globalAlpha = alpha; pen.drawImage(light, s.bx - size, s.by - size, size * 2, size * 2);
       }
@@ -957,7 +957,7 @@ const hand = handAt(s);
     }
     /* Three layers, three worlds: the settings lie on the photographed Earth by day, the theaters are coloured models on a quiet, almost
        colourless one, and the takings glow in gold on the Earth by night. */
-    const LOOKS = { set: { saturation: -0.1, low: 0, high: 1, sea: '#2f74b5', line: '#ffffff' }, cinema: { saturation: -0.78, low: 0.2, high: 0.86, sea: '#7f8b99', line: '#ffffff' }, box: { saturation: -0.72, low: 0, high: 0.27, sea: '#0d1a2b', line: '#e9bf62' } };
+    const LOOKS = { set: { saturation: -0.1, low: 0, high: 1, sea: '#2f74b5', line: '#ffffff' }, cinema: { saturation: -0.78, low: 0.2, high: 0.86, sea: '#7f8b99', line: '#ffffff' }, box: { saturation: -0.55, low: 0, high: 0.4, sea: '#132740', line: '#e9bf62' } };
     function dress() {
       if (!map) return;
       const look = LOOKS[state.layer];
@@ -985,7 +985,7 @@ const hand = handAt(s);
       else { if (data !== settingData) { swap(settingData, settingFilms); readGold().catch(() => {}); } refresh(); remember(); }
       if (to !== null) { openPlace(to); return; }
       // Each layer comes back where it was left; theaters begin with all of Japan.
-      if (map) fly({ ...(views[layer] || (layer === 'cinema' ? { center: [135.4, 36.6], zoom: wide.matches ? 5 : 3.95 } : layer === 'box' ? { center: [150, 32], zoom: wide.matches ? 2 : 1.3 } : { center: [128, 30], zoom: wide.matches ? 2 : 1.2 })), padding: padding(), duration: 900 });
+      if (map) fly({ ...(views[layer] || (layer === 'cinema' ? { center: [135.4, 36.6], zoom: wide.matches ? 5 : 3.95 } : layer === 'box' ? { center: [112, 34], zoom: wide.matches ? 2 : 1.3 } : { center: [128, 30], zoom: wide.matches ? 2 : 1.2 })), padding: padding(), duration: 900 });
     }
     function setFormat(format) {
       state.format = format;

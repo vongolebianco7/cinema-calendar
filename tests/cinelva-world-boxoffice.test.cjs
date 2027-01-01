@@ -1,7 +1,16 @@
-const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-function api(){let code=require('node:module').stripTypeScriptTypes(fs.readFileSync('backend/app/api/boxoffice-world/route.ts','utf8'),{mode:'transform'}).replace(/^import .*;\n/gm,'').replaceAll('export ','');const urls=[];const ctx={...require('./helpers/ja-title.cjs'),PersonNameJa:require('../js/cinelva-person-name-ja.js'),URL,Date,Set,Map,Number,Promise,AbortSignal,process:{env:{TMDB_API_KEY:'fixture'}},json:(body,init)=>({body,status:init?.status||200}),rateLimited:()=>null,options:()=>null,fetch:async(u,opt)=>{urls.push({url:new URL(u),opt});let id=Number(new URL(u).pathname.split('/').at(-1));return {ok:true,json:async()=>Number.isInteger(id)&&id>0?{id,title:'Film '+id,release_date:'2026-04-10',revenue:id===2?0:10000/id,poster_path:'/x.jpg',vote_average:7,vote_count:10}:{results:Array.from({length:20},(_,i)=>({id:i+1})),total_pages:8}}}};vm.runInNewContext(code+';globalThis.get=GET',ctx);return {get:ctx.get,urls}}
-test('worldwide money is USD, excludes zero/unknown, bounded and cached',async()=>{let a=api(),r=await a.get({url:'https://local/api/boxoffice-world?year=2026'});assert.equal(r.status,200);assert.equal(r.body.currency,'USD');assert.equal(r.body.market,'worldwide');assert.equal(r.body.movies.length,9);assert.equal(a.urls.length,11);assert.equal(a.urls[0].url.searchParams.get('sort_by'),'revenue.desc');assert.equal(a.urls[0].url.searchParams.get('primary_release_year'),'2026');assert.equal(a.urls[0].url.searchParams.get('region'),null);assert.ok(a.urls.every(x=>x.opt.next.revalidate===86400));assert.equal(r.body.partial,true)});
-test('invalid filters do not make upstream requests',async()=>{for(const q of ['year=no','year=2200','page=9']){let a=api(),r=await a.get({url:'https://local/api/boxoffice-world?'+q});assert.equal(r.status,400);assert.equal(a.urls.length,0)}});
-
-test('route retains explicit shared fetch caching',()=>{const source=fs.readFileSync('backend/app/api/boxoffice-world/route.ts','utf8');assert.doesNotMatch(source,/force-dynamic/)});
-test('current Japan data is dated official partial coverage with resolved identities',()=>{const d=JSON.parse(fs.readFileSync('data/boxoffice-current.json'));assert.equal(d.as_of,'2026-09-30');assert.equal(d.currency,'JPY');assert.equal(d.market,'Japan');assert.ok(d.movies.length>=12);assert.equal(new Set(d.movies.map(m=>m.tmdbId)).size,d.movies.length);assert.match(d.coverage,/全国全配給会社の年間ランキングではありません/);assert.ok(d.movies.every(m=>m.gross>0&&(m.source_url===d.source_url||(m.source_type==='distributor_announcement'&&/^https:\/\//.test(m.source_url)&&m.as_of>=m.release_date&&m.source_name&&m.checked_at))&&m.tmdbId>0&&m.poster&&m.release_date.startsWith('2026-')))});
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+const {films,places}=JSON.parse(fs.readFileSync('data/world-boxoffice.json','utf8')),JA=/[ぁ-ゖァ-ヺ㐀-鿿]/,LATIN=/^[\x20-\x7e\u00a0-\u024f\u1e00-\u1eff\u2010-\u2030\u2150-\u218f]+$/;
+test('films stand from the highest gross down, each with a poster and a readable title',()=>{
+ assert.ok(films.length>2000);let last=Infinity;
+ for(const [id,title,year,poster,,,en,gross] of films){assert.ok(id>0&&year>=1970&&gross>0&&gross<=last,title);last=gross;assert.ok(JA.test(title)||LATIN.test(title),title);assert.ok(en===0||en);assert.match(poster,/^\/[\w-]+\.(jpg|png|webp)$/)}
+});
+test('every film belongs to exactly one country',()=>{
+ const all=places.flatMap(p=>p[4]);assert.equal(all.length,films.length);assert.equal(new Set(all).size,films.length);assert.ok(places.length>=40);
+ const land=t=>places.find(p=>p[4].some(n=>films[n][1].startsWith(t)))?.[0];
+ assert.equal(land('パラサイト 半地下'),'韓国');assert.equal(land('千と千尋'),'日本');assert.equal(land('ダークナイト ライジング')??land('ダークナイト・ライジング'),'アメリカ');assert.equal(land('ナタ 魔童の大暴れ'),'中国');
+});
+test('the page says what the numbers are, and the three layers look different',()=>{
+ const html=fs.readFileSync('movie-map.html','utf8'),js=fs.readFileSync('js/cinelva-movie-map.js','utf8');
+ assert.match(html,/世界全体での興行収入を、作られた国ごとに表示/);assert.deepEqual([...html.matchAll(/data-layer="(\w+)"/g)].map(m=>m[1]),['set','cinema','box']);
+ for(const layer of ['set','cinema','box'])assert.match(js,new RegExp(`${layer}: \\{ saturation:`));
+});

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-01T13:03:19.002Z",
+  "generated_at": "2027-01-01T13:04:55.992Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -111,7 +111,7 @@
       "status": "automated",
       "source": "しょぼいカレンダー公開番組表 API（映画カテゴリ）",
       "source_url": "https://docs.cal.syoboi.jp/spec/rss2.php/",
-      "source_observed_at": "2027-01-01T12:21:02.651Z",
+      "source_observed_at": "2027-01-01T13:04:55.249Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-tv-movie-broadcasts.yml",

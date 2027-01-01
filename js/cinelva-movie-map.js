@@ -195,37 +195,68 @@
     /* The ground is two layers. Below lies the whole world, levels 0 to 6: it is always there, so nothing is ever blank. Above it come the finer
        pictures, 7 around the places and 9 for the towns themselves. They have twice as many dots, so there is no 8:
        where a finer picture is missing the request fails, and the world below goes on showing.
-       The large ones are only asked for once the globe rests: put up in the middle of a movement they made it stumble, one square after another,
-       and most of them belonged to places that were merely passed. */
-    let atRest = null;
-    const rested = () => (moving || pause ? (atRest ||= (() => { let go; const wait = new Promise(r => { go = r; }); wait.go = go; return wait; })()) : null);
-    // Between two swipes, or two turns of a wheel, the globe stands still for a moment as well: that is no rest yet.
-    let pause = 0;
-    const release = () => { clearTimeout(pause); pause = setTimeout(() => { pause = 0; atRest?.go(); atRest = null; }, 180); };
+       The large ones are not asked for while the globe flies past, and during a movement they are put up one at a time: several at once made it stumble. */
+    let moving = false, speed = { across: 0, in: 0 }, before = null, slow = [], nextUp = 0;
+    const passing = () => moving && (speed.across > 900 || Math.abs(speed.in) > 1.1);
+    const unhurried = () => (passing() ? new Promise(go => slow.push(go)) : null);
+    const inTurn = () => { const now = performance.now(), at = moving ? Math.max(now, nextUp) : now; nextUp = at + 45; return at > now ? new Promise(go => setTimeout(go, at - now)) : null; };
+    /* Pictures are fetched ahead of need: where a flight will land, where a swipe is heading, and around the place at which the globe rests. */
+    const ahead = new Map(), had = new Set();
+    const fetchTile = (tile, signal) => fetch(at(Number(tile[0]) > 6 ? `${TILES}${tile}.webp?v=${EDITION}` : `${TILES}${tile}.webp?v=${WHOLE}`), { signal }).then(r => { if (!r.ok) throw new Error('tile ' + r.status); had.add(tile); return r.arrayBuffer(); });
+    const take = (tile, signal) => { const coming = ahead.get(tile); return coming ? coming.catch(() => fetchTile(tile, signal)) : fetchTile(tile, signal); };
+    const listed = level => { const file = level === 6 ? 'near' : 'fine'; return lists[file] ||= json(`${TILES}${file}.json?v=20270101`).then(all => new Set(all)).catch(e => { lists[file] = null; throw e; }); };
+    const exists = async tile => Number(tile[0]) < 6 || (await listed(Number(tile[0]))).has(tile[0] === '6' ? tile.slice(2) : tile);
+    async function warm(center, zoom, { large = false, edge = 0, most = 24 } = {}) {
+      if (root.navigator.connection?.saveData) return;
+      const box = map.getContainer(), lat = Math.max(-84, Math.min(84, center[1])) * Math.PI / 180, wanted = zoom + 1, levels = [Math.max(0, Math.min(6, Math.round(wanted)))];
+      if (large && wanted >= 6.5) levels.push(wanted >= 8.2 ? 9 : 7);
+      for (const level of levels) {
+        const n = 2 ** level, size = 512 * 2 ** zoom / n, x = (center[0] + 180) / 360 * n, y = (0.5 - Math.asinh(Math.tan(lat)) / (2 * Math.PI)) * n, w = Math.min(n / 2, box.clientWidth / 2 / size) + edge, h = Math.min(n / 2, box.clientHeight / 2 / size) + edge, list = [];
+        for (let i = Math.floor(x - w); i <= Math.floor(x + w); i++) for (let j = Math.max(0, Math.floor(y - h)); j <= Math.min(n - 1, Math.floor(y + h)); j++) list.push([Math.hypot(i + 0.5 - x, j + 0.5 - y), `${level}/${((i % n) + n) % n}/${j}`]);
+        for (let [, tile] of list.sort((a, b) => a[0] - b[0]).slice(0, most)) {
+          if (!await exists(tile).catch(() => false)) {
+            if (level > 6) continue;
+            const [, i, j] = tile.split('/').map(Number); tile = `5/${i >> 1}/${j >> 1}`;
+          }
+          if (had.has(tile) || ahead.has(tile)) continue;
+          const coming = fetchTile(tile); coming.catch(() => ahead.delete(tile)); ahead.set(tile, coming);
+          if (ahead.size > 60) ahead.delete(ahead.keys().next().value);
+        }
+      }
+    }
+    /* Called with every movement: how fast it goes, and what lies in its direction. */
+    let looked = 0;
+    function heading() {
+      const now = performance.now(), c = map.getCenter(), zoom = map.getZoom(), last = before;
+      if (last && now - last.at < 40) return;
+      before = { at: now, x: c.lng, y: c.lat, zoom };
+      if (!last || now - last.at > 400) return;
+      const time = (now - last.at) / 1000, east = ((c.lng - last.x + 540) % 360 - 180) / time, north = (c.lat - last.y) / time, px = 512 * 2 ** zoom / 360;
+      speed = { across: Math.hypot(east, north * 1.3) * px, in: (zoom - last.zoom) / time };
+      if (!passing()) { const go = slow; slow = []; go.forEach(f => f()); }
+      if (now - looked > 180 && !flying && speed.across > 40 && speed.across < 2500 && Math.abs(speed.in) < 0.6) { looked = now; warm([c.lng + east * 0.45, c.lat + north * 0.45], zoom, { large: true, most: zoom < 3 ? 8 : 16 }); }
+    }
+    let flying = false;
     const missing = new Error('no finer picture here');
     function serveGround() {
       lib.addProtocol('ground', async ({ url }, abort) => {
         const tile = url.slice('ground://'.length), level = Number(tile[0]);
         if (level === 8) throw missing;
-        if (level > 5) {
-          // near.json lists level 6 as x/y, fine.json the others as z/x/y.
-          const file = level === 6 ? 'near' : 'fine', list = lists[file] ||= json(`${TILES}${file}.json?v=20270101`).then(all => new Set(all)).catch(e => { lists[file] = null; throw e; });
-          if (!(await list).has(level === 6 ? tile.slice(2) : tile)) {
-            if (level > 6) throw missing;
-            // Level 6 was only made around the places; elsewhere it is a quarter of the picture above it.
-            const [, x, y] = tile.split('/').map(Number), whole = await fetch(at(`${TILES}5/${x >> 1}/${y >> 1}.webp?v=${WHOLE}`), { signal: abort.signal });
-            if (!whole.ok) throw new Error('tile ' + whole.status);
-            return { data: await createImageBitmap(await whole.blob(), (x & 1) * 256, (y & 1) * 256, 256, 256) };
-          }
+        if (!await exists(tile)) {
+          if (level > 6) throw missing;
+          // Level 6 was only made around the places; elsewhere it is a quarter of the picture above it.
+          const [, x, y] = tile.split('/').map(Number);
+          return { data: await createImageBitmap(new Blob([await take(`5/${x >> 1}/${y >> 1}`, abort.signal)]), (x & 1) * 256, (y & 1) * 256, 256, 256) };
         }
-        if (level > 6) {
+        if (level > 6 && !ahead.has(tile)) {
           // A picture that is no longer wanted must not wait on: it would hold one of the library's places in the queue.
-          await Promise.race([rested(), new Promise(go => abort.signal.addEventListener('abort', go, { once: true }))]);
+          await Promise.race([unhurried(), new Promise(go => abort.signal.addEventListener('abort', go, { once: true }))]);
           if (abort.signal.aborted) throw missing;
         }
-        const r = await fetch(at(level > 6 ? `${TILES}${tile}.webp?v=${EDITION}` : `${TILES}${tile}.webp?v=${WHOLE}`), { signal: abort.signal });
-        if (!r.ok) throw new Error('tile ' + r.status);
-        return { data: await r.arrayBuffer() };
+        const picture = await take(tile, abort.signal);
+        ahead.delete(tile);
+        if (level > 6) { await inTurn(); if (abort.signal.aborted) throw missing; }
+        return { data: picture };
       });
     }
     function style() {
@@ -237,7 +268,7 @@
         layers: [
           { id: 'sea', type: 'background', paint: { 'background-color': '#2f74b5' } },
           { id: 'world', type: 'raster', source: 'world', paint: ground(200) },
-          { id: 'ground', type: 'raster', source: 'ground', paint: ground(500) },
+          { id: 'ground', type: 'raster', source: 'ground', paint: ground(220) },
           { id: 'states', type: 'line', source: 'states', minzoom: 4.4, paint: { 'line-color': '#ffffff', 'line-opacity': 0.22, 'line-width': 0.6 } },
           { id: 'borders', type: 'line', source: 'borders', minzoom: 2.6, paint: { 'line-color': '#ffffff', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 2.6, 0, 3.2, 0.3, 5, 0.5], 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.4, 6, 1] } },
         ] };
@@ -322,7 +353,7 @@
         if (sign && !a.here) {
           // Nothing rises before its pictures are there, unless they are slow; then one town after another,
           // and only those that are not already passed by again.
-          if (!a.due && (calm || shownReady(a) || now - a.since > 900)) a.due = now + (calm ? 0 : (moving ? 220 : 90) + turn++ * 45);
+          if (!a.due && (calm || shownReady(a) || now - a.since > 900)) a.due = now + (calm ? 0 : (moving ? 140 : 90) + turn++ * 45);
           // A town that rises with a hand unfolds it on the way up.
           if (!a.due || now < a.due) { restless = true; continue; }
         }
@@ -533,7 +564,6 @@ const hand = handAt(s);
     /* How near the view is, the same in the far north as around Tokyo. */
     const nearness = () => map.getZoom() + Math.max(0, lostZoom() - 0.35);
     // While the globe turns, the posters are laid over it a little less finely; at rest they get every pixel of the screen.
-    let moving = false;
     let seenFrom = '';
     /* The map also redraws while its tiles arrive; the overlay is only repainted when the view has moved. */
     function follow() {
@@ -657,7 +687,11 @@ const hand = handAt(s);
     const padding = () => ({ top: headroom(), left: 0, right: 0, bottom: covered() });
     /* A link straight to a town or film starts there, without a flight across the globe. */
     let arriving = true;
-    const fly = options => (calm || arriving ? map.jumpTo({ ...options }) : map.flyTo({ duration: 1400, essential: false, ...options }));
+    const fly = options => {
+      if (options.center) warm(options.center, options.zoom ?? map.getZoom(), { large: true });
+      if (calm || arriving) { map.jumpTo({ ...options }); return; }
+      map.flyTo({ duration: 1400, essential: false, ...options }); flying = true;
+    };
     function goTo(place) {
       if (!map) return;
       const least = place[4] === COUNTRY ? 3.4 : place[4] === 1 ? 4.6 : 5.6;
@@ -1033,9 +1067,11 @@ const hand = handAt(s);
       map.on('render', follow);
       // The towns with a poster are the ones to be tapped next: their films (a few KB each) are fetched once the globe rests.
       let rest = 0;
-      const ready = () => { for (const index of signs.keys()) loadPlace(index).catch(() => {}); };
-      map.on('movestart', () => { moving = true; clearTimeout(rest); clearTimeout(pause); pause = 0; });
-      map.on('moveend', () => { moving = false; release(); paint(); queue(); refine(); browse(); clearTimeout(rest); rest = setTimeout(ready, 700); });
+      const around = () => { const c = map.getCenter(), zoom = map.getZoom(); warm([c.lng, c.lat], zoom, { edge: 0.5, most: zoom < 3 ? 12 : 20 }); if (zoom > 2) warm([c.lng, c.lat], zoom - 2); };
+      const ready = () => { around(); for (const index of signs.keys()) loadPlace(index).catch(() => {}); };
+      map.on('movestart', () => { moving = true; before = null; speed = { across: 0, in: 0 }; clearTimeout(rest); });
+      map.on('move', heading);
+      map.on('moveend', () => { moving = flying = false; const go = slow; slow = []; go.forEach(f => f()); paint(); queue(); refine(); browse(); clearTimeout(rest); rest = setTimeout(ready, 700); });
       map.on('resize', () => { queue(); stars(); });
       stars();
       map.on('click', e => {

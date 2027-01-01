@@ -211,7 +211,7 @@
   }
   /* The same lists for the United States, written by scripts/build-us-data.cjs in the same shape. */
   const LISTS = /^(index|discover|revivals|experience)$/, usName = file => {
-    if (/^(availability-[\w-]+|now_playing)\.json$|^availability-shards\/\d+\.json$/.test(file)) return file;
+    if (/^(availability-[\w-]+|now_playing|weekend-notes)\.json$|^availability-shards\/\d+\.json$/.test(file)) return file;
     if (file === 'availability.json') return 'availability-lite.json';
     if (!LISTS.test(name) || name === 'revivals' || name === 'experience') return /^theatrical(-recent)?\.json$/.test(file) ? file : '';
     if (/^(movies-list|movies|movies-synopses|theatrical|theatrical-recent)\.json$/.test(file)) return file === 'movies.json' ? 'movies-list.json' : file;

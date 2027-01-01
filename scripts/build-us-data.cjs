@@ -42,11 +42,13 @@ function writeUsData(root, output, { film = () => ({}), translate = s => s } = {
   write('theatrical.json', { generated_at: at, movies: rows.filter(m => m.event === 'theatrical') });
   write('theatrical-recent.json', lite.theatricalRecent({ generated_at: at, movies: rows.filter(m => m.event === 'theatrical') }));
   write('empty.json', { generated_at: at, movies: [], screenings: [], records: [] });
+  const playing = listings.now_playing.map(id => byId.get(id)).filter(Boolean);
   write('now_playing.json', { schema_version: 1, region: 'US', language: 'en-US', source: { id: 'tmdb', endpoint: '/movie/now_playing' }, complete: true, generated_at: at,
-    movies: listings.now_playing.map(id => byId.get(id)).filter(Boolean).map(m => ({ id: m.id, tmdbId: m.id, title: titleFor(m), original_title: m.original_title, year: Number(m.cinema?.slice(0, 4)) || null, poster: 'https://image.tmdb.org/t/p/w342' + m.poster, score: m.score, votes: m.votes, popularity: m.popularity, runtime: m.runtime, source_url: `https://www.themoviedb.org/movie/${m.id}` })) });
+    movies: playing.map(m => ({ id: m.id, tmdbId: m.id, title: titleFor(m), original_title: m.original_title, year: Number(m.cinema?.slice(0, 4)) || null, poster: 'https://image.tmdb.org/t/p/w342' + m.poster, score: m.score, votes: m.votes, popularity: m.popularity, runtime: m.runtime, source_url: `https://www.themoviedb.org/movie/${m.id}` })) });
   const all = lite.availabilityLite(availability(watch, catalog, listings, titleFor));
   write('availability-lite.json', all);
   write('availability-tags.json', lite.availabilityTags(all));
+  write('weekend-notes.json', require('./weekend-notes.cjs').usNotes(root, playing, rows.filter(m => m.event === 'theatrical'), all.movies));
   const cards = lite.availabilityCards(all);
   write('availability-cards-head.json', { movies: cards.head }); write('availability-cards-rest.json', { movies: cards.rest });
   lite.availabilityShards(all).forEach((shard, n) => write(`availability-shards/${n}.json`, shard));

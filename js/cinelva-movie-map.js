@@ -300,7 +300,14 @@
     const cardTurn = (hand, k) => (k - (hand.cards.length - 1) / 2) * turnOf(hand) * (calm ? 1 : 1 - (1 - Math.min(1, (performance.now() - hand.up) / 380)) ** 3);
     function handBox(s, hand) {
       const z = handSize(s), far = (hand.cards.length - 1) / 2 * turnOf(hand), side = (CARD.reach + CARD.h) * Math.sin(far) + CARD.w / 2 * Math.cos(far);
-      return [s.bx - side * z, s.by - (CARD.reach + CARD.h - CARD.grip) * z - 4, s.bx + side * z, s.by + 24];
+      const more = moreOf(s, hand) ? moreAt(s, hand) : null;
+      return [s.bx - side * z, s.by - (CARD.reach + CARD.h - CARD.grip) * z - 4, Math.max(s.bx + side * z, more ? more.x + more.w / 2 : 0), s.by + 24];
+    }
+    /* Beside the hand, under its last card: how many more films are set in the town. */
+    const moreOf = (s, hand) => { const n = s.row.count - hand.cards.length; return n > 0 ? '+' + n.toLocaleString('en') : ''; };
+    function moreAt(s, hand) {
+      const z = handSize(s), a = (hand.cards.length - 1) / 2 * turnOf(hand), w = moreOf(s, hand).length * 7 + 12;
+      return { w, h: 20, x: s.bx + (CARD.reach * Math.sin(a) + CARD.w / 2 * Math.cos(a)) * z + w / 2 - 2, y: s.by - (CARD.reach * Math.cos(a) - CARD.w / 2 * Math.sin(a) - CARD.grip) * z + 9 };
     }
     /* The film whose card lies under the finger; the cards further right lie on top. */
     function cardUnder(s, hand, x, y) {
@@ -325,6 +332,13 @@
         pen.rotate(a); pen.drawImage(card, -w / 2 - edge, -reach - h - edge, card.w, card.h); pen.rotate(-a);
       });
       pen.restore();
+      const text = moreOf(s, hand);
+      if (!text) return;
+      const at = moreAt(s, hand), pill = stamp(`more|${text}`, at.w, at.h, sharp(), p => {
+        p.fillStyle = 'rgba(16,22,32,.78)'; p.beginPath(); if (p.roundRect) p.roundRect(0, 0, at.w, at.h, at.h / 2); else p.rect(0, 0, at.w, at.h); p.fill();
+        p.font = `600 12px ${FONT}`; p.textAlign = 'center'; p.textBaseline = 'middle'; p.fillStyle = '#fff'; p.fillText(text, at.w / 2, at.h / 2 + 0.5);
+      });
+      pen.drawImage(pill, at.x - at.w / 2, at.y - at.h / 2, at.w, at.h);
     }
     const signSize = s => { const w = Math.round(((wide.matches ? 46 : 40) + 8 * Math.min(1, Math.log10(s.row.count + 1) / 3)) * (s.row.index === selected ? 1.2 : 1)); return { w, h: Math.round(w * 1.5) }; };
     function signAt(s) {
@@ -938,7 +952,7 @@ const hand = handAt(s);
         hits([]);
         const held = spots.find(s => s.row.index === selected && signs.has(s.row.index) && handAt(s)), film = held ? cardUnder(held, handAt(held), e.point.x, e.point.y) : null;
         if (film !== null) { openFilm(film); return; }
-        const sign = spots.filter(s => signs.has(s.row.index)).sort((a, b) => b.by - a.by).find(s => { const g = signAt(s), hand = handAt(s); if (hand) return cardUnder(s, hand, e.point.x, e.point.y) !== null || Math.abs(e.point.x - s.bx) < 30 && Math.abs(e.point.y - s.by) < 24; return Math.abs(e.point.x - g.cx) < g.w / 2 + 6 && e.point.y > g.cy - g.h / 2 - 8 && e.point.y < s.by + 24; });
+        const sign = spots.filter(s => signs.has(s.row.index)).sort((a, b) => b.by - a.by).find(s => { const g = signAt(s), hand = handAt(s); const more = hand && moreOf(s, hand) ? moreAt(s, hand) : null; if (more && Math.abs(e.point.x - more.x) < more.w / 2 + 8 && Math.abs(e.point.y - more.y) < 20) return true; if (hand) return cardUnder(s, hand, e.point.x, e.point.y) !== null || Math.abs(e.point.x - s.bx) < 30 && Math.abs(e.point.y - s.by) < 24; return Math.abs(e.point.x - g.cx) < g.w / 2 + 6 && e.point.y > g.cy - g.h / 2 - 8 && e.point.y < s.by + 24; });
         if (sign) { openPlace(sign.row.index); return; }
         const closest = spots.filter(p => !p.country || named.has(p.row.index)).map(p => { const n = labelAt(p); return named.has(p.row.index) && Math.abs(n.y - e.point.y) < 12 && Math.abs(n.x - e.point.x) < 40 ? { ...p, on: true } : p; }).filter(p => p.on || !p.country).map(p => p.on ? [Math.hypot((labelAt(p).x - e.point.x) / 4, labelAt(p).y - e.point.y), p.row.index] : [Math.hypot(p.bx - e.point.x, p.by - e.point.y), p.row.index]).filter(p => p[0] < 24).sort((a, b) => a[0] - b[0])[0];
         if (closest) openPlace(closest[1]);

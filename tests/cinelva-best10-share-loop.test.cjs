@@ -75,7 +75,7 @@ test('the page is reachable at /best10 with a large link preview',()=>{
 });
 test('quick-pick candidates are per-year TMDB lists with an index for the year switcher',()=>{
  const index=JSON.parse(fs.readFileSync('data/best10-candidates.json','utf8'));
- assert.ok(index.years.length>=20,'many years are switchable');assert.equal(index.years[0].year,index.default_year);
+ assert.ok(index.years.length>=20,'many years are switchable');assert.ok(index.years.slice(0,2).some(y=>y.year===index.default_year),'opens on the newest year, or on last year while the new list is short');
  for(const {year,count} of index.years){
   const d=JSON.parse(fs.readFileSync(`data/best10-candidates/${year}.json`,'utf8'));
   assert.equal(d.films.length,count);assert.ok(count>=20);

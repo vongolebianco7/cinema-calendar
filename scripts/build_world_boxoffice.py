@@ -138,6 +138,8 @@ def main():
     of_year, of_all, chosen = Counter(), Counter(), []
     for f in kept:
         land, year = homes[f['id']], f['release_date'][:4]
+        if land not in known:
+            continue
         if of_all[land] < OF_ALL or of_year[land, year] < OF_YEAR:
             chosen.append(f)
         of_all[land] += 1

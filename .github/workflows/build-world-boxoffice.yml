@@ -3,9 +3,6 @@ on:
   schedule:
     - cron: '10 19 * * 0' # Mondays 04:10 in Japan, after the weekend's figures
   workflow_dispatch:
-  push:
-    branches: [claude/map-world]
-    paths: [scripts/build_world_boxoffice.py]
 permissions:
   contents: write
 concurrency:

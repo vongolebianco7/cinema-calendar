@@ -7,7 +7,7 @@ test('films stand from the highest gross down, each with a poster and a readable
 test('every film belongs to exactly one country',()=>{
  const all=places.flatMap(p=>p[4]);assert.equal(all.length,films.length);assert.equal(new Set(all).size,films.length);assert.ok(places.length>=40);
  const land=t=>places.find(p=>p[4].some(n=>films[n][1].startsWith(t)))?.[0];
- assert.equal(land('パラサイト 半地下'),'韓国');assert.equal(land('千と千尋'),'日本');assert.equal(land('ダークナイト ライジング')??land('ダークナイト・ライジング'),'アメリカ');assert.equal(land('ナタ 魔童の大暴れ'),'中国');
+ assert.equal(land('パラサイト 半地下'),'韓国');assert.equal(land('千と千尋'),'日本');assert.equal(land('ダークナイト・ライジング'),'アメリカ');assert.equal(land('ナタ 魔童の大暴れ'),'中国');
 });
 test('the page says what the numbers are, and the three layers look different',()=>{
  const html=fs.readFileSync('movie-map.html','utf8'),js=fs.readFileSync('js/cinelva-movie-map.js','utf8');

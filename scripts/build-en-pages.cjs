@@ -19,6 +19,8 @@ const PATCHES = {
   /* The listings are for Japan; readers abroad need to know before they plan around them. */
   'index.html': [['<h1>映画カレンダー</h1>', '<style>/* English labels are longer: two lines instead of a cut word. */html body .heroAction{white-space:normal!important}</style><h1>映画カレンダー</h1><p class="jpOnly">Release dates, streaming and TV listings are for Japan.</p>']],
   'discover.html': [['<h1>映画作品を探す</h1>', '<h1>映画作品を探す</h1><p class="jpOnly">Cinema and streaming availability is for Japan.</p>']],
+  /* The original title beside the English one only when they differ. */
+  'experience.html': [['normalizeSearchText(original)!==normalizeSearchText(title)', 'normalizeSearchText(EN(original))!==normalizeSearchText(EN(title))']],
   'events.html': [['<h1>上映イベント</h1>', '<h1>上映イベント（日本）</h1>']],
   'theaters.html': [['[t.name,t.prefecture,t.municipality,t.address]', '[t.name,t.prefecture,t.municipality,t.address,EN(t.name),EN(t.prefecture)]'],
     /* Street addresses are only in Japanese: show the prefecture and the city. */
@@ -97,7 +99,7 @@ function renderPage(file, html, t, changedScripts) {
   html = html.replace(/(<meta property="og:url" content=")[^"]*"/, `$1${ORIGIN}${en}"`);
   html = shareCard(name, html, en);
   const head = `<link rel="canonical" href="${ORIGIN}${en}"><link rel="alternate" hreflang="ja" href="${ORIGIN}${url}"><link rel="alternate" hreflang="en" href="${ORIGIN}${en}">`
-    + '<script src="/en/js/cinelva-en-dict.js"></script><script src="/js/cinelva-en.js?v=20270101-map"></script>';
+    + '<script src="/en/js/cinelva-en-dict.js"></script><script src="/js/cinelva-en.js?v=20270101-field"></script>';
   // Before every other script, so nothing is drawn untranslated.
   const at = html.search(/<script\b(?![^>]*ld\+json)/);
   const headEnd = html.search(/<\/head>/i), spot = at >= 0 && (headEnd < 0 || at < headEnd) ? at : headEnd;

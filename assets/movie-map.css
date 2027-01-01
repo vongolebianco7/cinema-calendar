@@ -214,13 +214,16 @@ html body .mapFormats button:not(#_){flex:none;padding:0 10px}
 /* 映画館を選んだときの内容 */
 .cinemaInfo{display:grid;gap:12px;padding:4px 16px 12px}
 .cinemaFormats{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
-.cinemaFormats li{padding:4px 12px;border-radius:8px;background:var(--text);color:var(--bg);font-size:13px;font-weight:700;line-height:1.5}
+/* 色は上映方式ガイドの札と同じ */
+.cinemaFormats li{padding:4px 12px;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:#000;color:#fff;font-size:14px;font-weight:700;line-height:1.5}
+.cinemaFormats b{color:#4bb8f5}
+.cinemaFormats li[data-format="IMAX"]{border-color:transparent;background:linear-gradient(#4aa3e8,#2b86d4) border-box}
+.cinemaFormats li[data-format="IMAXレーザー"]{border-color:transparent;background:linear-gradient(165deg,#1f86e0,#0a66c2 55%,#084e99) border-box}
+.cinemaFormats li[data-format="IMAX GT"]{border-color:rgba(160,205,255,.55);background:linear-gradient(155deg,#0b5cb8,#06306a 48%,#020c22) border-box}
+.cinemaFormats li[data-format="4DX"]{border-color:#9a9a9a;background:#fff;color:#000}
+.onCinemas .mapSheet .sheetLegal{display:none}
 .cinemaLinks{display:flex;gap:8px}
 html body .mapSheet .cinemaLinks a:not(#_){flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:color-mix(in srgb,var(--text) 9%,var(--bg));color:var(--text)!important;font-size:14px;font-weight:600;text-decoration:none}
-html body .cinemaTown:not(#_){display:block;min-height:44px;margin:0;padding:0 16px;border:0!important;background:none!important;color:var(--text)!important;font:inherit;font-size:15px;font-weight:700;text-align:left}
-/* 館を選んだときは、地図の上の館が見えるよう作品をポスターと題名だけにして低く収める */
-.onCinemas .mapSheet .filmServices,.onCinemas .mapSheet .filmReview,.onCinemas .mapSheet .filmPlaces{display:none}
-.onCinemas .mapFilm{flex-basis:84px}
 .cinemaSource{display:none;position:absolute;z-index:3;right:12px;bottom:0;margin:0;color:#fff;font-size:11px;line-height:16px;text-shadow:0 0 3px rgba(4,12,24,.95)}
 .onCinemas .cinemaSource{display:block}
 .mapMain:has(.mapSheet:not([hidden])) .cinemaSource{top:66px;bottom:auto}

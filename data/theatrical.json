@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T16:30:30.968743+00:00",
+  "generated_at": "2027-01-01T23:36:14.267032+00:00",
   "refresh_policy": {
     "near_term": [
       "2026-12-02",
@@ -23102,9 +23102,11 @@
         "Japan"
       ],
       "runtime": 76,
-      "genres": [],
+      "genres": [
+        "ドラマ"
+      ],
       "keywords": [],
-      "checked_at": "2026-12-25T22:53:28.315896+00:00"
+      "checked_at": "2027-01-01T23:36:14.267032+00:00"
     },
     {
       "id": 1765171,
@@ -24819,7 +24821,7 @@
         "ドキュメンタリー"
       ],
       "keywords": [],
-      "checked_at": "2026-12-25T22:53:28.315896+00:00",
+      "checked_at": "2027-01-01T23:36:14.267032+00:00",
       "revival": true,
       "original_jp_release_date": "2012-12-08",
       "revival_evidence": "TMDB JP theatrical release history"
@@ -25213,7 +25215,7 @@
         "サイエンスフィクション"
       ],
       "keywords": [],
-      "checked_at": "2026-12-25T22:53:28.315896+00:00"
+      "checked_at": "2027-01-01T23:36:14.267032+00:00"
     },
     {
       "id": 1820368,
@@ -25508,7 +25510,7 @@
         "music documentary",
         "rock musicians"
       ],
-      "checked_at": "2026-12-25T22:53:28.315896+00:00"
+      "checked_at": "2027-01-01T23:36:14.267032+00:00"
     },
     {
       "id": 1560316,
@@ -25873,7 +25875,7 @@
         "ドラマ"
       ],
       "keywords": [],
-      "checked_at": "2026-12-25T22:53:28.315896+00:00"
+      "checked_at": "2027-01-01T23:36:14.267032+00:00"
     },
     {
       "id": 1878357,
@@ -26335,8 +26337,8 @@
         "action",
         "indie film"
       ],
-      "checked_at": "2026-12-25T22:53:28.315896+00:00",
-      "overview_checked_at": "2026-12-25T22:58:46.898572+00:00"
+      "checked_at": "2027-01-01T23:36:14.267032+00:00",
+      "overview_checked_at": "2027-01-01T23:39:36.828987+00:00"
     },
     {
       "id": 1772119,
@@ -26539,6 +26541,56 @@
         "remake"
       ],
       "checked_at": "2027-01-01T04:29:03.962634+00:00"
+    },
+    {
+      "id": 1212855,
+      "title": "ファイト・オア・フライト",
+      "original_title": "Fight or Flight",
+      "date": "2027-02-05",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/dNyzZaMDS5hmOzWHFgNlgRRPDB0.jpg",
+      "score": 6.279,
+      "votes": 461,
+      "overview": "",
+      "tmdb": "https://www.themoviedb.org/movie/1212855",
+      "director": "James Madigan",
+      "director_id": 1415980,
+      "cast": [
+        "ジョシュ・ハートネット",
+        "チャリトラ・チャンドラン",
+        "ケイティー・サッコフ",
+        "Marko Zaror"
+      ],
+      "countries": [
+        "United States",
+        "United Kingdom",
+        "Hungary"
+      ],
+      "runtime": 102,
+      "genres": [
+        "アクション",
+        "コメディ",
+        "スリラー"
+      ],
+      "keywords": [
+        "chase",
+        "mercenary",
+        "dark comedy",
+        "betrayal",
+        "shootout",
+        "criminal underworld",
+        "misadventure",
+        "fight or flight",
+        "unlikely heroes",
+        "absurd situation",
+        "explosive sequences",
+        "chaotic adventure",
+        "dangerous encounters",
+        "team misfits"
+      ],
+      "checked_at": "2027-01-01T23:36:14.267032+00:00",
+      "overview_checked_at": "2027-01-01T23:39:36.828987+00:00"
     },
     {
       "id": 1535977,
@@ -27323,11 +27375,16 @@
       "poster": "https://image.tmdb.org/t/p/w500/clErj2658UY7hh73TZDrlfxuDHK.jpg",
       "score": 0.0,
       "votes": 0,
-      "overview": "",
+      "overview": "OVA第4作『新世紀GPXサイバーフォーミュラSIN』の続編として、サイバーフォーミュラの新たな1年（グランプリ）を描く新作ショートアニメ。TVシリーズ総集編『新世紀GPXサイバーフォーミュラEARLYDAYS RENEWAL』MOVIE EDITIONと同時上映される。",
       "tmdb": "https://www.themoviedb.org/movie/1889923",
       "director": "福田己津央",
       "director_id": 1241824,
-      "cast": [],
+      "cast": [
+        "風見ハヤト",
+        "風見あすか",
+        "ブリード加賀",
+        "葵 今日子"
+      ],
       "countries": [
         "Japan"
       ],
@@ -27337,8 +27394,7 @@
         "サイエンスフィクション"
       ],
       "keywords": [],
-      "checked_at": "2026-12-25T22:53:28.315896+00:00",
-      "overview_checked_at": "2026-12-25T22:58:46.898572+00:00"
+      "checked_at": "2027-01-01T23:36:14.267032+00:00"
     },
     {
       "id": 1892043,
@@ -27401,7 +27457,7 @@
         "henshin heroes",
         "tokusatsu"
       ],
-      "checked_at": "2026-12-25T22:53:28.315896+00:00"
+      "checked_at": "2027-01-01T23:36:14.267032+00:00"
     },
     {
       "id": 1886408,

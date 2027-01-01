@@ -31,3 +31,16 @@ test('the map, its legend and its plates know every format there is',()=>{
  for(const f of all){for(const name of ['PLATES','FORMATS','MEANING'])assert.ok(part(name).includes(/^[A-Za-z]+$/.test(f)?f:`'${f}'`)||part(name).includes(f),name+f);assert.ok(f==='Dolby Cinema'||css.includes(`[data-format="${f}"]`),f)}
  assert.ok(theaters.filter(t=>t[4].length).length>150);
 });
+test('the theaters of the world fit together: places, chains, regions and names',()=>{
+ const w=JSON.parse(fs.readFileSync('data/world-theaters.json','utf8')),js=fs.readFileSync('js/cinelva-movie-map.js','utf8');
+ assert.match(w.source,/OpenStreetMap/);assert.ok(w.who.length>25000);assert.equal(w.at.length,w.who.length*2);assert.equal(w.regions.reduce((n,r)=>n+r[1],0),w.who.length);
+ assert.ok(fs.statSync('data/world-theaters.json').size<400000);
+ let lat=0,lng=0,n=0;
+ for(const [key,size] of w.regions){
+  const names=JSON.parse(fs.readFileSync(`data/world-theaters/${key}.json`,'utf8')),[a,b]=key.split('_').map(Number);assert.equal(names.length,size,key);
+  for(const [name,,,land,site] of names){lat+=w.at[n*2];lng+=w.at[n*2+1];assert.ok(name);assert.notEqual(land,'JP',name);assert.ok(!site||site.startsWith('https://'),name);assert.ok(lat/1e4>=a&&lat/1e4<a+10&&lng/1e4>=b&&lng/1e4<b+10,name);assert.ok(w.kinds[w.who.charCodeAt(n)-48]);n++}
+ }
+ for(const key of w.kinds)assert.ok(fs.statSync(`assets/map/theater/${key}.webp`).size<16000,key);
+ for(const [key,label,tint] of w.chains){assert.ok(w.kinds.includes(key)&&label);assert.match(tint,/^#[0-9a-f]{6}$/)}
+ for(const [,key] of js.matchAll(/^ {6}(plex|mini|other): \[/gm))assert.ok(w.kinds.includes(key));
+});

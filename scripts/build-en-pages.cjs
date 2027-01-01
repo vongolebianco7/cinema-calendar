@@ -17,10 +17,12 @@ const PATCHES = {
   'cinelva-search-rank.js': [['const titles=m=>[m.title,', 'const titles=m=>[EN(m.title||m.name),m.title,']],
   'movie-grid-sort.js': [['return {title,year', 'return {title:EN(title),year']],
   /* The listings are for Japan; readers abroad need to know before they plan around them. */
-  'index.html': [['<h1>映画カレンダー</h1>', '<h1>映画カレンダー</h1><p class="jpOnly">Release dates, streaming and TV listings are for Japan.</p>']],
+  'index.html': [['<h1>映画カレンダー</h1>', '<style>/* English labels are longer: two lines instead of a cut word. */html body .heroAction{white-space:normal!important}</style><h1>映画カレンダー</h1><p class="jpOnly">Release dates, streaming and TV listings are for Japan.</p>']],
   'discover.html': [['<h1>映画作品を探す</h1>', '<h1>映画作品を探す</h1><p class="jpOnly">Cinema and streaming availability is for Japan.</p>']],
   'events.html': [['<h1>上映イベント</h1>', '<h1>上映イベント（日本）</h1>']],
   'theaters.html': [['[t.name,t.prefecture,t.municipality,t.address]', '[t.name,t.prefecture,t.municipality,t.address,EN(t.name),EN(t.prefecture)]'],
+    /* Street addresses are only in Japanese: show the prefecture and the city. */
+    ["const place=([t.prefecture,t.municipality,t.address].filter(Boolean).join(' ')", `const city=[t.municipality,t.address].map(x=>String(x||'').replace(/^(?:〒?[\\d-]+\\s*)?(?:北海道|東京都|京都府|大阪府|[^\\s\\d]{2,3}県)?\\s*/,'').match(/^(?:[^\\d\\s]{1,5}?市|[^\\d\\s]{1,4}?区|[^\\d\\s]{1,7}?[町村])/)).find(Boolean);const place=([t.prefecture,city?city[0]:t.municipality&&!/\\d/.test(t.municipality)?t.municipality:''].filter(Boolean).join(' ')`],
     ['<h1>映画館を探す</h1>', '<h1>映画館を探す</h1><p class="jpOnly">This page covers cinemas in Japan only. Prices are in Japanese yen.</p>']],
 };
 const HELPER = 'window.CinelvaEn.translate';
@@ -137,7 +139,10 @@ function collectNames(root) {
   for (const row of readJson(root, 'data/poster-quiz-titles.json', {}).titles || []) vote(titles, row[1], film(String(row[0])).title, 1);
   for (const [id, a] of Object.entries(readJson(root, 'data/availability.json', {}).movies || {})) vote(titles, a.title, film(id).title, 1);
   const best = map => new Map([...map].map(([ja, all]) => [ja, [...all].sort((a, b) => b[1] - a[1])[0][0]]));
-  return { titles: best(titles), people: best(people), posters, mainPosters, core, openings, catalog, best10 };
+  /* Names without an official English form in the data: our own wording, used only until TMDB has one. Where the reading of a
+     person's or a cinema's name could not be confirmed it stays in Japanese rather than being guessed. */
+  const own = readJson(root, 'i18n/en-names.json', {}), fill = (map, rows) => { for (const [ja, en] of rows || []) { const k = ja.replace(/\s+/g, ' ').trim(); if (!map.has(k)) map.set(k, en); } return map; };
+  return { titles: fill(best(titles), own.titles), people: fill(fill(fill(best(people), own.people), own.places), own.cinemas), posters, mainPosters, core, openings, catalog, best10 };
 }
 
 /* The settings map names its films by their place in the list, so each carries its own English title and poster (two films may

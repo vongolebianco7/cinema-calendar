@@ -90,7 +90,8 @@ function englishDirectors(root) {
 
 function buildData(root) {
   const titles = englishTitles(root), directors = englishDirectors(root);
-  const available = readJson(root, 'data/availability.json', {}).movies || {};
+  const available = readJson(root, 'data/availability.json', {}).movies || {}, facts = readJson(root, 'data/en-catalog.json', {}).films || {};
+  const firstDirector = id => latin((facts[id]?.directors || [])[0]?.[1]);
   const convert = m => {
     const id = idOf(m), en = titles.get(id), poster = titles.poster(id), a = available[id] || {};
     const out = { id, tmdbId: id, title: en || m.title, ja: { title: m.title } };
@@ -101,7 +102,7 @@ function buildData(root) {
     if (year) out.year = year;
     if (m.year && String(m.year) !== year) out.ja.year = m.year;
     if (poster) { out.poster = 'https://image.tmdb.org/t/p/w342' + poster; if (m.poster) out.ja.poster = m.poster; } else if (m.poster) out.poster = m.poster;
-    if (m.director) { out.director = directors.get(m.director) || m.director; if (out.director !== m.director) out.ja.director = m.director; }
+    if (m.director) { out.director = directors.get(m.director) || firstDirector(id) || m.director; if (out.director !== m.director) out.ja.director = m.director; }
     if (m.runtime) out.runtime = m.runtime;
     if (Array.isArray(m.aliases)) out.aliases = m.aliases;
     const votes = Math.max(Number(a.votes) || 0, Number(m.votes) || 0); if (votes) out.votes = votes;

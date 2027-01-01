@@ -43,6 +43,26 @@
       "count_field": "films"
     },
     {
+      "id": "world-films",
+      "category": "streaming",
+      "status": "automated",
+      "dataset": "data/world-films/cinema.json",
+      "generated_at_field": "generated_at",
+      "max_age_hours": 72,
+      "freshness_enforced": false,
+      "source": "TMDB discover; watch providers (JustWatch)",
+      "source_url": "https://developer.themoviedb.org/reference/discover-movie",
+      "acquisition": "official API through TMDB; no scraping",
+      "coverage": "地球の「世界」に出す、国ごとの公開中（60日以内の公開）・配信中・製作国の作品。人気はTMDBの世界共通の数字で、国別の興行順位ではない。",
+      "workflow": ".github/workflows/build-world-films.yml",
+      "trigger": "毎日4時10分（日本時間）と手動",
+      "ui_routes": [
+        "movie-map.html"
+      ],
+      "name": "世界の映画（国ごと）",
+      "count_field": "films"
+    },
+    {
       "id": "streaming-premieres",
       "category": "streaming",
       "status": "manual",

@@ -1158,7 +1158,7 @@ const hand = handAt(s);
     /* One row of films, scrolled sideways; more are added as the end comes near. */
     function lay(list, before = '') {
       strip = list; state.shown = 0;
-      $('#sheetBody').innerHTML = `${before}<div class="mapFilms" id="mapFilms">${LEGAL}</div>`;
+      $('#sheetBody').innerHTML = `${before}<div class="mapFilms" id="mapFilms">${onWorld() && state.world === 'stream' ? LEGAL.replace('</p>', `<br>${T('配信情報: JustWatch')}</p>`) : LEGAL}</div>`;
       const row = $('#mapFilms');
       row.addEventListener('scroll', () => { if (row.scrollLeft + row.clientWidth * 5 > row.scrollWidth) more(); }, { passive: true });
       more();

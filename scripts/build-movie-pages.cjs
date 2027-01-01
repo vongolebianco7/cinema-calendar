@@ -142,11 +142,15 @@ ${places.length ? `<ul><li>舞台：<a href="/movie-map?film=${work.id}">${esc(p
 `;
 }
 
-/* English version of a work page, for films with an English title. */
+/* English version of a work page, for films with an English title (from TMDB, or our own wording in i18n/en-names.json). */
+const OTHER_SCRIPT_JA = /[ぁ-んァ-ヶ一-龥]/;
 function renderEnglishPage(work, english) {
-  const film = english.film(work.id); if (!film.title) return '';
+  const known = english.film(work.id), name = known.title || english.translate(work.title || ''); if (!name || OTHER_SCRIPT_JA.test(name)) return '';
+  const film = { ...known, title: name };
   const html = renderPage({ ...work, places: (work.places || []).map(([, name]) => [name]), title: film.title, originalTitle: '', director: (film.directors || []).map(d => d[1]).join(', ') || english.translate(work.director), cast: (film.cast || []).slice(0, 4).map(c => c[1]).concat(film.cast ? [] : work.cast.map(english.translate)) });
-  return english.html(html).replace('<li>舞台：<a', '<li>Set in: <a').replace(/(https:\/\/cinelva\.app|href=")\/(movie\/|movie-map|search|experience|discover|credits)/g, '$1/en/$2').replace('href="/"', 'href="/en/"').replace(/href="\/"/g, 'href="/en/"')
+  return english.html(html).replace('<li>舞台：<a', '<li>Set in: <a')
+    /* A name whose reading is not confirmed stays in Japanese; the words around it do not. */
+    .replace(/>(監督|出演)：([^<]+)</g, (_, label, names) => `>${label === '監督' ? 'Director' : 'Cast'}: ${names.split('、').map(english.translate).join(', ')}<`).replace(/(https:\/\/cinelva\.app|href=")\/(movie\/|movie-map|search|experience|discover|credits)/g, '$1/en/$2').replace('href="/"', 'href="/en/"').replace(/href="\/"/g, 'href="/en/"')
     .replace('<link rel="canonical"', `<link rel="alternate" hreflang="ja" href="${ORIGIN}/movie/${work.id}/"><link rel="canonical"`).replace('<html lang="ja"', '<html lang="en"');
 }
 

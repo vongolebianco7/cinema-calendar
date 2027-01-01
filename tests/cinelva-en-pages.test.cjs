@@ -47,3 +47,17 @@ test('the settings map gives each film its own English title and poster, whateve
   }
   assert.equal(Object.keys(out).filter(f => f.includes('titles-')).reduce((sum, f) => sum + out[f].length, 0), map.count);
 });
+
+test('our own English names are complete, in English, and give way to official ones', () => {
+  const own = JSON.parse(fs.readFileSync(path.join(root, 'i18n/en-names.json'), 'utf8'));
+  for (const rows of Object.values(own)) {
+    assert.equal(new Set(rows.map(r => r[0])).size, rows.length);
+    for (const [ja, text] of rows) { assert.ok(/[ぁ-んァ-ヶ一-龥Ａ-Ｚ]/.test(ja), ja); assert.ok(text && !/[ぁ-んァ-ヶ一-龥]/.test(text), ja); }
+  }
+});
+test('a cinema row shows the prefecture and the city, not a Japanese street address', () => {
+  const html = renderPage('theaters.html', fs.readFileSync(path.join(root, 'theaters.html'), 'utf8'), en.translate, new Set());
+  const city = new Function('t', html.match(/const city=[\s\S]*?\.join\(' '\)/)[0].replace('const place=(', 'return (') + ')');
+  for (const [t, want] of [[{ prefecture: '兵庫県', municipality: '兵庫県伊丹市藤ノ木1-1-1 イオンモール伊丹4F' }, '兵庫県 伊丹市'], [{ municipality: '601-8424 京都市南区西九条川原城町110' }, '京都市'], [{ prefecture: '埼玉県', address: '〒366-0825埼玉県深谷市深谷町9-12' }, '埼玉県 深谷市'],
+    [{ prefecture: '東京都', municipality: '新宿区', address: '東京都新宿区新宿3丁目15-15' }, '東京都 新宿区'], [{ prefecture: '新潟県', municipality: '十日町市' }, '新潟県 十日町市'], [{ prefecture: '岩手県', municipality: '一戸町' }, '岩手県 一戸町'], [{ prefecture: '東京都' }, '東京都']]) assert.equal(city(t), want);
+});

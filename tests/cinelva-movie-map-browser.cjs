@@ -96,7 +96,10 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
    });
    await page.mouse.move(195,480);await page.mouse.down();
    for(let t0=Date.now(),q=0;q<1;){q=Math.min(1,(Date.now()-t0)/6000);await page.mouse.move(195+36*Math.sin(q*Math.PI*6),480+24*Math.sin(q*Math.PI*4));await page.waitForTimeout(16)}
-   const back=await page.evaluate(()=>{window.nameWatch.disconnect();return window.cameBack});await page.mouse.up();
+   await page.mouse.up();
+   // One swipe after another: letting go must not deal the posters anew each time.
+   for(const by of [40,-40,40,-40]){await page.mouse.move(195,480);await page.mouse.down();await page.mouse.move(195+by,480,{steps:5});await page.mouse.up();await page.waitForTimeout(150)}
+   const back=await page.evaluate(()=>{window.nameWatch.disconnect();return window.cameBack});
    assert.ok(back.length<=1,'names do not flicker while the globe moves: '+back.join(', '));
   }
   // On a short screen the suggestions reach over the strip: every one of them has to stay on top.

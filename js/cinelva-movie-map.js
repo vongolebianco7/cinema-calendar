@@ -855,8 +855,8 @@ const hand = handAt(s);
       // A poster stands whole on the screen and on the face of the globe, never out in space.
       const taken = new Set(), once1 = s => { if (!isAbroad(now.zoom) || s.row.index === selected) return true; const land = landOf(s.row); if (land >= 0 && taken.has(land)) return false; taken.add(land); return true; };
       // A town that already shows its posters keeps them unless a much fuller one needs the room: otherwise every small move dealt anew.
-      const weight = new Map(board.map(x => [x, (x.row.rank ?? x.row.count) * (holds(x.row.index) || Math.abs((signs.get(x.row.index)?.from ?? 99) - now.zoom) < 0.7 ? 1e6 : signs.has(x.row.index) ? 3 : 1)]));
-      const whole = board.sort((x, y) => (y.row.index === selected) - (x.row.index === selected) || weight.get(y) - weight.get(x)).filter(s => s.row.index === selected || state.film !== null || (holds(s.row.index) ? s.away < now.g.reach * 0.86 : s.box[0] > (loose ? 6 : -4) && s.box[2] < now.w + (loose ? -6 : 4) && s.away < now.g.reach * (loose ? 0.58 : 0.66))).filter(once1);
+      const weight = new Map(board.map(x => [x, (x.row.rank ?? x.row.count) * (x.row.rank && !holds(x.row.index) ? 1 : holds(x.row.index) || Math.abs((signs.get(x.row.index)?.from ?? 99) - now.zoom) < 0.7 ? 1e6 : signs.has(x.row.index) ? 3 : 1)]));
+      const whole = board.sort((x, y) => (y.row.index === selected) - (x.row.index === selected) || weight.get(y) - weight.get(x)).filter(s => s.row.index === selected || state.film !== null || (holds(s.row.index) ? s.away < now.g.reach * (onBox() ? 0.95 : 0.86) : s.box[0] > (loose ? 6 : -4) && s.box[2] < now.w + (loose ? -6 : 4) && s.away < now.g.reach * (onBox() ? (loose ? 0.84 : 0.9) : loose ? 0.58 : 0.66))).filter(once1);
       const chosen = whole.filter(s => s.row.index === selected), raised = [...chosen, ...settle(whole.filter(s => !chosen.includes(s)), s => holds(s.row.index), state.film !== null ? 40 : onBox() ? (wide.matches ? 20 : 9) : wide.matches ? 14 : now.zoom > WITHIN ? 7 : selected === null ? 6 : 4, chosen.map(s => s.box), [controls, era, foot, ...spoken], 12)], up = new Set(raised.map(s => s.row.index)), used = new Set();
       for (const index of [...signs.keys()]) if (!up.has(index)) signs.delete(index);
       for (const { row } of raised) {
@@ -938,7 +938,7 @@ const hand = handAt(s);
     }
     /* The weekend in one sentence: what most of the world watched, and what Japan did. */
     function sentence() {
-      const { row, most } = weigh(), mine = row[data.places.findIndex(p => p[1] === 'Japan')] ?? -1, name = n => `<b>${E(nameOf(n))}</b>`;
+      const { row, most } = weigh(), mine = row[data.places.findIndex(p => p[1] === 'Japan')] ?? -1, name = n => `<b>${english ? E(nameOf(n)) : `『${E(nameOf(n))}』`}</b>`;
       if (english) return [common >= 0 ? `${most} countries: ${name(common)}` : 'A different film in every country', mine >= 0 ? (mine === common ? 'Japan too' : `Japan${lone.has(data.places.findIndex(p => p[1] === 'Japan')) ? ' alone' : ''}: ${name(mine)}`) : ''].filter(Boolean).join('<br>');
       return [common >= 0 ? `${most}か国で${name(common)}` : '1位は国ごとにばらばら', mine < 0 ? '' : mine === common ? '日本も同じ' : `${lone.has(data.places.findIndex(p => p[1] === 'Japan')) ? '日本だけ' : '日本は'}${name(mine)}`].filter(Boolean).join('<br>');
     }
@@ -994,6 +994,15 @@ const hand = handAt(s);
       for (const id of ['borders', 'states']) map.setPaintProperty(id, 'line-color', look.line);
     }
     const views = {};
+    /* The first look at the number ones: the globe turns once past America and Europe and comes to rest at Japan, so that one has seen what the
+       others watched before seeing what Japan did. A finger on the globe stops it. */
+    const HOMEWARD = { center: [122, 33], zoom: wide.matches ? 2 : 1.3 };
+    let aimed = false; // the address names a country or a film: no tour then
+    function homeward() {
+      if (calm) { map.jumpTo({ ...HOMEWARD, padding: padding() }); return; }
+      map.jumpTo({ center: [-52, 22], zoom: HOMEWARD.zoom, padding: padding() });
+      setTimeout(() => { if (onBox() && state.place === null && state.film === null && !moving) map.easeTo({ ...HOMEWARD, padding: padding(), duration: 6000, easing: t => (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2), essential: false }); }, 1100);
+    }
     let switching = 0;
     async function setLayer(layer, to = null, week = state.week) {
       const turn = ++switching;
@@ -1012,8 +1021,9 @@ const hand = handAt(s);
       if (layer === 'box') { swap(box.data, box.films); years(); await setWeek(week < 0 ? weeks.length - 1 : week); }
       else { if (data !== settingData) { swap(settingData, settingFilms); readGold().catch(() => {}); } refresh(); remember(); }
       if (to !== null) { openPlace(to); return; }
+      if (layer === 'box' && map && !views.box && !aimed) { homeward(); return; }
       // Each layer comes back where it was left; theaters begin with all of Japan.
-      if (map) fly({ ...(views[layer] || (layer === 'cinema' ? { center: [135.4, 36.6], zoom: wide.matches ? 5 : 3.95 } : layer === 'box' ? { center: [112, 34], zoom: wide.matches ? 2 : 1.3 } : { center: [128, 30], zoom: wide.matches ? 2 : 1.2 })), padding: padding(), duration: 900 });
+      if (map) fly({ ...(views[layer] || (layer === 'cinema' ? { center: [135.4, 36.6], zoom: wide.matches ? 5 : 3.95 } : layer === 'box' ? HOMEWARD : { center: [128, 30], zoom: wide.matches ? 2 : 1.2 })), padding: padding(), duration: 900 });
     }
     function setFormat(format) {
       state.format = format;
@@ -1531,6 +1541,7 @@ let sliding = 0;
       if (wanted.get('layer') === 'box') {
         try { await readBox(); } catch { /* the layer says so itself */ }
         const week = Math.round((Date.parse(wanted.get('week')) - firstWeek) / DAY / 7);
+        aimed = !!(film || place);
         await setLayer('box', null, week >= 0 && week < weeks.length ? week : -1);
         if (!onBox()) return false;
         const index = place ? data.places.findIndex(p => p[0] === place || p[1] === place) : -1, n = film ? films.findIndex(f => f[0] === film) : -1;

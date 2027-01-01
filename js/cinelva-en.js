@@ -208,7 +208,7 @@
   }
   root.fetch = async function (input, init) {
     /* Pages ask for data next to themselves; only the English files live under /en/. */
-    if (typeof input === 'string' || input instanceof URL) { try { const u = new URL(input, root.location.href); if (u.origin === root.location.origin && /^\/en\/(data|assets|js)\//.test(u.pathname) && !/^\/en\/data\/(names|names-more|openings|posters|ranking-posters|quiz-posters|poster-quiz-titles|poster-quiz-catalog|best10-[\w-]+)(\.json|\/)|^\/en\/data\/film\//.test(u.pathname)) input = u.pathname.slice(3) + u.search; } catch { /* Use it as given. */ } }
+    if (typeof input === 'string' || input instanceof URL) { try { const u = new URL(input, root.location.href); if (u.origin === root.location.origin && /^\/en\/(data|assets|js)\//.test(u.pathname) && !/^\/en\/data\/(names|names-more|openings|posters|ranking-posters|quiz-posters|poster-quiz-titles|poster-quiz-catalog|best10-[\w-]+|movie-map-en)(\.json|\/)|^\/en\/data\/film\//.test(u.pathname)) input = u.pathname.slice(3) + u.search; } catch { /* Use it as given. */ } }
     const url = String(input && input.url || input), ours = /cinelva-api\.|\/data\//.test(url) && !(init && init.method && !/^get$/i.test(init.method));
     if (!ours) return nativeFetch(input, init);
     const response = await nativeFetch(input, init);

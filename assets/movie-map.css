@@ -197,3 +197,72 @@ html body .hasEra .mapEra>button:not(#_){background:var(--text)!important;color:
 .mapPage:not(.noMap) .mapSheet::before{content:"";top:0;left:0;right:0;width:auto;height:24px;margin:0;border-radius:0;background:linear-gradient(var(--muted),var(--muted)) center 8px/40px 4px no-repeat;cursor:pointer}
 @media (prefers-reduced-motion:no-preference){.mapSheet.hint{animation:pullHint .9s ease-in-out .5s}}
 @keyframes pullHint{35%{transform:translateY(20px)}70%{transform:none}85%{transform:translateY(8px)}}
+
+/* 舞台と映画館の切り替え。画面の下の中央に置き、作品一覧のボタンはその右に並べる */
+.mapLayers{position:absolute;z-index:4;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;padding:0 4px;border-radius:999px;background:var(--panel);box-shadow:var(--mm-shade)}
+html body .mapLayers button:not(#_),html body .mapFormats button:not(#_){min-height:44px;padding:0 16px;border:4px solid transparent!important;border-radius:999px;background:transparent!important;background-clip:padding-box!important;color:var(--muted)!important;font:inherit;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:none}
+html body .mapLayers button[aria-pressed="true"]:not(#_),html body .mapFormats button[aria-pressed="true"]:not(#_){background-color:var(--text)!important;color:var(--bg)!important}
+.mapMain:has(.mapSheet:not([hidden])) .mapLayers,.mapPage.noMap .mapLayers{display:none}
+.mapMain:has(.mapList:not([hidden])) .mapLayers{transform:translateX(calc(-50% - 56px))}
+html body .mapList:not(#_){transform:translateX(calc(-50% + 76px));padding:0 16px}
+/* 上映方式の絞り込み。映画館のときだけ、鑑賞済みなどの代わりに出す。検索は舞台と作品のものなので隠す */
+.mapFormats{display:none;grid-column:1/-1;grid-row:1;min-width:0;max-width:100%;justify-self:start;padding:0 4px;overflow-x:auto;scrollbar-width:none;border-radius:999px;background:var(--panel);box-shadow:var(--mm-shade)}
+.mapFormats::-webkit-scrollbar{display:none}
+html body .mapFormats button:not(#_){flex:none;padding:0 12px}
+.onCinemas .mapFormats{display:flex}
+.onCinemas .mapKinds,.onCinemas .mapEra,.onCinemas .mapFind{display:none}
+/* 映画館を選んだときの内容 */
+.cinemaInfo{display:grid;gap:12px;padding:4px 16px 12px}
+.cinemaFormats{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+/* 色は上映方式ガイドの札に合わせる。地図の吹き出し（PLATES）と同じ */
+.plate{display:inline-block;padding:4px 8px;border:1px solid transparent;border-radius:8px;background:#000;color:#fff;font-size:13px;font-weight:700;line-height:1.5;white-space:nowrap}
+.plate b{color:#4bb8f5}
+.plate[data-format="IMAX"]{background:linear-gradient(#4aa3e8,#2b86d4) border-box}
+.plate[data-format="IMAXレーザー"]{background:linear-gradient(165deg,#1f86e0,#0a66c2 55%,#084e99) border-box}
+.plate[data-format="IMAX GT"]{border-color:rgba(160,205,255,.55);background:linear-gradient(155deg,#0b5cb8,#06306a 48%,#020c22) border-box}
+.plate[data-format="Dolby Cinema"]{border-color:rgba(255,255,255,.45)}
+.plate[data-format="ULTRA 4DX"]{border-color:#48c8e0;background:linear-gradient(150deg,#0e5d6e,#0a2430) border-box}
+.plate[data-format="ScreenX"]{border-color:#9fb4ff;background:linear-gradient(150deg,#1b1f3a,#0a0c1a) border-box}
+.plate[data-format="4DX"]{border-color:#9a9a9a;background:#fff;color:#000}
+.plate[data-format="MX4D"]{border-color:rgba(75,184,245,.8);background:#050608}
+.plate[data-format="Dolby Atmos"]{border-color:rgba(255,255,255,.35);background:linear-gradient(#2a2d36,#1a1c23) border-box}
+.plate[data-format="ULTIRA"]{background:linear-gradient(150deg,#4f35b5,#8a2f9a) border-box}
+.plate[data-format="TCX"]{background:linear-gradient(#3a4a66,#25324a) border-box}
+.plate[data-format="BESTIA"]{background:linear-gradient(#a3741a,#6e4a0c) border-box}
+.plate[data-format="轟音"]{background:linear-gradient(#c4551c,#7a2410) border-box}
+/* 凡例 */
+html body .mapKey:not(#_){display:none;position:absolute;z-index:10;left:var(--gutter,16px);top:64px;min-height:44px;padding:0 12px;border:4px solid transparent!important;border-radius:999px;background:var(--panel)!important;background-clip:padding-box!important;color:var(--text)!important;font:inherit;font-size:13px;font-weight:600}
+html body .onCinemas .mapKey:not(#_){display:flex;align-items:center;gap:8px}
+.mapKey::after{content:"";width:6px;height:6px;margin-top:-4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.mapKey[aria-expanded="true"]::after{margin-top:4px;transform:rotate(225deg)}
+.mapLegend{position:absolute;z-index:9;left:var(--gutter,16px);top:64px;width:max-content;max-width:calc(100% - 32px);max-height:calc(100% - 150px);overflow-y:auto;padding:40px 12px 0 16px;border-radius:16px;background:var(--panel);color:var(--text);box-shadow:var(--mm-shade)}
+.mapLegend[hidden],.mapMain:has(.mapSheet:not([hidden])) .mapLegend{display:none}
+html body .onCinemas:has(.mapSheet:not([hidden])) .mapKey:not(#_){display:none}
+html body .mapLegend h3:not(#_){margin:0 0 2px;color:var(--muted);font-size:12px;font-weight:600;line-height:1.5}
+.mapLegend ul{margin:0 0 8px;padding:0;list-style:none}
+.legendChains{display:grid}
+.legendChains li{display:flex;align-items:center;gap:8px;font-size:12px;line-height:1.4;white-space:nowrap}
+.legendChains img{flex:none;width:22px;height:22px;object-fit:contain}
+.mapLegend summary{min-height:44px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;cursor:pointer;list-style:none}
+.mapLegend summary::-webkit-details-marker{display:none}
+.mapLegend summary::after{content:"";width:6px;height:6px;margin-top:-4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.mapLegend details[open] summary::after{margin-top:4px;transform:rotate(225deg)}
+.onCinemas:has(.mapLegend:not([hidden])) .mapSource{max-width:170px}
+.legendFormats{display:grid;gap:8px}
+.legendFormats li{display:grid;grid-template-columns:116px 1fr;align-items:center;gap:12px;font-size:13px;line-height:1.5}
+.legendFormats .plate{justify-self:start}
+.onCinemas .mapSheet .sheetLegal{display:none}
+.cinemaLinks{display:flex;gap:8px}
+html body .mapSheet .cinemaLinks a:not(#_){flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:color-mix(in srgb,var(--text) 9%,var(--bg));color:var(--text)!important;font-size:15px;font-weight:600;text-decoration:none}
+.cinemaSource{display:none;position:absolute;z-index:3;right:12px;bottom:0;margin:0;color:#fff;font-size:11px;line-height:16px;text-shadow:0 0 3px rgba(4,12,24,.95)}
+.onCinemas .cinemaSource{display:block}
+.mapMain:has(.mapSheet:not([hidden])) .cinemaSource{top:66px;bottom:auto}
+.mapMain.onCinemas:has(.mapSheet:not([hidden])) .mapSource{top:82px}
+html body .cinemaSource a:not(#_){display:inline;min-height:0;padding:0;color:#fff!important;font-size:11px;text-decoration:underline}
+/* 現在地から一番近い映画館 */
+html body .mapNear:not(#_){display:none;position:absolute;z-index:4;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(calc(-50% + 76px));min-height:44px;padding:0 16px 0 40px;border:0!important;border-radius:999px;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%230a84ff'%3E%3Cpath d='M15 1 1 7.2l6 1.8 1.8 6z'/%3E%3C/svg%3E") 16px 50%/16px no-repeat!important;color:var(--text)!important;box-shadow:var(--mm-shade);font:inherit;font-size:13px;font-weight:600;white-space:nowrap}
+html body .onCinemas .mapNear:not(#_){display:block}
+.onCinemas .mapLayers{transform:translateX(calc(-50% - 52px))}
+.mapMain:has(.mapSheet:not([hidden])) .mapNear:not(#_),.mapPage.noMap .mapNear:not(#_){display:none!important}
+.onCinemas .sheetNear{margin:0 0 8px}
+html body .mapSheet .cinemaLinks a.route:not(#_){background:#0a6fd6;color:#fff!important}

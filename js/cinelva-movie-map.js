@@ -676,7 +676,7 @@ const hand = handAt(s);
       let room = 60;
       /* While a finger turns the globe, what stands stays: it goes only when it leaves the view or another stands in the same spot, and it may
          pass beneath the buttons. New ones join only in free room well inside the view while it moves slowly, or once it rests. */
-      const loose = !still(), holds = index => loose && signs.has(index), calls = index => loose && named.has(index) && !signs.has(index), rush = loose && (!moving || flying || speed.across > 320 || Math.abs(speed.in) > 0.5);
+      const loose = !still(), holds = index => loose && signs.has(index), calls = index => loose && named.has(index) && !signs.has(index), rush = loose && state.film === null && (!moving || flying || speed.across > 320 || Math.abs(speed.in) > 0.5);
       const inset = ({ box, ...s }, by) => ({ ...s, box: [box[0] + by, box[1] + by, box[2] - by, box[3] - by] }), boxOf = s => s.box || [s.x - s.half, s.y - 10, s.x + s.half, s.y + 10];
       const settle = (list, held, limit, solid, fixed, by) => {
         const all = list.map(s => ({ ...s, box: boxOf(s) })), stay = declutter(all.filter(held).map(s => inset(s, by)), limit, solid), kept = new Set(stay);
@@ -724,9 +724,8 @@ const hand = handAt(s);
     const queue = () => { if (!frame) frame = root.requestAnimationFrame(draw); };
     function refresh() {
       state.rows = eraRows && state.kind === 'all' && state.film === null ? eraRows : visiblePlaces(data.places, picked());
-      if (map) {
-        queue();
-      }
+      // What one asks for shows at once.
+      ended = -1e9; if (map) queue();
       say('');
     }
 

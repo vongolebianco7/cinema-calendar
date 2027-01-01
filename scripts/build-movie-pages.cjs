@@ -92,6 +92,14 @@ function addCurrentFacts(root, works, today) {
     const list = arrivals.get(id) || []; arrivals.set(id, list);
     if (!list.some(a => a.service === row.service)) list.push({ service: row.service, date: String(row.date).slice(0, 10), source: /^https:\/\//.test(row.source_url || '') ? row.source_url : '' });
   }
+  // Showtimes stay on the partner site: only a film-number table is kept here, never times or cinemas.
+  const showtimes = readJson(root, 'showtime-links.json'), age = (Date.parse(today) - Date.parse(showtimes?.checked_at)) / 864e5;
+  for (const work of works) {
+    const number = toId(showtimes?.films?.[work.id]);
+    // A film that left now_playing.json may still be showing; trust the last check for two weeks.
+    if (number && (work.nowPlaying || age <= 14)) work.showtimes = { url: `https://eigaland.com/movie/${number}/booking`, label: '上映時間を見る', site: '映画ランド' };
+    else if (work.nowPlaying) work.showtimes = { url: `https://filmarks.com/search/movies?q=${encodeURIComponent(work.title)}`, label: '上映館を探す', site: 'Filmarks' };
+  }
   const current = [];
   for (const work of works) {
     work.arrivals = (arrivals.get(work.id) || []).sort((a, b) => a.date.localeCompare(b.date));
@@ -224,6 +232,8 @@ function arrivalSection(work) {
   return `<section><h2>どこで配信される？</h2><ul>${work.arrivals.map(a => `<li>${esc(a.service)}：${jpDate(a.date)}から${a.source ? `（<a href="${esc(a.source)}" target="_blank" rel="noopener noreferrer">公式発表</a>）` : ''}</li>`).join('')}</ul></section>`;
 }
 
+const showtimesButton = work => (work.showtimes ? `<a class="cta" href="${esc(work.showtimes.url)}" target="_blank" rel="noopener noreferrer">${esc(work.showtimes.label)}（${esc(work.showtimes.site)}）</a>` : '');
+
 const relatedSection = work => (work.related || []).map(([label, list]) => `<section class="related"><h2>${esc(label)}</h2><div>${list.map(w => `<a href="/movie/${w.id}/"><img src="https://image.tmdb.org/t/p/w185${w.poster}" width="185" height="278" loading="lazy" alt="" referrerpolicy="no-referrer"><span>${esc(w.title)}</span></a>`).join('')}</div></section>`).join('');
 
 const CURRENT_STYLE = '<link rel="stylesheet" href="/assets/screening-section.css"><style>section{margin:32px 0 0}h2,.sfx>h3{font-size:20px;line-height:1.4;margin:0 0 8px}.lead{font-size:16px;margin:0 0 24px}section>p{margin:0 0 16px}.cinemas details{border-top:1px solid #292929}.cinemas details:last-of-type{border-bottom:1px solid #292929;margin-bottom:16px}.cinemas summary{display:flex;justify-content:space-between;align-items:center;min-height:48px;font-weight:700;cursor:pointer;list-style:none}.cinemas summary::-webkit-details-marker{display:none}.cinemas summary span{font-weight:400}.cinemas h3{font-size:16px;margin:16px 0 0}.cinemas li{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px;padding:4px 0}.cinemas li b{font-weight:400}.cinemas li span{font-size:14px;opacity:.75}.cinemas li a{flex:none;display:inline-flex;align-items:center;min-height:44px;font-size:14px}.related div{display:grid;grid-auto-flow:column;grid-auto-columns:112px;gap:12px;overflow-x:auto;padding-bottom:8px}.related a{text-decoration:none}.related img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:#1c1d1f}.related span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:8px;font-size:14px;line-height:1.4}@media(prefers-color-scheme:light){.cinemas details,.cinemas details:last-of-type{border-color:#dcdee2}html .sfx{--sfx-card:#fff;--sfx-off:#f1f2f4;--sfx-text:#1c1d1f;--sfx-sub:#5f5f58;--sfx-line:#dcdee2;--sfx-gold:#8a6b21}}</style>';
@@ -261,16 +271,16 @@ function renderPage(work) {
 <meta property="og:image" content="${OG_IMAGE}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${OG_IMAGE}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>
-<style>:root{color-scheme:dark light}body{margin:0;background:#0a0a0a;color:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Yu Gothic",sans-serif;line-height:1.7}main{max-width:720px;margin:auto;padding:28px 18px 60px}a{color:inherit}h1{font-size:26px;line-height:1.35;margin:0 0 4px}.orig{color:#999;margin:0 0 18px}ul{padding:0;margin:0 0 22px;list-style:none}li{padding:8px 0;border-top:1px solid #292929}.cta{display:block;text-align:center;background:#f5f5f5;color:#0a0a0a;border-radius:12px;padding:14px;font-weight:800;text-decoration:none;margin:22px 0 10px}.top{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin:0 0 22px}.top.has{grid-template-columns:min(38%,220px) minmax(0,1fr);align-items:start}.top img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:#1c1d1f}.top ul{margin:0;font-size:14px;line-height:1.6}.brand{display:inline-block;margin:0 0 22px;font:700 24px/1 Georgia,"Times New Roman",serif;letter-spacing:-.02em;color:#b18e60;text-decoration:none}@media(max-width:599px){h1{font-size:22px}}.sub{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:#aaa}.note{font-size:12px;color:#777;margin-top:26px}@media(prefers-color-scheme:light){body{background:#ffffff;color:#1c1d1f}.orig,.sub,.note{color:#62666c}li{border-color:#dcdee2}.cta{background:#1c1d1f;color:#ffffff}}</style>${work.current ? CURRENT_STYLE : ''}
+<style>:root{color-scheme:dark light}body{margin:0;background:#0a0a0a;color:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Yu Gothic",sans-serif;line-height:1.7}main{max-width:720px;margin:auto;padding:28px 18px 60px}a{color:inherit}h1{font-size:26px;line-height:1.35;margin:0 0 4px}.orig{color:#999;margin:0 0 18px}ul{padding:0;margin:0 0 22px;list-style:none}li{padding:8px 0;border-top:1px solid #292929}.cta.second{background:none!important;color:inherit!important;border:1px solid currentColor}.cta{display:block;text-align:center;background:#f5f5f5;color:#0a0a0a;border-radius:12px;padding:14px;font-weight:800;text-decoration:none;margin:22px 0 10px}.top{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin:0 0 22px}.top.has{grid-template-columns:min(38%,220px) minmax(0,1fr);align-items:start}.top img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:#1c1d1f}.top ul{margin:0;font-size:14px;line-height:1.6}.brand{display:inline-block;margin:0 0 22px;font:700 24px/1 Georgia,"Times New Roman",serif;letter-spacing:-.02em;color:#b18e60;text-decoration:none}@media(max-width:599px){h1{font-size:22px}}.sub{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:#aaa}.note{font-size:12px;color:#777;margin-top:26px}@media(prefers-color-scheme:light){body{background:#ffffff;color:#1c1d1f}.orig,.sub,.note{color:#62666c}li{border-color:#dcdee2}.cta{background:#1c1d1f;color:#ffffff}}</style>${work.current ? CURRENT_STYLE : ''}
 </head><body><main>
 <a class="brand" href="/">Cinelva</a>
 <div class="top${work.poster ? ' has' : ''}">${work.poster ? `<img src="https://image.tmdb.org/t/p/w342${work.poster}" width="342" height="513" alt="${esc(work.title)}のポスター" referrerpolicy="no-referrer">` : ''}<div>
 <h1>${esc(label)}</h1>
 ${work.originalTitle && work.originalTitle !== work.title ? `<p class="orig">${esc(work.originalTitle)}</p>` : '<p class="orig"></p>'}
 <ul>${facts.map(line => `<li>${esc(line)}</li>`).join('')}</ul></div></div>
-${lead ? `<p class="lead">${esc(lead)}</p>` : ''}${watch.length ? `<ul>${watch.map(line => `<li>${esc(line)}</li>`).join('')}</ul>` : ''}
+${lead ? `<p class="lead">${esc(lead)}</p>` : ''}${showtimesButton(work)}${watch.length ? `<ul>${watch.map(line => `<li>${esc(line)}</li>`).join('')}</ul>` : ''}
 ${places.length ? `<ul><li>舞台：<a href="/movie-map?film=${work.id}">${esc(places.join('、'))}</a></li></ul>
-` : ''}${work.screeningHtml || ''}${theaterSection(work)}${arrivalSection(work)}<a class="cta" href="${detail}">${work.current ? '予告編を見る・この作品を記録する' : 'Cinelvaで上映方式・配信の詳細を見る'}</a>${work.current ? relatedSection(work) : ''}
+` : ''}${work.screeningHtml || ''}${theaterSection(work)}${arrivalSection(work)}<a class="cta${work.showtimes ? ' second' : ''}" href="${detail}">${work.current ? '予告編を見る・この作品を記録する' : 'Cinelvaで上映方式・配信の詳細を見る'}</a>${work.current ? relatedSection(work) : ''}
 <div class="sub"><a href="/experience">上映方式ガイド</a><a href="/discover">映画作品を探す</a><a href="/">カレンダー</a></div>
 <p class="note">${work.checkedAt ? `配信状況の確認日：${esc(work.checkedAt)}。` : ''}情報は変更される場合があります。This product uses the TMDB API but is not endorsed or certified by TMDB. <a href="/credits.html">クレジット</a></p>
 </main></body></html>

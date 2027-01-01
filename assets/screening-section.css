@@ -35,3 +35,4 @@ html[data-theme="light"] .sfx{--sfx-card:#ffffff;--sfx-off:#f1f2f4;--sfx-text:#1
 .sfx .sfxLabels{display:flex;gap:4px}
 .sfx .sfxCard .sfxPair{margin-top:auto;padding-top:8px}
 .sfx .sfxGuide{display:flex;align-items:center;justify-content:center;min-height:40px;margin-top:8px;border-top:1px solid var(--sfx-line);font-size:13px;color:var(--sfx-text);text-decoration:none}
+.sfx .sfxShowtimes{display:flex;align-items:center;justify-content:center;min-height:48px;margin:0 0 16px;border-radius:12px;background:var(--sfx-text);color:var(--sfx-card);font-size:16px;font-weight:700;text-decoration:none}

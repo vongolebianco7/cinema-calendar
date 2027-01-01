@@ -8,6 +8,8 @@ date.
 import datetime,json,os,time,urllib.parse,urllib.request
 from pathlib import Path
 
+from not_cinema import IDS
+
 ROOT=Path("data")
 TODAY=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).date()
 NOW=datetime.datetime.now(datetime.timezone.utc).isoformat()
@@ -399,6 +401,7 @@ def main():
   print("::warning title=Provider refresh capacity::Catalogue exceeds the bounded six-day refresh capacity; some observations may expire. UI must retain unknown/stale handling.")
  if count or catalog_poster_updates or poster_updates or poster_attempted or discovery_list_checked:
   result=finish_snapshot(old,cache,count,NOW) if count else {**old,"movies":cache}
+  result["movies"]={key:row for key,row in result["movies"].items() if not (str(key).isdigit() and int(key) in IDS)}
   temporary=PATH.with_suffix('.tmp')
   temporary.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
   temporary.replace(PATH)

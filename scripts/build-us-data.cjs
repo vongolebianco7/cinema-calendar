@@ -60,7 +60,7 @@ function writeUsData(root, output, { film = () => ({}), translate = s => s } = {
   /* The rankings name the year a film first came out, not its year in Japan. */
   const ranks = readJson(path.join(root, 'data/rankings.json'));
   if (ranks) write('rankings.json', JSON.parse(JSON.stringify(ranks), (k, v) => (v && v.id && v.votes !== undefined && (v.year || v.date) ? (({ date, ...rest }) => ({ ...rest, year: String(film(String(v.id)).year || v.year), us: 1 }))(v) : v)));
-  write('dates.json', { dates: Object.fromEntries(listings.movies.filter(m => m.cinema || m.digital).map(m => [m.id, [m.cinema || 0, m.digital || 0, m.service || 0]])) });
+  write('dates.json', { dates: Object.fromEntries(listings.movies.filter(m => m.cinema || m.digital).filter(m => !isRevival(m, yearOf(m))).map(m => [m.id, [m.cinema || 0, m.digital || 0, m.service || 0]])) });
   return { films: listings.movies.length, playing: listings.now_playing.length, watch: Object.keys(all.movies).length };
 }
 module.exports = { writeUsData, rowsOf, availability };

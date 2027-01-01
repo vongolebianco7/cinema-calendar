@@ -48,5 +48,16 @@ class UsListings(unittest.TestCase):
             self.assertEqual(again.movies['3'][0], '2027-01-01T05')
 
 
+    def test_two_cinema_rows_on_one_day_are_sorted(self):
+        rows = [{'type': t, 'release_date': '2024-02-27T00:00:00.000Z'} for t in (2, 3, 3)]
+        detail = {'release_dates': {'results': [{'iso_3166_1': 'US', 'release_dates': rows}]}}
+        self.assertEqual([d for d, _ in us.us_dates(detail)[0]], ['2024-02-27'] * 3)
+
+    def test_crew_names_and_first_wide_day(self):
+        import build_en_crew as crew
+        detail = {'credits': {'crew': [{'id': 1, 'job': 'Producer', 'name': 'Cale Boyter'}, {'id': 2, 'job': 'Editor', 'name': '조영욱'}, {'id': 3, 'job': 'Gaffer', 'name': 'X Y'}]},
+                  'release_dates': {'results': [{'iso_3166_1': 'US', 'release_dates': [{'type': 2, 'release_date': '2024-02-25'}, {'type': 3, 'release_date': '2024-03-01'}]}]}}
+        self.assertEqual((crew.crew(detail), crew.opened(detail), crew.opened(None)), ({1: 'Cale Boyter'}, '2024-03-01', ''))
+
 if __name__ == '__main__':
     unittest.main()

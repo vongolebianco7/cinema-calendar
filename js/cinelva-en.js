@@ -195,7 +195,7 @@
       if (f) {
         const shown = TMDB.exec(String(detail.poster || ''))?.[1]; if (shown && f.p && shown !== f.p) learnPosters({ [posterKey(shown)]: f.p.slice(1) });
         engine.learn(detail.title, f.t); if (detail.overview) engine.learn(detail.overview, f.o || 'The synopsis is not available in English.');
-        const people = new Map([...(f.d || []), ...(f.c || [])]);
+        const people = new Map([...(f.w || []), ...(f.d || []), ...(f.c || [])]);
         for (const p of [...(detail.cast_people || []), ...Object.values(detail.dna || {}).flat()]) if (p && people.has(p.id)) engine.learn(p.name, people.get(p.id));
         if (f.d && f.d[0]) engine.learn(detail.director, f.d[0][1]);
       }
@@ -223,9 +223,11 @@
   /* The film API answers for Japan: put the US services and date in their place. */
   async function forUs(response) {
     const data = await response.json(), movie = data && data.movie, id = movie && String(movie.tmdbId || movie.id || ''); if (!id) return response;
-    const [shard, dates] = await Promise.all([getJson(`/en/data/us/availability-shards/${Number(id) % 64}.json`), datesOf()]);
+    const [shard, dates, facts] = await Promise.all([getJson(`/en/data/us/availability-shards/${Number(id) % 64}.json`), datesOf(), film(id)]);
     movie.availability = (shard.movies || {})[id] || {};
     const row = dates[id]; if (row && (row[0] || row[1])) { movie.date = row[0] || row[1]; movie.us_release = row[0] ? 'US release date' : 'US digital release'; }
+    else if (facts && facts.u) { movie.date = facts.u; movie.us_release = 'US release date'; }
+    else { movie.us_release = 'Release date'; } // TMDB knows no US opening: the date is the film's first one anywhere
     return new Response(JSON.stringify(data), { status: response.status, headers: { 'content-type': 'application/json' } });
   }
   root.fetch = async function (input, init) {

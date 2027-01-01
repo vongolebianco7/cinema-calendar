@@ -22,7 +22,7 @@ for (const directory of ['assets', 'js', 'data', 'preview', 'my-cinelva']) {
   fs.cpSync(path.join(root, directory), path.join(output, directory), {
     recursive: true,
     // Retired Ocean is never published; its old URLs are redirected in _redirects.
-    filter: source => !/^(preview\/ocean(\/|$)|data\/en-catalog\.json$|data\/ja-titles\.json$|data\/best10-en\.json$|data\/us(\/|$)|data\/movie-map-(extra|en|ja|mentions)\.json$)/.test(path.relative(root, source).split(path.sep).join('/')),
+    filter: source => !/^(preview\/ocean(\/|$)|data\/en-catalog\.json$|data\/en-crew\.json$|data\/ja-titles\.json$|data\/best10-en\.json$|data\/us(\/|$)|data\/movie-map-(extra|en|ja|mentions)\.json$)/.test(path.relative(root, source).split(path.sep).join('/')),
   });
 }
 if (cinelvaDemo.shouldIncludeDemo(process.env)) {

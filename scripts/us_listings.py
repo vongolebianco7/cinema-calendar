@@ -56,7 +56,7 @@ def watch_groups(region):
 
 def us_dates(detail):
     rows = next((r.get('release_dates') or [] for r in (detail.get('release_dates') or {}).get('results', []) if r.get('iso_3166_1') == 'US'), [])
-    cinema = sorted((r['release_date'][:10], r) for r in rows if r.get('type') in (2, 3) and r.get('release_date')) if rows else []
+    cinema = sorted(((r['release_date'][:10], r) for r in rows if r.get('type') in (2, 3) and r.get('release_date')), key=lambda pair: (pair[0], -pair[1]['type']))  # two rows may share a day
     return cinema, sorted(((r['release_date'][:10], str(r.get('note') or '')) for r in rows if r.get('type') == 4 and r.get('release_date')))
 
 

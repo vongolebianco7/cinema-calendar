@@ -44,7 +44,7 @@ const US_PATCHES = {
   'cinelva-now-playing.js': [["data.region!=='JP'", "!['JP','US'].includes(data.region)"]],
   'cinelva-quick-rate.js': [["const streamingOptions=['Netflix',", "const streamingOptions=['HBO Max','Peacock','Paramount+','Netflix',"]],
   'search.html': [['<h3>視聴可能なサービス</h3>', `<h3>'+(${IN_US}?"Where to watch in the United States":"Where to watch in Japan")+'</h3>`], ['function movieDateLabel(m){', 'function movieDateLabel(m){if(m.us_release)return m.us_release===1?"US release date":m.us_release;'],
-    ["const providers={", `const providers=${IN_US}?{'Netflix':['https://www.netflix.com/search?q=',true],'Prime Video':['https://www.amazon.com/s?i=instant-video&k=',true],'Amazon Video':['https://www.amazon.com/s?i=instant-video&k=',true],'Disney+':['https://www.disneyplus.com/',false],'HBO Max':['https://www.hbomax.com/',false],'Hulu':['https://www.hulu.com/search?q=',true],'Apple TV+':['https://tv.apple.com/us/search?term=',true],'Apple TV Store':['https://tv.apple.com/us/search?term=',true],'Peacock':['https://www.peacocktv.com/',false],'Paramount+':['https://www.paramountplus.com/',false],'YouTube':['https://www.youtube.com/results?search_query=',true],'Tubi':['https://tubitv.com/search/',true]}:{`]],
+    [",query=encodeURIComponent(title);", ",query=encodeURIComponent(EN(title));"], ["const providers={", `const providers=${IN_US}?{'Netflix':['https://www.netflix.com/search?q=',true],'Prime Video':['https://www.amazon.com/s?i=instant-video&k=',true],'Amazon Video':['https://www.amazon.com/s?i=instant-video&k=',true],'Disney+':['https://www.disneyplus.com/',false],'HBO Max':['https://www.hbomax.com/',false],'Hulu':['https://www.hulu.com/search?q=',true],'Apple TV+':['https://tv.apple.com/us/search?term=',true],'Apple TV Store':['https://tv.apple.com/us/search?term=',true],'Peacock':['https://www.peacocktv.com/',false],'Paramount+':['https://www.paramountplus.com/',false],'YouTube':['https://www.youtube.com/results?search_query=',true],'Tubi':['https://tubitv.com/search/',true]}:{`]],
 };
 const HELPER = 'window.CinelvaEn.translate';
 /* EN(…) in a patch stands for the English wording; title order follows the English titles too. */
@@ -118,7 +118,7 @@ function renderPage(file, html, t, changedScripts) {
   html = html.replace(/(<meta property="og:url" content=")[^"]*"/, `$1${ORIGIN}${en}"`);
   html = shareCard(name, html, en);
   const head = `<link rel="canonical" href="${ORIGIN}${en}"><link rel="alternate" hreflang="ja" href="${ORIGIN}${url}"><link rel="alternate" hreflang="en" href="${ORIGIN}${en}">`
-    + '<script src="/en/js/cinelva-en-dict.js"></script><script src="/js/cinelva-en.js?v=20270101-us2"></script>';
+    + '<script src="/en/js/cinelva-en-dict.js"></script><script src="/js/cinelva-en.js?v=20270101-us3"></script>';
   // Before every other script, so nothing is drawn untranslated.
   const at = html.search(/<script\b(?![^>]*ld\+json)/);
   const headEnd = html.search(/<\/head>/i), spot = at >= 0 && (headEnd < 0 || at < headEnd) ? at : headEnd;
@@ -157,7 +157,7 @@ function collectNames(root) {
   };
   const MAIN = ['movies', 'theatrical', 'now_playing', 'streaming', 'streaming-official-current', 'tv', 'special_screenings', 'revival_screenings', 'outdoor-events', 'events', 'discover-catalog', 'boxoffice-current'];
   const dir = path.join(root, 'data');
-  const files = fs.readdirSync(dir, { recursive: true }).map(String).filter(f => f.endsWith('.json') && !/^(best10-en|en-catalog)\.json$/.test(f)).sort();
+  const files = fs.readdirSync(dir, { recursive: true }).map(String).filter(f => f.endsWith('.json') && !/^(best10-en|en-catalog|en-crew)\.json$/.test(f)).sort();
   for (const f of files) { const data = readJson(dir, f, null); walk(data, MAIN.includes(f.replace(/\.json$/, ''))); }
   /* Well-known films open the rankings and the lists of films to watch: their titles load first too. */
   const famous = node => { if (Array.isArray(node)) node.forEach(famous); else if (node && typeof node === 'object') { if (typeof node.title === 'string' && JA.test(node.title) && Number(node.votes) >= 8000) core.add(node.title.replace(/\s+/g, ' ').trim()); else Object.values(node).forEach(famous); } };
@@ -241,8 +241,10 @@ write('js/' + f, text.replace(/(["'`])\.\.\/(data|assets|js)\//g, '$1/$2/')); ch
   write('data/ranking-posters.json', JSON.stringify(pairs(p => ranked.has(p) && !names.mainPosters.has(p))));
   const parts = Array.from({ length: 64 }, () => ({})); for (const [ja, en] of names.posters) parts[ja.charCodeAt(1) * 31 + ja.charCodeAt(2) & 63][ja.slice(1, 9)] = en.slice(1);
   parts.forEach((part, i) => write(`data/posters/${i}.json`, JSON.stringify(part)));
+  /* c, d and w: cast, directors and other crew as [person, name]; u: the day the film opened in the United States. */
+  const crew = readJson(root, 'data/en-crew.json', {}), crewOf = id => (crew.films?.[id] || []).slice(1).filter(p => crew.people[p]).map(p => [p, crew.people[p]]);
   const shards = Array.from({ length: 64 }, () => ({}));
-  for (const [id, f] of Object.entries(names.catalog)) if (f.overview || f.cast) shards[Number(id) % 64][id] = { t: f.title || '', ...(f.poster ? { p: f.poster } : {}), ...(f.overview ? { o: f.overview } : {}), ...(f.directors ? { d: f.directors } : {}), ...(f.cast ? { c: f.cast } : {}) };
+  for (const [id, f] of Object.entries(names.catalog)) if (f.overview || f.cast) shards[Number(id) % 64][id] = { ...(crew.films?.[id]?.[0] ? { u: crew.films[id][0] } : {}), ...(crewOf(id).length ? { w: crewOf(id) } : {}), t: f.title || '', ...(f.poster ? { p: f.poster } : {}), ...(f.overview ? { o: f.overview } : {}), ...(f.directors ? { d: f.directors } : {}), ...(f.cast ? { c: f.cast } : {}) };
   shards.forEach((s, i) => write(`data/film/${i}.json`, JSON.stringify(s)));
   writeMapTitles(root, write, names);
   return { pages: pages.length, missing, names: all.size, translate: engine.translate, html: h => translateHtml(h, engine.translate, changed), film: id => names.catalog[id] || names.best10[id] || {} };

@@ -360,7 +360,7 @@ def main():
  selected=select_due_observations(candidates,cache,datetime.datetime.now(datetime.timezone.utc),limit=budget)
  count=0
  failed=0
- watch=Watch(PATH.parent/'us'/'availability.json')  # the same answers also hold the United States, for the English site
+ united_states={}  # the same answers also hold the United States, for the English site
  deadline=batch_deadline-poster_reserve
  for mid,(_,m) in selected:
   remaining=deadline-time.monotonic()
@@ -389,7 +389,7 @@ def main():
    item["source_url"]=jp.get("link") or "https://www.themoviedb.org/movie/"+str(mid)+"/watch"
    item["title"]=m.get("title") or item.get("title")
    cache[str(mid)]=item
-   watch.put(mid,results.get("US"),datetime.datetime.now(datetime.timezone.utc))
+   united_states[mid]=(results.get("US"),datetime.datetime.now(datetime.timezone.utc))
    count+=1
    time.sleep(min(OBSERVATION_DELAY,max(0,deadline-time.monotonic())))
   except Exception as exc:
@@ -399,7 +399,10 @@ def main():
     break
    print("provider check skipped:",mid,type(exc).__name__)
 
- if count:watch.save(datetime.datetime.now(datetime.timezone.utc))
+ if united_states:
+  watch=Watch(PATH.parent/'us'/'availability.json')
+  for mid,(region,at) in united_states.items():watch.put(mid,region,at)
+  watch.save(datetime.datetime.now(datetime.timezone.utc))
  poster_updates,poster_failures,poster_attempted=enrich_missing_posters(cache,KEY,limit=MAX_DAILY_POSTER_LOOKUPS,deadline=batch_deadline)
  print(f"Availability poster catalog matches: {catalog_poster_updates}; TMDB detail lookups: {poster_attempted}; posters added: {poster_updates}; failures: {poster_failures}")
  print(f"Daily provider observation budget: {budget} (hard cap {MAX_DAILY_OBSERVATIONS}); eligible titles: {len(candidates)}; scheduled checks: {len(selected)}")

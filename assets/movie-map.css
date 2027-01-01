@@ -243,14 +243,7 @@ html body .mapLegend h3:not(#_){margin:0 0 2px;color:var(--muted);font-size:12px
 .legendChains{display:grid}
 .legendChains li{display:flex;align-items:center;gap:8px;font-size:12px;line-height:1.4;white-space:nowrap}
 .legendChains img{flex:none;width:22px;height:22px;object-fit:contain}
-.mapLegend summary{min-height:44px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;cursor:pointer;list-style:none}
-.mapLegend summary::-webkit-details-marker{display:none}
-.mapLegend summary::after{content:"";width:6px;height:6px;margin-top:-4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
-.mapLegend details[open] summary::after{margin-top:4px;transform:rotate(225deg)}
 .onCinemas:has(.mapLegend:not([hidden])) .mapSource{max-width:170px}
-.legendFormats{display:grid;gap:8px}
-.legendFormats li{display:grid;grid-template-columns:116px 1fr;align-items:center;gap:12px;font-size:13px;line-height:1.5}
-.legendFormats .plate{justify-self:start}
 .onCinemas .mapSheet .sheetLegal{display:none}
 .cinemaLinks{display:flex;gap:8px}
 html body .mapSheet .cinemaLinks a:not(#_){flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:color-mix(in srgb,var(--text) 9%,var(--bg));color:var(--text)!important;font-size:15px;font-weight:600;text-decoration:none}
@@ -266,3 +259,16 @@ html body .onCinemas .mapNear:not(#_){display:block}
 .mapMain:has(.mapSheet:not([hidden])) .mapNear:not(#_),.mapPage.noMap .mapNear:not(#_){display:none!important}
 .onCinemas .sheetNear{margin:0 0 8px}
 html body .mapSheet .cinemaLinks a.route:not(#_){background:#0a6fd6;color:#fff!important}
+
+/* 世界。公開中・配信中・製作国は、映画館の上映方式と同じ場所に同じ形で出す */
+.mapWorlds{display:none;grid-column:1;grid-row:1;justify-self:start;padding:0 4px;border-radius:999px;background:var(--panel);box-shadow:var(--mm-shade)}
+html body .mapWorlds button:not(#_){min-height:44px;padding:0 12px;border:4px solid transparent!important;border-radius:999px;background:transparent!important;background-clip:padding-box!important;color:var(--muted)!important;font:inherit;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:none}
+html body .mapWorlds button[aria-pressed="true"]:not(#_){background-color:var(--text)!important;color:var(--bg)!important}
+.onWorld .mapWorlds{display:flex}
+.onWorld .mapKinds,.onWorld .mapEra,.onWorld .mapFind{display:none}
+/* 切り替えが3つになったので、右のボタンと並べて画面に収める */
+html body .mapLayers button:not(#_){padding:0 12px}
+.mapMain:has(.mapList:not([hidden])) .mapLayers{transform:translateX(calc(-50% - 46px))}
+html body .mapList:not(#_){transform:translateX(calc(-50% + 106px))}
+html body .mapNear:not(#_){transform:translateX(calc(-50% + 104px));padding:0 12px 0 32px;background-position:12px 50%!important}
+@media(max-width:359px){html body .mapLayers button:not(#_){padding:0 8px}}

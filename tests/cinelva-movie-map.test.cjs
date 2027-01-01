@@ -104,7 +104,9 @@ test('towns on the far side of the Earth are hidden at every zoom',()=>{
 test('distance on the globe',()=>{assert.ok(Math.abs(angle(0,0,90,0)-90)<1e-6);assert.ok(angle(179,0,-179,0)<2.1)});
 test('only the photos close up come from outside, from two servers that allow it and are named on the map',()=>{
  const js=fs.readFileSync('js/cinelva-movie-map.js','utf8'),hosts=[...js.matchAll(/https:\/\/([\w.-]+)/g)].map(m=>m[1]);
- assert.deepEqual([...new Set(hosts)].sort(),['cyberjapandata.gsi.go.jp','image.tmdb.org','tiles.maps.eox.at']);
+ assert.deepEqual([...new Set(hosts)].sort(),['cyberjapandata.gsi.go.jp','image.tmdb.org','tiles.maps.eox.at','www.google.com']);
+ // Google Maps is only a link to directions, opened by a tap; the page itself asks nothing of it.
+ assert.deepEqual(js.match(/https:\/\/www\.google\.com[^$`']*/g),['https://www.google.com/maps/dir/?api=1&destination=']);
  const html=fs.readFileSync('movie-map.html','utf8'),csp=fs.readFileSync('_headers','utf8');
  for(const link of ['https://maps.gsi.go.jp/development/ichiran.html','https://cloudless.eox.at'])assert.ok(html.includes(link)&&fs.readFileSync('credits.html','utf8').includes(link),link);
  for(const host of ['cyberjapandata.gsi.go.jp','tiles.maps.eox.at'])assert.ok(csp.includes('https://'+host),host);

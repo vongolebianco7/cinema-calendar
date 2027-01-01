@@ -192,8 +192,10 @@
        The large ones are only asked for once the globe rests: put up in the middle of a movement they made it stumble, one square after another,
        and most of them belonged to places that were merely passed. */
     let atRest = null;
-    const rested = () => (moving ? (atRest ||= (() => { let go; const wait = new Promise(r => { go = r; }); wait.go = go; return wait; })()) : null);
-    const release = () => { atRest?.go(); atRest = null; };
+    const rested = () => (moving || pause ? (atRest ||= (() => { let go; const wait = new Promise(r => { go = r; }); wait.go = go; return wait; })()) : null);
+    // Between two swipes, or two turns of a wheel, the globe stands still for a moment as well: that is no rest yet.
+    let pause = 0;
+    const release = () => { clearTimeout(pause); pause = setTimeout(() => { pause = 0; atRest?.go(); atRest = null; }, 180); };
     const missing = new Error('no finer picture here');
     function serveGround() {
       lib.addProtocol('ground', async ({ url }, abort) => {
@@ -966,7 +968,7 @@ const hand = handAt(s);
       // The towns with a poster are the ones to be tapped next: their films (a few KB each) are fetched once the globe rests.
       let rest = 0;
       const ready = () => { for (const index of signs.keys()) loadPlace(index).catch(() => {}); };
-      map.on('movestart', () => { moving = true; clearTimeout(rest); });
+      map.on('movestart', () => { moving = true; clearTimeout(rest); clearTimeout(pause); pause = 0; });
       map.on('moveend', () => { moving = false; release(); paint(); queue(); refine(); browse(); clearTimeout(rest); rest = setTimeout(ready, 700); });
       map.on('resize', () => { queue(); stars(); });
       stars();

@@ -19,7 +19,7 @@ const assert=require('node:assert/strict');
           const img=brand.locator('img');
           const expected='assets/cinelva-icon.png';
           // Every route must preserve the supplied image, including its frame.
-          const declared=(await response.text()).match(/<img\b[^>]*class="gBrandImage"[^>]*src="([^"]+)"/);
+          const declared=(await (await page.request.get(response.url())).text()).match(/<img\b[^>]*class="gBrandImage"[^>]*src="([^"]+)"/);
           assert.equal(declared?.[1].split('?')[0],expected);
           const rendered=await img.getAttribute('src');
           assert.ok(rendered.split('?')[0]===expected);

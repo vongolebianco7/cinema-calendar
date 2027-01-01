@@ -141,7 +141,7 @@ def date(s,y):
   except:return None
 
 
-CLOSED = re.compile(r'^(tba|tbd|n/?a|[-–—?]*|no data.*|.*(closed|suspended|covid|pandemic|lockdown|not available|no release).*)$', re.I)
+CLOSED = re.compile(r'^(tba|tbd|[-–— ]*n/?a|[-–—?]*|no data.*|.*(closed|suspended|covid|pandemic|lockdown|not available|no release).*)$', re.I)
 
 
 def read_list(title, tables, year, today):
@@ -165,7 +165,7 @@ def read_list(title, tables, year, today):
             day = date(r[when][0], year)
             if not day or abs(day.year - year) > 1 or day > today:
                 continue
-            name = re.sub(r'\s*\[\w+\]$', '', r[film][0].strip(' †‡*'))
+            name = re.sub(r'^\{\{\|?ill\|([^|]+)\|.*$', r'\1', re.sub(r'\s*\[\w+\]$', '', r[film][0].strip(' †‡*')))
             link = next(iter(r[film][1]), None)
             if not name and last:
                 name, link = last
@@ -236,12 +236,14 @@ def main():
         if numbers.get(items.get(link)):
             return numbers[items[link]]
         if (name, year) not in searched:
-            hit = None
-            for query in ({'primary_release_year': year}, {'primary_release_year': year - 1}, {}):
-                rows = tmdb('search/movie', key, query=name, include_adult='false', **query)['results']
-                same = [row for row in rows if plain(name) and plain(name) in (plain(row['title']), plain(row['original_title'])) and abs(int((row.get('release_date') or '0')[:4] or 0) - year) <= 2]
-                if same:
-                    hit = max(same, key=lambda row: row['popularity'])['id']
+            hit, head = None, re.split(r'\s*[:–—]\s+|\s+-\s+', name)[0]
+            near = lambda row: abs(int((row.get('release_date') or '0')[:4] or 0) - year) <= 1
+            for words, query in ((name, {'primary_release_year': year}), (name, {'primary_release_year': year - 1}), (name, {}), (head, {'primary_release_year': year}), (head, {'primary_release_year': year - 1})):
+                rows = tmdb('search/movie', key, query=words, include_adult='false', **query)['results']
+                same = [row for row in rows if plain(words) and plain(words) in (plain(row['title']), plain(row['original_title'])) and abs(int((row.get('release_date') or '0')[:4] or 0) - year) <= 2]
+                # TMDB also finds a film by its other titles: with the full name and the right year its first answer will do.
+                if same or words == name and query and rows and near(rows[0]) and rows[0]['vote_count']:
+                    hit = max(same, key=lambda row: row['popularity'])['id'] if same else rows[0]['id']
                     break
             searched[name, year] = hit
         if not searched[name, year]:

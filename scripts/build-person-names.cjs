@@ -20,7 +20,7 @@ function collect(root) {
     for (const [name, value] of Object.entries(node)) if (value && typeof value === 'object') walk(value, name);
   };
   for (const name of fs.readdirSync(dir, { recursive: true }).map(String).sort()) {
-    if (name.endsWith('.json') && !/en-catalog|best10-en|person-names|ja-titles|poster-swaps/.test(name)) walk(JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8')), '');
+    if (name.endsWith('.json') && !/en-catalog|en-crew|best10-en|person-names|ja-titles|poster-swaps/.test(name)) walk(JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8')), '');
   }
   return Object.fromEntries([...names].sort(([a], [b]) => (a < b ? -1 : 1)));
 }

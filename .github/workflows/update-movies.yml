@@ -123,6 +123,11 @@ jobs:
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: python scripts/update_availability.py
+      # The English site's US dates and services; a failure keeps the last files and never stops the Japanese update.
+      - name: Refresh US listings
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: python scripts/us_listings.py || echo "::warning title=US listings not refreshed::The last files stay in use."
       - name: Complete film details for list screens
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
@@ -193,7 +198,7 @@ jobs:
           # the latest source, including any concurrent director refresh.
           cp data/directors.json "$RUNNER_TEMP/movie-directors.json"
           git restore --staged --worktree data/directors.json data/directors-mobile.json data/director-feature-index.json
-          git add data/*.json data/rankings/*.json data/best10-candidates/*.json
+          git add data/*.json data/us/*.json data/rankings/*.json data/best10-candidates/*.json
           git diff --cached --quiet || git commit -m "Update movie data"
           git pull --rebase -X theirs origin main
           python scripts/enrich_directors.py --normalize-only --merge-additions "$RUNNER_TEMP/movie-directors.json"

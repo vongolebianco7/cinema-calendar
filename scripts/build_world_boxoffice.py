@@ -61,7 +61,7 @@ def title_of(ja, en):
 FIRST, PAGES, WORLD_PAGES = 1970, 5, 10
 # Less than this is mostly a slip: a gross in millions typed as dollars, or a few screenings only.
 LEAST = 100_000
-# Films kept for each country and year, and for each country of all years.
+# Films kept for each country and year, and for each country over all years.
 OF_YEAR, OF_ALL = 25, 100
 
 

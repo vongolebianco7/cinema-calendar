@@ -212,7 +212,7 @@
   }
   /* The same lists for the United States, written by scripts/build-us-data.cjs in the same shape. */
   const LISTS = /^(index|discover|revivals|experience)$/, usName = file => {
-    if (/^(availability-[\w-]+|now_playing|weekend-notes)\.json$|^availability-shards\/\d+\.json$/.test(file)) return file;
+    if (/^(availability-[\w-]+|now_playing|weekend-notes|rankings)\.json$|^availability-shards\/\d+\.json$/.test(file)) return file;
     if (file === 'availability.json') return 'availability-lite.json';
     if (!LISTS.test(name) || name === 'revivals' || name === 'experience') return /^theatrical(-recent)?\.json$/.test(file) ? file : '';
     if (/^(movies-list|movies|movies-synopses|theatrical|theatrical-recent)\.json$/.test(file)) return file === 'movies.json' ? 'movies-list.json' : file;
@@ -270,6 +270,7 @@
     }
     place.append(box);
   }
+  const look = doc.createElement('style'); look.textContent = 'html body .enFor:not(#_){display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:12px}.enRegion{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px}html body .enRegion button:not(#_):not(#_){min-height:36px;padding:0 16px;border:0;border-radius:999px;background:none!important;color:var(--muted)!important;font:inherit;font-size:13px;font-weight:600;cursor:pointer}html body .enRegion button[aria-pressed=true]:not(#_):not(#_){background:var(--text)!important;color:var(--bg)!important}.wnChip.hbo{background:#5a3fc0}.wnChip.peacock{background:#8a6410}.wnChip.paramount{background:#1f62d0}.wnChip.appletv{background:#3a3a3c}'; (doc.head || doc.documentElement).append(look);
   const places = () => { for (const place of doc.querySelectorAll('[data-region-choice]:empty')) choice(place); };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', places); else places();
   root.CinelvaEn = { translate: T, ready: core, engine };

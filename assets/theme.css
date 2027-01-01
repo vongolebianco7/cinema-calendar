@@ -530,9 +530,3 @@ html body .gTop .gSearchForm:not(#_):focus-within{border-color:var(--text)!impor
 
 /* The four calendar tabs fit on small phones. */
 @media(max-width:374px){html body .modeTabs{gap:8px;justify-content:space-between}}
-/* English pages: which country the dates and services are for. */
-html body .enFor:not(#_){display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:12px}
-.enRegion{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px}
-html body .enRegion button{min-height:36px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-html body .enRegion button[aria-pressed=true]{background:var(--text);color:var(--bg)}
-.wnChip.hbo{background:#5a3fc0}.wnChip.peacock{background:#8a6410}.wnChip.paramount{background:#1f62d0}.wnChip.appletv{background:#3a3a3c}

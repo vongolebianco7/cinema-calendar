@@ -21,6 +21,7 @@ function weekendNotes(root) {
   for (const m of playing) {
     const film = films.get(Number(m.id)) || {}, known = directorRecord(directors.get(Number(film.director_id)), m.id), note = {};
     if (film.date) note.date = film.date;
+    if (film.service === 'リバイバル上映' || film.special_screening) note.revival = 1;
     if (known) { note.record = known.record; if (known.work) note.work = known.work; }
     if (watch[m.id]?.flatrate?.length || online.has(Number(m.id))) note.streaming = 1;
     notes[m.id] = note;
@@ -31,7 +32,7 @@ function writeWeekendNotes(root, output) { const out = path.join(output, 'data')
 /* The same for the United States: lists already in the shape of the Japanese ones. */
 function usNotes(root, playing, films, watch) {
   const directors = new Map(Object.values(readJson(root, 'directors.json')?.directors || {}).filter(Boolean).map(d => [Number(d.id), d])), dates = new Map(films.map(m => [Number(m.id), m])), notes = {};
-  for (const m of playing) { const film = dates.get(Number(m.id)) || {}, known = directorRecord(directors.get(Number(film.director_id)), m.id); notes[m.id] = { ...(film.date && { date: film.date }), ...(known && { record: known.record, ...(known.work && { work: known.work }) }), ...(watch[m.id]?.flatrate?.length && { streaming: 1 }) }; }
+  for (const m of playing) { const film = dates.get(Number(m.id)) || {}, known = directorRecord(directors.get(Number(film.director_id)), m.id); notes[m.id] = { ...(film.date && { date: film.date }), ...(film.service === 'リバイバル上映' && { revival: 1 }), ...(known && { record: known.record, ...(known.work && { work: known.work }) }), ...(watch[m.id]?.flatrate?.length && { streaming: 1 }) }; }
   return { notes };
 }
 module.exports = { usNotes, weekendNotes, directorRecord, writeWeekendNotes };

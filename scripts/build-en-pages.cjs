@@ -17,7 +17,7 @@ const PATCHES = {
   'cinelva-search-rank.js': [['const titles=m=>[m.title,', 'const titles=m=>[EN(m.title||m.name),m.title,']],
   'movie-grid-sort.js': [['return {title,year', 'return {title:EN(title),year']],
   /* The listings are for Japan; readers abroad need to know before they plan around them. */
-  'index.html': [['<h1>映画カレンダー</h1>', '<style>/* English labels are longer: two lines instead of a cut word. */html body .heroAction{white-space:normal!important}</style><h1>映画カレンダー</h1><div class="jpOnly enFor">Cinema and streaming dates for <span data-region-choice></span></div>']],
+  'index.html': [['<h1>映画カレンダー</h1>', '<style>/* English labels are longer: two lines instead of a cut word. */html body .heroAction{white-space:normal!important}</style><h1>映画カレンダー</h1><div class="jpOnly enFor">Cinema and streaming dates for <span data-region-choice></span><span>TV listings are for Japan.</span></div>']],
   'discover.html': [['<h1>映画作品を探す</h1>', '<h1>映画作品を探す</h1><div class="jpOnly enFor">Cinemas and streaming for <span data-region-choice></span></div>']],
   /* The original title beside the English one only when they differ. */
   'experience.html': [['normalizeSearchText(original)!==normalizeSearchText(title)', 'normalizeSearchText(EN(original))!==normalizeSearchText(EN(title))']],
@@ -32,7 +32,9 @@ const US_SERVICES = ['Netflix', 'Prime Video', 'Disney+', 'HBO Max', 'Hulu', 'Ap
 const US_MORE = '"HBO Max":["HBO Max","hbo"],"Peacock":["Peacock","peacock"],"Paramount+":["Paramount+","paramount"],"Apple TV+":["Apple TV+","appletv"]';
 const IN_US = 'window.CinelvaRegion==="US"';
 const US_PATCHES = {
-  'index.html': [['const STREAMING_SERVICES=[', `const STREAMING_SERVICES=${IN_US}?${JSON.stringify(US_SERVICES)}:[`],
+  'rankings.html': [["((m.date||m.year)?'日本公開 '", "(m.us?'Released '+m.year:(m.date||m.year)?'日本公開 '"]],
+  'index.html': [["const serviceTags=[...cardGroup.services,...svcExtra]", "const serviceTags=[...cardGroup.services,...svcExtra].filter((n,i,all)=>n!=='Digital release'||all.length===1)"],
+    ['const STREAMING_SERVICES=[', `const STREAMING_SERVICES=${IN_US}?${JSON.stringify(US_SERVICES)}:[`],
     ['"Netflix":"#b51f1f","Prime Video":"#2385c7",', '"HBO Max":"#5a3fc0","Peacock":"#b98a1d","Paramount+":"#1f62d0","Digital release":"#7d8796","Netflix":"#b51f1f","Prime Video":"#2385c7",']],
   'discover.html': [['const SHELF_SERVICES=[', `const SHELF_SERVICES=${IN_US}?[["Netflix","netflix",/^Netflix/],["Prime","prime",/^Prime Video$/],["HBO Max","hbo",/^HBO Max$/],["Hulu","hulu",/^Hulu$/],["Disney+","disney",/^Disney\\+$/]]:[`],
     ["dateLabel=date?(", "dateLabel=date&&m.us_release?'US release '+date.replaceAll('-','/'):date?("]],

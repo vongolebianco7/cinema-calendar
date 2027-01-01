@@ -81,7 +81,8 @@ def listing(detail, first, last, today):
         return None
     crew, cast = (detail.get('credits') or {}).get('crew', []), (detail.get('credits') or {}).get('cast', [])
     director = next((p for p in crew if p.get('job') == 'Director'), {})
-    row = {'id': detail['id'], 'title': detail.get('title'), 'original_title': detail.get('original_title'), 'poster': detail['poster_path'], 'score': round(detail.get('vote_average') or 0, 3),
+    first_year = str(detail.get('release_date') or '')[:4]
+    row = {'id': detail['id'], 'year': int(first_year) if first_year.isdigit() else None, 'title': detail.get('title'), 'original_title': detail.get('original_title'), 'poster': detail['poster_path'], 'score': round(detail.get('vote_average') or 0, 3),
            'votes': detail.get('vote_count') or 0, 'popularity': round(detail.get('popularity') or 0, 2), 'runtime': detail.get('runtime') or 0, 'genres': [GENRES[g['id']] for g in detail.get('genres', []) if g.get('id') in GENRES],
            'countries': [c['name'] for c in detail.get('production_countries', []) if c.get('name')], 'director': director.get('name'), 'director_id': director.get('id'), 'cast': [p['name'] for p in cast[:4] if p.get('name')]}
     if shown:

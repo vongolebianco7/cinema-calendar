@@ -59,11 +59,11 @@
  /* A link to a loved film counts less when the film itself is poorly rated. */
  const liking=m=>{const votes=Number(m.votes)||0,rating=(votes*(Number(m.score)||0)+25*6.3)/(votes+25);return Math.min(1,Math.max(0.3,(rating-5.3)/1.7));};
  /* How much a film in cinemas is worth this weekend, whoever asks: its rating (trusted more with more votes), how lately it opened,
-    the director's earlier films, and a little for being talked about. Few votes but very good ones: a small film people love. One already on a subscription can wait. */
+    the director's earlier films, and a little for being talked about. Few votes but very good ones: a small film people love. One already on a subscription, or an old film back for a few days, can wait. */
  function worth(m,now){
   const votes=Number(m.votes)||0,rating=(votes*(Number(m.score)||0)+25*6.3)/(votes+25),age=m.date?(now-Date.parse(m.date+'T00:00:00+09:00'))/864e5:60;
   const fresh=age<=28?1:Math.max(0,1-(age-28)/28),record=Math.min(1.5,Math.max(0,(Number(m.record)||0)-6.5)),talked=Math.min(1,Math.log10(1+(Number(m.popularity)||0))/2.6);
-  return (rating-6)*1.1-(votes>=100&&rating<6.8?(6.8-rating)*2:0)+fresh*0.7+record+talked*0.3-(votes<20?1.5:0)+(votes>=20&&votes<300&&Number(m.score)>=7.5?0.6:0)-(m.streaming?2:0);
+  return (rating-6)*1.1-(votes>=100&&rating<6.8?(6.8-rating)*2:0)+fresh*0.7+record+talked*0.3-(votes<20?1.5:0)+(votes>=20&&votes<300&&Number(m.score)>=7.5?0.6:0)-(m.streaming||m.revival?2:0);
  }
  /* movies: now-playing rows already joined with catalog details. watchedIds: ids to leave out. */
  function pick(movies,records,{watchedIds,count=SHOW,offset=0,maxRuntime=0,details,now=Date.now()}={}){
@@ -108,7 +108,7 @@
   if(state!=='fresh')return [];
   const details=new Map();for(const row of theatrical.movies||[])if(row.id!=null)details.set(String(row.id),row);
   state_details=details;
-  return (np.movies||[]).map(m=>{const d=details.get(String(m.id))||{},note=notes[m.id]||{};return {...m,date:note.date||d.date||'',record:note.record||0,work:note.work||'',streaming:note.streaming||0,director:m.director||d.director||'',genres:list(m.genres).length?m.genres:list(d.genres),runtime:m.runtime||d.runtime||0};});
+  return (np.movies||[]).map(m=>{const d=details.get(String(m.id))||{},note=notes[m.id]||{};return {...m,date:note.date||d.date||'',record:note.record||0,work:note.work||'',streaming:note.streaming||0,revival:note.revival||0,director:m.director||d.director||'',genres:list(m.genres).length?m.genres:list(d.genres),runtime:m.runtime||d.runtime||0};});
  }
  function readRecords(){try{return root.CinelvaLibraryRecords?.all?.()||[];}catch{return [];}}
  function el(doc,tag,cls,text){const e=doc.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}

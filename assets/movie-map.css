@@ -284,4 +284,4 @@ html body .mapLayers button:not(#_){padding:0 12px}
 .mapMain:has(.mapList:not([hidden])) .mapLayers{transform:translateX(calc(-50% - 48px))}
 html body .mapList:not(#_){transform:translateX(calc(-50% + 118px))}
 html body .mapNear:not(#_){transform:translateX(calc(-50% + 118px));padding:0 12px 0 32px;background-position:12px 50%!important}
-@media(max-width:359px){html body .mapLayers button:not(#_){padding:0 8px}}
+@media(max-width:374px){html body .mapLayers button:not(#_){padding:0 8px}}

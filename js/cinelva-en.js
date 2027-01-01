@@ -123,7 +123,7 @@
     const name = u.pathname.replace(/^\//, '').replace(/\.html$/, '').replace(/\/$/, '') || 'index';
     return pages.has(name) || /^movie\/\d+$/.test(name) ? base + u.pathname.slice(1) + u.search + u.hash : null;
   }
-  /* Filmarks is in Japanese only: point to the same film on Letterboxd, which accepts TMDB ids. */
+  /* Filmarks is in Japanese only: point to the same film on Letterboxd, which accepts TMDB ids. Cinema searches keep Filmarks: Letterboxd does not list Japanese cinemas. */
   function toLetterboxd(el) {
     let box = el.parentElement, tmdb = null; for (let i = 0; i < 3 && box && !tmdb; i++, box = box.parentElement) tmdb = box.querySelector('a[href*="themoviedb.org/movie/"]');
     const id = /\/movie\/(\d+)/.exec(tmdb?.getAttribute('href') || '')?.[1]; if (!id) return;
@@ -138,7 +138,7 @@
     else if (el.tagName === 'FORM' && el.hasAttribute('action')) { const to = localUrl(el.getAttribute('action')); if (to) el.setAttribute('action', to); }
     else if (el.tagName === 'IMG' && /^(\.\.\/)?assets\//.test(el.getAttribute('src') || '')) el.setAttribute('src', el.getAttribute('src').replace(/^(\.\.\/)?/, '/'));
     else if (el.tagName === 'IMG') swapPoster(el);
-    if (el.tagName === 'A' && /^https:\/\/filmarks\.com\//.test(el.getAttribute('href') || '')) toLetterboxd(el);
+    if (el.tagName === 'A' && !el.matches('.sfxShowtimes,.cta') && /^https:\/\/filmarks\.com\//.test(el.getAttribute('href') || '')) toLetterboxd(el);
   }
   function walk(node) {
     if (node.nodeType === 3) { text(node); return; }

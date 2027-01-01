@@ -8,8 +8,8 @@ body[data-person-search="true"] #grid,body[data-person-search="true"] #status{di
 
 .cinelva-search-suggestions.is-split:not([hidden]){display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:minmax(0,1fr);overflow:hidden}.cinelva-suggestion-column{min-width:0;min-height:0;max-height:calc(var(--suggest-height,min(65vh,520px)) - 12px);overflow-y:auto;overscroll-behavior:contain}.cinelva-suggestion-column+.cinelva-suggestion-column{border-left:1px solid #b38b5555;padding-left:4px;margin-left:4px}.cinelva-suggestion-heading{position:sticky;top:0;background:var(--panel,#fff);font-size:12px;font-weight:700;padding:4px 8px}.cinelva-search-suggestions.is-split button{gap:8px;padding:8px 4px;align-items:flex-start}.cinelva-search-suggestions.is-split .cinelva-suggestion-image{width:28px;height:40px}.cinelva-search-suggestions.is-split strong{font-size:13px}
 
-.cinelva-person-tabs{gap:8px;margin:16px 0 8px}
-html body .cinelva-person-tabs button{min-height:40px;padding:8px 16px;font-size:15px;border:1px solid var(--line,#444);background:transparent;color:var(--muted,inherit);font-weight:500}
+.cinelva-person-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 8px;max-width:480px}
+html body .cinelva-person-tabs button{min-height:44px;padding:8px 4px;white-space:nowrap;font-size:15px;border:1px solid var(--line,#444);background:transparent;color:var(--muted,inherit);font-weight:500}
 html body #globalPersonProfile .cinelva-person-tabs button[aria-pressed=true]{background:#2a2622!important;color:#fff!important;border-color:#2a2622!important;font-weight:700}
 .personCount{font-size:12px;color:var(--muted,#999);margin:4px 0 8px}
 [data-person-awards] h3{font-size:15px;margin:16px 0 8px}

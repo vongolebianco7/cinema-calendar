@@ -353,11 +353,13 @@ const hand = handAt(s);
     const dotSize = s => (view.zoom < 3.4 ? 1.25 : 1.75) + (view.zoom < 3.4 ? 1.25 : 2.25) * Math.min(1, Math.log10(s.row.count + 1) / 2);
     const dots = new Map();
     const GOLD = '#ffcf4d';
+    // White was lost on snow and ice. This one is found in none of the ground: sea, forest, desert or snow.
+    const DOT = '#ff5a3c';
     const dotOf = (r, own) => { const key = own ? -r : r; let d = dots.get(key); if (!d) { const box = r * 2 + 3; dots.set(key, d = stamp(`dot|${key}`, box * 2, box * 2, sharp(), p => {
       p.translate(box, box);
       const disc = (size, fill) => { p.fillStyle = fill; p.beginPath(); p.arc(0, 0, size, 0, 7); p.fill(); };
-      if (r >= 2) disc(r * 1.9, own ? 'rgba(255,207,77,.28)' : 'rgba(255,255,255,.2)');
-      p.shadowColor = 'rgba(4,14,28,.6)'; p.shadowBlur = 3 * sharp(); disc(r, own ? GOLD : '#fff');
+      if (own && r >= 2) disc(r * 1.9, 'rgba(255,207,77,.28)');
+      p.shadowColor = 'rgba(4,14,28,.35)'; p.shadowBlur = 2 * sharp(); disc(r, own ? GOLD : DOT);
     })); } return d; };
     /* No dot is drawn under a poster or its name. Towns pile up along the edge of the globe, so they fade out towards it. */
     function paintDots(pen, cards) {

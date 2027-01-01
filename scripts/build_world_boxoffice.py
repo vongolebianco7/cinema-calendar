@@ -27,6 +27,24 @@ def plausible(film):
     return film['revenue'] <= 30_000_000 or film['revenue'] <= 400_000 * max(1, film['vote_count']) 
 
 
+# The country a language points to first, for films made by several countries together.
+SPOKEN = {'ja': 'JP', 'ko': 'KR', 'zh': 'CN', 'cn': 'HK', 'fr': 'FR', 'de': 'DE', 'it': 'IT', 'es': 'ES', 'hi': 'IN', 'ta': 'IN', 'te': 'IN', 'ml': 'IN', 'kn': 'IN', 'bn': 'IN', 'mr': 'IN', 'pa': 'IN', 'ru': 'RU', 'da': 'DK', 'sv': 'SE',
+          'no': 'NO', 'nb': 'NO', 'fi': 'FI', 'pl': 'PL', 'tr': 'TR', 'th': 'TH', 'nl': 'NL', 'cs': 'CZ', 'hu': 'HU', 'el': 'GR', 'he': 'IL', 'fa': 'IR', 'id': 'ID', 'vi': 'VN', 'tl': 'PH', 'pt': 'BR', 'ro': 'RO', 'uk': 'UA', 'is': 'IS', 'en': 'US'}
+
+
+def home(film, known):
+    """One country per film: its own if there is only one, otherwise the one whose language is spoken in it. A British-American film
+    counts for Britain when a British company comes first among its makers."""
+    made = [code for code in film['origin_country'] if code in known]
+    if len(made) < 2:
+        return made[0] if made else None
+    if film['original_language'] == 'en':
+        first = next((c['origin_country'] for c in film['production_companies'] if c['origin_country'] in made), None)
+        return first or ('US' if 'US' in made else made[0])
+    spoken = SPOKEN.get(film['original_language'])
+    return spoken if spoken in made else made[0]
+
+
 def main():
     key = os.environ['TMDB_API_KEY']
     today = datetime.datetime.now(datetime.timezone.utc).date()
@@ -66,9 +84,10 @@ def main():
     print('implausible', len(dropped), sorted(dropped, reverse=True)[:40])
     kept.sort(key=lambda film: (-film['revenue'], film['id']))
     rows = [[f['id'], f['name'], f['release_date'][:4], f['poster_path'], f['vote_count'], round(f['vote_average'], 1), f['en'], f['poster_path'], round(f['revenue'] / 1e6, 1)] for f in kept]
-    places = []
+    places, homes = [], [home(f, {land[0] for land in lands}) for f in kept]
+    print('together', [(f['name'], homes[n], f['origin_country'], [c['origin_country'] for c in f['production_companies']][:4]) for n, f in enumerate(kept) if len(f['origin_country']) > 1][:45])
     for code, ja, en, lat, lng in lands:
-        mine = [n for n, f in enumerate(kept) if code in f['origin_country']]
+        mine = [n for n, f in enumerate(kept) if homes[n] == code]
         if mine:
             places.append([ja, en, lat, lng, mine])
     if len(places) < 40 or len(rows) < 2000:

@@ -8,9 +8,6 @@ on:
         description: Read the lists of every year again
         type: boolean
         default: false
-  push:
-    branches: [claude/map-world]
-    paths: [scripts/build_number_ones.py]
 permissions:
   contents: write
 concurrency:
@@ -30,7 +27,7 @@ jobs:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: |
           python scripts/check_sources.py
-          python scripts/build_number_ones.py ${{ (inputs.all || github.event_name == 'push') && '--all' || '' }}
+          python scripts/build_number_ones.py ${{ inputs.all && '--all' || '' }}
       - name: Commit the data to the selected branch
         run: |
           git config user.name 'github-actions[bot]'

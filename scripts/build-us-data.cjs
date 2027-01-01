@@ -7,8 +7,8 @@ const POSTER = 'https://image.tmdb.org/t/p/w500';
 const readJson = file => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; } };
 
 /* A known film keeps its Japanese title inside the data (records and searches compare it); the page shows the English one. */
-/* An older film back in cinemas is a revival, not a new release. */
-const isRevival = (m, year) => !!m.cinema && !!year && Number(m.cinema.slice(0, 4)) - year >= 2;
+/* A film back in cinemas is a revival, not a new release: it opened two months or more before, or is two years older. */
+const isRevival = (m, year) => !!m.cinema && (m.first ? Date.parse(m.cinema) - Date.parse(m.first) >= 60 * 864e5 : !!year && Number(m.cinema.slice(0, 4)) - year >= 2);
 function rowsOf(listings, titleFor, yearOf) {
   const rows = [];
   for (const m of listings.movies) {
@@ -36,6 +36,8 @@ function availability(watch, catalog, listings, titleFor, film = () => ({})) {
 function writeUsData(root, output, { film = () => ({}), translate = s => s } = {}) {
   const listings = readJson(path.join(root, 'data/us/listings.json')), watch = readJson(path.join(root, 'data/us/availability.json'));
   if (!listings?.movies?.length || !watch?.movies) return null;
+  const crew = readJson(path.join(root, 'data/en-crew.json'))?.films || {};
+  for (const m of listings.movies) if (!m.first && crew[m.id]?.[0]) m.first = crew[m.id][0];
   const catalog = readJson(path.join(root, 'data/availability.json'))?.movies || {}, base = path.join(output, 'en/data/us');
   const write = (name, value) => { const file = path.join(base, name); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(value) + '\n'); };
   const titleFor = m => { const ja = catalog[m.id]?.title; return ja && translate(ja) === (film(String(m.id)).title || m.title) ? ja : m.title; };

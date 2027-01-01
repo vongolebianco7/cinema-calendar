@@ -118,7 +118,7 @@ function renderPage(file, html, t, changedScripts) {
   html = html.replace(/(<meta property="og:url" content=")[^"]*"/, `$1${ORIGIN}${en}"`);
   html = shareCard(name, html, en);
   const head = `<link rel="canonical" href="${ORIGIN}${en}"><link rel="alternate" hreflang="ja" href="${ORIGIN}${url}"><link rel="alternate" hreflang="en" href="${ORIGIN}${en}">`
-    + '<script src="/en/js/cinelva-en-dict.js"></script><script src="/js/cinelva-en.js?v=20270101-us3"></script>';
+    + '<script src="/en/js/cinelva-en-dict.js"></script><script src="/js/cinelva-en.js?v=20270101-us4"></script>';
   // Before every other script, so nothing is drawn untranslated.
   const at = html.search(/<script\b(?![^>]*ld\+json)/);
   const headEnd = html.search(/<\/head>/i), spot = at >= 0 && (headEnd < 0 || at < headEnd) ? at : headEnd;

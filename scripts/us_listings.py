@@ -90,6 +90,9 @@ def listing(detail, first, last, today):
         wide = [d for d, r in cinema if r.get('type') == 3 and first <= d <= last]
         out = [d for d in shown if d <= today]
         row['cinema'] = min([d for d in wide if d <= today] or out or wide or shown)
+    opened = [d for d, r in cinema if r.get('type') == 3] or [d for d, _ in cinema]
+    if opened:
+        row['first'] = opened[0]
     if online:
         row['digital'], note = online[0]
         name = premiere_service(note, groups, bool(cinema))

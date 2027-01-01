@@ -227,7 +227,8 @@
     movie.availability = (shard.movies || {})[id] || {};
     const row = dates[id]; if (row && (row[0] || row[1])) { movie.date = row[0] || row[1]; movie.us_release = row[0] ? 'US release date' : 'US digital release'; }
     else if (facts && facts.u) { movie.date = facts.u; movie.us_release = 'US release date'; }
-    else { movie.us_release = 'Release date'; } // TMDB knows no US opening: the date is the film's first one anywhere
+    else { movie.us_release = 'Release date'; movie.date = movie.release_date || movie.date; } // TMDB knows no US opening: the date is the film's first one anywhere
+    if (movie.us_release && movie.date) movie.release_date = movie.jp_release_date = movie.date;
     return new Response(JSON.stringify(data), { status: response.status, headers: { 'content-type': 'application/json' } });
   }
   root.fetch = async function (input, init) {

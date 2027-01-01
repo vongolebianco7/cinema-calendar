@@ -13,3 +13,7 @@ test('services are read back from the short rows, without a Japanese date', () =
   const { movies } = availability(watch, { 9: { title: '映画', votes: 5, jp_release_date: '2020-01-01' } }, listings, m => m.title);
   assert.deepEqual(movies[9].flatrate, ['Hulu']); assert.deepEqual(movies[9].rent, ['Amazon Video']); assert.equal(movies[9].jp_release_date, undefined); assert.equal(movies[10], undefined);
 });
+test('a hit brought back months after it opened is a revival; a film going wide after a limited start is not', () => {
+  const at = first => rowsOf({ movies: [{ id: 4, title: 'Hit', poster: '/h.jpg', cinema: '2026-12-04', first }] }, m => m.title, () => 2026)[0].service;
+  assert.equal(at('2026-07-31'), 'リバイバル上映'); assert.equal(at('2026-11-20'), '劇場公開'); assert.equal(at('2026-12-04'), '劇場公開');
+});

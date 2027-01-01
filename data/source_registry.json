@@ -77,6 +77,23 @@
       "commercial_use_note": "CC BY-SA 4.0: attribution and share-alike apply to the adapted listing."
     },
     {
+      "id": "wikipedia_number_one_films",
+      "name": "ウィキペディア英語版「List of box office number-one films」",
+      "mode": "approved",
+      "purpose": [
+        "weekend_number_ones"
+      ],
+      "basis": "Wikimedia documents its APIs for reuse and licenses Wikipedia under CC BY-SA 4.0. Reviewed 2027-01-02 at the owner's request. Only weekend, country and film are taken from the tables, never article text, grosses or images.",
+      "terms_url": "https://www.mediawiki.org/wiki/Wikimedia_APIs/Content_reuse",
+      "requirements": [
+        "Credit Wikipedia with a link and the CC BY-SA 4.0 licence on the map and on credits.html, and state that the lists were adapted",
+        "Requests one at a time with a descriptive User-Agent, maxlag and a pause; twice a week for the last two years only, every year by hand",
+        "Do not copy article text, summaries or images"
+      ],
+      "commercial_use": "allowed",
+      "commercial_use_note": "CC BY-SA 4.0: attribution and share-alike apply to the adapted lists."
+    },
+    {
       "id": "syoboi_calendar",
       "name": "しょぼいカレンダー公開番組表",
       "mode": "approved",

@@ -43,23 +43,23 @@
       "count_field": "films"
     },
     {
-      "id": "world-boxoffice",
+      "id": "number-ones",
       "category": "boxoffice",
       "status": "automated",
-      "dataset": "data/world-boxoffice.json",
+      "dataset": "data/number-ones.json",
       "generated_at_field": "generated_at",
-      "max_age_hours": 336,
+      "max_age_hours": 240,
       "freshness_enforced": false,
-      "source": "TMDB movie details (revenue)",
-      "source_url": "https://developer.themoviedb.org/reference/movie-details",
-      "acquisition": "official API through TMDB; no scraping",
-      "coverage": "地球の「興行収入」に出す、1970年以降の作品の世界全体での興行収入（米ドル、当時の金額）。作られた国ごとに置く。国別の興行収入ではない。",
-      "workflow": ".github/workflows/build-world-boxoffice.yml",
-      "trigger": "毎週月曜4時10分（日本時間）と手動",
+      "source": "Wikipedia \"List of box office number-one films\" (CC BY-SA 4.0); TMDB",
+      "source_url": "https://en.wikipedia.org/wiki/Lists_of_box_office_number-one_films",
+      "acquisition": "MediaWiki API; no scraping",
+      "coverage": "地球の「週末1位」に出す、2008年以降の国ごとの週末興行1位の作品。一覧のある国だけで、最近の週は数か国にとどまることがある。",
+      "workflow": ".github/workflows/build-number-ones.yml",
+      "trigger": "毎週水曜・土曜4時10分（日本時間）と手動",
       "ui_routes": [
         "movie-map.html"
       ],
-      "name": "世界の興行収入（作られた国ごと）",
+      "name": "国ごとの週末興行1位",
       "count_field": "films"
     },
     {

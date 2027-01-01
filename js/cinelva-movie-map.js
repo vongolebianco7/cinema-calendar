@@ -69,10 +69,10 @@
     const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const calm = root.matchMedia('(prefers-reduced-motion:reduce)').matches;
     const wide = root.matchMedia('(min-width:900px)');
-    const state = { kind: 'all', film: null, place: null, rows: [], shown: PAGE, layer: 'set', format: '', year: 0 };
+    const state = { kind: 'all', film: null, place: null, rows: [], shown: PAGE, layer: 'set', format: '', week: -1 };
     const pins = new Map();
     let map, lib, data, films = [], selected = null, frame = 0;
-    /* The third layer, 興行収入, has places and films of its own; `data` and `films` are then those. */
+    /* The third layer, 週末1位, has places and films of its own; `data` and `films` are then those. */
     let settingData = null, settingFilms = films;
     const onBox = () => state.layer === 'box';
 
@@ -502,28 +502,26 @@ const hand = handAt(s);
     });
     /* The posters lie over the dots and do not switch them off: a poster passing by made them blink. Dots fade out towards the edge of the
        globe, where towns pile up, and in as one comes near enough for the smaller towns. */
-    /* The takings of a country: a pool of golden light, larger the larger the sum (damped, or America alone would be seen). */
+    /* A pool of light under every country: golden where it stands alone with its film, a cool glimmer where it goes with others. */
     function paintGlow(pen) {
-      const most = Math.max(...state.rows.map(r => r.gross), 1), { reach } = view.g, full = (wide.matches ? 120 : 92) * (0.75 + 0.5 * between(view.zoom, 1.2, 4));
-      const light = stamp('glow', 200, 200, 1, p => {
+      const { reach } = view.g, lamp = (key, tones) => stamp(`glow|${key}`, 200, 200, 1, p => {
         const g = p.createRadialGradient(100, 100, 0, 100, 100, 100);
-        for (const [at, tone] of [[0, 'rgba(255,236,178,.95)'], [0.1, 'rgba(255,214,120,.8)'], [0.35, 'rgba(240,176,64,.38)'], [0.7, 'rgba(214,140,36,.12)'], [1, 'rgba(200,120,20,0)']]) g.addColorStop(at, tone);
+        for (const [at, tone] of tones) g.addColorStop(at, tone);
         p.fillStyle = g; p.fillRect(0, 0, 200, 200);
       });
+      const warm1 = lamp('gold', [[0, 'rgba(255,236,178,.95)'], [0.12, 'rgba(255,214,120,.8)'], [0.38, 'rgba(240,176,64,.36)'], [1, 'rgba(200,120,20,0)']]), cool = lamp('cool', [[0, 'rgba(226,238,255,.9)'], [0.14, 'rgba(160,196,245,.5)'], [0.5, 'rgba(110,150,220,.12)'], [1, 'rgba(90,130,210,0)']]);
       for (const s of spots) {
-        const alpha = Math.min(1, (reach * 0.96 - s.away) / (reach * 0.25)), size = Math.max(7, full * (s.row.gross / most) ** 0.36);
+        const alpha = Math.min(1, (reach * 0.96 - s.away) / (reach * 0.25)), own = isLone(s.row), size = (own ? 46 : 20) * (wide.matches ? 1.25 : 1);
         if (alpha <= 0.01) continue;
-        pen.globalAlpha = alpha; pen.drawImage(light, s.bx - size, s.by - size, size * 2, size * 2);
+        pen.globalAlpha = alpha; pen.drawImage(own ? warm1 : cool, s.bx - size, s.by - size, size * 2, size * 2);
       }
       pen.globalAlpha = 1;
     }
-    /* What the film on the poster earned, on a small golden plate across its foot. */
-    function paintGross(pen, s, sign) {
-      const n = s.row.films.find(k => posterOf(k) === sign.path);
-      if (n === undefined) return;
-      const text = money(films[n][9]), font = `700 11px ${FONT}`; ruler.font = font;
+    /* 日本だけ: a small golden plate across the foot of the poster. */
+    function paintAlone(pen, s) {
+      const text = english ? 'Only here' : 'ここだけ', font = `700 11px ${FONT}`; ruler.font = font;
       const w = Math.ceil(ruler.measureText(text).width) + 12, h = 17;
-      const plate = stamp(`gross|${text}`, w, h, sharp(), p => {
+      const plate = stamp(`alone|${text}`, w, h, sharp(), p => {
         const tone = p.createLinearGradient(0, 0, 0, h); tone.addColorStop(0, '#ffe7a8'); tone.addColorStop(1, '#dba63c');
         p.fillStyle = tone; p.beginPath(); if (p.roundRect) p.roundRect(0, 0, w, h, 5); else p.rect(0, 0, w, h); p.fill();
         p.font = font; p.textAlign = 'center'; p.textBaseline = 'middle'; p.fillStyle = '#2a1c02'; p.fillText(text, w / 2, h / 2 + 0.5);
@@ -548,7 +546,7 @@ const hand = handAt(s);
       pen.globalAlpha = 1;
     }
     function paintSign(pen, s, sign) {
-      const { w, h } = signSize(s), image = print(sign.path), on = s.row.index === selected, own = onBox() || gold.has(s.row.index), edge = 14;
+      const { w, h } = signSize(s), image = print(sign.path), on = s.row.index === selected, own = isLone(s.row) || gold.has(s.row.index), edge = 14;
       const card = stamp(`sign|${sign.path}|${w}|${on ? 1 : 0}|${own ? 1 : 0}|${image.ready ? 1 : 0}`, w + edge * 2, h + POLE + edge * 2, sharp(), p => {
         const dots = sharp(), shape = (grow, r) => { p.beginPath(); if (p.roundRect) p.roundRect(edge - grow, edge - grow, w + grow * 2, h + grow * 2, r); else p.rect(edge - grow, edge - grow, w + grow * 2, h + grow * 2); };
         // No frame: only the chosen town gets a thin white edge, and one's own places a gold one.
@@ -567,7 +565,7 @@ const hand = handAt(s);
       pen.save(); if (a.here < 1) { pen.translate(s.bx, s.by); pen.scale(scale, scale); pen.translate(-s.bx, -s.by); }
       const spread = a.hand ? Math.min(1, a.open * 5) : 0;
       // The hand unfolds out of the single poster, whose place its pile takes.
-      if (spread < 1 && a.sign) { pen.globalAlpha = solid; paintSign(pen, s, a.sign); if (onBox()) paintGross(pen, s, a.sign); }
+      if (spread < 1 && a.sign) { pen.globalAlpha = solid; paintSign(pen, s, a.sign); if (onBox() && state.film === null && lone.has(s.row.index)) paintAlone(pen, s); }
       if (spread) { pen.globalAlpha = solid * spread; paintHand(pen, s, a.hand, a); }
       pen.restore();
     }
@@ -857,7 +855,7 @@ const hand = handAt(s);
       // A poster stands whole on the screen and on the face of the globe, never out in space.
       const taken = new Set(), once1 = s => { if (!isAbroad(now.zoom) || s.row.index === selected) return true; const land = landOf(s.row); if (land >= 0 && taken.has(land)) return false; taken.add(land); return true; };
       // A town that already shows its posters keeps them unless a much fuller one needs the room: otherwise every small move dealt anew.
-      const weight = new Map(board.map(x => [x, (x.row.gross ?? x.row.count) * (holds(x.row.index) || Math.abs((signs.get(x.row.index)?.from ?? 99) - now.zoom) < 0.7 ? 1e6 : signs.has(x.row.index) ? 3 : 1)]));
+      const weight = new Map(board.map(x => [x, (x.row.rank ?? x.row.count) * (holds(x.row.index) || Math.abs((signs.get(x.row.index)?.from ?? 99) - now.zoom) < 0.7 ? 1e6 : signs.has(x.row.index) ? 3 : 1)]));
       const whole = board.sort((x, y) => (y.row.index === selected) - (x.row.index === selected) || weight.get(y) - weight.get(x)).filter(s => s.row.index === selected || state.film !== null || (holds(s.row.index) ? s.away < now.g.reach * 0.86 : s.box[0] > (loose ? 6 : -4) && s.box[2] < now.w + (loose ? -6 : 4) && s.away < now.g.reach * (loose ? 0.58 : 0.66))).filter(once1);
       const chosen = whole.filter(s => s.row.index === selected), raised = [...chosen, ...settle(whole.filter(s => !chosen.includes(s)), s => holds(s.row.index), state.film !== null ? 40 : onBox() ? (wide.matches ? 20 : 9) : wide.matches ? 14 : now.zoom > WITHIN ? 7 : selected === null ? 6 : 4, chosen.map(s => s.box), [controls, era, foot, ...spoken], 12)], up = new Set(raised.map(s => s.row.index)), used = new Set();
       for (const index of [...signs.keys()]) if (!up.has(index)) signs.delete(index);
@@ -918,21 +916,44 @@ const hand = handAt(s);
         return { index, place, films: [], more: [], count: formats.length ? 9000 - i : 1000 - i, cinema };
       });
     }).catch(e => { cinemaRead = null; throw e; }));
-    /* ---------- 興行収入 ----------
-       What films earned around the world, seen from the country they were made in, year by year (scripts/build_world_boxoffice.py). */
-    const LATEST = { year: 0, first: 1970 };
-    let boxRead = null, box = null;
-    const readBox = () => (boxRead ||= json(`data/world-boxoffice.json?v=${new Date().toISOString().slice(0, 10)}`).then(d => {
-      const list = d.films.map(([id, title, year, path, votes, score, en, gross]) => [id, title, String(year), path, votes, [], score, en || title, path, gross]);
-      const places = d.places.map(([ja, en, lat, lng, all], index) => { for (const n of all) list[n][5].push(index); return [ja, en, lat, lng, 2, all.length, [], all]; });
-      // The newest year with a real list: in January the new year has hardly begun.
-      const counts = new Map(); for (const f of list) counts.set(Number(f[2]), (counts.get(Number(f[2])) || 0) + 1);
-      LATEST.year = Math.max(...[...counts].filter(([, n]) => n >= 60).map(([year]) => year)); LATEST.first = Math.min(...counts.keys());
-      return (box = { films: list, data: { ...d, places, covers: {}, part: 250 } });
+    /* ---------- 週末1位 ----------
+       The film that led the box office of each weekend, country by country, since 2008 (scripts/build_number_ones.py). */
+    let boxRead = null, box = null, weeks = [], firstWeek = 0, lone = new Set(), common = -1;
+    const DAY = 864e5, dayOf = week => new Date(firstWeek + week * 7 * DAY), yearOf = week => dayOf(week).getUTCFullYear();
+    const readBox = () => (boxRead ||= json(`data/number-ones.json?v=${new Date().toISOString().slice(0, 10)}`).then(d => {
+      const list = d.films.map(([id, title, year, path, votes, score, en]) => [id, title, String(year), path, votes, [], score, en || title, path]);
+      const places = d.places.map(([ja, en, lat, lng]) => [ja, en, lat, lng, 2, 1, [], []]);
+      d.weeks.forEach(row => row.forEach((n, index) => { if (n >= 0 && !list[n][5].includes(index)) list[n][5].push(index); }));
+      weeks = d.weeks; firstWeek = Date.parse(d.first);
+      return (box = { films: list, data: { generated_at: d.generated_at, places, covers: {}, part: 250 } });
     }).catch(e => { boxRead = null; throw e; }));
-    /* 22億ドル, 3,400万ドル; $2.2B, $34M. The data is in millions. */
-    const money = m => (english ? (m >= 1000 ? `$${(m / 1000).toFixed(1)}B` : m >= 1 ? `$${Math.round(m)}M` : `$${Math.round(m * 1000)}K`) : m >= 1000 ? `${(m / 100).toFixed(0)}億ドル` : m >= 100 ? `${(m / 100).toFixed(1)}億ドル` : `${Math.round(m * 100).toLocaleString('en')}万ドル`);
-    const yearName = year => (year ? (english ? String(year) : `${year}年`) : english ? 'All time' : 'オールタイム');
+    const weekName = week => { const d = dayOf(week), m = d.getUTCMonth(); return english ? `${d.toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' })}, ${d.getUTCFullYear()}` : `${d.getUTCFullYear()}年${m + 1}/${d.getUTCDate()}`; };
+    /* Which film leads in most countries this weekend, and which countries stand alone with theirs. */
+    function weigh() {
+      const row = weeks[state.week] || [], count = new Map();
+      for (const n of row) if (n >= 0) count.set(n, (count.get(n) || 0) + 1);
+      const most = Math.max(0, ...count.values()); common = most > 1 ? [...count].find(([, n]) => n === most)[0] : -1;
+      lone = new Set(row.flatMap((n, index) => (n >= 0 && count.get(n) === 1 ? [index] : [])));
+      return { row, most };
+    }
+    /* The weekend in one sentence: what most of the world watched, and what Japan did. */
+    function sentence() {
+      const { row, most } = weigh(), mine = row[data.places.findIndex(p => p[1] === 'Japan')] ?? -1, name = n => `<b>${E(nameOf(n))}</b>`;
+      if (english) return [common >= 0 ? `${most} countries: ${name(common)}` : 'A different film in every country', mine >= 0 ? (mine === common ? 'Japan too' : `Japan${lone.has(data.places.findIndex(p => p[1] === 'Japan')) ? ' alone' : ''}: ${name(mine)}`) : ''].filter(Boolean).join('<br>');
+      return [common >= 0 ? `${most}か国で${name(common)}` : '1位は国ごとにばらばら', mine < 0 ? '' : mine === common ? '日本も同じ' : `${lone.has(data.places.findIndex(p => p[1] === 'Japan')) ? '日本だけ' : '日本は'}${name(mine)}`].filter(Boolean).join('<br>');
+    }
+    /* The films that led in a country, the one of this weekend first and then back in time; each with its first weekend and how many it led. */
+    function historyOf(index, most = 60) {
+      const runs = [];
+      for (let w = state.week; w >= 0 && runs.length < most; w--) {
+        const n = weeks[w][index];
+        if (n < 0) continue;
+        const run = runs.find(x => x.n === n && x.from - w < 30);
+        if (run) { run.from = w; run.long++; } else runs.push({ n, from: w, long: 1 });
+      }
+      return runs;
+    }
+    let runs = new Map();
     /* Another set of places takes the stage: nothing counted by the old numbers may stay. */
     function swap(next, list) {
       if (data === next) return;
@@ -941,26 +962,29 @@ const hand = handAt(s);
       for (const button of pins.values()) button.remove();
       pins.clear();
     }
-    /* 年 returns to the year last looked at. */
-    let lastYear = 0;
-    function showYear() {
-      const year = state.year || lastYear;
-      for (const b of doc.querySelectorAll('#boxSpan button')) b.setAttribute('aria-pressed', String((b.dataset.span === 'year') === !!state.year));
-      $('#mapYears').classList.toggle('isYear', !!state.year); $('#yearName').textContent = yearName(year);
-      $('#yearPrev').disabled = state.year === LATEST.first; $('#yearNext').disabled = state.year === LATEST.year;
-      for (const b of doc.querySelectorAll('#yearList button')) b.setAttribute('aria-pressed', String(Number(b.dataset.year) === state.year));
+    /* The posters of the weekends around this one are fetched ahead, so that they change at once. */
+    const nearby = () => { for (const d of [1, -1, 2, -2, 3, -3]) for (const n of new Set(weeks[state.week + d] || [])) if (n >= 0 && films[n]) print(films[n][3]); };
+    function showWeek() {
+      $('#yearName').textContent = weekName(state.week); $('#boxSays').innerHTML = sentence();
+      $('#yearPrev').disabled = state.week <= 0; $('#yearNext').disabled = state.week >= weeks.length - 1;
+      const slide = $('#weekSlide'); slide.max = weeks.length - 1; slide.value = state.week; slide.setAttribute('aria-valuetext', weekName(state.week));
+      for (const b of doc.querySelectorAll('#yearList button')) b.setAttribute('aria-pressed', String(Number(b.dataset.year) === yearOf(state.week)));
     }
-    async function setYear(year) {
+    let kept = 0;
+    async function setWeek(week) {
       const place = state.place, listed = open;
       if (state.film !== null) clearFilm();
-      state.year = year; if (year) lastYear = year; else lastYear ||= LATEST.year; selected = null; state.place = null; stripKey = ''; showYear();
-      signs.clear(); hands.clear(); refresh(); remember();
-      const u = new URL(root.location.href); u.searchParams.set('year', year || 'all'); root.history.replaceState(null, '', u);
-      // The country one is looking at stays chosen, if it has a film of that year.
+      state.week = Math.max(0, Math.min(weeks.length - 1, week)); selected = null; state.place = null; stripKey = ''; showWeek();
+      refresh(); nearby();
+      // While the slider runs through the years the address is left alone: browsers refuse a hundred changes in a row.
+      clearTimeout(kept); kept = setTimeout(() => { if (!onBox()) return; const u = new URL(root.location.href); if (state.place === null) u.searchParams.delete('place'); u.searchParams.set('week', dayOf(state.week).toISOString().slice(0, 10)); root.history.replaceState(null, '', u); }, 400);
+      // The country one is looking at stays chosen, if its film of that weekend is known.
       if (place !== null && state.rows.some(r => r.index === place)) await openPlace(place, false); else if (listed) { open = true; await browse(); }
     }
+    /* The same time of another year. */
+    const toYear = year => setWeek(Math.round((Date.UTC(year, dayOf(state.week).getUTCMonth(), dayOf(state.week).getUTCDate()) - firstWeek) / DAY / 7));
     /* Three layers, three worlds: the settings lie on the photographed Earth by day, the theaters are coloured models on a quiet, almost
-       colourless one, and the takings glow in gold on the Earth by night. */
+       colourless one, and the number ones of the weekend stand on the Earth by night, in gold where a country goes its own way. */
     const LOOKS = { set: { saturation: -0.1, low: 0, high: 1, sea: '#2f74b5', line: '#ffffff' }, cinema: { saturation: -0.78, low: 0.2, high: 0.86, sea: '#7f8b99', line: '#ffffff' }, box: { saturation: -0.55, low: 0, high: 0.4, sea: '#132740', line: '#e9bf62' } };
     function dress() {
       if (!map) return;
@@ -971,7 +995,7 @@ const hand = handAt(s);
     }
     const views = {};
     let switching = 0;
-    async function setLayer(layer, to = null, year = lastYear ? state.year : null) {
+    async function setLayer(layer, to = null, week = state.week) {
       const turn = ++switching;
       if (layer === 'box') { try { await readBox(); } catch { say(T('作品を読み込めませんでした。通信を確認して、もう一度開いてください。')); return; } }
       if (layer === 'cinema') { try { await readCinemas(); } catch { say(T('映画館を読み込めませんでした。通信を確認して、もう一度開いてください。')); return; } }
@@ -984,8 +1008,8 @@ const hand = handAt(s);
       for (const b of doc.querySelectorAll('#mapLayers button')) b.setAttribute('aria-pressed', String(b.dataset.layer === layer));
       $('#mapSheet').hidden = true; $('#mapList').hidden = layer === 'cinema'; hits([]); orders();
       signs.clear(); hands.clear(); stage.clear(); landNames.clear();
-      const u = new URL(root.location.href); u.searchParams.delete('year'); if (layer === 'set') u.searchParams.delete('layer'); else u.searchParams.set('layer', layer); root.history.replaceState(null, '', u);
-      if (layer === 'box') { swap(box.data, box.films); years(); await setYear(year ?? LATEST.year); }
+      const u = new URL(root.location.href); u.searchParams.delete('week'); if (layer === 'set') u.searchParams.delete('layer'); else u.searchParams.set('layer', layer); root.history.replaceState(null, '', u);
+      if (layer === 'box') { swap(box.data, box.films); years(); await setWeek(week < 0 ? weeks.length - 1 : week); }
       else { if (data !== settingData) { swap(settingData, settingFilms); readGold().catch(() => {}); } refresh(); remember(); }
       if (to !== null) { openPlace(to); return; }
       // Each layer comes back where it was left; theaters begin with all of Japan.
@@ -1016,10 +1040,12 @@ const hand = handAt(s);
       } else if (move) goTo(data.places[index]);
       remember('place', name);
     }
-    const boxRows = () => (data === settingData ? [] : data.places.map((place, index) => {
-      const list = state.film !== null ? placesOf(state.film).includes(index) ? [state.film] : [] : state.year ? place[7].filter(n => Number(films[n][2]) === state.year) : place[7];
-      return { index, place, films: list, more: [], count: list.length, gross: list.slice(0, 40).reduce((sum, n) => sum + films[n][9], 0) };
-    }).filter(r => r.count).sort((a, b) => b.gross - a.gross));
+    const boxRows = () => (data === settingData ? [] : data.places.flatMap((place, index) => {
+      const n = state.film !== null ? (placesOf(state.film).includes(index) ? state.film : -1) : weeks[state.week]?.[index] ?? -1;
+      return n < 0 ? [] : [{ index, place, films: [n], more: [], count: 1, rank: (place[1] === 'Japan' ? 20 : 1) * (lone.has(index) ? 3 : 1) }];
+    }).sort((a, b) => b.rank - a.rank));
+    /* Gold is for a country that stands alone with its film; for a single film, all of its countries shine. */
+    const isLone = row => onBox() && (state.film !== null || lone.has(row.index));
     function refresh() {
       state.rows = onCinemas() ? cinemaRows() : onBox() ? boxRows() : eraRows && state.kind === 'all' && state.film === null ? eraRows : visiblePlaces(settings(), picked());
       // What one asks for shows at once.
@@ -1134,7 +1160,7 @@ const hand = handAt(s);
       box.hidden = false; open = true; $('#mapList').hidden = true;
       $('#sheetName').textContent = title; $('#sheetNote').textContent = note; $('#sheetNote').hidden = !note;
       $('#sheetClose').hidden = !map && state.place === null && state.film === null;
-      $('#sheetSort').hidden = state.film !== null || !map && state.place === null;
+      $('#sheetSort').hidden = onBox() || state.film !== null || !map && state.place === null;
       $('#sheetBody').innerHTML = html;
       if (state.place === null) $('#sheetNear').hidden = true;
     }
@@ -1164,10 +1190,10 @@ const hand = handAt(s);
     /* The same parts as the film cards of the other screens. The place is added only where the heading does not already name it. */
     function card(n) {
       const [id, title] = films[n], name = nameOf(n), href = at('search.html') + '?' + new URLSearchParams({ id, search: title });
-      const image = poster(posterOf(n), 'w342'), places = placesOf(n), here = onBox() ? places.find(i => inView.has(i)) ?? places[0] : places.includes(state.place) ? state.place : places.find(i => inView.has(i)) ?? places[0];
-      const text = onBox() ? (state.place === null ? placeName(data.places[here]) + ' ' : '') + money(films[n][9]) : placeName(data.places[here]) + (places.length > 1 ? (english ? ` +${places.length - 1}` : 'ほか') : ''), alone = state.film !== null;
+      const image = poster(posterOf(n), 'w342'), places = placesOf(n), here = onBox() ? state.place ?? places[0] : places.includes(state.place) ? state.place : places.find(i => inView.has(i)) ?? places[0];
+      const text = onBox() ? boxLine(n) : placeName(data.places[here]) + (places.length > 1 ? (english ? ` +${places.length - 1}` : 'ほか') : ''), alone = state.film !== null;
       return `<article class="mapFilm" data-film="${n}"><a class="filmArt" href="${E(href)}" tabindex="-1" aria-hidden="true">${image ? `<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${E(image)}" alt="">` : ''}</a><a href="${E(href)}"><h3>${E(name)}</h3></a>`
-        + (!alone && (state.place === null || onBox()) ? `<button type="button" class="filmPlaces" data-places="${n}" aria-label="${E((onBox() ? english ? 'Worldwide gross ' : '世界興収 ' : english ? 'Set in ' : '舞台 ') + text)}">${E(text)}</button>` : '') + `<div class="filmServices">${tags(id)}</div><div class="filmReview cinelva-review-slot"></div></article>`;
+        + (!alone && (state.place === null || onBox()) ? `<button type="button" class="filmPlaces" data-places="${n}" aria-label="${E((onBox() ? '' : english ? 'Set in ' : '舞台 ') + text)}">${E(text)}</button>` : '') + `<div class="filmServices">${tags(id)}</div><div class="filmReview cinelva-review-slot"></div></article>`;
     }
     function mountReviews() {
       // The scores come with the services, so the rating boxes wait for them instead of asking for one film at a time.
@@ -1180,6 +1206,12 @@ const hand = handAt(s);
       }
     }
     const placesOf = n => films[n]?.[5] || [];
+    /* Under a film: in a country the weekends it led there, otherwise the countries it leads in now. */
+    function boxLine(n) {
+      if (state.place !== null) { const run = runs.get(n); return run ? (english ? `${weekName(run.from)} · ${run.long} wk${run.long > 1 ? 's' : ''}` : `${weekName(run.from)}〜 ${run.long}週`) : ''; }
+      const now = state.rows.filter(r => r.films[0] === n);
+      return now.length ? placeName(now[0].place) + (now.length > 1 ? (english ? ` +${now.length - 1}` : ` ほか${now.length - 1}`) : '') : '';
+    }
     const LEGAL = $('.sheetLegal').outerHTML;
     let inView = new Set(), strip = [], stripKey = '';
     /* ---------- 並べ替え ----------
@@ -1196,6 +1228,7 @@ const hand = handAt(s);
     }).catch(e => { facts = null; throw e; }));
     /* A sorted copy. A film without a year or a score goes last; equals keep the order of popularity. */
     async function sorted(list) {
+      if (onBox()) return [...list]; // in the order of the weekends
       if (sort === 'home' && !onBox()) return [...list];
       const out = [...list].sort((a, b) => a - b);
       if (sort === 'popular' || sort === 'home') return out;
@@ -1250,7 +1283,7 @@ const hand = handAt(s);
       try { await need(list.slice(0, PAGE)); } catch { if (stripKey === key) stripKey = ''; return; }
       if (!open || stripKey !== key || state.place !== null || state.film !== null) return;
       queue();
-      const title = onBox() ? (english ? `${yearName(state.year)}: films made here` : `${yearName(state.year)} ここで作られた映画`) : state.kind === 'seen' ? (english ? 'Films you have seen' : '鑑賞済みの舞台') : state.kind === 'want' ? (english ? 'Bookmarked films set here' : 'ここが舞台のブックマーク') : (english ? 'Films set here' : 'ここが舞台の映画');
+      const title = onBox() ? (english ? `Number ones, ${weekName(state.week)}` : `${weekName(state.week)}の1位`) : state.kind === 'seen' ? (english ? 'Films you have seen' : '鑑賞済みの舞台') : state.kind === 'want' ? (english ? 'Bookmarked films set here' : 'ここが舞台のブックマーク') : (english ? 'Films set here' : 'ここが舞台の映画');
       sheet(title, state.kind === 'seen' && list.length ? (english ? `${saved.length} films, ${state.rows.length} places` : `${saved.length}作品・${state.rows.length}か所`) : '', list.length ? '' : `<p class="stripNone">${onBox() ? (english ? 'No films here. Move the map.' : 'この範囲の作品はありません。地図を動かしてください。') : state.rows.length ? (english ? 'No films are set here. Move the map.' : 'この範囲が舞台の映画はありません。地図を動かしてください。') : T(state.kind === 'seen' ? '舞台が分かる鑑賞済みの作品はまだありません。' : '舞台が分かるブックマークはまだありません。')}</p>`);
       if (list.length) lay(list);
     }
@@ -1272,16 +1305,17 @@ const hand = handAt(s);
       if (state.layer === 'cinema') { await setLayer('set', index); return; }
       // A search may lead to a town without films of the chosen decade: it then opens with all of them.
       if (state.era && state.kind === 'all' && state.film === null && !state.rows.some(r => r.index === index)) await setEras([]);
-      const place = data.places[index], name = placeName(place), title = onBox() ? (english ? `${yearName(state.year)}: films from ${name}` : `${yearName(state.year)} ${name}の映画`) : english ? `Films set in ${name}` : `${name}が舞台の映画`;
+      const place = data.places[index], name = placeName(place), title = onBox() ? (english ? `Number ones in ${name}` : `${name}の週末1位`) : english ? `Films set in ${name}` : `${name}が舞台の映画`;
       selected = index; state.place = index; stripKey = ''; queue(); neighbours(index);
-      const own = onBox() && state.film === null ? state.rows.find(r => r.index === index)?.films.slice(0, 100) || [] : state.kind !== 'all' || state.film !== null ? state.rows.find(r => r.index === index)?.films : null;
+      if (onBox()) runs = new Map(historyOf(index).reverse().map(run => [run.n, run]));
+      const own = onBox() && state.film === null ? [...new Set(historyOf(index).map(run => run.n))] : state.kind !== 'all' || state.film !== null ? state.rows.find(r => r.index === index)?.films : null;
       // The strip keeps its height, so the camera can leave at once.
       const early = move && map && !arriving && $('#mapFilms') && !$('#mapSheet').hidden, work = (own ? Promise.resolve(own) : loadPlace(index).then(all => all.filter(inEra))).then(sorted).then(async list => { await need(list.slice(0, PAGE)); return list; });
       if (early) { $('#sheetName').textContent = title; $('#sheetNote').textContent = works(state.rows.find(r => r.index === index)?.count ?? place[5]); $('#sheetNote').hidden = !!own; goTo(place); }
       const order = sort;
       if (!(await withFilms(title, work)) || state.place !== index || order !== sort) return;
       const list = [...await work];
-      sheet(title, works(list.length) + (place[4] === COUNTRY ? (english ? ' (city unknown)' : '（街は不明）') : ''), '');
+      sheet(title, (onBox() ? '' : works(list.length)) + (place[4] === COUNTRY ? (english ? ' (city unknown)' : '（街は不明）') : ''), '');
       lay(list);
       if (move && !early) goTo(place);
       if (state.film === null) remember('place', place[0]);
@@ -1293,7 +1327,7 @@ const hand = handAt(s);
       state.film = n; state.place = null; selected = null; stripKey = '';
       $('#mapQuery').value = name; $('#mapClear').hidden = false;
       refresh();
-      sheet(onBox() ? (english ? name : `「${name}」`) : english ? `Where “${name}” is set` : `「${name}」の舞台`, onBox() ? `${english ? 'Worldwide ' : '世界興収 '}${money(film[9])}` : '', '');
+      sheet(onBox() ? (english ? name : `「${name}」`) : english ? `Where “${name}” is set` : `「${name}」の舞台`, onBox() ? (english ? `Number one in ${spots.length} countries` : `${spots.length}か国で1位`) : '', '');
       lay([n], `<div class="sheetPlaces">${spots.map(i => `<button type="button" data-spot="${i}">${E(placeName(data.places[i]))}</button>`).join('')}</div>`);
       remember('film', film[0]);
       if (map) overview(spots.map(i => data.places[i]));
@@ -1352,13 +1386,12 @@ const hand = handAt(s);
     function orders() {
       const order = $('#sheetSort'), home = order.querySelector('[value="home"]');
       home.hidden = home.disabled = onBox(); order.value = onBox() && sort === 'home' ? 'popular' : sort;
-      order.querySelector('[value="popular"]').textContent = onBox() ? (english ? 'Top grossing' : '興収順') : english ? 'Popular' : SORTS[0][1];
       $('#sortName').textContent = order.selectedOptions[0].textContent;
     }
     /* Every year, newest first. */
     function years() {
-      const list = $('#yearList');
-      if (!list.firstChild) list.innerHTML = Array.from({ length: LATEST.year - LATEST.first + 1 }, (_, k) => LATEST.year - k).map(year => `<button type="button" data-year="${year}">${yearName(year)}</button>`).join('');
+      const list = $('#yearList'), last = yearOf(weeks.length - 1);
+      if (!list.firstChild) list.innerHTML = Array.from({ length: last - yearOf(0) + 1 }, (_, k) => last - k).map(year => `<button type="button" data-year="${year}">${english ? year : `${year}年`}</button>`).join('');
     }
     function controls() {
       const order = $('#sheetSort');
@@ -1370,8 +1403,7 @@ const hand = handAt(s);
         try { root.localStorage.setItem('cinelva.mapSort', sort); } catch { /* the choice lasts for this visit */ }
         if (state.place !== null) openPlace(state.place, false); else browse();
       });
-      if (english) $('#boxSpan [data-span="year"]').textContent = 'By year';
-      if (english) $('#mapList').textContent = 'Films';
+if (english) $('#mapList').textContent = 'Films';
       const input = $('#mapQuery');
       input.addEventListener('focus', wake);
       input.addEventListener('input', find);
@@ -1392,10 +1424,11 @@ const hand = handAt(s);
       doc.addEventListener('keydown', e => { if (e.key === 'Escape' && !eraList.hidden) { unfold(false); eraButton.focus(); } });
       const yearButton = $('#yearName'), yearList = $('#yearList'), unroll = on => { yearList.hidden = !on; yearButton.setAttribute('aria-expanded', String(on)); if (on) yearList.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' }); };
       yearButton.addEventListener('click', () => unroll(yearList.hidden));
-      yearList.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { unroll(false); setYear(Number(b.dataset.year)); } });
-      $('#yearPrev').addEventListener('click', () => setYear(Math.max(LATEST.first, state.year - 1)));
-      $('#boxSpan').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.getAttribute('aria-pressed') !== 'true') { unroll(false); setYear(b.dataset.span === 'year' ? lastYear : 0); } });
-      $('#yearNext').addEventListener('click', () => setYear(Math.min(LATEST.year, state.year + 1)));
+      yearList.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { unroll(false); toYear(Number(b.dataset.year)); } });
+      $('#yearPrev').addEventListener('click', () => setWeek(state.week - 1));
+let sliding = 0;
+      $('#weekSlide').addEventListener('input', e => { const week = Number(e.target.value); cancelAnimationFrame(sliding); sliding = root.requestAnimationFrame(() => setWeek(week)); });
+      $('#yearNext').addEventListener('click', () => setWeek(state.week + 1));
       doc.addEventListener('pointerdown', e => { if (!yearList.hidden && !e.target.closest('.mapYears')) unroll(false); }, true);
       doc.addEventListener('keydown', e => { if (e.key === 'Escape' && !yearList.hidden) { unroll(false); yearButton.focus(); } });
       $('#mapKinds').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setKind(b.dataset.kind); });
@@ -1496,9 +1529,9 @@ const hand = handAt(s);
       if (eras.length) await setEras(eras);
       const film = Number(wanted.get('film')), place = wanted.get('place');
       if (wanted.get('layer') === 'box') {
-        const year = wanted.get('year');
         try { await readBox(); } catch { /* the layer says so itself */ }
-        await setLayer('box', null, year === 'all' ? 0 : Number(year) >= LATEST.first && Number(year) <= LATEST.year ? Number(year) : LATEST.year);
+        const week = Math.round((Date.parse(wanted.get('week')) - firstWeek) / DAY / 7);
+        await setLayer('box', null, week >= 0 && week < weeks.length ? week : -1);
         if (!onBox()) return false;
         const index = place ? data.places.findIndex(p => p[0] === place || p[1] === place) : -1, n = film ? films.findIndex(f => f[0] === film) : -1;
         if (n >= 0) await openFilm(n); else if (index >= 0) await openPlace(index);

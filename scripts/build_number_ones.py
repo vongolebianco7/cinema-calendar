@@ -66,7 +66,9 @@ def title_of(ja, en):
 
 
 def wiki(host='en.wikipedia.org', **query):
-    url = f'https://{host}/w/api.php?' + urllib.parse.urlencode({'format': 'json', 'formatversion': 2, 'maxlag': 5, **query})
+    # Wikidata counts the delay of its query service as lag, which says nothing about plain reads; the pause between requests stays.
+    lag = {'maxlag': 5} if host == 'en.wikipedia.org' else {}
+    url = f'https://{host}/w/api.php?' + urllib.parse.urlencode({'format': 'json', 'formatversion': 2, **lag, **query})
     for attempt in range(6):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=60) as response:

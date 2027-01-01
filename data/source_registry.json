@@ -501,6 +501,24 @@
       ],
       "commercial_use": "review_required",
       "commercial_use_note": "Terms not confirmed for commercial use; change detection is personal, non-commercial and stores no page content."
+    },
+    {
+      "id": "eigaland_links",
+      "name": "映画ランド（上映時間ページへのリンク）",
+      "mode": "link_only",
+      "purpose": [
+        "outbound_link"
+      ],
+      "basis": "利用規約（2022-09-06改正、2027-01-01確認）にリンクを禁じる条項はない。第19条は内容の複製・転載を禁じるため、上映時刻・劇場名・画像は保存も掲載もしない。作品番号の対応は手動で確認。",
+      "terms_url": "https://eigaland.com/terms-of-use",
+      "requirements": [
+        "Normal outbound links only",
+        "No showtimes, cinema names, images or reviews stored",
+        "No scheduled automated access",
+        "Remove on request"
+      ],
+      "commercial_use": "review_required",
+      "commercial_use_note": "第16条は承認のない営利目的の利用を禁じる。商用化の前に許可を得る。"
     }
   ],
   "commercial_use_values": {

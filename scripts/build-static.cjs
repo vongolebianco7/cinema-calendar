@@ -40,6 +40,7 @@ if (englishPages) console.log(`Built ${englishPages.pages} English pages with ${
 require('./build-lite-data.cjs').writeLiteData(root, output);
 const usData = englishPages ? extra(() => require('./build-us-data.cjs').writeUsData(root, output, englishPages)) : null;
 if (usData) console.log(`Built US lists: ${usData.films} films, ${usData.playing} in cinemas, services for ${usData.watch}.`);
+require('./weekend-notes.cjs').writeWeekendNotes(root, output);
 const moviePages = require('./build-movie-pages.cjs').writeMoviePages(root, output, englishPages);
 console.log(`Put Japanese titles on ${require('./ja-titles.cjs').writeJapaneseTitles(root, output)} rows.`);
 console.log(`Built ${moviePages.pages} work pages, sitemap.xml and robots.txt (${moviePages.skipped} works skipped for lack of facts).`);

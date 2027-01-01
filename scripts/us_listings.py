@@ -69,7 +69,7 @@ def premiere_service(note, groups, in_cinemas):
     return None
 
 
-def listing(detail, first, last):
+def listing(detail, first, last, today):
     """One film's row, or None when it has no US date in the window."""
     if detail.get('adult') or detail.get('video') or not detail.get('poster_path') or detail.get('id') in IDS or 0 < (detail.get('runtime') or 0) <= 40:
         return None
@@ -85,9 +85,10 @@ def listing(detail, first, last):
            'votes': detail.get('vote_count') or 0, 'popularity': round(detail.get('popularity') or 0, 2), 'runtime': detail.get('runtime') or 0, 'genres': [GENRES[g['id']] for g in detail.get('genres', []) if g.get('id') in GENRES],
            'countries': [c['name'] for c in detail.get('production_countries', []) if c.get('name')], 'director': director.get('name'), 'director_id': director.get('id'), 'cast': [p['name'] for p in cast[:4] if p.get('name')]}
     if shown:
-        # The wide release counts; earlier festival or limited dates do not hide it.
+        # Once it has opened, the first wide day (or else its first day) is its date; before that, the day it goes wide.
         wide = [d for d, r in cinema if r.get('type') == 3 and first <= d <= last]
-        row['cinema'] = min(wide or shown)
+        out = [d for d in shown if d <= today]
+        row['cinema'] = min([d for d in wide if d <= today] or out or wide or shown)
     if online:
         row['digital'], note = online[0]
         name = premiere_service(note, groups, bool(cinema))
@@ -138,7 +139,7 @@ def build_listings(client, now):
     ids = list(dict.fromkeys(m['id'] for m in found if m.get('id') and m.get('poster_path')))
     with ThreadPoolExecutor(max_workers=12) as pool:
         details = list(pool.map(lambda i: client.get(f'/movie/{i}', language='en-US', append_to_response='release_dates,credits,watch/providers'), ids))
-    rows = [r for r in (listing(d, first, last) for d in details if d.get('id')) if r]
+    rows = [r for r in (listing(d, first, last, str(today)) for d in details if d.get('id')) if r]
     dated = {d['id']: us_dates(d)[0] for d in details if d.get('id')}
     # TMDB's list can hold films whose US date lies ahead (previews): "in cinemas" needs a US cinema date that has come.
     live = [m['id'] for m in playing if dated.get(m['id']) and dated[m['id']][0][0] <= str(today)]

@@ -67,10 +67,12 @@ OF_YEAR, OF_ALL = 25, 100
 
 def plausible(film, today):
     """A gross far above what a film of that fame can have earned is a slip (a sum in won or rupees typed as dollars). Few people outside China
-    vote for its films, and a film of the last months has few votes yet."""
+    and Japan vote for the hits of these countries, and a film of the last months has few votes yet."""
     fresh = film['release_date'] >= (today - datetime.timedelta(days=400)).isoformat()
-    each = 15_000_000 if film['original_language'] in ('zh', 'cn') else 2_500_000 if fresh else 900_000
-    return film['revenue'] <= 20_000_000 or film['revenue'] <= each * film['vote_count']
+    each = {'zh': 30_000_000, 'cn': 15_000_000, 'ja': 12_000_000, 'ko': 3_500_000, 'hi': 1_500_000, 'te': 1_500_000, 'ta': 1_500_000}.get(film['original_language'], 900_000)
+    if fresh:
+        each = max(each, 2_500_000)
+    return film['revenue'] <= 20_000_000 or film['vote_count'] >= 4 and film['revenue'] <= each * film['vote_count']
 
 
 # The country a language points to first, for films made by several countries together.

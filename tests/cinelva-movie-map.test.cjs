@@ -73,8 +73,8 @@ test('search finds places and films, exact names first',()=>{
  assert.equal(hits[0].kind,'place');assert.equal(hits[0].name,'パリ');assert.ok(hits.some(h=>h.kind==='film'));assert.ok(hits.length<=8);
  const rome=store.find('ローマの休日')[0];assert.equal(rome.name,'ローマの休日');assert.equal(films[rome.index][1],'ローマの休日');
  assert.deepEqual(store.find('　'),[]);
- const english=index([],t=>t==='ローマの休日'?'Roman Holiday':'');english.add(['ローマの休日'],['1953']);
- assert.equal(english.find('roman')[0].index,0);assert.equal(english.find('ローマ')[0].index,0);
+ const english=index([]);english.add(['ローマの休日','東京物語'],['1953','1953'],['Roman Holiday','']);
+ assert.equal(english.find('roman')[0].index,0);assert.equal(english.find('ローマ')[0].index,0);assert.equal(english.find('roman')[0].label,'Roman Holiday');assert.equal(english.find('東京')[0].label,undefined);
 });
 test('the first screen stays light, and its signs have their posters',()=>{
  assert.ok(fs.statSync('data/movie-map.json').size<300000);

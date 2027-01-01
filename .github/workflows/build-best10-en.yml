@@ -8,6 +8,10 @@ on:
         description: Fetch every film again instead of only new ones
         type: boolean
         default: false
+      map_only:
+        description: Only the English titles of the settings map
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -25,28 +29,36 @@ jobs:
       - name: Verify source permissions
         run: python scripts/check_sources.py
       - name: Fetch missing Japanese titles through the approved TMDB API
+        if: ${{ !inputs.map_only }}
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: python scripts/build_ja_titles.py
       - name: Fetch readable posters through the approved TMDB API
+        if: ${{ !inputs.map_only }}
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: |
           python -m pip install --quiet pillow
           python scripts/build_poster_swaps.py
       - name: Fetch English film data through the approved TMDB API
+        if: ${{ !inputs.map_only }}
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: |
           python scripts/build_best10_en.py ${{ inputs.refresh && '--refresh' || '' }}
           python scripts/build_en_catalog.py ${{ inputs.refresh && '--refresh' || '' }}
       - name: Collect readable names of directors and cast
+        if: ${{ !inputs.map_only }}
         run: node scripts/build-person-names.cjs
+      - name: Fetch English titles of the settings map through the approved TMDB API
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: python scripts/build_movie_map_en.py
       - name: Commit the data to the selected branch
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/best10-en.json data/en-catalog.json data/ja-titles.json data/poster-swaps.json data/person-names.json
+          git add data/movie-map-en.json data/best10-en.json data/en-catalog.json data/ja-titles.json data/poster-swaps.json data/person-names.json
           if git diff --cached --quiet; then echo 'No change'; exit 0; fi
           git commit -m 'Refresh English and Japanese film titles'
           for attempt in 1 2 3 4 5; do

@@ -1,4 +1,4 @@
-"""English names of each film's main crew (producers, writers, cinematography, music, editing), from the approved TMDB API only.
+"""English names of each film's main crew (producers, writers, cinematography, music, editing) and its first US cinema date, from the approved TMDB API only.
 The film API answers with Japanese names; the English film pages (/en/) use data/en-crew.json to show the English ones.
 
 Only films whose cast the English catalog already holds are asked for, and each only once unless --refresh is given.
@@ -14,6 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_best10_en as base
+from us_listings import us_dates  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'data/en-crew.json'
@@ -23,7 +24,7 @@ JOBS = (({'Producer', 'Executive Producer'}, 8), ({'Screenplay', 'Writer', 'Stor
 
 class Client(base.Client):
     def query(self):
-        return urllib.parse.urlencode({'api_key': self.key, 'language': 'en-US', 'append_to_response': 'credits'})
+        return urllib.parse.urlencode({'api_key': self.key, 'language': 'en-US', 'append_to_response': 'credits,release_dates'})
 
 
 def crew(detail):
@@ -41,6 +42,13 @@ def crew(detail):
     return people
 
 
+def opened(detail):
+    """The first wide US day, or else the first limited one; '' when TMDB has none."""
+    cinema = us_dates(detail or {})[0]
+    wide = [day for day, row in cinema if row.get('type') == 3]
+    return (wide or [day for day, _ in cinema] or [''])[0]
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--refresh', action='store_true', help='ask for every film again')
@@ -52,14 +60,15 @@ def main():
     old = json.loads(OUT.read_text(encoding='utf-8')) if OUT.exists() else {'people': {}, 'films': {}}
     wanted = [i for i, row in catalog.items() if ('cast' in row or 'directors' in row) and (args.refresh or i not in old['films'])]
     client = Client(key, 0.03)
+    both = lambda detail: (crew(detail), opened(detail))
     with ThreadPoolExecutor(max_workers=16) as pool:
-        found = dict(zip(wanted, pool.map(lambda i: crew(client.movie(i)), wanted)))
+        found = dict(zip(wanted, pool.map(lambda i: both(client.movie(i)), wanted)))
     people, films = dict(old['people']), dict(old['films'])
-    for movie_id, names in found.items():
+    for movie_id, (names, day) in found.items():
         people.update({str(k): v for k, v in names.items()})
-        films[movie_id] = list(names)
+        films[movie_id] = [day, *names]
     films = {i: films[i] for i in sorted(films, key=int) if i in catalog}
-    used = {str(p) for row in films.values() for p in row}
+    used = {str(p) for row in films.values() for p in row[1:]}
     people = {k: people[k] for k in sorted(used, key=int)}
     dump = lambda rows: '{\n' + ',\n'.join(f'"{k}":{json.dumps(v, ensure_ascii=False, separators=(",", ":"))}' for k, v in rows.items()) + '\n}'
     stamp = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')

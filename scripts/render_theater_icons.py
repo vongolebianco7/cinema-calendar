@@ -1,88 +1,63 @@
-"""映画の舞台マップの映画館アイコンをBlenderで描く（pip install bpy）。出力: assets/map/theater/*.webp。
-使い方: python3 scripts/render_theater_icons.py [名前 ...]"""
-import math, subprocess, sys
+"""映画の舞台マップの映画館アイコン（系列ごとの一色の建物とスクリーン）をBlenderで描く。pip install bpy pillow
+色と形はCinelva独自の案で、各社のロゴや公式色ではない。出力: assets/map/theater/<系列>.webp
+使い方: python3 scripts/render_theater_icons.py [系列 ...]"""
 from pathlib import Path
-import bpy
+from PIL import Image
+OUT=Path(__file__).resolve().parent.parent/"assets/map/theater"
+import math,sys,bpy
 from mathutils import Vector
-
-OUT = Path(__file__).resolve().parent.parent / "assets/map/theater"
-# スクリーンの光の色。上映方式ガイドの札に合わせる。
-SCREENS = {"plain": ("#ffe7b0", "#ffc860"), "imax": ("#58b6ff", "#0b5fd0"), "dolby": ("#8f8bff", "#16123c"), "screenx": ("#ffd36b", "#e08a1e"), "4d": ("#8fe3ff", "#1f8fd6")}
-
-def rgb(h, a=1):
-    f = lambda c: c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
-    return (*[f(int(h[i:i + 2], 16) / 255) for i in (1, 3, 5)], a)
-def mat(name, colour, rough=0.45, glow=0, metal=0):
-    m = bpy.data.materials.new(name); m.use_nodes = True; b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-    b.inputs["Base Color"].default_value = rgb(colour); b.inputs["Roughness"].default_value = rough; b.inputs["Metallic"].default_value = metal
-    if "Coat Weight" in b.inputs: b.inputs["Coat Weight"].default_value = 0.25
-    if glow: b.inputs["Emission Color"].default_value = rgb(colour); b.inputs["Emission Strength"].default_value = glow
+def rgb(h,a=1):
+    f=lambda c:c/12.92 if c<=.04045 else((c+.055)/1.055)**2.4
+    return(*[f(int(h[i:i+2],16)/255)for i in(1,3,5)],a)
+def M(c,rough=.4,metal=0,glow=0,coat=0):
+    m=bpy.data.materials.new('m');m.use_nodes=True;b=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+    b.inputs['Base Color'].default_value=rgb(c);b.inputs['Roughness'].default_value=rough;b.inputs['Metallic'].default_value=metal;b.inputs['Coat Weight'].default_value=coat
+    if glow:b.inputs['Emission Color'].default_value=rgb(c);b.inputs['Emission Strength'].default_value=glow
     return m
-def finish(o, m, bevel):
-    o.data.materials.clear(); o.data.materials.append(m)
-    if bevel:
-        mod = o.modifiers.new("b", "BEVEL"); mod.width = bevel; mod.segments = 6; mod.limit_method = "ANGLE"
-    for p in o.data.polygons: p.use_smooth = True
+def fin(o,m,bev,seg=5):
+    o.data.materials.clear();o.data.materials.append(m)
+    if bev:
+        k=o.modifiers.new('b','BEVEL');k.width=bev;k.segments=seg;k.limit_method='ANGLE';n=o.modifiers.new('n','WEIGHTED_NORMAL')
+    for p in o.data.polygons:p.use_smooth=True
     return o
-def box(at, size, m, bevel=0.06):
-    bpy.ops.mesh.primitive_cube_add(size=1, location=at); o = bpy.context.object; o.scale = size
-    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True); return finish(o, m, bevel)
-def ball(at, r, m):
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=at, segments=24, ring_count=12); return finish(bpy.context.object, m, 0)
-def arch(width, height, depth, at, m, bevel=0.05):
-    """A front with a round top: straight sides, a half ellipse above."""
-    n, side = 32, height * 0.62
-    line = [(-width / 2, 0), (width / 2, 0)] + [(math.cos(math.pi * i / n) * width / 2, side + math.sin(math.pi * i / n) * (height - side)) for i in range(n + 1)]
-    mesh = bpy.data.meshes.new("arch"); k = len(line)
-    mesh.from_pydata([(x, y, z) for y in (-depth / 2, depth / 2) for x, z in line], [], [list(range(k)), list(range(2 * k - 1, k - 1, -1))] + [[i, i + k, (i + 1) % k + k, (i + 1) % k] for i in range(k)])
-    o = bpy.data.objects.new("arch", mesh); bpy.context.collection.objects.link(o); o.location = at
-    bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode="OBJECT"); o.select_set(False)
-    return finish(o, m, bevel)
-
-def screen_mat(top, bottom, strength):
-    m = bpy.data.materials.new("screen"); m.use_nodes = True; t = m.node_tree; t.nodes.clear()
-    out, em, ramp, sep, tex = (t.nodes.new(x) for x in ("ShaderNodeOutputMaterial", "ShaderNodeEmission", "ShaderNodeValToRGB", "ShaderNodeSeparateXYZ", "ShaderNodeTexCoord"))
-    ramp.color_ramp.elements[0].color = rgb(bottom); ramp.color_ramp.elements[1].color = rgb(top); em.inputs["Strength"].default_value = strength
-    t.links.new(tex.outputs["Generated"], sep.inputs[0]); t.links.new(sep.outputs["Z"], ramp.inputs[0]); t.links.new(ramp.outputs[0], em.inputs[0]); t.links.new(em.outputs[0], out.inputs[0]); return m
-
-def build(name):
+def box(x,y,z,w,d,h,m,bev=.03,rot=0):
+    "z is the foot"
+    bpy.ops.mesh.primitive_cube_add(size=1,location=(x,y,z+h/2),rotation=(0,0,rot));o=bpy.context.object;o.scale=(w,d,h);bpy.ops.object.transform_apply(location=False,rotation=False,scale=True);return fin(o,m,bev)
+def cyl(x,y,z,r,h,m,bev=.03,v=96):
+    bpy.ops.mesh.primitive_cylinder_add(radius=r,depth=h,location=(x,y,z+h/2),vertices=v);return fin(bpy.context.object,m,bev)
+def prism(pts,y0,y1,m,bev=.03):
+    "a shape in x,z pulled along y"
+    k=len(pts);me=bpy.data.meshes.new('p');me.from_pydata([(x,y,z)for y in(y0,y1)for x,z in pts],[],[list(range(k)),list(range(2*k-1,k-1,-1))]+[[i,i+k,(i+1)%k+k,(i+1)%k]for i in range(k)])
+    o=bpy.data.objects.new('p',me);bpy.context.collection.objects.link(o);bpy.context.view_layer.objects.active=o;o.select_set(True);bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.mesh.normals_make_consistent(inside=False);bpy.ops.object.mode_set(mode='OBJECT');o.select_set(False);return fin(o,m,bev)
+def grad(top,bottom,glow):
+    m=bpy.data.materials.new('g');m.use_nodes=True;t=m.node_tree;t.nodes.clear();a,e,r,x,c=(t.nodes.new(n)for n in('ShaderNodeOutputMaterial','ShaderNodeEmission','ShaderNodeValToRGB','ShaderNodeSeparateXYZ','ShaderNodeTexCoord'))
+    r.color_ramp.elements[0].color=rgb(bottom);r.color_ramp.elements[1].color=rgb(top);e.inputs[1].default_value=glow
+    t.links.new(c.outputs['Generated'],x.inputs[0]);t.links.new(x.outputs['Z'],r.inputs[0]);t.links.new(r.outputs[0],e.inputs[0]);t.links.new(e.outputs[0],a.inputs[0]);return m
+def build(k):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    plain = name == "plain"; top, bottom = SCREENS[name]
-    wall, trim, red, dark = mat("wall", "#f4ead8", 0.55), mat("trim", "#e3b45c", 0.28, metal=0.55), mat("red", "#d3262f", 0.38), mat("dark", "#22252e", 0.4)
-    bulb, door, step = mat("bulb", "#ffe3a0", 0.3, 2.6), mat("door", "#ffb347", 0.3, 0.95), mat("step", "#b9aa92", 0.6)
-    box((0, 0.1, 0.06), (3.0, 2.5, 0.16), step, 0.07)
-    box((0, 0.35, 0.95), (2.5, 1.8, 1.7), wall, 0.14)                      # the hall
-    box((0, 0.35, 1.84), (2.62, 1.92, 0.14), red, 0.06)                    # its roof
-    arch(2.5, 2.75, 0.34, (0, -0.62, 0.1), wall, 0.07)                     # the front
-    arch(2.66, 2.87, 0.2, (0, -0.5, 0.1), red, 0.06)                       # and its red edge
-    box((0, -0.82, 1.86), (1.92, 0.1, 1.06), dark, 0.07)                   # the big picture on the front
-    box((0, -0.885, 1.86), (1.74, 0.04, 0.88), screen_mat(top, bottom, 0.95 if plain else 1.1), 0.03)
-    box((0, -1.12, 1.1), (2.56, 0.86, 0.24), red, 0.09)                    # canopy with its lamps
-    box((0, -1.13, 0.965), (2.5, 0.8, 0.06), trim, 0.02)
-    for i in range(8): ball((-1.1 + i * 2.2 / 7, -1.555, 1.1), 0.062, bulb)
-    for x in (-0.42, 0.42): box((x, -0.8, 0.5), (0.66, 0.08, 0.74), door, 0.05)
-    for x in (-1.02, 1.02): box((x, -0.82, 0.52), (0.3, 0.14, 0.78), red, 0.05)
-    def disc(x, y, z, rad, depth, m, bevel=0.03):
-        bpy.ops.mesh.primitive_cylinder_add(radius=rad, depth=depth, location=(x, y, z), vertices=64, rotation=(0, math.pi / 2, 0)); return finish(bpy.context.object, m, bevel)
-    disc(1.34, 0.5, 0.98, 0.7, 0.2, dark, 0.05); disc(1.45, 0.5, 0.98, 0.62, 0.05, trim, 0.02)   # a reel on the side wall
-    for i in range(5): disc(1.475, 0.5 + math.sin(i * math.tau / 5) * 0.36, 0.98 + math.cos(i * math.tau / 5) * 0.36, 0.165, 0.05, dark, 0.01)
-    disc(1.48, 0.5, 0.98, 0.1, 0.06, dark, 0.01)
-    scene = bpy.context.scene
-    def light(kind, at, energy, size, colour="#ffffff"):
-        d = bpy.data.lights.new(kind, "AREA"); d.energy = energy; d.size = size; d.color = rgb(colour)[:3]; o = bpy.data.objects.new(kind, d); o.location = at
-        o.rotation_euler = (Vector((0, 0, 1)) - Vector(at)).to_track_quat("-Z", "Y").to_euler(); scene.collection.objects.link(o)
-    light("key", (-4, -5, 7), 620, 3, "#fff3df"); light("fill", (6, -5, 3), 170, 5, "#dbe8ff"); light("rim", (3, 6, 6), 420, 3, "#cfe2ff")
-    scene.world = bpy.data.worlds.new("w"); scene.world.use_nodes = True
-    bg = next((n for n in scene.world.node_tree.nodes if n.type == "BACKGROUND"), None)
-    if bg: bg.inputs[0].default_value = rgb("#cfdcec"); bg.inputs[1].default_value = 0.45
-    cam = bpy.data.cameras.new("c"); cam.type = "ORTHO"; cam.ortho_scale = 4.05; o = bpy.data.objects.new("c", cam); o.location = (4.2, -8.2, 5.4)
-    o.rotation_euler = (Vector((0, -0.1, 1.38)) - o.location).to_track_quat("-Z", "Y").to_euler(); scene.collection.objects.link(o); scene.camera = o
-    r = scene.render; r.engine = "CYCLES"; scene.cycles.samples = 96; scene.cycles.use_denoising = True; scene.cycles.device = "CPU"
-    r.resolution_x = r.resolution_y = 512; r.film_transparent = True; r.image_settings.file_format = "PNG"; r.image_settings.color_mode = "RGBA"
-    scene.view_settings.view_transform = "Standard"
-    OUT.mkdir(parents=True, exist_ok=True); png = OUT / f"{name}.png"; r.filepath = str(png); bpy.ops.render.render(write_still=True)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(png), "-vf", "scale=208:208:flags=lanczos", "-c:v", "libwebp", "-quality", "88", str(OUT / f"{name}.webp")], check=True)
-    if "--keep" not in sys.argv: png.unlink()
-
-if __name__ == "__main__":
-    for name in [a for a in sys.argv[1:] if a in SCREENS] or SCREENS: build(name)
+    C={'toho':'#1a2540','aeon':'#98196c','109':'#b81f2f','movix':'#d9661a','united':'#1a59b0','sunshine':'#e5a015','tjoy':'#0c7f79','mini':'#6e3a2b'}
+    body=M(C[k],.62);bez=M('#07080b',.3);S=grad('#ffffff','#bfe0ff',1.0);door=M('#ffb45a',.4,glow=1.6)
+    def scr(x,y,z,w,h):box(x,y,z-.07,w+.14,.05,h+.14,bez,.02);box(x,y-.03,z,w,.03,h,S,.012)
+    def ent(x,y,w,h=.3):box(x,y+.01,.13,w*.8,.03,.2,door,.008)
+    if k=='toho':box(0,.2,0,2.7,1.8,1.55,body,.12,);box(.68,.45,0,1.3,1.3,2.75,body,.12);scr(0,-.71,.36,2.2,.9)
+    elif k=='aeon':box(0,.2,0,3.1,1.9,1.5,body,.2);scr(0,-.76,.34,2.35,.86)
+    elif k=='109':cyl(-.7,.15,0,.82,2.55,body,.12);box(.5,.25,0,1.9,1.7,1.6,body,.12);scr(.66,-.61,.38,1.3,.88)
+    elif k=='movix':box(-.15,.3,0,2.3,1.7,1.1,body,.1);box(.15,.15,1.02,2.5,1.9,1.35,body,.12);scr(.15,-.81,1.2,2.05,.98)
+    elif k=='united':prism([(-1.4,0),(1.4,0),(1.4,2.5),(-1.4,1.25)],-.65,1.1,body,.12);scr(.12,-.66,.32,2.1,.9)
+    elif k=='sunshine':
+        bpy.ops.mesh.primitive_cylinder_add(radius=1.3,depth=1.5,location=(0,.2,1.3),rotation=(math.pi/2,0,0),vertices=128);fin(bpy.context.object,body,.14);box(0,.3,0,1.9,1.2,.75,body,.1);scr(0,-.56,.86,1.85,.9)
+    elif k=='tjoy':box(.15,.2,0,2.4,1.8,1.95,body,.12);box(-1.2,-.35,0,.34,.7,2.75,body,.1);scr(.2,-.71,.5,1.95,1.05)
+    else:
+        n=40;pts=[(-.95,0),(.95,0)]+[(math.cos(math.pi*i/n)*.95,1.35+math.sin(math.pi*i/n)*.85)for i in range(n+1)];prism(pts,-.6,1.0,body,.1);scr(0,-.61,.62,1.45,.85)
+    sc=bpy.context.scene
+    def light(at,e,s,c='#ffffff',to=(0,0,1)):
+        d=bpy.data.lights.new('l','AREA');d.energy=e;d.size=s;d.color=rgb(c)[:3];o=bpy.data.objects.new('l',d);o.location=at;o.rotation_euler=(Vector(to)-Vector(at)).to_track_quat('-Z','Y').to_euler();sc.collection.objects.link(o)
+    light((-5,-5,8),720,4,'#fff1dc');light((7,-3,4),210,4,'#dfeaff');light((2,7,7),300,4,'#cfe0ff');light((0,-7,2.2),35,5,'#ffe7c8')
+    sc.world=bpy.data.worlds.new('w');sc.world.use_nodes=True;n=next(n for n in sc.world.node_tree.nodes if n.type=='BACKGROUND');n.inputs[0].default_value=rgb('#b9c8dc');n.inputs[1].default_value=.42
+    c=bpy.data.cameras.new('c');c.lens=110;o=bpy.data.objects.new('c',c);tgt=Vector((0,0,1.25));o.location=tgt+Vector((.50,-.86,.50)).normalized()*16.2;o.rotation_euler=(tgt-o.location).to_track_quat('-Z','Y').to_euler();sc.collection.objects.link(o);sc.camera=o
+    r=sc.render;r.engine='CYCLES';sc.cycles.samples=80;sc.cycles.use_denoising=True;r.resolution_x=r.resolution_y=560;r.film_transparent=True;r.image_settings.file_format='PNG';r.image_settings.color_mode='RGBA';sc.view_settings.view_transform='Standard'
+    try:sc.view_settings.look='None'
+    except Exception as e:print(e)
+    r.filepath=str(OUT/f'{k}.png');bpy.ops.render.render(write_still=True)
+    a=Image.open(r.filepath);a=a.crop(a.getbbox());a.thumbnail((200,200),Image.LANCZOS);a.save(OUT/f'{k}.webp',quality=90,method=6);Path(r.filepath).unlink()
+for k in sys.argv[1:] or['toho','aeon','109','movix','united','sunshine','tjoy','mini']:build(k)

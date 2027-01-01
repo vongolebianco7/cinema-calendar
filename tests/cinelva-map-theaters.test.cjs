@@ -9,6 +9,9 @@ test('formats stand at the theater that has them',()=>{
  assert.deepEqual(of('グランドシネマサンシャイン 池袋'),['IMAX GT']);assert.deepEqual(of('109シネマズ大阪エキスポシティ'),['IMAX GT']);assert.deepEqual(of('新宿バルト9'),['Dolby Cinema']);
  assert.ok(theaters.filter(t=>t[0]==='ユナイテッド・シネマ').every(t=>!t[4].length),'a theater without a branch name gets no format');
 });
-test('every kind of format has its model, and the models stay small',()=>{
- for(const key of ['plain','imax','dolby','screenx','4d'])assert.ok(fs.statSync(`assets/map/theater/${key}.webp`).size<16000,key);
+test('every theater has the model of its chain, and the models stay small',()=>{
+ const kinds=new Set(theaters.map(t=>t[6]));assert.equal(kinds.size,8);
+ for(const key of kinds)assert.ok(fs.statSync(`assets/map/theater/${key}.webp`).size<16000,key);
+ const of=n=>theaters.find(t=>t[0]===n)?.[6];
+ assert.equal(of('TOHOシネマズ 新宿'),'toho');assert.equal(of('新宿バルト9'),'tjoy');assert.equal(of('新宿ピカデリー'),'movix');assert.equal(of('盛岡ピカデリー'),'mini');assert.equal(of('グランドシネマサンシャイン 池袋'),'sunshine');
 });

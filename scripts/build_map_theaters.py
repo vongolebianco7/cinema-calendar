@@ -29,6 +29,10 @@ USシネマ 35.807,140.153 千葉ニュータウン"""
 # 表示のまとまり。ボタンの並びと同じ。
 GROUPS = {"IMAX": "imax", "IMAXレーザー": "imax", "IMAX GT": "imax", "Dolby Cinema": "dolby", "4DX": "4d", "MX4D": "4d", "SCREENX": "screenx"}
 
+# 地図のアイコンの系列。どれにも当てはまらない館は mini。
+KINDS = [("toho", r"^TOHO"), ("aeon", r"^イオンシネマ"), ("109", r"^109"), ("movix", r"^MOVIX|^新宿ピカデリー|^丸の内ピカデリー|^なんばパークス|^大阪ステーションシティ"),
+         ("united", r"^ユナイ|^シネプレックス"), ("sunshine", r"サンシャイン"), ("tjoy", r"^T・ジョイ|バルト|^横浜ブルク|^こうのすシネマ|ミッテ10")]
+def kind(name): return next((k for k, rule in KINDS if re.search(rule, name)), "mini")
 def near(a, b, c, d): return math.hypot((a - c) * 111, (b - d) * 111 * math.cos(math.radians(a)))
 def plain(text): return re.sub(r"\(.*?\)|[\s・\-]", "", unicodedata.normalize("NFKC", text)).replace("ローソン", "").lower()
 BARE = r"(TOHO|Toho) ?(シネマズ?|Cinemas)|イオンシネマ|Aeoncinema|109シネマズ|MOVIX|ユナイ.*シネマ|ローソン.*シネマ|T.?JOY|Tジョイ|T・ジョイ|USシネマ|シネマサンシャイン"
@@ -73,8 +77,8 @@ def main():
     order = ["IMAX GT", "IMAXレーザー", "IMAX", "Dolby Cinema", "SCREENX", "4DX", "MX4D"]
     for r in rows: r["formats"] = sorted(set(r["formats"]), key=order.index)
     rows.sort(key=lambda r: (not r["formats"], order.index(r["formats"][0]) if r["formats"] else 9, r["pref"], r["name"]))
-    out = {"source": "OpenStreetMap contributors (ODbL 1.0); 各社公式サイト", "fields": ["name", "lat", "lng", "prefecture", "formats", "website"],
-           "theaters": [[r["name"], round(r["lat"], 4), round(r["lng"], 4), r["pref"], r["formats"], r["site"]] for r in rows]}
+    out = {"source": "OpenStreetMap contributors (ODbL 1.0); 各社公式サイト", "fields": ["name", "lat", "lng", "prefecture", "formats", "website", "chain"],
+           "theaters": [[r["name"], round(r["lat"], 4), round(r["lng"], 4), r["pref"], r["formats"], r["site"], kind(r["name"])] for r in rows]}
     (ROOT / "data/movie-map-theaters.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n")
     print(len(rows), "theaters;", sum(bool(r["formats"]) for r in rows), "with formats; left out", len(left)); print("unnamed", unnamed); print("lost", lost)
 

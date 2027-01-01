@@ -649,12 +649,11 @@ const hand = handAt(s);
       if (restless) animate();
     }
     const labelAt = s => (s.row.cinema ? { x: s.bx, y: s.by + 13 } : s.country ? { x: s.bx, y: s.by } : signs.has(s.row.index) || stage.get(s.row.index)?.here ? { x: s.bx, y: s.by + 11 } : { x: s.bx, y: s.by - 15 });
-    /* A small model of a theater (scripts/render_theater_icons.py); its screen glows in the colour of its format. The plates above it
+    /* A small model of a theater (scripts/render_theater_icons.py); its shape and colour stand for the chain. The plates above it
        carry the formats in the colours of 上映方式ガイド. */
-    const models = {}, modelOf = key => (models[key] ||= (() => { const image = new Image(); image.src = at(`assets/map/theater/${key}.webp?v=1`); image.decode().then(() => { image.ready = true; animate(); }, () => {}); return image; })());
+    const models = {}, modelOf = key => (models[key] ||= (() => { const image = new Image(); image.src = at(`assets/map/theater/${key}.webp?v=2`); image.decode().then(() => { image.ready = true; animate(); }, () => {}); return image; })());
     const PLATES = { IMAX: [['#4aa3e8', '#2b86d4']], 'IMAXレーザー': [['#1f86e0', '#0a66c2', '#084e99']], 'IMAX GT': [['#0b5cb8', '#06306a', '#020c22'], 'rgba(160,205,255,.75)'], 'Dolby Cinema': [['#000', '#000'], 'rgba(255,255,255,.5)'], SCREENX: [['#000', '#000'], 'rgba(255,255,255,.35)'], MX4D: [['#050608', '#050608'], 'rgba(255,255,255,.35)'], '4DX': [['#fff', '#fff'], '#9a9a9a', '#000'] };
     const wordOf = f => (f === 'SCREENX' ? 'ScreenX' : f);
-    const groupOf = f => Object.keys(FORMATS).find(key => FORMATS[key].includes(f)) || 'plain';
     /* The chosen format first; from afar only that one. */
     const platesOf = row => { const list = row.cinema[4], first = signOf(row); return !first ? [] : view.zoom > 7 || row.index === selected ? [first, ...list.filter(f => f !== first)] : [first]; };
     const PLATE = { h: 20, gap: 2 };
@@ -672,19 +671,20 @@ const hand = handAt(s);
       });
       c.edge = edge; return c;
     }
-    const modelSize = row => (34 + 22 * between(view.zoom, 4, 10)) * (row.cinema[4].length ? 1 : 0.8) * (row.index === selected ? 1.25 : 1);
+    const modelSize = row => (30 + 16 * between(view.zoom, 4, 10)) * (row.cinema[4].length ? 1 : 0.8) * (row.index === selected ? 1.25 : 1);
+    /* Width and height of the drawn model: its picture is cut to its outline. */
+    const modelBox = row => { const m = modelOf(row.cinema[6]), size = modelSize(row), most = m.ready ? Math.max(m.naturalWidth, m.naturalHeight) : 1; return m.ready ? [size * m.naturalWidth / most, size * m.naturalHeight / most] : [size, size]; };
     /* What a theater takes up on the screen: the model stands on its place, the plates above it, the name below. */
     function cinemaBox(s, half) {
-      const size = modelSize(s.row), plates = platesOf(s.row), wide1 = Math.max(size / 2, ...plates.map(f => plateStamp(f).w / 2 - 5), shownName(s.row) ? half : 0) + 2;
-      return [s.bx - wide1, s.by - size * (plates.length ? 0.76 : 0.82) - plates.length * (PLATE.h + PLATE.gap), s.bx + wide1, s.by + (shownName(s.row) ? 24 : 6)];
+      const [broad, tall] = modelBox(s.row), plates = platesOf(s.row), wide1 = Math.max(broad / 2, ...plates.map(f => plateStamp(f).w / 2 - 5), shownName(s.row) ? half : 0) + 2;
+      return [s.bx - wide1, s.by - tall - 2 - plates.length * (PLATE.h + PLATE.gap), s.bx + wide1, s.by + (shownName(s.row) ? 24 : 6)];
     }
     const shownName = row => view.zoom > 8 || row.index === selected;
     function paintCinema(pen, s, name, at) {
-      const on = s.row.index === selected, size = modelSize(s.row), plates = platesOf(s.row), model = modelOf(plates.length ? groupOf(plates[0]) : 'plain'), a = stage.get(s.row.index).name, grow = 0.6 + 0.4 * spring(a);
+      const on = s.row.index === selected, [broad, tall] = modelBox(s.row), plates = platesOf(s.row), model = modelOf(s.row.cinema[6]), a = stage.get(s.row.index).name, grow = 0.6 + 0.4 * spring(a);
       pen.save(); pen.translate(s.bx, s.by); pen.scale(grow, grow); pen.translate(-s.bx, -s.by);
-      // The foot of the model lies a little above the lower edge of its picture.
-      if (model.ready) { pen.imageSmoothingQuality = 'high'; pen.drawImage(model, s.bx - size / 2, s.by - size * 0.9, size, size); }
-      plates.forEach((format, i) => { const c = plateStamp(format); pen.drawImage(c, crisp(s.bx - c.w / 2), crisp(s.by - size * 0.76 - (plates.length - i) * (PLATE.h + PLATE.gap)) - c.edge, c.w, c.h); });
+      if (model.ready) { pen.imageSmoothingQuality = 'high'; pen.drawImage(model, s.bx - broad / 2, s.by - tall + 3, broad, tall); }
+      plates.forEach((format, i) => { const c = plateStamp(format); pen.drawImage(c, crisp(s.bx - c.w / 2), crisp(s.by - tall - (plates.length - i) * (PLATE.h + PLATE.gap)) - c.edge, c.w, c.h); });
       pen.restore();
       if (shownName(s.row)) paintLabel(pen, name, at.x, at.y, on ? '600 13px' : '500 11px', '#fff');
     }
@@ -773,7 +773,7 @@ const hand = handAt(s);
     /* The word on the sign: the chosen format, otherwise the first one the theater has. */
     const signOf = ({ cinema: [, , , , formats] }) => (state.format ? formats.find(f => FORMATS[state.format].includes(f)) : formats[0]);
     let cinemaRead = null;
-    const readCinemas = () => (cinemaRead ||= json('data/movie-map-theaters.json?v=20270101').then(d => {
+    const readCinemas = () => (cinemaRead ||= json('data/movie-map-theaters.json?v=20270101chains').then(d => {
       settingCount = data.places.length;
       cinemas = d.theaters.map((cinema, i) => {
         const [name, lat, lng, , formats] = cinema, index = settingCount + i, place = [name, name, lat, lng, 2, 1, [], []];

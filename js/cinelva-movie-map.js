@@ -82,8 +82,14 @@
     /* Films come in small files ordered by popularity. A place brings its first films along in a file of its own. */
     const parts = new Map(), towns = new Map(), stamped = (path, more = '') => json(`${path}?v=${encodeURIComponent(data.generated_at)}${more}`), HANDS = '&hand=5'; // these files stay in the cache for a year
     const once = (store, key, read) => { if (!store.has(key)) store.set(key, read().catch(e => { store.delete(key); throw e; })); return store.get(key); };
-    const loadPart = k => once(parts, k, () => stamped(`data/movie-map-films/${k}.json`).then(d => d.films.forEach((f, i) => { films[k * data.part + i] = f; })));
-    const loadPlace = index => once(towns, index, () => stamped(`data/movie-map-places/${index}.json`).then(d => { for (const [n, ...f] of d.films) films[n] = f; return d.order; }));
+    /* On the English map each film's own English title and poster come along with it (scripts/build-en-pages.cjs). A title
+       looked up by its Japanese wording would mix up films of the same Japanese name, and change under the reader's eyes. */
+    const ownNames = new Map(), englishOf = (kind, k) => (english ? json(`/en/data/movie-map-en/${kind}-${k}.json?v=${encodeURIComponent(data.generated_at)}`).then(d => { for (const [n, row] of Object.entries(d)) ownNames.set(Number(n), row); }).catch(() => { /* the Japanese wording is looked up instead */ }) : null);
+    const nameOf = n => ownNames.get(n)?.[0] || T(films[n][1]), englishCovers = {}, posterOf = n => ownNames.get(n)?.[1] || englishCovers[n] || films[n]?.[3] || data.covers[n];
+    /* The posters on the globe: the few of the first view come with the map, the rest when it stands. */
+    const readCovers = which => (english ? json(`/en/data/movie-map-en/covers-${which}.json?v=${encodeURIComponent(data?.generated_at || '')}`).then(d => { Object.assign(englishCovers, d); }).catch(() => { /* the Japanese posters stay */ }) : null);
+    const loadPart = k => once(parts, k, () => Promise.all([stamped(`data/movie-map-films/${k}.json`), englishOf('part', k)]).then(([d]) => d.films.forEach((f, i) => { films[k * data.part + i] = f; })));
+    const loadPlace = index => once(towns, index, () => Promise.all([stamped(`data/movie-map-places/${index}.json`), englishOf('place', index % 256)]).then(([d]) => { for (const [n, ...f] of d.films) films[n] = f; return d.order; }));
     const need = list => Promise.all([...new Set(list.filter(n => !films[n]).map(n => Math.floor(n / data.part)))].map(loadPart));
     /* TMDB numbers of all films in the same order, for links to a film and for the saved lists. */
     let ids = null;
@@ -267,7 +273,7 @@
       return c;
     }
     /* A town where one has seen a film shows that film. */
-    const coversOf = row => [...(state.film === null && gold.get(row.index) || []).slice(0, 3), ...row.films.slice(0, 8)].map(n => films[n]?.[3] || data.covers[n]).filter(Boolean);
+    const coversOf = row => [...(state.film === null && gold.get(row.index) || []).slice(0, 3), ...row.films.slice(0, 8)].map(posterOf).filter(Boolean);
     const POLE = 6;
     /* Close up a town holds the posters of its films like a hand of cards: best known on top at the right, films one has seen first of all.
        The chosen town has the largest hand; from afar, where there is no room, a town shows a single poster. */
@@ -285,7 +291,7 @@
       let whole = true;
       for (const n of [...own, ...row.films, ...row.more || []]) {
         if (!films[n] && !(n in data.covers)) whole = false;
-        const path = films[n]?.[3] || data.covers[n];
+        const path = posterOf(n);
         if (path && !found.has(n)) found.set(n, { n, path, own: own.has(n) });
         if (found.size === most) break;
       }
@@ -643,12 +649,14 @@ const hand = handAt(s);
     /* Read once, by whoever needs it first: the tags once the globe stands, or a list in the order of the scores before that. */
     const servicesRead = () => (reading ||= readServices().catch(() => {}));
     async function readServices() {
-      const [daily, own] = await Promise.all(['data/availability-tags.json', 'data/movie-map-services.json'].map(path => json(path).catch(() => null)));
+      // The services are the ones of Japan: of no use to a reader of the English map, who gets the scores only.
+      const [daily, own] = await Promise.all(['data/availability-tags.json', 'data/movie-map-services.json'].map(path => (english && path.includes('tags') ? null : json(path).catch(() => null))));
       // The same limit as elsewhere: an answer older than a week no longer says what is on now.
       const fresh = at => !!root.CinelvaDataQuality?.availabilityIsFresh({ checked_at: at }), current = fresh(own?.generated_at);
       // Scores follow the order of the films in the map they were collected for.
       if (own?.order === data.generated_at) scoreOf = n => (own.scores.charCodeAt(n) - 35) / 5 || 0;
       services = id => {
+        if (english) return [];
         const row = daily?.movies?.[id];
         const names = row ? (fresh(daily.times[row[0]] + ':00:00Z') ? row[1] || [] : []).map(n => daily.names[n]) : current ? (own.films[id] || []).map(n => own.names[n]) : [];
         const main = names.filter(root.CinelvaServiceTags.isMain);
@@ -660,8 +668,8 @@ const hand = handAt(s);
     const tags = id => { const names = services?.(id) || []; return names.length ? root.CinelvaServiceTags.list(names) : ''; };
     /* The same parts as the film cards of the other screens. The place is added only where the heading does not already name it. */
     function card(n) {
-      const [id, title, , path] = films[n], name = T(title), href = at('search.html') + '?' + new URLSearchParams({ id, search: title });
-      const image = poster(path, 'w342'), places = placesOf(n), here = places.includes(state.place) ? state.place : places.find(i => inView.has(i)) ?? places[0];
+      const [id, title] = films[n], name = nameOf(n), href = at('search.html') + '?' + new URLSearchParams({ id, search: title });
+      const image = poster(posterOf(n), 'w342'), places = placesOf(n), here = places.includes(state.place) ? state.place : places.find(i => inView.has(i)) ?? places[0];
       const text = placeName(data.places[here]) + (places.length > 1 ? (english ? ` +${places.length - 1}` : 'ほか') : ''), alone = state.film !== null;
       return `<article class="mapFilm" data-film="${n}"><a class="filmArt" href="${E(href)}" tabindex="-1" aria-hidden="true">${image ? `<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${E(image)}" alt="">` : ''}</a><a href="${E(href)}"><h3>${E(name)}</h3></a>`
         + (!alone && state.place === null ? `<button type="button" class="filmPlaces" data-places="${n}" aria-label="${E((english ? 'Set in ' : '舞台 ') + text)}">${E(text)}</button>` : '') + `<div class="filmServices">${tags(id)}</div><div class="filmReview cinelva-review-slot"></div></article>`;
@@ -783,7 +791,7 @@ const hand = handAt(s);
     }
     async function openFilm(n) {
       if (!(await withFilms(T('読み込み中…'), need([n])))) return;
-      const film = films[n], spots = placesOf(n), name = T(film[1]);
+      const film = films[n], spots = placesOf(n), name = nameOf(n);
       state.film = n; state.place = null; selected = null; stripKey = '';
       $('#mapQuery').value = name; $('#mapClear').hidden = false;
       refresh();
@@ -803,7 +811,7 @@ const hand = handAt(s);
     function hits(list, asked) {
       const box = $('#mapHits');
       box.hidden = !list.length && !asked;
-      box.innerHTML = list.map(h => `<li><button type="button" data-kind="${h.kind}" data-index="${h.index}"><span class="hitName">${E(h.kind === 'place' ? placeName(data.places[h.index]) : T(h.name))}</span><span class="hitNote">${h.kind === 'place' ? works(h.count) : E(h.year)}</span></button></li>`).join('')
+      box.innerHTML = list.map(h => `<li><button type="button" data-kind="${h.kind}" data-index="${h.index}"><span class="hitName">${E(h.kind === 'place' ? placeName(data.places[h.index]) : h.label || T(h.name))}</span><span class="hitNote">${h.kind === 'place' ? works(h.count) : E(h.year)}</span></button></li>`).join('')
         || (asked ? `<li class="hitNone">${T('舞台が分かる作品・場所は見つかりませんでした。')}</li>` : '');
     }
     function pick(kind, index) {
@@ -826,14 +834,14 @@ const hand = handAt(s);
     let turn = 0, shown = '', helper = null;
     function wake() {
       if (helper) return helper;
-      helper = new Worker(at('js/cinelva-movie-map-search.js?v=20261229fast'));
+      helper = new Worker(at('js/cinelva-movie-map-search.js?v=20270101en'));
       helper.onmessage = ({ data: found }) => {
         if (found.turn !== turn || !found.hits.length && !found.done) return;
         const key = JSON.stringify([turn, found.hits.map(h => [h.kind, h.index])]);
         if (key !== shown || $('#mapHits').hidden) { shown = key; hits(found.hits, true); for (const h of found.hits) if (h.kind === 'place') loadPlace(h.index).catch(() => {}); }
       };
       const files = Array.from({ length: Math.ceil(data.count / data.titles) }, (_, k) => at(`data/movie-map-titles/${k}.json`) + `?v=${encodeURIComponent(data.generated_at)}`);
-      helper.postMessage({ places: data.places.map(p => [p[0], p[1], p[5]]), files, names: english ? [at('/en/data/names.json'), at('/en/data/names-more.json')] : [] });
+      helper.postMessage({ places: data.places.map(p => [p[0], p[1], p[5]]), files, labels: english ? files.map((_, k) => at(`/en/data/movie-map-en/titles-${k}.json`) + `?v=${encodeURIComponent(data.generated_at)}`) : [] });
       return helper;
     }
     function find() {
@@ -919,7 +927,7 @@ const hand = handAt(s);
       say(T('読み込み中…'));
       // The globe and the films are fetched side by side.
       const ground = raise(); ground.catch(() => {});
-      try { data = await json('data/movie-map.json?v=20261230films'); } catch { say(T('地図を読み込めませんでした。通信を確認して、もう一度開いてください。')); return; }
+      try { [data] = await Promise.all([json('data/movie-map.json?v=20261230films'), readCovers('first')]); } catch { say(T('地図を読み込めませんでした。通信を確認して、もう一度開いてください。')); return; }
       loadPart(0).catch(() => {});
       controls(); refresh(); say(T('読み込み中…'));
       try { map = await ground; } catch (error) { console.warn('Map unavailable:', error); say(''); listOnly(); arriving = false; openWanted(); servicesRead(); return; }
@@ -949,7 +957,7 @@ const hand = handAt(s);
       if (!wanted) { $('#mapList').hidden = open; await browse(); if (Math.abs(map.getPadding().bottom - covered()) > 4) map.jumpTo({ padding: padding() }); }
       // The posters of the smaller towns can wait until the globe stands.
       const later = f => (root.requestIdleCallback ? root.requestIdleCallback(() => f(), { timeout: 2500 }) : setTimeout(f, 600));
-      later(() => stamped('data/movie-map-covers.json', HANDS).then(all => { Object.assign(data.covers, all); }).catch(() => {}).then(() => { dealt = true; queue(); ready(); }));
+      later(() => Promise.all([stamped('data/movie-map-covers.json', HANDS), readCovers('all')]).then(([all]) => { Object.assign(data.covers, all); }).catch(() => {}).then(() => { dealt = true; queue(); ready(); }));
       later(servicesRead);
       later(() => readGold().catch(() => {}));
       readLands().catch(() => {});

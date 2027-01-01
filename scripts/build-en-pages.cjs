@@ -95,7 +95,7 @@ function renderPage(file, html, t, changedScripts) {
   html = html.replace(/(<meta property="og:url" content=")[^"]*"/, `$1${ORIGIN}${en}"`);
   html = shareCard(name, html, en);
   const head = `<link rel="canonical" href="${ORIGIN}${en}"><link rel="alternate" hreflang="ja" href="${ORIGIN}${url}"><link rel="alternate" hreflang="en" href="${ORIGIN}${en}">`
-    + '<script src="/en/js/cinelva-en-dict.js"></script><script src="/js/cinelva-en.js?v=20261227-ds"></script>';
+    + '<script src="/en/js/cinelva-en-dict.js"></script><script src="/js/cinelva-en.js?v=20270101-map"></script>';
   // Before every other script, so nothing is drawn untranslated.
   const at = html.search(/<script\b(?![^>]*ld\+json)/);
   const headEnd = html.search(/<\/head>/i), spot = at >= 0 && (headEnd < 0 || at < headEnd) ? at : headEnd;
@@ -138,6 +138,33 @@ function collectNames(root) {
   for (const [id, a] of Object.entries(readJson(root, 'data/availability.json', {}).movies || {})) vote(titles, a.title, film(id).title, 1);
   const best = map => new Map([...map].map(([ja, all]) => [ja, [...all].sort((a, b) => b[1] - a[1])[0][0]]));
   return { titles: best(titles), people: best(people), posters, mainPosters, core, openings, catalog, best10 };
+}
+
+/* The settings map names its films by their place in the list, so each carries its own English title and poster (two films may
+   share a Japanese title). One file for every 250 films, one for every 256th town, and the titles alone for the search. */
+function writeMapTitles(root, write, names) {
+  const map = readJson(root, 'data/movie-map.json', null), more = readJson(root, 'data/movie-map-en.json', {}).films || {};
+  if (!map) return;
+  const english = ([id, title, , poster]) => {
+    const f = names.catalog[id]?.title ? names.catalog[id] : names.best10[id]?.title ? names.best10[id] : { title: more[id]?.[0], poster: more[id]?.[1] };
+    const own = f.title || '', art = f.poster && f.poster !== poster ? f.poster : '';
+    return art ? [own, art] : own && own !== title ? [own] : null;
+  };
+  const titles = [], covers = {};
+  for (let k = 0; k * map.part < map.count; k++) {
+    const part = {};
+    readJson(root, `data/movie-map-films/${k}.json`, { films: [] }).films.forEach((film, i) => { const n = k * map.part + i, row = english(film); titles[n] = row?.[0] || ''; if (row) { part[n] = row; if (row[1]) covers[n] = row[1]; } });
+    write(`data/movie-map-en/part-${k}.json`, JSON.stringify(part));
+  }
+  const towns = Array.from({ length: 256 }, () => ({}));
+  map.places.forEach((_, index) => { for (const [n, ...film] of readJson(root, `data/movie-map-places/${index}.json`, { films: [] }).films) { const row = english(film); if (row) towns[index % 256][n] = row; } });
+  towns.forEach((rows, k) => write(`data/movie-map-en/place-${k}.json`, JSON.stringify(rows)));
+  for (let k = 0; k * map.titles < map.count; k++) write(`data/movie-map-en/titles-${k}.json`, JSON.stringify(Array.from({ length: Math.min(map.titles, map.count - k * map.titles) }, (_, i) => titles[k * map.titles + i] || '')));
+  // The posters on the globe itself: the few of the first view, then those of every town and decade.
+  const only = all => Object.fromEntries(Object.keys(all).filter(n => covers[n]).map(n => [n, covers[n]]));
+  write('data/movie-map-en/covers-first.json', JSON.stringify(only(map.covers)));
+  const eras = path.join(root, 'data/movie-map-eras'), ofEras = (fs.existsSync(eras) ? fs.readdirSync(eras) : []).map(f => readJson(eras, f, {}).covers);
+  write('data/movie-map-en/covers-all.json', JSON.stringify(only(Object.assign({}, readJson(root, 'data/movie-map-covers.json', {}), ...ofEras))));
 }
 
 function writeEnglishPages(root, output) {
@@ -184,7 +211,8 @@ write('js/' + f, text.replace(/(["'`])\.\.\/(data|assets|js)\//g, '$1/$2/')); ch
   const shards = Array.from({ length: 64 }, () => ({}));
   for (const [id, f] of Object.entries(names.catalog)) if (f.overview || f.cast) shards[Number(id) % 64][id] = { t: f.title || '', ...(f.poster ? { p: f.poster } : {}), ...(f.overview ? { o: f.overview } : {}), ...(f.directors ? { d: f.directors } : {}), ...(f.cast ? { c: f.cast } : {}) };
   shards.forEach((s, i) => write(`data/film/${i}.json`, JSON.stringify(s)));
+  writeMapTitles(root, write, names);
   return { pages: pages.length, missing, names: all.size, translate: engine.translate, html: h => translateHtml(h, engine.translate, changed), film: id => names.catalog[id] || names.best10[id] || {} };
 }
 const stalePatches = root => { staleParts.clear(); for (const f of Object.keys(PATCHES)) patch(f, fs.readFileSync(path.join(root, f.endsWith('.html') ? f : 'js/' + f), 'utf8').replace(/(["'`])(data|assets|js)\/(?=[\w$-])/g, '$1/$2/')); return [...staleParts]; };
-module.exports = { stalePatches, writeEnglishPages, translateHtml, renderPage, pageFiles, cleanName, dictionary, collectNames };
+module.exports = { stalePatches, writeEnglishPages, writeMapTitles, translateHtml, renderPage, pageFiles, cleanName, dictionary, collectNames };

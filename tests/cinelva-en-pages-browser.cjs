@@ -56,6 +56,11 @@ const JA = '[ぁ-んァ-ヶ一-龥]';
     }
     await page.setViewportSize({ width: 390, height: 844 });
 
+    // The settings map: English titles from the first moment, each film its own, and no streaming services of Japan.
+    await page.goto(origin + '/en/movie-map?place=Kyoto', { waitUntil: 'load' }); await page.locator('.mapFilm h3').first().waitFor({ timeout: 60000 });
+    const films = await page.locator('.mapFilm h3').allInnerTexts(); assert.ok(films.includes('Memoirs of a Geisha') && films.includes('Bullet Train'), films.join(', '));
+    await page.locator('.mapFilm .rating-value').first().waitFor(); assert.equal(await page.locator('.mapFilm .svcTag').count(), 0);
+
     await open('rankings?sort=x#top');
     const toggle = page.locator('.gLang'); if (await toggle.count()) { assert.equal(await toggle.getAttribute('aria-label'), 'Japanese version'); await toggle.click(); await page.waitForURL(u => u.pathname.startsWith('/rankings')); assert.equal(new URL(page.url()).search, '?sort=x'); assert.equal(await page.locator('.gLang').getAttribute('aria-label'), 'English version'); await page.locator('.gLang').click(); await page.waitForURL(u => u.pathname.startsWith('/en/rankings')); }
 

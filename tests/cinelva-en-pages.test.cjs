@@ -61,3 +61,8 @@ test('a cinema row shows the prefecture and the city, not a Japanese street addr
   for (const [t, want] of [[{ prefecture: '兵庫県', municipality: '兵庫県伊丹市藤ノ木1-1-1 イオンモール伊丹4F' }, '兵庫県 伊丹市'], [{ municipality: '601-8424 京都市南区西九条川原城町110' }, '京都市'], [{ prefecture: '埼玉県', address: '〒366-0825埼玉県深谷市深谷町9-12' }, '埼玉県 深谷市'],
     [{ prefecture: '東京都', municipality: '新宿区', address: '東京都新宿区新宿3丁目15-15' }, '東京都 新宿区'], [{ prefecture: '新潟県', municipality: '十日町市' }, '新潟県 十日町市'], [{ prefecture: '岩手県', municipality: '一戸町' }, '岩手県 一戸町'], [{ prefecture: '東京都' }, '東京都']]) assert.equal(city(t), want);
 });
+test('every source named in the format guide is in English', () => {
+  const db = JSON.parse(fs.readFileSync(path.join(root, 'data/screening_format_evidence.json'), 'utf8')), model = require('../js/screening-model-v7.js'), left = new Set();
+  for (const id of Object.keys(db.films)) for (const t of model.detailSection({ id: Number(id), tmdbId: Number(id), title: 'x', genres: [] }, db).match(/>[^<]+</g) || []) { const s = t.slice(1, -1).replace(/&amp;/g, '&').trim(); if (/[ぁ-んァ-ヶ]/.test(en.translate(s))) left.add(s); }
+  assert.deepEqual([...left], []);
+});

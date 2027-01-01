@@ -144,7 +144,8 @@
     const w = doc.createTreeWalker(node, 5); let n; const list = []; while ((n = w.nextNode())) list.push(n);
     for (n of list) if (n.nodeType === 3) text(n); else attrs(n);
   }
-  function again() { engine.forget(); const list = [...missed]; missed.clear();
+  let refill = () => {}; // the search boxes, set up below
+  function again() { engine.forget(); refill(); const list = [...missed]; missed.clear();
     for (const [n, was] of list) if (n.isConnected) {
       if (n.nodeType === 3) { if (n.data === was.now && was.old !== was.now) n.data = was.old; text(n); }
       else { for (const [a, w] of Object.entries(was)) if (n.getAttribute(a) === w.now && w.old !== w.now) n.setAttribute(a, w.old); attrs(n); }
@@ -215,6 +216,19 @@
     try { await core; if (/cinelva-api\./.test(url) && response.ok) await learnFrom(await response.clone().json()); } catch { /* Show the page even if names are missing. */ }
     return response;
   };
+
+  /* A page that fills a search box itself (a chosen film, an example) uses the title in its data: show the English one. What the
+     visitor types is never touched. */
+  const field = root.HTMLInputElement && Object.getOwnPropertyDescriptor(root.HTMLInputElement.prototype, 'value'), filled = new Map();
+  const isSearch = el => el.type === 'search' || el.getAttribute('role') === 'combobox';
+  if (field && field.set) {
+    Object.defineProperty(root.HTMLInputElement.prototype, 'value', { ...field, set(v) {
+      const s = String(v ?? ''); filled.delete(this);
+      if (!JA.test(s) || !isSearch(this)) { field.set.call(this, v); return; }
+      const en = T(s); field.set.call(this, en); if (JA.test(en)) filled.set(this, s);
+    } });
+    refill = () => { for (const [el, was] of filled) { if (field.get.call(el) !== was) { filled.delete(el); continue; } const en = T(was); if (!JA.test(en)) { filled.delete(el); field.set.call(el, en); } } };
+  }
 
   /* Text drawn, spoken or shared outside the page's elements. */
   for (const key of ['alert', 'confirm', 'prompt']) { const native = root[key]; if (native) root[key] = (m, ...a) => native.call(root, m === undefined ? m : T(m), ...a); }

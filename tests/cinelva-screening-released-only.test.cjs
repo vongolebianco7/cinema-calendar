@@ -76,6 +76,9 @@ test('the showtimes link opens the partner page for listed films only, and a sta
   const day=864e5,at=Date.parse('2027-01-01'),db={showtime_links:{checked_at:'2027-01-01',films:{1:223564}}};
   assert.match(model.showtimesHtml({id:1},db,at+day),/href="https:\/\/eigaland\.com\/movie\/223564\/booking"/);
   assert.equal(model.showtimesHtml({id:2},db,at),'');
+  const search=model.showtimesHtml({id:2,title:"A'\"<b",_currentlyPlaying:true},db,at);
+  assert.match(search,/href="https:\/\/filmarks\.com\/search\/movies\?q=A%27%22%3Cb"[^]*上映館を探す（Filmarks）/,'a film in cinemas without a number still gets a button');
+  assert.match(model.showtimesSection({id:1},db,at),/劇場で観る<\/h3><a class="sfxShowtimes"/);assert.equal(model.showtimesSection({id:2,title:'x'},db,at),'');
   assert.equal(model.showtimesHtml({id:1},db,at+15*day),'');
   assert.match(model.showtimesHtml({id:1,_currentlyPlaying:true},db,at+15*day),/booking/);
   assert.equal(model.showtimesHtml({id:1},{showtime_links:{checked_at:'2027-01-01',films:{1:'"><script>'}}},at),'');

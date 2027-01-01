@@ -70,7 +70,7 @@ E.evidence=fetch("data/screening_format_evidence.json");E.evidence.catch(()=>{})
 #detail .movieInfo .relatedWork b{font-size:12px;line-height:1.45;min-height:2.9em;overflow-wrap:anywhere}
 #detail .movieInfo .relatedWork .small{font-size:12px;line-height:1.5}
 @media(max-width:599px){#detail .infoRow{grid-template-columns:70px minmax(0,1fr);gap:8px}}
-.recordAction{margin:12px 0 20px}.recordAction a,.recordAction button{display:inline-flex;align-items:center;min-height:42px;padding:8px 16px;border:1px solid #777;border-radius:8px;background:#1b1d22;color:var(--text);font-weight:700;text-decoration:none}.recordAction a:hover,.recordAction button:hover{background:#282b31}.recordAction a:focus-visible,.recordAction button:focus-visible{outline:3px solid #fff;outline-offset:3px}</style><script src="js/screening-model-v7.js?v=20270101-clock"></script>
+.recordAction{margin:12px 0 20px}.recordAction a,.recordAction button{display:inline-flex;align-items:center;min-height:42px;padding:8px 16px;border:1px solid #777;border-radius:8px;background:#1b1d22;color:var(--text);font-weight:700;text-decoration:none}.recordAction a:hover,.recordAction button:hover{background:#282b31}.recordAction a:focus-visible,.recordAction button:focus-visible{outline:3px solid #fff;outline-offset:3px}</style><script src="js/screening-model-v7.js?v=20270102-coverage"></script>
 <style>
 /* movie-detail-mobile-overflow-v1 */
 @media(max-width:599px){
@@ -398,8 +398,8 @@ function isUpcomingRelease(m){const d=String(window.CinelvaMovieIdentity?.movieR
 function screeningRecommendationV3Html(m){
  window.__screeningCurrentMovie=m;
  if(m._currentlyPlaying!==true&&!isUpcomingRelease(m)){
-  if(m._currentlyPlaying===undefined){m._currentlyPlaying=false;window.CinelvaNowPlaying?.isCurrentlyPlaying(movieTmdbId(m)||m.id).then(active=>{if(window.__screeningCurrentMovie!==m)return;m._currentlyPlaying=active;const host=document.querySelector('[data-screening-section]');if(host){if(active)host.outerHTML=screeningRecommendationV3Html(m);else host.remove();}}).catch(()=>{});}
-  return '<div data-screening-section hidden></div>';
+  if(m._currentlyPlaying===undefined){m._currentlyPlaying=false;window.CinelvaNowPlaying?.isCurrentlyPlaying(movieTmdbId(m)||m.id).then(active=>{if(window.__screeningCurrentMovie!==m)return;m._currentlyPlaying=active;const host=document.querySelector('[data-screening-section]');if(host){if(active)host.outerHTML=screeningRecommendationV3Html(m);else if(SCREENING_V3_EVIDENCE_READY)host.outerHTML=window.ScreeningModelV7?.showtimesSection(m,SCREENING_V3_EVIDENCE)||'';}}).catch(()=>{});}
+  return SCREENING_V3_EVIDENCE_READY&&window.ScreeningModelV7?.showtimesSection(m,SCREENING_V3_EVIDENCE)||'<div data-screening-section hidden></div>';
  }
  if(!SCREENING_V3_EVIDENCE_READY)return '<div data-screening-section hidden></div>';
  return window.ScreeningModelV7?window.ScreeningModelV7.detailSection(m,SCREENING_V3_EVIDENCE):'';

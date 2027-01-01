@@ -22,7 +22,7 @@ for (const directory of ['assets', 'js', 'data', 'preview', 'my-cinelva']) {
   fs.cpSync(path.join(root, directory), path.join(output, directory), {
     recursive: true,
     // Retired Ocean is never published; its old URLs are redirected in _redirects.
-    filter: source => !/^(preview\/ocean(\/|$)|data\/en-catalog\.json$|data\/ja-titles\.json$|data\/best10-en\.json$|data\/movie-map-(extra|en|ja|mentions)\.json$)/.test(path.relative(root, source).split(path.sep).join('/')),
+    filter: source => !/^(preview\/ocean(\/|$)|data\/en-catalog\.json$|data\/ja-titles\.json$|data\/best10-en\.json$|data\/us(\/|$)|data\/movie-map-(extra|en|ja|mentions)\.json$)/.test(path.relative(root, source).split(path.sep).join('/')),
   });
 }
 if (cinelvaDemo.shouldIncludeDemo(process.env)) {
@@ -38,6 +38,8 @@ if (english && (english.untranslated.length || english.unused.length)) console.w
 const englishPages = fs.existsSync(path.join(root, 'i18n/en-pages.json')) ? extra(() => require('./build-en-pages.cjs').writeEnglishPages(root, output)) : null;
 if (englishPages) console.log(`Built ${englishPages.pages} English pages with ${englishPages.names} names; ${englishPages.missing.length} texts still Japanese.`);
 require('./build-lite-data.cjs').writeLiteData(root, output);
+const usData = englishPages ? extra(() => require('./build-us-data.cjs').writeUsData(root, output, englishPages)) : null;
+if (usData) console.log(`Built US lists: ${usData.films} films, ${usData.playing} in cinemas, services for ${usData.watch}.`);
 const moviePages = require('./build-movie-pages.cjs').writeMoviePages(root, output, englishPages);
 console.log(`Put Japanese titles on ${require('./ja-titles.cjs').writeJapaneseTitles(root, output)} rows.`);
 console.log(`Built ${moviePages.pages} work pages, sitemap.xml and robots.txt (${moviePages.skipped} works skipped for lack of facts).`);

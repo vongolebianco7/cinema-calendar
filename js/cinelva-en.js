@@ -89,6 +89,9 @@
   const api = { create, styleText, JA };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
 
+  /* Cinema dates and streaming services are for the United States unless the visitor chose Japan. */
+  const REGION = 'cinelva.region', US = (() => { try { return root.localStorage.getItem(REGION) !== 'JP'; } catch { return true; } })();
+  root.CinelvaRegion = US ? 'US' : 'JP';
   const doc = root.document, engine = create(root.CINELVA_EN_DICT), T = engine.translate, ATTRS = ['aria-label', 'placeholder', 'title', 'alt', 'label', 'data-label', 'data-badge'];
   const base = '/en/', pages = new Set(root.CINELVA_EN_PAGES || []), posters = new Map(), englishPosters = new Set(), askedPosters = new Set();
   /* Posters are matched by the first 8 characters of the TMDB file name (scripts/build-en-pages.cjs). */
@@ -206,13 +209,32 @@
     })(data, 0);
     engine.forget();
   }
+  /* The same lists for the United States, written by scripts/build-us-data.cjs in the same shape. */
+  const LISTS = /^(index|discover|revivals|experience)$/, usName = file => {
+    if (/^(availability-[\w-]+|now_playing)\.json$|^availability-shards\/\d+\.json$/.test(file)) return file;
+    if (file === 'availability.json') return 'availability-lite.json';
+    if (!LISTS.test(name) || name === 'revivals' || name === 'experience') return /^theatrical(-recent)?\.json$/.test(file) ? file : '';
+    if (/^(movies-list|movies|movies-synopses|theatrical|theatrical-recent)\.json$/.test(file)) return file === 'movies.json' ? 'movies-list.json' : file;
+    return /^(streaming|streaming-official-current|special_screenings|revival_screenings|release_history)\.json$/.test(file) ? 'empty.json' : '';
+  };
+  const usAddress = value => { const file = US && /^(?:https?:\/\/[^/]+)?\/?(?:en\/)?data\/([^?#]+)/.exec(String(value).replace(root.location.origin, '')); const to = file && usName(file[1]); return to ? '/en/data/us/' + to : ''; };
+  let usDates = null; const datesOf = () => (usDates = usDates || getJson('/en/data/us/dates.json').then(d => d.dates || {}));
+  /* The film API answers for Japan: put the US services and date in their place. */
+  async function forUs(response) {
+    const data = await response.json(), movie = data && data.movie, id = movie && String(movie.tmdbId || movie.id || ''); if (!id) return response;
+    const [shard, dates] = await Promise.all([getJson(`/en/data/us/availability-shards/${Number(id) % 64}.json`), datesOf()]);
+    movie.availability = (shard.movies || {})[id] || {};
+    const row = dates[id]; if (row && (row[0] || row[1])) { movie.date = row[0] || row[1]; movie.us_release = row[0] ? 'US release date' : 'US digital release'; }
+    return new Response(JSON.stringify(data), { status: response.status, headers: { 'content-type': 'application/json' } });
+  }
   root.fetch = async function (input, init) {
+    const us = typeof input === 'string' || input instanceof URL ? usAddress(input) : ''; if (us) input = us;
     /* Pages ask for data next to themselves; only the English files live under /en/. */
-    if (typeof input === 'string' || input instanceof URL) { try { const u = new URL(input, root.location.href); if (u.origin === root.location.origin && /^\/en\/(data|assets|js)\//.test(u.pathname) && !/^\/en\/data\/(names|names-more|openings|posters|ranking-posters|quiz-posters|poster-quiz-titles|poster-quiz-catalog|best10-[\w-]+|movie-map-en)(\.json|\/)|^\/en\/data\/film\//.test(u.pathname)) input = u.pathname.slice(3) + u.search; } catch { /* Use it as given. */ } }
+    if (typeof input === 'string' || input instanceof URL) { try { const u = new URL(input, root.location.href); if (u.origin === root.location.origin && /^\/en\/(data|assets|js)\//.test(u.pathname) && !/^\/en\/data\/(us|names|names-more|openings|posters|ranking-posters|quiz-posters|poster-quiz-titles|poster-quiz-catalog|best10-[\w-]+|movie-map-en)(\.json|\/)|^\/en\/data\/film\//.test(u.pathname)) input = u.pathname.slice(3) + u.search; } catch { /* Use it as given. */ } }
     const url = String(input && input.url || input), ours = /cinelva-api\.|\/data\//.test(url) && !(init && init.method && !/^get$/i.test(init.method));
     if (!ours) return nativeFetch(input, init);
     const response = await nativeFetch(input, init);
-    try { await core; if (/cinelva-api\./.test(url) && response.ok) await learnFrom(await response.clone().json()); } catch { /* Show the page even if names are missing. */ }
+    try { await core; if (/cinelva-api\./.test(url) && response.ok) { await learnFrom(await response.clone().json()); if (US && /movie-detail/.test(url)) return await forUs(response.clone()); } } catch { /* Show the page even if names are missing. */ }
     return response;
   };
 
@@ -224,5 +246,17 @@
   if (root.navigator.share) { const native = root.navigator.share.bind(root.navigator); root.navigator.share = d => native(d ? { ...d, ...(d.text ? { text: lines(d.text) } : {}), ...(d.title ? { title: T(d.title) } : {}) } : d); }
   if (root.navigator.clipboard && root.navigator.clipboard.writeText) { const native = root.navigator.clipboard.writeText.bind(root.navigator.clipboard); root.navigator.clipboard.writeText = s => native(lines(s)); }
   const nativeOpen = root.open; root.open = function (url, ...a) { try { const u = new URL(url, root.location.href), t = u.searchParams.get('text'); if (t && JA.test(t)) { u.searchParams.set('text', lines(t)); url = u.href; } } catch { /* Open it as given. */ } return nativeOpen.call(root, url, ...a); };
+  /* The choice of country, where the page says which one its dates are for. */
+  function choice(place) {
+    const box = doc.createElement('span'); box.className = 'enRegion'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Country for dates and streaming');
+    for (const [code, label] of [['US', 'United States'], ['JP', 'Japan']]) {
+      const b = doc.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String((code === 'US') === US));
+      b.onclick = () => { if ((code === 'US') === US) return; try { root.localStorage.setItem(REGION, code); } catch { /* Private browsing: the choice lasts for no page. */ } root.location.reload(); };
+      box.append(b);
+    }
+    place.append(box);
+  }
+  const places = () => { for (const place of doc.querySelectorAll('[data-region-choice]:empty')) choice(place); };
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', places); else places();
   root.CinelvaEn = { translate: T, ready: core, engine };
 })(typeof window === 'undefined' ? globalThis : window);

@@ -261,16 +261,34 @@
         return { data: picture };
       });
     }
+    /* Close up, where single quarters of a city stand apart (渋谷, 新宿), the ground is today's: the seamless photo of 国土地理院 in Japan and the
+       cloudless Sentinel-2 mosaic of EOX elsewhere. Both may be shown straight from their servers as long as they are named (#mapSource). */
+    const NEAR = 9.3, CLOSEST = 13;
+    const JAPAN = [[122.9, 24, 131.5, 28.9], [128.6, 28.9, 132, 34.7], [131, 33, 142.3, 41.6], [139.3, 41.3, 146, 45.6], [140, 24, 143, 34]];
+    const inJapan = (lng, lat) => JAPAN.some(([w, s, e, n]) => lng > w && lng < e && lat > s && lat < n);
+    function serveNear() {
+      const photo = async (url, signal) => { const r = await fetch(url, { signal, referrerPolicy: 'strict-origin-when-cross-origin' }); if (!r.ok) throw missing; return { data: await r.arrayBuffer() }; };
+      lib.addProtocol('near', async ({ url }, { signal }) => {
+        const [z, x, y] = url.slice('near://'.length).split('/').map(Number), n = 2 ** z, lng = (x + 0.5) / n * 360 - 180, lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + 0.5) / n))) * 180 / Math.PI;
+        // Not for a globe that only flies past.
+        await Promise.race([unhurried(), new Promise(go => signal.addEventListener('abort', go, { once: true }))]);
+        if (signal.aborted) throw missing;
+        if (inJapan(lng, lat)) { try { return await photo(`https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/${z}/${x}/${y}.jpg`, signal); } catch (e) { if (signal.aborted) throw e; } }
+        return photo(`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/${z}/${y}/${x}.jpg`, signal);
+      });
+    }
     function style() {
       const lines = () => ({ type: 'geojson', data: empty, tolerance: 0.5 }), ground = fade => ({ 'raster-fade-duration': calm ? 0 : fade, 'raster-saturation': -0.1 });
       return { version: 8, projection: { type: 'globe' },
         sources: { world: { type: 'raster', tiles: ['ground://{z}/{x}/{y}'], tileSize: 256, maxzoom: 6 },
           ground: { type: 'raster', tiles: ['ground://{z}/{x}/{y}'], tileSize: 256, minzoom: 7, maxzoom: 9 },
+          near: { type: 'raster', tiles: ['near://{z}/{x}/{y}'], tileSize: 128, minzoom: 11, maxzoom: 14 },
           borders: lines(), states: lines() },
         layers: [
           { id: 'sea', type: 'background', paint: { 'background-color': '#2f74b5' } },
           { id: 'world', type: 'raster', source: 'world', paint: ground(200) },
           { id: 'ground', type: 'raster', source: 'ground', paint: ground(220) },
+          { id: 'near', type: 'raster', source: 'near', minzoom: NEAR, paint: { 'raster-fade-duration': calm ? 0 : 220, 'raster-saturation': -0.12, 'raster-opacity': ['interpolate', ['linear'], ['zoom'], NEAR, 0, NEAR + 0.7, 1] } },
           { id: 'states', type: 'line', source: 'states', minzoom: 4.4, paint: { 'line-color': '#ffffff', 'line-opacity': 0.22, 'line-width': 0.6 } },
           { id: 'borders', type: 'line', source: 'borders', minzoom: 2.6, paint: { 'line-color': '#ffffff', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 2.6, 0, 3.2, 0.3, 5, 0.5], 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.4, 6, 1] } },
         ] };
@@ -547,6 +565,15 @@ const hand = handAt(s);
     let spots = [], named = new Set(), view = null;
     const arrows = [];
     /* From afar only towns with several films show at all. */
+    /* A city whose quarters are places of their own: at least five smaller ones within some 25 km. */
+    const WITHIN = 9.8, quarters = new Map();
+    const beside = (a, b) => Math.abs(a[2] - b[2]) < 0.23 && angle(a[3], a[2], b[3], b[2]) < 0.23;
+    function wholeCity(index) {
+      if (!quarters.has(index)) { const here = data.places[index]; quarters.set(index, here[4] === 1 || here[5] >= 60 && data.places.filter((p, i) => i !== index && p[4] > 1 && p[5] < here[5] / 2 && beside(here, p)).length >= 5); }
+      return quarters.get(index);
+    }
+    /* A quarter of such a city: one goes there close enough to see it apart from the others. */
+    const isQuarter = place => place[4] > 1 && data.places.some((p, i) => p[5] >= 60 && p[5] > place[5] * 2 && beside(p, place) && wholeCity(i));
     const steps = () => (state.era ? [[3.6, 2], [2.6, 3]] : [[3.6, 4], [2.6, 10]]);
     const fewest = zoom => (state.film !== null || state.kind !== 'all' ? 1 : zoom < 2.6 ? steps()[1][1] : zoom < 3.6 ? steps()[0][1] : 1);
     function measure() {
@@ -559,6 +586,8 @@ const hand = handAt(s);
           if (row.count < least && !gold.has(row.index)) { if (selected === null && !gold.size) break; continue; }
           // A country is an area, not a spot: its name steps aside once single towns fill the screen.
           if (country && near > 6) continue;
+          // So does a city as a whole once its quarters stand apart: 東京 makes room for 新宿 and 渋谷.
+          if (near > WITHIN && wholeCity(row.index)) continue;
         }
         const v = arrows[row.index] ||= arrow(row.place[2], row.place[3]), facing = eye.facing(v);
         // Close up as well: a town on the far side projects onto the same screen, straight through the Earth.
@@ -633,6 +662,7 @@ const hand = handAt(s);
       frame = 0;
       if (!map) return;
       main.classList.toggle('isFar', map.getZoom() < 4.6);
+      $('#mapSource').hidden = map.getZoom() < NEAR;
       const now = measure(), widthOf = text => Math.min(150, [...text].reduce((n, ch) => n + (ch.charCodeAt(0) > 255 ? 13 : 7.5), 0)) / 2 + 6, wideName = s => widthOf(captionOf(s.row, now.zoom));
       const front = rows => { const at = rows.findIndex(s => s.row.index === selected); if (at > 0) rows.unshift(...rows.splice(at, 1)); return rows; };
       const controls = [0, -999, wide.matches ? 424 : now.w, wide.matches ? 160 : 60], era = [0, 0, wide.matches ? 0 : 116, 98], foot = $('#mapList').hidden ? [0, 0, 0, 0] : [now.w / 2 - 64, now.h - 72, now.w / 2 + 64, now.h], floor = now.h - covered();
@@ -660,7 +690,7 @@ const hand = handAt(s);
       // A town that already shows its posters keeps them unless a much fuller one needs the room: otherwise every small move dealt anew.
       const weight = new Map(board.map(x => [x, x.row.count * (holds(x.row.index) ? 1e6 : signs.has(x.row.index) ? 3 : 1)]));
       const whole = board.sort((x, y) => (y.row.index === selected) - (x.row.index === selected) || weight.get(y) - weight.get(x)).filter(s => s.row.index === selected || state.film !== null || (holds(s.row.index) ? s.away < now.g.reach * 0.86 : s.box[0] > (moving ? 6 : -4) && s.box[2] < now.w + (moving ? -6 : 4) && s.away < now.g.reach * (moving ? 0.58 : 0.66))).filter(once1);
-      const chosen = whole.filter(s => s.row.index === selected), raised = [...chosen, ...settle(whole.filter(s => !chosen.includes(s)), s => holds(s.row.index), state.film !== null ? 40 : wide.matches ? 14 : selected === null ? 6 : 4, chosen.map(s => s.box), [controls, era, foot, ...spoken], 12)], up = new Set(raised.map(s => s.row.index)), used = new Set();
+      const chosen = whole.filter(s => s.row.index === selected), raised = [...chosen, ...settle(whole.filter(s => !chosen.includes(s)), s => holds(s.row.index), state.film !== null ? 40 : wide.matches ? 14 : now.zoom > WITHIN ? 7 : selected === null ? 6 : 4, chosen.map(s => s.box), [controls, era, foot, ...spoken], 12)], up = new Set(raised.map(s => s.row.index)), used = new Set();
       for (const index of [...signs.keys()]) if (!up.has(index)) signs.delete(index);
       for (const { row } of raised) {
         const covers = coversOf(row), old = signs.get(row.index), path = old && covers.includes(old.path) ? old.path : covers.find(c => !used.has(c)) || covers[0];
@@ -682,7 +712,7 @@ const hand = handAt(s);
         abroad = settle(free, s => s.held, wide.matches ? 16 : 7, raised.map(s => s.box), [controls, era, foot], 7);
       }
       const rest = isAbroad(now.zoom) ? [] : front(now.list.filter(s => !up.has(s.row.index) && (calls(s.row.index) && (now.zoom > 4 || s.away < 62) || labelAt(s).y < floor - 12 && (now.zoom > 4 || s.away < 55 || s.row.index === selected) && (s.row.index === selected || state.film !== null || state.kind !== 'all' || (s.country ? now.zoom > 3.2 : s.row.count >= (now.zoom < 4.5 ? 40 : now.zoom < 6.5 ? 5 : 1))))).map(s => ({ ...labelAt(s), half: wideName(s) + 6, row: s.row })).filter(s => s.row.index === selected || calls(s.row.index) || s.x - s.half > (moving ? 16 : -4) && s.x + s.half < now.w + (moving ? -16 : 4)));
-      named = new Set([...up, ...settle(rest, s => calls(s.row.index), wide.matches ? 12 : 4, raised.map(s => s.box), [controls, era, foot], 7).map(s => s.row.index)]);
+      named = new Set([...up, ...settle(rest, s => calls(s.row.index), wide.matches ? 12 : now.zoom > WITHIN ? 9 : 4, raised.map(s => s.box), [controls, era, foot], 7).map(s => s.row.index)]);
       for (const [index, button] of pins) if (!named.has(index)) { button.remove(); pins.delete(index); }
       for (const s of now.list) if (named.has(s.row.index)) buttonFor(s);
       animate();
@@ -716,7 +746,7 @@ const hand = handAt(s);
     };
     function goTo(place) {
       if (!map) return;
-      const least = place[4] === COUNTRY ? 3.4 : place[4] === 1 ? 4.6 : 5.6;
+      const least = place[4] === COUNTRY ? 3.4 : place[4] === 1 ? 4.6 : isQuarter(place) ? 11.6 : 5.6;
       fly({ center: [place[3], place[2]], zoom: Math.max(map.getZoom(), least), padding: padding() });
     }
 
@@ -1059,8 +1089,8 @@ const hand = handAt(s);
     async function raise() {
       lib = await import(at('js/vendor/maplibre/maplibre-gl.mjs?v=6.23.1'));
       // One helper is plenty: only borders need it.
-      lib.setWorkerCount?.(1); lib.setMaxParallelImageRequests?.(48); serveGround();
-      const m = new lib.Map({ container: $('#mapCanvas'), style: style(), center: [128, 30], zoom: wide.matches ? 2 : 1.2, minZoom: 0.8, maxZoom: 9, maxTileCacheSize: 16, attributionControl: false, refreshExpiredTiles: false,
+      lib.setWorkerCount?.(1); lib.setMaxParallelImageRequests?.(48); serveGround(); serveNear();
+      const m = new lib.Map({ container: $('#mapCanvas'), style: style(), center: [128, 30], zoom: wide.matches ? 2 : 1.2, minZoom: 0.8, maxZoom: CLOSEST, maxTileCacheSize: 24, attributionControl: false, refreshExpiredTiles: false,
         dragRotate: false, pitchWithRotate: false, touchPitch: false, renderWorldCopies: false, fadeDuration: 0, maxPitch: 0, pixelRatio: Math.min(root.devicePixelRatio || 1, 2) });
       m.touchZoomRotate.disableRotation(); m.keyboard.disableRotation();
       // Missing finer pictures are expected; anything else is still worth a line in the console.

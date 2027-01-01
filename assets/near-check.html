@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#222;color:#fff;font:12px sans-serif"><p id="r">wait</p><div id="m" style="display:flex;flex-wrap:wrap;width:600px;line-height:0"></div><script>
+(async()=>{let ok=0,bad=[];const show=async(u)=>{const i=new Image();i.width=150;i.height=150;i.style.filter='saturate(.88)';m.append(i);try{const r=await fetch(u);if(!r.ok)throw r.status;i.src=URL.createObjectURL(await r.blob());ok++}catch(e){bad.push(u.slice(8,30)+e)}};
+const job=[];for(const z of [13,14])for(let y=0;y<2;y++)for(let x=0;x<4;x++){const n=2**z,X=Math.floor((139.70+180)/360*n)+x-1,Y=Math.floor((.5-Math.asinh(Math.tan(35.665*Math.PI/180))/(2*Math.PI))*n)+y;job.push(show(`https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/${z}/${X}/${Y}.jpg`))}
+for(let y=0;y<2;y++)for(let x=0;x<4;x++){const z=13,n=2**z,X=Math.floor((-73.99+180)/360*n)+x-1,Y=Math.floor((.5-Math.asinh(Math.tan(40.74*Math.PI/180))/(2*Math.PI))*n)+y;job.push(show(`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/${z}/${Y}/${X}.jpg`))}
+await Promise.all(job);r.textContent='ok '+ok+' bad '+bad.join(' , ')})()</script>

@@ -271,7 +271,7 @@
     const signs = new Map(), prints = new Map();
     const print = path => {
       if (!prints.has(path)) {
-        const image = new Image(); image.referrerPolicy = 'no-referrer'; image.decoding = 'async'; image.src = poster(path, 'w185'); image.decode().then(() => { image.ready = true; animate(); }, () => {}); prints.set(path, image);
+        const image = new Image(); image.referrerPolicy = 'no-referrer'; image.decoding = 'async'; image.src = poster(path, 'w185'); image.decode().then(() => { image.ready = true; animate(); }, () => { image.failed = true; animate(); }); prints.set(path, image);
       }
       return prints.get(path);
     };
@@ -295,6 +295,39 @@
     /* A full hand spreads over the same angle whatever its size, so that a few cards do not look like a slipped pile. */
     const turnOf = hand => Math.min(13, (hand.chosen ? 60 : 44) / (hand.cards.length - 1)) * Math.PI / 180;
     const hands = new Map();
+    /* How far each town's posters have come: `here` from nothing to standing, `open` from one poster to the whole hand, `name` for the name below.
+       Every frame moves them a little towards where they should be, so a change of mind half way never jumps. */
+    const stage = new Map(), SOFT = { here: 320, gone: 200, open: 420, shut: 260, name: 220 };
+    let clock = 0, tick = 0, restless = false;
+    const landNames = new Map();
+    const ease = t => 1 - (1 - t) ** 3, spring = t => (t >= 1 ? 1 : 1 + 2.1 * (t - 1) ** 3 + 1.1 * (t - 1) ** 2);
+    const shownReady = a => (a.hand && a.open > 0 || a.hand && !a.here ? a.hand.cards.map(c => c.path) : a.sign ? [a.sign.path] : []).every(path => print(path).ready || print(path).failed);
+    function advance() {
+      const now = performance.now(), step = calm ? 1e6 : Math.min(100, now - clock); clock = now; tick = step; restless = false;
+      const go = (v, to, up, down) => (v < to ? Math.min(to, v + step / up) : Math.max(to, v - step / down));
+      let turn = 0;
+      for (const s of spots) {
+        const index = s.row.index, sign = signs.get(index), hand = s.country ? null : hands.get(index) || null, called = named.has(index);
+        let a = stage.get(index);
+        if (!a) { if (!sign && !called) continue; stage.set(index, a = { here: 0, open: 0, name: 0, since: now, size: 0 }); }
+        a.seen = now;
+        if (sign) a.sign = sign;
+        if (sign && hand) { if (a.hand && a.hand.chosen !== hand.chosen) a.open = Math.min(a.open, 0.7); a.hand = hand; }
+        if (sign && !a.here) {
+          // Nothing rises before its pictures are there, unless they are slow; then one town after another.
+          if (!a.due && (calm || shownReady(a) || now - a.since > 900)) a.due = now + (calm ? 0 : turn++ * 45);
+          // A town that rises with a hand unfolds it on the way up.
+          if (!a.due || now < a.due) { restless = true; continue; }
+        }
+        if (!sign && !a.here) { a.due = 0; a.since = now; }
+        a.here = go(a.here, sign ? 1 : 0, SOFT.here, SOFT.gone);
+        a.open = go(a.open, hand && a.here > 0.35 ? 1 : 0, SOFT.open, SOFT.shut);
+        a.name = go(a.name, called ? 1 : 0, SOFT.name, SOFT.name);
+        const size = handSize(s); a.size = a.size && !calm ? a.size + (size - a.size) * Math.min(1, step / 110) : size;
+        if (a.here !== (sign ? 1 : 0) || a.open !== (hand ? 1 : 0) && a.here || a.name !== (called ? 1 : 0) || Math.abs(a.size - size) > 0.004) restless = true;
+      }
+      for (const [index, a] of stage) if (a.seen !== now || !a.here && !a.name && !signs.has(index)) stage.delete(index);
+    }
     let dealt = false; // whether the posters of all towns are here
     /* A hand is held up once its posters are known and then keeps its cards: it must not grow while one looks at it. */
     function deal(row) {
@@ -312,12 +345,12 @@
       // The chosen town keeps the cards it held until the larger hand is complete.
       if (!whole && old && old.key === key) return;
       if (found.size < 2 || !whole && !dealt) hands.delete(row.index);
-      else hands.set(row.index, { cards: [...found.values()].reverse(), chosen, key, whole, up: old && old.chosen === chosen ? old.up : performance.now() });
+      else hands.set(row.index, { cards: [...found.values()].reverse(), chosen, key, whole });
     }
     const handAt = s => (s.country ? null : hands.get(s.row.index));
     /* A low town gets the full hand; near the top of a short screen the hand is smaller, so that it stays clear of the search box. */
     const handSize = s => (wide.matches ? 1.15 : 1) * (s.row.index === selected ? Math.max(0.6, Math.min(1, (s.by - 60) / 129)) : 0.62);
-    const cardTurn = (hand, k) => (k - (hand.cards.length - 1) / 2) * turnOf(hand) * (calm ? 1 : 1 - (1 - Math.min(1, (performance.now() - hand.up) / 380)) ** 3);
+    const cardTurn = (hand, k) => (k - (hand.cards.length - 1) / 2) * turnOf(hand);
     function handBox(s, hand) {
       const z = handSize(s), far = (hand.cards.length - 1) / 2 * turnOf(hand), side = (CARD.reach + CARD.h) * Math.sin(far) + CARD.w / 2 * Math.cos(far);
       const more = moreOf(s, hand) ? moreAt(s, hand) : null;
@@ -338,27 +371,29 @@
       }
       return null;
     }
-    function paintHand(pen, s, hand) {
-      const { w, h, reach, grip } = CARD, edge = 14, z = handSize(s);
+    function paintHand(pen, s, hand, a) {
+      // Closed, the cards lie in one pile where the single poster of the town stands; they part from there, the lowest card first.
+      const { w, h, grip } = CARD, edge = 14, whole = ease(a.open), one = signSize(s), z = one.w / w + (a.size - one.w / w) * whole, reach = (grip + POLE / z) * (1 - whole) + CARD.reach * whole, last = hand.cards.length - 1;
       pen.save(); pen.translate(s.bx, s.by); pen.scale(z, z); pen.translate(0, grip);
       hand.cards.forEach((c, k) => {
+        if (!whole && k < last) return;
         const image = print(c.path), card = stamp(`card|${c.path}|${c.own ? 1 : 0}|${image.ready ? 1 : 0}`, w + edge * 2, h + edge * 2, sharp(), p => {
           const shape = (grow, round) => { p.beginPath(); if (p.roundRect) p.roundRect(edge - grow, edge - grow, w + grow * 2, h + grow * 2, round); else p.rect(edge - grow, edge - grow, w + grow * 2, h + grow * 2); };
           p.fillStyle = c.own ? GOLD : 'rgba(255,255,255,.92)'; p.shadowColor = 'rgba(4,12,24,.32)'; p.shadowBlur = 10 * sharp(); p.shadowOffsetY = 2 * sharp(); shape(c.own ? 1.5 : 0.6, 5); p.fill();
           p.shadowColor = 'transparent'; shape(0, 4.5); p.clip(); p.fillStyle = '#2a2e35'; p.fillRect(edge, edge, w, h);
           if (image.ready) { p.imageSmoothingQuality = 'high'; p.drawImage(image, edge, edge, w, h); }
         });
-        const a = cardTurn(hand, k);
-        pen.rotate(a); pen.drawImage(card, -w / 2 - edge, -reach - h - edge, card.w, card.h); pen.rotate(-a);
+        const lag = (last - k) / Math.max(1, last) * 0.25, part = ease(Math.max(0, Math.min(1, (a.open - 0.25 + lag) / 0.75))) * Math.min(1, a.open * 4), turn = cardTurn(hand, k) * part;
+        pen.rotate(turn); pen.drawImage(card, -w / 2 - edge, -reach - h - edge, card.w, card.h); pen.rotate(-turn);
       });
       pen.restore();
-      const text = moreOf(s, hand);
-      if (!text) return;
+      const text = moreOf(s, hand), late = Math.max(0, (a.open - 0.6) / 0.4);
+      if (!text || !late) return;
       const at = moreAt(s, hand), pill = stamp(`more|${text}`, at.w, at.h, sharp(), p => {
         p.fillStyle = 'rgba(16,22,32,.78)'; p.beginPath(); if (p.roundRect) p.roundRect(0, 0, at.w, at.h, at.h / 2); else p.rect(0, 0, at.w, at.h); p.fill();
         p.font = `600 12px ${FONT}`; p.textAlign = 'center'; p.textBaseline = 'middle'; p.fillStyle = '#fff'; p.fillText(text, at.w / 2, at.h / 2 + 0.5);
       });
-      pen.drawImage(pill, at.x - at.w / 2, at.y - at.h / 2, at.w, at.h);
+      const before = pen.globalAlpha; pen.globalAlpha = before * late; pen.drawImage(pill, at.x - at.w / 2, at.y - at.h / 2, at.w, at.h); pen.globalAlpha = before;
     }
     const signSize = s => { const w = Math.round(((wide.matches ? 46 : 40) + 8 * Math.min(1, Math.log10(s.row.count + 1) / 3)) * (s.row.index === selected ? 1.2 : 1)); return { w, h: Math.round(w * 1.5) }; };
     function signAt(s) {
@@ -368,7 +403,7 @@ const hand = handAt(s);
       return { w, h, cx: s.bx, cy: s.by - POLE - h / 2, box: [s.bx - half, s.by - POLE - h - 6, s.bx + half, s.by + 22] };
     }
     let ticking = 0;
-    function animate() { if (!ticking) ticking = root.requestAnimationFrame(() => { ticking = 0; paint(); if ([...signs.values()].some(g => performance.now() - g.up < 260) || [...hands.values()].some(g => performance.now() - g.up < 400)) animate(); }); }
+    function animate() { if (!ticking) ticking = root.requestAnimationFrame(() => { ticking = 0; paint(); }); }
     /* A town without room for a poster is a small clapperboard. From afar, where hundreds are in view, it stays a plain dot. */
     const dotSize = s => (view.zoom < 3.4 ? 1.25 : 1.75) + (view.zoom < 3.4 ? 1.25 : 2.25) * Math.min(1, Math.log10(s.row.count + 1) / 2);
     const dots = new Map();
@@ -388,7 +423,7 @@ const hand = handAt(s);
       for (const own of gold.size ? [false, true] : [false]) for (const s of spots) {
         if (gold.has(s.row.index) !== own) continue;
         const on = s.row.index === selected;
-        if (s.country || signs.has(s.row.index) || !on && cards.some(b => s.bx > b[0] + 2 && s.bx < b[2] - 2 && s.by > b[1] && s.by < b[3])) continue;
+        if (s.country || stage.get(s.row.index)?.here > 0.4 || !on && cards.some(b => s.bx > b[0] + 2 && s.bx < b[2] - 2 && s.by > b[1] && s.by < b[3])) continue;
         const alpha = on ? 1 : Math.min(0.92, (reach * 0.94 - s.away) / (reach * 0.25));
         if (alpha <= 0) continue;
         const dot = dotOf(Math.round((dotSize(s) + (on ? 1.5 : 0) + (own ? 0.5 : 0)) * 4) / 4, own);
@@ -406,9 +441,19 @@ const hand = handAt(s);
         p.shadowColor = 'transparent'; shape(0, 6); p.clip(); p.fillStyle = '#2a2e35'; p.fillRect(edge, edge, w, h);
         if (image.ready) { p.imageSmoothingQuality = 'high'; p.drawImage(image, edge, edge, w, h); }
       });
-      pen.globalAlpha = calm ? 1 : Math.min(1, (performance.now() - sign.up) / 240);
       pen.drawImage(card, Math.round(s.bx - w / 2) - edge, Math.round(s.by - POLE - h) - edge, card.w, card.h);
-      pen.globalAlpha = 1;
+    }
+    /* A town's posters rise from the town itself, and sink back into it. */
+    function paintTown(pen, s) {
+      const a = stage.get(s.row.index), stays = signs.has(s.row.index);
+      if (!a?.here) return;
+      const scale = stays ? 0.45 + 0.55 * spring(a.here) : 0.75 + 0.25 * a.here, solid = Math.min(1, a.here * 1.7);
+      pen.save(); if (a.here < 1) { pen.translate(s.bx, s.by); pen.scale(scale, scale); pen.translate(-s.bx, -s.by); }
+      const spread = a.hand ? Math.min(1, a.open * 5) : 0;
+      // The hand unfolds out of the single poster, whose place its pile takes.
+      if (spread < 1 && a.sign) { pen.globalAlpha = solid; paintSign(pen, s, a.sign); }
+      if (spread) { pen.globalAlpha = solid * spread; paintHand(pen, s, a.hand, a); }
+      pen.restore();
     }
     const ruler = doc.createElement('canvas').getContext('2d');
     function paintLabel(pen, text, x, y, font, colour) {
@@ -497,22 +542,32 @@ const hand = handAt(s);
       const pen = canvas.getContext('2d'); pen.setTransform(ratio, 0, 0, ratio, 0, 0); pen.clearRect(0, 0, w, h);
       const far = Math.max(0, Math.min(1, (4.4 - zoom) / 1.2));
       if (far) { const half = 300 * g.edge / 256; pen.globalAlpha = far; pen.drawImage(daylight(), c.x - half, c.y - half, half * 2, half * 2); pen.globalAlpha = 1; }
-      const standing = spots.filter(s => signs.has(s.row.index)).sort((a, b) => (a.row.index === selected) - (b.row.index === selected) || a.by - b.by), cards = standing.map(s => signAt(s).box);
+      advance();
+      const standing = spots.filter(s => stage.get(s.row.index)?.here).sort((a, b) => (a.row.index === selected) - (b.row.index === selected) || a.by - b.by), cards = standing.map(s => signAt(s).box);
       paintDots(pen, cards);
-      for (const s of standing) { const hand = handAt(s); if (hand) paintHand(pen, s, hand); else paintSign(pen, s, signs.get(s.row.index)); }
-      if (isAbroad(zoom)) for (const { v, land } of abroad) {
-        const face = view.eye.facing(v), [x, y] = view.eye.project(v, face);
-        if (face > 0.2) paintLabel(pen, landName(land), c.x + x, c.y + y, '500 11px', 'rgba(255,255,255,.88)');
+      for (const s of standing) paintTown(pen, s);
+      const shownLands = isAbroad(zoom) ? abroad : [];
+      for (const { v, land } of shownLands) if (!landNames.has(land)) landNames.set(land, { v, on: 0 });
+      for (const [land, l] of landNames) {
+        const up = shownLands.some(a => a.land === land); l.on = calm ? +up : Math.max(0, Math.min(1, l.on + (up ? 1 : -1) * tick / SOFT.name));
+        if (!l.on) { landNames.delete(land); continue; }
+        if (l.on < 1 || !up) restless = true;
+        const face = view.eye.facing(l.v), [x, y] = view.eye.project(l.v, face);
+        if (face > 0.2) { pen.globalAlpha = l.on; paintLabel(pen, landName(land), c.x + x, c.y + y, '500 11px', 'rgba(255,255,255,.88)'); }
       }
       for (const s of spots) {
-        if (!named.has(s.row.index)) continue;
+        const a = stage.get(s.row.index);
+        if (!a?.name) continue;
+        pen.globalAlpha = a.name;
         const at = labelAt(s), name = captionOf(s.row, zoom);
         if (s.country) { paintLabel(pen, name, at.x, at.y, '600 11px', 'rgba(255,255,255,.8)'); continue; }
-        if (signs.has(s.row.index)) paintLabel(pen, name, at.x, at.y, '600 13px', '#fff');
+        if (signs.has(s.row.index) || a.here) paintLabel(pen, name, at.x, at.y, '600 13px', '#fff');
         else paintLabel(pen, name, at.x, at.y, '500 11px', 'rgba(255,255,255,.88)');
       }
+      pen.globalAlpha = 1;
+      if (restless) animate();
     }
-    const labelAt = s => (s.country ? { x: s.bx, y: s.by } : signs.has(s.row.index) ? { x: s.bx, y: s.by + 11 } : { x: s.bx, y: s.by - 15 });
+    const labelAt = s => (s.country ? { x: s.bx, y: s.by } : signs.has(s.row.index) || stage.get(s.row.index)?.here ? { x: s.bx, y: s.by + 11 } : { x: s.bx, y: s.by - 15 });
     /* Buttons for keyboards and screen readers. They are moved a few times a second, not with every frame. */
     function buttonFor(s) {
       const { row } = s, name = placeName(row.place), text = `${name} ${works(row.count)}`;
@@ -544,13 +599,15 @@ const hand = handAt(s);
       const board = front(able.map(s => { const b = signAt({ ...s, half: wideName(s) }).box; return { ...s, box: [b[0] - 8, b[1] - 6, b[2] + 8, b[3] + 6] }; }));
       // A poster stands whole on the screen and on the face of the globe, never out in space.
       const taken = new Set(), once1 = s => { if (!isAbroad(now.zoom) || s.row.index === selected) return true; const land = landOf(s.row); if (land >= 0 && taken.has(land)) return false; taken.add(land); return true; };
-      const whole = board.filter(s => s.row.index === selected || state.film !== null || s.box[0] > -4 && s.box[2] < now.w + 4 && s.away < now.g.reach * 0.66).filter(once1);
+      // A town that already shows its posters keeps them unless a much fuller one needs the room: otherwise every small move dealt anew.
+      const weight = new Map(board.map(x => [x, x.row.count * (signs.has(x.row.index) ? 4 : 1)]));
+      const whole = board.sort((x, y) => (y.row.index === selected) - (x.row.index === selected) || weight.get(y) - weight.get(x)).filter(s => s.row.index === selected || state.film !== null || s.box[0] > -4 && s.box[2] < now.w + 4 && s.away < now.g.reach * 0.66).filter(once1);
       const chosen = whole.filter(s => s.row.index === selected), raised = [...chosen, ...declutter(whole.filter(s => !chosen.includes(s)), state.film !== null ? 40 : wide.matches ? 14 : selected === null ? 6 : 4, [controls, era, foot, ...chosen.map(s => s.box)])], up = new Set(raised.map(s => s.row.index)), used = new Set();
       for (const index of [...signs.keys()]) if (!up.has(index)) signs.delete(index);
       for (const { row } of raised) {
         const covers = coversOf(row), old = signs.get(row.index), path = old && covers.includes(old.path) ? old.path : covers.find(c => !used.has(c)) || covers[0];
         used.add(path);
-        if (old?.path !== path) { print(path); signs.set(row.index, { path, up: performance.now() }); }
+        if (old?.path !== path) { print(path); signs.set(row.index, { path }); }
       }
       // Countries are named once the view is close enough to tell them apart, small towns only once there is room for them.
       abroad = [];

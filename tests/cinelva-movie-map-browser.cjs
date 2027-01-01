@@ -154,11 +154,12 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   }
   // From the globe down to a town about 100 pictures are fetched (170 once, when layers were swapped on the way).
   {
-   const own=await browser.newContext({viewport:{width:390,height:664},reducedMotion:'reduce'}),tab=await own.newPage();let pictures=0;
-   await own.route(u=>!u.href.startsWith(base),r=>r.abort());tab.on('request',r=>{if(/globe\/\d/.test(r.url()))pictures++});
+   const own=await browser.newContext({viewport:{width:390,height:664},reducedMotion:'reduce'}),tab=await own.newPage();let pictures=0,large=0;
+   await own.route(u=>!u.href.startsWith(base),r=>r.abort());tab.on('request',r=>{if(/globe\/\d/.test(r.url()))pictures++;if(/globe\/[79]/.test(r.url()))large++});
    await tab.goto(base+'/movie-map.html');await tab.locator('#movieMap[data-ready]').waitFor({timeout:60000});await tab.waitForTimeout(2500);
    await tab.mouse.move(195,300);for(let i=0;i<40;i++){await tab.mouse.wheel(0,-70);await tab.waitForTimeout(40)}await tab.waitForTimeout(2000);
-   assert.ok(pictures>10&&pictures<130,pictures+' pictures');await own.close();
+   // The large ones weigh ten times as much; how many small ones are passed on the way depends on the speed of the machine.
+   assert.ok(pictures>10&&pictures<160,pictures+' pictures');assert.ok(large<45,large+' large pictures');console.log('pictures',pictures,'large',large);await own.close();
   }
   // Someone who once chose another order gets a list on opening the map and in a town: 評価順 used to wait for scores that waited for the list.
   for(const order of ['score','new'])for(const place of ['','?place='+encodeURIComponent('ワルシャワ')]){

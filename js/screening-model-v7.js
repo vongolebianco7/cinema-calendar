@@ -347,7 +347,7 @@
     if(!Number.isSafeInteger(number)||number<=0)return '';
     const age=((now||Date.now())-Date.parse(table.checked_at))/864e5;
     if(m._currentlyPlaying!==true&&!(age<=14))return '';
-    return `<a class="sfxShowtimes" target="_blank" rel="noopener noreferrer" href="https://eigaland.com/movie/${number}/booking">上映時間を見る（映画ランド）</a>`;
+    return `<a class="sfxShowtimes" target="_blank" rel="noopener noreferrer" href="https://eigaland.com/movie/${number}/booking"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>上映時間を見る（映画ランド）</span></a>`;
   }
   function detailSection(m,db){
     const e=evidenceFor(m,db),rows=scoreMovie(m,db),best=pickBest(rows);

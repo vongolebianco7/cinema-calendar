@@ -107,6 +107,6 @@ test('films in cinemas link to showtimes elsewhere and the link table holds numb
   assert.equal(new Set(Object.values(table.films)).size, Object.keys(table.films).length, 'one film per number');
   const { works } = pages.collectWorks(root), playing = works.filter(w => w.nowPlaying);
   assert.ok(playing.length && playing.every(w => /^https:\/\/(eigaland\.com\/movie\/\d+\/booking|filmarks\.com\/search\/movies\?q=.+)$/.test(w.showtimes.url)));
-  assert.match(pages.renderPage(playing[0]), /target="_blank" rel="noopener noreferrer">[^<]+（(映画ランド|Filmarks)）</);
+  assert.match(pages.renderPage(playing[0]), /target="_blank" rel="noopener noreferrer"><svg[^>]*aria-hidden="true".*?<span>[^<]+（(映画ランド|Filmarks)）</);
   assert.doesNotMatch(pages.renderPage(work), /映画ランド|Filmarks/);
 });

@@ -10,7 +10,7 @@
  }
 })(typeof globalThis==='object'?globalThis:this,function(root){
  'use strict';
- const POSITIVE=4,NEGATIVE=2.5,SHOW=5;
+ const POSITIVE=4,NEGATIVE=2.5,SHOW=3;
  let state_details=new Map();
  const idOf=m=>String(m?.tmdbId??m?.id??'');
  const list=v=>Array.isArray(v)?v.filter(x=>typeof x==='string'&&x):[];

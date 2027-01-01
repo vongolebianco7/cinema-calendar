@@ -33,12 +33,15 @@ for (const group of approvedGroups) {
     assert.equal(Number(row.tmdbId), group.ids[index]);
     assert.match(row.tmdb, new RegExp('^https://www\\.themoviedb\\.org/movie/' + group.ids[index] + '$'));
     assert.match(row.poster, /^https:\/\/image\.tmdb\.org\/t\/p\/w\d+\//);
-    const matches = catalogRows.filter(item => Number(item.id || item.tmdbId || item.tmdb_id) === group.ids[index]
-      && norm(item.title) === norm(title)
-      && Number(item.year) === Number(group.year)
-      && item.poster === row.poster
-      && item.tmdb === row.tmdb);
-    assert.ok(matches.length > 0, 'TMDB identity and poster are present for ' + title);
+    // The rankings are rebuilt every week and a film may drop out of them, so its place there proves nothing. Whatever
+    // they do hold must agree: this id is this film, and its poster belongs to no other film.
+    assert.equal(row.poster_match_status, 'matched', 'TMDB identity is verified for ' + title);
+    const file = poster => String(poster).split('/').pop();
+    for (const item of catalogRows) {
+      const id = Number(item.id || item.tmdbId || item.tmdb_id);
+      if (id === group.ids[index]) assert.equal(norm(item.title), norm(title), 'TMDB identity of ' + title);
+      if (file(item.poster) === file(row.poster)) assert.equal(id, group.ids[index], 'the poster of ' + title + ' is its own');
+    }
   }
 }
 

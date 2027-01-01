@@ -13,6 +13,7 @@ from atomic_json import write_json_atomic
 
 ROOT = Path(__file__).resolve().parents[1] / "data"
 FULL_DAYS, YEAR_DAYS = 6.5, 0.9
+MIN_YEAR_FILMS = 40
 PAGES, SHARD_LIMIT, TOP_LIMIT = 10, 200, 50
 MIN_KEPT = 0.7  # below this share of the published rows, assume a bad response
 REGIONS = {"邦画": "jp", "洋画": "foreign"}
@@ -109,13 +110,17 @@ def refresh_full(root, get, now, today):
 
 
 def refresh_year(root, get, now, today):
+    """The list of the running year. A new year opens with next to no rated films, so the year before stays until it has enough."""
     previous = read(root / "rankings_year.json")
-    rankings = {region: {genre: collect(get, region, genre, f"{today.year}-01-01", str(today), 5 if region == "邦画" else 20)
-                         for genre in GENRES} for region in REGIONS}
     count = lambda r: sum(len(rows) for region in r.values() for rows in region.values())
-    if previous.get("year") == today.year and count(rankings) < count(previous.get("rankings", {})) * MIN_KEPT:
+    for year, end in ((today.year, str(today)), (today.year - 1, f"{today.year - 1}-12-31")):
+        rankings = {region: {genre: collect(get, region, genre, f"{year}-01-01", end, 5 if region == "邦画" else 20)
+                             for genre in GENRES} for region in REGIONS}
+        if len({row["id"] for region in rankings.values() for rows in region.values() for row in rows}) >= MIN_YEAR_FILMS:
+            break
+    if previous.get("year") == year and count(rankings) < count(previous.get("rankings", {})) * MIN_KEPT:
         raise ValueError(f"only {count(rankings)} current-year rows")
-    write_json_atomic(root / "rankings_year.json", {"generated_at": now.isoformat(), "year": today.year,
+    write_json_atomic(root / "rankings_year.json", {"generated_at": now.isoformat(), "year": year,
                                                     "method": "TMDB current-year releases, vote_average descending", "rankings": rankings})
     return count(rankings)
 
@@ -126,8 +131,7 @@ def main(root=ROOT, get=None, now=None):
     get = get or fetcher(os.environ["TMDB_API_KEY"])
     for name, days, refresh in (("rankings_manifest.json", FULL_DAYS, refresh_full), ("rankings_year.json", YEAR_DAYS, refresh_year)):
         data = read(root / name)
-        turned = name == "rankings_year.json" and data.get("year") != today.year
-        if age_days(data, now) < days and not turned:
+        if age_days(data, now) < days:
             print(f"{name}: recent enough")
             continue
         try:

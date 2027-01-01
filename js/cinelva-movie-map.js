@@ -189,7 +189,8 @@
     /* The ground is two layers. Below lies the whole world, levels 0 to 6: it is always there, so nothing is ever blank. Above it come the finer
        pictures, 7 around the places and 9 for the towns themselves. They have twice as many dots, so there is no 8:
        where a finer picture is missing the request fails, and the world below goes on showing.
-       The large ones wait until the globe rests: put up in the middle of a movement they made it stumble, one square after another. */
+       The large ones are only asked for once the globe rests: put up in the middle of a movement they made it stumble, one square after another,
+       and most of them belonged to places that were merely passed. */
     let atRest = null;
     const rested = () => (moving ? (atRest ||= (() => { let go; const wait = new Promise(r => { go = r; }); wait.go = go; return wait; })()) : null);
     const release = () => { atRest?.go(); atRest = null; };
@@ -209,11 +210,14 @@
             return { data: await createImageBitmap(await whole.blob(), (x & 1) * 256, (y & 1) * 256, 256, 256) };
           }
         }
+        if (level > 6) {
+          // A picture that is no longer wanted must not wait on: it would hold one of the library's places in the queue.
+          await Promise.race([rested(), new Promise(go => abort.signal.addEventListener('abort', go, { once: true }))]);
+          if (abort.signal.aborted) throw missing;
+        }
         const r = await fetch(at(level > 6 ? `${TILES}${tile}.webp?v=${EDITION}` : `${TILES}${tile}.webp?v=${WHOLE}`), { signal: abort.signal });
         if (!r.ok) throw new Error('tile ' + r.status);
-        const picture = await r.arrayBuffer();
-        if (level > 6) { await rested(); if (abort.signal.aborted) throw missing; }
-        return { data: picture };
+        return { data: await r.arrayBuffer() };
       });
     }
     function style() {
@@ -931,7 +935,7 @@ const hand = handAt(s);
     async function raise() {
       lib = await import(at('js/vendor/maplibre/maplibre-gl.mjs?v=6.23.1'));
       // One helper is plenty: only borders need it.
-      lib.setWorkerCount?.(1); serveGround();
+      lib.setWorkerCount?.(1); lib.setMaxParallelImageRequests?.(48); serveGround();
       const m = new lib.Map({ container: $('#mapCanvas'), style: style(), center: [128, 30], zoom: wide.matches ? 2 : 1.2, minZoom: 0.8, maxZoom: 9, maxTileCacheSize: 16, attributionControl: false, refreshExpiredTiles: false,
         dragRotate: false, pitchWithRotate: false, touchPitch: false, renderWorldCopies: false, fadeDuration: 0, maxPitch: 0, pixelRatio: Math.min(root.devicePixelRatio || 1, 2) });
       m.touchZoomRotate.disableRotation(); m.keyboard.disableRotation();

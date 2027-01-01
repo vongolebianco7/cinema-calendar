@@ -1,0 +1,18 @@
+name: Trial number ones
+on:
+  push:
+    branches: [claude/trial-number-ones]
+    paths: [scripts/trial_number_ones.py]
+permissions:
+  contents: write
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/trial_number_ones.py
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/trial-number-ones.json.gz && git commit -m 'Trial data' && git push

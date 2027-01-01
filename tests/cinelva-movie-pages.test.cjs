@@ -100,3 +100,13 @@ test('the year is when the film came out, not when it reached a streaming servic
   assert.equal(yearOf('155') ?? '2008', '2008'); assert.equal(yearOf('49026') ?? '2012', '2012');
   assert.ok(works.filter(w => w.arrivals?.length && Number(w.year) >= 2026).length < 20);
 });
+
+test('films in cinemas link to showtimes elsewhere and the link table holds numbers only', () => {
+  const root = path.join(__dirname, '..'), table = JSON.parse(fs.readFileSync(path.join(root, 'data/showtime-links.json'), 'utf8'));
+  assert.ok(Object.entries(table.films).every(([id, n]) => /^\d+$/.test(id) && Number.isSafeInteger(n)));
+  assert.equal(new Set(Object.values(table.films)).size, Object.keys(table.films).length, 'one film per number');
+  const { works } = pages.collectWorks(root), playing = works.filter(w => w.nowPlaying);
+  assert.ok(playing.length && playing.every(w => /^https:\/\/(eigaland\.com\/movie\/\d+\/booking|filmarks\.com\/search\/movies\?q=.+)$/.test(w.showtimes.url)));
+  assert.match(pages.renderPage(playing[0]), /target="_blank" rel="noopener noreferrer">[^<]+（(映画ランド|Filmarks)）</);
+  assert.doesNotMatch(pages.renderPage(work), /映画ランド|Filmarks/);
+});

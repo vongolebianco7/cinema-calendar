@@ -341,6 +341,14 @@
     const line=(cls,label,text)=>`<p class="${cls}"><span>${label}</span>${escapeHtml(text)}</p>`;
     return `<div class="sfxCard recommended sfxRelease"><div class="sfxHead"><b>${escapeHtml(n.title)}</b><span class="sfxLabels"><span class="sfxBadge">特殊上映</span><span class="sfxBadge">おすすめ</span></span></div>${line('sfxReason','判定の理由',n.reason)}${line('sfxAbout','認定の内容',n.about||'')}<a class="sfxMore" target="_blank" rel="noopener noreferrer" href="${escapeHtml(n.url)}">${escapeHtml(n.label||'公式情報')} ↗</a></div>`;
   }
+  // Showtimes open on the partner site. The table holds film numbers only and is trusted for two weeks after its last check.
+  function showtimesHtml(m,db,now){
+    const table=(db&&db.showtime_links)||{},number=Number((table.films||{})[String(m.tmdbId||m.id||'')]);
+    if(!Number.isSafeInteger(number)||number<=0)return '';
+    const age=((now||Date.now())-Date.parse(table.checked_at))/864e5;
+    if(m._currentlyPlaying!==true&&!(age<=14))return '';
+    return `<a class="sfxShowtimes" target="_blank" rel="noopener noreferrer" href="https://eigaland.com/movie/${number}/booking">上映時間を見る（映画ランド）</a>`;
+  }
   function detailSection(m,db){
     const e=evidenceFor(m,db),rows=scoreMovie(m,db),best=pickBest(rows);
     const SHOW=['standard','imax','dolby_cinema','screenx','4dx','mx4d'];
@@ -364,7 +372,7 @@
     const links=all.filter(r=>r.released!==false).flatMap(r=>(r.sources||[]).filter(s=>/^https?:\/\//.test(String(s.url||''))).map(s=>[String(s.label||'').trim()||r.name+'の情報',s.url]))
       .filter(([,url])=>!seen.has(url)&&seen.add(url))
       .map(([name,url])=>`<a target="_blank" rel="noopener noreferrer" href="${escapeHtml(url)}">${escapeHtml(name)} ↗</a>`).join('');
-    return `<section class="section detailSection sfx" data-screening-section><h3>劇場で観るなら、どの上映方式？</h3>${releasePickHtml(release)}${grid(all.filter(r=>r.released!==false))}${group('公開未確認',all.filter(r=>r.released===false&&!r.unavailable))}${group('この方式での公開なし',all.filter(r=>r.released===false&&r.unavailable))}<p class="sfxNote">料金は割増の目安（2026年12月時点）</p><div class="sfxLinks">${links}<a href="experience.html">上映方式の違いを見る →</a></div></section>`;
+    return `<section class="section detailSection sfx" data-screening-section><h3>劇場で観るなら、どの上映方式？</h3>${showtimesHtml(m,db)}${releasePickHtml(release)}${grid(all.filter(r=>r.released!==false))}${group('公開未確認',all.filter(r=>r.released===false&&!r.unavailable))}${group('この方式での公開なし',all.filter(r=>r.released===false&&r.unavailable))}<p class="sfxNote">料金は割増の目安（2026年12月時点）</p><div class="sfxLinks">${links}<a href="experience.html">上映方式の違いを見る →</a></div></section>`;
   }
-  return {detailSection,ORDER,LABELS,stars,normTitle,evidenceFor,extractedTraits,scoreMovie,pickBest,unconfirmedNote,affinityHints,renderReason};
+  return {detailSection,showtimesHtml,ORDER,LABELS,stars,normTitle,evidenceFor,extractedTraits,scoreMovie,pickBest,unconfirmedNote,affinityHints,renderReason};
 });

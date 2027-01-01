@@ -2,7 +2,7 @@
 
 Usage: python scripts/build_world_boxoffice.py
 Writes data/world-boxoffice.json:
-  films   [TMDB number, Japanese title, year, poster, votes, score, English title, English poster, world gross in million dollars], highest gross first
+  films   [TMDB number, Japanese title, year, poster, votes, score, English title or 0 if it is the same, world gross in million dollars], highest gross first
   places  [Japanese name, English name, lat, lng, film numbers], the films made in that country, counted from 0
 The gross is the one TMDB gives for the whole world, in dollars of the time. TMDB has no gross per country, so a country stands for
 where a film was made, not where it earned. Countries and their middles: data/world-lands.json (Natural Earth, public domain).
@@ -11,20 +11,66 @@ import concurrent.futures
 import datetime
 import json
 import os
+import re
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
 from collections import Counter
 from pathlib import Path
 
 from adult_films import adult_films
-from build_world_films import title_of, tmdb
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'data/world-boxoffice.json'
+JA = re.compile('[ぁ-ゖァ-ヺ\u3400-\u9fff]')
+LATIN = re.compile(r'^[\x20-\x7e\u00a0-\u024f\u1e00-\u1eff\u2010-\u2030\u2150-\u218f]+$')
+lock, last = threading.Lock(), [0.0]
+
+
+def tmdb(path, key, **query):
+    url = f'https://api.themoviedb.org/3/{path}?' + urllib.parse.urlencode({'api_key': key, **query})
+    for attempt in range(6):
+        with lock:
+            wait = 0.03 - (time.monotonic() - last[0])
+            if wait > 0:
+                time.sleep(wait)
+            last[0] = time.monotonic()
+        try:
+            with urllib.request.urlopen(url, timeout=30) as response:
+                return json.load(response)
+        except urllib.error.HTTPError as error:
+            if error.code not in (429, 500, 502, 503, 504):
+                raise RuntimeError(f'TMDB answered {error.code} for {path}') from None
+            time.sleep(int(error.headers.get('Retry-After') or 2 ** attempt))
+        except (urllib.error.URLError, TimeoutError):
+            time.sleep(2 ** attempt)
+    raise RuntimeError(f'TMDB did not answer for {path}')
+
+
+def title_of(ja, en):
+    """A title a Japanese reader can read: the Japanese one, otherwise the English one; None for other scripts."""
+    title = (ja.get('title') or '').strip()
+    if JA.search(title) and ja.get('original_language') not in ('zh', 'cn') or JA.search(title) and title != ja.get('original_title'):
+        return title
+    english = ((en or {}).get('title') or '').strip()
+    return english if LATIN.match(english) else title if LATIN.match(title) else None
+
+
 FIRST, PAGES, WORLD_PAGES = 1970, 5, 10
 # Less than this is mostly a slip: a gross in millions typed as dollars, or a few screenings only.
 LEAST = 100_000
-# A gross far above what a film of that fame can have earned is a slip as well (a sum in won or rupees typed as dollars).
-def plausible(film):
-    return film['revenue'] <= 30_000_000 or film['revenue'] <= 400_000 * max(1, film['vote_count']) 
+# Films kept for each country and year, and for each country of all years.
+OF_YEAR, OF_ALL = 25, 100
+
+
+def plausible(film, today):
+    """A gross far above what a film of that fame can have earned is a slip (a sum in won or rupees typed as dollars). Few people outside China
+    vote for its films, and a film of the last months has few votes yet."""
+    fresh = film['release_date'] >= (today - datetime.timedelta(days=400)).isoformat()
+    each = 15_000_000 if film['original_language'] in ('zh', 'cn') else 2_500_000 if fresh else 900_000
+    return film['revenue'] <= 20_000_000 or film['revenue'] <= each * film['vote_count']
 
 
 # The country a language points to first, for films made by several countries together.
@@ -33,15 +79,16 @@ SPOKEN = {'ja': 'JP', 'ko': 'KR', 'zh': 'CN', 'cn': 'HK', 'fr': 'FR', 'de': 'DE'
 
 
 def home(film, known):
-    """One country per film: its own if there is only one, otherwise the one whose language is spoken in it. A British-American film
-    counts for Britain when a British company comes first among its makers."""
-    made = [code for code in film['origin_country'] if code in known]
-    if len(made) < 2:
-        return made[0] if made else None
-    if film['original_language'] == 'en':
-        first = next((c['origin_country'] for c in film['production_companies'] if c['origin_country'] in made), None)
-        return first or ('US' if 'US' in made else made[0])
+    """One country per film: its own if there is only one, otherwise the one whose language is spoken in it. A film in English that America
+    shares with others counts for the country most of its makers come from, for America when that is a draw."""
+    makers = [c['origin_country'] for c in film['production_companies'] if c['origin_country'] in known]
+    made = [code for code in film['origin_country'] if code in known] or list(dict.fromkeys(makers))
     spoken = SPOKEN.get(film['original_language'])
+    if len(made) < 2:
+        return made[0] if made else spoken
+    if film['original_language'] == 'en':
+        count = Counter(code for code in makers if code in made)
+        return max(made, key=lambda code: (count[code], code == 'US'))
     return spoken if spoken in made else made[0]
 
 
@@ -76,20 +123,30 @@ def main():
         title = title_of(film, english)
         if not title:
             continue
-        if not plausible(film):
+        if not plausible(film, today):
             dropped.append((film['revenue'], film['vote_count'], title, film['release_date'][:4], film['origin_country']))
             continue
         film['name'], film['en'] = title, english.get('title') or title
         kept.append(film)
     print('implausible', len(dropped), sorted(dropped, reverse=True)[:40])
     kept.sort(key=lambda film: (-film['revenue'], film['id']))
-    rows = [[f['id'], f['name'], f['release_date'][:4], f['poster_path'], f['vote_count'], round(f['vote_average'], 1), f['en'], f['poster_path'], round(f['revenue'] / 1e6, 1)] for f in kept]
-    places, homes = [], [home(f, {land[0] for land in lands}) for f in kept]
-    print('together', [(f['name'], homes[n], f['origin_country'], [c['origin_country'] for c in f['production_companies']][:4]) for n, f in enumerate(kept) if len(f['origin_country']) > 1][:45])
+    known = {land[0] for land in lands}
+    homes = {f['id']: home(f, known) for f in kept}
+    print('together', [(f['name'], homes[f['id']]) for f in kept if len(f['origin_country']) > 1][:60])
+    of_year, of_all, chosen = Counter(), Counter(), []
+    for f in kept:
+        land, year = homes[f['id']], f['release_date'][:4]
+        if of_all[land] < OF_ALL or of_year[land, year] < OF_YEAR:
+            chosen.append(f)
+        of_all[land] += 1
+        of_year[land, year] += 1
+    rows = [[f['id'], f['name'], int(f['release_date'][:4]), f['poster_path'], f['vote_count'], round(f['vote_average'], 1), f['en'] if f['en'] != f['name'] else 0, round(f['revenue'] / 1e6, 1)] for f in chosen]
+    places = []
     for code, ja, en, lat, lng in lands:
-        mine = [n for n, f in enumerate(kept) if homes[n] == code]
+        mine = [n for n, f in enumerate(chosen) if homes[f['id']] == code]
         if mine:
             places.append([ja, en, lat, lng, mine])
+            print(ja, len(mine), [(chosen[n]['name'], chosen[n]['release_date'][:4], rows[n][7]) for n in mine[:4]])
     if len(places) < 40 or len(rows) < 2000:
         raise SystemExit(f'only {len(places)} countries and {len(rows)} films, the old file stays')
     OUT.write_text(json.dumps({'generated_at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'source': 'TMDB', 'films': rows, 'places': places}, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')

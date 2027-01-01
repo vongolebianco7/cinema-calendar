@@ -43,23 +43,23 @@
       "count_field": "films"
     },
     {
-      "id": "world-films",
-      "category": "streaming",
+      "id": "world-boxoffice",
+      "category": "boxoffice",
       "status": "automated",
-      "dataset": "data/world-films/cinema.json",
+      "dataset": "data/world-boxoffice.json",
       "generated_at_field": "generated_at",
-      "max_age_hours": 72,
+      "max_age_hours": 336,
       "freshness_enforced": false,
-      "source": "TMDB discover; watch providers (JustWatch)",
-      "source_url": "https://developer.themoviedb.org/reference/discover-movie",
+      "source": "TMDB movie details (revenue)",
+      "source_url": "https://developer.themoviedb.org/reference/movie-details",
       "acquisition": "official API through TMDB; no scraping",
-      "coverage": "地球の「世界」に出す、国ごとの公開中（60日以内の公開）・配信中・製作国の作品。人気はTMDBの世界共通の数字で、国別の興行順位ではない。",
-      "workflow": ".github/workflows/build-world-films.yml",
-      "trigger": "毎日4時10分（日本時間）と手動",
+      "coverage": "地球の「興行収入」に出す、1970年以降の作品の世界全体での興行収入（米ドル、当時の金額）。作られた国ごとに置く。国別の興行収入ではない。",
+      "workflow": ".github/workflows/build-world-boxoffice.yml",
+      "trigger": "毎週月曜4時10分（日本時間）と手動",
       "ui_routes": [
         "movie-map.html"
       ],
-      "name": "世界の映画（国ごと）",
+      "name": "世界の興行収入（作られた国ごと）",
       "count_field": "films"
     },
     {

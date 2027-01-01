@@ -13,7 +13,7 @@ function topRated(root, film, count = 12) {
     Object.values(node).forEach(walk);
   };
   try { walk(JSON.parse(fs.readFileSync(path.join(root, 'data/rankings.json'), 'utf8')).rankings); } catch { return []; }
-  const weight = m => { const v = Number(m.votes) || 0, r = Number(m.score) || 0; return v / (v + 1000) * r + 1000 / (v + 1000) * 6.5; };
+  const weight = m => { const v = Number(m.votes) || 0, r = Number(m.score) || 0; return v / (v + 500) * r + 500 / (v + 500) * 6.5; };
   return [...found.values()].sort((a, b) => weight(b) - weight(a)).map(m => ({ id: m.id, ja: m.title, title: film(m.id).title, poster: film(m.id).poster })).filter(m => m.title && m.poster).slice(0, count);
 }
 

@@ -65,3 +65,38 @@ require('node:test')('foreign posters and names become readable, and a doubtful 
   assert.deepEqual([works[1].director, works[1].cast], ['Martin, Gudjencio', ['성훈', '선우']]);
   fs.rmSync(root, { recursive: true });
 });
+
+test('works in cinemas state the release date, the verdict and where the format is installed', () => {
+  const { works } = pages.collectWorks(path.join(__dirname, '..'));
+  const judged = works.filter(w => w.formats?.length);
+  assert.ok(judged.length > 0 && judged.every(w => w.nowPlaying));
+  for (const w of judged) {
+    const html = pages.renderPage(w);
+    assert.equal((html.match(/>おすすめ</g) || []).length, 1, w.title);
+    assert.ok(!/href="experience\.html/.test(html), 'links must work below /movie/<id>/');
+    assert.match(html, /公式サイトで確認してください/);
+  }
+});
+
+test('cinema links are never AEON addresses and only a cinema with its own page promises showtimes', () => {
+  const all = Object.values(pages.theatersByFormat(path.join(__dirname, '..'))).flat();
+  assert.ok(all.length > 50);
+  assert.ok(all.every(t => !/aeoncinema\.com/.test(t.url)) && all.every(t => t.prefecture));
+  const html = pages.renderPage({ ...work, current: true, nowPlaying: true, pick: 'IMAX', formats: [{ key: 'imax', label: 'IMAX', theaters: [{ name: 'A', prefecture: '東京都', url: 'https://a.example/', exact: false }] }] });
+  assert.doesNotMatch(html, /上映時間を公式で見る/); assert.match(html, /系列の公式サイトへ/);
+});
+
+test('works arriving this month name the service and date, and related links point at real pages', () => {
+  const { works } = pages.collectWorks(path.join(__dirname, '..')), ids = new Set(works.filter(pages.hasSubstance).map(w => w.id));
+  const current = works.filter(w => w.current);
+  for (const w of current) for (const [, list] of w.related) for (const other of list) assert.ok(other.id !== w.id);
+  for (const w of current.filter(pages.hasSubstance)) for (const [, list] of w.related) for (const other of list) assert.ok(ids.has(other.id), `${w.title} -> ${other.title}`);
+  const html = pages.renderPage({ ...work, current: true, arrivals: [{ service: 'Netflix', date: '2027-01-05', source: 'https://example.com/' }] });
+  assert.match(html, /<title>[^<]*どこで見れる？Netflixで配信/); assert.match(html, /2027年1月5日から/);
+});
+
+test('the year is when the film came out, not when it reached a streaming service', () => {
+  const { works } = pages.collectWorks(path.join(__dirname, '..')), yearOf = id => works.find(w => w.id === id)?.year;
+  assert.equal(yearOf('155') ?? '2008', '2008'); assert.equal(yearOf('49026') ?? '2012', '2012');
+  assert.ok(works.filter(w => w.arrivals?.length && Number(w.year) >= 2026).length < 20);
+});

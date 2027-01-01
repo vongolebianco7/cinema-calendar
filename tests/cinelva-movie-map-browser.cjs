@@ -87,6 +87,19 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
    assert.equal(await page.locator('.gTop .gSearchForm').isVisible(),true,'the search of the site is there as on every page');
    await page.setViewportSize({width:390,height:844});
   }
+  if(drawn){
+   // What stands stays while a finger moves the globe to and fro: a name that goes and comes back is a flicker.
+   await page.goto(base+'/movie-map.html?place='+encodeURIComponent('パリ'));await page.locator('.mapFilm').first().waitFor({timeout:60000});await page.locator('#sheetClose').click();await page.waitForTimeout(2500);
+   const back=await page.evaluate(async()=>{
+    const box=document.querySelector('#mapButtons'),gone=new Set(),back=[];
+    const watch=new MutationObserver(all=>{for(const m of all){for(const n of m.removedNodes)gone.add(n.ariaLabel);for(const n of m.addedNodes)if(gone.has(n.ariaLabel))back.push(n.ariaLabel)}});watch.observe(box,{childList:true});
+    const el=document.querySelector('#movieMap canvas.maplibregl-canvas'),r=el.getBoundingClientRect(),x=r.left+195,y=r.top+430;
+    const send=(type,cx,cy)=>{const t=new Touch({identifier:1,target:el,clientX:cx,clientY:cy}),on=type==='touchend'?[]:[t];el.dispatchEvent(new TouchEvent(type,{bubbles:true,cancelable:true,touches:on,targetTouches:on,changedTouches:[t]}))};
+    send('touchstart',x,y);for(let t0=performance.now(),q=0;q<1;){q=Math.min(1,(performance.now()-t0)/6000);send('touchmove',x+36*Math.sin(q*Math.PI*6),y+24*Math.sin(q*Math.PI*4));await new Promise(requestAnimationFrame)}
+    watch.disconnect();send('touchend',x,y);return back;
+   });
+   assert.ok(back.length<=1,'names do not flicker while the globe moves: '+back.join(', '));
+  }
   // On a short screen the suggestions reach over the strip: every one of them has to stay on top.
   await page.setViewportSize({width:390,height:600});await page.locator('#mapQuery').fill('パリ');await page.locator('#mapHits button').nth(5).waitFor();
   assert.ok(await page.locator('#mapHits').evaluate(list=>{const r=list.getBoundingClientRect();return list.contains(document.elementFromPoint(r.left+40,r.bottom-12))}),'suggestions lie above the list of films');

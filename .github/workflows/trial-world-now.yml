@@ -1,0 +1,15 @@
+name: Trial world now
+on:
+  push:
+    branches: [claude/trial-world-now]
+permissions:
+  contents: read
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/trial_world_now.py
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}

@@ -130,7 +130,7 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
    assert.equal(await page.locator('#mapSheet').isVisible(),false,'it stays closed while the globe turns');
    await page.locator('#mapQuery').fill('ローマの休日');await page.locator('#mapHits li:first-child button',{hasText:'ローマの休日'}).click();await page.locator('.sceneList button',{hasText:'ローマ'}).waitFor();assert.match(await page.locator('.sceneList').innerText(),/スペイン広場/);
   }
-  await page.reload();await page.locator('.sheetPlaces button',{hasText:'ローマ'}).waitFor({timeout:60000});
+  await page.reload();await page.locator('.sceneList button',{hasText:'ローマ'}).waitFor({timeout:60000});
   // The film's own page says where it is set and leads back here.
   await context.route(u=>u.pathname==='/api/movie-detail',r=>r.fulfill({json:{movie:{id:804,tmdbId:804,title:'ローマの休日',release_date:'1953-08-27'}},headers:{'access-control-allow-origin':'*'}}));
   const film=await context.newPage();await film.goto(base+'/search.html?id=804');const link=film.locator('.detailPlaces');await link.waitFor();

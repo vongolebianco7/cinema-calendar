@@ -865,6 +865,8 @@ const hand = handAt(s);
     const tags = id => { const names = services?.(id) || []; return names.length ? root.CinelvaServiceTags.list(names) : ''; };
     /* この街で起きること: one line for what happens there, beside the poster. In the list of a town its own; for a film one for every place. */
     let scenes = {};
+    // A slow connection does not hold the list up for them.
+    const readScenes = english ? Promise.resolve() : Promise.race([json('data/movie-map-scenes.json?v=20270101').then(d => { scenes = d.films; }).catch(() => { /* the map works without them */ }), new Promise(go => setTimeout(go, 2500))]);
     const sceneOf = (n, place) => scenes[films[n]?.[0]]?.[data.places[place]?.[0]];
     // In the order of the story; places without a line come last.
     const told = n => { const order = Object.keys(scenes[films[n][0]] || {}), rank = i => (order.indexOf(data.places[i][0]) + 1 || 99); return [...placesOf(n)].sort((a, b) => rank(a) - rank(b)); };
@@ -985,7 +987,7 @@ const hand = handAt(s);
       selected = index; state.place = index; stripKey = ''; queue(); neighbours(index);
       const own = state.kind !== 'all' || state.film !== null ? state.rows.find(r => r.index === index)?.films : null;
       // The strip keeps its height, so the camera can leave at once.
-      const early = move && map && !arriving && $('#mapFilms') && !$('#mapSheet').hidden, work = (own ? Promise.resolve(own) : loadPlace(index).then(all => all.filter(inEra))).then(sorted).then(async list => { await need(list.slice(0, PAGE)); return list; });
+      const early = move && map && !arriving && $('#mapFilms') && !$('#mapSheet').hidden, work = (own ? Promise.resolve(own) : loadPlace(index).then(all => all.filter(inEra))).then(sorted).then(async list => { await Promise.all([need(list.slice(0, PAGE)), readScenes]); return list; });
       if (early) { $('#sheetName').textContent = title; $('#sheetNote').textContent = works(state.rows.find(r => r.index === index)?.count ?? place[5]); $('#sheetNote').hidden = !!own; goTo(place); }
       const order = sort;
       if (!(await withFilms(title, work)) || state.place !== index || order !== sort) return;
@@ -996,7 +998,7 @@ const hand = handAt(s);
       if (state.film === null) remember('place', place[0]);
     }
     async function openFilm(n) {
-      if (!(await withFilms(T('読み込み中…'), need([n])))) return;
+      if (!(await withFilms(T('読み込み中…'), Promise.all([need([n]), readScenes])))) return;
       const film = films[n], spots = placesOf(n), name = nameOf(n);
       state.film = n; state.place = null; selected = null; stripKey = '';
       $('#mapQuery').value = name; $('#mapClear').hidden = false;
@@ -1135,7 +1137,6 @@ const hand = handAt(s);
       const ground = raise(); ground.catch(() => {});
       try { [data] = await Promise.all([json('data/movie-map.json?v=20261230films'), readCovers('first')]); } catch { say(T('地図を読み込めませんでした。通信を確認して、もう一度開いてください。')); return; }
       loadPart(0).catch(() => {});
-      if (!english) json('data/movie-map-scenes.json?v=20270101').then(d => { scenes = d.films; }).catch(() => { /* the map works without them */ });
       controls(); refresh(); say(T('読み込み中…'));
       try { map = await ground; } catch (error) { console.warn('Map unavailable:', error); say(''); listOnly(); arriving = false; openWanted(); servicesRead(); return; }
       refresh();

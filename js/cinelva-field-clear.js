@@ -15,7 +15,8 @@
     if (button.hidden === on) { button.hidden = !on; input.dataset.clear = on ? 'on' : ''; }
     if (!on) return;
     // Both are measured from the same ancestor, which the button is positioned against.
-    button.style.left = `${input.offsetLeft + input.offsetWidth - 40}px`; button.style.top = `${input.offsetTop}px`; button.style.height = `${input.offsetHeight}px`;
+    // While a screen turns the place may be out of date for a moment: never beyond the edge.
+    button.style.left = `min(${input.offsetLeft + input.offsetWidth - 40}px, calc(100% - 40px))`; button.style.top = `${input.offsetTop}px`; button.style.height = `${input.offsetHeight}px`;
   }
   function attach(input) {
     if (made.has(input) || !input.matches(FIELDS) || input.matches(SKIP) || !input.parentNode) return;

@@ -4,7 +4,7 @@
   const key = 'cinelva-theme-v1';
   const sourceHref = document.currentScript?.src ? new URL('../credits.html#data-status', document.currentScript.src).href : 'credits.html#data-status';
   const globalSearchHref = document.currentScript?.src ? new URL('cinelva-global-search.js?v=20270101-fold', document.currentScript.src).href : '';
-  const fieldClearHref = document.currentScript?.src ? new URL('cinelva-field-clear.js?v=20270101', document.currentScript.src).href : '';
+  const fieldClearHref = document.currentScript?.src ? new URL('cinelva-field-clear.js?v=20270101b', document.currentScript.src).href : '';
   const filmMediumHref = document.currentScript?.src ? new URL('cinelva-film-medium.js?v=20261204-director-features', document.currentScript.src).href : '';
   const feedbackHref = document.currentScript?.src ? new URL('../feedback.html', document.currentScript.src).href : 'feedback.html';
   const termsHref = document.currentScript?.src ? new URL('../terms.html', document.currentScript.src).href : 'terms.html';

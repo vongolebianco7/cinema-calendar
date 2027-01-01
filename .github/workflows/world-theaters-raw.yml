@@ -1,0 +1,45 @@
+name: World theaters raw extract
+on:
+  push:
+    branches: [claude/world-theaters-raw]
+    paths: ['.github/workflows/world-theaters-raw.yml']
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - run: pip install duckdb
+      - name: Pick the cinemas out of the published places file
+        run: |
+          python - <<'PY'
+          import duckdb, re, urllib.request, json, gzip
+          x = urllib.request.urlopen('https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/?list-type=2&prefix=release/&delimiter=/').read().decode()
+          release = sorted(re.findall(r'release/(\d{4}-\d\d-\d\d\.\d+)/', x))[-1]
+          print('release', release)
+          c = duckdb.connect(); c.execute("install httpfs; load httpfs; set s3_region='us-west-2'")
+          src = f"read_parquet('s3://overturemaps-us-west-2/release/{release}/theme=places/type=place/*')"
+          cols = c.execute(f"describe select * from {src}").fetchall()
+          for name, kind, *_ in cols: print(name, kind)
+          have = {n for n, *_ in cols}
+          kinds = [n for n in ('categories', 'basic_category', 'taxonomy') if n in have]
+          test = ' or '.join(f"regexp_matches(cast({n} as varchar), 'cinema|movie_theat|drive_in_theat|movie_house')" for n in kinds)
+          keep = [n for n in ('id', 'names', 'brand', 'confidence', 'websites', 'addresses', 'operating_status', 'sources', *kinds) if n in have]
+          rows = c.execute(f"select {', '.join(f'to_json({n})::varchar' for n in keep)}, (bbox.xmin+bbox.xmax)/2, (bbox.ymin+bbox.ymax)/2 from {src} where {test}").fetchall()
+          print('rows', len(rows))
+          with gzip.open('raw-theaters.jsonl.gz', 'wt') as f:
+              f.write(json.dumps({'release': release, 'fields': keep}) + '\n')
+              for r in rows:
+                  o = {n: json.loads(v) if v else None for n, v in zip(keep, r)}; o['lng'], o['lat'] = round(r[-2], 5), round(r[-1], 5)
+                  f.write(json.dumps(o, ensure_ascii=False) + '\n')
+          PY
+          ls -la raw-theaters.jsonl.gz
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add raw-theaters.jsonl.gz && git commit -qm 'Raw extract' && git push

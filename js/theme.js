@@ -3,7 +3,8 @@
   'use strict';
   const key = 'cinelva-theme-v1';
   const sourceHref = document.currentScript?.src ? new URL('../credits.html#data-status', document.currentScript.src).href : 'credits.html#data-status';
-  const globalSearchHref = document.currentScript?.src ? new URL('cinelva-global-search.js?v=20261228-android', document.currentScript.src).href : '';
+  const globalSearchHref = document.currentScript?.src ? new URL('cinelva-global-search.js?v=20270101-fold', document.currentScript.src).href : '';
+  const fieldClearHref = document.currentScript?.src ? new URL('cinelva-field-clear.js?v=20270101b', document.currentScript.src).href : '';
   const filmMediumHref = document.currentScript?.src ? new URL('cinelva-film-medium.js?v=20261204-director-features', document.currentScript.src).href : '';
   const feedbackHref = document.currentScript?.src ? new URL('../feedback.html', document.currentScript.src).href : 'feedback.html';
   const termsHref = document.currentScript?.src ? new URL('../terms.html', document.currentScript.src).href : 'terms.html';
@@ -94,6 +95,7 @@
   function mount() {
     mountLanguage();
     if (analyticsHref && !window.CinelvaAnalytics) { const analyticsScript=document.createElement('script'); analyticsScript.src=analyticsHref; document.head.appendChild(analyticsScript); }
+    if (fieldClearHref && document.querySelector('input')) { const clearScript = document.createElement('script'); clearScript.src = fieldClearHref; clearScript.async = false; document.head.appendChild(clearScript); }
     if (globalSearchHref && !window.CinelvaGlobalSearch && document.querySelector('.gSearchForm')) {
       if (!window.CinelvaFilmMedium) { const mediumScript=document.createElement('script');mediumScript.src=filmMediumHref;mediumScript.async=false;document.head.appendChild(mediumScript); }
       const searchScript = document.createElement('script');searchScript.src = globalSearchHref;searchScript.async = false;document.head.appendChild(searchScript);

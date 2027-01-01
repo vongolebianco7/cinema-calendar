@@ -30,5 +30,8 @@ const engine=require('playwright')[process.env.CINELVA_BROWSER||'chromium'];
  assert.equal(await page.locator('.modeTab.active').innerText(),'受賞作品');release();await page.locator('.awardTitle').first().waitFor();
  const film=JSON.parse(fs.readFileSync('data/awards.json')).catalog.find(m=>m.original_title==='Sinners');assert.ok((await page.locator('.awardTitle').allTextContents()).includes(film.title));
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors.filter(e=>!cutOff.test(e)),[]);
+ // On New Year's Day the year that has just ended stays in the list, before its final figures are published.
+ await page.clock.setSystemTime(new Date('2027-01-01T03:00:00Z'));await page.goto('http://cinelva.test/rankings.html?axis=boxoffice&boxYear=2026');await page.locator('[data-box-film]').first().waitFor();
+ const years=await page.locator('[data-rank-pick="boxEra"] option').allInnerTexts();assert.ok(years.includes('2026年')&&!years.some(y=>y.startsWith('2027')),years.join());
  console.log('PASS Japan2026 official partial coverage, worldUSD primary-year, sorting, return and390px');
  }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

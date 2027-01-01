@@ -108,7 +108,6 @@ html body .mapList[hidden]:not(#_){display:none}
 
 /* ---- 余計なものを置かない ----
    検索はこの画面に1つだけ。ふだんは丸いボタンで、押すと入力欄に広がる */
-html body.mapPage .gTop .gSearchForm:not(#_){display:none!important}
 .mapPage .gNav>.gBrand{margin-right:auto}
 .mapTop{right:var(--gutter,16px);max-width:none;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:8px}
 .mapKinds{grid-column:1;grid-row:1}
@@ -189,3 +188,8 @@ html body .eraList button[aria-pressed="true"]:not(#_){background:var(--text)!im
 html body .mapKinds button:not(#_),html body .mapKinds button[aria-pressed="true"]:not(#_),html body .isFar .mapKinds button[aria-pressed="true"]:not(#_){border:4px solid transparent!important;background-clip:padding-box!important}
 html body .mapKinds button[aria-pressed="true"]:not(#_),html body .isFar .mapKinds button[aria-pressed="true"]:not(#_){background-color:var(--text)!important;color:var(--bg)!important}
 html body .hasEra .mapEra>button:not(#_){background:var(--text)!important;color:var(--bg)!important}
+/* 一覧は角を丸めた面。上の端のつまみが、下へ引いて隠せることを示す */
+.mapPage:not(.noMap) .mapSheet{padding-top:16px;border-radius:16px 16px 0 0;background:var(--bg);box-shadow:0 -4px 16px rgba(4,12,24,.16);pointer-events:auto}
+.mapPage:not(.noMap) .mapSheet::before{content:"";top:0;left:0;right:0;width:auto;height:24px;margin:0;border-radius:0;background:linear-gradient(var(--muted),var(--muted)) center 8px/40px 4px no-repeat;cursor:pointer}
+@media (prefers-reduced-motion:no-preference){.mapSheet.hint{animation:pullHint .9s ease-in-out .5s}}
+@keyframes pullHint{35%{transform:translateY(20px)}70%{transform:none}85%{transform:translateY(8px)}}

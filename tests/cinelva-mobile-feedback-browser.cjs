@@ -85,6 +85,10 @@ const {assertTextContrast}=require('./helpers/text-contrast.cjs');
       assert.ok(!(await cards.first().evaluate(el=>getComputedStyle(el).backgroundImage)).includes('gradient'),'rating bar has no split background');
      }
     }
+    /* Any text field can be emptied with the × at its right end. */
+    const field=page.locator('header .gSearch').first();await field.fill('ゴジラ');
+    const clear=field.locator('xpath=following-sibling::*[1]');await clear.waitFor();assert.equal(await clear.getAttribute('aria-label'),'入力を消す',route+' clear button');
+    await clear.click();assert.equal(await field.inputValue(),'',route+' field emptied');assert.equal(await clear.isVisible(),false);await page.evaluate(()=>document.activeElement.blur());
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),route+' no overflow');
     await page.screenshot({path:`artifacts/reported-audit/mobile-feedback/${engine}-${theme}-${width}-${route.replace(/\W/g,'_')}.png`,fullPage:route==='my-best10.html'});
    }

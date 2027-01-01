@@ -126,7 +126,7 @@ module.exports = {
       ["'「'+film.title+'」を'+(i+1)+'位に入れました（「'+old.title+'」と入れ替え）。'", "'Added “'+film.title+'” at #'+(i+1)+', replacing “'+old.title+'”.'"], ['やめる', 'Cancel'],
       ["(r>=0?'（'+(r+1)+'位・タップで外す）':'（タップで追加）')", "(r>=0?' (#'+(r+1)+', tap to remove)':' (tap to add)')"], ["'、MY評価'+score", "', my rating '+score"], ["n+'/10 選択中'", "n+'/10 picked'"],
       ['該当する作品がありません。上の検索から探せます。', 'No matches here. Try the title search below.'], ['たたむ', 'Collapse'], ['一覧を広げる', 'Show as grid'], ['読み込み中…', 'Loading…'], ['作品一覧を読み込めませんでした。下の検索から追加できます。', 'Could not load the list. You can still add movies by title below.'],
-      ["new Option(y+'年',String(y))", 'new Option(String(y),String(y))'], ['norm(f.original_title).includes(q)', 'norm(f.original_title).includes(q)||norm(f.ja?.title).includes(q)'],
+      ["new Option(y+'年',String(y))", 'new Option(String(y),String(y))'], ['[f.title,f.original_title,f.director]', '[f.title,f.original_title,f.director,f.ja?.title]'],
     ],
     'js/best10-rank-editor.js': [["'「'+moved.title+'」を'+(to+1)+'位に移動しました。'", MOVED]],
     'js/best10-poster-pick.js': [

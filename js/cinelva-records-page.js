@@ -122,9 +122,11 @@
     $('summaryBreakdownFilms')?.remove?.();
     const all=recordMovies().map(enriched);
     const years=[...new Set(all.map(r=>dateOf(r).slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort((a,b)=>Number(b)-Number(a));
-    const previous=selector.dataset.initialized==='true'?selector.value:String(currentYear); selector.dataset.initialized='true';
+    // Early in a new year there may be no viewing yet: open on the newest year that has one, until a year is chosen by hand.
+    const initialYear=years.includes(String(currentYear))?String(currentYear):years[0]||String(currentYear);
+    const previous=selector.dataset.chosen==='true'?selector.value:initialYear;
     selector.innerHTML='<option value="all">オールタイム</option>'+[...new Set([String(currentYear),...years])].sort((a,b)=>Number(b)-Number(a)).map(y=>'<option value="'+y+'">'+y+'年</option>').join('');
-    selector.value=previous&&[...selector.options].some(o=>o.value===previous)?previous:String(currentYear);
+    selector.value=previous&&[...selector.options].some(o=>o.value===previous)?previous:initialYear;
     const period=selector.value, filtered=period==='all'?all:all.filter(r=>dateOf(r).slice(0,4)===period);
     const selectedYear=period==='all'?currentYear:Number(period);
     if(state.year!==selectedYear)state.year=selectedYear;
@@ -432,7 +434,7 @@
     dialog.showModal();
   }
   const timesOf = record => Number(record.watchCount) || 1; // Records from before the count existed were seen once.
-  const normalizeRecordSearch = value => String(value || '').normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
+  const normalizeRecordSearch = value => (globalThis.CinelvaSearchRank?.fold||(v=>String(v||'').normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu,'')))(value);
   /* Films recorded without a score (for example from My Best 10) stay findable until they are rated. */
   const isUnrated = record => ratingValues([record]).length === 0;
   let unratedOnly = globalThis.location?.search?.includes('filter=unrated') === true;
@@ -575,7 +577,7 @@
     $('monthPrev').hidden=true;$('monthNext').hidden=true;
     renderYearHeatmap();
   }
-  function syncCalendarYear(){const period=$('csPeriod');if(period){const year=String(state.year);if(![...period.options].some(option=>option.value===year))period.add(new Option(year+'年',year));period.value=year;renderCinemaSummary();}renderYearHeatmap();}
+  function syncCalendarYear(){const period=$('csPeriod');if(period){const year=String(state.year);if(![...period.options].some(option=>option.value===year))period.add(new Option(year+'年',year));period.value=year;period.dataset.chosen='true';renderCinemaSummary();}renderYearHeatmap();}
   function renderAllTimeYears() {
     const totals=new Map(),months=new Map();
     for(const record of recordMovies()){
@@ -1301,7 +1303,7 @@
     const token=++state.searchToken, box=$('movieResults'); if(!query.trim()){box.replaceChildren();return;} box.innerHTML='<p class="hint">検索中…</p>';
     let rows=[];
     try { const response=await fetch(`https://cinelva-api.vongole-bianco-7.workers.dev/api/movies?q=${encodeURIComponent(query)}&limit=100`,{signal:AbortSignal.timeout(15000)}); if(response.ok){const data=await response.json();rows=[...(data.movies||[]),...(data.external||[])];} } catch (_) { /* Local catalog fallback follows. */ }
-    if(!rows.length) { const norm=value=>String(value||'').normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}]+/gu,''); const needle=norm(query); rows=state.movies.filter(movie=>[movie.title,movie.original_title,...(movie.aliases||[])].some(value=>norm(value).includes(needle))).slice(0,100); }
+    if(!rows.length) { const norm=normalizeRecordSearch, needle=norm(query); rows=state.movies.filter(movie=>[movie.title,movie.original_title,...(movie.aliases||[])].some(value=>norm(value).includes(needle))).slice(0,100); }
     if(token!==state.searchToken)return;
     const seen=new Set(); rows=rows.filter(movie=>{const id=String(movie.id||movie.tmdbId||'');if(!id||seen.has(id))return false;seen.add(id);return true;});
     if(globalThis.CinelvaSearchRank){await globalThis.CinelvaSearchRank.load();if(token!==state.searchToken)return;rows=globalThis.CinelvaSearchRank.sort(rows,query);}
@@ -1345,7 +1347,7 @@
     $('rating').oninput=()=>{$('ratingOut').value=Number($('rating').value).toFixed(1);};
     $('movieQuery').oninput=event=>searchMovies(event.target.value);
     $('movieResults').onclick=event=>{const button=event.target.closest('[data-choose-movie]');if(button)chooseMovie(button.dataset.chooseMovie);};
-    $('csPeriod').onchange=()=>{renderCinemaSummary();renderYearHeatmap();};
+    $('csPeriod').onchange=()=>{$('csPeriod').dataset.chosen='true';renderCinemaSummary();renderYearHeatmap();};
     $('recordSearch').oninput=renderList; $('recordSort').onchange=renderList; $('recordYear').onchange=renderList; $('worldYear').onchange=drawWorld; $('worldGenre').onchange=drawWorld; $('worldCountry').onchange=drawWorld;
     $('exportRecords').onclick=exportRecords; $('importRecords').onclick=()=>$('importFile').click(); $('importFile').onchange=event=>{const file=event.target.files?.[0];event.target.value='';importRecords(file);};
     $('monthPrev').onclick=()=>{state.month--;if(state.month<0){state.month=11;state.year--;}renderCalendar();}; $('monthNext').onclick=()=>{state.month++;if(state.month>11){state.month=0;state.year++;}renderCalendar();};

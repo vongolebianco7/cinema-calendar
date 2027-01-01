@@ -109,6 +109,8 @@ on:
       - '!data/theaters_osm.json'
       - '!data/theatrical.json'
       - '!data/tv.json'
+      - '!data/us/availability.json'
+      - '!data/us/listings.json'
       - '!data/rankings/*.json'
   workflow_dispatch:
 

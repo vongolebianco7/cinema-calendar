@@ -32,7 +32,7 @@ JA = re.compile('[ぁ-ゖァ-ヺ\u3400-\u9fff]')
 LATIN = re.compile(r'^[\x20-\x7e\u00a0-\u024f\u2010-\u2030\u2150-\u218f]+$')
 KANA = re.compile('[ぁ-ゖァ-ヺ]')
 POSTER = re.compile(r'(/[A-Za-z0-9_-]+\.(?:jpg|png|webp))$')
-SKIP_FILES = {'en-catalog.json', 'best10-en.json', 'tv.json', 'movie-map.json', 'movie-map-extra.json', 'movie-map-ids.json', 'movie-map-covers.json', 'movie-map-services.json', 'movie-map-ja.json', 'movie-map-en.json', 'movie-map-order.json', 'movie-map-mentions.json', 'movie-map-adult.json'}
+SKIP_FILES = {'en-catalog.json', 'en-crew.json', 'best10-en.json', 'tv.json', 'movie-map.json', 'movie-map-extra.json', 'movie-map-ids.json', 'movie-map-covers.json', 'movie-map-services.json', 'movie-map-ja.json', 'movie-map-en.json', 'movie-map-order.json', 'movie-map-mentions.json', 'movie-map-adult.json'}
 # The films are stored by popularity in files of this many, so a visitor loads only what is on screen.
 PART = 250  # films in one file
 TITLES = 8000  # titles in one file of the search

@@ -47,6 +47,7 @@ jobs:
         run: |
           python scripts/build_best10_en.py ${{ inputs.refresh && '--refresh' || '' }}
           python scripts/build_en_catalog.py ${{ inputs.refresh && '--refresh' || '' }}
+          python scripts/build_en_crew.py ${{ inputs.refresh && '--refresh' || '' }}
       - name: Collect readable names of directors and cast
         if: ${{ !inputs.map_only }}
         run: node scripts/build-person-names.cjs
@@ -58,7 +59,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/movie-map-en.json data/best10-en.json data/en-catalog.json data/ja-titles.json data/poster-swaps.json data/person-names.json
+          git add data/movie-map-en.json data/best10-en.json data/en-catalog.json data/en-crew.json data/ja-titles.json data/poster-swaps.json data/person-names.json
           if git diff --cached --quiet; then echo 'No change'; exit 0; fi
           git commit -m 'Refresh English and Japanese film titles'
           for attempt in 1 2 3 4 5; do

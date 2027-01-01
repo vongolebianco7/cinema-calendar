@@ -17,8 +17,8 @@ const PATCHES = {
   'cinelva-search-rank.js': [['const titles=m=>[m.title,', 'const titles=m=>[EN(m.title||m.name),m.title,']],
   'movie-grid-sort.js': [['return {title,year', 'return {title:EN(title),year']],
   /* The listings are for Japan; readers abroad need to know before they plan around them. */
-  'index.html': [['<h1>映画カレンダー</h1>', '<style>/* English labels are longer: two lines instead of a cut word. */html body .heroAction{white-space:normal!important}</style><h1>映画カレンダー</h1><p class="jpOnly">Release dates, streaming and TV listings are for Japan.</p>']],
-  'discover.html': [['<h1>映画作品を探す</h1>', '<h1>映画作品を探す</h1><p class="jpOnly">Cinema and streaming availability is for Japan.</p>']],
+  'index.html': [['<h1>映画カレンダー</h1>', '<style>/* English labels are longer: two lines instead of a cut word. */html body .heroAction{white-space:normal!important}</style><h1>映画カレンダー</h1><div class="jpOnly enFor">Cinema and streaming dates for <span data-region-choice></span><span>TV listings are for Japan.</span></div>']],
+  'discover.html': [['<h1>映画作品を探す</h1>', '<h1>映画作品を探す</h1><div class="jpOnly enFor">Cinemas and streaming for <span data-region-choice></span></div>']],
   /* The original title beside the English one only when they differ. */
   'experience.html': [['normalizeSearchText(original)!==normalizeSearchText(title)', 'normalizeSearchText(EN(original))!==normalizeSearchText(EN(title))']],
   'events.html': [['<h1>上映イベント</h1>', '<h1>上映イベント（日本）</h1>']],
@@ -27,12 +27,31 @@ const PATCHES = {
     ["const place=([t.prefecture,t.municipality,t.address].filter(Boolean).join(' ')", `const city=[t.municipality,t.address].map(x=>String(x||'').replace(/^(?:〒?[\\d-]+\\s*)?(?:北海道|東京都|京都府|大阪府|[^\\s\\d]{2,3}県)?\\s*/,'').match(/^(?:[^\\d\\s]{1,5}?市|[^\\d\\s]{1,4}?区|[^\\d\\s]{1,7}?[町村])/)).find(Boolean);const place=([t.prefecture,city?city[0]:t.municipality&&!/\\d/.test(t.municipality)?t.municipality:''].filter(Boolean).join(' ')`],
     ['<h1>映画館を探す</h1>', '<h1>映画館を探す</h1><p class="jpOnly">This page covers cinemas in Japan only. Prices are in Japanese yen.</p>']],
 };
+/* Services of the United States, where the pages list those of Japan. CinelvaRegion is set by js/cinelva-en.js. */
+const US_SERVICES = ['Netflix', 'Prime Video', 'Disney+', 'HBO Max', 'Hulu', 'Apple TV+', 'Peacock', 'Paramount+'];
+const US_MORE = '"HBO Max":["HBO Max","hbo"],"Peacock":["Peacock","peacock"],"Paramount+":["Paramount+","paramount"],"Apple TV+":["Apple TV+","appletv"]';
+const IN_US = 'window.CinelvaRegion==="US"';
+const US_PATCHES = {
+  'rankings.html': [["((m.date||m.year)?'日本公開 '", "(m.us?'Released '+m.year:(m.date||m.year)?'日本公開 '"]],
+  'index.html': [["const serviceTags=[...cardGroup.services,...svcExtra]", "const serviceTags=[...cardGroup.services,...svcExtra].filter((n,i,all)=>n!=='Digital release'||all.length===1)"],
+    ['const STREAMING_SERVICES=[', `const STREAMING_SERVICES=${IN_US}?${JSON.stringify(US_SERVICES)}:[`],
+    ['"Netflix":"#b51f1f","Prime Video":"#2385c7",', '"HBO Max":"#5a3fc0","Peacock":"#b98a1d","Paramount+":"#1f62d0","Digital release":"#7d8796","Netflix":"#b51f1f","Prime Video":"#2385c7",']],
+  'discover.html': [['const SHELF_SERVICES=[', `const SHELF_SERVICES=${IN_US}?[["Netflix","netflix",/^Netflix/],["Prime","prime",/^Prime Video$/],["HBO Max","hbo",/^HBO Max$/],["Hulu","hulu",/^Hulu$/],["Disney+","disney",/^Disney\\+$/]]:[`],
+    ["dateLabel=date?(", "dateLabel=date&&m.us_release?'US release '+date.replaceAll('-','/'):date?("]],
+  'cinelva-watch-now.js': [['const TARGETS=[', `const TARGETS=${IN_US}?${JSON.stringify([...US_SERVICES, 'Starz', 'MUBI', 'Criterion Channel', 'Tubi', 'Pluto TV', 'The Roku Channel'])}:[`],
+    ['aliases[target](name)', `(${IN_US}?name===target:aliases[target](name))`], ['const MAIN_CHIPS={', `const MAIN_CHIPS={${US_MORE},`]],
+  'cinelva-service-tags.js': [['const MAIN={', `const MAIN={${US_MORE},`], ['.svcTag.netflix{', '.svcTag.hbo{background:#5a3fc0}.svcTag.peacock{background:#8a6410}.svcTag.paramount{background:#1f62d0}.svcTag.appletv{background:#3a3a3c}.svcTag.netflix{']],
+  'cinelva-now-playing.js': [["data.region!=='JP'", "!['JP','US'].includes(data.region)"]],
+  'cinelva-quick-rate.js': [["const streamingOptions=['Netflix',", "const streamingOptions=['HBO Max','Peacock','Paramount+','Netflix',"]],
+  'search.html': [['<h3>視聴可能なサービス</h3>', `<h3>'+(${IN_US}?"Where to watch in the United States":"Where to watch in Japan")+'</h3>`], ['function movieDateLabel(m){', 'function movieDateLabel(m){if(m.us_release)return m.us_release===1?"US release date":m.us_release;'],
+    [",query=encodeURIComponent(title);", ",query=encodeURIComponent(EN(title));"], ["const providers={", `const providers=${IN_US}?{'Netflix':['https://www.netflix.com/search?q=',true],'Prime Video':['https://www.amazon.com/s?i=instant-video&k=',true],'Amazon Video':['https://www.amazon.com/s?i=instant-video&k=',true],'Disney+':['https://www.disneyplus.com/',false],'HBO Max':['https://www.hbomax.com/',false],'Hulu':['https://www.hulu.com/search?q=',true],'Apple TV+':['https://tv.apple.com/us/search?term=',true],'Apple TV Store':['https://tv.apple.com/us/search?term=',true],'Peacock':['https://www.peacocktv.com/',false],'Paramount+':['https://www.paramountplus.com/',false],'YouTube':['https://www.youtube.com/results?search_query=',true],'Tubi':['https://tubitv.com/search/',true]}:{`]],
+};
 const HELPER = 'window.CinelvaEn.translate';
 /* EN(…) in a patch stands for the English wording; title order follows the English titles too. */
 /* A patch that no longer fits is skipped, so a change to a Japanese page can never stop its release; the test reports it. */
 const staleParts = new Set();
 const patch = (file, text) => {
-  for (const [from, to] of PATCHES[file] || []) { if (!text.includes(from)) { staleParts.add(`${file}: ${from}`); continue; } text = text.split(from).join(to); }
+  for (const [from, to] of [...(PATCHES[file] || []), ...(US_PATCHES[file] || [])]) { if (!text.includes(from)) { staleParts.add(`${file}: ${from}`); continue; } text = text.split(from).join(to); }
   return text.replace(/\ba\.title\.localeCompare\(b\.title(?:,\s*["']ja["'])?\)/g, `EN(a.title).localeCompare(EN(b.title),"en")`).replace(/\bEN\((?=[^)])/g, `${HELPER}(`);
 };
 const readJson = (root, name, fallback) => { try { return JSON.parse(fs.readFileSync(path.join(root, name), 'utf8')); } catch { return fallback; } };
@@ -99,7 +118,7 @@ function renderPage(file, html, t, changedScripts) {
   html = html.replace(/(<meta property="og:url" content=")[^"]*"/, `$1${ORIGIN}${en}"`);
   html = shareCard(name, html, en);
   const head = `<link rel="canonical" href="${ORIGIN}${en}"><link rel="alternate" hreflang="ja" href="${ORIGIN}${url}"><link rel="alternate" hreflang="en" href="${ORIGIN}${en}">`
-    + '<script src="/en/js/cinelva-en-dict.js"></script><script src="/js/cinelva-en.js?v=20270101-field"></script>';
+    + '<script src="/en/js/cinelva-en-dict.js"></script><script src="/js/cinelva-en.js?v=20270101-us4"></script>';
   // Before every other script, so nothing is drawn untranslated.
   const at = html.search(/<script\b(?![^>]*ld\+json)/);
   const headEnd = html.search(/<\/head>/i), spot = at >= 0 && (headEnd < 0 || at < headEnd) ? at : headEnd;
@@ -138,7 +157,7 @@ function collectNames(root) {
   };
   const MAIN = ['movies', 'theatrical', 'now_playing', 'streaming', 'streaming-official-current', 'tv', 'special_screenings', 'revival_screenings', 'outdoor-events', 'events', 'discover-catalog', 'boxoffice-current'];
   const dir = path.join(root, 'data');
-  const files = fs.readdirSync(dir, { recursive: true }).map(String).filter(f => f.endsWith('.json') && !/^(best10-en|en-catalog)\.json$/.test(f)).sort();
+  const files = fs.readdirSync(dir, { recursive: true }).map(String).filter(f => f.endsWith('.json') && !/^(best10-en|en-catalog|en-crew)\.json$/.test(f)).sort();
   for (const f of files) { const data = readJson(dir, f, null); walk(data, MAIN.includes(f.replace(/\.json$/, ''))); }
   /* Well-known films open the rankings and the lists of films to watch: their titles load first too. */
   const famous = node => { if (Array.isArray(node)) node.forEach(famous); else if (node && typeof node === 'object') { if (typeof node.title === 'string' && JA.test(node.title) && Number(node.votes) >= 8000) core.add(node.title.replace(/\s+/g, ' ').trim()); else Object.values(node).forEach(famous); } };
@@ -222,11 +241,13 @@ write('js/' + f, text.replace(/(["'`])\.\.\/(data|assets|js)\//g, '$1/$2/')); ch
   write('data/ranking-posters.json', JSON.stringify(pairs(p => ranked.has(p) && !names.mainPosters.has(p))));
   const parts = Array.from({ length: 64 }, () => ({})); for (const [ja, en] of names.posters) parts[ja.charCodeAt(1) * 31 + ja.charCodeAt(2) & 63][ja.slice(1, 9)] = en.slice(1);
   parts.forEach((part, i) => write(`data/posters/${i}.json`, JSON.stringify(part)));
+  /* c, d and w: cast, directors and other crew as [person, name]; u: the day the film opened in the United States. */
+  const crew = readJson(root, 'data/en-crew.json', {}), crewOf = id => (crew.films?.[id] || []).slice(1).filter(p => crew.people[p]).map(p => [p, crew.people[p]]);
   const shards = Array.from({ length: 64 }, () => ({}));
-  for (const [id, f] of Object.entries(names.catalog)) if (f.overview || f.cast) shards[Number(id) % 64][id] = { t: f.title || '', ...(f.poster ? { p: f.poster } : {}), ...(f.overview ? { o: f.overview } : {}), ...(f.directors ? { d: f.directors } : {}), ...(f.cast ? { c: f.cast } : {}) };
+  for (const [id, f] of Object.entries(names.catalog)) if (f.overview || f.cast) shards[Number(id) % 64][id] = { ...(crew.films?.[id]?.[0] ? { u: crew.films[id][0] } : {}), ...(crewOf(id).length ? { w: crewOf(id) } : {}), t: f.title || '', ...(f.poster ? { p: f.poster } : {}), ...(f.overview ? { o: f.overview } : {}), ...(f.directors ? { d: f.directors } : {}), ...(f.cast ? { c: f.cast } : {}) };
   shards.forEach((s, i) => write(`data/film/${i}.json`, JSON.stringify(s)));
   writeMapTitles(root, write, names);
   return { pages: pages.length, missing, names: all.size, translate: engine.translate, html: h => translateHtml(h, engine.translate, changed), film: id => names.catalog[id] || names.best10[id] || {} };
 }
-const stalePatches = root => { staleParts.clear(); for (const f of Object.keys(PATCHES)) patch(f, fs.readFileSync(path.join(root, f.endsWith('.html') ? f : 'js/' + f), 'utf8').replace(/(["'`])(data|assets|js)\/(?=[\w$-])/g, '$1/$2/')); return [...staleParts]; };
+const stalePatches = root => { staleParts.clear(); for (const f of new Set([...Object.keys(PATCHES), ...Object.keys(US_PATCHES)])) patch(f, fs.readFileSync(path.join(root, f.endsWith('.html') ? f : 'js/' + f), 'utf8').replace(/(["'`])(data|assets|js)\/(?=[\w$-])/g, '$1/$2/')); return [...staleParts]; };
 module.exports = { stalePatches, writeEnglishPages, writeMapTitles, translateHtml, renderPage, pageFiles, cleanName, dictionary, collectNames };

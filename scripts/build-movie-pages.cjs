@@ -291,11 +291,19 @@ ${places.length ? `<ul><li>舞台：<a href="/movie-map?film=${work.id}">${esc(p
 
 /* English version of a work page, for films with an English title (from TMDB, or our own wording in i18n/en-names.json). */
 const OTHER_SCRIPT_JA = /[ぁ-んァ-ヶ一-龥]/;
-function renderEnglishPage(work, english) {
+/* US services and US opening day by film number; the English pages are for the United States. */
+function usFacts(root) {
+  const watch = readJson(root, 'us/availability.json'), crew = readJson(root, 'en-crew.json')?.films || {};
+  if (!watch?.movies) return null;
+  return id => { const row = watch.movies[id]; const of = kind => (row?.[watch.kinds.indexOf(kind) + 1] || []).map(n => watch.names[n]); return { flatrate: of('flatrate'), rent: of('rent'), checkedAt: row ? row[0].slice(0, 10) : '', opened: crew[id]?.[0] || '' }; };
+}
+const usDay = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+function renderEnglishPage(work, english, us = null) {
   const known = english.film(work.id), name = known.title || english.translate(work.title || ''); if (!name || OTHER_SCRIPT_JA.test(name)) return '';
-  const film = { ...known, title: name };
-  const html = renderPage({ ...work, current: false, showtimes: null, formats: null, arrivals: null, screeningHtml: '', places: (work.places || []).map(([, name]) => [name]), title: film.title, originalTitle: '', director: (film.directors || []).map(d => d[1]).join(', ') || english.translate(work.director), cast: (film.cast || []).slice(0, 4).map(c => c[1]).concat(film.cast ? [] : work.cast.map(english.translate)) });
-  return english.html(html).replace('<li>舞台：<a', '<li>Set in: <a')
+  const film = { ...known, title: name }, here = us && us(work.id);
+  const html = renderPage({ ...work, ...(here ? { flatrate: here.flatrate, rent: here.rent, checkedAt: here.checkedAt } : {}), current: false, formats: null, arrivals: null, screeningHtml: '', places: (work.places || []).map(([, name]) => [name]), title: film.title, originalTitle: '', director: (film.directors || []).map(d => d[1]).join(', ') || english.translate(work.director), cast: (film.cast || []).slice(0, 4).map(c => c[1]).concat(film.cast ? [] : work.cast.map(english.translate)) });
+  const out = english.html(html);
+  return (here ? out.replace(/(<meta [^>]*content="Where to watch [^"]*?) in Japan, with/g, '$1 in the United States, with').replace('Availability in Japan checked', 'Availability in the United States checked').replace('<li>Runtime:', m => (here.opened ? `<li>US release: ${usDay(here.opened)}</li>` : '') + m) : out).replace('<li>舞台：<a', '<li>Set in: <a')
     /* A name whose reading is not confirmed stays in Japanese; the words around it do not. */
     .replace(/>(監督|出演)：([^<]+)</g, (_, label, names) => `>${label === '監督' ? 'Director' : 'Cast'}: ${names.split('、').map(english.translate).join(', ')}<`).replace(/(https:\/\/cinelva\.app|href=")\/(movie\/|movie-map|search|experience|discover|credits)/g, '$1/en/$2').replace('href="/"', 'href="/en/"').replace(/href="\/"/g, 'href="/en/"')
     .replace('<link rel="canonical"', `<link rel="alternate" hreflang="ja" href="${ORIGIN}/movie/${work.id}/"><link rel="canonical"`).replace('<html lang="ja"', '<html lang="en"');
@@ -310,6 +318,7 @@ function renderSitemap(works, lastmod, extra = []) {
 const ROBOTS = `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`;
 
 function writeMoviePages(root, output, english = null) {
+  const us = english ? usFacts(root) : null;
   const { works: all, generatedAt } = collectWorks(root);
   const works = all.filter(hasSubstance).sort((a, b) => Number(a.id) - Number(b.id));
   const extra = english ? STATIC_ROUTES.filter(r => !r.startsWith('/en')).map(r => (r === '/my-best10' ? '' : `/en${r}`)).filter(Boolean) : [];
@@ -317,7 +326,7 @@ function writeMoviePages(root, output, english = null) {
     const dir = path.join(output, 'movie', work.id);
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'index.html'), renderPage(work));
-    let page = ''; try { page = english ? renderEnglishPage(work, english) : ''; } catch (error) { console.error('English work page skipped:', work.id, error.message); }
+    let page = ''; try { page = english ? renderEnglishPage(work, english, us) : ''; } catch (error) { console.error('English work page skipped:', work.id, error.message); }
     if (page) { const to = path.join(output, 'en', 'movie', work.id); fs.mkdirSync(to, { recursive: true }); fs.writeFileSync(path.join(to, 'index.html'), page); extra.push(`/en/movie/${work.id}/`); }
   }
   fs.writeFileSync(path.join(output, 'sitemap.xml'), renderSitemap(works, generatedAt, extra));

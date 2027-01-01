@@ -2,8 +2,8 @@
   "generated_at": "2026-12-05",
   "note": "Partial television schedule coverage: curated records plus anime-related movie broadcasts from a public feed. This is not a nationwide all-channel listing; schedules may change and source links are retained per item.",
   "automation_source": "syoboi_calendar",
-  "automation_generated_at": "2027-01-01T11:43:32.167297Z",
-  "automation_checked_at": "2027-01-01T11:43:32.184342Z",
+  "automation_generated_at": "2027-01-01T12:21:02.623560Z",
+  "automation_checked_at": "2027-01-01T12:21:02.651651Z",
   "automated_movies": [
     {
       "title": "かぐや様は告らせたい-ファーストキッスは終わらない-",
@@ -231,6 +231,28 @@
       "tmdb": "https://www.themoviedb.org/movie/26662",
       "poster": "https://image.tmdb.org/t/p/w342/bXSNTMhWnhpOyOUUMe66u5aMtvM.jpg",
       "runtime": 107
+    },
+    {
+      "title": "天空の城ラピュタ",
+      "date": "2027-01-08",
+      "time": "21:00",
+      "event": "tv",
+      "service": "日本テレビ",
+      "program": "天空の城ラピュタ",
+      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
+      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
+      "source_id": "syoboi_calendar",
+      "collection_method": "automated_public_api",
+      "source_program_id": "730983",
+      "source_title_id": "3072",
+      "original_title": "Laputa: Castle in the Sky",
+      "release_year": 1986,
+      "year": 1986,
+      "id": 10515,
+      "tmdb": "https://www.themoviedb.org/movie/10515",
+      "poster": "https://image.tmdb.org/t/p/w342/xDse6WI1npXK9XUn3gOHSu4SFp3.jpg",
+      "poster_match_status": "matched",
+      "runtime": 124
     }
   ],
   "movies": [
@@ -2028,6 +2050,28 @@
       "tmdb": "https://www.themoviedb.org/movie/26662",
       "poster": "https://image.tmdb.org/t/p/w342/bXSNTMhWnhpOyOUUMe66u5aMtvM.jpg",
       "runtime": 107
+    },
+    {
+      "title": "天空の城ラピュタ",
+      "date": "2027-01-08",
+      "time": "21:00",
+      "event": "tv",
+      "service": "日本テレビ",
+      "program": "天空の城ラピュタ",
+      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
+      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
+      "source_id": "syoboi_calendar",
+      "collection_method": "automated_public_api",
+      "source_program_id": "730983",
+      "source_title_id": "3072",
+      "original_title": "Laputa: Castle in the Sky",
+      "release_year": 1986,
+      "year": 1986,
+      "id": 10515,
+      "tmdb": "https://www.themoviedb.org/movie/10515",
+      "poster": "https://image.tmdb.org/t/p/w342/xDse6WI1npXK9XUn3gOHSu4SFp3.jpg",
+      "poster_match_status": "matched",
+      "runtime": 124
     }
   ],
   "source_cache_control": "max-age=180, s-maxage=180"

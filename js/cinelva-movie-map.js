@@ -69,7 +69,7 @@
     const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const calm = root.matchMedia('(prefers-reduced-motion:reduce)').matches;
     const wide = root.matchMedia('(min-width:900px)');
-    const state = { kind: 'all', film: null, place: null, rows: [], shown: PAGE };
+    const state = { kind: 'all', film: null, place: null, rows: [], shown: PAGE, layer: 'set', format: '' };
     const pins = new Map();
     let map, lib, data, films = [], selected = null, frame = 0;
 
@@ -469,7 +469,7 @@ const hand = handAt(s);
     function animate() { if (!ticking) ticking = root.requestAnimationFrame(() => { ticking = 0; paint(); }); }
     /* A town without room for a poster is a small bead of gold. */
     const between = (v, from, to) => Math.max(0, Math.min(1, (v - from) / (to - from)));
-    const dotSize = s => { const near = between(view.zoom, 2.8, 4); return 1.1 + 0.5 * near + (0.9 + 0.9 * near) * Math.min(1, Math.log10(s.row.count + 1) / 2.5); };
+    const dotSize = s => { if (s.row.cinema) return 1.2 + 1.9 * between(view.zoom, 4, 9) + (s.row.cinema[4].length ? 0.9 : 0); const near = between(view.zoom, 2.8, 4); return 1.1 + 0.5 * near + (0.9 + 0.9 * near) * Math.min(1, Math.log10(s.row.count + 1) / 2.5); };
     const GOLD = '#ffcf4d';
     /* A small bead of brushed gold, as in the logo, set in a fine dark rim that holds it on snow and sand. One's own places wear a white ring. */
     const BEAD = 6;
@@ -640,6 +640,7 @@ const hand = handAt(s);
         if (!a?.name) continue;
         pen.globalAlpha = a.name;
         const at = labelAt(s), name = captionOf(s.row, zoom);
+        if (s.row.cinema) { paintCinema(pen, s, name, at); continue; }
         if (s.country) { paintLabel(pen, name, at.x, at.y, '600 11px', 'rgba(255,255,255,.8)'); continue; }
         if (signs.has(s.row.index) || a.here) paintLabel(pen, name, at.x, at.y, '600 13px', '#fff');
         else paintLabel(pen, name, at.x, at.y, '500 11px', 'rgba(255,255,255,.88)');
@@ -647,10 +648,24 @@ const hand = handAt(s);
       pen.globalAlpha = 1;
       if (restless) animate();
     }
-    const labelAt = s => (s.country ? { x: s.bx, y: s.by } : signs.has(s.row.index) || stage.get(s.row.index)?.here ? { x: s.bx, y: s.by + 11 } : { x: s.bx, y: s.by - 15 });
+    const labelAt = s => (s.row.cinema ? { x: s.bx, y: s.row.cinema[4].length ? s.by + 15 : s.by + 14 } : s.country ? { x: s.bx, y: s.by } : signs.has(s.row.index) || stage.get(s.row.index)?.here ? { x: s.bx, y: s.by + 11 } : { x: s.bx, y: s.by - 15 });
+    /* A theater with a large format carries a white plate with the name of the format above its bead; the others have their name only. */
+    function paintCinema(pen, s, name, at) {
+      const word = signOf(s.row), on = s.row.index === selected;
+      if (word) {
+        ruler.font = `700 11px ${FONT}`;
+        const w = Math.ceil(ruler.measureText(word).width) + 14, h = 21, plate = stamp(`plate|${word}|${on ? 1 : 0}`, w + 12, h + 17, sharp(), p => {
+          p.shadowColor = 'rgba(4,12,24,.4)'; p.shadowBlur = 6 * sharp(); p.shadowOffsetY = 1 * sharp(); p.fillStyle = on ? '#111419' : '#fff';
+          p.beginPath(); if (p.roundRect) p.roundRect(6, 5, w, h, 6); else p.rect(6, 5, w, h); p.moveTo(6 + w / 2 - 4, 5 + h); p.lineTo(6 + w / 2, 10 + h); p.lineTo(6 + w / 2 + 4, 5 + h); p.fill();
+          p.shadowColor = 'transparent'; p.font = `700 11px ${FONT}`; p.textAlign = 'center'; p.textBaseline = 'middle'; p.fillStyle = on ? '#fff' : '#111419'; p.fillText(word, 6 + w / 2, 5 + h / 2 + 0.5);
+        });
+        pen.drawImage(plate, crisp(s.bx - plate.w / 2), crisp(s.by - 32), plate.w, plate.h);
+      }
+      if (!word || view.zoom > 8 || on) paintLabel(pen, name, at.x, at.y, on ? '600 13px' : '500 11px', '#fff');
+    }
     /* Buttons for keyboards and screen readers. They are moved a few times a second, not with every frame. */
     function buttonFor(s) {
-      const { row } = s, name = placeName(row.place), text = `${name} ${works(row.count)}`;
+      const { row } = s, name = placeName(row.place), text = row.cinema ? [name, ...row.cinema[4]].join(' ') : `${name} ${works(row.count)}`;
       let button = pins.get(row.index);
       if (!button) {
         button = doc.createElement('button'); button.type = 'button'; button.className = 'mapPin';
@@ -715,15 +730,74 @@ const hand = handAt(s);
         });
         abroad = settle(free, s => s.held, wide.matches ? 16 : 7, raised.map(s => s.box), [controls, era, foot], 7);
       }
-      const rest = isAbroad(now.zoom) ? [] : front(now.list.filter(s => !up.has(s.row.index) && (calls(s.row.index) && (now.zoom > 4 || s.away < 62) || labelAt(s).y < floor - 12 && (now.zoom > 4 || s.away < 55 || s.row.index === selected) && (s.row.index === selected || state.film !== null || state.kind !== 'all' || (s.country ? now.zoom > 3.2 : s.row.count >= (now.zoom < 4.5 ? 40 : now.zoom < 6.5 ? 5 : 1))))).map(s => ({ ...labelAt(s), half: wideName(s) + 6, row: s.row })).filter(s => s.row.index === selected || calls(s.row.index) || s.x - s.half > (loose ? 16 : -4) && s.x + s.half < now.w + (loose ? -16 : 4)));
-      named = new Set([...up, ...settle(rest, s => calls(s.row.index), wide.matches ? 12 : now.zoom > WITHIN ? 9 : 4, raised.map(s => s.box), [controls, era, foot], 7).map(s => s.row.index)]);
+      const rest = isAbroad(now.zoom) ? [] : front(now.list.filter(s => !up.has(s.row.index) && (calls(s.row.index) && (now.zoom > 4 || s.away < 62) || labelAt(s).y < floor - 12 && (now.zoom > 4 || s.away < 55 || s.row.index === selected) && (s.row.index === selected || state.film !== null || state.kind !== 'all' || (s.country ? now.zoom > 3.2 : s.row.count >= (now.zoom < 4.5 ? 40 : now.zoom < 6.5 ? 5 : 1))))).map(s => { const half = wideName(s) + 6, at = { ...labelAt(s), half, row: s.row }; if (!s.row.cinema) return at; const narrow = s.row.cinema[4].length && now.zoom <= 8 ? 30 : half; return { ...at, half: narrow, box: [s.bx - narrow, s.row.cinema[4].length ? s.by - 32 : s.by - 4, s.bx + narrow, s.by + 24] }; }).filter(s => s.row.index === selected || calls(s.row.index) || s.x - s.half > (loose ? 16 : -4) && s.x + s.half < now.w + (loose ? -16 : 4)));
+      named = new Set([...up, ...settle(rest, s => calls(s.row.index), onCinemas() ? (wide.matches ? 30 : 16) : wide.matches ? 12 : now.zoom > WITHIN ? 9 : 4, raised.map(s => s.box), [controls, era, foot], 7).map(s => s.row.index)]);
       for (const [index, button] of pins) if (!named.has(index)) { button.remove(); pins.delete(index); }
       for (const s of now.list) if (named.has(s.row.index)) buttonFor(s);
       animate();
     }
     const queue = () => { if (!frame) frame = root.requestAnimationFrame(draw); };
+    /* ---------- 映画館 ----------
+       The second layer of the same globe. Theaters stand behind the settings in data.places, so everything that draws,
+       moves and answers a touch works for them as well; a row with `cinema` tells them apart. */
+    let cinemas = null, settingCount = Infinity;
+    const onCinemas = () => state.layer === 'cinema' && state.film === null && !!cinemas;
+    const settings = () => (data.places.length > settingCount ? data.places.slice(0, settingCount) : data.places);
+    const FORMATS = { imax: ['IMAX', 'IMAXレーザー', 'IMAX GT'], dolby: ['Dolby Cinema'], screenx: ['SCREENX'], '4d': ['4DX', 'MX4D'] };
+    const cinemaRows = () => cinemas.filter(r => !state.format || r.cinema[4].some(f => FORMATS[state.format].includes(f)));
+    /* The word on the sign: the chosen format, otherwise the first one the theater has. */
+    const signOf = ({ cinema: [, , , , formats] }) => (state.format ? formats.find(f => FORMATS[state.format].includes(f)) : formats[0]);
+    let cinemaRead = null;
+    const readCinemas = () => (cinemaRead ||= json('data/movie-map-theaters.json?v=20270101').then(d => {
+      settingCount = data.places.length;
+      cinemas = d.theaters.map((cinema, i) => {
+        const [name, lat, lng, , formats] = cinema, index = settingCount + i, place = [name, name, lat, lng, 2, 1, [], []];
+        data.places.push(place);
+        // Theaters with a large format come first wherever room is short.
+        return { index, place, films: [], more: [], count: formats.length ? 9000 - i : 1000 - i, cinema };
+      });
+    }).catch(e => { cinemaRead = null; throw e; }));
+    async function setLayer(layer, to = null) {
+      if (layer === 'cinema') { try { await readCinemas(); } catch { say(T('映画館を読み込めませんでした。通信を確認して、もう一度開いてください。')); return; } }
+      if (state.film !== null) clearFilm();
+      state.layer = layer; state.place = null; selected = null; open = false; stripKey = ''; peopled = 0;
+      main.classList.toggle('onCinemas', layer === 'cinema');
+      for (const b of doc.querySelectorAll('#mapLayers button')) b.setAttribute('aria-pressed', String(b.dataset.layer === layer));
+      $('#mapSheet').hidden = true; $('#mapList').hidden = layer === 'cinema'; hits([]);
+      signs.clear(); hands.clear(); stage.clear(); landNames.clear(); refresh(); remember();
+      const u = new URL(root.location.href); if (layer === 'cinema') u.searchParams.set('layer', 'cinema'); else u.searchParams.delete('layer'); root.history.replaceState(null, '', u);
+      if (to !== null) { openPlace(to); return; }
+      if (layer === 'cinema' && map) {
+        // Japan, where the theaters are; someone already looking at a town there stays where they are.
+        const c = map.getCenter(), here = angle(c.lng, c.lat, 137.5, 36.5) < 11;
+        if (!here || map.getZoom() < 4) fly({ center: [136.6, 36.6], zoom: wide.matches ? 5 : 3.95, padding: padding() }); else resettle();
+      }
+    }
+    function setFormat(format) {
+      state.format = format;
+      for (const b of doc.querySelectorAll('#mapFormats button')) b.setAttribute('aria-pressed', String(b.dataset.format === format));
+      if (state.place !== null) hideList();
+      $('#mapList').hidden = true; refresh();
+    }
+    /* A theater: what it can show, where to go from here, and the films set in the town it stands in. */
+    async function openCinema(index, move) {
+      const row = cinemas[index - settingCount], [name, lat, lng, pref, formats, site] = row.cinema;
+      let town = null, least = 0.45;
+      for (const [i, p] of settings().entries()) if (p[4] === 2 && p[5] > 4) { const d = angle(lng, lat, p[3], p[2]); if (d < least) { least = d; town = i; } }
+      selected = index; state.place = index; stripKey = ''; queue();
+      sheet(name, pref, ''); $('#sheetNear').hidden = true; $('#sheetSort').hidden = true;
+      const about = `<div class="cinemaInfo">${formats.length ? `<ul class="cinemaFormats">${formats.map(f => `<li>${E(f)}</li>`).join('')}</ul>` : ''}<div class="cinemaLinks"><a href="${at('theaters.html')}?prefecture=${encodeURIComponent(pref)}">料金を比べる</a>${site ? `<a href="${E(site)}" target="_blank" rel="noopener noreferrer">公式サイト</a>` : ''}</div></div>`;
+      if (town === null) $('#sheetBody').innerHTML = about;
+      else {
+        const before = `${about}<button type="button" class="cinemaTown" data-town="${town}">${E(placeName(data.places[town]))}が舞台の映画</button>`;
+        $('#sheetBody').innerHTML = before;
+        try { const list = await loadPlace(town); await need(list.slice(0, PAGE)); if (state.place !== index) return; lay([...list].sort((a, b) => a - b), before); } catch { /* the theater itself is already shown */ }
+      }
+      if (move && state.place === index) goTo(data.places[index]);
+      remember('place', name);
+    }
     function refresh() {
-      state.rows = eraRows && state.kind === 'all' && state.film === null ? eraRows : visiblePlaces(data.places, picked());
+      state.rows = onCinemas() ? cinemaRows() : eraRows && state.kind === 'all' && state.film === null ? eraRows : visiblePlaces(settings(), picked());
       // What one asks for shows at once.
       ended = -1e9; if (map) queue();
       say('');
@@ -761,7 +835,7 @@ const hand = handAt(s);
     };
     function goTo(place) {
       if (!map) return;
-      const least = place[4] === COUNTRY ? 3.4 : place[4] === 1 ? 4.6 : isQuarter(place) ? 11.6 : 5.6;
+      const least = state.layer === 'cinema' ? 10.2 : place[4] === COUNTRY ? 3.4 : place[4] === 1 ? 4.6 : isQuarter(place) ? 11.6 : 5.6;
       fly({ center: [place[3], place[2]], zoom: Math.max(map.getZoom(), least), padding: padding() });
     }
 
@@ -781,7 +855,7 @@ const hand = handAt(s);
     function hideList() {
       if (!map || !open) return;
       open = false; stripKey = '';
-      $('#mapSheet').hidden = true; $('#mapList').hidden = false;
+      $('#mapSheet').hidden = true; $('#mapList').hidden = state.layer === 'cinema';
       if (state.place !== null) { selected = null; state.place = null; remember(); }
       queue();
     }
@@ -932,7 +1006,7 @@ const hand = handAt(s);
     /* With nothing chosen the strip lists films set in whatever part of the world is on screen, a few from each town. */
     let looking = 0;
     async function browse() {
-      if (!map || !open || state.place !== null || state.film !== null) return;
+      if (!map || !open || state.layer === 'cinema' || state.place !== null || state.film !== null) return;
       const floor = map.getContainer().clientHeight - covered();
       const rows = measure().list.filter(s => !s.country && s.bx > 0 && s.bx < map.getContainer().clientWidth && s.by > 56 && s.by < floor).map(s => s.row).sort((a, b) => signs.has(b.index) - signs.has(a.index) || b.films.length - a.films.length);
       inView = new Set(rows.map(r => r.index));
@@ -970,6 +1044,8 @@ const hand = handAt(s);
       box.innerHTML = list.map(r => `<button type="button" data-near="${r.index}"><span>${E(placeName(r.place))}</span></button>`).join('');
     }
     async function openPlace(index, move = true) {
+      if (index >= settingCount) { await openCinema(index, move); return; }
+      if (state.layer === 'cinema') { await setLayer('set', index); return; }
       // A search may lead to a town without films of the chosen decade: it then opens with all of them.
       if (state.era && state.kind === 'all' && state.film === null && !state.rows.some(r => r.index === index)) await setEras([]);
       const place = data.places[index], name = placeName(place), title = english ? `Films set in ${name}` : `${name}が舞台の映画`;
@@ -987,6 +1063,7 @@ const hand = handAt(s);
       if (state.film === null) remember('place', place[0]);
     }
     async function openFilm(n) {
+      if (state.layer === 'cinema') await setLayer('set');
       if (!(await withFilms(T('読み込み中…'), need([n])))) return;
       const film = films[n], spots = placesOf(n), name = nameOf(n);
       state.film = n; state.place = null; selected = null; stripKey = '';
@@ -1038,7 +1115,7 @@ const hand = handAt(s);
         if (key !== shown || $('#mapHits').hidden) { shown = key; hits(found.hits, true); for (const h of found.hits) if (h.kind === 'place') loadPlace(h.index).catch(() => {}); }
       };
       const files = Array.from({ length: Math.ceil(data.count / data.titles) }, (_, k) => at(`data/movie-map-titles/${k}.json`) + `?v=${encodeURIComponent(data.generated_at)}`);
-      helper.postMessage({ places: data.places.map(p => [p[0], p[1], p[5]]), files, labels: english ? files.map((_, k) => at(`/en/data/movie-map-en/titles-${k}.json`) + `?v=${encodeURIComponent(data.generated_at)}`) : [] });
+      helper.postMessage({ places: settings().map(p => [p[0], p[1], p[5]]), files, labels: english ? files.map((_, k) => at(`/en/data/movie-map-en/titles-${k}.json`) + `?v=${encodeURIComponent(data.generated_at)}`) : [] });
       return helper;
     }
     function find() {
@@ -1077,11 +1154,15 @@ const hand = handAt(s);
       doc.addEventListener('pointerdown', e => { if (!eraList.hidden && !e.target.closest('.mapEra')) unfold(false); }, true);
       doc.addEventListener('keydown', e => { if (e.key === 'Escape' && !eraList.hidden) { unfold(false); eraButton.focus(); } });
       $('#mapKinds').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setKind(b.dataset.kind); });
+      $('#mapLayers').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.layer !== state.layer) setLayer(b.dataset.layer); });
+      $('#mapFormats').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setFormat(b.dataset.format); });
       $('#sheetNear').addEventListener('click', e => { const b = e.target.closest('button'); if (b) openPlace(Number(b.dataset.near)); });
       $('#sheetClose').addEventListener('click', shut);
       swipeDown();
       $('#mapList').addEventListener('click', showList);
       $('#sheetBody').addEventListener('click', e => {
+        const town = e.target.closest('[data-town]');
+        if (town) { openPlace(Number(town.dataset.town)); return; }
         const spot = e.target.closest('[data-spot]'), more = e.target.closest('[data-places]');
         if (spot) { selected = Number(spot.dataset.spot); queue(); goTo(data.places[selected]); }
         if (more) openFilm(Number(more.dataset.places));
@@ -1093,7 +1174,7 @@ const hand = handAt(s);
     /* Without WebGL the same places are still reachable as a list. */
     function listOnly() {
       map = null; doc.body.classList.add('noMap');
-      sheet(T('この端末では地図を表示できません'), T('場所の一覧から選べます'), `<div class="sheetPlaces">${data.places.slice(0, 120).map((p, i) => `<button type="button" data-list="${i}">${E(placeName(p))} ${p[5]}</button>`).join('')}</div>`);
+      sheet(T('この端末では地図を表示できません'), T('場所の一覧から選べます'), `<div class="sheetPlaces">${settings().slice(0, 120).map((p, i) => `<button type="button" data-list="${i}">${E(placeName(p))} ${p[5]}</button>`).join('')}</div>`);
       $('#sheetBody').addEventListener('click', e => { const b = e.target.closest('[data-list]'); if (b) openPlace(Number(b.dataset.list)); });
       $('#sheetClose').addEventListener('click', listOnlyAgain);
     }
@@ -1145,6 +1226,8 @@ const hand = handAt(s);
         hits([]);
         const held = spots.find(s => s.row.index === selected && signs.has(s.row.index) && handAt(s)), film = held ? cardUnder(held, handAt(held), e.point.x, e.point.y) : null;
         if (film !== null) { openFilm(film); return; }
+        const plate = spots.find(s => s.row.cinema?.[4].length && named.has(s.row.index) && Math.abs(e.point.x - s.bx) < 30 && e.point.y > s.by - 36 && e.point.y < s.by + 8);
+        if (plate) { openPlace(plate.row.index); return; }
         const sign = spots.filter(s => signs.has(s.row.index)).sort((a, b) => b.by - a.by).find(s => { const g = signAt(s), hand = handAt(s); const more = hand && moreOf(s, hand) ? moreAt(s, hand) : null; if (more && Math.abs(e.point.x - more.x) < more.w / 2 + 8 && Math.abs(e.point.y - more.y) < 20) return true; if (hand) return cardUnder(s, hand, e.point.x, e.point.y) !== null || Math.abs(e.point.x - s.bx) < 30 && Math.abs(e.point.y - s.by) < 24; return Math.abs(e.point.x - g.cx) < g.w / 2 + 6 && e.point.y > g.cy - g.h / 2 - 8 && e.point.y < s.by + 24; });
         if (sign) { openPlace(sign.row.index); return; }
         const closest = spots.filter(p => !p.country || named.has(p.row.index)).map(p => { const n = labelAt(p); return named.has(p.row.index) && Math.abs(n.y - e.point.y) < 12 && Math.abs(n.x - e.point.x) < 40 ? { ...p, on: true } : p; }).filter(p => p.on || !p.country).map(p => p.on ? [Math.hypot((labelAt(p).x - e.point.x) / 4, labelAt(p).y - e.point.y), p.row.index] : [Math.hypot(p.bx - e.point.x, p.by - e.point.y), p.row.index]).filter(p => p[0] < 24).sort((a, b) => a[0] - b[0])[0];
@@ -1166,6 +1249,7 @@ const hand = handAt(s);
       const wanted = new URL(root.location.href).searchParams, eras = (wanted.get('era') || '').split('-').map(Number).filter(era => ERAS.includes(era));
       if (eras.length) await setEras(eras);
       const film = Number(wanted.get('film')), place = wanted.get('place');
+      if (wanted.get('layer') === 'cinema' && !film) { await setLayer('cinema'); if (!place) return state.layer === 'cinema'; }
       if (film) {
         let n; try { n = await findFilm(film); } catch { return false; }
         if (n >= 0) await openFilm(n);

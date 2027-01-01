@@ -1,0 +1,11 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+const {theaters,source}=JSON.parse(fs.readFileSync('data/movie-map-theaters.json','utf8'));
+test('every theater on the map has a name and a place in Japan',()=>{
+ assert.ok(theaters.length>400);assert.match(source,/OpenStreetMap/);
+ for(const [name,lat,lng,pref,formats,site] of theaters){assert.ok(name);assert.ok(lat>24&&lat<46&&lng>122&&lng<146,name);assert.match(pref,/[都道府県]$/);assert.ok(Array.isArray(formats));assert.ok(!site||site.startsWith('https://'),name)}
+});
+test('formats stand at the theater that has them',()=>{
+ const of=n=>theaters.find(t=>t[0]===n)?.[4];
+ assert.deepEqual(of('グランドシネマサンシャイン 池袋'),['IMAX GT']);assert.deepEqual(of('109シネマズ大阪エキスポシティ'),['IMAX GT']);assert.deepEqual(of('新宿バルト9'),['Dolby Cinema']);
+ assert.ok(theaters.filter(t=>t[0]==='ユナイテッド・シネマ').every(t=>!t[4].length),'a theater without a branch name gets no format');
+});

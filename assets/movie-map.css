@@ -197,3 +197,32 @@ html body .hasEra .mapEra>button:not(#_){background:var(--text)!important;color:
 .mapPage:not(.noMap) .mapSheet::before{content:"";top:0;left:0;right:0;width:auto;height:24px;margin:0;border-radius:0;background:linear-gradient(var(--muted),var(--muted)) center 8px/40px 4px no-repeat;cursor:pointer}
 @media (prefers-reduced-motion:no-preference){.mapSheet.hint{animation:pullHint .9s ease-in-out .5s}}
 @keyframes pullHint{35%{transform:translateY(20px)}70%{transform:none}85%{transform:translateY(8px)}}
+
+/* 舞台と映画館の切り替え。画面の下の中央に置き、作品一覧のボタンはその右に並べる */
+.mapLayers{position:absolute;z-index:4;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;padding:0 4px;border-radius:999px;background:var(--panel);box-shadow:var(--mm-shade)}
+html body .mapLayers button:not(#_),html body .mapFormats button:not(#_){min-height:44px;padding:0 16px;border:4px solid transparent!important;border-radius:999px;background:transparent!important;background-clip:padding-box!important;color:var(--muted)!important;font:inherit;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:none}
+html body .mapLayers button[aria-pressed="true"]:not(#_),html body .mapFormats button[aria-pressed="true"]:not(#_){background-color:var(--text)!important;color:var(--bg)!important}
+.mapMain:has(.mapSheet:not([hidden])) .mapLayers,.mapPage.noMap .mapLayers{display:none}
+.mapMain:has(.mapList:not([hidden])) .mapLayers{transform:translateX(calc(-50% - 56px))}
+html body .mapList:not(#_){transform:translateX(calc(-50% + 76px));padding:0 16px}
+/* 上映方式の絞り込み。映画館のときだけ、鑑賞済みなどの代わりに出す。検索は舞台と作品のものなので隠す */
+.mapFormats{display:none;grid-column:1/-1;grid-row:1;min-width:0;max-width:100%;justify-self:start;padding:0 4px;overflow-x:auto;scrollbar-width:none;border-radius:999px;background:var(--panel);box-shadow:var(--mm-shade)}
+.mapFormats::-webkit-scrollbar{display:none}
+html body .mapFormats button:not(#_){flex:none;padding:0 10px}
+.onCinemas .mapFormats{display:flex}
+.onCinemas .mapKinds,.onCinemas .mapEra,.onCinemas .mapFind{display:none}
+/* 映画館を選んだときの内容 */
+.cinemaInfo{display:grid;gap:12px;padding:4px 16px 12px}
+.cinemaFormats{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.cinemaFormats li{padding:4px 12px;border-radius:8px;background:var(--text);color:var(--bg);font-size:13px;font-weight:700;line-height:1.5}
+.cinemaLinks{display:flex;gap:8px}
+html body .mapSheet .cinemaLinks a:not(#_){flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:color-mix(in srgb,var(--text) 9%,var(--bg));color:var(--text)!important;font-size:14px;font-weight:600;text-decoration:none}
+html body .cinemaTown:not(#_){display:block;min-height:44px;margin:0;padding:0 16px;border:0!important;background:none!important;color:var(--text)!important;font:inherit;font-size:15px;font-weight:700;text-align:left}
+/* 館を選んだときは、地図の上の館が見えるよう作品をポスターと題名だけにして低く収める */
+.onCinemas .mapSheet .filmServices,.onCinemas .mapSheet .filmReview,.onCinemas .mapSheet .filmPlaces{display:none}
+.onCinemas .mapFilm{flex-basis:84px}
+.cinemaSource{display:none;position:absolute;z-index:3;right:12px;bottom:0;margin:0;color:#fff;font-size:11px;line-height:16px;text-shadow:0 0 3px rgba(4,12,24,.95)}
+.onCinemas .cinemaSource{display:block}
+.mapMain:has(.mapSheet:not([hidden])) .cinemaSource{top:66px;bottom:auto}
+.mapMain.onCinemas:has(.mapSheet:not([hidden])) .mapSource{top:82px}
+html body .cinemaSource a:not(#_){display:inline;min-height:0;padding:0;color:#fff!important;font-size:11px;text-decoration:underline}

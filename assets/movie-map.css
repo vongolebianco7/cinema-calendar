@@ -235,3 +235,4 @@ html body .onCinemas .mapNear:not(#_){display:block}
 .onCinemas .mapLayers{transform:translateX(calc(-50% - 72px))}
 .mapMain:has(.mapSheet:not([hidden])) .mapNear:not(#_),.mapPage.noMap .mapNear:not(#_){display:none!important}
 .onCinemas .sheetNear{margin:0 0 8px}
+html body .mapSheet .cinemaLinks a.route:not(#_){background:#0a6fd6;color:#fff!important}

@@ -19,3 +19,9 @@ test('the visitor\'s position may be asked for by Cinelva itself, and the privac
  assert.match(fs.readFileSync('_headers','utf8'),/geolocation=\(self\)/);
  assert.match(fs.readFileSync('privacy.html','utf8'),/現在地をCinelvaに送信・保存することはありません/);
 });
+test('the chains whose official lists were read are complete, and closed theaters are gone',()=>{
+ const n=k=>theaters.filter(t=>t[6]===k).length,names=new Set(theaters.map(t=>t[0]));
+ assert.equal(n('aeon'),99);assert.equal(n('109'),19);assert.equal(n('toho'),74,'73, one of them in two buildings');
+ for(const gone of ['109シネマズ高崎','TOHOシネマズ 与次郎','イオンシネマ津'])assert.ok(!names.has(gone),gone);
+ for(const there of ['丸の内ピカデリー','イオンシネマ須坂','ユナイテッド・シネマ長崎'])assert.ok(theaters.find(t=>t[0]===there)?.[4].length,there);
+});

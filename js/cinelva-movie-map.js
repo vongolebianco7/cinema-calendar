@@ -839,7 +839,7 @@ const hand = handAt(s);
     /* The word on the sign: the chosen format, otherwise the first one the theater has. */
     const signOf = ({ cinema: [, , , , formats] }) => (state.format ? formats.find(f => FORMATS[state.format].includes(f)) : formats[0]);
     let cinemaRead = null;
-    const readCinemas = () => (cinemaRead ||= json('data/movie-map-theaters.json?v=20270101chains').then(d => {
+    const readCinemas = () => (cinemaRead ||= json('data/movie-map-theaters.json?v=20270101checked').then(d => {
       settingCount = data.places.length;
       cinemas = d.theaters.map((cinema, i) => {
         const [name, lat, lng, , formats] = cinema, index = settingCount + i, place = [name, name, lat, lng, 2, 1, [], []];
@@ -869,12 +869,15 @@ const hand = handAt(s);
       if (state.place !== null) hideList();
       $('#mapList').hidden = true; refresh();
     }
+    /* Directions in Google Maps, from wherever the visitor is: a plain link that is followed only when tapped, and no position goes along.
+       A chain's branch is found by its name; for the others the spot itself is safer than a name many places share. */
+    const routeTo = index => { const [name, lat, lng, pref, , , chain] = cinemas[index - settingCount].cinema; return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(chain === 'mini' ? `${lat},${lng}` : `${name} ${pref}`)}`; };
     /* A theater: what it can show, and where to go from here. Films belong to the other layer. */
     async function openCinema(index, move, both = false) {
       const [name, lat, lng, pref, formats, site] = cinemas[index - settingCount].cinema;
       selected = index; state.place = index; stripKey = ''; queue();
       const far = here ? kmTo(cinemas[index - settingCount]) : 0, around = here ? nearest().filter(([, row]) => row.index !== index).slice(0, 6) : [];
-      sheet(name, here ? `現在地から${farText(far)}` : pref, `<div class="cinemaInfo">${formats.length ? `<ul class="cinemaFormats">${formats.map(f => `<li data-format="${E(f)}">${f === 'MX4D' ? '<b>MX</b>4D' : E(wordOf(f))}</li>`).join('')}</ul>` : ''}<div class="cinemaLinks"><a href="${at('theaters.html')}?prefecture=${encodeURIComponent(pref)}">料金を比べる</a>${site ? `<a href="${E(site)}" target="_blank" rel="noopener noreferrer">公式サイト</a>` : ''}</div></div>`);
+      sheet(name, here ? (english ? `${farText(far)} away` : `現在地から${farText(far)}`) : T(pref), `<div class="cinemaInfo">${formats.length ? `<ul class="cinemaFormats">${formats.map(f => `<li data-format="${E(f)}">${f === 'MX4D' ? '<b>MX</b>4D' : E(wordOf(f))}</li>`).join('')}</ul>` : ''}<div class="cinemaLinks"><a class="route" href="${routeTo(index)}" target="_blank" rel="noopener noreferrer">${T('経路')}</a><a href="${at('theaters.html')}?prefecture=${encodeURIComponent(pref)}">${T('料金を比べる')}</a>${site ? `<a href="${E(site)}" target="_blank" rel="noopener noreferrer">${T('公式サイト')}</a>` : ''}</div></div>`);
       const box = $('#sheetNear'); box.hidden = !around.length; box.scrollLeft = 0;
       box.innerHTML = around.map(([km, row]) => `<button type="button" data-near="${row.index}"><span>${E(row.place[0])} ${farText(km)}</span></button>`).join('');
       $('#sheetSort').hidden = true;

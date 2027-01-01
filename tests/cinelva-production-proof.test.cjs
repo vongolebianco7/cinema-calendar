@@ -21,3 +21,10 @@ test('missing workflow and wrong-head results are rejected',async()=>{for(const 
 test('incomplete or incorrectly bound remote tree fails closed',async()=>{for(const kind of ['truncated','tree','commit']){const f=fixture(),read=f.readJson;f.readJson=async route=>{const d=await read(route);if(kind==='truncated'&&d.tree)d.truncated=true;if(kind==='tree'&&d.tree)d.sha='f'.repeat(40);if(kind==='commit'&&d.commit)d.sha='f'.repeat(40);return d;};await assert.rejects(verifyProof(f),/tree|commit/i);}});
 test('HTTP/API failure cannot be treated as verification success',async()=>{const f=fixture();f.readJson=async()=>{throw Error('HTTP403 rate limit')};await assert.rejects(verifyProof(f),/HTTP403/);});
 test('unverified gitlink cannot hide executable source outside the blob inventory',()=>{assert.throws(()=>sourceDigest([...entries,{path:'vendor/runtime',type:'commit',mode:'160000',sha:'f'.repeat(40)}]),/unsupported.*source/i);});
+
+test('every data file in data/us is refreshed daily, so a refresh does not look like unchecked source',()=>{
+ const fs=require('node:fs'),path=require('node:path'),{relevant}=require('../scripts/verify-production-release.cjs');
+ const files=fs.readdirSync(path.join(__dirname,'../data/us'));assert.ok(files.length);
+ for(const name of files)assert.equal(relevant(`data/us/${name}`),false,name);
+ assert.equal(relevant('data/us/other.js'),true);
+});

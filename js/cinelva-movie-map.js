@@ -98,6 +98,8 @@
     const poster = (path, size) => (/^\/[\w-]+\.(jpg|png|webp)$/.test(path || '') ? `https://image.tmdb.org/t/p/${size}${path}` : '');
 
     const sharp = () => Math.min(root.devicePixelRatio || 1, 3);
+    /* Everything is set down on whole pixels of the screen, so that text and posters glide together instead of trembling. */
+    const crisp = v => Math.round(v * sharp()) / sharp();
 
     /* 観た・観たい come from the records on this device only. */
     function savedIds(kind) {
@@ -370,7 +372,7 @@
     /* A hand is held up once its posters are known and then keeps its cards: it must not grow while one looks at it. */
     function deal(row) {
       const chosen = row.index === selected, most = chosen ? 7 : 5, own = new Set(gold.get(row.index) || []), found = new Map();
-      if (state.film !== null || !chosen && nearness() < CLOSE) { hands.delete(row.index); return; }
+      if (state.film !== null || !chosen && nearness() < CLOSE - (hands.has(row.index) ? 0.3 : 0)) { hands.delete(row.index); return; }
       const old = hands.get(row.index), key = own.size + '|' + row.films.join();
       if (old && old.chosen === chosen && old.key === key && old.whole) return;
       let whole = true;
@@ -442,30 +444,38 @@ const hand = handAt(s);
     }
     let ticking = 0;
     function animate() { if (!ticking) ticking = root.requestAnimationFrame(() => { ticking = 0; paint(); }); }
-    /* A town without room for a poster is a small clapperboard. From afar, where hundreds are in view, it stays a plain dot. */
-    const dotSize = s => (view.zoom < 3.4 ? 1.25 : 1.75) + (view.zoom < 3.4 ? 1.25 : 2.25) * Math.min(1, Math.log10(s.row.count + 1) / 2);
-    const dots = new Map();
+    /* A town without room for a poster is a small bead of gold. */
+    const between = (v, from, to) => Math.max(0, Math.min(1, (v - from) / (to - from)));
+    const dotSize = s => { const near = between(view.zoom, 2.8, 4); return 1.1 + 0.5 * near + (0.9 + 0.9 * near) * Math.min(1, Math.log10(s.row.count + 1) / 2.5); };
     const GOLD = '#ffcf4d';
-    // White was lost on snow and ice. This one is found in none of the ground: sea, forest, desert or snow.
-    const DOT = '#ff5a3c';
-    const dotOf = (r, own) => { const key = own ? -r : r; let d = dots.get(key); if (!d) { const box = r * 2 + 3; dots.set(key, d = stamp(`dot|${key}`, box * 2, box * 2, sharp(), p => {
-      p.translate(box, box);
+    /* A small bead of brushed gold, as in the logo, set in a fine dark rim that holds it on snow and sand. One's own places wear a white ring. */
+    const BEAD = 6;
+    const beadOf = own => stamp(`bead|${own ? 1 : 0}`, BEAD * 4, BEAD * 4, sharp(), p => {
+      p.translate(BEAD * 2, BEAD * 2);
       const disc = (size, fill) => { p.fillStyle = fill; p.beginPath(); p.arc(0, 0, size, 0, 7); p.fill(); };
-      if (own && r >= 2) disc(r * 1.9, 'rgba(255,207,77,.28)');
-      p.shadowColor = 'rgba(4,14,28,.35)'; p.shadowBlur = 2 * sharp(); disc(r, own ? GOLD : DOT);
-    })); } return d; };
-    /* No dot is drawn under a poster or its name. Towns pile up along the edge of the globe, so they fade out towards it. */
+      const metal = p.createLinearGradient(-BEAD * 0.6, -BEAD, BEAD * 0.6, BEAD);
+      for (const [at, tone] of [[0, '#fffaf0'], [0.5, '#f6e7c6'], [1, '#dcbd84']]) metal.addColorStop(at, tone);
+      p.shadowColor = 'rgba(8,16,30,.6)'; p.shadowBlur = BEAD * 0.8 * sharp(); p.shadowOffsetY = BEAD * 0.2 * sharp();
+      disc(own ? BEAD * 1.35 : BEAD, own ? '#fff' : '#e8cf9f'); p.shadowColor = 'transparent'; disc(BEAD, own ? '#d9a441' : metal);
+      // On snow the rim alone tells it from the ground.
+      if (!own) { p.strokeStyle = 'rgba(92,66,24,.5)'; p.lineWidth = BEAD * 0.16; p.beginPath(); p.arc(0, 0, BEAD * 0.96, 0, 7); p.stroke(); }
+    });
+    /* No dot is drawn under a poster or its name. Nothing pops: dots fade out towards the edge of the globe, where towns pile up, towards a
+       poster that passes over them, and in as one comes near enough for the smaller towns. */
     function paintDots(pen, cards) {
-      const { reach } = view.g;
-      // One's own places are drawn last, on top of the white ones.
+      const { reach } = view.g, bare = state.film === null && state.kind === 'all';
+      // One's own places are drawn last, on top of the others.
       for (const own of gold.size ? [false, true] : [false]) for (const s of spots) {
-        if (gold.has(s.row.index) !== own) continue;
+        if (gold.has(s.row.index) !== own || s.country) continue;
         const on = s.row.index === selected;
-        if (s.country || stage.get(s.row.index)?.here > 0.4 || !on && cards.some(b => s.bx > b[0] + 2 && s.bx < b[2] - 2 && s.by > b[1] && s.by < b[3])) continue;
-        const alpha = on ? 1 : Math.min(0.92, (reach * 0.94 - s.away) / (reach * 0.25));
-        if (alpha <= 0) continue;
-        const dot = dotOf(Math.round((dotSize(s) + (on ? 1.5 : 0) + (own ? 0.5 : 0)) * 4) / 4, own);
-        pen.globalAlpha = alpha; pen.drawImage(dot, s.bx - dot.w / 2, s.by - dot.h / 2, dot.w, dot.h);
+        let alpha = on ? 1 : Math.min(1, (reach * 0.94 - s.away) / (reach * 0.25));
+        const from = bare && !own && !on ? steps().find(([, least]) => s.row.count < least)?.[0] ?? 0 : 0;
+        if (from) alpha *= between(view.zoom, from, from + 0.4);
+        alpha *= 1 - between(stage.get(s.row.index)?.here || 0, 0, 0.4);
+        if (!on) for (const b of cards) { const deep = Math.min(s.bx - b[0], b[2] - s.bx, s.by - b[1], b[3] - s.by); if (deep > 0) alpha *= 1 - between(deep, 0, 9); }
+        if (alpha <= 0.01) continue;
+        const bead = beadOf(own), z = (dotSize(s) + (on ? 1.5 : 0) + (own ? 0.6 : 0)) / BEAD;
+        pen.globalAlpha = alpha; pen.drawImage(bead, s.bx - bead.w * z / 2, s.by - bead.h * z / 2, bead.w * z, bead.h * z);
       }
       pen.globalAlpha = 1;
     }
@@ -479,7 +489,7 @@ const hand = handAt(s);
         p.shadowColor = 'transparent'; shape(0, 6); p.clip(); p.fillStyle = '#2a2e35'; p.fillRect(edge, edge, w, h);
         if (image.ready) { p.imageSmoothingQuality = 'high'; p.drawImage(image, edge, edge, w, h); }
       });
-      pen.drawImage(card, Math.round(s.bx - w / 2) - edge, Math.round(s.by - POLE - h) - edge, card.w, card.h);
+      pen.drawImage(card, crisp(s.bx - w / 2) - edge, crisp(s.by - POLE - h) - edge, card.w, card.h);
     }
     /* A town's posters rise from the town itself, and sink back into it. */
     function paintTown(pen, s) {
@@ -501,7 +511,7 @@ const hand = handAt(s);
         ruler.font = `${font} ${FONT}`; const wide1 = Math.ceil(ruler.measureText(text).width) + 8;
         label = stamp(key, wide1, tall, sharp(), p => { p.font = `${font} ${FONT}`; p.textAlign = 'center'; p.textBaseline = 'middle'; p.lineJoin = 'round'; p.strokeStyle = 'rgba(6,16,30,.4)'; p.lineWidth = 2; p.shadowColor = 'rgba(6,16,30,.6)'; p.shadowBlur = 5 * sharp(); p.strokeText(text, wide1 / 2, tall / 2); p.shadowColor = 'transparent'; p.fillStyle = colour; p.fillText(text, wide1 / 2, tall / 2); });
       }
-      pen.drawImage(label, x - label.w / 2, y - tall / 2, label.w, tall);
+      pen.drawImage(label, crisp(x - label.w / 2), crisp(y - tall / 2), label.w, tall);
     }
     /* Sunlight from the upper left, a little shade on the other side, and a thin blue atmosphere; drawn for a globe of radius 256. */
     const daylight = () => stamp('globe', 600, 600, 1, p => {
@@ -537,7 +547,8 @@ const hand = handAt(s);
     let spots = [], named = new Set(), view = null;
     const arrows = [];
     /* From afar only towns with several films show at all. */
-    const fewest = zoom => (state.film !== null || state.kind !== 'all' ? 1 : zoom < 2.6 ? (state.era ? 3 : 10) : zoom < 3.6 ? (state.era ? 2 : 4) : 1);
+    const steps = () => (state.era ? [[3.6, 2], [2.6, 3]] : [[3.6, 4], [2.6, 10]]);
+    const fewest = zoom => (state.film !== null || state.kind !== 'all' ? 1 : zoom < 2.6 ? steps()[1][1] : zoom < 3.6 ? steps()[0][1] : 1);
     function measure() {
       const box = map.getContainer(), w = box.clientWidth, h = box.clientHeight, zoom = map.getZoom(), centre = map.getCenter(), pad = map.getPadding(), list = [];
       const c = { x: (w + pad.left - pad.right) / 2, y: (h + pad.top - pad.bottom) / 2 }, g = globe(zoom, centre.lat, h), eye = camera(centre.lng, centre.lat, zoom, h), near = nearness(), least = fewest(near), rim = Math.cos(horizon(g.reach) * Math.PI / 180);
@@ -563,7 +574,6 @@ const hand = handAt(s);
     const lostZoom = () => -Math.log2(Math.cos(Math.min(85.05, Math.abs(map.getCenter().lat)) * Math.PI / 180));
     /* How near the view is, the same in the far north as around Tokyo. */
     const nearness = () => map.getZoom() + Math.max(0, lostZoom() - 0.35);
-    // While the globe turns, the posters are laid over it a little less finely; at rest they get every pixel of the screen.
     let seenFrom = '';
     /* The map also redraws while its tiles arrive; the overlay is only repainted when the view has moved. */
     function follow() {
@@ -572,7 +582,7 @@ const hand = handAt(s);
     }
     function paint() {
       if (!map) return;
-      const canvas = $('#mapPins'), ratio = moving ? Math.min(2, sharp()) : sharp();
+      const canvas = $('#mapPins'), ratio = sharp();
       view = measure(); spots = view.list;
       const { w, h, zoom, c, g } = view;
       if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) { canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); }
@@ -586,7 +596,7 @@ const hand = handAt(s);
       const shownLands = isAbroad(zoom) ? abroad : [];
       for (const { v, land } of shownLands) if (!landNames.has(land)) landNames.set(land, { v, on: 0 });
       for (const [land, l] of landNames) {
-        const up = shownLands.some(a => a.land === land); l.on = calm ? +up : Math.max(0, Math.min(1, l.on + (up ? 1 : -1) * tick / SOFT.name));
+        const up = l.up = shownLands.some(a => a.land === land); l.on = calm ? +up : Math.max(0, Math.min(1, l.on + (up ? 1 : -1) * tick / SOFT.name));
         if (!l.on) { landNames.delete(land); continue; }
         if (l.on < 1 || !up) restless = true;
         const face = view.eye.facing(l.v), [x, y] = view.eye.project(l.v, face);
@@ -630,16 +640,27 @@ const hand = handAt(s);
       const least = state.film !== null || state.kind !== 'all' ? 1 : now.zoom < 3 ? (state.era ? 4 : 12) : now.zoom < 5 ? (state.era ? 2 : 4) : 1;
       // Only the best-known towns in view compete for a poster; preparing a hand for hundreds would hold up the movement.
       let room = 60;
-      const able = now.list.filter(s => !s.country && s.by > 60 && s.bx > 12 && s.bx < now.w - 12 && s.by < floor - (s.row.index === selected ? 0 : 30) && s.row.count >= least && (s.row.index === selected || state.film !== null || room-- > 0) && coversOf(s.row).length), considered = new Set(able.map(s => s.row.index));
+      /* While a finger turns the globe, what stands stays: it goes only when it leaves the view or another stands in the same spot, and it may
+         pass beneath the buttons. New ones join only in free room well inside the view, none at all in a fast swipe. At rest the best are chosen. */
+      const holds = index => moving && !flying && signs.has(index), calls = index => moving && !flying && named.has(index) && !signs.has(index), rush = moving && passing();
+      const inset = ({ box, ...s }, by) => ({ ...s, box: [box[0] + by, box[1] + by, box[2] - by, box[3] - by] }), boxOf = s => s.box || [s.x - s.half, s.y - 10, s.x + s.half, s.y + 10];
+      const settle = (list, held, limit, solid, fixed, by) => {
+        const all = list.map(s => ({ ...s, box: boxOf(s) })), stay = declutter(all.filter(held).map(s => inset(s, by)), limit, solid), kept = new Set(stay);
+        return [...kept, ...rush ? [] : declutter(all.filter(s => !held(s)), limit - kept.size, [...fixed, ...solid, ...stay.map(s => inset(s, -by).box)])];
+      };
+      // A poster that rises on the way does not push away a name that is being read.
+      const spoken = !moving ? [] : [...now.list.filter(s => calls(s.row.index)).map(s => boxOf({ ...labelAt(s), half: wideName(s) })),
+        ...[...landNames].filter(([, l]) => l.up).map(([land, l]) => { const [x, y] = now.eye.project(l.v, now.eye.facing(l.v)); return boxOf({ x: now.c.x + x, y: now.c.y + y, half: widthOf(landName(land)) }); })];
+      const able = now.list.filter(s => !s.country && (holds(s.row.index) && s.bx > -20 && s.bx < now.w + 20 && s.by > 0 && s.by < floor + 60 || s.by > 60 && s.bx > 12 && s.bx < now.w - 12 && s.by < floor - (s.row.index === selected ? 0 : 30) && s.row.count >= least && (s.row.index === selected || state.film !== null || room-- > 0)) && coversOf(s.row).length), considered = new Set(able.map(s => s.row.index));
       for (const index of [...hands.keys()]) if (!considered.has(index)) hands.delete(index);
       for (const s of able) if (s.row.count > 1 || s.row.index === selected) deal(s.row);
       const board = front(able.map(s => { const b = signAt({ ...s, half: wideName(s) }).box; return { ...s, box: [b[0] - 8, b[1] - 6, b[2] + 8, b[3] + 6] }; }));
       // A poster stands whole on the screen and on the face of the globe, never out in space.
       const taken = new Set(), once1 = s => { if (!isAbroad(now.zoom) || s.row.index === selected) return true; const land = landOf(s.row); if (land >= 0 && taken.has(land)) return false; taken.add(land); return true; };
       // A town that already shows its posters keeps them unless a much fuller one needs the room: otherwise every small move dealt anew.
-      const weight = new Map(board.map(x => [x, x.row.count * (signs.has(x.row.index) ? 3 : 1)]));
-      const whole = board.sort((x, y) => (y.row.index === selected) - (x.row.index === selected) || weight.get(y) - weight.get(x)).filter(s => s.row.index === selected || state.film !== null || s.box[0] > -4 && s.box[2] < now.w + 4 && s.away < now.g.reach * 0.66).filter(once1);
-      const chosen = whole.filter(s => s.row.index === selected), raised = [...chosen, ...declutter(whole.filter(s => !chosen.includes(s)), state.film !== null ? 40 : wide.matches ? 14 : selected === null ? 6 : 4, [controls, era, foot, ...chosen.map(s => s.box)])], up = new Set(raised.map(s => s.row.index)), used = new Set();
+      const weight = new Map(board.map(x => [x, x.row.count * (holds(x.row.index) ? 1e6 : signs.has(x.row.index) ? 3 : 1)]));
+      const whole = board.sort((x, y) => (y.row.index === selected) - (x.row.index === selected) || weight.get(y) - weight.get(x)).filter(s => s.row.index === selected || state.film !== null || (holds(s.row.index) ? s.away < now.g.reach * 0.86 : s.box[0] > (moving ? 6 : -4) && s.box[2] < now.w + (moving ? -6 : 4) && s.away < now.g.reach * (moving ? 0.58 : 0.66))).filter(once1);
+      const chosen = whole.filter(s => s.row.index === selected), raised = [...chosen, ...settle(whole.filter(s => !chosen.includes(s)), s => holds(s.row.index), state.film !== null ? 40 : wide.matches ? 14 : selected === null ? 6 : 4, chosen.map(s => s.box), [controls, era, foot, ...spoken], 12)], up = new Set(raised.map(s => s.row.index)), used = new Set();
       for (const index of [...signs.keys()]) if (!up.has(index)) signs.delete(index);
       for (const { row } of raised) {
         const covers = coversOf(row), old = signs.get(row.index), path = old && covers.includes(old.path) ? old.path : covers.find(c => !used.has(c)) || covers[0];
@@ -649,18 +670,19 @@ const hand = handAt(s);
       // Countries are named once the view is close enough to tell them apart, small towns only once there is room for them.
       abroad = [];
       if (isAbroad(now.zoom)) {
-        const shown = new Set(raised.map(s => landOf(s.row))), rim = Math.cos(now.g.reach * 0.72 * Math.PI / 180);
+        const shown = new Set(raised.map(s => landOf(s.row))), edgeOf = part => Math.cos(now.g.reach * part * Math.PI / 180), rim = edgeOf(moving ? 0.6 : 0.72), far = edgeOf(0.86);
         const free = lands.flatMap(([, , lat, lng, rank], land) => {
-          if (rank > (now.zoom < 2 ? 3 : 5)) return [];
+          const held = moving && landNames.get(land)?.up;
+          if (!held && rank > (now.zoom < 2 ? 3 : 5)) return [];
           const v = arrow(lat, lng), face = now.eye.facing(v);
-          if (shown.has(land) || face < rim) return [];
-          const [x, y] = now.eye.project(v, face), half = widthOf(landName(land)) * 0.9 + 6;
-          return now.c.y + y > floor - 12 || now.c.x + x < half || now.c.x + x > now.w - half ? [] : [{ x: now.c.x + x, y: now.c.y + y, half, v, land }];
+          if (shown.has(land) || face < (held ? far : rim)) return [];
+          const [x, y] = now.eye.project(v, face), half = widthOf(landName(land)) * 0.9 + 6, side = half + (moving ? 20 : 0);
+          return !held && (now.c.y + y > floor - 12 || now.c.x + x < side || now.c.x + x > now.w - side) ? [] : [{ x: now.c.x + x, y: now.c.y + y, half, v, land, held }];
         });
-        abroad = declutter(free, wide.matches ? 16 : 7, [controls, era, foot, ...raised.map(s => s.box)]);
+        abroad = settle(free, s => s.held, wide.matches ? 16 : 7, raised.map(s => s.box), [controls, era, foot], 7);
       }
-      const rest = isAbroad(now.zoom) ? [] : front(now.list.filter(s => labelAt(s).y < floor - 12 && !up.has(s.row.index) && (now.zoom > 4 || s.away < 55 || s.row.index === selected) && (s.row.index === selected || state.film !== null || state.kind !== 'all' || (s.country ? now.zoom > 3.2 : s.row.count >= (now.zoom < 4.5 ? 40 : now.zoom < 6.5 ? 5 : 1)))).map(s => ({ ...labelAt(s), half: wideName(s) + 6, row: s.row })).filter(s => s.row.index === selected || s.x - s.half > -4 && s.x + s.half < now.w + 4));
-      named = new Set([...up, ...declutter(rest, wide.matches ? 12 : 4, [controls, era, foot, ...raised.map(s => s.box)]).map(s => s.row.index)]);
+      const rest = isAbroad(now.zoom) ? [] : front(now.list.filter(s => !up.has(s.row.index) && (calls(s.row.index) && (now.zoom > 4 || s.away < 62) || labelAt(s).y < floor - 12 && (now.zoom > 4 || s.away < 55 || s.row.index === selected) && (s.row.index === selected || state.film !== null || state.kind !== 'all' || (s.country ? now.zoom > 3.2 : s.row.count >= (now.zoom < 4.5 ? 40 : now.zoom < 6.5 ? 5 : 1))))).map(s => ({ ...labelAt(s), half: wideName(s) + 6, row: s.row })).filter(s => s.row.index === selected || calls(s.row.index) || s.x - s.half > (moving ? 16 : -4) && s.x + s.half < now.w + (moving ? -16 : 4)));
+      named = new Set([...up, ...settle(rest, s => calls(s.row.index), wide.matches ? 12 : 4, raised.map(s => s.box), [controls, era, foot], 7).map(s => s.row.index)]);
       for (const [index, button] of pins) if (!named.has(index)) { button.remove(); pins.delete(index); }
       for (const s of now.list) if (named.has(s.row.index)) buttonFor(s);
       animate();

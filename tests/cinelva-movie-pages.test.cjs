@@ -92,7 +92,7 @@ test('works arriving this month name the service and date, and related links poi
   for (const w of current) for (const [, list] of w.related) for (const other of list) assert.ok(other.id !== w.id);
   for (const w of current.filter(pages.hasSubstance)) for (const [, list] of w.related) for (const other of list) assert.ok(ids.has(other.id), `${w.title} -> ${other.title}`);
   const html = pages.renderPage({ ...work, current: true, arrivals: [{ service: 'Netflix', date: '2027-01-05', source: 'https://example.com/' }] });
-  assert.match(html, /<title>[^<]*どこで見れる？Netflixで配信/); assert.match(html, /2027年1月5日から/);
+  assert.match(html, /<title>[^<]*どこで見れる？Netflix・U-NEXTで配信/); assert.match(html, /2027年1月5日から/);
 });
 
 test('the year is when the film came out, not when it reached a streaming service', () => {

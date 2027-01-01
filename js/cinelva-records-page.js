@@ -434,7 +434,7 @@
     dialog.showModal();
   }
   const timesOf = record => Number(record.watchCount) || 1; // Records from before the count existed were seen once.
-  const normalizeRecordSearch = value => String(value || '').normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
+  const normalizeRecordSearch = value => (globalThis.CinelvaSearchRank?.fold||(v=>String(v||'').normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu,'')))(value);
   /* Films recorded without a score (for example from My Best 10) stay findable until they are rated. */
   const isUnrated = record => ratingValues([record]).length === 0;
   let unratedOnly = globalThis.location?.search?.includes('filter=unrated') === true;
@@ -1303,7 +1303,7 @@
     const token=++state.searchToken, box=$('movieResults'); if(!query.trim()){box.replaceChildren();return;} box.innerHTML='<p class="hint">検索中…</p>';
     let rows=[];
     try { const response=await fetch(`https://cinelva-api.vongole-bianco-7.workers.dev/api/movies?q=${encodeURIComponent(query)}&limit=100`,{signal:AbortSignal.timeout(15000)}); if(response.ok){const data=await response.json();rows=[...(data.movies||[]),...(data.external||[])];} } catch (_) { /* Local catalog fallback follows. */ }
-    if(!rows.length) { const norm=value=>String(value||'').normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}]+/gu,''); const needle=norm(query); rows=state.movies.filter(movie=>[movie.title,movie.original_title,...(movie.aliases||[])].some(value=>norm(value).includes(needle))).slice(0,100); }
+    if(!rows.length) { const norm=normalizeRecordSearch, needle=norm(query); rows=state.movies.filter(movie=>[movie.title,movie.original_title,...(movie.aliases||[])].some(value=>norm(value).includes(needle))).slice(0,100); }
     if(token!==state.searchToken)return;
     const seen=new Set(); rows=rows.filter(movie=>{const id=String(movie.id||movie.tmdbId||'');if(!id||seen.has(id))return false;seen.add(id);return true;});
     if(globalThis.CinelvaSearchRank){await globalThis.CinelvaSearchRank.load();if(token!==state.searchToken)return;rows=globalThis.CinelvaSearchRank.sort(rows,query);}

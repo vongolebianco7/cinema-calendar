@@ -45,7 +45,7 @@
     if(!silent){shown=PAGE;grid.scrollLeft=0;paint()}
   }
   root.querySelectorAll('.qpSort button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.sort!==sortKey)setSort(b.dataset.sort)}));
-  function visible(){const q=norm(filter.value),all=ordered();return q?all.filter(f=>norm(f.title).includes(q)||norm(f.original_title).includes(q)||norm(f.director).includes(q)):all}
+  function visible(){const fold=window.CinelvaSearchRank?.fold||norm,q=fold(filter.value),all=ordered();return q?all.filter(f=>[f.title,f.original_title,f.director].some(t=>fold(t).includes(q))):all}
   /* The ranking is full: let the viewer pick which current entry the new film replaces, keeping that rank. */
   function swapSheet(film){
     if(!document.getElementById('qpSwapStyle')){

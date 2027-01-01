@@ -7,6 +7,8 @@
  const candidateKey=x=>x.kind+':'+x.id+(x.kind==='person'?':'+x.role:'');
  function candidateUrl(x,base){const u=new URL(base);u.search='';u.hash='';if(!validId(x.id))return u.href;u.searchParams.set(x.kind==='person'?'person':'id',String(x.id));if(x.kind!=='person')u.searchParams.set('search',x.name||x.title||'');if(x.kind==='person')u.searchParams.set('role',x.role==='director'?'director':'cast');return u.href;}
  function peopleCandidates(rows){return (Array.isArray(rows)?rows:[]).filter(x=>validId(x.id)&&['Directing','Acting'].includes(x.department)).map(x=>({...x,kind:'person',role:x.department==='Directing'?'director':'cast'}));}
+ // Matching in every search box reads text the same way; exact names and cache keys keep the stricter reading.
+ const loose=value=>globalThis.CinelvaSearchRank?globalThis.CinelvaSearchRank.fold(value):normalizeName(value);
  const normalizeName=value=>String(value||'').normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}]+/gu,'');
  function isDirectorCredit(work, directorName, resolveName=value=>value) {
     if (!FilmMedium?.isFilmMedium(work)) return false;
@@ -68,7 +70,7 @@ function creditFilms(rows,role,directorName,featureIds){const allowed=role==='di
   const directors=()=>localPeople||(localPeople=get(dataUrl('director_name_readings.json')).then(d=>Object.entries(d.directors||{}).map(([id,p])=>({...p,id:Number(id),name:p.nameJa||p.original_name}))).catch(()=>[]));
   async function personMatches(term,signal,partial){
    const key=normalize(term),seen=new Set();let remote=null,local=[];
-   const result=()=>{seen.clear();const known=local.filter(p=>[p.name,p.nameJa,p.original_name,...(p.also_known_as||[])].some(t=>normalize(t).includes(key))).map(p=>({...p,department:'Directing'}));
+   const result=()=>{seen.clear();const known=local.filter(p=>[p.name,p.nameJa,p.original_name,...(p.also_known_as||[])].some(t=>loose(t).includes(loose(term)))).map(p=>({...p,department:'Directing'}));
     // Prefer live photos/identity when the reading index contains the same person.
     return {people:peopleCandidates([...(remote?.people||[]),...known]).filter(p=>{if(seen.has(Number(p.id)))return false;seen.add(Number(p.id));return true;}).slice(0,6),failed:!remote};};
    await Promise.allSettled([apiGet('/api/people?q='+encodeURIComponent(term),signal,12000).then(d=>{remote=d;if(!signal?.aborted)partial?.(result());}),directors().then(d=>{local=d;if(!signal?.aborted)partial?.(result());})]);
@@ -77,7 +79,7 @@ function creditFilms(rows,role,directorName,featureIds){const allowed=role==='di
   async function candidates(term,signal,partial){
    const key=normalize(term);if(cache.has(key))return cache.get(key);
    let remote=null,local=[],people=[],peopleFailed=true;const seen=new Set();
-   const result=()=>{seen.clear();const matching=local.filter(m=>[m.title,m.original_title,...(m.aliases||[])].some(t=>normalize(t).includes(key)));
+   const result=()=>{seen.clear();const matching=local.filter(m=>[m.title,m.original_title,...(m.aliases||[])].some(t=>loose(t).includes(loose(term))));
     const R=globalThis.CinelvaSearchRank,found=[...matching,...(R?R.matches(term):[]),...(remote?.movies||[]),...(remote?.external||[])].filter(m=>{const id=m.tmdbId||m.id;if(!validId(id)||seen.has(Number(id)))return false;seen.add(Number(id));return true;});const movies=(R?R.sort(found,term):found).slice(0,100).map(m=>({...m,id:Number(m.tmdbId||m.id),name:m.title,kind:'movie'}));
     return {movies,people,failed:!remote&&peopleFailed};};
    const emit=()=>{if(!signal?.aborted)partial?.({...result(),pending:true});};

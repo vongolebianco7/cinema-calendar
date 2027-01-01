@@ -844,7 +844,7 @@ const hand = handAt(s);
     let turn = 0, shown = '', helper = null;
     function wake() {
       if (helper) return helper;
-      helper = new Worker(at('js/cinelva-movie-map-search.js?v=20261229fast'));
+      helper = new Worker(at('js/cinelva-movie-map-search.js?v=20270101fold'));
       helper.onmessage = ({ data: found }) => {
         if (found.turn !== turn || !found.hits.length && !found.done) return;
         const key = JSON.stringify([turn, found.hits.map(h => [h.kind, h.index])]);

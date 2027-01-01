@@ -6,7 +6,9 @@
   else api.listen(root);
 })(typeof self !== 'undefined' ? self : globalThis, function () {
   'use strict';
-  const normalize = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
+  /* The same reading as in every other search box (fold in cinelva-search-rank.js, which a worker cannot reach):
+     separators, voicing marks, long vowels and hiragana/katakana make no difference. */
+  const normalize = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60)).replace(/[\s\p{P}\p{S}]+/gu, '').normalize('NFD').replace(/[\u3099\u309a]/g, '').normalize('NFC').replace(/ー/g, '');
   /* 0 the very name, 1 begins with it, 2 contains it, 9 no match. */
   const near = (name, q) => (name === q ? 0 : name.startsWith(q) ? 1 : name.includes(q) ? 2 : 9);
 

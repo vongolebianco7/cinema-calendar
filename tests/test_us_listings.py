@@ -35,6 +35,10 @@ class UsListings(unittest.TestCase):
     def test_wrestling_cards_and_fireplace_loops_are_not_films(self):
         show = lambda title, **more: us.listing({**film([('2027-01-05', 4, '')], **more), 'title': title}, '2026-12-01', '2027-02-01', '2027-01-01')
         self.assertIsNone(show('NJPW New Year Dash !! 2027')); self.assertIsNone(show("Harry Potter and the Philosopher's Stone Yule Log"))
+        for title in ('94th Annual Christmas in Rockefeller Center', 'CMA Country Christmas', 'NBC100: The Live Celebration', 'Dancing With the Stars: Dancing With the Holidays', 'The Golden Globe Awards 2027'):
+            self.assertIsNone(show(title), title)
+        for title in ('The Holiday', 'The Parade', '14TH', 'The 12 Dates of Christmas', 'Awards'):
+            self.assertIsNotNone(show(title), title)
         self.assertIsNotNone(show('WWE: The Story', genres=[{'id': 99}])); self.assertIsNotNone(show('The Wrestler'))
 
     def test_no_us_date_no_row(self):

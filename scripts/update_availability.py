@@ -5,10 +5,12 @@ observation. It can tell us where a title is listed as flatrate, rental, or
 purchase, but it does not expose prices and first observation is not a premiere
 date.
 """
-import datetime,json,os,time,urllib.parse,urllib.request
+import datetime,json,os,sys,time,urllib.parse,urllib.request
 from pathlib import Path
 
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 from not_cinema import IDS
+from us_listings import Watch
 
 ROOT=Path("data")
 TODAY=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).date()
@@ -358,6 +360,7 @@ def main():
  selected=select_due_observations(candidates,cache,datetime.datetime.now(datetime.timezone.utc),limit=budget)
  count=0
  failed=0
+ united_states={}  # the same answers also hold the United States, for the English site
  deadline=batch_deadline-poster_reserve
  for mid,(_,m) in selected:
   remaining=deadline-time.monotonic()
@@ -367,7 +370,8 @@ def main():
   url="https://api.themoviedb.org/3/movie/"+str(mid)+"/watch/providers?"+urllib.parse.urlencode({"api_key":KEY})
   try:
    with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"CINEMA-NOW/1.0"}),timeout=min(25,remaining)) as r:
-    jp=(json.load(r).get("results") or {}).get("JP") or {}
+    results=json.load(r).get("results") or {}
+   jp=results.get("JP") or {}
    groups=provider_groups(jp)
    flatrate,free,ads,rent,buy=(groups[kind] for kind in ("flatrate","free","ads","rent","buy"))
    item=cache.get(str(mid),{"title":m.get("title"),"changes":[]})
@@ -385,6 +389,7 @@ def main():
    item["source_url"]=jp.get("link") or "https://www.themoviedb.org/movie/"+str(mid)+"/watch"
    item["title"]=m.get("title") or item.get("title")
    cache[str(mid)]=item
+   united_states[mid]=(results.get("US"),datetime.datetime.now(datetime.timezone.utc))
    count+=1
    time.sleep(min(OBSERVATION_DELAY,max(0,deadline-time.monotonic())))
   except Exception as exc:
@@ -394,6 +399,10 @@ def main():
     break
    print("provider check skipped:",mid,type(exc).__name__)
 
+ if united_states:
+  watch=Watch(PATH.parent/'us'/'availability.json')
+  for mid,(region,at) in united_states.items():watch.put(mid,region,at)
+  watch.save(datetime.datetime.now(datetime.timezone.utc))
  poster_updates,poster_failures,poster_attempted=enrich_missing_posters(cache,KEY,limit=MAX_DAILY_POSTER_LOOKUPS,deadline=batch_deadline)
  print(f"Availability poster catalog matches: {catalog_poster_updates}; TMDB detail lookups: {poster_attempted}; posters added: {poster_updates}; failures: {poster_failures}")
  print(f"Daily provider observation budget: {budget} (hard cap {MAX_DAILY_OBSERVATIONS}); eligible titles: {len(candidates)}; scheduled checks: {len(selected)}")

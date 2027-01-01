@@ -39,10 +39,9 @@ test('the English cinema page says it covers Japan only, and the Japanese page i
  assert.ok(read('theaters.html').includes('<h1>映画館を探す</h1>'));
 });
 
-test('the English calendar and movie finder say their listings are for Japan',()=>{
- const build=require('node:fs').readFileSync(require('node:path').join(__dirname,'..','scripts/build-en-pages.cjs'),'utf8');
- assert.match(build,/listings are for Japan/);
- assert.match(build,/availability is for Japan/);
+test('the English calendar and movie finder say which country their dates are for, and let the reader choose',()=>{
+ const build=fs.readFileSync('scripts/build-en-pages.cjs','utf8');
+ assert.match(build,/streaming dates for <span data-region-choice>/);assert.match(build,/streaming for <span data-region-choice>/);assert.match(build,/TV listings are for Japan/);
  assert.match(css,/html\[lang="en"\][^{]*discountTable[^{]*\{content:"Member "/);
 });
 

@@ -53,7 +53,7 @@ def catalog_ids(root=ROOT):
                     walk(value)
 
     for path in sorted((root / 'data').rglob('*.json')):
-        if path.name in {'best10-en.json', 'en-catalog.json'}:
+        if path.name in {'best10-en.json', 'en-catalog.json', 'en-crew.json'}:
             continue
         data = json.loads(path.read_text(encoding='utf-8'))
         walk(data)

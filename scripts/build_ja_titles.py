@@ -29,7 +29,7 @@ CHINESE = re.compile('[们说话这对开关门见车马鸟鱼东乐师华从习
 KANA = re.compile(r'[\u3040-\u30ff]')
 # Any letter outside Latin; signs and digits do not count.
 OTHER_SCRIPT = re.compile(r'[\u0370-\u1dff\ua000-\ud7ff]')
-SKIP = {'en-catalog.json', 'best10-en.json', 'ja-titles.json', 'poster-swaps.json', 'title-literal.json'}
+SKIP = {'en-catalog.json', 'en-crew.json', 'best10-en.json', 'ja-titles.json', 'poster-swaps.json', 'title-literal.json'}
 
 
 def is_japanese(title):

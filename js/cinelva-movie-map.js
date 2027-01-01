@@ -184,11 +184,15 @@
     const empty = { type: 'FeatureCollection', features: [] };
     /* One bright map in both themes and at every distance: NASA's Blue Marble with mountains and the sea floor.
        The finest level exists only around places on the map; elsewhere the level above it stays on screen. */
-    const TILES = 'assets/map/globe/', EDITION = '9', WHOLE = '8';
+    const TILES = 'assets/map/globe/', EDITION = '9', WHOLE = '10';
     const lists = {};
-    /* The ground is one layer with one set of pictures. Levels 0 to 5 cover the world, 6 and 7 only the surroundings of the places, 9 the towns
-       themselves. Levels 7 and 9 have twice as many dots, so there is no 8:
-       where a finer picture is missing the request fails, and the library goes on showing the coarser one it already has. */
+    /* The ground is two layers. Below lies the whole world, levels 0 to 6: it is always there, so nothing is ever blank. Above it come the finer
+       pictures, 7 around the places and 9 for the towns themselves. They have twice as many dots, so there is no 8:
+       where a finer picture is missing the request fails, and the world below goes on showing.
+       The large ones wait until the globe rests: put up in the middle of a movement they made it stumble, one square after another. */
+    let atRest = null;
+    const rested = () => (moving ? (atRest ||= (() => { let go; const wait = new Promise(r => { go = r; }); wait.go = go; return wait; })()) : null);
+    const release = () => { atRest?.go(); atRest = null; };
     const missing = new Error('no finer picture here');
     function serveGround() {
       lib.addProtocol('ground', async ({ url }, abort) => {
@@ -197,21 +201,31 @@
         if (level > 5) {
           // near.json lists level 6 as x/y, fine.json the others as z/x/y.
           const file = level === 6 ? 'near' : 'fine', list = lists[file] ||= json(`${TILES}${file}.json?v=20270101`).then(all => new Set(all)).catch(e => { lists[file] = null; throw e; });
-          if (!(await list).has(level === 6 ? tile.slice(2) : tile)) throw missing;
+          if (!(await list).has(level === 6 ? tile.slice(2) : tile)) {
+            if (level > 6) throw missing;
+            // Level 6 was only made around the places; elsewhere it is a quarter of the picture above it.
+            const [, x, y] = tile.split('/').map(Number), whole = await fetch(at(`${TILES}5/${x >> 1}/${y >> 1}.webp?v=${WHOLE}`), { signal: abort.signal });
+            if (!whole.ok) throw new Error('tile ' + whole.status);
+            return { data: await createImageBitmap(await whole.blob(), (x & 1) * 256, (y & 1) * 256, 256, 256) };
+          }
         }
-        const r = await fetch(at(level > 5 ? `${TILES}${tile}.webp?v=${EDITION}` : `${TILES}${tile}.webp?v=${WHOLE}`), { signal: abort.signal });
+        const r = await fetch(at(`${TILES}${tile}.webp?v=${level > 6 ? EDITION : WHOLE}`), { signal: abort.signal });
         if (!r.ok) throw new Error('tile ' + r.status);
-        return { data: await r.arrayBuffer() };
+        const picture = await r.arrayBuffer();
+        if (level > 6) { await rested(); if (abort.signal.aborted) throw missing; }
+        return { data: picture };
       });
     }
     function style() {
-      const lines = () => ({ type: 'geojson', data: empty, tolerance: 0.5 }), fade = { 'raster-fade-duration': 200, 'raster-saturation': -0.1 };
+      const lines = () => ({ type: 'geojson', data: empty, tolerance: 0.5 }), ground = fade => ({ 'raster-fade-duration': calm ? 0 : fade, 'raster-saturation': -0.1 });
       return { version: 8, projection: { type: 'globe' },
-        sources: { ground: { type: 'raster', tiles: ['ground://{z}/{x}/{y}'], tileSize: 256, maxzoom: 9 },
+        sources: { world: { type: 'raster', tiles: ['ground://{z}/{x}/{y}'], tileSize: 256, maxzoom: 6 },
+          ground: { type: 'raster', tiles: ['ground://{z}/{x}/{y}'], tileSize: 256, minzoom: 7, maxzoom: 9 },
           borders: lines(), states: lines() },
         layers: [
           { id: 'sea', type: 'background', paint: { 'background-color': '#2f74b5' } },
-          { id: 'ground', type: 'raster', source: 'ground', paint: fade },
+          { id: 'world', type: 'raster', source: 'world', paint: ground(400) },
+          { id: 'ground', type: 'raster', source: 'ground', paint: ground(500) },
           { id: 'states', type: 'line', source: 'states', minzoom: 4.4, paint: { 'line-color': '#ffffff', 'line-opacity': 0.22, 'line-width': 0.6 } },
           { id: 'borders', type: 'line', source: 'borders', minzoom: 2.6, paint: { 'line-color': '#ffffff', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 2.6, 0, 3.2, 0.3, 5, 0.5], 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.4, 6, 1] } },
         ] };
@@ -926,7 +940,7 @@ const hand = handAt(s);
       m.setPadding({ top: wide.matches ? 0 : 120, left: 0, right: 0, bottom: /[?&](film|place)=/.test(root.location.search) ? footing() : 0 });
       try { await new Promise((resolve, reject) => { m.once('style.load', resolve); setTimeout(() => reject(new Error('map timeout')), 20000); }); } catch (error) { m.remove(); throw error; }
       // The library's own rule for a map seen from straight above, coarser towards the edge of the globe, plus what the far north lacks.
-      m.getSource('ground').calculateTileZoom = (wanted, across, down, middle) => {
+      m.getSource('world').calculateTileZoom = m.getSource('ground').calculateTileZoom = (wanted, across, down, middle) => {
         const lost = -Math.log2(Math.cos(Math.min(85.05, Math.abs(m.getCenter().lat)) * Math.PI / 180));
         const level = wanted + Math.log2(middle / Math.hypot(across, down)) + (2.3 - Math.max(0, Math.min(2, lost - 0.8))) * Math.log2(Math.cos(Math.atan(across / down))) + Math.max(0, 1.25 * lost - 0.6);
         return level >= 8.2 ? 9 : level > 7 ? 7 : level;
@@ -949,7 +963,7 @@ const hand = handAt(s);
       let rest = 0;
       const ready = () => { for (const index of signs.keys()) loadPlace(index).catch(() => {}); };
       map.on('movestart', () => { moving = true; clearTimeout(rest); });
-      map.on('moveend', () => { moving = false; paint(); queue(); refine(); browse(); clearTimeout(rest); rest = setTimeout(ready, 700); });
+      map.on('moveend', () => { moving = false; release(); paint(); queue(); refine(); browse(); clearTimeout(rest); rest = setTimeout(ready, 700); });
       map.on('resize', () => { queue(); stars(); });
       stars();
       map.on('click', e => {

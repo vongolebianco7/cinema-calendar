@@ -710,8 +710,37 @@
     else start();
   }
 
+  /* TMDB names the countries of a film in English on every page: here in Japanese, in their everyday form. What is not known stays as it came. */
+  const PLAIN = { US: "アメリカ", HK: "香港", MO: "マカオ", MM: "ミャンマー", PS: "パレスチナ", CG: "コンゴ共和国", CD: "コンゴ民主共和国" };
+  const SPOKEN = {
+    "united states of america": "US", "united states": "US", "hong kong": "HK", macao: "MO", macau: "MO", turkey: "TR", "czech republic": "CZ", myanmar: "MM", burma: "MM",
+    "bosnia and herzegovina": "BA", "palestinian territory": "PS", "palestinian territories": "PS", macedonia: "MK", congo: "CG", "cote d'ivoire": "CI", "côte d'ivoire": "CI",
+    "libyan arab jamahiriya": "LY", "syrian arab republic": "SY", "lao people's democratic republic": "LA", "russian federation": "RU", "trinidad and tobago": "TT", "antigua and barbuda": "AG",
+    "cape verde": "CV", swaziland: "SZ", "east timor": "TL", "brunei darussalam": "BN", "kyrgyz republic": "KG", "st. lucia": "LC",
+  };
+  const GONE = { "soviet union": "ソビエト連邦", yugoslavia: "ユーゴスラビア", czechoslovakia: "チェコスロバキア", "east germany": "東ドイツ", "serbia and montenegro": "セルビア・モンテネグロ" };
+  let codeOf = null;
+  function countryNames(m) {
+    const raw = m?.countries || m?.production_countries || [], names = [...new Set((Array.isArray(raw) ? raw : [raw]).map((c) => String(c?.name || c?.iso_3166_1 || c || "").trim()).filter(Boolean))];
+    if (typeof document !== "undefined" && document.documentElement.lang === "en") return names.map((n) => (n === "United States of America" ? "United States" : n));
+    let japanese;
+    try {
+      japanese = new Intl.DisplayNames(["ja"], { type: "region", fallback: "none" });
+      if (!codeOf) {
+        const english = new Intl.DisplayNames(["en"], { type: "region", fallback: "none" }), letters = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+        codeOf = new Map();
+        for (const a of letters) for (const b of letters) { const name = english.of(a + b); if (name && !codeOf.has(name.toLowerCase())) codeOf.set(name.toLowerCase(), a + b); }
+      }
+    } catch { japanese = null; }
+    return [...new Set(names.map((name) => {
+      const key = name.toLowerCase(), code = /^[A-Z]{2}$/.test(name) ? name : SPOKEN[key] || codeOf?.get(key);
+      return GONE[key] || PLAIN[code] || (code && japanese?.of(code)) || name;
+    }))];
+  }
+
   root.CinelvaMovieIdentity = {
     id,
+    countryNames,
     year,
     movieMetadata,
     letterboxdLink,

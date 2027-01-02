@@ -57,6 +57,11 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
    const [low,top]=await Promise.all([town.boundingBox(),page.locator('#mapSheet').boundingBox()]);assert.ok(low.y>170&&low.y+low.height<top.y+32,`town at ${low.y}, list at ${top.y}`);
    await page.setViewportSize({width:390,height:844});
   }
+  if(drawn){
+   // 映画館: many bubbles with the formats, already where all of Japan is in view; they may overlap in part.
+   await page.goto(base+'/movie-map.html?layer=cinema');
+   await page.waitForFunction(()=>[...document.querySelectorAll('.mapPin')].filter(b=>/IMAX|Dolby|4DX|MX4D|ScreenX|ULTIRA/.test(b.getAttribute('aria-label')||b.textContent)).length>=30,null,{timeout:60000});
+  }
   {
    // 話題順 first, as on the other screens; the choice is kept for the next visit.
    await page.goto(base+'/movie-map.html?place='+encodeURIComponent('東京'));const names=()=>page.locator('.mapFilm h3').allInnerTexts();

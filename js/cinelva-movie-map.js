@@ -625,7 +625,7 @@ const hand = handAt(s);
       for (const row of state.rows) {
         const country = row.place[4] === COUNTRY;
         // From afar theaters are dots of their own, see paintSwarm().
-        if (row.cinema && row.index !== selected && near < (row.cell === undefined ? MODELS.home : MODELS.world)) continue;
+        if (row.cinema && row.index !== selected && near < modelFrom(row)) continue;
         if (row.index !== selected) {
           // The fullest come first: nothing after this one can qualify, except the chosen town.
           if (row.count < least && !gold.has(row.index)) { if (selected === null && !gold.size) break; continue; }
@@ -700,12 +700,11 @@ const hand = handAt(s);
     /* From afar a bubble says it in short, one word for a family, and leaves out the house brands of a single chain. */
     const SHORT = { 'IMAX GT': 'IMAX GT', 'IMAXレーザー': 'IMAX', IMAX: 'IMAX', 'Dolby Cinema': 'Dolby', 'ULTRA 4DX': 'ULTRA 4DX', ScreenX: 'ScreenX', '4DX': '4DX', MX4D: 'MX4D', 'Dolby Atmos': 'Atmos', ULTIRA: 'ULTIRA' };
     const roomy = row => view.zoom > 8.5 || row.index === selected;
-    /* The chosen format first. With nothing chosen the plates wait until one is near: from afar they would hide the theaters themselves. */
-    const PLATED = 4.8;
-    const platesOf = row => { const list = row.cinema[4], first = signOf(row); return !first || !state.format && view.zoom < PLATED && row.index !== selected ? [] : [first, ...list.filter(f => f !== first && (roomy(row) || SHORT[f]))]; };
+    /* The chosen format first. From afar a bubble names the best two, so that many of them find room next to each other. */
+    const platesOf = row => { const list = row.cinema[4], first = signOf(row); return !first ? [] : [first, ...list.filter(f => f !== first && (roomy(row) || SHORT[f]))].slice(0, view.zoom < 5.6 && row.index !== selected ? 2 : 9); };
     /* One speech bubble per theater whose tail points at it. Inside, every format has a plate of its own colour, in as many rows as they need. */
     const BUBBLE = { h: 18, gap: 1.5, pad: 1.5, tail: 6, edge: 6, most: 196 };
-    const bubbleScale = row => (row.index === selected ? 1 : Math.round((0.78 + 0.22 * between(view.zoom, 5, 9)) * 20) / 20);
+    const bubbleScale = row => (row.index === selected ? 1 : Math.round((0.64 + 0.2 * between(view.zoom, 5, 9) - 0.06 * (1 - between(view.zoom, 3.4, 5))) * 50) / 50);
     function bubbleOf(row) {
       const formats = platesOf(row);
       if (!formats.length) return null;
@@ -750,6 +749,8 @@ const hand = handAt(s);
     /* From afar every theater is a dot in the colour of its chain: tens of thousands of them, so their places lie in plain arrays by colour
        and are put on the screen without any object in between. Japan, where the formats are known, turns into models earlier. */
     const MODELS = { home: 3.4, world: 5.3 };
+    /* One with a large format stands there as early abroad as in Japan: its bubble has to point at something. */
+    const modelFrom = row => (row.cell === undefined || row.cinema[4].length ? MODELS.home : MODELS.world);
     let swarm = [];
     function gather() {
       const groups = new Map();
@@ -796,7 +797,7 @@ const hand = handAt(s);
     function paintModels(pen) {
       const { reach } = view.g;
       for (const s of inOrder(spots)) {
-        const model = modelOf(s.row.cinema[6]), from = s.row.cell === undefined ? MODELS.home : MODELS.world, alpha = Math.min(1, (reach * 0.94 - s.away) / (reach * 0.25)) * (s.row.index === selected ? 1 : between(view.zoom, from, from + 0.35));
+        const model = modelOf(s.row.cinema[6]), from = modelFrom(s.row), alpha = Math.min(1, (reach * 0.94 - s.away) / (reach * 0.25)) * (s.row.index === selected ? 1 : between(view.zoom, from, from + 0.35));
         if (!model.ready || alpha <= 0.01) continue;
         const [broad, tall] = modelBox(s.row), w = Math.max(4, Math.round(broad)), h = w * model.naturalHeight / model.naturalWidth;
         const small = stamp(`model|${s.row.cinema[6]}|${w}`, w, h, sharp(), p => { p.imageSmoothingQuality = 'high'; p.drawImage(model, 0, 0, w, h); });
@@ -924,7 +925,10 @@ const hand = handAt(s);
         abroad = settle(free, s => s.held, wide.matches ? 16 : 7, raised.map(s => s.box), [controls, era, foot], 7);
       }
       const rest = isAbroad(now.zoom) ? [] : front(now.list.filter(s => up.has(s.row.index) === lots && (!s.row.cinema || view && (platesOf(s.row).length || view.zoom > 8 || s.row.index === selected)) && (calls(s.row.index) && (now.zoom > 4 || s.away < 62) || labelAt(s).y < floor - 12 && (now.zoom > 4 || s.away < 55 || s.row.index === selected) && (s.row.index === selected || onNow() || state.film !== null || state.kind !== 'all' || (s.country ? now.zoom > 3.2 : s.row.count >= (now.zoom < 4.5 ? 40 : now.zoom < 6.5 ? 5 : 1))))).flatMap(s => { const half = wideName(s) + 6, at = { ...labelAt(s), half, row: s.row }; return s.row.cinema ? cinemaParts(s, half, at) : [at]; }).sort((a, b) => (b.row.index === selected) - (a.row.index === selected) || !!b.bubble - !!a.bubble).filter(s => s.row.index === selected || calls(s.row.index) || s.x - s.half > (loose ? 16 : -4) && s.x + s.half < now.w + (loose ? -16 : 4)));
-      const fitting = settle(rest, s => calls(s.row.index), onNow() ? 80 : strewn ? (wide.matches ? 40 : 18) : onCinemas() ? (wide.matches ? 80 : 44) : wide.matches ? 12 : now.zoom > WITHIN ? 9 : 4, raised.map(s => s.box), [controls, era, foot], 7);
+      /* Bubbles may cover each other in part: only the middle of each has to stay free, so that what it says can still be read. Names keep clear. */
+      const core = s => { const [l, t, r, b] = s.box; return { ...s, whole: s.box, box: [l + (r - l) * 0.36, t + (b - t) * 0.16, r - (r - l) * 0.36, t + (b - t) * 0.42] }; };
+      const bubbles = settle(rest.filter(s => s.bubble).map(core), s => calls(s.row.index), wide.matches ? 260 : 140, [], [], 1);
+      const fitting = [...bubbles, ...settle(rest.filter(s => !s.bubble), s => calls(s.row.index), onNow() ? 80 : strewn ? (wide.matches ? 40 : 18) : onCinemas() ? (wide.matches ? 80 : 44) : wide.matches ? 12 : now.zoom > WITHIN ? 9 : 4, [...raised.map(s => s.box), ...bubbles.map(s => s.whole)], [controls, era, foot], 7)];
       named = new Set([...up, ...fitting.map(s => s.row.index)]); titled = new Set(fitting.filter(s => s.title).map(s => s.row.index));
       // Names of countries go under their posters where there is room; a poster answers to a touch and to the keyboard without one, too.
       if (lots) named = new Set(fitting.map(s => s.row.index));
@@ -1623,7 +1627,9 @@ if (english) $('#mapList').textContent = 'Films';
       const under = e => {
         const held = spots.find(s => s.row.index === selected && signs.has(s.row.index) && handAt(s)), film = held ? cardUnder(held, handAt(held), e.point.x, e.point.y) : null;
         if (film !== null) return () => openFilm(film);
-        const plate = spots.filter(s => s.row.cinema && named.has(s.row.index)).reverse().find(s => { const b = cinemaBox(s, 30); return e.point.x > b[0] - 4 && e.point.x < b[2] + 4 && e.point.y > b[1] - 4 && e.point.y < b[3] + 4; });
+        // Bubbles overlap: the one drawn last lies on top and answers.
+        const plated = inOrder(spots.filter(s => s.row.cinema && named.has(s.row.index))).reverse(), inside = (b, by) => e.point.x > b[0] - by && e.point.x < b[2] + by && e.point.y > b[1] - by && e.point.y < b[3] + by;
+        const plate = plated.find(s => { const bubble = bubbleOf(s.row), top = cinemaBox(s, 30)[1]; return bubble && inside([s.bx - bubble.broad / 2, top, s.bx + bubble.broad / 2, top + bubble.high], 0); }) || plated.find(s => inside(cinemaBox(s, 30), 4));
         if (plate) return () => openPlace(plate.row.index);
         const sign = spots.filter(s => signs.has(s.row.index)).sort((a, b) => isFirst(b.row) - isFirst(a.row) || b.by - a.by).find(s => { const g = signAt(s), hand = handAt(s); const more = hand && moreOf(s, hand) ? moreAt(s, hand) : null; if (more && Math.abs(e.point.x - more.x) < more.w / 2 + 8 && Math.abs(e.point.y - more.y) < 20) return true; if (hand) return cardUnder(s, hand, e.point.x, e.point.y) !== null || Math.abs(e.point.x - s.bx) < 30 && Math.abs(e.point.y - s.by) < 24; return Math.abs(e.point.x - g.cx) < g.w / 2 + 6 && e.point.y > g.cy - g.h / 2 - 8 && e.point.y < s.by + 24; });
         if (sign) return () => openPlace(sign.row.index);

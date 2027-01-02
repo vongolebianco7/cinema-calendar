@@ -438,6 +438,17 @@
       } else if (stamps.size > 120) { stamps.delete(key); stamps.set(key, c); }
       return c;
     }
+    /* Between two pixels a picture turns soft, on them it is crisp: on the globe that turns by itself posters and names would go back and
+       forth between the two with every frame, which looks like trembling. Evened out by half a pixel each way they stay the same throughout. */
+    function even(c) {
+      if (!spinning) return c;
+      if (!c.even) {
+        const soft = c.even = doc.createElement('canvas'); soft.width = c.width; soft.height = c.height; soft.w = c.w; soft.h = c.h;
+        const pen = soft.getContext('2d'); pen.globalCompositeOperation = 'lighter'; pen.globalAlpha = 0.25;
+        for (const x of [-0.5, 0.5]) for (const y of [-0.5, 0.5]) pen.drawImage(c, x, y);
+      }
+      return c.even;
+    }
     /* A town where one has seen a film shows that film. */
     const coversOf = row => [...(state.film === null && gold.get(row.index) || []).slice(0, 3), ...row.films.slice(0, 8)].map(posterOf).filter(Boolean);
     const POLE = 6;
@@ -539,7 +550,7 @@
           if (image.ready) { p.imageSmoothingQuality = 'high'; p.drawImage(image, edge, edge, w, h); }
         });
         const lag = (last - k) / Math.max(1, last) * 0.25, part = ease(Math.max(0, Math.min(1, (a.open - 0.25 + lag) / 0.75))) * Math.min(1, a.open * 4), turn = cardTurn(hand, k) * part;
-        pen.rotate(turn); pen.drawImage(card, -w / 2 - edge, -reach - h - edge, card.w, card.h); pen.rotate(-turn);
+        pen.rotate(turn); pen.drawImage(even(card), -w / 2 - edge, -reach - h - edge, card.w, card.h); pen.rotate(-turn);
       });
       pen.restore();
       const text = moreOf(s, hand), late = Math.max(0, (a.open - 0.6) / 0.4);
@@ -548,7 +559,7 @@
         p.fillStyle = 'rgba(16,22,32,.78)'; p.beginPath(); if (p.roundRect) p.roundRect(0, 0, at.w, at.h, at.h / 2); else p.rect(0, 0, at.w, at.h); p.fill();
         p.font = `600 12px ${FONT}`; p.textAlign = 'center'; p.textBaseline = 'middle'; p.fillStyle = '#fff'; p.fillText(text, at.w / 2, at.h / 2 + 0.5);
       });
-      const before = pen.globalAlpha; pen.globalAlpha = before * late; pen.drawImage(pill, at.x - at.w / 2, at.y - at.h / 2, at.w, at.h); pen.globalAlpha = before;
+      const before = pen.globalAlpha; pen.globalAlpha = before * late; pen.drawImage(even(pill), at.x - at.w / 2, at.y - at.h / 2, at.w, at.h); pen.globalAlpha = before;
     }
     /* Of the countries as many as possible are to be seen at once: small posters from afar, larger ones as one comes nearer. */
     const nowSize = (zoom = map.getZoom()) => { const near = between(zoom, 1.6, 4.4); return wide.matches ? 25 + 17 * near : 17 + 15 * near; };
@@ -609,7 +620,7 @@ const hand = handAt(s);
         alpha *= 1 - between(stage.get(s.row.index)?.here || 0, 0, 0.4);
         if (alpha <= 0.01) continue;
         const bead = beadOf(own), z = (dotSize(s) + (on ? 1.5 : 0) + (own ? 0.6 : 0)) / BEAD;
-        pen.globalAlpha = alpha; pen.drawImage(bead, s.bx - bead.w * z / 2, s.by - bead.h * z / 2, bead.w * z, bead.h * z);
+        pen.globalAlpha = alpha; pen.drawImage(even(bead), s.bx - bead.w * z / 2, s.by - bead.h * z / 2, bead.w * z, bead.h * z);
       }
       pen.globalAlpha = 1;
     }
@@ -623,7 +634,7 @@ const hand = handAt(s);
         p.shadowColor = 'transparent'; shape(0, 6); p.clip(); p.fillStyle = '#2a2e35'; p.fillRect(edge, edge, w, h);
         if (image.ready) { p.imageSmoothingQuality = 'high'; p.drawImage(image, edge, edge, w, h); }
       });
-      pen.drawImage(card, crisp(s.bx - w / 2) - edge, crisp(s.by - POLE - h) - edge, card.w, card.h);
+      pen.drawImage(even(card), crisp(s.bx - w / 2) - edge, crisp(s.by - POLE - h) - edge, card.w, card.h);
     }
     /* A town's posters rise from the town itself, and sink back into it. */
     function paintTown(pen, s) {
@@ -645,7 +656,7 @@ const hand = handAt(s);
         ruler.font = `${font} ${FONT}`; const wide1 = Math.ceil(ruler.measureText(text).width) + 8;
         label = stamp(key, wide1, tall, sharp(), p => { p.font = `${font} ${FONT}`; p.textAlign = 'center'; p.textBaseline = 'middle'; p.lineJoin = 'round'; if (halo) { p.strokeStyle = 'rgba(255,255,255,.92)'; p.lineWidth = 3.4; } else { p.strokeStyle = 'rgba(6,16,30,.4)'; p.lineWidth = 2; p.shadowColor = 'rgba(6,16,30,.6)'; p.shadowBlur = 5 * sharp(); } p.strokeText(text, wide1 / 2, tall / 2); p.shadowColor = 'transparent'; p.fillStyle = colour; p.fillText(text, wide1 / 2, tall / 2); });
       }
-      pen.drawImage(label, crisp(x - label.w / 2), crisp(y - tall / 2), label.w, tall);
+      pen.drawImage(even(label), crisp(x - label.w / 2), crisp(y - tall / 2), label.w, tall);
     }
     /* Sunlight from the upper left, a little shade on the other side, and a thin blue atmosphere; drawn for a globe of radius 256. */
     const daylight = () => stamp('globe', 600, 600, sharp(), p => {
@@ -858,7 +869,7 @@ const hand = handAt(s);
         pen.globalAlpha = alpha;
         if (size < 1.5) { pen.fillStyle = group.tint; eachDot(group, (x, y) => pen.fillRect(x - size, y - size, size * 2, size * 2)); continue; }
         const step = Math.round(size * 4) / 4, bead = stamp(`swarm|${group.tint}|${step}`, step * 2 + 2, step * 2 + 2, sharp(), p => { const m = step + 1; p.beginPath(); p.arc(m, m, step + 0.6, 0, 7); p.fillStyle = 'rgba(4,12,24,.45)'; p.fill(); p.beginPath(); p.arc(m, m, step, 0, 7); p.fillStyle = group.tint; p.fill(); });
-        eachDot(group, (x, y) => pen.drawImage(bead, x - bead.w / 2, y - bead.h / 2, bead.w, bead.h));
+        eachDot(group, (x, y) => pen.drawImage(even(bead), x - bead.w / 2, y - bead.h / 2, bead.w, bead.h));
       }
       pen.globalAlpha = 1;
     }
@@ -876,7 +887,7 @@ const hand = handAt(s);
         if (!model.ready || alpha <= 0.01) continue;
         const [broad, tall] = modelBox(s.row), w = Math.max(4, Math.round(broad)), h = w * model.naturalHeight / model.naturalWidth;
         const small = stamp(`model|${s.row.cinema[6]}|${w}`, w, h, sharp(), p => { p.imageSmoothingQuality = 'high'; p.drawImage(model, 0, 0, w, h); });
-        pen.globalAlpha = alpha; pen.drawImage(small, s.bx - broad / 2, s.by - tall * 0.9, broad, tall);
+        pen.globalAlpha = alpha; pen.drawImage(even(small), s.bx - broad / 2, s.by - tall * 0.9, broad, tall);
       }
       pen.globalAlpha = 1;
     }
@@ -924,7 +935,7 @@ const hand = handAt(s);
     function paintCinema(pen, s, name, at) {
       const on = s.row.index === selected, [, tall] = modelBox(s.row), bubble = bubbleOf(s.row), a = stage.get(s.row.index).name, grow = 0.6 + 0.4 * spring(a), foot = s.by - tall * 0.9 + 1;
       pen.save(); pen.translate(s.bx, foot); pen.scale(grow, grow); pen.translate(-s.bx, -foot);
-      if (bubble) pen.drawImage(bubble.c, crisp(s.bx - bubble.c.w / 2), crisp(foot - bubble.high - bubble.edge), bubble.c.w, bubble.c.h);
+      if (bubble) pen.drawImage(even(bubble.c), crisp(s.bx - bubble.c.w / 2), crisp(foot - bubble.high - bubble.edge), bubble.c.w, bubble.c.h);
       pen.restore();
       if (shownName(s.row)) paintLabel(pen, name, at.x, at.y, on ? '600 13px' : railed ? '600 11px' : '500 11px', railed ? '#14181f' : '#fff', railed);
     }
@@ -1682,7 +1693,9 @@ if (english) $('#mapList').textContent = 'Films';
       if (on === spinning) return;
       spinning = on;
       const button = $('#mapSpin'); button.setAttribute('aria-pressed', String(on)); button.querySelector('span').textContent = T(on ? '止める' : '自動で回す');
+      button.querySelector('path').setAttribute('d', on ? 'M6.5 4v12M13.5 4v12' : 'M16.5 10a6.5 6.5 0 1 1-2-4.7M15 2v3.5h-3.5'); // two bars, as on any player
       if (!map) return;
+      if (!on) for (const c of stamps.values()) c.even = null;
       lighter(on);
       if (on) { map.stop(); turned = performance.now(); pace = 0; root.requestAnimationFrame(turnOn); } else if (!map.isMoving()) map.fire('moveend');
     }

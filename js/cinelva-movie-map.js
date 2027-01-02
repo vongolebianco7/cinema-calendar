@@ -197,6 +197,7 @@
     const empty = { type: 'FeatureCollection', features: [] };
     /* One bright map in both themes and at every distance: NASA's Blue Marble with mountains and the sea floor.
        The finest level exists only around places on the map; elsewhere the level above it stays on screen. */
+    const FINER = 0.8;
     const TILES = 'assets/map/globe/', EDITION = '9', WHOLE = '10';
     const lists = {};
     /* The ground is two layers. Below lies the whole world, levels 0 to 6: it is always there, so nothing is ever blank. Above it come the finer
@@ -215,7 +216,7 @@
     const exists = async tile => Number(tile[0]) < 6 || (await listed(Number(tile[0]))).has(tile[0] === '6' ? tile.slice(2) : tile);
     async function warm(center, zoom, { large = false, edge = 0, most = 24 } = {}) {
       if (root.navigator.connection?.saveData) return;
-      const box = map.getContainer(), lat = Math.max(-84, Math.min(84, center[1])) * Math.PI / 180, wanted = zoom + 1, levels = [Math.max(0, Math.min(6, Math.round(wanted)))];
+      const box = map.getContainer(), lat = Math.max(-84, Math.min(84, center[1])) * Math.PI / 180, wanted = zoom + 1, levels = [Math.max(0, Math.min(6, Math.round(wanted + FINER)))];
       if (large && wanted >= 6.5) levels.push(wanted >= 8.2 ? 9 : 7);
       for (const level of levels) {
         const n = 2 ** level, size = 512 * 2 ** zoom / n, x = (center[0] + 180) / 360 * n, y = (0.5 - Math.asinh(Math.tan(lat)) / (2 * Math.PI)) * n, w = Math.min(n / 2, box.clientWidth / 2 / size) + edge, h = Math.min(n / 2, box.clientHeight / 2 / size) + edge, list = [];
@@ -298,8 +299,10 @@
         return toned(await mosaic(), MOSAIC);
       });
     }
+    /* One Earth under all three layers, in full colour: what differs is only what stands on it. */
+    const TONE = { 'raster-saturation': 0.08, 'raster-contrast': 0.06 };
     function style() {
-      const lines = () => ({ type: 'geojson', data: empty, tolerance: 0.5 }), ground = fade => ({ 'raster-fade-duration': calm ? 0 : fade, 'raster-saturation': -0.1 });
+      const lines = () => ({ type: 'geojson', data: empty, tolerance: 0.5 }), ground = fade => ({ 'raster-fade-duration': calm ? 0 : fade, ...TONE });
       return { version: 8, projection: { type: 'globe' },
         sources: { world: { type: 'raster', tiles: ['ground://{z}/{x}/{y}'], tileSize: 256, maxzoom: 6 },
           ground: { type: 'raster', tiles: ['ground://{z}/{x}/{y}'], tileSize: 256, minzoom: 7, maxzoom: 9 },
@@ -309,7 +312,7 @@
           { id: 'sea', type: 'background', paint: { 'background-color': '#2f74b5' } },
           { id: 'world', type: 'raster', source: 'world', paint: ground(200) },
           { id: 'ground', type: 'raster', source: 'ground', maxzoom: NEAR + 1.5, paint: ground(220) },
-          { id: 'near', type: 'raster', source: 'near', minzoom: NEAR, paint: { 'raster-fade-duration': calm ? 0 : 220, 'raster-saturation': -0.12, 'raster-opacity': ['interpolate', ['linear'], ['zoom'], NEAR, 0, NEAR + 0.7, 1] } },
+          { id: 'near', type: 'raster', source: 'near', minzoom: NEAR, paint: { 'raster-fade-duration': calm ? 0 : 220, ...TONE, 'raster-opacity': ['interpolate', ['linear'], ['zoom'], NEAR, 0, NEAR + 0.7, 1] } },
           { id: 'states', type: 'line', source: 'states', minzoom: 4.4, paint: { 'line-color': '#ffffff', 'line-opacity': 0.22, 'line-width': 0.6 } },
           { id: 'borders', type: 'line', source: 'borders', minzoom: 2.6, paint: { 'line-color': '#ffffff', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 2.6, 0, 3.2, 0.3, 5, 0.5], 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.4, 6, 1] } },
         ] };
@@ -321,7 +324,7 @@
       const pen = canvas.getContext('2d');
       let seed = 7;
       const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-      for (let i = box.width * box.height / 1400; i > 0; i--) {
+      for (let i = box.width * box.height / 900; i > 0; i--) {
         const size = 0.3 + next() ** 6 * 1.1;
         pen.globalAlpha = 0.25 + next() * 0.6; pen.fillStyle = next() > 0.8 ? '#cfdcff' : '#ffffff';
         pen.beginPath(); pen.arc(next() * canvas.width, next() * canvas.height, size * ratio, 0, 7); pen.fill();
@@ -506,18 +509,17 @@ const hand = handAt(s);
     });
     /* The posters lie over the dots and do not switch them off: a poster passing by made them blink. Dots fade out towards the edge of the
        globe, where towns pile up, and in as one comes near enough for the smaller towns. */
-    /* A pool of light under every country: golden where its film is the number one, a cool glimmer elsewhere. */
+    /* A pool of golden light under every country whose film is known to be the number one. */
     function paintGlow(pen) {
-      const { reach } = view.g, lamp = (key, tones) => stamp(`glow|${key}`, 200, 200, 1, p => {
+      const { reach } = view.g, lamp = stamp('glow|gold', 200, 200, 1, p => {
         const g = p.createRadialGradient(100, 100, 0, 100, 100, 100);
-        for (const [at, tone] of tones) g.addColorStop(at, tone);
+        for (const [at, tone] of [[0, 'rgba(255,236,178,.9)'], [0.12, 'rgba(255,220,130,.6)'], [0.38, 'rgba(250,200,90,.2)'], [1, 'rgba(250,190,70,0)']]) g.addColorStop(at, tone);
         p.fillStyle = g; p.fillRect(0, 0, 200, 200);
       });
-      const warm1 = lamp('gold', [[0, 'rgba(255,236,178,.95)'], [0.12, 'rgba(255,214,120,.8)'], [0.38, 'rgba(240,176,64,.36)'], [1, 'rgba(200,120,20,0)']]), cool = lamp('cool', [[0, 'rgba(226,238,255,.9)'], [0.14, 'rgba(160,196,245,.5)'], [0.5, 'rgba(110,150,220,.12)'], [1, 'rgba(90,130,210,0)']]);
       for (const s of spots) {
-        const alpha = Math.min(1, (reach * 0.96 - s.away) / (reach * 0.25)), own = isFirst(s.row), size = (own ? 46 : 20) * (wide.matches ? 1.25 : 1);
-        if (alpha <= 0.01) continue;
-        pen.globalAlpha = alpha; pen.drawImage(own ? warm1 : cool, s.bx - size, s.by - size, size * 2, size * 2);
+        const alpha = Math.min(1, (reach * 0.96 - s.away) / (reach * 0.25)), size = 40 * (wide.matches ? 1.25 : 1);
+        if (alpha <= 0.01 || !isFirst(s.row)) continue;
+        pen.globalAlpha = alpha; pen.drawImage(lamp, s.bx - size, s.by - size, size * 2, size * 2);
       }
       pen.globalAlpha = 1;
     }
@@ -573,13 +575,12 @@ const hand = handAt(s);
       pen.drawImage(label, crisp(x - label.w / 2), crisp(y - tall / 2), label.w, tall);
     }
     /* Sunlight from the upper left, a little shade on the other side, and a thin blue atmosphere; drawn for a globe of radius 256. */
-    const daylight = (night1 = onNow()) => stamp(night1 ? 'globe|night' : 'globe', 600, 600, 1, p => {
+    const daylight = () => stamp('globe', 600, 600, sharp(), p => {
       const c = 300, r = 256, night = p.createRadialGradient(c - r * 0.45, c - r * 0.5, r * 0.5, c - r * 0.2, c - r * 0.22, r * 1.32);
       night.addColorStop(0, 'rgba(2,6,16,0)'); night.addColorStop(0.6, 'rgba(8,30,70,.04)'); night.addColorStop(1, 'rgba(8,30,70,.26)');
       p.fillStyle = night; p.beginPath(); p.arc(c, c, r, 0, 7); p.fill();
       const air = p.createRadialGradient(c, c, r * 0.94, c, c, r * 1.09);
-      if (night1) for (const [at, tone] of [[0, 'rgba(255,196,92,0)'], [0.38, 'rgba(255,206,120,.55)'], [0.46, 'rgba(240,170,60,.28)'], [1, 'rgba(220,140,30,0)']]) air.addColorStop(at, tone);
-      else { air.addColorStop(0, 'rgba(110,175,255,0)'); air.addColorStop(0.38, 'rgba(130,190,255,.5)'); air.addColorStop(0.46, 'rgba(110,175,255,.3)'); air.addColorStop(1, 'rgba(80,140,255,0)'); }
+      air.addColorStop(0, 'rgba(110,175,255,0)'); air.addColorStop(0.38, 'rgba(130,190,255,.5)'); air.addColorStop(0.46, 'rgba(110,175,255,.3)'); air.addColorStop(1, 'rgba(80,140,255,0)');
       p.fillStyle = air; p.beginPath(); p.arc(c, c, r * 1.09, 0, Math.PI * 2); p.moveTo(c + r * 0.94, c); p.arc(c, c, r * 0.94, 0, Math.PI * 2, true); p.fill();
     });
     /* From afar the globe names countries, not towns, and shows one poster for each: the towns take over on the way in. */
@@ -1061,16 +1062,6 @@ const hand = handAt(s);
       for (const button of pins.values()) button.remove();
       pins.clear();
     }
-    /* Three layers, three worlds: the settings lie on the photographed Earth by day, the theaters are coloured models on a quiet, almost
-       colourless one, and the films in cinemas now stand on the Earth by night, in gold where the number one is known. */
-    const LOOKS = { set: { saturation: -0.1, low: 0, high: 1, sea: '#2f74b5', line: '#ffffff' }, cinema: { saturation: -0.78, low: 0.2, high: 0.86, sea: '#7f8b99', line: '#ffffff' }, now: { saturation: -0.55, low: 0, high: 0.4, sea: '#132740', line: '#e9bf62' } };
-    function dress() {
-      if (!map) return;
-      const look = LOOKS[state.layer];
-      for (const id of ['world', 'ground', 'near']) for (const [key, value] of [['saturation', look.saturation], ['brightness-min', look.low], ['brightness-max', look.high]]) map.setPaintProperty(id, `raster-${key}`, value);
-      map.setPaintProperty('sea', 'background-color', look.sea);
-      for (const id of ['borders', 'states']) map.setPaintProperty(id, 'line-color', look.line);
-    }
     const views = {};
     /* The first look at this layer: the globe turns once past America and Europe and comes to rest at Japan, so that one has seen what the
        others watched before seeing what Japan did. A finger on the globe stops it. */
@@ -1095,7 +1086,7 @@ const hand = handAt(s);
       if (map) views[state.layer] = { center: map.getCenter().toArray(), zoom: map.getZoom() };
       if (layer === 'now' && state.kind !== 'all') { state.kind = 'all'; doc.querySelectorAll('#mapKinds button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kind === 'all'))); }
       state.layer = layer; state.place = null; selected = null; open = false; stripKey = ''; peopled = 0;
-      main.classList.toggle('onCinemas', layer === 'cinema'); main.classList.toggle('onNow', layer === 'now'); dress(); legend(layer === 'cinema' && keyed);
+      main.classList.toggle('onCinemas', layer === 'cinema'); main.classList.toggle('onNow', layer === 'now'); legend(layer === 'cinema' && keyed);
       for (const b of doc.querySelectorAll('#mapLayers button')) b.setAttribute('aria-pressed', String(b.dataset.layer === layer));
       $('#layerNote').textContent = T(NOTES[layer]);
       $('#mapSheet').hidden = true; $('#mapList').hidden = layer === 'cinema'; hits([]); orders();
@@ -1556,36 +1547,49 @@ if (english) $('#mapList').textContent = 'Films';
       // One helper is plenty: only borders need it.
       lib.setWorkerCount?.(1); lib.setMaxParallelImageRequests?.(48); serveGround(); serveNear();
       const m = new lib.Map({ container: $('#mapCanvas'), style: style(), center: [128, 30], zoom: wide.matches ? 2 : 1.2, minZoom: 0.8, maxZoom: CLOSEST, maxTileCacheSize: 24, attributionControl: false, refreshExpiredTiles: false,
-        dragRotate: false, pitchWithRotate: false, touchPitch: false, renderWorldCopies: false, fadeDuration: 0, maxPitch: 0, pixelRatio: Math.min(root.devicePixelRatio || 1, 2) });
+        dragRotate: false, pitchWithRotate: false, touchPitch: false, renderWorldCopies: false, fadeDuration: 0, maxPitch: 0, pixelRatio: sharp() });
       m.touchZoomRotate.disableRotation(); m.keyboard.disableRotation();
       // Missing finer pictures are expected; anything else is still worth a line in the console.
       m.on('error', e => { if (e.error?.message !== missing.message) console.warn('Map:', e.error); });
       m.setPadding({ top: wide.matches ? 0 : 120, left: 0, right: 0, bottom: /[?&](film|place)=/.test(root.location.search) ? footing() : 0 });
       try { await new Promise((resolve, reject) => { m.once('style.load', resolve); setTimeout(() => reject(new Error('map timeout')), 20000); }); } catch (error) { m.remove(); throw error; }
       // The library's own rule for a map seen from straight above, coarser towards the edge of the globe, plus what the far north lacks.
-      m.getSource('world').calculateTileZoom = m.getSource('ground').calculateTileZoom = (wanted, across, down, middle) => {
+      const level1 = finer => (wanted, across, down, middle) => {
         const lost = -Math.log2(Math.cos(Math.min(85.05, Math.abs(m.getCenter().lat)) * Math.PI / 180));
         const level = wanted + Math.log2(middle / Math.hypot(across, down)) + (2.3 - Math.max(0, Math.min(2, lost - 0.8))) * Math.log2(Math.cos(Math.atan(across / down))) + Math.max(0, 1.25 * lost - 0.6);
-        return level >= 8.2 ? 9 : level > 7 ? 7 : level;
+        // The world as a whole is taken one size larger than needed, for the many dots of a phone's screen.
+        return finer ? level + FINER : level >= 8.2 ? 9 : level > 7 ? 7 : level;
       };
+      m.getSource('world').calculateTileZoom = level1(true); m.getSource('ground').calculateTileZoom = level1(false);
       return m;
     }
-    /* 自動で回す: the globe turns by itself, as the Earth does. A hand on it stops it for a moment; opening a place or a film ends it. */
-    let spinning = false, spinTimer = 0, byHand = false;
-    function turnOn() {
-      clearTimeout(spinTimer);
+    /* 自動で回す: the globe turns by itself, as the Earth does, a small step with every frame. It goes on while one comes closer or moves away;
+       only a finger that drags the globe holds it, and opening a place or a film ends it. */
+    let spinning = false, turned = 0, pace = 0, held = 0, looked1 = 0;
+    const DRIFT = { drift: true };
+    /* Six degrees a second from afar, in every layer. From the height of a country on that would race past: there the pace on the screen counts. */
+    function paceNow() {
+      const c = map.getCenter(), flat = Math.max(0.1, Math.cos(c.lat * Math.PI / 180)), dots = 90 - 60 * between(map.getZoom(), 3.6, 8);
+      return Math.min(6, dots / (globe(map.getZoom(), c.lat, map.getContainer().clientHeight).radius * flat) * 180 / Math.PI);
+    }
+    function turnOn(now) {
       if (!spinning || !map) return;
       if (!$('#mapSheet').hidden) { spin(false); return; }
-      byHand = false;
-      // The same pace on the screen at every distance, a turn in about a minute from afar.
-      const c = map.getCenter(), flat = Math.max(0.3, Math.cos(c.lat * Math.PI / 180)), pace = Math.min(6, 24 / globe(map.getZoom(), c.lat, map.getContainer().clientHeight).radius * 180 / Math.PI / flat), part = 90;
-      map.easeTo({ center: [c.lng - part, c.lat], duration: part / pace * 1000, easing: t => t, essential: true });
+      root.requestAnimationFrame(turnOn);
+      const step = Math.min(160, Math.max(0, now - turned)); turned = now;
+      // A glide of the map's own (a swipe running out, a double tap, a flight) ends first.
+      if (held || map.dragPan.isActive() && !map.touchZoomRotate.isActive() || map._camera?.isMoving?.()) { pace = 0; return; }
+      pace += (paceNow() - pace) * Math.min(1, step / 220);
+      moving = true;
+      const c = map.getCenter(); map.jumpTo({ center: [c.lng - pace * step / 1000, c.lat] }, DRIFT);
+      if (now - looked1 > 1500) { looked1 = now; if (onCinemas()) { explain(); browseNames(); } refine(); }
     }
     function spin(on) {
       if (on === spinning) return;
-      spinning = on; clearTimeout(spinTimer);
+      spinning = on;
       const button = $('#mapSpin'); button.setAttribute('aria-pressed', String(on)); button.querySelector('span').textContent = T(on ? '止める' : '自動で回す');
-      if (on) turnOn(); else map?.stop();
+      if (!map) return;
+      if (on) { map.stop(); turned = performance.now(); pace = 0; root.requestAnimationFrame(turnOn); } else if (!map.isMoving()) map.fire('moveend');
     }
     async function start() {
       say(T('読み込み中…'));
@@ -1603,10 +1607,14 @@ if (english) $('#mapList').textContent = 'Films';
       let rest = 0;
       const around = () => { const c = map.getCenter(), zoom = map.getZoom(); warm([c.lng, c.lat], zoom, { edge: 0.5, most: zoom < 3 ? 12 : 20 }); if (zoom > 2) warm([c.lng, c.lat], zoom - 2); };
       const ready = () => { around(); if (!onNow()) for (const index of signs.keys()) loadPlace(index).catch(() => {}); };
-      map.on('movestart', () => { moving = true; before = null; speed = { across: 0, in: 0 }; clearTimeout(rest); });
+      map.on('movestart', e => { if (e.drift) return; moving = true; before = null; speed = { across: 0, in: 0 }; clearTimeout(rest); });
       map.on('move', heading);
-      map.on('moveend', () => { moving = flying = false; ended = performance.now(); clearTimeout(settling); settling = setTimeout(() => { if (!moving && !spinning) { queue(); regain(); } }, REST + 20); if (spinning) { clearTimeout(spinTimer); spinTimer = setTimeout(turnOn, byHand ? 2500 : 0); } const go = slow; slow = []; go.forEach(f => f()); paint(); queue(); refine(); browse(); if (onCinemas()) { explain(); browseNames(); } clearTimeout(rest); rest = setTimeout(ready, 700); });
-      for (const touch of ['mousedown', 'touchstart', 'wheel']) map.on(touch, () => { byHand = true; });
+      map.on('moveend', e => { if (e.drift) return; moving = flying = false; ended = performance.now(); clearTimeout(settling); settling = setTimeout(() => { if (!moving && !spinning) { queue(); regain(); } }, REST + 20); const go = slow; slow = []; go.forEach(f => f()); paint(); queue(); refine(); browse(); if (onCinemas()) { explain(); browseNames(); } clearTimeout(rest); rest = setTimeout(ready, 700); });
+      // One finger on the globe holds it, so that what is under it can be tapped; two come closer and the globe turns on.
+      let letGo = 0;
+      const touches = e => { const n = e.originalEvent.touches ? e.originalEvent.touches.length : e.type === 'mousedown' ? 1 : 0; clearTimeout(letGo); if (n === 1) held = 1; else if (n) held = 0; else letGo = setTimeout(() => { held = 0; }, 350); };
+      for (const touch of ['mousedown', 'mouseup', 'touchstart', 'touchend', 'touchcancel']) map.on(touch, touches);
+      root.addEventListener('mouseup', () => { if (held) { clearTimeout(letGo); letGo = setTimeout(() => { held = 0; }, 350); } });
       $('#mapSpin').hidden = false; $('#mapSpin').addEventListener('click', () => spin(!spinning));
       map.on('resize', () => { queue(); stars(); });
       stars();

@@ -962,8 +962,8 @@ const hand = handAt(s);
       const box = $('#mapLegend'), key = list.join();
       if (!list.length || key === explained) return;
       explained = key;
-      const lines = kinds => `<ul class="legendChains">${kinds.map(kind => `<li><img src="${at(`assets/map/theater/${kind}.webp?v=4`)}" alt=""><span>${E(kindOf(kind).label)}</span></li>`).join('')}</ul>`, big = list.filter(kind => kind !== 'mini' && kind !== 'other');
-      box.innerHTML = `${big.length ? `<h3>${T('シネコン')}</h3>${lines(big)}` : ''}${list.includes('mini') ? `<h3>${T('ミニシアター')}</h3>${lines(['mini'])}` : ''}${list.includes('other') ? `<h3>${T('そのほか')}</h3>${lines(['other'])}` : ''}`;
+      // One short list: the last entries say themselves which kind of theater they are.
+      box.innerHTML = `<ul class="legendChains">${list.map(kind => `<li><img src="${at(`assets/map/theater/${kind}.webp?v=4`)}" alt=""><span>${E(kindOf(kind).label)}</span></li>`).join('')}</ul>`;
     }
     function legend(on) {
       const box = $('#mapLegend');

@@ -292,3 +292,11 @@ html body .mapKey:not(#_),.mapLegend{top:calc(64px + var(--head))}
 .mapSource{top:calc(66px + var(--head))}
 html body .mapList:not(#_),html body .mapNear:not(#_){left:var(--gutter,16px);transform:none}
 html body .mapSpin:not(#_){bottom:max(16px,env(safe-area-inset-bottom))}
+/* 映画館：上映方式の帯と凡例は、地図を隠さないように小さく */
+html body .mapFormats button:not(#_){min-height:36px;padding:0 9px;font-size:12px}
+html body .mapKey:not(#_){min-height:36px;padding:0 8px;font-size:12px}
+html body .mapKey:not(#_),.mapLegend{top:calc(56px + var(--head))}
+.mapLegend{padding:32px 10px 8px 12px;border-radius:12px}
+.mapLegend ul{margin:0}
+.legendChains li{gap:5px;font-size:10.5px;line-height:16px}
+.legendChains img{width:15px;height:15px}

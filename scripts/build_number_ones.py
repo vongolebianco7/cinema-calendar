@@ -1,8 +1,8 @@
 """The film that led the box office of each weekend, country by country, for the third layer of the globe.
 
 Usage: python scripts/build_number_ones.py [--all]
-Reads the tables "List of YYYY box office number-one films in ..." of the English Wikipedia (CC BY-SA 4.0; only weekend, country and
-film are taken), finds the films on TMDB by way of Wikidata (CC0), and writes data/number-ones.json:
+Reads the tables "List of YYYY box office number-one films in ..." of the English Wikipedia and, for the countries it does not follow, the
+same lists of the Chinese, French and Russian ones (CC BY-SA 4.0; only weekend, country and film are taken), finds the films on TMDB by way of Wikidata (CC0), and writes data/number-ones.json:
   first   the Sunday of the first week
   places  [Japanese name, English name, lat, lng]
   films   [TMDB number, Japanese title, year, poster, votes, score, English title or 0 if it is the same]
@@ -27,6 +27,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'data/number-ones.json'
 SINCE = 2008
+# Lists of other Wikipedias, asked after the English ones and only for the weeks those leave open. A weekend list comes before that of a whole week.
+OTHERS = [('zh', '{}年中国内地一周电影票房冠军列表', 'CN'), ('zh', '{}年中國內地一周電影票房冠軍列表', 'CN'), ('zh', '{}年香港週末電影票房冠軍列表', 'HK'), ('zh', '{}年香港一週電影票房冠軍列表', 'HK'),
+          ('zh', '{}年台灣週末電影票房冠軍列表', 'TW'), ('zh', '{}年台北週末電影票房冠軍列表', 'TW'), ('zh', '{}年韓國週末電影票房冠軍列表', 'KR'), ('fr', 'Box-office France {}', 'FR'),
+          ('ru', 'Список лидеров кинопроката России {} года', 'RU'), ('ru', 'Список лидеров кинопроката СНГ {} года', 'RU')]
+SEARCH = {'en': 'en-US', 'zh': 'zh-TW', 'fr': 'fr-FR', 'ru': 'ru-RU'}
 AGENT = {'User-Agent': 'CinelvaMovieMap/1.0 (https://cinelva.app; non-commercial film site)'}
 CODES = {'Argentina': 'AR', 'Australia': 'AU', 'Austria': 'AT', 'Belgium': 'BE', 'Brazil': 'BR', 'Canada': 'CA', 'Chile': 'CL', 'China': 'CN', 'Colombia': 'CO', 'Ecuador': 'EC', 'France': 'FR', 'Germany': 'DE', 'Greece': 'GR',
          'Hong Kong': 'HK', 'India': 'IN', 'Indonesia': 'ID', 'Ireland': 'IE', 'Italy': 'IT', 'Japan': 'JP', 'Lithuania': 'LT', 'Mexico': 'MX', 'Netherlands': 'NL', 'New Zealand': 'NZ', 'Pakistan': 'PK', 'Paraguay': 'PY', 'Philippines': 'PH',
@@ -67,7 +72,7 @@ def title_of(ja, en):
 
 def wiki(host='en.wikipedia.org', **query):
     # Wikidata counts the delay of its query service as lag, which says nothing about plain reads; the pause between requests stays.
-    lag = {'maxlag': 5} if host == 'en.wikipedia.org' else {}
+    lag = {'maxlag': 5} if host.endswith('wikipedia.org') else {}
     url = f'https://{host}/w/api.php?' + urllib.parse.urlencode({'format': 'json', 'formatversion': 2, **lag, **query})
     for attempt in range(6):
         try:
@@ -121,12 +126,18 @@ def grid(t):
 
 
 MON={m:i+1 for i,m in enumerate('january february march april may june july august september october november december'.split())};MON.update({k[:3]:v for k,v in list(MON.items())});MON['sept']=9
+MON.update({name: n for months in ('janvier février mars avril mai juin juillet août septembre octobre novembre décembre', 'января февраля марта апреля мая июня июля августа сентября октября ноября декабря') for n, name in enumerate(months.split(), 1)})
 def date(s,y):
   s=s.replace('\xa0',' ').lower();f=[]
-  for m in re.finditer(r'(\d{1,2})(?:st|nd|rd|th)?\.? ?(?:of )?([a-z]{3,9})\.?,? ?(\d{4})?|([a-z]{3,9})\.? (\d{1,2})(?:st|nd|rd|th)?(?:, ?| )?(\d{4})?',s):
+  for m in re.finditer(r'(\d{1,2})(?:st|nd|rd|th|er)?\.? ?(?:of )?([a-zа-яàâéèêëîïôûü]{3,9})\.?,? ?(\d{4})?|([a-z]{3,9})\.? (\d{1,2})(?:st|nd|rd|th)?(?:, ?| )?(\d{4})?',s):
     a=(m[1],m[2],m[3]) if m[1] else (m[5],m[4],m[6])
     if a[1] in MON:f.append((int(a[0]),MON[a[1]],a[2]))
   m=re.search(r'(\d{4})-(\d\d)-(\d\d)',s)
+  # 12月22日－12月28日 counts by its last day.
+  east=re.findall(r'(?:(\d{4})年)?(\d{1,2})月(\d{1,2})日',s)
+  if east and not m:
+    try:return datetime.date(int(east[-1][0] or y),int(east[-1][1]),int(east[-1][2]))
+    except ValueError:return None
   if m:return datetime.date(*map(int,m.groups()))
   m=re.search(r'\b(\d{1,2})[./](\d{1,2})[./](\d{4})',s)
   if m:
@@ -141,44 +152,52 @@ def date(s,y):
   except:return None
 
 
-CLOSED = re.compile(r'^(tba|tbd|[-–— ]*n/?a|[-–—?]*|no data.*|.*(closed|suspended|covid|pandemic|lockdown|not available|no release).*)$', re.I)
+CLOSED = re.compile(r'^(tba|tbd|[-–— ]*n/?a|[-–—?]*|no data.*|.*(closed|suspended|covid|pandemic|lockdown|not available|no release|不適用|不适用|關閉|关闭|нет данных|закрыт|fermeture|fermés|confinement).*)$', re.I)
+
+
+FILM = re.compile('film|movie|title|片名|电影|電影|фильм', re.I)
+WHEN = re.compile('date|week|semaine|日期|дата', re.I)
 
 
 def read_list(title, tables, year, today):
     """{Sunday: (film, article or None)} of one list."""
     found = {}
     for g in tables:
-        head = next((i for i, r in enumerate(g[:3]) if any(re.search(r'film|movie|title', x[0], re.I) for x in r) and any(re.search(r'date|week', x[0], re.I) for x in r)), None)
+        head = next((i for i, r in enumerate(g[:3]) if any(FILM.search(x[0]) for x in r) and any(WHEN.search(x[0]) for x in r)), None)
         if head is None:
             continue
         names = [x[0].lower() for x in g[head]]
-        if 'rank' in ' '.join(names[:2]):
+        if re.search('rank|class|排名|место', ' '.join(names[:2])):
             continue
-        film = next(i for i, x in enumerate(names) if re.search(r'film|movie|title', x))
-        when = next((i for i, x in enumerate(names) if 'date' in x), None)
+        film = next(i for i, x in enumerate(names) if FILM.search(x))
+        when = next((i for i, x in enumerate(names) if re.search('date|日期|дата', x)), None)
         if when is None:
-            when = next(i for i, x in enumerate(names) if 'week' in x)
-        last = None
+            when = next(i for i, x in enumerate(names) if WHEN.search(x))
+        # French weeks run from Wednesday; a list that gives their first day means the weekend after it.
+        later = datetime.timedelta(days=4 if 'à partir' in names[when] else 0)
+        before = None
         for r in g[head + 1:]:
             if len(r) <= max(film, when):
                 continue
             day = date(r[when][0], year)
-            if not day or abs(day.year - year) > 1 or day > today:
+            if not day:
                 continue
-            name = re.sub(r'^\{\{\|?ill\|([^|]+)\|.*$', r'\1', re.sub(r'\s*\[\w+\]$', '', r[film][0].strip(' †‡*')))
+            day += later
+            if before and (before - day).days > 300:
+                day = day.replace(year=day.year + 1)
+            if abs(day.year - year) > 1 or day > today:
+                continue
+            before = day
+            name = re.sub(r'^\{\{\|?ill\|([^|]+)\|.*$', r'\1', re.sub(r'\s*\[\w+\]$', '', re.sub(r'^[《「](.+?)[》」].*$', r'\1', r[film][0].strip(' †‡*'))))
             link = next(iter(r[film][1]), None)
-            if not name and last:
-                name, link = last
             if CLOSED.match(name):
-                last = None
                 continue
-            last = (name, link)
             sunday = day + datetime.timedelta(days=(6 - day.weekday()) % 7) if day.weekday() >= 3 else day - datetime.timedelta(days=day.weekday() + 1)
             found.setdefault(sunday, (name, link))
     return found
 
 
-plain = lambda text: re.sub(r'[^a-z0-9]+', '', unicodedata.normalize('NFKD', text or '').lower())
+plain = lambda text: re.sub(r'[\W_]+', '', ''.join(c for c in unicodedata.normalize('NFKD', text or '').lower() if not unicodedata.combining(c)))
 
 
 def main():
@@ -204,25 +223,40 @@ def main():
         reader = Tables()
         reader.feed(answer['parse']['text'])
         for sunday, film in read_list(page, [grid(t) for t in reader.out], year, today).items():
-            raw[sunday].setdefault(land, film)
+            raw[sunday].setdefault(land, (*film, 'en'))
+    for lang, name, land in OTHERS:
+        for year in years:
+            answer = wiki(f'{lang}.wikipedia.org', action='parse', page=name.format(year), prop='text', redirects=1)
+            if 'parse' not in answer:
+                continue
+            reader = Tables()
+            reader.feed(answer['parse']['text'])
+            for sunday, film in read_list(name, [grid(t) for t in reader.out], year, today).items():
+                raw[sunday].setdefault(land, (*film, lang))
     raw = {day: films for day, films in raw.items() if day.year >= SINCE and (not old or day.year >= today.year - 1)}
     # A title that is linked once is known everywhere.
     links = {}
     for films in raw.values():
-        for name, link in films.values():
+        for name, link, lang in films.values():
             if link:
-                links.setdefault(plain(name), link)
-    wanted = {link or links.get(plain(name)) for films in raw.values() for name, link in films.values()} - {None}
-    wanted, items = sorted(wanted), {}
-    for k in range(0, len(wanted), 50):
-        query = wiki(action='query', prop='pageprops', ppprop='wikibase_item', redirects=1, titles='|'.join(wanted[k:k + 50]))['query']
-        move = {m['from']: m['to'] for kind in ('normalized', 'redirects') for m in query.get(kind, [])}
-        have = {page['title']: page.get('pageprops', {}).get('wikibase_item') for page in query.get('pages', [])}
-        for link in wanted[k:k + 50]:
-            title = link.replace('_', ' ')
-            for _ in range(4):
-                title = move.get(title, title)
-            items[link] = have.get(title)
+                links.setdefault((lang, plain(name)), link)
+    wanted, items = defaultdict(set), {}
+    for films in raw.values():
+        for name, link, lang in films.values():
+            if link or links.get((lang, plain(name))):
+                wanted[lang].add(link or links[lang, plain(name)])
+    for lang, titles in wanted.items():
+        titles = sorted(titles)
+        for k in range(0, len(titles), 50):
+            # Chinese titles are linked in either script.
+            query = wiki(f'{lang}.wikipedia.org', action='query', prop='pageprops', ppprop='wikibase_item', redirects=1, converttitles=1, titles='|'.join(titles[k:k + 50]))['query']
+            move = {m['from']: m['to'] for kind in ('normalized', 'converted', 'redirects') for m in query.get(kind, [])}
+            have = {page['title']: page.get('pageprops', {}).get('wikibase_item') for page in query.get('pages', [])}
+            for link in titles[k:k + 50]:
+                title = link.replace('_', ' ')
+                for _ in range(5):
+                    title = move.get(title, title)
+                items[lang, link] = have.get(title)
     numbers, entities = {}, sorted({item for item in items.values() if item})
     for k in range(0, len(entities), 50):
         for item, entity in wiki('www.wikidata.org', action='wbgetentities', ids='|'.join(entities[k:k + 50]), props='claims')['entities'].items():
@@ -231,15 +265,15 @@ def main():
                 numbers[item] = int(value[0])
     searched, missed = {}, Counter()
 
-    def number(name, link, year):
-        link = link or links.get(plain(name))
-        if numbers.get(items.get(link)):
-            return numbers[items[link]]
+    def number(name, link, lang, year):
+        link = link or links.get((lang, plain(name)))
+        if numbers.get(items.get((lang, link))):
+            return numbers[items[lang, link]]
         if (name, year) not in searched:
             hit, head = None, re.split(r'\s*[:–—]\s+|\s+-\s+', name)[0]
             near = lambda row: abs(int((row.get('release_date') or '0')[:4] or 0) - year) <= 1
             for words, query in ((name, {'primary_release_year': year}), (name, {'primary_release_year': year - 1}), (name, {}), (head, {'primary_release_year': year}), (head, {'primary_release_year': year - 1})):
-                rows = tmdb('search/movie', key, query=words, include_adult='false', **query)['results']
+                rows = tmdb('search/movie', key, query=words, language=SEARCH[lang], include_adult='false', **query)['results']
                 same = [row for row in rows if plain(words) and plain(words) in (plain(row['title']), plain(row['original_title'])) and abs(int((row.get('release_date') or '0')[:4] or 0) - year) <= 2]
                 # TMDB also finds a film by its other titles: with the full name and the right year its first answer will do.
                 if same or words == name and query and rows and near(rows[0]) and rows[0]['vote_count']:
@@ -250,7 +284,7 @@ def main():
             missed[name] += 1
         return searched[name, year]
 
-    weeks = {day: {land: film for land, (name, link) in films.items() if (film := number(name, link, day.year))} for day, films in raw.items()}
+    weeks = {day: {land: film for land, (name, link, lang) in films.items() if (film := number(name, link, lang, day.year))} for day, films in raw.items()}
     rows = {}
     for film in sorted({film for films in weeks.values() for film in films.values()}):
         try:

@@ -1,4 +1,8 @@
 const net = require('node:net');
+const path = require('node:path');
+
+// Python servers started after this line accept a page's whole burst of connections (see python/sitecustomize.py).
+process.env.PYTHONPATH = [path.join(__dirname, 'python'), process.env.PYTHONPATH].filter(Boolean).join(path.delimiter);
 
 // Probe only the listener. The browser verifies HTTP/DOM readiness afterwards.
 // Do not leave an undici HTTP parser attached when terminating the local server.

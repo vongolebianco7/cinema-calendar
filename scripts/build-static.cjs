@@ -44,6 +44,7 @@ if (fs.existsSync(path.join(__dirname, 'weekend-notes.cjs'))) require('./weekend
 const moviePages = require('./build-movie-pages.cjs').writeMoviePages(root, output, englishPages);
 console.log(`Put Japanese titles on ${require('./ja-titles.cjs').writeJapaneseTitles(root, output)} rows.`);
 if (fs.existsSync(path.join(__dirname, 'theme-streaming.cjs'))) console.log(`Left ${require('./theme-streaming.cjs').writeThemeStreaming(root, output)} films nobody streams out of the themes.`);
+if (fs.existsSync(path.join(__dirname, 'unify-scores.cjs'))) console.log(`Brought ${require('./unify-scores.cjs').writeScores(root, output)} scores up to date.`);
 console.log(`Built ${moviePages.pages} work pages, sitemap.xml and robots.txt (${moviePages.skipped} works skipped for lack of facts).`);
 fs.writeFileSync(path.join(output, 'data/source-status.json'), JSON.stringify(require('./source-status.cjs').fromRoot(root), null, 2) + '\n');
 // Without a 404 page Cloudflare Pages answers every unknown URL with the top page and HTTP 200.

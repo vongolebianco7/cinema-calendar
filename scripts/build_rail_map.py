@@ -6,8 +6,8 @@ https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2024.html
 
 Usage: build_rail_map.py N02-24_RailroadSection.geojson N02-24_Station.geojson
 
-Writes assets/map/rail.json: "lines" by kind (fast = 新幹線, jr, other), each line as x, y and then the steps to the next
-points, in 1/10000 degree; "stops" is [name, lat, lng, rank] of each station, most important first. The rank counts the
+Writes assets/map/rail-lines.json, GeoJSON that the map library reads in its own worker: the lines by kind (fast = 新幹線, jr,
+other) and the dots of the stations by rank (at most 4). assets/map/rail-stops.json names the stations: [name, lat, lng, rank], most important first. The rank counts the
 lines that stop there, and more for a 新幹線 station and for the station next to a movie theater.
 """
 import json
@@ -21,7 +21,7 @@ UNIT = 10000
 # Centres that the count of lines misses, mostly because every railway there has a name of its own (大阪, 梅田, 大阪梅田).
 HUBS = {'大阪': 34.7, '難波': 34.67, '三ノ宮': 34.69, '天神': 33.59, '札幌': 43.07, '広島': 34.4, '上野': 35.71, '銀座': 35.67, '川崎': 35.53, '立川': 35.7, '吉祥寺': 35.7,
         '町田': 35.54, '千葉': 35.61, '船橋': 35.7, '栄': 35.17, '静岡': 34.97, '浜松': 34.7, '金沢': 36.58, '鹿児島中央': 31.58, '那覇空港': 26.2, '県庁前': 26.21}
-SLACK = 1.3  # how far a simplified line may leave the real one, in units of some 10 m
+SLACK = 1.8  # how far a simplified line may leave the real one, in units of some 10 m
 
 
 def load(path):
@@ -76,13 +76,9 @@ def simplify(line):
     return [line[n] for n in sorted(keep)]
 
 
-def steps(line):
+def rounded(line):
     points = [(round(x), round(y)) for x, y in line]
-    out = list(points[0])
-    for (ax, ay), (bx, by) in zip(points, points[1:]):
-        if (ax, ay) != (bx, by):
-            out += [bx - ax, by - ay]
-    return out
+    return tuple(p for n, p in enumerate(points) if not n or p != points[n - 1])
 
 
 def read_lines(features):
@@ -93,9 +89,9 @@ def read_lines(features):
     lines = {'fast': set(), 'jr': set(), 'other': set()}
     for (sort, *_), parts in sorted(groups.items()):
         for line in stitch(parts):
-            row = steps(simplify(line))
-            if len(row) > 2:
-                lines[sort].add(tuple(row))
+            row = rounded(simplify(line))
+            if len(row) > 1:
+                lines[sort].add(row)
     return {sort: sorted(rows) for sort, rows in lines.items()}
 
 
@@ -125,10 +121,15 @@ def read_stops(features, theaters):
 
 def main():
     theaters = json.loads((ROOT / 'data/movie-map-theaters.json').read_text(encoding='utf-8'))['theaters']
-    out = {'source': '国土数値情報（鉄道データ 2024年）（国土交通省）を加工して作成, CC BY 4.0', 'lines': read_lines(load(sys.argv[1])), 'stops': read_stops(load(sys.argv[2]), theaters)}
-    path = ROOT / 'assets/map/rail.json'
-    path.write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
-    print({k: len(v) for k, v in out['lines'].items()}, len(out['stops']), 'stations', path.stat().st_size, 'bytes')
+    source = '国土数値情報（鉄道データ 2024年）（国土交通省）を加工して作成, CC BY 4.0'
+    lines, stops = read_lines(load(sys.argv[1])), read_stops(load(sys.argv[2]), theaters)
+    features = [{'type': 'Feature', 'properties': {'kind': k}, 'geometry': {'type': 'MultiLineString', 'coordinates': [[[x / UNIT, y / UNIT] for x, y in row] for row in rows]}} for k, rows in lines.items()]
+    features += [{'type': 'Feature', 'properties': {'rank': rank}, 'geometry': {'type': 'MultiPoint', 'coordinates': [[lng, lat] for _, lat, lng, r in stops if min(r, 4) == rank]}} for rank in (1, 2, 3, 4)]
+    for name, out in {'rail-lines': {'type': 'FeatureCollection', 'source': source, 'features': features}, 'rail-stops': {'source': source, 'stops': stops}}.items():
+        path = ROOT / f'assets/map/{name}.json'
+        path.write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+        print(path.name, path.stat().st_size, 'bytes')
+    print({k: (len(v), sum(map(len, v))) for k, v in lines.items()}, len(stops), 'stations')
 
 
 if __name__ == '__main__':

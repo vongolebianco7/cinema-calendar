@@ -137,6 +137,8 @@ Production Cinelva must not require OpenAI or another paid generative-AI API. Th
 
 Owner decision (2026-12-01): My Best 10 social export images include TMDB poster thumbnails. This was chosen knowingly by the owner despite the unverified redistribution rights for that use; it is an accepted risk, not a verified license. Every export image must keep the visible "Poster images: TMDB" credit. Do not add other third-party artwork (stills, logos, key visuals) to exports, and do not use posters in paid promotion or advertising creatives. Revisit this decision if TMDB, a rights holder, or a platform raises an objection; removing posters from exports must remain a one-line change.
 
+Owner decision (2027-01-02): review images (`js/cinelva-review-card.js`) may also include the reviewed work's TMDB poster, under the same accepted risk, the same visible credit and the same limits. Preview only until the owner approves production.
+
 
 ## 映画批評
 

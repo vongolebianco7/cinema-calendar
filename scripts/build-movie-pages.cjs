@@ -5,6 +5,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const jaTitles = require('./ja-titles.cjs');
+const runIsOn = (() => { try { return require('../js/cinelva-now-playing.js').runIsOn; } catch { return () => false; } })();
 
 const ORIGIN = 'https://cinelva.app';
 const OG_IMAGE = `${ORIGIN}/assets/cinelva-og.png?v=20261201-icon`;
@@ -94,11 +95,12 @@ function addCurrentFacts(root, works, today) {
   }
   // Showtimes stay on the partner site: only a film-number table is kept here, never times or cinemas.
   const showtimes = readJson(root, 'showtime-links.json'), age = (Date.parse(today) - Date.parse(showtimes?.checked_at)) / 864e5;
+  const running = new Set(['special_screenings.json', 'revival_screenings.json'].flatMap(f => readJson(root, f)?.screenings || []).filter(row => runIsOn(row, Date.parse(today))).map(row => toId(row.tmdbId ?? row.tmdb_id ?? row.id)));
   for (const work of works) {
     const number = toId(showtimes?.films?.[work.id]);
     // A film that left now_playing.json may still be showing; trust the last check for two weeks.
     if (number && (work.nowPlaying || age <= 14)) work.showtimes = { url: `https://eigaland.com/movie/${number}/booking`, label: '上映時間を見る', site: '映画ランド' };
-    else if (work.nowPlaying) work.showtimes = { url: `https://filmarks.com/search/movies?q=${encodeURIComponent(work.title)}`, label: '上映館を探す', site: 'Filmarks' };
+    else if (work.nowPlaying || running.has(work.id)) work.showtimes = { url: `https://filmarks.com/search/movies?q=${encodeURIComponent(work.title)}`, label: '上映館を探す', site: 'Filmarks' };
   }
   const current = [];
   for (const work of works) {

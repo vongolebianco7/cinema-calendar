@@ -1,6 +1,8 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),net=require('node:net'),{spawn}=require('node:child_process');
 const {waitForLocalServer}=require('./helpers/local-server.cjs');
+// WebKit reports requests cancelled by leaving a page as page errors.
+const NAV_ABORTED_FETCH=/^[^\n]*(?:127\.0\.0\.1:\d+\/data\/[^\s]+\.json|cinelva-api\.vongole-bianco-7\.workers\.dev\/api\/[^\s]+) due to access control checks\.?$/;
 (async()=>{
  const listener=net.createServer();await new Promise(r=>listener.listen(0,'127.0.0.1',r));const port=listener.address().port;await new Promise(r=>listener.close(r));
  const server=spawn('python',['-m','http.server',String(port),'--bind','127.0.0.1'],{stdio:'ignore'});let browser;
@@ -15,7 +17,7 @@ const {waitForLocalServer}=require('./helpers/local-server.cjs');
    await context.route('**/data/movies.json*',r=>r.fulfill({json:{movies:['theatrical','streaming'].flatMap(event=>[film(42,event),film(43,event)])}}));
    await context.route('**/data/tv.json*',r=>r.fulfill({json:{movies:[film(42,'tv'),film(43,'tv')]}}));
    await context.route('**/data/now_playing.json*',r=>r.fulfill({json:{schema_version:1,region:'JP',complete:true,generated_at:new Date().toISOString(),source:{id:'tmdb',endpoint:'/movie/now_playing'},movies:[{id:42,title:'上映中確認作品'}]}}));
-   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.clock.install({time:new Date()});
+   const page=await context.newPage(),errors=[];page.on('pageerror',e=>{if(!NAV_ABORTED_FETCH.test(e.message))errors.push(e.message)});await page.clock.install({time:new Date()});
    await page.goto(`http://127.0.0.1:${port}/${route}`,{waitUntil:'domcontentloaded'});
    for(const mode of ['theatrical','streaming','tv']){
     await page.locator(`.modeTab[data-mode="${mode}"]`).click();

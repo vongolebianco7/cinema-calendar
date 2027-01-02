@@ -1,3 +1,4 @@
+require('./helpers/local-server.cjs');
 const {chromium,webkit}=require('playwright');
 const {spawn}=require('node:child_process');
 const net=require('node:net');

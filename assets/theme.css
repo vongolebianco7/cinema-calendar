@@ -530,3 +530,12 @@ html body .gTop .gSearchForm:not(#_):focus-within{border-color:var(--text)!impor
 
 /* The four calendar tabs fit on small phones. */
 @media(max-width:374px){html body .modeTabs{gap:8px;justify-content:space-between}}
+
+/* The audience score is the first thing to read under the title on both detail screens. */
+html body .tmdbScore:not(#_){display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4px;width:100%;margin:8px 0 0;line-height:1.25;color:var(--text)}
+html body .tmdbScore em:not(#_){font-style:normal;font-size:var(--type-title-1);font-weight:700;font-variant-numeric:tabular-nums}
+html body .tmdbScore i:not(#_){margin-right:4px;font-style:normal;color:#b7791f}
+html[data-theme="dark"] body .tmdbScore i:not(#_){color:#f3c84e}
+html body .tmdbScore span:not(#_){font-size:var(--type-subhead);color:var(--muted)}
+html body .tmdbScore small:not(#_){flex-basis:100%;font-size:var(--type-caption-1);color:var(--muted)}
+html body .tmdbScore.isEmpty em:not(#_){font-size:var(--type-callout);font-weight:600;color:var(--muted)}

@@ -308,7 +308,7 @@ html body .mapKey:not(#_),.mapLegend{top:calc(56px + var(--head))}
 /* On a phone the globe comes first: smaller controls, each of which still answers to a finger next to it. */
 @media(max-width:899px){
 html body .mapHead .mapLayers button:not(#_){min-height:36px;font-size:13px}
-.mapHead{height:68px;border-radius:20px}
+.mapHead{height:68px}
 .mapMain{--head:76px}
 .mapHead .layerNote{font-size:12px}
 html body .mapKinds button:not(#_){min-height:36px;padding:0 8px;font-size:12px}

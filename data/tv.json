@@ -2,25 +2,9 @@
   "generated_at": "2026-12-05",
   "note": "Partial television schedule coverage: curated records plus anime-related movie broadcasts from a public feed. This is not a nationwide all-channel listing; schedules may change and source links are retained per item.",
   "automation_source": "syoboi_calendar",
-  "automation_generated_at": "2027-01-02T14:13:15.313861Z",
-  "automation_checked_at": "2027-01-02T14:13:15.331113Z",
+  "automation_generated_at": "2027-01-02T16:07:45.310466Z",
+  "automation_checked_at": "2027-01-02T16:07:45.338386Z",
   "automated_movies": [
-    {
-      "title": "羅小黒戦記 ぼくが選ぶ未来",
-      "date": "2027-01-03",
-      "time": "00:00",
-      "event": "tv",
-      "service": "TOKYO MX",
-      "program": "羅小黒戦記 ぼくが選ぶ未来",
-      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
-      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
-      "source_id": "syoboi_calendar",
-      "collection_method": "automated_public_api",
-      "source_program_id": "732286",
-      "source_title_id": "6061",
-      "release_year": 2020,
-      "year": 2020
-    },
     {
       "title": "映画 キミとアイドルプリキュア♪ お待たせ！キミに届けるキラッキライブ！",
       "date": "2027-01-03",
@@ -96,6 +80,25 @@
       "tmdb": "https://www.themoviedb.org/movie/10515",
       "poster": "https://image.tmdb.org/t/p/w342/xDse6WI1npXK9XUn3gOHSu4SFp3.jpg",
       "runtime": 124
+    },
+    {
+      "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
+      "date": "2027-01-10",
+      "time": "00:00",
+      "event": "tv",
+      "service": "ディズニー・チャンネル",
+      "program": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
+      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
+      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
+      "source_id": "syoboi_calendar",
+      "collection_method": "automated_public_api",
+      "source_program_id": "723919",
+      "source_title_id": "7738",
+      "original_title": "Girls und Panzer: Motto Love Love Sakusen Desu!",
+      "release_year": 2025,
+      "year": 2025,
+      "poster": "https://image.tmdb.org/t/p/w500/dugOSr2KtXpPzjt8XEK1kGErFPU.jpg",
+      "poster_match_status": "fuzzy_tmdb_search_fallback"
     }
   ],
   "movies": [
@@ -1668,22 +1671,6 @@
       "runtime": 105
     },
     {
-      "title": "羅小黒戦記 ぼくが選ぶ未来",
-      "date": "2027-01-03",
-      "time": "00:00",
-      "event": "tv",
-      "service": "TOKYO MX",
-      "program": "羅小黒戦記 ぼくが選ぶ未来",
-      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
-      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
-      "source_id": "syoboi_calendar",
-      "collection_method": "automated_public_api",
-      "source_program_id": "732286",
-      "source_title_id": "6061",
-      "release_year": 2020,
-      "year": 2020
-    },
-    {
       "title": "映画 キミとアイドルプリキュア♪ お待たせ！キミに届けるキラッキライブ！",
       "date": "2027-01-03",
       "time": "10:00",
@@ -1758,6 +1745,25 @@
       "tmdb": "https://www.themoviedb.org/movie/10515",
       "poster": "https://image.tmdb.org/t/p/w342/xDse6WI1npXK9XUn3gOHSu4SFp3.jpg",
       "runtime": 124
+    },
+    {
+      "title": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
+      "date": "2027-01-10",
+      "time": "00:00",
+      "event": "tv",
+      "service": "ディズニー・チャンネル",
+      "program": "ガールズ＆パンツァー もっとらぶらぶ作戦です！",
+      "source": "しょぼいカレンダー公開番組表（映画カテゴリ）",
+      "source_url": "https://cal.syoboi.jp/rss2.php?days=7&alt=json",
+      "source_id": "syoboi_calendar",
+      "collection_method": "automated_public_api",
+      "source_program_id": "723919",
+      "source_title_id": "7738",
+      "original_title": "Girls und Panzer: Motto Love Love Sakusen Desu!",
+      "release_year": 2025,
+      "year": 2025,
+      "poster": "https://image.tmdb.org/t/p/w500/dugOSr2KtXpPzjt8XEK1kGErFPU.jpg",
+      "poster_match_status": "fuzzy_tmdb_search_fallback"
     }
   ],
   "source_cache_control": "max-age=180, s-maxage=180"

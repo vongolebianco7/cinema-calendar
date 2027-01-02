@@ -84,6 +84,8 @@ A new source is not production-ready until its compliance review is complete.
 
 The nationwide OpenStreetMap theater updater is paused: a full-country Overpass request must not run on a timer or retry against another public instance. Continue serving the existing static theater snapshot until a smaller permitted refresh method is reviewed.
 
+Theaters outside Japan (`data/world-theaters.json`) come from the published OpenStreetMap planet file, which is distributed for bulk download. It is read once by hand from the public AWS Open Data copy, never on a timer, and no map or Overpass server is queried. The extract stays under the ODbL and is credited on the map and on the credits page. Entries marked adult, private, closed or without a name are left out.
+
 When terms change or a source requests removal, disable the integration promptly and retain only data we are permitted to keep.
 
 ## Priority

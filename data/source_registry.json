@@ -551,6 +551,23 @@
       ],
       "commercial_use": "review_required",
       "commercial_use_note": "第16条は承認のない営利目的の利用を禁じる。商用化の前に許可を得る。"
+    },
+    {
+      "id": "overture_places",
+      "name": "Overture Maps（施設データ）",
+      "mode": "approved",
+      "purpose": [
+        "theater_formats"
+      ],
+      "basis": "Overture Maps places theme: CDLA-Permissive-2.0, Foursquare-sourced records Apache-2.0; no OpenStreetMap data inside. Reviewed 2027-01-02. Read once by hand from the public release bucket.",
+      "terms_url": "https://docs.overturemaps.org/attribution/",
+      "requirements": [
+        "Credit Overture Maps Foundation on credits.html",
+        "Use only the screening formats named in a place's name; no contact details are stored",
+        "Manual runs only"
+      ],
+      "commercial_use": "allowed",
+      "commercial_use_note": "Permissive licences; keep the attribution."
     }
   ],
   "commercial_use_values": {

@@ -232,7 +232,7 @@ function buildPreset(which){let p=new URLSearchParams({page:"1",sort:"popularity
 function discoverDate(m){return String(CinelvaDiscoveryShelves.displayDate(m)||'')}
 function discoverYear(m){const match=discoverDate(m).match(/^(\d{4})/);return match?match[1]:''}
 function discoverTitle(m){const title=String(m.title||'');const year=discoverYear(m);return year?title.replace(new RegExp('\\s*[（(]'+year+'[）)]$'),''):title}
-function discoverMeta(m){const date=discoverDate(m),dateLabel=date?(/^\d{4}-\d{2}-\d{2}$/.test(date)?'日本公開日 '+date.replaceAll('-','/'):'日本公開年 '+date+'年'):'日本公開日未確認',runtime=Number(m.runtime||m.runtime_minutes||m.duration||0),runtimeLabel=Number.isFinite(runtime)&&runtime>0?runtime+'分':'上映時間未確認';return [dateLabel,runtimeLabel].filter(Boolean).join(' · ')}
+function discoverMeta(m){const date=discoverDate(m),dateLabel=date?(/^\d{4}-\d{2}-\d{2}$/.test(date)?'日本公開日 '+date.replaceAll('-','/'):'公開年 '+date+'年'):'日本公開日未確認',runtime=Number(m.runtime||m.runtime_minutes||m.duration||0),runtimeLabel=Number.isFinite(runtime)&&runtime>0?runtime+'分':'上映時間未確認';return [dateLabel,runtimeLabel].filter(Boolean).join(' · ')}
 /* Which subscriptions include the film; same names and colours as the "いま観られる" tags. */
 const SHELF_SERVICES=[["Netflix","netflix",/^Netflix( Standard with Ads)?$/],["Prime","prime",/^(Prime Video|Amazon Prime Video( with Ads)?)$/],["U-NEXT","unext",/^U-NEXT$/],["Hulu","hulu",/^Hulu$/],["Disney+","disney",/^Disney(\+| Plus)$/]];
 let shelfChipsRequested=false;

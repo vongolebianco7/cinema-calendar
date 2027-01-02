@@ -243,15 +243,7 @@ html body .mapLegend h3:not(#_){margin:0 0 2px;color:var(--muted);font-size:12px
 .legendChains{display:grid}
 .legendChains li{display:flex;align-items:center;gap:8px;font-size:12px;line-height:1.4;white-space:nowrap}
 .legendChains img{flex:none;width:22px;height:22px;object-fit:contain}
-.mapLegend summary{min-height:44px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;cursor:pointer;list-style:none}
-.mapLegend summary::-webkit-details-marker{display:none}
-.mapLegend summary::after{content:"";width:6px;height:6px;margin-top:-4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
-.mapLegend details[open] summary::after{margin-top:4px;transform:rotate(225deg)}
 .onCinemas:has(.mapLegend:not([hidden])) .mapSource{max-width:170px}
-.mapLegend details p{margin:0 0 8px;color:var(--muted);font-size:12px;line-height:1.5}
-.legendFormats{display:grid;gap:8px}
-.legendFormats li{display:grid;grid-template-columns:116px 1fr;align-items:center;gap:12px;font-size:13px;line-height:1.5}
-.legendFormats .plate{justify-self:start}
 .onCinemas .mapSheet .sheetLegal{display:none}
 .cinemaLinks{display:flex;gap:8px}
 html body .mapSheet .cinemaLinks a:not(#_){flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:color-mix(in srgb,var(--text) 9%,var(--bg));color:var(--text)!important;font-size:15px;font-weight:600;text-decoration:none}
@@ -272,3 +264,22 @@ html body .mapSheet .cinemaLinks a.route:not(#_){background:#0a6fd6;color:#fff!i
 html body .mapSpin:not(#_){position:absolute;z-index:4;right:var(--gutter,16px);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 56px);display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:0!important;border-radius:999px;background:var(--panel)!important;color:var(--text)!important;box-shadow:var(--mm-shade);font:inherit;font-size:13px;font-weight:600;white-space:nowrap}
 html body .mapSpin[aria-pressed="true"]:not(#_){background:var(--text)!important;color:var(--bg)!important}
 html body .mapSpin[hidden]:not(#_),.mapMain:has(.mapSheet:not([hidden])) .mapSpin:not(#_),.mapPage.noMap .mapSpin:not(#_){display:none}
+
+/* 公開中。夜の地球。金の枠は、その国の週末1位と分かっている作品 */
+.nowSource{display:none;position:absolute;z-index:3;right:12px;bottom:0;margin:0;color:#c9bd9e;font-size:11px;line-height:16px}
+.onNow .nowSource{display:block}
+.mapMain:has(.mapSheet:not([hidden])) .nowSource{display:none}
+html body .nowSource a:not(#_){display:inline;min-height:0;padding:0;color:inherit!important;font-size:11px;text-decoration:underline}
+.onNow .mapKinds,.onNow .mapEra,.onNow .mapFind{display:none}
+html[data-theme] body.mapPage main.onNow,html[data-theme] body.mapPage main.onNow.isFar{background:radial-gradient(circle at 50% 45%,#1d1607,#07080c 65%)}
+html[data-theme=light] .onNow .mapStars{display:block}
+html[data-theme] body.mapPage main.onCinemas.isFar{background:linear-gradient(#cfd5dc,#eef0f3 70%)}
+html body .onNow .mapLayers button[aria-pressed="true"]:not(#_){background-color:#e9bf62!important;color:#2a1c02!important}
+.onNow .filmPlaces:not(#_){font-weight:700}
+/* 切り替えが3つになったので、右のボタンと並べて画面に収める */
+html body .mapLayers button:not(#_){padding:0 12px}
+.mapMain:has(.mapList:not([hidden])) .mapLayers{transform:translateX(calc(-50% - 48px))}
+html body .mapList:not(#_){transform:translateX(calc(-50% + 118px))}
+html body .mapNear:not(#_){transform:translateX(calc(-50% + 118px));padding:0 12px 0 32px;background-position:12px 50%!important}
+@media(max-width:374px){html body .mapLayers button:not(#_){padding:0 8px}}
+html[lang=en] body .mapLayers button:not(#_){padding:0 8px}

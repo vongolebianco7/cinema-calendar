@@ -8,6 +8,7 @@ APPROVED_AUTOMATED_SOURCES = {
     "justwatch_via_tmdb",
     "wikidata",
     "wikipedia_setting_categories",
+    "wikipedia_number_one_films",
     "syoboi_calendar",
     "official_event_page_change_watch",
 }

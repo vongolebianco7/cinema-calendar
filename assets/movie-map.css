@@ -283,3 +283,17 @@ html body .mapList:not(#_){transform:translateX(calc(-50% + 118px))}
 html body .mapNear:not(#_){transform:translateX(calc(-50% + 118px));padding:0 12px 0 32px;background-position:12px 50%!important}
 @media(max-width:374px){html body .mapLayers button:not(#_){padding:0 8px}}
 html[lang=en] body .mapLayers button:not(#_){padding:0 8px}
+/* 舞台・映画館・公開中の切り替えは一番上。その下に、何が見られるかを一行で。作品などの帯が開いている間は場所を譲る */
+.mapMain{--head:84px}
+.mapMain:has(.mapSheet:not([hidden])),.mapPage.noMap .mapMain{--head:0px}
+.mapHead{position:absolute;z-index:4;left:var(--gutter,16px);right:var(--gutter,16px);top:12px;max-width:400px;box-sizing:border-box;height:76px;padding:0 4px;border-radius:24px;background:var(--panel);box-shadow:var(--mm-shade)}
+.mapMain:has(.mapSheet:not([hidden])) .mapHead,.mapPage.noMap .mapHead{display:none}
+.mapHead .mapLayers.mapLayers{position:static;display:flex;padding:0;border-radius:0;background:none;box-shadow:none;transform:none!important}
+html body .mapHead .mapLayers button:not(#_){flex:1;padding:0 8px;font-size:15px}
+.layerNote{margin:0;padding:0 12px;color:var(--text);font-size:13px;line-height:24px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapTop{top:calc(12px + var(--head))}
+html body .mapKey:not(#_),.mapLegend{top:calc(64px + var(--head))}
+.mapLegend{max-height:calc(100% - 232px)}
+.mapSource{top:calc(66px + var(--head))}
+html body .mapList:not(#_),html body .mapNear:not(#_){left:var(--gutter,16px);transform:none}
+html body .mapSpin:not(#_){bottom:max(16px,env(safe-area-inset-bottom))}

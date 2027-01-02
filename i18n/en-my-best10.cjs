@@ -39,7 +39,7 @@ module.exports = {
  <a href="theaters.html">映画館を探す</a>
  <a href="experience.html">上映方式ガイド</a>
  <a href="rankings.html">ランキング</a>
- <a href="movie-map.html">映画の舞台マップ</a>
+ <a href="movie-map.html">映画の地球儀</a>
  <div class="gDrawerGroup">記録する</div>
  <a href="my-cinelva/">鑑賞記録</a>
  <a href="my-best10.html" aria-current="page">My Best 10</a>
@@ -51,7 +51,7 @@ module.exports = {
  <a href="/en/theaters">Find cinemas in Japan</a>
  <a href="/en/experience">Screening formats</a>
  <a href="/en/rankings">Rankings</a>
- <a href="/en/movie-map">Movie settings map</a>
+ <a href="/en/movie-map">Movie Globe</a>
  <div class="gDrawerGroup">Track</div>
  <a href="/en/my-cinelva/">My records</a>
  <a href="/en/my-best10" aria-current="page">My Best 10</a>

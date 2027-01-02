@@ -1,4 +1,4 @@
-/* 映画の舞台マップ (/movie-map). Colours follow the theme; sizes follow docs/design-system.md. */
+/* 映画の地球儀 (/movie-map). Colours follow the theme; sizes follow docs/design-system.md. */
 :root{--mm-shade:0 1px 4px rgba(0,0,0,.45)}
 html[data-theme="light"]{--mm-shade:0 1px 4px rgba(28,29,31,.28)}
 html body.mapPage{margin:0;height:100dvh;overflow:hidden;display:flex;flex-direction:column}

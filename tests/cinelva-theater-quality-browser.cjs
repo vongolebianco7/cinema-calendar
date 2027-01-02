@@ -11,7 +11,8 @@ const {chromium,webkit}=require('playwright'),{spawn}=require('child_process'),n
   const theaters=[{name:'Cinema',source:'Wikidata',source_id:'Q1',lat:35,lon:139},{name:'Cinema',source:'Wikidata',source_id:'Q2',lat:36,lon:140},{name:'Cinema closed',status:'closed',source:'Wikidata',source_id:'Q3'}];
   await context.route('**/data/theaters_master.json*',r=>r.fulfill({contentType:'application/json',body:JSON.stringify({theaters})}));
   await context.route('**/data/theaters_osm.json*',r=>r.fulfill({contentType:'application/json',body:JSON.stringify({theaters:[{name:'Cinema',lat:35,lon:139,source:'OpenStreetMap',osm_type:'node',osm_id:1}]})}));
-  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.stack||e.message));
+  const page=await context.newPage(),errors=[];// The browser's own notice that a resize is handled one frame later, no fault of the page; the discounts test leaves it out, too.
+  page.on('pageerror',e=>{if(!/^ResizeObserver loop (?:completed with undelivered notifications|limit exceeded)\.?$/.test(e.message))errors.push(e.stack||e.message)});
   await page.goto(`http://127.0.0.1:${port}/theaters.html?search=Cinema#list`);
   await page.waitForFunction(() => [...document.querySelectorAll('#grid .theaterName')].filter(el => el.textContent.trim() === 'Cinema').length === 2, null, { timeout: 10000 });
   await page.locator('#grid .theaterTable').waitFor();

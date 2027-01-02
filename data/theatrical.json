@@ -1,140 +1,17 @@
 {
-  "generated_at": "2027-01-01T23:36:14.267032+00:00",
+  "generated_at": "2027-01-02T00:24:19.056206+00:00",
   "refresh_policy": {
     "near_term": [
-      "2026-12-02",
-      "2027-05-01"
+      "2026-12-03",
+      "2027-05-02"
     ],
     "background_slice": [
-      "2027-06-25",
-      "2027-08-23"
+      "2027-08-25",
+      "2027-10-23"
     ],
     "max_detail_requests": 40
   },
   "movies": [
-    {
-      "id": 324544,
-      "title": "ロストランズ 闇を狩る者",
-      "original_title": "In the Lost Lands",
-      "date": "2026-01-01",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/wl6P4KiWRBB2hb4Z1Ch1m9nqBmi.jpg",
-      "score": 6.353,
-      "votes": 883,
-      "overview": "文明崩壊後の世界。報酬と引き換えにどんな願いでも受け入れる不死身の魔女グレイ・アリスは、愛と権力に飢えた王妃メランジュの願いをかなえるため、案内人として雇ったハンターのボイスとともに、魔物が支配する「ロストランズ」へと旅に出る。アリスを異端として裁いた教会の総司教と冷酷な処刑人アッシュの追跡が迫るなか、絶望の地に辿り着いた彼女に、呪われた運命が牙をむく。",
-      "tmdb": "https://www.themoviedb.org/movie/324544",
-      "director": "ポール・W・S・アンダーソン",
-      "director_id": 4014,
-      "cast": [
-        "ミラ・ジョヴォヴィッチ",
-        "デビッド・バウティスタ",
-        "Arly Jover",
-        "Amara Okereke"
-      ],
-      "countries": [
-        "Germany",
-        "Switzerland"
-      ],
-      "runtime": 101,
-      "genres": [
-        "アクション",
-        "ファンタジー",
-        "西洋",
-        "アドベンチャー",
-        "ホラー"
-      ]
-    },
-    {
-      "id": 1664202,
-      "title": "등을 맞댄 두 사람",
-      "original_title": "등을 맞댄 두 사람",
-      "date": "2026-01-01",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/df1GekPYF4NkGR0VLyyzlCymgoh.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1664202",
-      "director": null,
-      "director_id": null,
-      "cast": [],
-      "countries": [],
-      "runtime": 0,
-      "genres": [],
-      "overview_checked_at": "2026-12-26T21:52:05.510874+00:00"
-    },
-    {
-      "id": 1507724,
-      "title": "迷宮のしおり",
-      "original_title": "迷宮のしおり",
-      "date": "2026-01-01",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/aBu2yfe3MLRyY6fuhQRSYs4e4Ci.jpg",
-      "score": 6.6,
-      "votes": 4,
-      "overview": "どこにでもいる普通の女子高生・前澤栞は、  ある日突然スマホが割れ、気が付くと誰もいない異世界の横浜にいた――。  スマホを見ると、栞のＳＮＳには身に覚えのない自身の写真が投稿されている。  投稿された写真に映っているのは――？  果たして彼女はこの奇妙なスマホの迷宮から抜け出すことができるのか！？",
-      "tmdb": "https://www.themoviedb.org/movie/1507724",
-      "director": "河森正治",
-      "director_id": 76408,
-      "cast": [
-        "SUZUKA",
-        "原田泰造",
-        "伊東蒼",
-        "齋藤潤"
-      ],
-      "countries": [
-        "Japan"
-      ],
-      "runtime": 115,
-      "genres": [
-        "アニメーション",
-        "サイエンスフィクション"
-      ]
-    },
-    {
-      "id": 1504583,
-      "title": "もんだい",
-      "original_title": "もんだい",
-      "date": "2026-01-01",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/4vGsmm838Kitczmm7ApCZxgmJZZ.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1504583",
-      "director": "Ameya",
-      "director_id": 3544033,
-      "cast": [],
-      "countries": [],
-      "runtime": 0,
-      "genres": [],
-      "overview_checked_at": "2026-12-26T21:52:05.510874+00:00"
-    },
-    {
-      "id": 1791843,
-      "title": "소설가의 아내…도쿄",
-      "original_title": "소설가의 아내…도쿄",
-      "date": "2026-01-01",
-      "event": "theatrical",
-      "service": "劇場公開",
-      "poster": "https://image.tmdb.org/t/p/w500/49JB4v8xXgQSmqBvaYhNSKMqpMl.jpg",
-      "score": 0.0,
-      "votes": 0,
-      "overview": "",
-      "tmdb": "https://www.themoviedb.org/movie/1791843",
-      "director": null,
-      "director_id": null,
-      "cast": [],
-      "countries": [],
-      "runtime": 0,
-      "genres": [],
-      "checked_at": "2026-10-20T18:48:23.011816+00:00",
-      "overview_checked_at": "2026-12-26T21:52:05.510874+00:00"
-    },
     {
       "id": 1197306,
       "title": "ワーキングマン",
@@ -29296,6 +29173,36 @@
       "genres": [],
       "keywords": [],
       "checked_at": "2026-12-07T00:12:23.697671+00:00"
+    },
+    {
+      "id": 1880080,
+      "title": "モネ 時の海を渡った絵",
+      "original_title": "モネ 時の海を渡った絵",
+      "date": "2027-10-15",
+      "event": "theatrical",
+      "service": "劇場公開",
+      "poster": "https://image.tmdb.org/t/p/w500/knRTyLHRIa6tXG8f6hq8cSglfls.jpg",
+      "score": 0.0,
+      "votes": 0,
+      "overview": "世界中で愛され続ける画家、クロード・モネ。2016年、所在不明だった一枚の絵がフランスで発見され大きな話題を呼んだ。それは実業家　松方幸次郎がモネから譲り受けた《睡蓮》連作中の一枚だった。なぜ、モネは松方に絵を託したのか？なぜ、絵は消えてしまったのか？",
+      "tmdb": "https://www.themoviedb.org/movie/1880080",
+      "director": "Mojiri Adachi",
+      "director_id": 2164033,
+      "cast": [
+        "林遣都",
+        "上白石萌音",
+        "安達祐実",
+        "目黒祐樹"
+      ],
+      "countries": [
+        "Japan"
+      ],
+      "runtime": 0,
+      "genres": [
+        "ドラマ"
+      ],
+      "keywords": [],
+      "checked_at": "2027-01-02T00:24:19.056206+00:00"
     },
     {
       "id": 1847724,

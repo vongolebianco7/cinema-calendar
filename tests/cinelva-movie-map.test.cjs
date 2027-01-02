@@ -148,3 +148,9 @@ test('the globe that turns by itself is drawn in the frame it moves in, in even 
  assert.match(turn,/map\.jumpTo\([^\n]*DRIFT\);[\s\S]{0,300}map\.redraw\(\)/); // otherwise it moves in every second frame only
  assert.match(turn,/step = pace \? beat : taken/);
 });
+
+test('posters move as smoothly as the globe that turns by itself, and stand on whole pixels otherwise',()=>{
+ const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../js/cinelva-movie-map.js'),'utf8'),line=src.match(/const crisp = v => .*;/)[0];
+ const at=spinning=>new Function('spinning','sharp',line+'return crisp')(spinning,()=>3);
+ assert.equal(at(true)(10.2),10.2);assert.equal(at(false)(10.2),31/3);
+});

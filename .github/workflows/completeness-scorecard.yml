@@ -54,7 +54,7 @@ jobs:
         run: npm install --no-save --no-package-lock playwright@1.55.0
       - name: Start static server
         run: |
-          python3 -m http.server 4173 >/tmp/cinemap-scorecard-http.log 2>&1 &
+          PYTHONPATH=tests/helpers/python python3 -m http.server 4173 >/tmp/cinemap-scorecard-http.log 2>&1 &
           for _ in $(seq 1 50); do (echo > /dev/tcp/127.0.0.1/4173) 2>/dev/null && break; sleep 0.2; done
       - name: Score Chromium mobile basics
         run: CINEMAP_BROWSER=chromium node tests/product/mobile-score.mjs
@@ -101,7 +101,7 @@ jobs:
         run: npm install --no-save --no-package-lock playwright@1.55.0
       - name: Start static server
         run: |
-          python3 -m http.server 4173 >/tmp/cinemap-journey-http.log 2>&1 &
+          PYTHONPATH=tests/helpers/python python3 -m http.server 4173 >/tmp/cinemap-journey-http.log 2>&1 &
           for _ in $(seq 1 50); do (echo > /dev/tcp/127.0.0.1/4173) 2>/dev/null && break; sleep 0.2; done
       - name: Score Chromium core journeys
         run: CINEMAP_BROWSER=chromium node tests/journeys/core-journeys.mjs

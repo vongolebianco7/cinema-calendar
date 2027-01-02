@@ -71,7 +71,7 @@ jobs:
       - name: Ensure Python for the static server
         run: command -v python3 >/dev/null || (apt-get update && apt-get install -y --no-install-recommends python3)
       - name: Start static server
-        run: python3 -m http.server 4173 >/tmp/cinemap-http.log 2>&1 &
+        run: PYTHONPATH=tests/helpers/python python3 -m http.server 4173 >/tmp/cinemap-http.log 2>&1 &
       - name: Run mobile checks in Chromium
         run: CINEMAP_BROWSER=chromium node scripts/mobile_smoke.mjs
       - name: Run mobile checks in WebKit

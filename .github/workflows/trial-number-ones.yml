@@ -15,4 +15,4 @@ jobs:
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/trial-number-ones.json.gz && git commit -m 'Trial data' && git push
+          true

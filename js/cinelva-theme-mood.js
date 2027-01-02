@@ -19,7 +19,17 @@
   korea:['#e8506a','#5a1424',24],france:['#d4b47a','#4a3a1f',24],
   history:['#b8945f','#4a3820',26],short:['#9bd84f','#2f4a12',22],classic:['#e0b93a','#4a3a08',26],horror:['#a01818','#050000',38],a24:['#d9d9d9','#2a2a2a',16],
   xmas:['#3fae5f','#8a1c1c',26],seventies:['#dd8f2e','#5a2c0a',26],eighties:['#ff55d8','#3a0a6b',28],nineties:['#5a86ff','#1a2a6b',24],
-  twoThousands:['#7fd3ff','#1d4a6b',22],twenty10s:['#f2b72f','#5a3a06',22],twenty20s:['#5eead4','#0b4a44',24]
+  twoThousands:['#7fd3ff','#1d4a6b',22],twenty10s:['#f2b72f','#5a3a06',22],twenty20s:['#5eead4','#0b4a44',24],
+  laugh:['#ffc21a','#6b3f06',24],
+  cheer:['#ff9f6b','#7a3a1f',24],
+  heist:['#3fb8a0','#0c3b38',24],
+  japan:['#d8434f','#3d1016',24],
+  hongkong:['#ff5c8a','#123f3a',26],
+  music:['#b46bff','#3b1466',26],
+  space:['#4f7dff','#060a2a',32],
+  time:['#2fc7e8','#2a1a5c',26],
+  oneroom:['#9aa4b2','#1c222b',24],
+  road:['#e0a15a','#274a5c',24]
  };
  const DEFAULT=['#b59a52','#3a300f',16];
  const CSS='@property --mood{syntax:"<color>";inherits:true;initial-value:#b59a52}'

@@ -6,8 +6,8 @@ for(const path of ['discover.html'])test(path+' removes duplicate years and show
  assert.ok(!code.includes('undefined'),'year and metadata projection helpers are present');
  const context={CinelvaDiscoveryShelves:{displayDate:m=>m.release_date||m.year||''}};vm.runInNewContext(code+';globalThis.project=[discoverTitle,discoverMeta]',context);
  assert.deepEqual(Array.from(context.project[0]({title:'タイトル（2026）',year:'2026'})),Array.from('タイトル'));
- assert.equal(context.project[1]({title:'タイトル（2026）',year:'2026',runtime:124}),'日本公開年 2026年 · 124分');
- assert.equal(context.project[1]({title:'タイトル',year:'2026'}),'日本公開年 2026年 · 上映時間未確認');
+ assert.equal(context.project[1]({title:'タイトル（2026）',year:'2026',runtime:124}),'公開年 2026年 · 124分');
+ assert.equal(context.project[1]({title:'タイトル',year:'2026'}),'公開年 2026年 · 上映時間未確認');
  assert.equal(context.project[1]({title:'タイトル（2007）',release_date:'2007-11-10',year:'2007',runtime:124}),'日本公開日 2007/11/10 · 124分');
 });
 for(const path of ['discover.html'])test(path+' does not turn an event date into a release year',()=>{

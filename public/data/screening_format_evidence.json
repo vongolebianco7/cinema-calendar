@@ -1,0 +1,833 @@
+{
+  "version": 5,
+  "updated": "2026-12-14",
+  "source_policy": "official-first; unknown when unverified",
+  "trait_policy": "cinematic traits are descriptive metadata, not manual format scores",
+  "default": {
+    "imax_camera": "unknown",
+    "imax_expanded_ratio": "unknown",
+    "filmed_for_imax": "unknown",
+    "imax_dmr_only": "unknown",
+    "official_imax_release": "unknown",
+    "dolby_vision_master": "unknown",
+    "dolby_atmos_mix": "unknown",
+    "official_4dx": "unknown",
+    "official_mx4d": "unknown",
+    "official_screenx": "unknown",
+    "native_3d_or_stereo_authored": "unknown",
+    "sources": [],
+    "dolby_cinema_release": "unknown"
+  },
+  "films": {
+    "155": {
+      "title": "The Dark Knight",
+      "imax_camera": "imax_film",
+      "imax_expanded_ratio": "mixed",
+      "filmed_for_imax": true,
+      "imax_dmr_only": false,
+      "cinematic_traits": {
+        "scale": 5,
+        "spatial": 4,
+        "motion": 5,
+        "physical": 5,
+        "setpiece": 5,
+        "visual": 4,
+        "audio": 5,
+        "contemplative": 2,
+        "framing": 3,
+        "lateral": 4
+      },
+      "sources": [
+        {
+          "label": "IMAX — Nolan films shot with IMAX cameras",
+          "url": "https://www.imax.com/news/experience-tenet-IMAX-70mm",
+          "formats": [
+            "imax"
+          ]
+        }
+      ]
+    },
+    "414906": {
+      "title": "The Batman",
+      "dolby_vision_master": true,
+      "dolby_atmos_mix": true,
+      "cinematic_traits": {
+        "scale": 4,
+        "spatial": 3,
+        "motion": 4,
+        "physical": 4,
+        "setpiece": 5,
+        "visual": 5,
+        "audio": 5,
+        "contemplative": 3,
+        "framing": 3,
+        "lateral": 3
+      },
+      "sources": [
+        {
+          "label": "Dolby — The Batman creator interview",
+          "url": "https://professional.dolby.com/hear-from-the-creators/the-batman/",
+          "formats": [
+            "dolby_cinema"
+          ]
+        },
+        {
+          "label": "We Got This Covered — The Batman はIMAXカメラ撮影のシーンなし",
+          "url": "https://wegotthiscovered.com/?p=1136168",
+          "formats": [
+            "imax"
+          ]
+        }
+      ],
+      "imax_camera": "none",
+      "imax_dmr_only": true,
+      "filmed_for_imax": false
+    },
+    "581734": {
+      "title": "Nomadland",
+      "cinematic_traits": {
+        "scale": 3,
+        "spatial": 5,
+        "motion": 1,
+        "physical": 1,
+        "setpiece": 1,
+        "visual": 4,
+        "audio": 2,
+        "contemplative": 5,
+        "framing": 2,
+        "lateral": 4
+      }
+    },
+    "693134": {
+      "title": "Dune: Part Two",
+      "imax_camera": "imax_certified_digital",
+      "imax_expanded_ratio": "mixed",
+      "filmed_for_imax": true,
+      "imax_dmr_only": false,
+      "dolby_vision_master": "unknown",
+      "dolby_atmos_mix": "unknown",
+      "official_4dx": "unknown",
+      "official_mx4d": "unknown",
+      "official_screenx": "unknown",
+      "native_3d_or_stereo_authored": false,
+      "director_or_dp_intent": "Filmed for IMAX作品として全編IMAX拡張画角で上映され、IMAX 70mmの一部シーンは1.43:1。",
+      "sources": [
+        {
+          "label": "IMAX — Dune: Part Two Filmed For IMAX",
+          "url": "https://www.imax.com/news/dune-2021-imax-reissue-now-playing-in-theatres",
+          "formats": [
+            "imax"
+          ]
+        }
+      ]
+    },
+    "783675": {
+      "title": "THE FIRST SLAM DUNK",
+      "cinematic_traits": {
+        "scale": 4,
+        "spatial": 4,
+        "motion": 5,
+        "physical": 5,
+        "setpiece": 4,
+        "visual": 3,
+        "audio": 5,
+        "contemplative": 2,
+        "framing": 2,
+        "lateral": 5,
+        "sports": 5
+      }
+    },
+    "157336": {
+      "title": "Interstellar",
+      "imax_camera": "imax_film",
+      "imax_expanded_ratio": "mixed",
+      "filmed_for_imax": true,
+      "imax_dmr_only": false,
+      "director_or_dp_intent": "IMAX公式：本作はIMAXフィルムカメラで撮影された作品で、一部シーン（1時間超）がIMAXカメラによる撮影。",
+      "sources": [
+        {
+          "label": "IMAX — Interstellar",
+          "url": "https://www.imax.com/movie/interstellar",
+          "formats": [
+            "imax"
+          ]
+        },
+        {
+          "label": "IMAX — Interstellar press release (IMAXカメラ撮影シーン)",
+          "url": "https://www.imax.com/md/pr/christopher-nolans-interstellar-receive-widest-ever-global",
+          "formats": [
+            "imax"
+          ]
+        }
+      ]
+    },
+    "872585": {
+      "title": "Oppenheimer",
+      "imax_camera": "imax_film",
+      "imax_expanded_ratio": "1.43",
+      "filmed_for_imax": true,
+      "imax_dmr_only": false,
+      "dolby_vision_master": "unknown",
+      "dolby_atmos_mix": "unknown",
+      "official_4dx": "unknown",
+      "official_mx4d": "unknown",
+      "official_screenx": "unknown",
+      "native_3d_or_stereo_authored": false,
+      "director_or_dp_intent": "IMAX 15/70上映ではIMAXフィルム撮影シーンが最大1.43:1まで縦方向に拡張される。",
+      "sources": [
+        {
+          "label": "IMAX — Oppenheimer in IMAX 70mm",
+          "url": "https://www.imax.com/news/oppenheimer-in-imax-70mm",
+          "formats": [
+            "imax"
+          ]
+        }
+      ]
+    },
+    "969681": {
+      "title": "Spider-Man: Brand New Day",
+      "official_imax_release": true,
+      "cinematic_traits": {
+        "scale": 5,
+        "spatial": 4,
+        "motion": 5,
+        "physical": 5,
+        "setpiece": 5,
+        "visual": 4,
+        "audio": 4,
+        "contemplative": 1,
+        "framing": 2,
+        "lateral": 4
+      },
+      "sources": [
+        {
+          "label": "IMAX — Spider-Man: Brand New Day in IMAX",
+          "url": "https://www.imax.com/news/spider-man-brand-new-day-in-imax",
+          "formats": [
+            "imax"
+          ]
+        }
+      ]
+    },
+    "1003596": {
+      "title": "Avengers: Doomsday",
+      "official_imax_release": false,
+      "dolby_cinema_release": true,
+      "dolby_atmos_mix": true,
+      "official_4dx": true,
+      "official_screenx": true,
+      "availability_note": "日本はINFINITY VISION・Dolby Cinema・4DX・SCREENXで公開。同日公開『デューン PART3』がIMAXを確保しIMAX上映の告知なし（2026-11-29時点）。MX4Dは未確認。",
+      "sources": [
+        {
+          "label": "109シネマズ — アベンジャーズ/ドゥームズデイ（4DX・SCREENX・ULTRA 4DX）",
+          "url": "https://109cinemas.net/movies/5841.html",
+          "formats": [
+            "motion",
+            "screenx"
+          ]
+        },
+        {
+          "label": "THE RIVER — ScreenX/INFINITY VISION/Dolby Cinema/4DXでの公開",
+          "url": "https://theriver.jp/avengers-doomsday-screenx/",
+          "formats": [
+            "dolby_cinema",
+            "motion",
+            "screenx"
+          ]
+        },
+        {
+          "label": "THE RIVER — 前夜祭はドルビーアトモス版・ドルビーシネマ版を上映",
+          "url": "https://theriver.jp/doomsday-eve/",
+          "formats": [
+            "dolby_cinema"
+          ]
+        }
+      ]
+    },
+    "1170608": {
+      "title": "Dune: Part Three",
+      "filmed_for_imax": true,
+      "official_imax_release": true,
+      "imax_dmr_only": false,
+      "dolby_cinema_release": true,
+      "official_4dx": true,
+      "official_mx4d": true,
+      "cinematic_traits": {
+        "scale": 5,
+        "spatial": 5,
+        "visual": 5,
+        "audio": 5,
+        "setpiece": 5,
+        "ride": 4,
+        "contemplative": 3
+      },
+      "sources": [
+        {
+          "label": "SCREEN ONLINE — Filmed For IMAX作品、IMAX・Dolby Cinema・4DX上映決定",
+          "url": "https://screenonline.jp/_ct/17871528",
+          "formats": [
+            "imax",
+            "dolby_cinema",
+            "motion"
+          ]
+        },
+        {
+          "label": "マイナビニュース — IMAX/Dolby Cinema/4DX/MX4D上映決定",
+          "url": "https://news.mynavi.jp/article/20261022-5171167/",
+          "formats": [
+            "imax",
+            "dolby_cinema",
+            "motion"
+          ]
+        }
+      ],
+      "imax_expanded_ratio": "mixed"
+    },
+    "1153576": {
+      "title": "Street Fighter",
+      "filmed_for_imax": true,
+      "official_imax_release": true,
+      "imax_dmr_only": false,
+      "dolby_cinema_release": true,
+      "official_4dx": true,
+      "official_mx4d": true,
+      "official_screenx": true,
+      "sources": [
+        {
+          "label": "アニメ!アニメ!（PR TIMES）— IMAX・MX4D・4DX・SCREENX・ULTRA 4DX・Dolby Cinema上映決定",
+          "url": "https://animeanime.jp/release/prtimes/20261005/317620.html",
+          "formats": [
+            "imax",
+            "dolby_cinema",
+            "motion",
+            "screenx"
+          ]
+        },
+        {
+          "label": "リアルサウンド — Filmed for IMAX、6形式で上映",
+          "url": "https://realsound.jp/tech/2026/10/post-2541327.html",
+          "formats": [
+            "imax"
+          ]
+        }
+      ],
+      "imax_expanded_ratio": "mixed",
+      "imax_camera": "imax_certified_digital"
+    },
+    "1400940": {
+      "title": "Clayface",
+      "dolby_cinema_release": true,
+      "official_4dx": true,
+      "official_mx4d": true,
+      "official_screenx": true,
+      "sources": [
+        {
+          "label": "MOVIE WALKER PRESS — 4D(4DX・MX4D)・SCREENX・Dolby Cinema上映決定",
+          "url": "https://press.moviewalker.jp/news/article/1449214/",
+          "formats": [
+            "dolby_cinema",
+            "motion",
+            "screenx"
+          ]
+        }
+      ]
+    },
+    "374720": {
+      "title": "Dunkirk",
+      "imax_camera": "imax_film",
+      "imax_expanded_ratio": "mixed",
+      "filmed_for_imax": true,
+      "imax_dmr_only": false,
+      "director_or_dp_intent": "IMAX公式：本作の大部分がIMAXフィルムカメラで撮影され、IMAXシアターでは画面いっぱいに縦へ拡張される。",
+      "sources": [
+        {
+          "label": "IMAX — Dunkirk",
+          "url": "https://www.imax.com/movies/dunkirk",
+          "formats": [
+            "imax"
+          ]
+        },
+        {
+          "label": "IMAX — The Making of Dunkirk",
+          "url": "https://www.imax.com/news/imax-presents-making-dunkirk",
+          "formats": [
+            "imax"
+          ]
+        }
+      ]
+    },
+    "577922": {
+      "title": "Tenet",
+      "imax_camera": "imax_film",
+      "imax_expanded_ratio": "mixed",
+      "filmed_for_imax": true,
+      "imax_dmr_only": false,
+      "director_or_dp_intent": "IMAX公式：本作の一部シーンは15パーフ70mmのIMAXカメラで撮影された。",
+      "sources": [
+        {
+          "label": "IMAX — Tenet to open in IMAX 70mm",
+          "url": "https://www.imax.com/news/experience-tenet-IMAX-70mm",
+          "formats": [
+            "imax"
+          ]
+        }
+      ]
+    },
+    "438631": {
+      "title": "Dune",
+      "imax_camera": "imax_certified_digital",
+      "imax_expanded_ratio": "mixed",
+      "filmed_for_imax": true,
+      "imax_dmr_only": false,
+      "director_or_dp_intent": "Filmed for IMAX作品。撮影のグレイグ・フレイザーはIMAX認定のARRI Alexa LFを使い、IMAX向けにセンサー全体を使って撮影したと述べている。",
+      "sources": [
+        {
+          "label": "IMAX — Dune (2021) reissue",
+          "url": "https://www.imax.com/news/dune-2021-imax-reissue-now-playing-in-theatres",
+          "formats": [
+            "imax"
+          ]
+        },
+        {
+          "label": "Filmmaker Magazine — Greig Fraser interview",
+          "url": "https://filmmakermagazine.com/?p=112635",
+          "formats": [
+            "imax"
+          ]
+        }
+      ]
+    },
+    "920167": {
+      "title": "魔法使いの夜",
+      "official_imax_release": true,
+      "dolby_cinema_release": true,
+      "official_4dx": true,
+      "official_mx4d": true,
+      "official_screenx": true,
+      "checked_at": "2026-12-05",
+      "sources": [
+        {
+          "label": "アニプレックス公式：IMAX同時公開",
+          "url": "https://www.aniplex.co.jp/lineup/mahoyo-movie/news/detail/?id=71584",
+          "formats": [
+            "imax"
+          ]
+        },
+        {
+          "label": "アニプレックス公式：各種ラージフォーマット公開",
+          "url": "https://www.aniplex.co.jp/lineup/mahoyo-movie/news/detail/?id=71751",
+          "formats": [
+            "dolby_cinema",
+            "motion",
+            "screenx"
+          ]
+        }
+      ]
+    },
+    "1653140": {
+      "title": "VIVANT",
+      "official_imax_release": true,
+      "checked_at": "2026-12-05",
+      "sources": [
+        {
+          "label": "映画『VIVANT』公式：IMAX同時公開",
+          "url": "https://vivant.toho-movie.jp/news.html",
+          "formats": [
+            "imax"
+          ]
+        }
+      ]
+    },
+    "1538497": {
+      "title": "ビリーと魔法のはじまり",
+      "dolby_cinema_release": true,
+      "official_4dx": true,
+      "checked_at": "2026-12-05",
+      "sources": [
+        {
+          "label": "ディズニー公式：Dolby Cinema・4DX上映決定",
+          "url": "https://www.disney.co.jp/movie/billie/news/20261117_01",
+          "formats": [
+            "dolby_cinema",
+            "motion"
+          ]
+        }
+      ]
+    },
+    "1236857": {
+      "title": "楽園追放 心のレゾナンス",
+      "dolby_cinema_release": true,
+      "official_4dx": true,
+      "checked_at": "2026-12-05",
+      "sources": [
+        {
+          "label": "作品公式：4DX・Dolby Cinema公開決定",
+          "url": "https://rakuen-tsuiho-r.com/news/?article_id=71606",
+          "formats": [
+            "dolby_cinema",
+            "motion"
+          ]
+        }
+      ]
+    },
+    "1807509": {
+      "title": "三代目 J SOUL BROTHERS \"JSB FOREVER ～ONE～\" THE MOVIE",
+      "official_4dx": true,
+      "official_screenx": true,
+      "checked_at": "2026-12-05",
+      "sources": [
+        {
+          "label": "作品公式：SCREENX・4DX・ULTRA 4DX上映",
+          "url": "https://jsb3-themovie.jp/news/detail.php?id=1136040",
+          "formats": [
+            "motion",
+            "screenx"
+          ]
+        }
+      ]
+    },
+    "1457866": {
+      "title": "ザ・ファーザー・ミスアドベンチャー・オブ・クリフ・ブース",
+      "official_imax_release": true,
+      "checked_at": "2026-12-05",
+      "sources": [
+        {
+          "label": "アースシネマズ公式：IMAX上映作品",
+          "url": "https://earthcinemas.co.jp/information/465/",
+          "formats": [
+            "imax"
+          ]
+        }
+      ]
+    },
+    "1381071": {
+      "title": "ゴジラ-0.0",
+      "official_imax_release": true,
+      "checked_at": "2026-12-07",
+      "sources": [
+        {
+          "label": "IMAX公式プレスリリース：Godzilla Minus Zero（日本でのIMAX公開）",
+          "url": "https://www.imax.com/md/pr/godzilla-minus-zero-stomps-biggest-global-opening-japanese-film",
+          "formats": [
+            "imax"
+          ]
+        }
+      ]
+    },
+    "1566920": {
+      "title": "劇場版 薬屋のひとりごと 亡妃の秘宝",
+      "official_imax_release": true,
+      "checked_at": "2026-12-14",
+      "sources": [
+        {
+          "label": "アニメ「薬屋のひとりごと」公式：IMAX同時公開",
+          "url": "https://kusuriyanohitorigoto.jp/news/3618/",
+          "formats": [
+            "imax"
+          ]
+        }
+      ]
+    },
+    "1375646": {
+      "title": "コロニー／群体",
+      "official_imax_release": true,
+      "official_4dx": true,
+      "official_screenx": true,
+      "checked_at": "2026-12-30",
+      "sources": [
+        {
+          "label": "ギャガ公式：劇場情報（IMAX・4DX・ScreenX上映劇場を案内、12/28現在）",
+          "url": "https://gaga.ne.jp/colony/theater/",
+          "formats": [
+            "imax",
+            "motion",
+            "screenx"
+          ]
+        }
+      ]
+    }
+  },
+  "title_fixtures": {
+    "モアナと伝説の海|2026": {
+      "dolby_vision_master": true,
+      "dolby_atmos_mix": true,
+      "cinematography_notes": "Dolby公式がDolby Visionの映像とDolby AtmosのサウンドによるDolby Cinema体験を案内。",
+      "sources": [
+        {
+          "label": "Dolby — モアナと伝説の海 (2026)",
+          "url": "https://www.dolby.com/ja/experience/moana-2026/",
+          "formats": [
+            "dolby_cinema"
+          ]
+        }
+      ]
+    },
+    "Spider-Man: Brand New Day|2026": {
+      "official_imax_release": true,
+      "cinematic_traits": {
+        "scale": 5,
+        "spatial": 4,
+        "motion": 5,
+        "physical": 5,
+        "setpiece": 5,
+        "visual": 4,
+        "audio": 4,
+        "contemplative": 1,
+        "framing": 2,
+        "lateral": 4
+      },
+      "sources": [
+        {
+          "label": "IMAX — Spider-Man: Brand New Day in IMAX",
+          "url": "https://www.imax.com/news/spider-man-brand-new-day-in-imax",
+          "formats": [
+            "imax"
+          ]
+        }
+      ]
+    },
+    "Disclosure Day|2026": {
+      "official_imax_release": true,
+      "cinematic_traits": {
+        "scale": 5,
+        "spatial": 4,
+        "motion": 3,
+        "physical": 3,
+        "setpiece": 5,
+        "visual": 4,
+        "audio": 5,
+        "contemplative": 2,
+        "framing": 2,
+        "lateral": 3
+      },
+      "sources": [
+        {
+          "label": "IMAX — Disclosure Day",
+          "url": "https://www.imax.com/movie/disclosure-day",
+          "formats": [
+            "imax"
+          ]
+        },
+        {
+          "label": "MOVIE WALKER PRESS — IMAX&Dolby Cinema上映決定",
+          "url": "https://press.moviewalker.jp/news/article/1426462/",
+          "formats": [
+            "imax",
+            "dolby_cinema"
+          ]
+        },
+        {
+          "label": "Kodak — Disclosure Day（35mmフィルム撮影）",
+          "url": "https://www.kodak.com/en/motion/blog-post/disclosure-day/",
+          "formats": [
+            "imax"
+          ]
+        }
+      ],
+      "dolby_cinema_release": true,
+      "imax_dmr_only": true
+    },
+    "The Odyssey|2026": {
+      "imax_camera": "imax_film",
+      "imax_expanded_ratio": "1.43",
+      "filmed_for_imax": true,
+      "imax_dmr_only": false,
+      "official_imax_release": true,
+      "cinematic_traits": {
+        "scale": 5,
+        "spatial": 5,
+        "motion": 4,
+        "physical": 4,
+        "setpiece": 5,
+        "visual": 5,
+        "audio": 5,
+        "contemplative": 2,
+        "framing": 2,
+        "lateral": 4
+      },
+      "director_or_dp_intent": "全編をIMAXフィルムカメラで撮影。IMAX 70mmでは1.43:1の大判画面を前提とする作品。",
+      "sources": [
+        {
+          "label": "IMAX — The Odyssey now playing",
+          "url": "https://www.imax.com/news/now-playing-the-odyssey",
+          "formats": [
+            "imax"
+          ]
+        },
+        {
+          "label": "IMAX — The Odyssey 1.43:1",
+          "url": "https://www.imax.com/news/gift-with-purchase-the-odyssey-1-43-1-aspect-ratio-poster",
+          "formats": [
+            "imax"
+          ]
+        },
+        {
+          "label": "MOVIE WALKER PRESS — IMAX先行・Dolby Cinema・4DX/MX4D上映決定",
+          "url": "https://press.moviewalker.jp/news/article/1430450/",
+          "formats": [
+            "dolby_cinema",
+            "motion"
+          ]
+        }
+      ],
+      "dolby_cinema_release": true,
+      "official_4dx": true,
+      "official_mx4d": true,
+      "official_screenx": false,
+      "availability_note": "日本は2D・IMAX・Dolby Cinema・4DX・MX4D・35mmの全6種9バージョンで公開（ScreenXなし）。"
+    },
+    "オデュッセイア|2026": {
+      "imax_camera": "imax_film",
+      "imax_expanded_ratio": "1.43",
+      "filmed_for_imax": true,
+      "imax_dmr_only": false,
+      "official_imax_release": true,
+      "cinematic_traits": {
+        "scale": 5,
+        "spatial": 5,
+        "motion": 4,
+        "physical": 4,
+        "setpiece": 5,
+        "visual": 5,
+        "audio": 5,
+        "contemplative": 2,
+        "framing": 2,
+        "lateral": 4
+      },
+      "director_or_dp_intent": "全編をIMAXフィルムカメラで撮影。IMAX 70mmでは1.43:1の大判画面を前提とする作品。",
+      "sources": [
+        {
+          "label": "IMAX — The Odyssey now playing",
+          "url": "https://www.imax.com/news/now-playing-the-odyssey",
+          "formats": [
+            "imax"
+          ]
+        },
+        {
+          "label": "IMAX — The Odyssey 1.43:1",
+          "url": "https://www.imax.com/news/gift-with-purchase-the-odyssey-1-43-1-aspect-ratio-poster",
+          "formats": [
+            "imax"
+          ]
+        },
+        {
+          "label": "MOVIE WALKER PRESS — IMAX先行・Dolby Cinema・4DX/MX4D上映決定",
+          "url": "https://press.moviewalker.jp/news/article/1430450/",
+          "formats": [
+            "dolby_cinema",
+            "motion"
+          ]
+        }
+      ],
+      "dolby_cinema_release": true,
+      "official_4dx": true,
+      "official_mx4d": true,
+      "official_screenx": false,
+      "availability_note": "日本は2D・IMAX・Dolby Cinema・4DX・MX4D・35mmの全6種9バージョンで公開（ScreenXなし）。"
+    },
+    "ゴジラ-0.0|2026": {
+      "title": "ゴジラ-0.0",
+      "imax_camera": "imax_certified_digital",
+      "imax_expanded_ratio": "mixed",
+      "filmed_for_imax": true,
+      "imax_dmr_only": false,
+      "official_imax_release": true,
+      "sources": [
+        {
+          "label": "ゴジラ-0.0 公式 — IMAX上映仕様",
+          "url": "https://godzilla-minuszero.toho-movie.jp/format.html",
+          "formats": [
+            "imax"
+          ]
+        },
+        {
+          "label": "MOVIE WALKER PRESS — Dolby Cinema（Dolby Atmos）・4DX・MX4D上映決定",
+          "url": "https://press.moviewalker.jp/news/article/1446323/",
+          "formats": [
+            "dolby_cinema",
+            "motion"
+          ]
+        }
+      ],
+      "dolby_cinema_release": true,
+      "official_4dx": true,
+      "official_mx4d": true,
+      "dolby_atmos_mix": true
+    },
+    "Project Hail Mary|2026": {
+      "imax_camera": "imax_certified_digital",
+      "imax_expanded_ratio": "mixed",
+      "filmed_for_imax": true,
+      "imax_dmr_only": false,
+      "director_or_dp_intent": "IMAX公式：Filmed For IMAX作品。約2時間分がIMAX拡張画角（1.43:1/1.90:1）。",
+      "sources": [
+        {
+          "label": "IMAX — Project Hail Mary (Filmed For IMAX)",
+          "url": "https://www.imax.com/movie/project-hail-mary",
+          "formats": [
+            "imax"
+          ]
+        }
+      ]
+    },
+    "The Bride!|2026": {
+      "imax_camera": "imax_certified_digital",
+      "imax_expanded_ratio": "mixed",
+      "filmed_for_imax": true,
+      "imax_dmr_only": false,
+      "director_or_dp_intent": "IMAX公式：Filmed For IMAX作品。IMAX認定デジタルカメラで撮影し、72分がIMAX拡張画角。",
+      "sources": [
+        {
+          "label": "IMAX — The Bride! (Filmed For IMAX)",
+          "url": "https://www.imax.com/movie/the-bride",
+          "formats": [
+            "imax"
+          ]
+        }
+      ]
+    },
+    "Stormbound|2026": {
+      "filmed_for_imax": true,
+      "imax_dmr_only": false,
+      "director_or_dp_intent": "IMAX公式の上映作品一覧でFilmed For IMAXと表示。",
+      "sources": [
+        {
+          "label": "IMAX Japan — Stormbound (Filmed For IMAX)",
+          "url": "https://www.imax.com/en/jp/films",
+          "formats": [
+            "imax"
+          ]
+        }
+      ]
+    },
+    "Star Wars: The Mandalorian and Grogu|2026": {
+      "filmed_for_imax": true,
+      "imax_dmr_only": false,
+      "director_or_dp_intent": "IMAX公式発表：Filmed for IMAX作品（IMAXカメラ撮影・IMAX専用拡張画角）。",
+      "sources": [
+        {
+          "label": "IMAX — 2026 Filmed for IMAX slate (Star Wars: The Mandalorian and Grogu)",
+          "url": "https://investors.imax.com/news-releases/news-release-details/imax-closes-out-best-year-its-history-record-128-billion-global",
+          "formats": [
+            "imax"
+          ]
+        }
+      ]
+    },
+    "The Mandalorian & Grogu|2026": {
+      "filmed_for_imax": true,
+      "imax_dmr_only": false,
+      "director_or_dp_intent": "IMAX公式発表：Filmed for IMAX作品（IMAXカメラ撮影・IMAX専用拡張画角）。",
+      "sources": [
+        {
+          "label": "IMAX — 2026 Filmed for IMAX slate (Star Wars: The Mandalorian and Grogu)",
+          "url": "https://investors.imax.com/news-releases/news-release-details/imax-closes-out-best-year-its-history-record-128-billion-global",
+          "formats": [
+            "imax"
+          ]
+        }
+      ]
+    }
+  },
+  "availability_policy": "official_* / dolby_cinema_release: true = confirmed Japanese release, false = confirmed none, unknown = unverified. 4DX/MX4D and ScreenX are recommended only when confirmed."
+}

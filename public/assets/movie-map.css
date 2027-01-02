@@ -1,0 +1,281 @@
+/* 映画の舞台マップ (/movie-map). Colours follow the theme; sizes follow docs/design-system.md. */
+:root{--mm-shade:0 1px 4px rgba(0,0,0,.45)}
+html[data-theme="light"]{--mm-shade:0 1px 4px rgba(28,29,31,.28)}
+html body.mapPage{margin:0;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+.mapPage .gTop{flex:none;width:100%}
+.mapPage main.mapMain{position:relative;flex:1;min-height:0;width:100%;max-width:none;margin:0;padding:0;overflow:hidden;background:var(--bg)}
+.mapCanvas{position:absolute!important;inset:0;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.mapStars{position:absolute;inset:0;width:100%;height:100%}
+/* Behind the photographed globe: daytime sky in the light theme, space in the dark one. */
+.mapPage main.isFar{background:#05070b}
+html[data-theme=light] .mapPage main.isFar{background:linear-gradient(#dfeaf4,#fff 70%)}
+html[data-theme=light] .mapStars{display:none}
+html body .isFar .mapKinds button[aria-pressed="true"]:not(#_){border-color:#fff!important}
+.mapCanvas canvas{position:absolute;left:0;top:0;outline:0}
+.mapCanvas .maplibregl-canvas-container{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+.mapCanvas .maplibregl-canvas-container:active{cursor:grabbing}
+.mapCanvas .maplibregl-canvas-container canvas{touch-action:none}
+.mapCanvas .maplibregl-control-container{display:none}
+
+/* 検索と絞り込み */
+.mapTop{position:absolute;z-index:4;left:var(--gutter,16px);right:var(--gutter,16px);top:12px;display:grid;gap:8px;pointer-events:none;max-width:400px}
+.mapTop>*{pointer-events:auto}
+.mapMain h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.mapFind{position:relative}
+html body .mapFind input:not(#_){box-sizing:border-box;width:100%;height:44px;border:1px solid var(--line)!important;border-radius:8px;background:var(--panel)!important;color:var(--text)!important;padding:0 48px 0 12px;font:inherit;font-size:16px;box-shadow:var(--mm-shade);-webkit-appearance:none;appearance:none}
+.mapFind input::placeholder{color:var(--muted);opacity:1}
+.mapFind input::-webkit-search-cancel-button{display:none}
+html body .mapFind button.mapClear:not(#_){position:absolute;right:0;top:0;width:44px;height:44px;border:0!important;background:transparent!important;color:var(--muted)!important;font-size:20px;line-height:1}
+.mapFind button.mapClear[hidden]{display:none}
+.mapHits{list-style:none;margin:4px 0 0;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow:auto;max-height:min(336px,45dvh);box-shadow:var(--mm-shade)}
+.mapHits[hidden]{display:none}
+html body .mapHits button:not(#_){display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:4px 12px;border:0!important;border-bottom:1px solid var(--line)!important;background:transparent!important;color:var(--text)!important;font:inherit;font-size:15px;text-align:left}
+.mapHits li:last-child button{border-bottom:0!important}
+.mapHits .hitName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mapHits .hitNote{flex:none;color:var(--muted);font-size:13px}
+.mapHits .hitNone{padding:12px;color:var(--muted);font-size:15px}
+.mapKinds{display:flex;gap:8px}
+html body .mapKinds button:not(#_){min-height:44px;padding:0 16px;border:1px solid var(--line)!important;border-radius:999px;background:var(--panel)!important;color:var(--text)!important;font:inherit;font-size:13px;font-weight:600;box-shadow:var(--mm-shade)}
+html body .mapKinds button[aria-pressed="true"]:not(#_){background:var(--text)!important;color:var(--bg)!important;border-color:var(--text)!important}
+
+/* ピン: 絵も当たり判定も .mapPins 側。ボタンはキーボードと読み上げのためのもの */
+.mapPins{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.mapButtons{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+html body .mapPin:not(#_){position:absolute;left:0;top:0;display:block;width:44px;height:44px;padding:0;border:0!important;background:transparent!important;color:transparent!important;pointer-events:none}
+.mapPin .pinName{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mapPin:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:8px}
+
+/* 地図の下に置く、横に送る作品の列 */
+.mapSheet{position:absolute;z-index:5;left:0;right:0;bottom:0;display:flex;flex-direction:column;background:var(--bg);color:var(--text);border-radius:16px 16px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.2)}
+.mapSheet[hidden]{display:none}
+.sheetHead{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 4px 0 16px}
+.sheetTitle{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px}
+.sheetTitle h2{margin:0;min-width:0;font-size:17px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheetTitle p{flex:none;margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+html body .sheetClose:not(#_){flex:none;width:44px;height:44px;border:0!important;background:transparent!important;color:var(--text)!important;font-size:22px;line-height:1}
+html body .sheetClose[hidden]:not(#_){display:none}
+.sheetBody{min-height:0;padding:0 0 max(8px,env(safe-area-inset-bottom))}
+.sheetBody>p{margin:0;padding:8px 16px 16px;color:var(--muted);font-size:15px}
+.sheetLegal{flex:none;margin:0;padding:4px 16px max(4px,env(safe-area-inset-bottom));color:var(--muted);font-size:11px;line-height:1.5}
+.sheetPlaces{display:flex;gap:8px;overflow-x:auto;padding:0 16px 8px;scrollbar-width:none}
+.sheetPlaces::-webkit-scrollbar,.mapFilms::-webkit-scrollbar{display:none}
+html body .sheetPlaces button:not(#_){flex:none;min-height:44px;padding:0 16px;border:1px solid var(--line)!important;border-radius:8px;background:var(--panel)!important;color:var(--text)!important;font:inherit;font-size:15px}
+.mapFilms{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;padding:0 16px;scrollbar-width:none}
+/* カレンダーと同じ縦の作品カード。右端に次の1枚がのぞく幅 */
+.mapFilm{flex:0 0 clamp(100px,calc((100vw - 48px)/3.25),116px);min-width:0;display:flex;flex-direction:column}
+.mapFilm a{color:inherit;text-decoration:none}
+.mapFilm .filmArt{display:block;aspect-ratio:2/3;overflow:hidden;border-radius:8px;background:var(--panel2,#1a1c20)}
+.mapFilm img{display:block;width:100%;height:100%;object-fit:cover}
+html body .mapFilm h3:not(#cinelva-type):not(#_){margin:4px 0 0!important;height:2.7em;font-size:12px!important;font-weight:700!important;line-height:1.35!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.mapFilm .filmReview{margin-top:auto;min-width:0}
+html body .filmPlaces:not(#_){display:block;width:100%;min-height:24px;padding:0;border:0!important;background:transparent!important;color:var(--text)!important;font:inherit;font-size:12px;line-height:1.5;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mapState{position:absolute;z-index:3;left:16px;right:16px;bottom:48px;margin:auto;width:max-content;max-width:calc(100% - 32px);padding:12px 16px;border-radius:8px;background:var(--panel);color:var(--text);font-size:15px;line-height:1.5;box-shadow:var(--mm-shade)}
+.mapState[hidden]{display:none}
+html body .mapSheet a.mapCredit:not(#_){display:inline;min-height:0;padding:0;color:var(--muted)!important;font-size:11px;line-height:1.5}
+.mapPage.noMap .mapCanvas{display:none}
+.mapPage.noMap .mapSheet{top:120px;border-radius:0;box-shadow:none}
+.mapPage.noMap .sheetBody{flex:1;overflow-y:auto}
+.mapPage.noMap .sheetPlaces{flex-wrap:wrap}
+@media(hover:hover){html body .mapHits button:hover:not(#_){background:var(--panel2,#1a1c20)!important}}
+
+/* 操作部は地図の上に浮かぶ1枚にまとめ、枠線は使わない */
+html body .mapFind input:not(#_){border-color:transparent!important;border-radius:12px}
+.mapKinds{gap:0;justify-self:start;padding:0 4px;border-radius:999px;background:var(--panel);box-shadow:var(--mm-shade)}
+html body .mapKinds button:not(#_),html body .mapKinds button[aria-pressed="true"]:not(#_),html body .isFar .mapKinds button[aria-pressed="true"]:not(#_){position:relative;isolation:isolate;border-color:transparent!important;background:transparent!important;box-shadow:none}
+html body .mapKinds button[aria-pressed="true"]:not(#_)::before{content:"";position:absolute;z-index:-1;inset:4px 0;border-radius:999px;background:var(--text)}
+
+/* 作品の列があるときは、出典の表示を列の最後に置いて高さを地図に回す */
+.mapSheet:has(.mapFilms)>.sheetLegal{display:none}
+.mapFilms>.sheetLegal{flex:0 0 160px;align-self:center;padding:0 8px}
+/* スマホでは検索と絞り込みを1行に。入力中は検索が全幅になる */
+@media(max-width:899px){
+.mapTop{grid-template-columns:minmax(0,1fr) auto;max-width:none}
+html body .mapKinds button:not(#_){padding:0 8px}
+.mapTop:has(.mapFind input:focus) .mapKinds,.mapTop:has(.mapClear:not([hidden])) .mapKinds{display:none}
+.mapTop:has(.mapFind input:focus) .mapFind,.mapTop:has(.mapClear:not([hidden])) .mapFind{grid-column:1/-1}
+}
+
+/* 何も入力していない間は「消す」の場所を空けない */
+html body .mapFind input:placeholder-shown:not(#_){padding-right:8px}
+
+/* 一覧を閉じている間、下に出す小さなボタン */
+/* Who made the photos shown close up; in the free corner beside 年代, clear of the strip. */
+.mapSource{position:absolute;z-index:3;top:66px;right:12px;width:min(230px,calc(100% - 172px));margin:0;color:#fff;font-size:11px;line-height:1.35;text-align:right;text-shadow:0 0 3px rgba(4,12,24,.95),0 1px 4px rgba(4,12,24,.8)}
+.mapSource[hidden]{display:none}
+html body .mapSource a:not(#_){display:inline;min-height:0;padding:0;color:#fff!important;font-size:11px;text-decoration:underline}
+html body .mapList:not(#_){position:absolute;z-index:4;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);min-height:44px;padding:0 20px;border:0!important;border-radius:999px;background:var(--panel)!important;color:var(--text)!important;box-shadow:var(--mm-shade);font:inherit;font-size:15px;font-weight:700}
+html body .mapList[hidden]:not(#_){display:none}
+
+/* 下へのスワイプで閉じる。横の動きは作品の列に渡す */
+.mapPage:not(.noMap) .mapSheet,.mapPage:not(.noMap) .mapSheet *{touch-action:pan-x}
+.mapPage:not(.noMap) .mapSheet::before{content:"";position:absolute;top:4px;left:0;right:0;width:36px;height:4px;margin:0 auto;border-radius:999px;background:var(--line)}
+
+/* ---- 余計なものを置かない ----
+   検索はこの画面に1つだけ。ふだんは丸いボタンで、押すと入力欄に広がる */
+.mapPage .gNav>.gBrand{margin-right:auto}
+.mapTop{right:var(--gutter,16px);max-width:none;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:8px}
+.mapKinds{grid-column:1;grid-row:1}
+.mapFind{grid-column:2;grid-row:1;justify-self:end;width:44px}
+.mapTop:has(.mapFind input:focus) .mapKinds,.mapTop:has(.mapClear:not([hidden])) .mapKinds{display:none}
+.mapTop:has(.mapFind input:focus) .mapFind,.mapTop:has(.mapClear:not([hidden])) .mapFind{grid-column:1/-1;width:100%;max-width:400px}
+html body .mapFind input:not(#_){border-radius:999px;padding-left:48px;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23808690' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='8.5' cy='8.5' r='6'/%3E%3Cpath d='m13 13 5 5'/%3E%3C/svg%3E") 12px 50%/20px no-repeat!important}
+html body .mapFind input:placeholder-shown:not(:focus):not(#_){padding:0;cursor:pointer}
+.mapFind input:placeholder-shown:not(:focus)::placeholder{color:transparent}
+html body .mapKinds button:not(#_){padding:0 12px;font-weight:500;color:var(--muted)!important}
+html body .mapKinds button[aria-pressed="true"]:not(#_),html body .isFar .mapKinds button[aria-pressed="true"]:not(#_){font-weight:700;color:var(--text)!important}
+html body .mapKinds button[aria-pressed="true"]:not(#_)::before{content:none}
+
+/* 一覧は枠のない帯。地図がそのまま背景に溶ける */
+.mapPage:not(.noMap) .mapSheet{border-radius:0;box-shadow:none;padding-top:32px;background:linear-gradient(transparent,var(--bg) 56px)}
+.mapPage:not(.noMap) .mapSheet::before{content:none}
+.sheetBody{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.mapFilms{gap:12px}
+html body .mapFilm h3:not(#cinelva-type):not(#_){margin:8px 0 0!important;height:auto;font-weight:600!important;line-height:1.5!important;-webkit-line-clamp:1;overflow-wrap:normal;word-break:break-all}
+html body .filmPlaces:not(#_){color:var(--muted)!important}
+
+/* 検索の候補は、作品の一覧より手前に出す */
+.mapTop:has(.mapHits:not([hidden])){z-index:6}
+
+/* サブスクのタグと評価は、他の画面の作品カードと同じ部品。タグは狭いカードに合わせて小さく */
+/* 2段ぶんの場所を先に取り、タグが後から届いても地図の位置が動かないようにする */
+.filmServices{min-height:44px;padding:4px 0}
+.mapSheet:has(.sheetPlaces) .filmServices{min-height:24px}
+.filmServices .svcTags{display:flex;margin:0}
+.filmServices .svcTag{padding:0 4px;font-size:11px}
+/* 評価エリアも、届く前から同じ高さを取っておく */
+.mapFilm .filmReview{min-height:62px}
+
+/* 並び順。見えるのは選んだ名前だけで、選択欄はその上に透明に重ねる（幅がいちばん長い項目に引っ張られないように） */
+.sheetSort{position:relative;flex:none;display:flex;align-items:center;min-height:44px;color:var(--muted);font-size:13px;line-height:1.5}
+.sheetSort>span{padding-right:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23808690' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E") right center/12px no-repeat}
+html body .sheetSort select:not(#_){position:absolute;inset:0;width:100%;height:100%;min-width:0;margin:0;opacity:0;font-size:16px;cursor:pointer}
+.sheetSort:has(select[hidden]){display:none}
+.sheetSort:has(select:focus-visible){outline:2px solid currentColor;border-radius:8px}
+/* 件数は、入りきらないときだけ見出しに場所をゆずる */
+.sheetTitle{flex-wrap:wrap;max-height:24px;overflow:hidden}
+/* 一覧の上の、地図が透けて見える部分は地図として触れる */
+.mapPage:not(.noMap) .mapSheet{pointer-events:none}
+.mapPage:not(.noMap) .mapSheet>*{pointer-events:auto}
+
+/* 観た映画の舞台は地図の上で金色に光る。その色の見本を「鑑賞済み」に付ける */
+html body .hasGold .mapKinds button[data-kind="seen"]:not(#_)::before,html body .hasGold .mapKinds button[data-kind="seen"][aria-pressed="true"]:not(#_)::before{content:"";position:static;inset:auto;display:inline-block;width:8px;height:8px;margin-right:4px;border-radius:50%;background:#e0a92a}
+
+/* 選んだ街のすぐ近くの舞台。地図では重なるので、名前で選べるようにする */
+.sheetNear{flex:none;display:flex;gap:4px;margin:-8px 0 0;padding:0 12px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+.sheetNear[hidden]{display:none}
+.sheetNear::-webkit-scrollbar{display:none}
+html body .sheetNear button:not(#_){flex:none;min-height:44px;padding:0 4px;border:0!important;background:none!important;color:var(--text)!important;font:inherit;font-size:13px;box-shadow:none}
+.sheetNear span{display:block;padding:4px 12px;border-radius:999px;background:var(--panel);box-shadow:var(--mm-shade)}
+
+/* 影は薄く、文字は細めに。地図とポスターを主役にする */
+:root{--mm-shade:0 2px 12px rgba(0,0,0,.32)}
+html[data-theme="light"]{--mm-shade:0 2px 12px rgba(28,29,31,.14)}
+.sheetNear{gap:0}
+.sheetNear span{background:color-mix(in srgb,var(--text) 7%,var(--bg));box-shadow:none}
+html body .mapList:not(#_){font-size:13px;font-weight:600}
+html body .mapKinds button[aria-pressed="true"]:not(#_),html body .isFar .mapKinds button[aria-pressed="true"]:not(#_){font-weight:600}
+
+.mapTop:has(.mapFind input:focus) .mapEra,.mapTop:has(.mapClear:not([hidden])) .mapEra{display:none}
+.mapPage.noMap .mapSheet{top:172px}
+/* 年代。押すと下に一覧が開き、いくつでも選べる */
+.mapEra{grid-column:1;grid-row:2;justify-self:start;position:relative;z-index:3}
+html body .mapEra>button:not(#_){display:flex;align-items:center;min-height:44px;margin:0;padding:0 16px;border:0!important;border-radius:999px;background:var(--panel)!important;box-shadow:var(--mm-shade);color:var(--muted)!important;font:inherit;font-size:13px;font-weight:500;line-height:1.5}
+html body .hasEra .mapEra>button:not(#_){color:var(--text)!important;font-weight:600}
+.mapEra>button>span{padding-right:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23808690' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E") right center/12px no-repeat}
+.eraList{position:absolute;top:calc(100% + 8px);left:0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:min(336px,calc(100vw - 32px));padding:8px;border-radius:24px;background:var(--panel);box-shadow:var(--mm-shade)}
+.eraList[hidden]{display:none}
+html body .eraList button:not(#_){min-height:44px;margin:0;padding:0 4px;border:0!important;border-radius:12px;background:none!important;box-shadow:none;color:var(--text)!important;font:inherit;font-size:13px;white-space:nowrap}
+html body .eraList button[aria-pressed="true"]:not(#_){background:var(--text)!important;color:var(--bg)!important;font-weight:600}
+.mapTop:has(.mapFind input:focus) .mapEra,.mapTop:has(.mapClear:not([hidden])) .mapEra{display:none}
+.mapTop:has(.eraList:not([hidden])){z-index:9}
+/* The chosen filter is filled, as on the other screens. The clear edge keeps the button 44px high for the finger. */
+html body .mapKinds button:not(#_),html body .mapKinds button[aria-pressed="true"]:not(#_),html body .isFar .mapKinds button[aria-pressed="true"]:not(#_){border:4px solid transparent!important;background-clip:padding-box!important}
+html body .mapKinds button[aria-pressed="true"]:not(#_),html body .isFar .mapKinds button[aria-pressed="true"]:not(#_){background-color:var(--text)!important;color:var(--bg)!important}
+html body .hasEra .mapEra>button:not(#_){background:var(--text)!important;color:var(--bg)!important}
+/* 一覧は角を丸めた面。上の端のつまみが、下へ引いて隠せることを示す */
+.mapPage:not(.noMap) .mapSheet{padding-top:16px;border-radius:16px 16px 0 0;background:var(--bg);box-shadow:0 -4px 16px rgba(4,12,24,.16);pointer-events:auto}
+.mapPage:not(.noMap) .mapSheet::before{content:"";top:0;left:0;right:0;width:auto;height:24px;margin:0;border-radius:0;background:linear-gradient(var(--muted),var(--muted)) center 8px/40px 4px no-repeat;cursor:pointer}
+@media (prefers-reduced-motion:no-preference){.mapSheet.hint{animation:pullHint .9s ease-in-out .5s}}
+@keyframes pullHint{35%{transform:translateY(20px)}70%{transform:none}85%{transform:translateY(8px)}}
+
+/* 舞台と映画館の切り替え。画面の下の中央に置き、作品一覧のボタンはその右に並べる */
+.mapLayers{position:absolute;z-index:4;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;padding:0 4px;border-radius:999px;background:var(--panel);box-shadow:var(--mm-shade)}
+html body .mapLayers button:not(#_),html body .mapFormats button:not(#_){min-height:44px;padding:0 16px;border:4px solid transparent!important;border-radius:999px;background:transparent!important;background-clip:padding-box!important;color:var(--muted)!important;font:inherit;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:none}
+html body .mapLayers button[aria-pressed="true"]:not(#_),html body .mapFormats button[aria-pressed="true"]:not(#_){background-color:var(--text)!important;color:var(--bg)!important}
+.mapMain:has(.mapSheet:not([hidden])) .mapLayers,.mapPage.noMap .mapLayers{display:none}
+.mapMain:has(.mapList:not([hidden])) .mapLayers{transform:translateX(calc(-50% - 56px))}
+html body .mapList:not(#_){transform:translateX(calc(-50% + 76px));padding:0 16px}
+/* 上映方式の絞り込み。映画館のときだけ、鑑賞済みなどの代わりに出す。検索は舞台と作品のものなので隠す */
+.mapFormats{display:none;grid-column:1/-1;grid-row:1;min-width:0;max-width:100%;justify-self:start;padding:0 4px;overflow-x:auto;scrollbar-width:none;border-radius:999px;background:var(--panel);box-shadow:var(--mm-shade)}
+.mapFormats::-webkit-scrollbar{display:none}
+html body .mapFormats button:not(#_){flex:none;padding:0 12px}
+.onCinemas .mapFormats{display:flex}
+.onCinemas .mapKinds,.onCinemas .mapEra,.onCinemas .mapFind{display:none}
+/* 映画館を選んだときの内容 */
+.cinemaInfo{display:grid;gap:12px;padding:4px 16px 12px}
+.cinemaFormats{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+/* 色は上映方式ガイドの札に合わせる。地図の吹き出し（PLATES）と同じ */
+.plate{display:inline-block;padding:4px 8px;border:1px solid transparent;border-radius:8px;background:#000;color:#fff;font-size:13px;font-weight:700;line-height:1.5;white-space:nowrap}
+.plate b{color:#4bb8f5}
+.plate[data-format="IMAX"]{background:linear-gradient(#4aa3e8,#2b86d4) border-box}
+.plate[data-format="IMAXレーザー"]{background:linear-gradient(165deg,#1f86e0,#0a66c2 55%,#084e99) border-box}
+.plate[data-format="IMAX GT"]{border-color:rgba(160,205,255,.55);background:linear-gradient(155deg,#0b5cb8,#06306a 48%,#020c22) border-box}
+.plate[data-format="Dolby Cinema"]{border-color:rgba(255,255,255,.45)}
+.plate[data-format="ULTRA 4DX"]{border-color:#48c8e0;background:linear-gradient(150deg,#0e5d6e,#0a2430) border-box}
+.plate[data-format="ScreenX"]{border-color:#9fb4ff;background:linear-gradient(150deg,#1b1f3a,#0a0c1a) border-box}
+.plate[data-format="4DX"]{border-color:#9a9a9a;background:#fff;color:#000}
+.plate[data-format="MX4D"]{border-color:rgba(75,184,245,.8);background:#050608}
+.plate[data-format="Dolby Atmos"]{border-color:rgba(255,255,255,.35);background:linear-gradient(#2a2d36,#1a1c23) border-box}
+.plate[data-format="ULTIRA"]{background:linear-gradient(150deg,#4f35b5,#8a2f9a) border-box}
+.plate[data-format="TCX"]{background:linear-gradient(#3a4a66,#25324a) border-box}
+.plate[data-format="BESTIA"]{background:linear-gradient(#a3741a,#6e4a0c) border-box}
+.plate[data-format="轟音"]{background:linear-gradient(#c4551c,#7a2410) border-box}
+/* 凡例 */
+html body .mapKey:not(#_){display:none;position:absolute;z-index:10;left:var(--gutter,16px);top:64px;min-height:44px;padding:0 12px;border:4px solid transparent!important;border-radius:999px;background:var(--panel)!important;background-clip:padding-box!important;color:var(--text)!important;font:inherit;font-size:13px;font-weight:600}
+html body .onCinemas .mapKey:not(#_){display:flex;align-items:center;gap:8px}
+.mapKey::after{content:"";width:6px;height:6px;margin-top:-4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.mapKey[aria-expanded="true"]::after{margin-top:4px;transform:rotate(225deg)}
+.mapLegend{position:absolute;z-index:9;left:var(--gutter,16px);top:64px;width:max-content;max-width:calc(100% - 32px);max-height:calc(100% - 150px);overflow-y:auto;padding:40px 12px 0 16px;border-radius:16px;background:var(--panel);color:var(--text);box-shadow:var(--mm-shade)}
+.mapLegend[hidden],.mapMain:has(.mapSheet:not([hidden])) .mapLegend{display:none}
+html body .onCinemas:has(.mapSheet:not([hidden])) .mapKey:not(#_){display:none}
+html body .mapLegend h3:not(#_){margin:0 0 2px;color:var(--muted);font-size:12px;font-weight:600;line-height:1.5}
+.mapLegend ul{margin:0 0 8px;padding:0;list-style:none}
+.legendChains{display:grid}
+.legendChains li{display:flex;align-items:center;gap:8px;font-size:12px;line-height:1.4;white-space:nowrap}
+.legendChains img{flex:none;width:22px;height:22px;object-fit:contain}
+.onCinemas:has(.mapLegend:not([hidden])) .mapSource{max-width:170px}
+.onCinemas .mapSheet .sheetLegal{display:none}
+.cinemaLinks{display:flex;gap:8px}
+html body .mapSheet .cinemaLinks a:not(#_){flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:color-mix(in srgb,var(--text) 9%,var(--bg));color:var(--text)!important;font-size:15px;font-weight:600;text-decoration:none}
+.cinemaSource{display:none;position:absolute;z-index:3;right:12px;bottom:0;margin:0;color:#fff;font-size:11px;line-height:16px;text-shadow:0 0 3px rgba(4,12,24,.95)}
+.onCinemas .cinemaSource{display:block}
+.mapMain:has(.mapSheet:not([hidden])) .cinemaSource{top:66px;bottom:auto}
+.mapMain.onCinemas:has(.mapSheet:not([hidden])) .mapSource{top:82px}
+html body .cinemaSource a:not(#_){display:inline;min-height:0;padding:0;color:#fff!important;font-size:11px;text-decoration:underline}
+/* 現在地から一番近い映画館 */
+html body .mapNear:not(#_){display:none;position:absolute;z-index:4;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(calc(-50% + 76px));min-height:44px;padding:0 16px 0 40px;border:0!important;border-radius:999px;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%230a84ff'%3E%3Cpath d='M15 1 1 7.2l6 1.8 1.8 6z'/%3E%3C/svg%3E") 16px 50%/16px no-repeat!important;color:var(--text)!important;box-shadow:var(--mm-shade);font:inherit;font-size:13px;font-weight:600;white-space:nowrap}
+html body .onCinemas .mapNear:not(#_){display:block}
+.onCinemas .mapLayers{transform:translateX(calc(-50% - 52px))}
+.mapMain:has(.mapSheet:not([hidden])) .mapNear:not(#_),.mapPage.noMap .mapNear:not(#_){display:none!important}
+.onCinemas .sheetNear{margin:0 0 8px}
+html body .mapSheet .cinemaLinks a.route:not(#_){background:#0a6fd6;color:#fff!important}
+.onCinemas #mapState{bottom:72px}
+
+/* 公開中。夜の地球。金の枠は、その国の週末1位と分かっている作品 */
+.nowSource{display:none;position:absolute;z-index:3;right:12px;bottom:0;margin:0;color:#c9bd9e;font-size:11px;line-height:16px}
+.onNow .nowSource{display:block}
+.mapMain:has(.mapSheet:not([hidden])) .nowSource{display:none}
+html body .nowSource a:not(#_){display:inline;min-height:0;padding:0;color:inherit!important;font-size:11px;text-decoration:underline}
+.onNow .mapKinds,.onNow .mapEra,.onNow .mapFind{display:none}
+html[data-theme] body.mapPage main.onNow,html[data-theme] body.mapPage main.onNow.isFar{background:radial-gradient(circle at 50% 45%,#1d1607,#07080c 65%)}
+html[data-theme=light] .onNow .mapStars{display:block}
+html[data-theme] body.mapPage main.onCinemas.isFar{background:linear-gradient(#cfd5dc,#eef0f3 70%)}
+html body .onNow .mapLayers button[aria-pressed="true"]:not(#_){background-color:#e9bf62!important;color:#2a1c02!important}
+.onNow .filmPlaces:not(#_){font-weight:700}
+/* 切り替えが3つになったので、右のボタンと並べて画面に収める */
+html body .mapLayers button:not(#_){padding:0 12px}
+.mapMain:has(.mapList:not([hidden])) .mapLayers{transform:translateX(calc(-50% - 48px))}
+html body .mapList:not(#_){transform:translateX(calc(-50% + 118px))}
+html body .mapNear:not(#_){transform:translateX(calc(-50% + 118px));padding:0 12px 0 32px;background-position:12px 50%!important}
+@media(max-width:374px){html body .mapLayers button:not(#_){padding:0 8px}}
+html[lang=en] body .mapLayers button:not(#_){padding:0 8px}

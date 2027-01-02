@@ -559,7 +559,7 @@
       for (const [index, a] of stage) if (a.seen !== now || !a.here && !a.name && !signs.has(index)) stage.delete(index);
     }
     /* Two dots per point are plenty for pale ground and lines, and less than half the work of three. */
-    const dots = () => coarse || (railed ? Math.min(2, sharp()) : sharp());
+    const dots = () => Math.min(coarse || sharp(), railed ? 2 : 3);
     let coarse = 0; // dots per point while the globe turns by itself, otherwise 0
     let spinning = false, turned = 0, pace = 0, held = 0, looked1 = 0;
     let dealt = false; // whether the posters of all towns are here

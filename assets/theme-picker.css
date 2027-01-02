@@ -26,4 +26,22 @@
 #presetSheet .preset[data-p="twenty20s"]::before{background-image:url(https://image.tmdb.org/t/p/w185/qw19Vqa16HlmKyxCADncAlb0SWg.jpg)}
 #presetSheet .preset[data-p="a24"]::before{background-image:url(https://image.tmdb.org/t/p/w185/h7xwpgVCxdImnUYmYMQPK6fbl6H.jpg)}
 #presetSheet .preset[data-p="xmas"]::before{background-image:url(https://image.tmdb.org/t/p/w185/dbiDxg9XY6sWtVt5gjkWNVIwkqT.jpg)}
+#presetSheet .preset[data-p="laugh"]::before{background-image:url(https://image.tmdb.org/t/p/w185/62Zp3qBOSIynLCyUVp6UwQErplx.jpg)}
+#presetSheet .preset[data-p="cheer"]::before{background-image:url(https://image.tmdb.org/t/p/w185/b9H1FUfjwsREzYNewuofBb8DIgp.jpg)}
+#presetSheet .preset[data-p="heist"]::before{background-image:url(https://image.tmdb.org/t/p/w185/pUSVYryhzDjQzPK8yqsfQo9tGQ4.jpg)}
+#presetSheet .preset[data-p="japan"]::before{background-image:url(https://image.tmdb.org/t/p/w185/2HuqsYY2GA90Fvhe5dFFCNxCF3R.jpg)}
+#presetSheet .preset[data-p="hongkong"]::before{background-image:url(https://image.tmdb.org/t/p/w185/xy70od25roP7doUjdtJRZ9EuFgy.jpg)}
+#presetSheet .preset[data-p="music"]::before{background-image:url(https://image.tmdb.org/t/p/w185/z3sNuGYZdms8rjlV08LYjLkvzoA.jpg)}
+#presetSheet .preset[data-p="space"]::before{background-image:url(https://image.tmdb.org/t/p/w185/auQjFBfCWSL6DpQhWVCZ6wFtDm6.jpg)}
+#presetSheet .preset[data-p="time"]::before{background-image:url(https://image.tmdb.org/t/p/w185/k2IlZ60vaHBWMWy32L8soaUhrhl.jpg)}
+#presetSheet .preset[data-p="oneroom"]::before{background-image:url(https://image.tmdb.org/t/p/w185/zfDTWkZXKcevQXjSqFJ6ngsni2Z.jpg)}
+#presetSheet .preset[data-p="road"]::before{background-image:url(https://image.tmdb.org/t/p/w185/6P2t64gmXhM2Gvvyag0e7p7SJmD.jpg)}
 #presetSheet .preset{line-height:1.35}
+/* Phones: three to a row, so 35 themes stay short. */
+@media(max-width:599px){
+#presetSheet .presetGroup{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#presetSheet .preset{gap:4px;padding:4px;min-height:60px;height:auto;font-size:11px;line-height:1.3;border-radius:8px;word-break:normal;overflow-wrap:break-word;line-break:strict}
+#presetSheet .preset::before{flex-basis:28px;height:42px}
+.presetPick[open] #presetSheet{gap:8px}
+}
+@media(min-width:600px){#presetSheet .presetGroup{grid-template-columns:repeat(auto-fill,minmax(232px,1fr))}}

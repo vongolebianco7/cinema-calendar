@@ -411,6 +411,8 @@
       }
       for (const [index, a] of stage) if (a.seen !== now || !a.here && !a.name && !signs.has(index)) stage.delete(index);
     }
+    let coarse = 0; // dots per point while the globe turns by itself, otherwise 0
+    let spinning = false, turned = 0, pace = 0, held = 0, looked1 = 0;
     let dealt = false; // whether the posters of all towns are here
     /* A hand is held up once its posters are known and then keeps its cards: it must not grow while one looks at it. */
     function deal(row) {
@@ -490,7 +492,8 @@ const hand = handAt(s);
       return { w, h, cx: s.bx, cy: s.by - POLE - h / 2, box: [s.bx - half, s.by - POLE - h - 6, s.bx + half, s.by + 22] };
     }
     let ticking = 0;
-    function animate() { if (!ticking) ticking = root.requestAnimationFrame(() => { ticking = 0; paint(); }); }
+    /* While the globe turns by itself every frame of the map paints anyway: a second painting in the same frame would only hold it up. */
+    function animate() { if (spinning && pace && !held) return; if (!ticking) ticking = root.requestAnimationFrame(() => { ticking = 0; paint(); }); }
     /* A town without room for a poster is a small bead of gold. */
     const between = (v, from, to) => Math.max(0, Math.min(1, (v - from) / (to - from)));
     const dotSize = s => { const near = between(view.zoom, 2.8, 4); return 1.1 + 0.5 * near + (0.9 + 0.9 * near) * Math.min(1, Math.log10(s.row.count + 1) / 2.5); };
@@ -656,7 +659,7 @@ const hand = handAt(s);
     }
     function paint() {
       if (!map) return;
-      const canvas = $('#mapPins'), ratio = sharp();
+      const canvas = $('#mapPins'), ratio = coarse || sharp();
       view = measure(); spots = view.list;
       const { w, h, zoom, c, g } = view;
       if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) { canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); }
@@ -1569,7 +1572,7 @@ if (english) $('#mapList').textContent = 'Films';
     }
     /* 自動で回す: the globe turns by itself, as the Earth does, a small step with every frame. It goes on while one comes closer or moves away;
        only a finger that drags the globe holds it, and opening a place or a film ends it. */
-    let spinning = false, turned = 0, pace = 0, held = 0, looked1 = 0;
+    let beat = 17;
     const DRIFT = { drift: true };
     /* Six degrees a second from afar, in every layer. From the height of a country on that would race past: there the pace on the screen counts. */
     function paceNow() {
@@ -1580,19 +1583,30 @@ if (english) $('#mapList').textContent = 'Films';
       if (!spinning || !map) return;
       if (!$('#mapSheet').hidden) { spin(false); return; }
       root.requestAnimationFrame(turnOn);
-      const step = Math.min(160, Math.max(0, now - turned)); turned = now;
+      /* A late frame is not made up for with a leap, which looks like being dragged along: the step follows the usual length of a frame. */
+      const taken = Math.min(160, Math.max(0, now - turned)); turned = now;
+      beat += (Math.min(taken, beat * 1.5 + 2) - beat) * 0.12; const step = pace ? beat : taken;
       // A glide of the map's own (a swipe running out, a double tap, a flight) ends first.
       if (held || map.dragPan.isActive() && !map.touchZoomRotate.isActive() || map._camera?.isMoving?.()) { pace = 0; return; }
       pace += (paceNow() - pace) * Math.min(1, step / 220);
       moving = true;
       const c = map.getCenter(); map.jumpTo({ center: [c.lng - pace * step / 1000, c.lat] }, DRIFT);
+      // Drawn in this very frame: left to itself the map asks for the next one, and the globe would move in every second frame only.
+      map.redraw();
       if (now - looked1 > 1500) { looked1 = now; if (onCinemas()) { explain(); browseNames(); } refine(); }
+    }
+    /* A moving picture needs fewer dots than a resting one: a phone with three to the point draws less than half of them while the globe turns. */
+    const MOVING = 2;
+    function lighter(on) {
+      coarse = on && sharp() > MOVING ? MOVING : 0;
+      map.setPixelRatio(coarse || sharp());
     }
     function spin(on) {
       if (on === spinning) return;
       spinning = on;
       const button = $('#mapSpin'); button.setAttribute('aria-pressed', String(on)); button.querySelector('span').textContent = T(on ? '止める' : '自動で回す');
       if (!map) return;
+      lighter(on);
       if (on) { map.stop(); turned = performance.now(); pace = 0; root.requestAnimationFrame(turnOn); } else if (!map.isMoving()) map.fire('moveend');
     }
     async function start() {
@@ -1605,7 +1619,7 @@ if (english) $('#mapList').textContent = 'Films';
       try { map = await ground; } catch (error) { console.warn('Map unavailable:', error); say(''); listOnly(); arriving = false; openWanted(); servicesRead(); return; }
       refresh();
       let last = 0;
-      map.on('move', () => { const now = Date.now(); if (now - last > 200) { last = now; queue(); } });
+      map.on('move', () => { const now = Date.now(); if (now - last > (spinning ? 450 : 200)) { last = now; queue(); } });
       map.on('render', follow);
       // The towns with a poster are the ones to be tapped next: their films (a few KB each) are fetched once the globe rests.
       let rest = 0;

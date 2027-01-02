@@ -271,7 +271,7 @@ html body .yearStep>#yearName:not(#_){min-width:112px;font-size:15px;font-weight
 .onBox .boxSource{display:block}
 .mapMain:has(.mapSheet:not([hidden])) .boxSource{display:none}
 html body .boxSource a:not(#_){display:inline;min-height:0;padding:0;color:inherit!important;font-size:11px;text-decoration:underline}
-.yearList{margin-top:8px;padding:4px 0;border-radius:20px;background:#17130a;box-shadow:0 0 0 1px rgba(233,191,98,.45),var(--mm-shade)}
+.yearList{margin-top:8px;padding:4px 0;border-radius:24px;background:#17130a;box-shadow:0 0 0 1px rgba(233,191,98,.45),var(--mm-shade)}
 .yearList[hidden]{display:none}
 .pickRow{position:relative;display:flex;gap:4px;overflow-x:auto;padding:0 8px;scrollbar-width:none;overscroll-behavior-x:contain}
 .pickRow::-webkit-scrollbar{display:none}

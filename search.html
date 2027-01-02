@@ -155,7 +155,7 @@ E.evidence=fetch("data/screening_format_evidence.json");E.evidence.catch(()=>{})
 .presetShelfGrid img,.cinelva-discover-review-wrap .poster img,#grid .cinelva-rate-wrap .poster img{display:block;width:100%;height:100%;object-fit:cover}
 .cinelva-discover-review,.rankReviewWrap>[data-rank-review],.awardCard [data-rank-review]{margin-top:auto!important;width:100%!important;min-width:0!important;flex:0 0 auto!important}
 .cinelva-rating-controls.cinelva-rating-controls-no-gauge{box-sizing:border-box!important;width:100%!important;min-width:0!important;margin:0!important}
-</style><script src="js/cinelva-movie-identity.js?v=20270102-countries"></script>
+</style><script src="js/cinelva-movie-identity.js?v=20270102-genres"></script>
 <style id="cinelva-movie-award-history">.cinelva-award-history h4{font-size:15px;margin:16px 0 8px;color:var(--text)}.cinelva-award-history-list{padding:0;margin:0;list-style:none}.cinelva-award-history-list li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:13px}.cinelva-award-history-list li a{font-size:12px;color:#d8bd87;text-decoration:underline}.cinelva-award-history p.small{margin-top:12px}[data-person-awards] ul{list-style:none;padding:0;margin:0 0 8px}[data-person-awards] li{padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.6}[data-person-awards] a{color:#d8bd87}</style><style id="detail-related-common-cards">
 #detail .works{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;overflow:visible!important;touch-action:auto!important}
 #detail .detailRelatedCard{display:flex;flex-direction:column;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
@@ -263,7 +263,7 @@ function relatedGroups(m,dna,related){
  const myYear=Number(m.year||String(m.date||"").slice(0,4)||0),groups={sameGenre:[],sameEra:[],other:[]};
  related.forEach((x,i)=>{
    const shared=(x.genre_ids||[]).map(id=>genreMap.get(Number(id))).filter(Boolean),otherYear=Number(x.year||0),entry={...x,_i:i};
-   if(shared.length)groups.sameGenre.push({...entry,_reason:"共通ジャンル："+shared.slice(0,2).join(" × ")});
+   if(shared.length)groups.sameGenre.push({...entry,_reason:"共通ジャンル："+(window.CinelvaMovieIdentity?.genreNames?.(shared)||shared).slice(0,2).join(" × ")});
    else if(myYear&&otherYear&&Math.abs(myYear-otherYear)<=5)groups.sameEra.push({...entry,_reason:"近い時代："+otherYear+"年"});
    else groups.other.push({...entry,_reason:"TMDB関連作品"});
  });
@@ -417,7 +417,7 @@ function renderMovieInformation(m){
  const faces=window.CinelvaPeopleStrip,directors=dna.directors?.length?dna.directors:m.director?[{id:m.director_id,name:m.director}]:[];
  const waiting=m.extras_pending,loadingLine='<p class="infoEmpty">読み込み中…</p>';
  const creators=waiting?'':[['製作',dna.producers],['脚本',dna.writers],['撮影',dna.cinematography],['音楽',dna.music],['編集',dna.editing]].map(([role,items])=>row(role,people(items,role))).join('');
- return '<section class="section movieInfo" id="movieInformation"><h3>作品情報</h3>'+group('基本情報','<dl>'+row(movieDateLabel(m),E(movieDateValue(m)))+row('上映時間',movieRuntimeLabel(m))+row('ジャンル',join(m.genres))+row('製作国',join((window.CinelvaMovieIdentity?.countryNames?.(m)||m.countries||[])))+'</dl>')+group('監督',faces.list(directors,'director')||'<p class="infoEmpty">監督の情報はまだありません。</p>')+group('キャスト',waiting?loadingLine:faces.list((m.cast_people?.length?m.cast_people:m.cast)||[],'cast')||'<p class="infoEmpty">キャスト情報はまだありません。</p>')+(waiting?group('スタッフ',loadingLine):creators?group('スタッフ','<dl>'+creators+'</dl>'):'')+(dna.production?.length?group('製作情報','<dl>'+row('製作会社',join(unique(dna.production).map(x=>x.name)))+'</dl>'):'')+'</section>';
+ return '<section class="section movieInfo" id="movieInformation"><h3>作品情報</h3>'+group('基本情報','<dl>'+row(movieDateLabel(m),E(movieDateValue(m)))+row('上映時間',movieRuntimeLabel(m))+row('ジャンル',join((window.CinelvaMovieIdentity?.genreNames?.(m.genres)||m.genres)))+row('製作国',join((window.CinelvaMovieIdentity?.countryNames?.(m)||m.countries||[])))+'</dl>')+group('監督',faces.list(directors,'director')||'<p class="infoEmpty">監督の情報はまだありません。</p>')+group('キャスト',waiting?loadingLine:faces.list((m.cast_people?.length?m.cast_people:m.cast)||[],'cast')||'<p class="infoEmpty">キャスト情報はまだありません。</p>')+(waiting?group('スタッフ',loadingLine):creators?group('スタッフ','<dl>'+creators+'</dl>'):'')+(dna.production?.length?group('製作情報','<dl>'+row('製作会社',join(unique(dna.production).map(x=>x.name)))+'</dl>'):'')+'</section>';
 }
 function renderMovieRelated(m){const related=m.related||[],dna=m.dna||{},content=m.extras_pending?'<p class="infoEmpty">読み込み中…</p>':related.length?'<div class="relatedGroups">'+relatedHtml(m,dna,related)+'</div>':'<p class="infoEmpty">関連作品の情報はまだありません。</p>';return '<section class="section detailRelated" id="relatedWorks"><h3>関連作品</h3>'+content+'</section>'}
 document.addEventListener('click',event=>{const button=event.target.closest('[data-detail-review]');if(!button)return;event.preventDefault();const id=button.dataset.movieId,title=button.dataset.movieTitle;if(/^[0-9]+$/.test(id||''))globalThis.CinelvaQuickRate?.open({id,title});else location.href=recordEntryUrl(id,title);});

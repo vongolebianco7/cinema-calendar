@@ -33,6 +33,14 @@ function availability(watch, catalog, listings, titleFor, film = () => ({})) {
   return { generated_at: watch.generated_at, source: watch.source, country: 'US', movies };
 }
 
+/* The English titles of the films on the US calendar load with the page, not after it: a film only the United States is
+   showing again would otherwise open with its Japanese title. */
+function titlesFirst(dir, titles) {
+  const first = readJson(path.join(dir, 'names.json')), rest = readJson(path.join(dir, 'names-more.json'));
+  if (!first?.names || !rest?.names) return;
+  for (const t of titles.map(x => x.replace(/\s+/g, ' ').trim())) if (rest.names[t]) { first.names[t] = rest.names[t]; delete rest.names[t]; }
+  fs.writeFileSync(path.join(dir, 'names.json'), JSON.stringify(first)); fs.writeFileSync(path.join(dir, 'names-more.json'), JSON.stringify(rest));
+}
 function writeUsData(root, output, { film = () => ({}), translate = s => s } = {}) {
   const listings = readJson(path.join(root, 'data/us/listings.json')), watch = readJson(path.join(root, 'data/us/availability.json'));
   if (!listings?.movies?.length || !watch?.movies) return null;
@@ -63,6 +71,7 @@ function writeUsData(root, output, { film = () => ({}), translate = s => s } = {
   const ranks = readJson(path.join(root, 'data/rankings.json'));
   if (ranks) write('rankings.json', JSON.parse(JSON.stringify(ranks), (k, v) => (v && v.id && v.votes !== undefined && (v.year || v.date) ? (({ date, ...rest }) => ({ ...rest, year: String(film(String(v.id)).year || v.year), us: 1 }))(v) : v)));
   write('dates.json', { dates: Object.fromEntries(listings.movies.filter(m => m.cinema || m.digital).filter(m => !isRevival(m, yearOf(m))).map(m => [m.id, [m.cinema || 0, m.digital || 0, m.service || 0]])) });
+  titlesFirst(path.join(output, 'en/data'), rows.map(m => m.title));
   return { films: listings.movies.length, playing: listings.now_playing.length, watch: Object.keys(all.movies).length };
 }
-module.exports = { writeUsData, rowsOf, availability };
+module.exports = { writeUsData, titlesFirst, rowsOf, availability };

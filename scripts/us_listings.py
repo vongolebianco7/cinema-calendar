@@ -32,8 +32,8 @@ SERVICES = (('Netflix', r'^Netflix'), ('Prime Video', r'^Amazon Prime Video'), (
             ('Criterion Channel', r'^Criterion Channel'), ('Shudder', r'^Shudder$'), ('AMC+', r'^AMC( Plus|\+)'), ('MGM+', r'^MGM( Plus|\+)'), ('Crunchyroll', r'^Crunchyroll$'),
             ('Tubi', r'^Tubi'), ('Pluto TV', r'^Pluto'), ('The Roku Channel', r'^The Roku Channel'), ('Kanopy', r'^Kanopy'), ('Hoopla', r'^Hoopla'), ('YouTube', r'^YouTube( Free)?$'),
             ('Amazon Video', r'^Amazon Video$'), ('Apple TV Store', r'^(Apple iTunes|Apple TV Store)$'), ('Fandango at Home', r'^(Vudu|Fandango At Home)'), ('Google Play', r'^Google Play'))
-# Wrestling and fight cards, and fireplace loops: TMDB holds them as films, but they are broadcasts. Documentaries about them stay.
-BROADCAST = re.compile(r'^(NJPW|PWJ|WWE|AEW|ROH|TNA|GCW|NXT|CMLL|UFC|PFL)\b|\bYule Log\b')
+# Wrestling and fight cards, television galas and parades, and fireplace loops: TMDB holds them as films, but they are broadcasts. Documentaries about them stay.
+BROADCAST = re.compile(r'^(NJPW|PWJ|WWE|AEW|ROH|TNA|GCW|NXT|CMLL|UFC|PFL|CMA|CMT|ACM|NBC\s?\d+)\b|\bYule Log\b|^\d+(st|nd|rd|th) Annual\b|^Dancing With the Stars\b|\w Awards( \d{4})?$')
 CHANNEL = re.compile(r'Channel$|Channel |on U-Next', re.I)
 GENRES = {28: 'アクション', 12: 'アドベンチャー', 16: 'アニメーション', 35: 'コメディ', 80: '犯罪', 99: 'ドキュメンタリー', 18: 'ドラマ', 10751: 'ファミリー', 14: 'ファンタジー', 36: '履歴',
           27: 'ホラー', 10402: '音楽', 9648: '謎', 10749: 'ロマンス', 878: 'サイエンスフィクション', 10770: 'テレビ映画', 53: 'スリラー', 10752: '戦争', 37: '西洋'}

@@ -57,6 +57,63 @@
     return { facing, project, reach, axes: [x, y, z, ex, ey, nx, ny, nz, radius, distance] };
   }
 
+  /* Draws pictures like the pen of a canvas does, but on the graphics chip and truly between the pixels. Safari on the iPhone moves the
+     edges of every picture that a canvas draws to whole pixels, each edge for itself (GraphicsContextCG::drawNativeImage): posters that glide
+     slowly then change place and size by a pixel with every frame, each in its own way, and tremble. Knows what the overlay needs, no more. */
+  function turningPen(canvas) {
+    const gl = canvas.getContext('webgl2', { premultipliedAlpha: true, antialias: false });
+    if (!gl) return null;
+    const part = (type, text) => { const x = gl.createShader(type); gl.shaderSource(x, text); gl.compileShader(x); return x; }, program = gl.createProgram();
+    gl.attachShader(program, part(gl.VERTEX_SHADER, '#version 300 es\nin vec4 at; in float solid; uniform vec2 size; out vec2 uv; out float a; void main() { gl_Position = vec4(at.x / size.x * 2. - 1., 1. - at.y / size.y * 2., 0., 1.); uv = at.zw; a = solid; }'));
+    gl.attachShader(program, part(gl.FRAGMENT_SHADER, '#version 300 es\nprecision mediump float; in vec2 uv; in float a; uniform sampler2D picture; out vec4 colour; void main() { colour = texture(picture, uv) * a; }'));
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+    gl.useProgram(program); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    const at = gl.getAttribLocation(program, 'at'), solid = gl.getAttribLocation(program, 'solid'), size = gl.getUniformLocation(program, 'size');
+    gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 4, gl.FLOAT, false, 20, 0); gl.enableVertexAttribArray(solid); gl.vertexAttribPointer(solid, 1, gl.FLOAT, false, 20, 16);
+    const pictures = new Map(), dabs = new Map(), stack = [];
+    let m = [1, 0, 0, 1, 0, 0], points = [], now = null, turn = 0;
+    const picture = c => {
+      let x = pictures.get(c);
+      if (!x) {
+        x = { texture: gl.createTexture() }; pictures.set(c, x); gl.bindTexture(gl.TEXTURE_2D, x.texture);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      }
+      x.used = turn; return x;
+    };
+    const pen = {
+      globalAlpha: 1, fillStyle: '#fff',
+      start(w, h, ratio) {
+        const broad = Math.round(w * ratio), high = Math.round(h * ratio);
+        if (canvas.width !== broad || canvas.height !== high) { canvas.width = broad; canvas.height = high; }
+        gl.viewport(0, 0, broad, high); gl.uniform2f(size, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); m = [1, 0, 0, 1, 0, 0]; stack.length = 0; pen.globalAlpha = 1; turn++;
+      },
+      save() { stack.push([m, pen.globalAlpha]); }, restore() { [m, pen.globalAlpha] = stack.pop(); },
+      translate(x, y) { m = [m[0], m[1], m[2], m[3], m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]; },
+      scale(x, y) { m = [m[0] * x, m[1] * x, m[2] * y, m[3] * y, m[4], m[5]]; },
+      rotate(a) { const c = Math.cos(a), s = Math.sin(a); m = [m[0] * c + m[2] * s, m[1] * c + m[3] * s, m[2] * c - m[0] * s, m[3] * c - m[1] * s, m[4], m[5]]; },
+      drawImage(c, x, y, w, h) {
+        if (c !== now) { pen.flush(); now = c; }
+        for (const [u, v] of [[0, 0], [1, 0], [0, 1], [0, 1], [1, 0], [1, 1]]) { const px = x + w * u, py = y + h * v; points.push(m[0] * px + m[2] * py + m[4], m[1] * px + m[3] * py + m[5], u, v, pen.globalAlpha); }
+      },
+      fillRect(x, y, w, h) {
+        let dab = dabs.get(pen.fillStyle);
+        if (!dab) { dab = canvas.ownerDocument.createElement('canvas'); dab.width = dab.height = 4; const p = dab.getContext('2d'); p.fillStyle = pen.fillStyle; p.fillRect(0, 0, 4, 4); dabs.set(pen.fillStyle, dab); }
+        pen.drawImage(dab, x, y, w, h);
+      },
+      flush() {
+        if (!points.length) return;
+        const { texture } = picture(now); gl.bindTexture(gl.TEXTURE_2D, texture); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(points), gl.STREAM_DRAW); gl.drawArrays(gl.TRIANGLES, 0, points.length / 5); points = [];
+      },
+      end() { pen.flush(); now = null; if (turn % 120 === 0) for (const [c, x] of pictures) if (turn - x.used > 120) { gl.deleteTexture(x.texture); pictures.delete(c); } },
+      /* All pictures are let go once the globe stands still. */
+      rest() { for (const x of pictures.values()) gl.deleteTexture(x.texture); pictures.clear(); },
+    };
+    return pen;
+  }
+
   function boot(root) {
     const doc = root.document, $ = s => doc.querySelector(s);
     const main = $('#movieMap');
@@ -102,7 +159,7 @@
 
     const sharp = () => Math.min(root.devicePixelRatio || 1, 3);
     /* Everything is set down on whole pixels of the screen, so that text and posters glide together instead of trembling.
-       Not while the globe turns by itself: that slowly, whole pixels come in uneven steps, and posters would shake on a smooth globe. */
+       Not while the globe turns by itself, see turningPen(). */
     const crisp = v => (spinning ? v : Math.round(v * sharp()) / sharp());
 
     /* 観た・観たい come from the records on this device only. */
@@ -420,9 +477,13 @@
        get an invisible button, for keyboards and screen readers. */
     const FONT = '-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif';
     const signs = new Map(), prints = new Map();
+    let sealed = false;
     const print = path => {
       if (!prints.has(path)) {
-        const image = new Image(); image.referrerPolicy = 'no-referrer'; image.decoding = 'async'; image.src = poster(path, 'w185'); image.decode().then(() => { image.ready = true; animate(); }, () => { image.failed = true; animate(); }); prints.set(path, image);
+        const image = new Image(); image.crossOrigin = 'anonymous'; image.referrerPolicy = 'no-referrer'; image.decoding = 'async'; image.src = poster(path, 'w185'); prints.set(path, image);
+        // Only a picture that may be read can go to the graphics chip, see turningPen(). One that may only be looked at is taken all the same.
+        const shown = () => { image.ready = true; animate(); };
+        image.decode().then(shown, () => { image.removeAttribute('crossorigin'); image.src = poster(path, 'w185'); return image.decode().then(() => { sealed = true; shown(); }, () => { image.failed = true; animate(); }); });
       }
       return prints.get(path);
     };
@@ -437,17 +498,6 @@
         // The ones in use go to the back of the queue: thrown away in turn, they were painted anew frame after frame.
       } else if (stamps.size > 120) { stamps.delete(key); stamps.set(key, c); }
       return c;
-    }
-    /* Between two pixels a picture turns soft, on them it is crisp: on the globe that turns by itself posters and names would go back and
-       forth between the two with every frame, which looks like trembling. Evened out by half a pixel each way they stay the same throughout. */
-    function even(c) {
-      if (!spinning) return c;
-      if (!c.even) {
-        const soft = c.even = doc.createElement('canvas'); soft.width = c.width; soft.height = c.height; soft.w = c.w; soft.h = c.h;
-        const pen = soft.getContext('2d'); pen.globalCompositeOperation = 'lighter'; pen.globalAlpha = 0.25;
-        for (const x of [-0.5, 0.5]) for (const y of [-0.5, 0.5]) pen.drawImage(c, x, y);
-      }
-      return c.even;
     }
     /* A town where one has seen a film shows that film. */
     const coversOf = row => [...(state.film === null && gold.get(row.index) || []).slice(0, 3), ...row.films.slice(0, 8)].map(posterOf).filter(Boolean);
@@ -550,7 +600,7 @@
           if (image.ready) { p.imageSmoothingQuality = 'high'; p.drawImage(image, edge, edge, w, h); }
         });
         const lag = (last - k) / Math.max(1, last) * 0.25, part = ease(Math.max(0, Math.min(1, (a.open - 0.25 + lag) / 0.75))) * Math.min(1, a.open * 4), turn = cardTurn(hand, k) * part;
-        pen.rotate(turn); pen.drawImage(even(card), -w / 2 - edge, -reach - h - edge, card.w, card.h); pen.rotate(-turn);
+        pen.rotate(turn); pen.drawImage(card, -w / 2 - edge, -reach - h - edge, card.w, card.h); pen.rotate(-turn);
       });
       pen.restore();
       const text = moreOf(s, hand), late = Math.max(0, (a.open - 0.6) / 0.4);
@@ -559,7 +609,7 @@
         p.fillStyle = 'rgba(16,22,32,.78)'; p.beginPath(); if (p.roundRect) p.roundRect(0, 0, at.w, at.h, at.h / 2); else p.rect(0, 0, at.w, at.h); p.fill();
         p.font = `600 12px ${FONT}`; p.textAlign = 'center'; p.textBaseline = 'middle'; p.fillStyle = '#fff'; p.fillText(text, at.w / 2, at.h / 2 + 0.5);
       });
-      const before = pen.globalAlpha; pen.globalAlpha = before * late; pen.drawImage(even(pill), at.x - at.w / 2, at.y - at.h / 2, at.w, at.h); pen.globalAlpha = before;
+      const before = pen.globalAlpha; pen.globalAlpha = before * late; pen.drawImage(pill, at.x - at.w / 2, at.y - at.h / 2, at.w, at.h); pen.globalAlpha = before;
     }
     /* Of the countries as many as possible are to be seen at once: small posters from afar, larger ones as one comes nearer. */
     const nowSize = (zoom = map.getZoom()) => { const near = between(zoom, 1.6, 4.4); return wide.matches ? 25 + 17 * near : 17 + 15 * near; };
@@ -574,7 +624,7 @@ const hand = handAt(s);
     }
     let ticking = 0;
     /* While the globe turns by itself every frame of the map paints anyway: a second painting in the same frame would only hold it up. */
-    function animate() { if (spinning && pace && !held) return; if (!ticking) ticking = root.requestAnimationFrame(() => { ticking = 0; if (spinning) { seenFrom = ''; map.redraw(); } else paint(); }); }
+    function animate() { if (spinning && pace && !held) return; if (!ticking) ticking = root.requestAnimationFrame(() => { ticking = 0; paint(); }); }
     /* A town without room for a poster is a small bead of gold. */
     const between = (v, from, to) => Math.max(0, Math.min(1, (v - from) / (to - from)));
     const dotSize = s => { const near = between(view.zoom, 2.8, 4); return 1.1 + 0.5 * near + (0.9 + 0.9 * near) * Math.min(1, Math.log10(s.row.count + 1) / 2.5); };
@@ -620,7 +670,7 @@ const hand = handAt(s);
         alpha *= 1 - between(stage.get(s.row.index)?.here || 0, 0, 0.4);
         if (alpha <= 0.01) continue;
         const bead = beadOf(own), z = (dotSize(s) + (on ? 1.5 : 0) + (own ? 0.6 : 0)) / BEAD;
-        pen.globalAlpha = alpha; pen.drawImage(even(bead), s.bx - bead.w * z / 2, s.by - bead.h * z / 2, bead.w * z, bead.h * z);
+        pen.globalAlpha = alpha; pen.drawImage(bead, s.bx - bead.w * z / 2, s.by - bead.h * z / 2, bead.w * z, bead.h * z);
       }
       pen.globalAlpha = 1;
     }
@@ -634,7 +684,7 @@ const hand = handAt(s);
         p.shadowColor = 'transparent'; shape(0, 6); p.clip(); p.fillStyle = '#2a2e35'; p.fillRect(edge, edge, w, h);
         if (image.ready) { p.imageSmoothingQuality = 'high'; p.drawImage(image, edge, edge, w, h); }
       });
-      pen.drawImage(even(card), crisp(s.bx - w / 2) - edge, crisp(s.by - POLE - h) - edge, card.w, card.h);
+      pen.drawImage(card, crisp(s.bx - w / 2) - edge, crisp(s.by - POLE - h) - edge, card.w, card.h);
     }
     /* A town's posters rise from the town itself, and sink back into it. */
     function paintTown(pen, s) {
@@ -656,7 +706,7 @@ const hand = handAt(s);
         ruler.font = `${font} ${FONT}`; const wide1 = Math.ceil(ruler.measureText(text).width) + 8;
         label = stamp(key, wide1, tall, sharp(), p => { p.font = `${font} ${FONT}`; p.textAlign = 'center'; p.textBaseline = 'middle'; p.lineJoin = 'round'; if (halo) { p.strokeStyle = 'rgba(255,255,255,.92)'; p.lineWidth = 3.4; } else { p.strokeStyle = 'rgba(6,16,30,.4)'; p.lineWidth = 2; p.shadowColor = 'rgba(6,16,30,.6)'; p.shadowBlur = 5 * sharp(); } p.strokeText(text, wide1 / 2, tall / 2); p.shadowColor = 'transparent'; p.fillStyle = colour; p.fillText(text, wide1 / 2, tall / 2); });
       }
-      pen.drawImage(even(label), crisp(x - label.w / 2), crisp(y - tall / 2), label.w, tall);
+      pen.drawImage(label, crisp(x - label.w / 2), crisp(y - tall / 2), label.w, tall);
     }
     /* Sunlight from the upper left, a little shade on the other side, and a thin blue atmosphere; drawn for a globe of radius 256. */
     const daylight = () => stamp('globe', 600, 600, sharp(), p => {
@@ -741,17 +791,29 @@ const hand = handAt(s);
     /* What lies further south lies on top. By its place on Earth, not on the screen: there the order changes all the time while the globe
        turns, and posters that overlap kept jumping in front of each other. */
     const southward = (a, b) => b.row.place[2] - a.row.place[2] || a.row.index - b.row.index;
+    /* While the globe turns by itself a second canvas over the pins takes over; made when first needed. Without it the pins go on as usual. */
+    let gliding;
+    function glider() {
+      if (sealed) return null;
+      if (gliding === undefined) {
+        const canvas = doc.createElement('canvas'); canvas.className = 'mapPins mapGlide'; canvas.setAttribute('aria-hidden', 'true'); $('#mapPins').after(canvas);
+        try { gliding = turningPen(canvas); } catch { gliding = null; }
+        canvas.addEventListener('webglcontextlost', () => { gliding = null; canvas.remove(); });
+      }
+      return gliding;
+    }
     function paint() {
       if (!map) return;
-      const canvas = $('#mapPins'), ratio = coarse || sharp();
+      const canvas = $('#mapPins'), ratio = sharp();
       view = measure(); spots = view.list;
       const { w, h, zoom, c, g } = view;
-      if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) { canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); }
-      const pen = canvas.getContext('2d'); pen.setTransform(ratio, 0, 0, ratio, 0, 0); pen.clearRect(0, 0, w, h);
-      /* The globe that turns by itself and its posters are shown as one picture: as two, a phone may show them a frame apart, and the posters
-         tremble on the globe. The map can only be copied right after it was drawn, so all painting then starts from the map, see follow(). */
-      if (spinning) pen.drawImage(map.getCanvas(), 0, 0, w, h);
-      $('#mapCanvas').classList.toggle('isCopied', spinning);
+      const glide = spinning ? glider() : null, pen = glide || canvas.getContext('2d');
+      main.classList.toggle('isTurning', !!glide);
+      if (glide) glide.start(w, h, ratio);
+      else {
+        if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) { canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); }
+        pen.setTransform(ratio, 0, 0, ratio, 0, 0); pen.clearRect(0, 0, w, h);
+      }
       const far = Math.max(0, Math.min(1, (4.4 - zoom) / 1.2));
       if (far) { const half = 300 * g.edge / 256; pen.globalAlpha = far; pen.drawImage(daylight(), c.x - half, c.y - half, half * 2, half * 2); pen.globalAlpha = 1; }
       advance();
@@ -781,6 +843,7 @@ const hand = handAt(s);
       pen.globalAlpha = 1;
       // 新宿 and 渋谷 are what one looks for first: the names of the large stations lie on top.
       if (railed) paintStops(pen, true);
+      glide?.end();
       if (restless) animate();
     }
     const labelAt = s => (s.row.cinema ? { x: s.bx, y: s.by + 13 } : s.country ? { x: s.bx, y: s.by } : signs.has(s.row.index) || stage.get(s.row.index)?.here ? { x: s.bx, y: s.by + 11 } : { x: s.bx, y: s.by - 15 });
@@ -876,7 +939,7 @@ const hand = handAt(s);
         pen.globalAlpha = alpha;
         if (size < 1.5) { pen.fillStyle = group.tint; eachDot(group, (x, y) => pen.fillRect(x - size, y - size, size * 2, size * 2)); continue; }
         const step = Math.round(size * 4) / 4, bead = stamp(`swarm|${group.tint}|${step}`, step * 2 + 2, step * 2 + 2, sharp(), p => { const m = step + 1; p.beginPath(); p.arc(m, m, step + 0.6, 0, 7); p.fillStyle = 'rgba(4,12,24,.45)'; p.fill(); p.beginPath(); p.arc(m, m, step, 0, 7); p.fillStyle = group.tint; p.fill(); });
-        eachDot(group, (x, y) => pen.drawImage(even(bead), x - bead.w / 2, y - bead.h / 2, bead.w, bead.h));
+        eachDot(group, (x, y) => pen.drawImage(bead, x - bead.w / 2, y - bead.h / 2, bead.w, bead.h));
       }
       pen.globalAlpha = 1;
     }
@@ -894,7 +957,7 @@ const hand = handAt(s);
         if (!model.ready || alpha <= 0.01) continue;
         const [broad, tall] = modelBox(s.row), w = Math.max(4, Math.round(broad)), h = w * model.naturalHeight / model.naturalWidth;
         const small = stamp(`model|${s.row.cinema[6]}|${w}`, w, h, sharp(), p => { p.imageSmoothingQuality = 'high'; p.drawImage(model, 0, 0, w, h); });
-        pen.globalAlpha = alpha; pen.drawImage(even(small), s.bx - broad / 2, s.by - tall * 0.9, broad, tall);
+        pen.globalAlpha = alpha; pen.drawImage(small, s.bx - broad / 2, s.by - tall * 0.9, broad, tall);
       }
       pen.globalAlpha = 1;
     }
@@ -904,8 +967,8 @@ const hand = handAt(s);
       if (!here) return;
       const v = arrow(here.lat, here.lng), face = view.eye.facing(v);
       if (face < 0.2) return;
-      const [x, y] = view.eye.project(v, face), disc = (size, fill) => { pen.fillStyle = fill; pen.beginPath(); pen.arc(view.c.x + x, view.c.y + y, size, 0, 7); pen.fill(); };
-      disc(16, 'rgba(10,132,255,.22)'); disc(9, '#fff'); disc(6.5, '#0a84ff');
+      const [x, y] = view.eye.project(v, face), spot = stamp('here', 34, 34, sharp(), p => { for (const [size, fill] of [[16, 'rgba(10,132,255,.22)'], [9, '#fff'], [6.5, '#0a84ff']]) { p.fillStyle = fill; p.beginPath(); p.arc(17, 17, size, 0, 7); p.fill(); } });
+      pen.globalAlpha = 1; pen.drawImage(spot, view.c.x + x - 17, view.c.y + y - 17, 34, 34);
     }
     const kmTo = row => angle(here.lng, here.lat, row.place[3], row.place[2]) * 111.195;
     const farText = km => (km < 1 ? `${Math.max(10, Math.round(km * 100) * 10)}m` : km < 20 ? `${km.toFixed(1)}km` : `${Math.round(km)}km`);
@@ -942,7 +1005,7 @@ const hand = handAt(s);
     function paintCinema(pen, s, name, at) {
       const on = s.row.index === selected, [, tall] = modelBox(s.row), bubble = bubbleOf(s.row), a = stage.get(s.row.index).name, grow = 0.6 + 0.4 * spring(a), foot = s.by - tall * 0.9 + 1;
       pen.save(); pen.translate(s.bx, foot); pen.scale(grow, grow); pen.translate(-s.bx, -foot);
-      if (bubble) pen.drawImage(even(bubble.c), crisp(s.bx - bubble.c.w / 2), crisp(foot - bubble.high - bubble.edge), bubble.c.w, bubble.c.h);
+      if (bubble) pen.drawImage(bubble.c, crisp(s.bx - bubble.c.w / 2), crisp(foot - bubble.high - bubble.edge), bubble.c.w, bubble.c.h);
       pen.restore();
       if (shownName(s.row)) paintLabel(pen, name, at.x, at.y, on ? '600 13px' : railed ? '600 11px' : '500 11px', railed ? '#14181f' : '#fff', railed);
     }
@@ -1702,9 +1765,8 @@ if (english) $('#mapList').textContent = 'Films';
       const button = $('#mapSpin'); button.setAttribute('aria-pressed', String(on)); button.querySelector('span').textContent = T(on ? '止める' : '自動で回す');
       button.querySelector('path').setAttribute('d', on ? 'M6.5 4v12M13.5 4v12' : 'M16.5 10a6.5 6.5 0 1 1-2-4.7M15 2v3.5h-3.5'); // two bars, as on any player
       if (!map) return;
-      if (!on) for (const c of stamps.values()) c.even = null;
-      lighter(on); seenFrom = ''; map.redraw();
-      if (on) { map.stop(); turned = performance.now(); pace = 0; root.requestAnimationFrame(turnOn); } else if (!map.isMoving()) map.fire('moveend');
+      lighter(on);
+      if (on) { map.stop(); turned = performance.now(); pace = 0; root.requestAnimationFrame(turnOn); } else { gliding?.rest(); paint(); if (!map.isMoving()) map.fire('moveend'); }
     }
     async function start() {
       say(T('読み込み中…'));

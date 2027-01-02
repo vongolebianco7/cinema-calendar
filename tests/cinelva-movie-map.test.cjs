@@ -155,18 +155,13 @@ test('posters move as smoothly as the globe that turns by itself, and stand on w
  assert.equal(at(true)(10.2),10.2);assert.equal(at(false)(10.2),31/3);
 });
 
-test('on the globe that turns by itself every picture is evened out, and the button shows two bars',()=>{
+test('while the globe turns by itself Safari must not move posters to whole pixels',()=>{
  const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../js/cinelva-movie-map.js'),'utf8');
- for(const name of ['card','label','pill','bubble.c','bead'])assert.ok(!src.includes('pen.drawImage('+name+','),name+' is drawn through even()');
- assert.match(src,/function even\(c\) \{\s*if \(!spinning\) return c;/);
- assert.match(src,/if \(!on\) for \(const c of stamps\.values\(\)\) c\.even = null;/,'the copies are let go once it stops');
- assert.match(src,/on \? 'M6\.5 4v12M13\.5 4v12'/);
-});
-
-test('the turning globe and its posters are one picture, and overlapping posters keep their order',()=>{
- const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../js/cinelva-movie-map.js'),'utf8');
- assert.ok(!/a\.by - b\.by/.test(src),'the order does not depend on the place on the screen');
- assert.match(src,/if \(spinning\) pen\.drawImage\(map\.getCanvas\(\), 0, 0, w, h\);\s*\$\('#mapCanvas'\)\.classList\.toggle\('isCopied', spinning\);/);
- assert.match(src,/if \(spinning\) \{ seenFrom = ''; map\.redraw\(\); \} else paint\(\);/,'the map is copied only right after it was drawn');
- assert.match(require('node:fs').readFileSync(require('node:path').join(__dirname,'../assets/movie-map.css'),'utf8'),/\.mapCanvas\.isCopied canvas\{opacity:0\}/);
+ assert.match(src,/const glide = spinning \? glider\(\) : null, pen = glide \|\| canvas\.getContext\('2d'\);/);
+ // What the overlay paints with has to be known to both pens.
+ const overlay=src.slice(src.indexOf('function paintStops('),src.indexOf('function stars('))+src.slice(src.indexOf('function paintHand('),src.indexOf('function signAt('))+src.slice(src.indexOf('function paintGlow('),src.indexOf('const daylight'))+src.slice(src.indexOf('function paintSwarm('),src.indexOf('function buttonFor('));
+ const own=src.slice(src.indexOf('function turningPen('),src.indexOf('function boot('));
+ for(const [,verb] of overlay.matchAll(/\bpen\.(\w+)\(/g))assert.ok(own.includes(verb+'('),verb);
+ assert.ok(!/a\.by - b\.by/.test(src),'overlapping posters keep their order');
+ assert.match(src,/on \? 'M6\.5 4v12M13\.5 4v12'/,'two bars stop it');
 });

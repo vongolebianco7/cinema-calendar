@@ -25,6 +25,7 @@
   heist:['#3fb8a0','#0c3b38',24],
   japan:['#d8434f','#3d1016',24],
   hongkong:['#ff5c8a','#123f3a',26],
+  india:['#ff8f00','#7a1244',28],
   music:['#b46bff','#3b1466',26],
   space:['#4f7dff','#060a2a',32],
   time:['#2fc7e8','#2a1a5c',26],

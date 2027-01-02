@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const features=JSON.parse(fs.readFileSync('data/discover-features.json','utf8')).features;
 const html=fs.readFileSync('discover.html','utf8'),css=fs.readFileSync('assets/theme-picker.css','utf8');
 // 作品数に上限がないテーマは50前後まで手選定、作品数が限られるものは全作品を載せる。
-const MIN={twist:50,cry:50,binge:50,visual:45,night:45,crime:45,animeAdult:45,jpanime:50,korea:50,france:50,a24:50,xmas:40,eighties:50,horror:50,romance:50,classic:50,ghibli:23,pixar:27,laugh:45,cheer:45,heist:35,japan:45,hongkong:50,music:45,space:45,time:45,oneroom:40,road:45};
+const MIN={twist:50,cry:50,binge:50,visual:45,night:45,crime:45,animeAdult:45,jpanime:50,korea:50,france:50,a24:50,xmas:40,eighties:50,horror:50,romance:50,classic:50,ghibli:23,pixar:27,laugh:45,cheer:45,heist:35,japan:45,hongkong:50,india:50,music:45,space:45,time:45,oneroom:40,road:45};
 test('curated theme shelves are long enough and well formed',()=>{
  for(const [k,min] of Object.entries(MIN)){
   const list=features[k];assert.ok(Array.isArray(list),k);assert.ok(list.length>=min,`${k} has ${list.length}, wanted ${min}`);
@@ -12,7 +12,7 @@ test('curated theme shelves are long enough and well formed',()=>{
 });
 test('every theme button has a name, a thumbnail and is accepted by the shelf',()=>{
  const keys=[...html.matchAll(/class="preset(?: active)?" data-p="([A-Za-z0-9]+)">([^<]+)</g)];
- assert.equal(keys.length,35);assert.match(html,/<span class="ppCount">35種類</);
+ assert.equal(keys.length,36);assert.match(html,/<span class="ppCount">36種類</);
  const accepted=html.match(/CINELVA_RELIABLE_PRESETS=new Set\(\[([^\]]+)\]/)[1];
  for(const [,k,label] of keys){assert.ok(accepted.includes(`"${k}"`),k);assert.ok(html.includes(`${k}:"${label}"`),`${k} label`);assert.ok(css.includes(`data-p="${k}"]::before`),`${k} thumbnail`)}
 });
@@ -32,4 +32,8 @@ test('phones pick from three columns and the film row swipes from anywhere, with
  assert.match(html,/<a class="presetCard" href="search\.html\?/);
  assert.match(html,/\.popularShelves \.cinelva-rating-controls\.cinelva-rating-controls-no-gauge\{touch-action:auto!important\}/);
  assert.match(html,/function shelfBar\(grid,total\)/);
+});
+test('the time theme never gives away a film whose time twist is a surprise',()=>{
+ // 君の名は。, インターステラー, エンドゲーム, トライアングル, ぼくは明日…, デジャヴ, 涼宮ハルヒの消失, ドニー・ダーコ
+ const ids=features.time.map(m=>Number(m.tmdbId));for(const id of [372058,157336,299534,26466,428099,7551,36865,141])assert.ok(!ids.includes(id),String(id));
 });

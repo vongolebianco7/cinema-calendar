@@ -738,8 +738,13 @@
     }))];
   }
 
+  // TMDB's Japanese genre list is machine-translated: history reads as a log, mystery as a riddle, westerns as the Occident.
+  const GENRE_WORDS = { 履歴: "歴史", 謎: "ミステリー", 西洋: "西部劇" };
+  const genreNames = (list) => [...new Set((Array.isArray(list) ? list : [list]).map((g) => String(g?.name || g || "").trim()).filter(Boolean).map((g) => GENRE_WORDS[g] || g))];
+
   root.CinelvaMovieIdentity = {
     id,
+    genreNames,
     countryNames,
     year,
     movieMetadata,

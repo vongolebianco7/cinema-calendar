@@ -30,9 +30,10 @@ from adult_films import ALONE, LITTLE_KNOWN, adult_films
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'data/world-now.json'
 # A number one counts for this many days; a film is in cinemas for that many after its release.
-FRESH, SHOWN, MOST = 24, 90, 30
-# With fewer films than this TMDB knows too little of a country: its big film is then often missing and a chance one would stand there.
-LEAST = 1
+FRESH, SHOWN, MOST = 24, 60, 30
+# No cinema is there. A film listed for one of these was entered for a whole block of territories at once; where TMDB knows
+# fewer films than FEW, such a listing is not believed.
+NO_CINEMA, FEW = {'VA', 'PN', 'GS', 'IO', 'HM', 'TF'}, 8
 # Lists of other Wikipedias, asked after the English ones and only for the weeks those leave open. A weekend list comes before that of a whole week.
 OTHERS = [('zh', '{}年中国内地一周电影票房冠军列表', 'CN'), ('zh', '{}年中國內地一周電影票房冠軍列表', 'CN'), ('zh', '{}年香港週末電影票房冠軍列表', 'HK'), ('zh', '{}年香港一週電影票房冠軍列表', 'HK'),
           ('zh', '{}年台灣週末電影票房冠軍列表', 'TW'), ('zh', '{}年台北週末電影票房冠軍列表', 'TW'), ('zh', '{}年韓國週末電影票房冠軍列表', 'KR'), ('fr', 'Box-office France {}', 'FR'),
@@ -341,23 +342,27 @@ def main():
         popular[film] = detail['popularity']
         rows[film] = [film, title, int((detail.get('release_date') or '0')[:4] or 0), detail['poster_path'], detail['vote_count'], round(detail['vote_average'], 1), name if name != title else 0]
     out = adult_films(ROOT / 'data/movie-map-adult.json', lambda film: 0)
+    block = {film for code in NO_CINEMA for film in shown.get(code, ())}
     places = []
     for code, (_, ja, en, lat, lng) in lands.items():
         films = [film for film in shown[code] if film not in out]
+        if len(films) < FEW:
+            films = [film for film in films if film not in block]
+        if code in NO_CINEMA:
+            continue
         one, day = ones.get(code, (None, None))
         if one in rows and one not in out:
             films = [one] + [film for film in films if film != one]
         else:
             one = None
-        if one or len(films) >= LEAST:
+        if films:
             places.append([ja, en, lat, lng, films[0], day.isoformat() if one else 0, films])
     used = sorted({film for place in places for film in place[6]}, key=lambda film: (-popular[film], film))
     place_of = {film: n for n, film in enumerate(used)}
     for place in places:
         place[4], place[6] = place_of[place[4]], [place_of[film] for film in place[6]]
     known = [place for place in places if place[5]]
-    print('few', [(place[1], len(place[6]), [(rows[used[n]][1], round(popular[used[n]])) for n in place[6][:3]]) for place in places if len(place[6]) < 8])
-    print('none', [row[1] for code, row in lands.items() if row[1] not in {place[0] for place in places}])
+    print('block', [rows[film][1] for film in block], 'few', [(place[1], len(place[6]), rows[used[place[4]]][1]) for place in places if len(place[6]) < FEW])
     if len(places) < 50 or len(known) < 5:
         raise SystemExit(f'only {len(places)} countries, {len(known)} with a number one: the old file stays')
     OUT.write_text(json.dumps({'generated_at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'source': 'TMDB; Wikipedia (CC BY-SA 4.0)', 'films': [rows[film] for film in used], 'places': places},

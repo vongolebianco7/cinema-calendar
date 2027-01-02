@@ -53,7 +53,7 @@
       "source": "Wikipedia (en, zh, fr, ru) lists of number-one films (CC BY-SA 4.0); TMDB",
       "source_url": "https://en.wikipedia.org/wiki/Lists_of_box_office_number-one_films",
       "acquisition": "MediaWiki API; no scraping",
-      "coverage": "地球の「公開中」に出す、国ごとの公開中の作品。直近24日以内の週末興行1位が分かる国は、その作品に日付を付ける。ほかの国は話題の作品で、順位ではない。公開中の作品が8本以上分かる国だけ。",
+      "coverage": "地球の「公開中」に出す、国ごとの公開中の作品。直近24日以内の週末興行1位が分かる国は、その作品に日付を付ける。ほかの国は話題の作品で、順位ではない。TMDBに登録の少ない国は実際より本数が少ない。",
       "workflow": ".github/workflows/build-world-now.yml",
       "trigger": "毎日4時10分（日本時間）と手動",
       "ui_routes": [

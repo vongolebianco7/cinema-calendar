@@ -851,7 +851,7 @@ const hand = handAt(s);
     }
     /* Buttons for keyboards and screen readers. They are moved a few times a second, not with every frame. */
     function buttonFor(s) {
-      const { row } = s, name = placeName(row.place), text = row.cinema ? [name, ...row.cinema[4]].join(' ') : `${name} ${works(row.count)}`;
+      const { row } = s, name = placeName(row.place), text = row.cinema ? [name, ...row.cinema[4]].join(' ') : `${name} ${onNow() ? nameOf(row.films[0]) : works(row.count)}`;
       let button = pins.get(row.index);
       if (!button) {
         button = doc.createElement('button'); button.type = 'button'; button.className = 'mapPin';
@@ -1274,7 +1274,7 @@ const hand = handAt(s);
     function nowLine(n) {
       const place = state.place === null ? null : data.places[state.place], many = placesOf(n).length;
       if (place?.day && place.top === n) return english ? `No. 1, ${dayName(place.day)}` : `週末1位（${dayName(place.day)}）`;
-      return english ? `In ${many} ${many > 1 ? 'countries' : 'country'}` : `${many}か国で公開中`;
+      return english ? `In ${many} ${many > 1 ? 'countries' : 'country'}` : `${many}の国と地域で公開中`;
     }
     const LEGAL = $('.sheetLegal').outerHTML;
     let inView = new Set(), strip = [], stripKey = '';
@@ -1390,7 +1390,7 @@ const hand = handAt(s);
       state.film = n; state.place = null; selected = null; stripKey = '';
       $('#mapQuery').value = name; $('#mapClear').hidden = false;
       refresh();
-      sheet(onNow() ? (english ? name : `「${name}」`) : english ? `Where “${name}” is set` : `「${name}」の舞台`, onNow() ? (english ? `In cinemas in ${spots.length} ${spots.length > 1 ? 'countries' : 'country'}` : `${spots.length}か国で公開中`) : '', '');
+      sheet(onNow() ? (english ? name : `「${name}」`) : english ? `Where “${name}” is set` : `「${name}」の舞台`, onNow() ? (english ? `In cinemas in ${spots.length} ${spots.length > 1 ? 'countries' : 'country'}` : `${spots.length}の国と地域で公開中`) : '', '');
       lay([n], `<div class="sheetPlaces">${spots.map(i => `<button type="button" data-spot="${i}">${E(placeName(data.places[i]))}</button>`).join('')}</div>`);
       remember('film', film[0]);
       if (map) overview(spots.map(i => data.places[i]));

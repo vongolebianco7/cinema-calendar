@@ -31,6 +31,8 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'data/world-now.json'
 # A number one counts for this many days; a film is in cinemas for that many after its release.
 FRESH, SHOWN, MOST = 24, 60, 30
+# With fewer films than this TMDB knows too little of a country: its big film is then often missing and a chance one would stand there.
+LEAST = 8
 # Lists of other Wikipedias, asked after the English ones and only for the weeks those leave open. A weekend list comes before that of a whole week.
 OTHERS = [('zh', '{}年中国内地一周电影票房冠军列表', 'CN'), ('zh', '{}年中國內地一周電影票房冠軍列表', 'CN'), ('zh', '{}年香港週末電影票房冠軍列表', 'HK'), ('zh', '{}年香港一週電影票房冠軍列表', 'HK'),
           ('zh', '{}年台灣週末電影票房冠軍列表', 'TW'), ('zh', '{}年台北週末電影票房冠軍列表', 'TW'), ('zh', '{}年韓國週末電影票房冠軍列表', 'KR'), ('fr', 'Box-office France {}', 'FR'),
@@ -347,7 +349,7 @@ def main():
             films = [one] + [film for film in films if film != one]
         else:
             one = None
-        if one or len(films) >= 3:
+        if one or len(films) >= LEAST:
             places.append([ja, en, lat, lng, films[0], day.isoformat() if one else 0, films])
     used = sorted({film for place in places for film in place[6]}, key=lambda film: (-popular[film], film))
     place_of = {film: n for n, film in enumerate(used)}

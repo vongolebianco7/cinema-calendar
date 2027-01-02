@@ -87,7 +87,7 @@
       "terms_url": "https://www.mediawiki.org/wiki/Wikimedia_APIs/Content_reuse",
       "requirements": [
         "Credit Wikipedia with a link and the CC BY-SA 4.0 licence on the map and on credits.html, and state that the lists were adapted",
-        "Requests one at a time with a descriptive User-Agent, maxlag and a pause; twice a week for the last two years only, every year by hand",
+        "Requests one at a time with a descriptive User-Agent, maxlag and a pause; once a day, the last two years only",
         "Do not copy article text, summaries or images"
       ],
       "commercial_use": "allowed",

@@ -16,8 +16,7 @@ test('every theme button has a name, a thumbnail and is accepted by the shelf',(
  const accepted=html.match(/CINELVA_RELIABLE_PRESETS=new Set\(\[([^\]]+)\]/)[1];
  for(const [,k,label] of keys){assert.ok(accepted.includes(`"${k}"`),k);assert.ok(html.includes(`${k}:"${label}"`),`${k} label`);assert.ok(css.includes(`data-p="${k}"]::before`),`${k} thumbnail`)}
 });
-test('theme groups swipe sideways and a new shelf starts at its left end',()=>{
- assert.match(css,/#presetSheet \.presetGroup\{[^}]*grid-auto-flow:column[^}]*overflow-x:auto/);
+test('a new shelf starts at its left end',()=>{
  assert.match(html,/renderSignature=signature;grid\.scrollLeft=0;/);
 });
 test('every theme shelf shows all its films with no expand button',()=>{
@@ -27,4 +26,10 @@ test('every theme shelf shows all its films with no expand button',()=>{
 test('theme thumbnails use the chosen representative film',()=>{
  const want={twist:'4wQQo9RxnIWCrY9qXBJWjfefw5d',cry:'7ynN9QXuYOoT8hLGqB5PVDznWN7',visual:'auGxRPeTiC5p95sWktXJ4uIi6a4',night:'cYBXXi9Esd8BuOcPrpa2uGYXfTC',crime:'8IT4wjo8EH1DlgSfgXuyqz36z8Z',animeAdult:'43ZVm39EmBxru66yWzfQSnTf3Hc',xmas:'dbiDxg9XY6sWtVt5gjkWNVIwkqT',horror:'njWo2LDTRPbb7Rt0lHkksrl0VOk',romance:'xikRK3WkyjHlRRfw68l56wTniIN',a24:'h7xwpgVCxdImnUYmYMQPK6fbl6H',nineties:'aXDd5Nwwr9M8erJo3C7u0ehoeG5',twenty10s:'rHnrcYv51TfrBTtbcpwxsmPRNdu',twenty20s:'qw19Vqa16HlmKyxCADncAlb0SWg'};
  for(const [k,id] of Object.entries(want))assert.match(css,new RegExp(`data-p="${k}"\\]::before\\{background-image:url\\(https://image\\.tmdb\\.org/t/p/w185/${id}\\.jpg\\)`),k);
+});
+test('phones pick from three columns and the film row swipes from anywhere, with its position shown',()=>{
+ assert.match(css,/@media\(max-width:599px\)\{\n#presetSheet \.presetGroup\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+ assert.match(html,/<a class="presetCard" href="search\.html\?/);
+ assert.match(html,/\.popularShelves \.cinelva-rating-controls\.cinelva-rating-controls-no-gauge\{touch-action:auto!important\}/);
+ assert.match(html,/function shelfBar\(grid,total\)/);
 });

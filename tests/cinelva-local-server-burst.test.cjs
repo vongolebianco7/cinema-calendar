@@ -11,3 +11,7 @@ test('a test server answers a burst of connections without the kernel making any
     assert.ok(Date.now()-started<900,'a dropped connection is retried only after a second');sockets.forEach(s=>s.destroy());
   }finally{server.kill('SIGCONT');server.kill();}
 });
+test('the servers that workflows start by themselves get the same room',()=>{
+  const fs=require('node:fs'),dir='.github/workflows/',lines=fs.readdirSync(dir).filter(f=>/\.ya?ml$/.test(f)).flatMap(f=>fs.readFileSync(dir+f,'utf8').split('\n').filter(l=>/-m http\.server/.test(l)).map(l=>f+': '+l.trim()));
+  assert.ok(lines.length>=7);for(const line of lines)assert.match(line,/PYTHONPATH=tests\/helpers\/python python3 -m http\.server/);
+});

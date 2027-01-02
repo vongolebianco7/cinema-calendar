@@ -248,6 +248,7 @@ html body .mapLegend h3:not(#_){margin:0 0 2px;color:var(--muted);font-size:12px
 .mapLegend summary::after{content:"";width:6px;height:6px;margin-top:-4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .mapLegend details[open] summary::after{margin-top:4px;transform:rotate(225deg)}
 .onCinemas:has(.mapLegend:not([hidden])) .mapSource{max-width:170px}
+.mapLegend details p{margin:0 0 8px;color:var(--muted);font-size:12px;line-height:1.5}
 .legendFormats{display:grid;gap:8px}
 .legendFormats li{display:grid;grid-template-columns:116px 1fr;align-items:center;gap:12px;font-size:13px;line-height:1.5}
 .legendFormats .plate{justify-self:start}
@@ -266,3 +267,4 @@ html body .onCinemas .mapNear:not(#_){display:block}
 .mapMain:has(.mapSheet:not([hidden])) .mapNear:not(#_),.mapPage.noMap .mapNear:not(#_){display:none!important}
 .onCinemas .sheetNear{margin:0 0 8px}
 html body .mapSheet .cinemaLinks a.route:not(#_){background:#0a6fd6;color:#fff!important}
+.onCinemas #mapState{bottom:72px}

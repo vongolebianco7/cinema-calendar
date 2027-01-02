@@ -2,7 +2,7 @@
 (function(){
  'use strict';
  if(!window.matchMedia||!matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)').matches)return;
- var SELECTOR='#theatricalPopularGrid,#catalogPopularGrid,.presetShelfGrid,.wnGrid,.qpGrid,.nowRail,.filmography,.works,.peopleStrip,.sdRail,.designPicker .themeChoices,.formatTry';
+ var SELECTOR='#theatricalPopularGrid,#catalogPopularGrid,.presetShelfGrid,.wnGrid,.qpGrid,.nowRail,.filmography,.works,.peopleStrip,.sdRail,.designPicker .themeChoices,.formatTry,.presetPick .presetGroup';
  var still=matchMedia('(prefers-reduced-motion: reduce)'),rails=new Map();
  function button(dir){
   var b=document.createElement('button');b.type='button';b.className='railNav';b.hidden=true;

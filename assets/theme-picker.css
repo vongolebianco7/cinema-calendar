@@ -26,4 +26,18 @@
 #presetSheet .preset[data-p="twenty20s"]::before{background-image:url(https://image.tmdb.org/t/p/w185/qw19Vqa16HlmKyxCADncAlb0SWg.jpg)}
 #presetSheet .preset[data-p="a24"]::before{background-image:url(https://image.tmdb.org/t/p/w185/h7xwpgVCxdImnUYmYMQPK6fbl6H.jpg)}
 #presetSheet .preset[data-p="xmas"]::before{background-image:url(https://image.tmdb.org/t/p/w185/dbiDxg9XY6sWtVt5gjkWNVIwkqT.jpg)}
+#presetSheet .preset[data-p="laugh"]::before{background-image:url(https://image.tmdb.org/t/p/w185/62Zp3qBOSIynLCyUVp6UwQErplx.jpg)}
+#presetSheet .preset[data-p="cheer"]::before{background-image:url(https://image.tmdb.org/t/p/w185/b9H1FUfjwsREzYNewuofBb8DIgp.jpg)}
+#presetSheet .preset[data-p="heist"]::before{background-image:url(https://image.tmdb.org/t/p/w185/pUSVYryhzDjQzPK8yqsfQo9tGQ4.jpg)}
+#presetSheet .preset[data-p="japan"]::before{background-image:url(https://image.tmdb.org/t/p/w185/2HuqsYY2GA90Fvhe5dFFCNxCF3R.jpg)}
+#presetSheet .preset[data-p="hongkong"]::before{background-image:url(https://image.tmdb.org/t/p/w185/xy70od25roP7doUjdtJRZ9EuFgy.jpg)}
+#presetSheet .preset[data-p="music"]::before{background-image:url(https://image.tmdb.org/t/p/w185/z3sNuGYZdms8rjlV08LYjLkvzoA.jpg)}
+#presetSheet .preset[data-p="space"]::before{background-image:url(https://image.tmdb.org/t/p/w185/auQjFBfCWSL6DpQhWVCZ6wFtDm6.jpg)}
+#presetSheet .preset[data-p="time"]::before{background-image:url(https://image.tmdb.org/t/p/w185/k2IlZ60vaHBWMWy32L8soaUhrhl.jpg)}
+#presetSheet .preset[data-p="oneroom"]::before{background-image:url(https://image.tmdb.org/t/p/w185/zfDTWkZXKcevQXjSqFJ6ngsni2Z.jpg)}
+#presetSheet .preset[data-p="road"]::before{background-image:url(https://image.tmdb.org/t/p/w185/6P2t64gmXhM2Gvvyag0e7p7SJmD.jpg)}
 #presetSheet .preset{line-height:1.35}
+/* Each group is two rows that swipe sideways; the next column always peeks in, so the row reads as scrollable. */
+#presetSheet section{min-width:0}
+#presetSheet .presetGroup{grid-template-columns:none;grid-template-rows:repeat(2,minmax(72px,auto));grid-auto-flow:column;grid-auto-columns:calc((100% - 16px)/2.2);overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;padding:0 0 8px}
+@media(min-width:600px){#presetSheet .presetGroup{grid-auto-columns:232px}}

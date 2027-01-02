@@ -14,3 +14,4 @@ test('Rotten Tomatoes is offered only for foreign films it can find by a Latin-s
   assert.match(links({title:'x',original_title:'"><b>\'Amélie'}),/search=%22%3E%3Cb%3E%27Am%C3%A9lie"/);
 });
 test('both detail screens use the shared links',()=>{for(const f of ['index.html','search.html'])assert.match(fs.readFileSync(f,'utf8'),/letterboxdLink[^]{0,600}themoviedb[^]{0,300}rottenTomatoesLink/);});
+test('each review site has its own pale colour on both detail screens',()=>{for(const f of ['index.html','search.html'])for(const site of ['filmarks.com','letterboxd.com','themoviedb.org','rottentomatoes.com'])assert.ok(fs.readFileSync(f,'utf8').includes(`.detailExtLinks a[href*="${site}"]{background:color-mix(`),`${f} ${site}`);});

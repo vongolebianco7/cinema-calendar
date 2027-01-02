@@ -1,4 +1,4 @@
-"""映画の舞台マップの「映画館」のうち日本以外: OpenStreetMapの全世界ファイルから抜き出した amenity=cinema を小さな静的ファイルにする。
+"""映画の地球儀の「映画館」のうち日本以外: OpenStreetMapの全世界ファイルから抜き出した amenity=cinema を小さな静的ファイルにする。
 
 元のファイルは手動で1回だけ作る（定期実行も地図サーバーへの問い合わせもしない）。公開配布のplanetファイルに osmium を使う:
   curl PLANET | osmium tags-filter -F pbf -R -o c.osm.pbf - nwr/amenity=cinema  →  osmium cat -f opl → c.opl.gz

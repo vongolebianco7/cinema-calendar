@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-02T01:02:55.829Z",
+  "generated_at": "2027-01-02T01:38:36.399Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -33,6 +33,20 @@
       "workflow": ".github/workflows/build-movie-map.yml",
       "trigger": "毎週火曜・金曜の0時37分（日本時間）と手動",
       "coverage": "舞台マップに載せた作品の、日本のサブスク配信先とTMDB評価。確認から7日を過ぎた配信先は表示しない。"
+    },
+    {
+      "id": "world-now",
+      "name": "国ごとの公開中の作品と週末1位",
+      "status": "automated",
+      "source": "Wikipedia (en, zh, fr, ru) lists of number-one films (CC BY-SA 4.0); TMDB",
+      "source_url": "https://en.wikipedia.org/wiki/Lists_of_box_office_number-one_films",
+      "source_observed_at": "2027-01-02T01:05:51.000Z",
+      "max_age_hours": 48,
+      "freshness": "within_window",
+      "workflow": ".github/workflows/build-world-now.yml",
+      "trigger": "毎日4時10分（日本時間）と手動",
+      "coverage": "地球の「公開中」に出す、国ごとの公開中の作品。直近24日以内の週末興行1位が分かる国は、その作品に日付を付ける。ほかの国は話題の作品で、順位ではない。TMDBに登録の少ない国は実際より本数が少ない。",
+      "record_count": 477
     },
     {
       "id": "streaming-premieres",

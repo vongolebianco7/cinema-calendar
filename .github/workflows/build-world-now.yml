@@ -29,9 +29,15 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add data/world-now.json
           if git diff --cached --quiet; then echo 'No change'; exit 0; fi
-          git commit -m 'Refresh films in cinemas around the world'
           for attempt in 1 2 3 4 5; do
-            git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0
+            git fetch origin "${GITHUB_REF_NAME}"
+            cp data/world-now.json /tmp/world-now.json
+            git reset --hard "origin/${GITHUB_REF_NAME}"
+            cp /tmp/world-now.json data/world-now.json
+            node scripts/source-status.cjs --output data/source-status.json
+            git add data/world-now.json data/source-status.json
+            git commit -m 'Refresh films in cinemas around the world'
+            git push && exit 0
             sleep $((attempt * 5))
           done
           exit 1

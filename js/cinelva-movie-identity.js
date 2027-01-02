@@ -46,8 +46,20 @@
     }
     return out;
   }
+  // Japan's own opening in the detail data (types 2 and 3 are cinema releases); the earliest one, so a reissue never replaces it.
+  function japanOpening(m) {
+    return (m?.release_dates?.results || []).filter((r) => r?.iso_3166_1 === "JP").flatMap((r) => r.release_dates || [])
+      .filter((r) => [2, 3].includes(Number(r?.type)) && /^\d{4}-\d{2}-\d{2}/.test(String(r.release_date || "")))
+      .map((r) => r.release_date.slice(0, 10)).sort()[0] || "";
+  }
+  // TMDB's primary date is the first opening anywhere: without a Japanese date it must not be called one.
+  function releaseDateLabel(m) {
+    if (japanOpening(m) || m?.jp_release_date) return "日本公開日";
+    const date = movieReleaseDate(m);
+    return /^\d{4}$/.test(date) ? "公開年" : date && m?.release_date_source === "tmdb_primary" ? "最初の公開日" : "日本公開日";
+  }
   function movieReleaseDate(m) {
-    const raw = String(m?.jp_release_date || m?.release_date || m?.releaseDate || "").slice(0, 10);
+    const raw = String(japanOpening(m) || m?.jp_release_date || m?.release_date || m?.releaseDate || "").slice(0, 10);
     if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
     const yearOnly = String(m?.release_year || m?.year || raw.slice(0, 4)).trim();
     return /^\d{4}$/.test(yearOnly) ? yearOnly : "";
@@ -57,7 +69,7 @@
     return match ? `${match[1]}年${Number(match[2])}月${Number(match[3])}日` : /^\d{4}$/.test(String(value || "")) ? `${value}年` : "未確認";
   }
   function eventDateLabel(m) {
-    return ({ theatrical: "劇場公開日", revival: "再上映日", streaming: "配信開始日", tv: "TV放映日" })[String(m?.event || "")] || "日本公開日";
+    return ({ theatrical: "劇場公開日", revival: "再上映日", streaming: "配信開始日", tv: "TV放映日" })[String(m?.event || "")] || releaseDateLabel(m);
   }
   function eventDateText(m) {
     const event = ["theatrical", "revival", "streaming", "tv"].includes(String(m?.event || ""));
@@ -66,7 +78,7 @@
   function movieMetadata(m) {
     const runtime = Number(m?.runtime);
     const release = movieReleaseDate(m);
-    const releaseText = release ? "日本公開日 " + formatMovieDate(release) : "";
+    const releaseText = release ? releaseDateLabel(m) + " " + formatMovieDate(release) : "";
     return [Number.isFinite(runtime) && runtime > 0 ? `${runtime}分` : "", releaseText].filter(Boolean).join(" · ");
   }
   // Scores on other review sites may not be copied here, so the detail screens link to them instead.
@@ -705,6 +717,7 @@
     letterboxdLink,
     rottenTomatoesLink,
     movieReleaseDate,
+    releaseDateLabel,
     formatMovieDate,
     eventDateLabel,
     eventDateText,

@@ -260,6 +260,10 @@ html body .onCinemas .mapNear:not(#_){display:block}
 .onCinemas .sheetNear{margin:0 0 8px}
 html body .mapSheet .cinemaLinks a.route:not(#_){background:#0a6fd6;color:#fff!important}
 .onCinemas #mapState{bottom:72px}
+/* 自動で回す */
+html body .mapSpin:not(#_){position:absolute;z-index:4;right:var(--gutter,16px);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 56px);display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:0!important;border-radius:999px;background:var(--panel)!important;color:var(--text)!important;box-shadow:var(--mm-shade);font:inherit;font-size:13px;font-weight:600;white-space:nowrap}
+html body .mapSpin[aria-pressed="true"]:not(#_){background:var(--text)!important;color:var(--bg)!important}
+html body .mapSpin[hidden]:not(#_),.mapMain:has(.mapSheet:not([hidden])) .mapSpin:not(#_),.mapPage.noMap .mapSpin:not(#_){display:none}
 
 /* 公開中。夜の地球。金の枠は、その国の週末1位と分かっている作品 */
 .nowSource{display:none;position:absolute;z-index:3;right:12px;bottom:0;margin:0;color:#c9bd9e;font-size:11px;line-height:16px}

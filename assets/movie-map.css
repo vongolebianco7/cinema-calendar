@@ -300,3 +300,6 @@ html body .mapKey:not(#_),.mapLegend{top:calc(56px + var(--head))}
 .mapLegend ul{margin:0}
 .legendChains li{gap:4px;font-size:11px;line-height:16px}
 .legendChains img{width:15px;height:15px}
+/* 駅と路線: on the pale ground the credits are dark. */
+.onRails .mapSource,.onRails .cinemaSource,html body .onRails .mapSource a:not(#_),html body .onRails .cinemaSource a:not(#_){color:#14181f!important;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.railSource{display:none}.onRails .railSource{display:inline}

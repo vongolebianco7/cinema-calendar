@@ -1074,7 +1074,7 @@ const hand = handAt(s);
     }
     let switching = 0;
     /* What the chosen layer shows, in one line under its button. */
-    const NOTES = { set: '街を選ぶと、そこが舞台の映画が見られます。', cinema: '世界の映画館です。アイコンの色は系列です。', now: '各国で上映中の人気作を1本ずつ。金枠は週末1位。' };
+    const NOTES = { set: '街を選ぶと、そこが舞台の映画が見られます。', cinema: '世界の映画館です。アイコンの色は系列です。', now: '各国で上映中の人気作。金枠は1位を確認済み。' };
     /* The height the buttons and that line take up; they step aside while a sheet is open. */
     const headed = () => { const box = doc.querySelector('.mapHead'); return box.offsetHeight ? box.offsetHeight + 8 : 0; };
     async function setLayer(layer, to = null) {

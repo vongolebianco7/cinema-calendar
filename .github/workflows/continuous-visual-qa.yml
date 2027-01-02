@@ -64,7 +64,7 @@ jobs:
       - if: steps.scope.outputs.run_visual == 'true'
         name: Serve exact checked-out source
         run: |
-          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/cinelva-qa-http.log 2>&1 &
+          PYTHONPATH=tests/helpers/python python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/cinelva-qa-http.log 2>&1 &
           for _ in $(seq 1 50); do (echo > /dev/tcp/127.0.0.1/8765) 2>/dev/null && break; sleep 0.2; done
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/index.html >/dev/null && exit 0; sleep 1; done
           cat /tmp/cinelva-qa-http.log

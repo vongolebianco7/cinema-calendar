@@ -28,3 +28,21 @@ test('every data file in data/us is refreshed daily, so a refresh does not look 
  for(const name of files)assert.equal(relevant(`data/us/${name}`),false,name);
  assert.equal(relevant('data/us/other.js'),true);
 });
+
+/* A scheduled job writes data straight to main. A file it writes that is not registered as data makes the next update look like
+   unchecked source, and every daily update stops until someone notices. */
+test('every data file a scheduled workflow commits is registered as data',()=>{
+ const fs=require('node:fs'),path=require('node:path'),{relevant}=require('../scripts/verify-production-release.cjs');
+ const dir=path.join(__dirname,'../.github/workflows'),found=[];
+ for(const file of fs.readdirSync(dir).filter(f=>/\.ya?ml$/.test(f))){
+  const text=fs.readFileSync(path.join(dir,file),'utf8');if(!/^  schedule:/m.test(text.slice(0,text.indexOf('\njobs:'))))continue;
+  for(const job of text.slice(text.indexOf('\njobs:')).split(/\n(?=  [\w-]+:\n)/).slice(1)){
+   const when=(job.match(/^    if: (.*)$/m)||[])[1]||'';
+   if(/!= 'schedule'/.test(when)||(/^inputs\./.test(when)&&!/== 'schedule'/.test(when)))continue; // started by hand only
+   for(const [,line] of job.matchAll(/git add ([^\n|&;]*)/g))for(const name of line.replace(/["']/g,'').split(/\s+/))if(/^data\/[^*]+\.json$/.test(name))found.push([file,name]);
+  }
+ }
+ assert.ok(found.some(([,n])=>n==='data/world-now.json')&&found.some(([,n])=>n==='data/movie-map-services.json')&&found.some(([,n])=>n==='data/en-catalog.json'));
+ assert.ok(!found.some(([,n])=>n==='data/movie-map-adult.json'),'hand-started jobs are not counted');
+ assert.deepEqual(found.filter(([,n])=>relevant(n)),[]);
+});

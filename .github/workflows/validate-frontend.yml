@@ -74,6 +74,8 @@ on:
       - '!data/en-catalog.json'
       - '!data/en-crew.json'
       - '!data/movie-map-en.json'
+      - '!data/movie-map-services.json'
+      - '!data/world-now.json'
       - '!data/ja-titles.json'
       - '!data/poster-swaps.json'
       - '!data/person-names.json'

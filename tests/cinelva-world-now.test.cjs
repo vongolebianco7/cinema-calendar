@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const {films,places,generated_at}=JSON.parse(fs.readFileSync('data/world-now.json','utf8'));
 test('every country has films that exist, the one on the globe first',()=>{
- assert.ok(places.length>=50);assert.equal(new Set(places.map(p=>p[1])).size,places.length);assert.ok(places.some(p=>p[1]==='Japan'));
+ assert.ok(places.length>=90);assert.equal(new Set(places.map(p=>p[1])).size,places.length);assert.ok(places.some(p=>p[1]==='Japan'));
  for(const [ja,en,lat,lng,top,day,shown] of places){assert.ok(ja&&en);assert.ok(Math.abs(lat)<=90&&Math.abs(lng)<=180,en);assert.equal(shown[0],top,en);assert.equal(new Set(shown).size,shown.length,en);assert.ok(shown.every(n=>films[n]),en);
   if(day){assert.equal(new Date(day).getUTCDay(),0,en);assert.ok(Date.parse(generated_at)-Date.parse(day)<26*864e5,en)}}
  assert.ok(places.filter(p=>p[5]).length>=5);

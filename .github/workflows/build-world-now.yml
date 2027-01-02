@@ -3,9 +3,6 @@ on:
   schedule:
     - cron: '10 19 * * *' # 04:10 in Japan
   workflow_dispatch:
-  push:
-    branches: [claude/map-world]
-    paths: [scripts/build_world_now.py]
 permissions:
   contents: write
 concurrency:

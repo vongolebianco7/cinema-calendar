@@ -65,6 +65,79 @@
     return { facing, project, reach, axes: [x, y, z, ex, ey, nx, ny, nz, radius, distance] };
   }
 
+  /* Draws pictures like the pen of a canvas does, but on the graphics chip and truly between the pixels. Safari on the iPhone moves the
+     edges of every picture that a canvas draws to whole pixels, each edge for itself (GraphicsContextCG::drawNativeImage): posters that glide
+     slowly then change place and size by a pixel with every frame, each in its own way, and tremble. It draws into the picture of the map itself, right after the map has: one more screenful of its own made phones stutter.
+     Knows what the overlay needs, no more. */
+  function turningPen(gl) {
+    if (!gl?.createVertexArray) return null;
+    const part = (type, text) => { const x = gl.createShader(type); gl.shaderSource(x, text); gl.compileShader(x); return x; }, program = gl.createProgram();
+    gl.attachShader(program, part(gl.VERTEX_SHADER, '#version 300 es\nin vec4 at; in float solid; uniform vec2 size; out vec2 uv; out float a; void main() { gl_Position = vec4(at.x / size.x * 2. - 1., 1. - at.y / size.y * 2., 0., 1.); uv = at.zw; a = solid; }'));
+    gl.attachShader(program, part(gl.FRAGMENT_SHADER, '#version 300 es\nprecision mediump float; in vec2 uv; in float a; uniform sampler2D picture; out vec4 colour; void main() { colour = texture(picture, uv) * a; }'));
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+    const own = gl.createVertexArray(), store = gl.createBuffer();
+    gl.bindVertexArray(own); gl.bindBuffer(gl.ARRAY_BUFFER, store);
+    const at = gl.getAttribLocation(program, 'at'), solid = gl.getAttribLocation(program, 'solid'), size = gl.getUniformLocation(program, 'size');
+    gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 4, gl.FLOAT, false, 20, 0); gl.enableVertexAttribArray(solid); gl.vertexAttribPointer(solid, 1, gl.FLOAT, false, 20, 16); gl.bindVertexArray(null);
+    const pictures = new Map(), dabs = new Map(), stack = [];
+    let m = [1, 0, 0, 1, 0, 0], points = new Float32Array(30 * 512), count = 0, parts = [], now = null, turn = 0, left = 0, room = [0, 0];
+    const picture = c => {
+      let x = pictures.get(c);
+      if (!x) {
+        if (left-- <= 0) return null;
+        x = { texture: gl.createTexture() }; pictures.set(c, x); gl.bindTexture(gl.TEXTURE_2D, x.texture);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+        // Only the beads are drawn much smaller than they are.
+        const small = c.width < 80; if (small) gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, small ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      }
+      x.used = turn; return x;
+    };
+    const pen = {
+      globalAlpha: 1, fillStyle: '#fff',
+      /* `most` new pictures a frame: many at once would hold up the movement, and one that is late by a frame is not missed. */
+      start(w, h, most) {
+        // The map sets all of this anew before it draws the next time.
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight); gl.colorMask(true, true, true, true);
+        for (const off of [gl.DEPTH_TEST, gl.STENCIL_TEST, gl.CULL_FACE, gl.SCISSOR_TEST]) gl.disable(off);
+        gl.enable(gl.BLEND); gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(program); gl.uniform2f(size, w, h); gl.activeTexture(gl.TEXTURE0);
+        gl.bindVertexArray(own); gl.bindBuffer(gl.ARRAY_BUFFER, store); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        m = [1, 0, 0, 1, 0, 0]; stack.length = 0; count = 0; parts = []; now = null; left = most; room = [w, h]; pen.globalAlpha = 1; pen.missed = false; turn++;
+      },
+      save() { stack.push([m, pen.globalAlpha]); }, restore() { [m, pen.globalAlpha] = stack.pop(); },
+      translate(x, y) { m = [m[0], m[1], m[2], m[3], m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]; },
+      scale(x, y) { m = [m[0] * x, m[1] * x, m[2] * y, m[3] * y, m[4], m[5]]; },
+      rotate(a) { const c = Math.cos(a), s = Math.sin(a); m = [m[0] * c + m[2] * s, m[1] * c + m[3] * s, m[2] * c - m[0] * s, m[3] * c - m[1] * s, m[4], m[5]]; },
+      drawImage(c, x, y, w, h) {
+        const [a, b, c1, d, e, f] = m, x0 = a * x + c1 * y + e, y0 = b * x + d * y + f, ax = a * w, ay = b * w, bx = c1 * h, by = d * h;
+        const far = Math.abs(ax) + Math.abs(bx), high = Math.abs(ay) + Math.abs(by);
+        if (x0 + far < 0 || x0 - far > room[0] || y0 + high < 0 || y0 - high > room[1]) return;
+        if (c !== now) { now = c; parts.push([c, count / 5]); }
+        if (count + 30 > points.length) { const more = new Float32Array(points.length * 2); more.set(points); points = more; }
+        const put = (px, py, u, v) => { points[count++] = px; points[count++] = py; points[count++] = u; points[count++] = v; points[count++] = pen.globalAlpha; };
+        put(x0, y0, 0, 0); put(x0 + ax, y0 + ay, 1, 0); put(x0 + bx, y0 + by, 0, 1); put(x0 + bx, y0 + by, 0, 1); put(x0 + ax, y0 + ay, 1, 0); put(x0 + ax + bx, y0 + ay + by, 1, 1);
+      },
+      fillRect(x, y, w, h) {
+        let dab = dabs.get(pen.fillStyle);
+        if (!dab) { dab = document.createElement('canvas'); dab.width = dab.height = 4; const p = dab.getContext('2d'); p.fillStyle = pen.fillStyle; p.fillRect(0, 0, 4, 4); dabs.set(pen.fillStyle, dab); }
+        pen.drawImage(dab, x, y, w, h);
+      },
+      /* All corners travel to the chip in one go, then each picture is drawn from its stretch of them. */
+      end() {
+        if (count) gl.bufferData(gl.ARRAY_BUFFER, points.subarray(0, count), gl.STREAM_DRAW);
+        parts.forEach(([c, from], n) => {
+          const ready = picture(c);
+          if (!ready) { pen.missed = true; return; }
+          gl.bindTexture(gl.TEXTURE_2D, ready.texture); gl.drawArrays(gl.TRIANGLES, from, (parts[n + 1]?.[1] ?? count / 5) - from);
+        });
+        now = null; parts = []; gl.bindVertexArray(null);
+        if (turn % 120 === 0) for (const [c, x] of pictures) if (turn - x.used > 240) { gl.deleteTexture(x.texture); pictures.delete(c); }
+      },
+    };
+    return pen;
+  }
+
   function boot(root) {
     const doc = root.document, $ = s => doc.querySelector(s);
     const main = $('#movieMap');
@@ -110,8 +183,8 @@
 
     const sharp = () => Math.min(root.devicePixelRatio || 1, 3);
     /* Everything is set down on whole pixels of the screen, so that text and posters glide together instead of trembling.
-       Not while the globe turns by itself: that slowly, whole pixels come in uneven steps, and posters would shake on a smooth globe. */
-    const crisp = v => (spinning ? v : Math.round(v * sharp()) / sharp());
+       Not while the globe turns by itself, see turningPen(). */
+    const crisp = v => (spinning || moving && inMap() ? v : Math.round(v * sharp()) / sharp());
 
     /* 観た・観たい come from the records on this device only. */
     function savedIds(kind) {
@@ -431,9 +504,13 @@
        get an invisible button, for keyboards and screen readers. */
     const FONT = '-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif';
     const signs = new Map(), prints = new Map();
+    let sealed = false;
     const print = path => {
       if (!prints.has(path)) {
-        const image = new Image(); image.referrerPolicy = 'no-referrer'; image.decoding = 'async'; image.src = poster(path, 'w185'); image.decode().then(() => { image.ready = true; animate(); }, () => { image.failed = true; animate(); }); prints.set(path, image);
+        const image = new Image(); image.crossOrigin = 'anonymous'; image.referrerPolicy = 'no-referrer'; image.decoding = 'async'; image.src = poster(path, 'w185'); prints.set(path, image);
+        // Only a picture that may be read can go to the graphics chip, see turningPen(). One that may only be looked at is taken all the same.
+        const shown = () => { image.ready = true; animate(); };
+        image.decode().then(shown, () => { image.removeAttribute('crossorigin'); image.src = poster(path, 'w185'); return image.decode().then(() => { sealed = true; shown(); }, () => { image.failed = true; animate(); }); });
       }
       return prints.get(path);
     };
@@ -454,7 +531,7 @@
     const POLE = 6;
     /* Close up a town holds the posters of its films like a hand of cards: best known on top at the right, films one has seen first of all.
        The chosen town has the largest hand; from afar, where there is no room, a town shows a single poster. */
-    const CARD = { w: 62, h: 93, reach: 46, grip: 8 }, CLOSE = 4.6;
+    const CARD = { w: 62, h: 93, reach: 46, grip: 8 }, CLOSE = 5;
     /* A full hand spreads over the same angle whatever its size, so that a few cards do not look like a slipped pile. */
     const turnOf = hand => Math.min(13, (hand.chosen ? 60 : 44) / (hand.cards.length - 1)) * Math.PI / 180;
     const hands = new Map();
@@ -493,7 +570,7 @@
       for (const [index, a] of stage) if (a.seen !== now || !a.here && !a.name && !signs.has(index)) stage.delete(index);
     }
     /* Two dots per point are plenty for pale ground and lines, and less than half the work of three. */
-    const dots = () => coarse || (railed ? Math.min(2, sharp()) : sharp());
+    const dots = () => Math.min(coarse || sharp(), railed ? 2 : 3);
     let coarse = 0; // dots per point while the globe turns by itself, otherwise 0
     let spinning = false, turned = 0, pace = 0, held = 0, looked1 = 0;
     let dealt = false; // whether the posters of all towns are here
@@ -517,7 +594,7 @@
     }
     const handAt = s => (s.country ? null : hands.get(s.row.index));
     /* A low town gets the full hand; near the top of a short screen the hand is smaller, so that it stays clear of the search box. */
-    const handSize = s => (wide.matches ? 1.15 : 1) * (s.row.index === selected ? Math.max(0.6, Math.min(1, (s.by - 60) / 129)) : 0.62);
+    const handSize = s => (wide.matches ? 1.15 : 1) * (s.row.index === selected ? Math.max(0.6, Math.min(1, (s.by - 60) / 129)) : wide.matches ? 0.62 : 0.5);
     const cardTurn = (hand, k) => (k - (hand.cards.length - 1) / 2) * turnOf(hand);
     function handBox(s, hand) {
       const z = handSize(s), far = (hand.cards.length - 1) / 2 * turnOf(hand), side = (CARD.reach + CARD.h) * Math.sin(far) + CARD.w / 2 * Math.cos(far);
@@ -564,10 +641,27 @@
       const before = pen.globalAlpha; pen.globalAlpha = before * late; pen.drawImage(pill, at.x - at.w / 2, at.y - at.h / 2, at.w, at.h); pen.globalAlpha = before;
     }
     /* Of the countries as many as possible are to be seen at once: small posters from afar, larger ones as one comes nearer. */
-    const nowSize = (zoom = map.getZoom()) => { const near = between(zoom, 1.6, 4.4); return wide.matches ? 25 + 17 * near : 17 + 15 * near; };
-    /* 舞台 from afar as well: many small posters that may overlap, until the towns are near enough for a hand of their own. */
-    const many = () => onNow() || state.layer === 'set' && state.film === null && nearness() < CLOSE - 0.3;
-    const signSize = s => { const w = Math.round((many() ? nowSize() + (onNow() ? 4 : 6) : (wide.matches ? 38 : 30) + 6 * Math.min(1, Math.log10(s.row.count + 1) / 3)) * (s.row.index === selected ? 1.2 : 1)); return { w, h: Math.round(w * 1.5) }; };
+    const nowSize = (zoom = map.getZoom()) => { const near = between(zoom, 1.6, 4.4); return wide.matches ? 25 + 17 * near : 14 + 12 * near; };
+    /* 舞台 as well: many small posters that may overlap a little. Coming nearer never takes one away, see fanOut(). */
+    const many = () => onNow() || state.layer === 'set' && state.film === null;
+    /* Each of them opens into a hand where it stands once its own middle and that of every
+       other are free: they may overlap, but what each one shows can still be seen and tapped. */
+    function fanOut(raised, now, solid) {
+      const hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1], core = (b, part) => { const x = (b[2] - b[0]) * part, y = (b[3] - b[1]) * part; return [b[0] + x, b[1] + y, b[2] - x, b[3] - y]; };
+      const taken = new Map(raised.map(s => { const { w, h } = signSize(s), hand = s.row.index === selected && handAt(s); return [s, hand ? handBox(s, hand) : [s.bx - w / 2, s.by - POLE - h, s.bx + w / 2, s.by]]; }));
+      for (const s of [...raised].sort((a, b) => hands.has(b.row.index) - hands.has(a.row.index))) {
+        if (s.row.index === selected) { if (handAt(s)) s.box = handBox(s, handAt(s)); continue; }
+        const had = hands.has(s.row.index);
+        if (s.row.count < 2) { hands.delete(s.row.index); continue; }
+        deal(s.row);
+        const hand = handAt(s);
+        if (!hand) continue;
+        const box = handBox(s, hand), room = core(box, had ? 0.3 : 0.24);
+        if (raised.some(o => o !== s && hit(room, core(taken.get(o), had ? 0.3 : 0.24))) || !had && (s.bx < 24 || s.bx > now.w - 24 || solid.some(b => hit(room, b)))) hands.delete(s.row.index);
+        else { taken.set(s, box); s.box = [box[0], box[1], box[2], s.by - 2]; }
+      }
+    }
+    const signSize = s => { const w = Math.round((many() ? nowSize() + (wide.matches ? (onNow() ? 4 : 6) : 4) : (wide.matches ? 38 : 30) + 6 * Math.min(1, Math.log10(s.row.count + 1) / 3)) * (s.row.index === selected ? 1.2 : 1)); return { w, h: Math.round(w * 1.5) }; };
     function signAt(s) {
       const { w, h } = signSize(s), half = Math.max(w / 2 + 4, s.half || 0);
 const hand = handAt(s);
@@ -576,7 +670,11 @@ const hand = handAt(s);
     }
     let ticking = 0;
     /* While the globe turns by itself every frame of the map paints anyway: a second painting in the same frame would only hold it up. */
-    function animate() { if (spinning && pace && !held) return; if (!ticking) ticking = root.requestAnimationFrame(() => { ticking = 0; paint(); }); }
+    function animate() {
+      if (spinning && pace && !held) return;
+      if (inMap()) { map.triggerRepaint(); return; } // joins the frame the map draws anyway
+      if (!ticking) ticking = root.requestAnimationFrame(() => { ticking = 0; paint(); });
+    }
     /* A town without room for a poster is a small bead of gold. */
     const between = (v, from, to) => Math.max(0, Math.min(1, (v - from) / (to - from)));
     const dotSize = s => { const near = between(view.zoom, 2.8, 4); return 1.1 + 0.5 * near + (0.9 + 0.9 * near) * Math.min(1, Math.log10(s.row.count + 1) / 2.5); };
@@ -627,7 +725,9 @@ const hand = handAt(s);
       pen.globalAlpha = 1;
     }
     function paintSign(pen, s, sign) {
-      const { w, h } = signSize(s), image = print(sign.path), on = s.row.index === selected, own = isFirst(s.row) || gold.has(s.row.index), edge = 14;
+      const size = signSize(s), image = print(sign.path), on = s.row.index === selected, own = isFirst(s.row) || gold.has(s.row.index), edge = 14;
+      // While one comes nearer the posters grow: in the map one picture serves every size, painted anew for each they made the zoom stumble.
+      const w = inMap() && many() && !on ? (wide.matches ? 48 : 30) : size.w, h = Math.round(w * 1.5), k = size.w / w;
       const card = stamp(`sign|${sign.path}|${w}|${on ? 1 : 0}|${own ? 1 : 0}|${image.ready ? 1 : 0}`, w + edge * 2, h + POLE + edge * 2, sharp(), p => {
         const dots = sharp(), shape = (grow, r) => { p.beginPath(); if (p.roundRect) p.roundRect(edge - grow, edge - grow, w + grow * 2, h + grow * 2, r); else p.rect(edge - grow, edge - grow, w + grow * 2, h + grow * 2); };
         // No frame: only the chosen town gets a thin white edge, and one's own places a gold one.
@@ -636,7 +736,7 @@ const hand = handAt(s);
         p.shadowColor = 'transparent'; shape(0, 6); p.clip(); p.fillStyle = '#2a2e35'; p.fillRect(edge, edge, w, h);
         if (image.ready) { p.imageSmoothingQuality = 'high'; p.drawImage(image, edge, edge, w, h); }
       });
-      pen.drawImage(card, crisp(s.bx - w / 2) - edge, crisp(s.by - POLE - h) - edge, card.w, card.h);
+      pen.drawImage(card, crisp(s.bx - size.w / 2) - edge * k, crisp(s.by - POLE - h * k) - edge * k, card.w * k, card.h * k);
     }
     /* A town's posters rise from the town itself, and sink back into it. */
     function paintTown(pen, s) {
@@ -651,17 +751,31 @@ const hand = handAt(s);
       pen.restore();
     }
     const ruler = doc.createElement('canvas').getContext('2d');
-    function paintLabel(pen, text, x, y, font, colour, halo = false) {
-      const key = `text|${font}|${colour}|${text}`, tall = 22;
+    /* White names have no outline, only a soft shadow; those of countries are spaced a little, as on a printed globe. Dark names on the
+       pale map of the theaters keep their white halo. */
+    const SPACED = english ? 0.7 : 1.5;
+    function paintLabel(pen, text, x, y, font, colour, halo = false, gap = 0) {
+      const key = `text|${font}|${colour}|${gap}|${text}`, tall = 28;
       let label = stamps.get(key);
       if (!label) {
-        ruler.font = `${font} ${FONT}`; const wide1 = Math.ceil(ruler.measureText(text).width) + 8;
-        label = stamp(key, wide1, tall, sharp(), p => { p.font = `${font} ${FONT}`; p.textAlign = 'center'; p.textBaseline = 'middle'; p.lineJoin = 'round'; if (halo) { p.strokeStyle = 'rgba(255,255,255,.92)'; p.lineWidth = 3.4; } else { p.strokeStyle = 'rgba(6,16,30,.4)'; p.lineWidth = 2; p.shadowColor = 'rgba(6,16,30,.6)'; p.shadowBlur = 5 * sharp(); } p.strokeText(text, wide1 / 2, tall / 2); p.shadowColor = 'transparent'; p.fillStyle = colour; p.fillText(text, wide1 / 2, tall / 2); });
+        ruler.font = `${font} ${FONT}`; const signs1 = gap ? [...text] : [text], widths = signs1.map(c => ruler.measureText(c).width), all = widths.reduce((a, b) => a + b + gap, -gap), wide1 = Math.ceil(all) + 16;
+        label = stamp(key, wide1, tall, sharp(), p => {
+          p.font = `${font} ${FONT}`; p.textAlign = 'left'; p.textBaseline = 'middle'; p.lineJoin = 'round';
+          const write = verb => { let at = (wide1 - all) / 2; signs1.forEach((c, n) => { p[verb](c, at, tall / 2); at += widths[n] + gap; }); };
+          p.fillStyle = colour;
+          if (halo) { p.strokeStyle = 'rgba(255,255,255,.92)'; p.lineWidth = 3.4; write('strokeText'); }
+          else {
+            p.shadowOffsetY = sharp() / 2;
+            for (const [shade, blur] of [['rgba(4,12,24,.55)', 6], ['rgba(4,12,24,.75)', 1.6]]) { p.shadowColor = shade; p.shadowBlur = blur * sharp(); write('fillText'); }
+            p.shadowColor = 'transparent';
+          }
+          write('fillText');
+        });
       }
       pen.drawImage(label, crisp(x - label.w / 2), crisp(y - tall / 2), label.w, tall);
     }
     /* Sunlight from the upper left, a little shade on the other side, and a thin blue atmosphere; drawn for a globe of radius 256. */
-    const daylight = () => stamp('globe', 600, 600, sharp(), p => {
+    const daylight = () => stamp('globe', 600, 600, 1.5, p => {
       const c = 300, r = 256, night = p.createRadialGradient(c - r * 0.45, c - r * 0.5, r * 0.5, c - r * 0.2, c - r * 0.22, r * 1.32);
       night.addColorStop(0, 'rgba(2,6,16,0)'); night.addColorStop(0.6, 'rgba(8,30,70,.04)'); night.addColorStop(1, 'rgba(8,30,70,.26)');
       p.fillStyle = night; p.beginPath(); p.arc(c, c, r, 0, 7); p.fill();
@@ -708,7 +822,7 @@ const hand = handAt(s);
     function measure() {
       const box = map.getContainer(), w = box.clientWidth, h = box.clientHeight, zoom = map.getZoom(), centre = map.getCenter(), pad = map.getPadding(), list = [];
       const c = { x: (w + pad.left - pad.right) / 2, y: (h + pad.top - pad.bottom) / 2 }, g = globe(zoom, centre.lat, h), eye = camera(centre.lng, centre.lat, zoom, h), near = nearness(), least = fewest(near), rim = Math.cos(horizon(g.reach) * Math.PI / 180);
-      const seen = onNow() ? rim : within(g, h, Math.hypot(w / 2 + Math.abs(pad.left - pad.right) / 2 + 40, h / 2 + Math.abs(pad.top - pad.bottom) / 2 + 50));
+      const seen = onNow() ? rim : within(g, h, Math.hypot(w / 2 + Math.abs(pad.left - pad.right) / 2 + 90, h / 2 + Math.abs(pad.top - pad.bottom) / 2 + 100));
       for (const row of state.rows) {
         if (row.cinema && eye.facing(arrows[row.index] ||= arrow(row.place[2], row.place[3])) < seen) continue;
         const country = row.place[4] === COUNTRY;
@@ -726,7 +840,7 @@ const hand = handAt(s);
         // Close up as well: a town on the far side projects onto the same screen, straight through the Earth.
         if (facing < rim) continue;
         const [x, y] = eye.project(v, facing), bx = c.x + x, by = c.y + y;
-        if (bx < -40 || by < -10 || bx > w + 40 || by > h + 50) continue;
+        if (bx < -90 || by < -60 || bx > w + 90 || by > h + 100) continue;
         list.push({ row, country, away: Math.acos(Math.min(1, facing)) * 180 / Math.PI, bx, by });
       }
       return { w, h, zoom: near, c, g, eye, seen, list };
@@ -740,19 +854,36 @@ const hand = handAt(s);
     /* The map also redraws while its tiles arrive; the overlay is only repainted when the view has moved. */
     function follow() {
       const c = map.getCenter(), box = map.getContainer(), pad = map.getPadding(), from = [c.lng, c.lat, map.getZoom(), box.clientWidth, box.clientHeight, pad.top, pad.bottom].join();
-      if (from !== seenFrom) { seenFrom = from; paint(); }
+      if (from !== seenFrom || inMap()) { seenFrom = from; paint(); }
     }
+    /* What lies further south lies on top. By its place on Earth, not on the screen: there the order changes all the time while the globe
+       turns, and posters that overlap kept jumping in front of each other. */
+    const southward = (a, b) => b.row.place[2] - a.row.place[2] || a.row.index - b.row.index;
+    /* Posters and names go into the picture of the map: one screenful instead of two, whether the globe turns by itself or under a finger.
+       Not among the stations, where the map has fewer dots than its names need. Without this pen the canvas over the map goes on as before. */
+    let gliding;
+    function glider() {
+      if (sealed || railed && !spinning) return null;
+      if (gliding === undefined) { try { gliding = turningPen(map.getCanvas().getContext('webgl2')); } catch { gliding = null; } }
+      return gliding;
+    }
+    const inMap = () => !!glider();
     function paint() {
       if (!map) return;
-      const canvas = $('#mapPins'), ratio = coarse || sharp();
+      const canvas = $('#mapPins'), ratio = sharp();
       view = measure(); spots = view.list;
       const { w, h, zoom, c, g } = view;
-      if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) { canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); }
-      const pen = canvas.getContext('2d'); pen.setTransform(ratio, 0, 0, ratio, 0, 0); pen.clearRect(0, 0, w, h);
+      const glide = glider(), pen = glide || canvas.getContext('2d');
+      main.classList.toggle('isTurning', !!glide);
+      if (glide) glide.start(w, h, spinning && pace ? 2 : moving ? 4 : 999);
+      else {
+        if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) { canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); }
+        pen.setTransform(ratio, 0, 0, ratio, 0, 0); pen.clearRect(0, 0, w, h);
+      }
       const far = Math.max(0, Math.min(1, (4.4 - zoom) / 1.2));
       if (far) { const half = 300 * g.edge / 256; pen.globalAlpha = far; pen.drawImage(daylight(), c.x - half, c.y - half, half * 2, half * 2); pen.globalAlpha = 1; }
       advance();
-      const standing = spots.filter(s => stage.get(s.row.index)?.here).sort((a, b) => (a.row.index === selected) - (b.row.index === selected) || isFirst(a.row) - isFirst(b.row) || a.by - b.by);
+      const standing = spots.filter(s => stage.get(s.row.index)?.here).sort((a, b) => (a.row.index === selected) - (b.row.index === selected) || isFirst(a.row) - isFirst(b.row) || southward(a, b));
       paintDots(pen);
       if (onCinemas()) { paintSwarm(pen); paintStops(pen, false); paintModels(pen); paintHere(pen); }
       for (const s of standing) paintTown(pen, s);
@@ -763,7 +894,7 @@ const hand = handAt(s);
         if (!l.on) { landNames.delete(land); continue; }
         if (l.on < 1 || !up) restless = true;
         const face = view.eye.facing(l.v), [x, y] = view.eye.project(l.v, face);
-        if (face > 0.2) { pen.globalAlpha = l.on; paintLabel(pen, landName(land), c.x + x, c.y + y, '500 11px', 'rgba(255,255,255,.88)'); }
+        if (face > 0.2) { pen.globalAlpha = l.on; paintLabel(pen, landName(land), c.x + x, c.y + y, '500 11px', '#fff', false, SPACED); }
       }
       for (const s of onCinemas() ? inOrder(spots) : spots) {
         const a = stage.get(s.row.index);
@@ -771,13 +902,14 @@ const hand = handAt(s);
         pen.globalAlpha = a.name;
         const at = labelAt(s), name = captionOf(s.row, zoom);
         if (s.row.cinema) { paintCinema(pen, s, name, at); continue; }
-        if (s.country) { paintLabel(pen, name, at.x, at.y, '600 11px', 'rgba(255,255,255,.8)'); continue; }
-        if (signs.has(s.row.index) || a.here) paintLabel(pen, name, at.x, at.y, '600 13px', '#fff');
+        if (s.country) { paintLabel(pen, name, at.x, at.y, '500 11px', '#fff', false, SPACED); continue; }
+        if (signs.has(s.row.index) || a.here) paintLabel(pen, name, at.x, at.y, onNow() ? '500 12px' : many() && s.row.index !== selected ? '600 12px' : '600 13px', '#fff', false, onNow() ? SPACED : 0);
         else paintLabel(pen, name, at.x, at.y, '500 11px', 'rgba(255,255,255,.88)');
       }
       pen.globalAlpha = 1;
       // 新宿 and 渋谷 are what one looks for first: the names of the large stations lie on top.
       if (railed) paintStops(pen, true);
+      if (glide) { glide.end(); if (glide.missed) restless = true; }
       if (restless) animate();
     }
     const labelAt = s => (s.row.cinema ? { x: s.bx, y: s.by + 13 } : s.country ? { x: s.bx, y: s.by } : signs.has(s.row.index) || stage.get(s.row.index)?.here ? { x: s.bx, y: s.by + 11 } : { x: s.bx, y: s.by - 15 });
@@ -835,7 +967,7 @@ const hand = handAt(s);
     const sizeAt = zoom => { const n = SIZES.findIndex(([z]) => zoom < z); if (n <= 0) return SIZES[n < 0 ? SIZES.length - 1 : 0][1]; const [a, from] = SIZES[n - 1], [b, to] = SIZES[n]; return from + (to - from) * (zoom - a) / (b - a); };
     // A small theater is drawn smaller than a multiplex.
     const modelSize = row => (row.index === selected ? Math.max(36, sizeAt(view.zoom) * 1.3) : sizeAt(view.zoom)) * (row.cinema[6] === 'mini' || row.cinema[6] === 'other' ? 0.8 : 1);
-    const inOrder = list => [...list].sort((a, b) => (a.row.index === selected) - (b.row.index === selected) || !!a.row.cinema[4].length - !!b.row.cinema[4].length || a.by - b.by);
+    const inOrder = list => [...list].sort((a, b) => (a.row.index === selected) - (b.row.index === selected) || !!a.row.cinema[4].length - !!b.row.cinema[4].length || southward(a, b));
     /* From afar every theater is a dot in the colour of its chain: tens of thousands of them, so their places lie in plain arrays by colour
        and are put on the screen without any object in between. Japan, where the formats are known, turns into models earlier. */
     const MODELS = { home: 3.4, world: 5.3 };
@@ -901,8 +1033,8 @@ const hand = handAt(s);
       if (!here) return;
       const v = arrow(here.lat, here.lng), face = view.eye.facing(v);
       if (face < 0.2) return;
-      const [x, y] = view.eye.project(v, face), disc = (size, fill) => { pen.fillStyle = fill; pen.beginPath(); pen.arc(view.c.x + x, view.c.y + y, size, 0, 7); pen.fill(); };
-      disc(16, 'rgba(10,132,255,.22)'); disc(9, '#fff'); disc(6.5, '#0a84ff');
+      const [x, y] = view.eye.project(v, face), spot = stamp('here', 34, 34, sharp(), p => { for (const [size, fill] of [[16, 'rgba(10,132,255,.22)'], [9, '#fff'], [6.5, '#0a84ff']]) { p.fillStyle = fill; p.beginPath(); p.arc(17, 17, size, 0, 7); p.fill(); } });
+      pen.globalAlpha = 1; pen.drawImage(spot, view.c.x + x - 17, view.c.y + y - 17, 34, 34);
     }
     const kmTo = row => angle(here.lng, here.lat, row.place[3], row.place[2]) * 111.195;
     const farText = km => (km < 1 ? `${Math.max(10, Math.round(km * 100) * 10)}m` : km < 20 ? `${km.toFixed(1)}km` : `${Math.round(km)}km`);
@@ -983,14 +1115,14 @@ const hand = handAt(s);
       // A poster that rises on the way does not push away a name that is being read.
       const spoken = !loose || lots || turning ? [] : [...now.list.filter(s => calls(s.row.index)).map(s => boxOf({ ...labelAt(s), half: wideName(s) })),
         ...[...landNames].filter(([, l]) => l.up).map(([land, l]) => { const [x, y] = now.eye.project(l.v, now.eye.facing(l.v)); return boxOf({ x: now.c.x + x, y: now.c.y + y, half: widthOf(landName(land)) }); })];
-      const able = now.list.filter(s => !s.country && (holds(s.row.index) && s.bx > -20 && s.bx < now.w + 20 && s.by > 0 && s.by < floor + 60 || s.by > 60 && s.bx > 12 && s.bx < now.w - 12 && s.by < floor - (s.row.index === selected ? 0 : 30) && s.row.count >= least && (s.row.index === selected || state.film !== null || room-- > 0)) && coversOf(s.row).length), considered = new Set(able.map(s => s.row.index));
+      const able = now.list.filter(s => !s.country && (holds(s.row.index) && s.bx > -80 && s.bx < now.w + 80 && s.by > -50 && s.by < floor + 95 || s.by > 60 && s.bx > 12 && s.bx < now.w - 12 && s.by < floor - (s.row.index === selected ? 0 : 30) && s.row.count >= least && (s.row.index === selected || state.film !== null || room-- > 0)) && coversOf(s.row).length), considered = new Set(able.map(s => s.row.index));
       for (const index of [...hands.keys()]) if (!considered.has(index)) hands.delete(index);
-      for (const s of able) if (s.row.count > 1 || s.row.index === selected) deal(s.row);
+      for (const s of able) if (!lots || s.row.index === selected) deal(s.row);
       const board = front(able.map(s => { if (lots) { const { w, h } = signSize(s); return { ...s, box: [s.bx - w * 0.34, s.by - POLE - h * 0.72, s.bx + w * 0.34, s.by - POLE] }; } const b = signAt({ ...s, half: wideName(s) }).box; return { ...s, box: [b[0] - 8, b[1] - 6, b[2] + 8, b[3] + 6] }; }));
       // A poster stands whole on the screen and on the face of the globe, never out in space.
       const taken = new Set(), once1 = s => { if (lots || !isAbroad(now.zoom) || s.row.index === selected) return true; const land = landOf(s.row); if (land >= 0 && taken.has(land)) return false; taken.add(land); return true; };
       // A town that already shows its posters keeps them unless a much fuller one needs the room: otherwise every small move dealt anew.
-      const weight = new Map(board.map(x => [x, (x.row.rank ?? x.row.count) * (turning ? Math.max(0.05, 1 - x.away / now.g.reach) ** 2 * (signs.has(x.row.index) ? 4 : 1) : x.row.rank && !holds(x.row.index) ? 1 : holds(x.row.index) || Math.abs((signs.get(x.row.index)?.from ?? 99) - now.zoom) < 0.7 ? 1e6 : signs.has(x.row.index) ? 3 : 1)]));
+      const weight = new Map(board.map(x => [x, (x.row.rank ?? x.row.count) * (turning ? Math.max(0.05, 1 - x.away / now.g.reach) ** 2 * (signs.has(x.row.index) ? 4 : 1) : x.row.rank && !holds(x.row.index) ? 1 : holds(x.row.index) || lots && now.zoom >= (signs.get(x.row.index)?.from ?? 99) || Math.abs((signs.get(x.row.index)?.from ?? 99) - now.zoom) < 0.7 ? 1e6 : signs.has(x.row.index) ? 3 : 1)]));
       const disc = now.g.edge, onDisc = s => { const { w, h } = signSize(s), x = Math.abs(s.bx - now.c.x) + w * 0.3, top = now.c.y - s.by + POLE + h * 0.8; return top <= 0 || Math.hypot(x, top) < disc; };
       const whole = board.sort((x, y) => (y.row.index === selected) - (x.row.index === selected) || weight.get(y) - weight.get(x)).filter(s => s.row.index === selected || state.film !== null || (holds(s.row.index) ? s.away < now.g.reach * (lots ? 0.95 : turning ? 0.72 : 0.86) : s.box[0] > (loose ? 6 : -4) && s.box[2] < now.w + (loose ? -6 : 4) && s.away < now.g.reach * (lots ? (loose ? 0.84 : 0.9) : turning ? 0.66 : loose ? 0.62 : 0.72)))
         .filter(s => !lots || s.row.index === selected || onDisc(s)).filter(once1);
@@ -1001,6 +1133,7 @@ const hand = handAt(s);
         used.add(path);
         if (old?.path !== path) { print(path); signs.set(row.index, { path, from: old?.from ?? now.zoom }); }
       }
+      if (lots) fanOut(raised, now, [controls, era, foot]);
       // Countries are named once the view is close enough to tell them apart, small towns only once there is room for them.
       abroad = [];
       if (isAbroad(now.zoom)) {
@@ -1015,13 +1148,13 @@ const hand = handAt(s);
         });
         abroad = settle(free, s => s.held, wide.matches ? 16 : 7, raised.map(s => s.box), [controls, era, foot], 7);
       }
-      const rest = isAbroad(now.zoom) ? [] : front(now.list.filter(s => up.has(s.row.index) === lots && (!s.row.cinema || view && (platesOf(s.row).length || view.zoom > 8 || s.row.index === selected)) && (calls(s.row.index) && (now.zoom > 4 || s.away < 62) || labelAt(s).y < floor - 12 && (now.zoom > 4 || s.away < 55 || s.row.index === selected) && (s.row.index === selected || onNow() || state.film !== null || state.kind !== 'all' || (s.country ? now.zoom > 3.2 : s.row.count >= (now.zoom < 4.5 ? 40 : now.zoom < 6.5 ? 5 : 1))))).flatMap(s => { const half = wideName(s) + 6, at = { ...labelAt(s), half, row: s.row }; return s.row.cinema ? cinemaParts(s, half, at) : [at]; }).sort((a, b) => (b.row.index === selected) - (a.row.index === selected) || !!b.bubble - !!a.bubble).filter(s => s.row.index === selected || calls(s.row.index) || s.x - s.half > (loose ? 16 : -4) && s.x + s.half < now.w + (loose ? -16 : 4)));
+      const rest = isAbroad(now.zoom) ? [] : front(now.list.filter(s => up.has(s.row.index) === lots && (!s.row.cinema || view && (platesOf(s.row).length || view.zoom > 8 || s.row.index === selected)) && (calls(s.row.index) && (now.zoom > 4 || s.away < 62) || labelAt(s).y < floor - 12 && (now.zoom > 4 || s.away < 55 || s.row.index === selected) && (s.row.index === selected || lots || state.film !== null || state.kind !== 'all' || (s.country ? now.zoom > 3.2 : s.row.count >= (now.zoom < 4.5 ? 40 : now.zoom < 6.5 ? 5 : 1))))).flatMap(s => { const half = strewn ? wideName(s) - 7 : wideName(s) + 6, at = { ...labelAt(s), half, row: s.row }; return s.row.cinema ? cinemaParts(s, half, at) : [at]; }).sort((a, b) => (b.row.index === selected) - (a.row.index === selected) || !!b.bubble - !!a.bubble).filter(s => s.row.index === selected || calls(s.row.index) || s.x - s.half > (loose ? 16 : -4) && s.x + s.half < now.w + (loose ? -16 : 4)));
       /* Bubbles may cover each other in part: only the middle of each has to stay free, so that what it says can still be read. Names keep clear. */
       const core = s => { const [l, t, r, b] = s.box; return { ...s, whole: s.box, box: [l + (r - l) * 0.36, t + (b - t) * 0.16, r - (r - l) * 0.36, t + (b - t) * 0.42] }; };
       const bubbles = settle(rest.filter(s => s.bubble).map(core), s => calls(s.row.index), wide.matches ? 260 : 140, [], [], 1);
 const models1 = railed ? now.list.filter(s => s.row.cinema).map(s => { const [broad, tall] = modelBox(s.row); return [s.bx - broad / 2, s.by - tall * 0.9, s.bx + broad / 2, s.by]; }) : [];
       const terminals = stopsIn(now, [controls, era, foot, ...bubbles.map(s => s.plate)], true, models1);
-      const fitting = [...bubbles, ...settle(rest.filter(s => !s.bubble), s => calls(s.row.index), onNow() ? 80 : strewn ? (wide.matches ? 40 : 18) : onCinemas() ? (wide.matches ? 80 : 44) : wide.matches ? 12 : now.zoom > WITHIN ? 9 : 4, [...raised.map(s => s.box), ...bubbles.map(s => s.whole), ...terminals.map(t => t.box)], [controls, era, foot], 7)];
+      const fitting = [...bubbles, ...settle(rest.filter(s => !s.bubble), s => calls(s.row.index), onNow() ? 80 : strewn ? (wide.matches ? 90 : 48) : onCinemas() ? (wide.matches ? 80 : 44) : wide.matches ? 12 : now.zoom > WITHIN ? 9 : 4, [...strewn ? [] : raised.map(s => s.box), ...bubbles.map(s => s.whole), ...terminals.map(t => t.box)], [controls, era, foot], strewn ? 1 : 7)];
       named = new Set([...up, ...fitting.map(s => s.row.index)]); titled = new Set(fitting.filter(s => s.title).map(s => s.row.index));
       // Names of countries go under their posters where there is room; a poster answers to a touch and to the keyboard without one, too.
       if (lots) named = new Set(fitting.map(s => s.row.index));
@@ -1640,7 +1773,7 @@ if (english) $('#mapList').textContent = 'Films';
     const listOnlyAgain = () => { $('#sheetClose').removeEventListener('click', listOnlyAgain); listOnly(); };
 
     /* The strip will take this much of the foot of the screen, so the globe stands in its final place from the first frame. */
-    const footing = () => Math.round(Math.min(116, Math.max(100, (root.innerWidth - 48) / 3.25)) * 1.5 + 200);
+    const footing = () => Math.round(Math.min(100, Math.max(92, (root.innerWidth - 48) / 3.75)) * 1.5 + 200);
     async function raise() {
       lib = await import(at('js/vendor/maplibre/maplibre-gl.mjs?v=6.23.1'));
       // One helper is plenty: only borders need it.
@@ -1675,11 +1808,12 @@ if (english) $('#mapList').textContent = 'Films';
       if (!spinning || !map) return;
       if (!$('#mapSheet').hidden) { spin(false); return; }
       root.requestAnimationFrame(turnOn);
-      /* A late frame is not made up for with a leap, which looks like being dragged along: the step follows the usual length of a frame. */
+      /* The clock of a phone wavers by a millisecond or two: steps go by whole frames of the screen, and a frame left out counts as one. */
       const taken = Math.min(160, Math.max(0, now - turned)); turned = now;
-      beat += (Math.min(taken, beat * 1.5 + 2) - beat) * 0.12; const step = pace ? beat : taken;
+      if (taken > 4) beat += (Math.min(taken, beat * 1.3) - beat) * (taken < beat ? 0.2 : 0.04); const step = pace ? beat * Math.max(1, Math.min(4, Math.round(taken / beat))) : taken;
       // A glide of the map's own (a swipe running out, a double tap, a flight) ends first.
       if (held || map.dragPan.isActive() && !map.touchZoomRotate.isActive() || map._camera?.isMoving?.()) { pace = 0; return; }
+      if (pace) keepUp(taken);
       pace += (paceNow() - pace) * Math.min(1, step / 220);
       moving = true;
       const c = map.getCenter(); map.jumpTo({ center: [c.lng - pace * step / 1000, c.lat] }, DRIFT);
@@ -1688,7 +1822,15 @@ if (english) $('#mapList').textContent = 'Films';
       if (now - looked1 > 1500) { looked1 = now; if (onCinemas()) { explain(); browseNames(); } refine(); }
     }
     /* A moving picture needs fewer dots than a resting one: a phone with three to the point draws less than half of them while the globe turns. */
-    const MOVING = 2;
+    let MOVING = 2.5, late = 0, seenFrames = 0;
+    /* Where that is still too much, every third frame or more comes late: then with fewer dots for the rest of the visit. */
+    function keepUp(taken) {
+      if (MOVING <= 2) return;
+      seenFrames++; if (taken > beat * 1.5) late++; // a phone that saves power shows half the frames, evenly: that is not being late
+      if (seenFrames < 45) return;
+      if (late > 15) { MOVING = 2; lighter(true); }
+      seenFrames = late = 0;
+    }
     function lighter(on) {
       coarse = on && sharp() > MOVING ? MOVING : 0;
       map.setPixelRatio(dots());
@@ -1697,9 +1839,10 @@ if (english) $('#mapList').textContent = 'Films';
       if (on === spinning) return;
       spinning = on;
       const button = $('#mapSpin'); button.setAttribute('aria-pressed', String(on)); button.querySelector('span').textContent = T(on ? '止める' : '自動で回す');
+      button.querySelector('path').setAttribute('d', on ? 'M6.5 4v12M13.5 4v12' : 'M16.5 10a6.5 6.5 0 1 1-2-4.7M15 2v3.5h-3.5'); // two bars, as on any player
       if (!map) return;
       lighter(on);
-      if (on) { map.stop(); turned = performance.now(); pace = 0; root.requestAnimationFrame(turnOn); } else if (!map.isMoving()) map.fire('moveend');
+      if (on) { map.stop(); turned = performance.now(); pace = 0; root.requestAnimationFrame(turnOn); } else { seenFrom = ''; map.redraw(); if (!map.isMoving()) map.fire('moveend'); }
     }
     async function start() {
       say(T('読み込み中…'));
@@ -1712,7 +1855,7 @@ if (english) $('#mapList').textContent = 'Films';
       refresh();
       let last = 0;
       map.on('move', () => { const now = Date.now(); if (now - last > (spinning ? 450 : 200)) { last = now; queue(); } });
-      map.on('render', follow);
+      map.on('render', follow); map.on('webglcontextrestored', () => { gliding = undefined; });
       // The towns with a poster are the ones to be tapped next: their films (a few KB each) are fetched once the globe rests.
       let rest = 0;
       const around = () => { const c = map.getCenter(), zoom = map.getZoom(); warm([c.lng, c.lat], zoom, { edge: 0.5, most: zoom < 3 ? 12 : 20 }); if (zoom > 2) warm([c.lng, c.lat], zoom - 2); };
@@ -1737,7 +1880,7 @@ if (english) $('#mapList').textContent = 'Films';
         const plated = inOrder(spots.filter(s => s.row.cinema && named.has(s.row.index))).reverse(), inside = (b, by) => e.point.x > b[0] - by && e.point.x < b[2] + by && e.point.y > b[1] - by && e.point.y < b[3] + by;
         const plate = plated.find(s => { const bubble = bubbleOf(s.row), top = cinemaBox(s, 30)[1]; return bubble && inside([s.bx - bubble.broad / 2, top, s.bx + bubble.broad / 2, top + bubble.high], 0); }) || plated.find(s => inside(cinemaBox(s, 30), 4));
         if (plate) return () => openPlace(plate.row.index);
-        const sign = spots.filter(s => signs.has(s.row.index)).sort((a, b) => isFirst(b.row) - isFirst(a.row) || b.by - a.by).find(s => { const g = signAt(s), hand = handAt(s); const more = hand && moreOf(s, hand) ? moreAt(s, hand) : null; if (more && Math.abs(e.point.x - more.x) < more.w / 2 + 8 && Math.abs(e.point.y - more.y) < 20) return true; if (hand) return cardUnder(s, hand, e.point.x, e.point.y) !== null || Math.abs(e.point.x - s.bx) < 30 && Math.abs(e.point.y - s.by) < 24; return Math.abs(e.point.x - g.cx) < g.w / 2 + 6 && e.point.y > g.cy - g.h / 2 - 8 && e.point.y < s.by + 24; });
+        const sign = spots.filter(s => signs.has(s.row.index)).sort((a, b) => isFirst(b.row) - isFirst(a.row) || southward(b, a)).find(s => { const g = signAt(s), hand = handAt(s); const more = hand && moreOf(s, hand) ? moreAt(s, hand) : null; if (more && Math.abs(e.point.x - more.x) < more.w / 2 + 8 && Math.abs(e.point.y - more.y) < 20) return true; if (hand) return cardUnder(s, hand, e.point.x, e.point.y) !== null || Math.abs(e.point.x - s.bx) < 30 && Math.abs(e.point.y - s.by) < 24; return Math.abs(e.point.x - g.cx) < g.w / 2 + 6 && e.point.y > g.cy - g.h / 2 - 8 && e.point.y < s.by + 24; });
         if (sign) return () => openPlace(sign.row.index);
         const closest = spots.filter(p => !p.country || named.has(p.row.index)).map(p => { const n = labelAt(p); return named.has(p.row.index) && Math.abs(n.y - e.point.y) < 12 && Math.abs(n.x - e.point.x) < 40 ? { ...p, on: true } : p; }).filter(p => p.on || !p.country).map(p => p.on ? [Math.hypot((labelAt(p).x - e.point.x) / 4, labelAt(p).y - e.point.y), p.row.index] : [Math.hypot(p.bx - e.point.x, p.by - e.point.y), p.row.index]).filter(p => p[0] < 24).sort((a, b) => a[0] - b[0])[0];
         if (closest) return () => openPlace(closest[1]);

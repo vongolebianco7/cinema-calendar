@@ -33,10 +33,16 @@ def grad(top,bottom,glow):
     m=bpy.data.materials.new('g');m.use_nodes=True;t=m.node_tree;t.nodes.clear();a,e,r,x,c=(t.nodes.new(n)for n in('ShaderNodeOutputMaterial','ShaderNodeEmission','ShaderNodeValToRGB','ShaderNodeSeparateXYZ','ShaderNodeTexCoord'))
     r.color_ramp.elements[0].color=rgb(bottom);r.color_ramp.elements[1].color=rgb(top);e.inputs[1].default_value=glow
     t.links.new(c.outputs['Generated'],x.inputs[0]);t.links.new(x.outputs['Z'],r.inputs[0]);t.links.new(r.outputs[0],e.inputs[0]);t.links.new(e.outputs[0],a.inputs[0]);return m
+# 世界の系列: 日本の7つの形を別の色で使う。同じ国の中で形と色が重ならないようにする。
+WORLD={'amc':('aeon','#cc2233'),'regal':('toho','#e66a15'),'cinemark':('united','#2f62cc'),'cineplexca':('sunshine','#efb31a'),'cinepolis':('109','#2a97dd'),'cinemex':('movix','#b3218b'),
+ 'odeon':('toho','#27337d'),'vue':('united','#e66a15'),'cineworld':('movix','#cc2233'),'pathe':('sunshine','#efb31a'),'ugc':('aeon','#27337d'),'cgr':('109','#b3218b'),'kinepolis':('united','#2a97dd'),'uci':('tjoy','#7440b8'),'thespace':('aeon','#119a72'),
+ 'cineplexde':('aeon','#efb31a'),'cinestar':('sunshine','#2f62cc'),'cineplexx':('109','#cc2233'),'cinemacity':('movix','#e66a15'),'multikino':('united','#b3218b'),'helios':('sunshine','#2a97dd'),'cinesa':('united','#cc2233'),'yelmo':('toho','#7440b8'),
+ 'cgv':('toho','#cc2233'),'lotte':('sunshine','#b3218b'),'megabox':('aeon','#7440b8'),'wanda':('109','#2f62cc'),'xxi':('united','#119a72'),'gsc':('tjoy','#efb31a'),'pvr':('movix','#efb31a'),'hoyts':('united','#7440b8'),'event':('sunshine','#cc2233')}
 def build(k):
+    name=k;k,tint=WORLD.get(k,(k,None))
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    C={'toho':'#27337d','aeon':'#b3218b','109':'#cc2233','movix':'#e66a15','united':'#2a97dd','sunshine':'#efb31a','tjoy':'#119a72','plex':'#7f8894','mini':'#f1e6d0'}
-    body=M(C[k],.62);bez=M('#07080b',.3);S=grad('#ffffff','#bfe0ff',1.0);door=M('#ffb45a',.4,glow=1.6)
+    C={'toho':'#27337d','aeon':'#b3218b','109':'#cc2233','movix':'#e66a15','united':'#2a97dd','sunshine':'#efb31a','tjoy':'#119a72','plex':'#7f8894','mini':'#f1e6d0','other':'#a98a6c'}
+    body=M(tint or C[k],.62);bez=M('#07080b',.3);S=grad('#ffffff','#bfe0ff',1.0);door=M('#ffb45a',.4,glow=1.6)
     def scr(x,y,z,w,h):box(x,y,z-.07,w+.14,.05,h+.14,bez,.02);box(x,y-.03,z,w,.03,h,S,.012)
     def ent(x,y,w,h=.3):box(x,y+.01,.13,w*.8,.03,.2,door,.008)
     if k=='toho':box(0,.2,0,2.7,1.8,1.55,body,.12,);box(.68,.45,0,1.3,1.3,2.75,body,.12);scr(0,-.71,.36,2.2,.9)
@@ -48,6 +54,7 @@ def build(k):
         bpy.ops.mesh.primitive_cylinder_add(radius=1.3,depth=1.5,location=(0,.2,1.3),rotation=(math.pi/2,0,0),vertices=128);fin(bpy.context.object,body,.14);box(0,.3,0,1.9,1.2,.75,body,.1);scr(0,-.56,.86,1.85,.9)
     elif k=='tjoy':box(.15,.2,0,2.4,1.8,1.95,body,.12);box(-1.2,-.35,0,.34,.7,2.75,body,.1);scr(.2,-.71,.5,1.95,1.05)
     elif k=='plex':box(0,.2,0,3.0,1.8,1.7,body,.12);scr(-.72,-.71,.45,1.15,.85);scr(.72,-.71,.45,1.15,.85)
+    elif k=='other':box(0,.2,0,1.9,1.6,1.6,body,.12);scr(0,-.61,.5,1.35,.8)
     else:
         n=40;pts=[(-.95,0),(.95,0)]+[(math.cos(math.pi*i/n)*.95,1.35+math.sin(math.pi*i/n)*.85)for i in range(n+1)];prism(pts,-.6,1.0,body,.1);scr(0,-.61,.62,1.45,.85)
     sc=bpy.context.scene
@@ -59,6 +66,6 @@ def build(k):
     r=sc.render;r.engine='CYCLES';sc.cycles.samples=80;sc.cycles.use_denoising=True;r.resolution_x=r.resolution_y=560;r.film_transparent=True;r.image_settings.file_format='PNG';r.image_settings.color_mode='RGBA';sc.view_settings.view_transform='Standard'
     try:sc.view_settings.look='None'
     except Exception as e:print(e)
-    r.filepath=str(OUT/f'{k}.png');bpy.ops.render.render(write_still=True)
-    a=Image.open(r.filepath);a=a.crop(a.getbbox());a.thumbnail((200,200),Image.LANCZOS);a.save(OUT/f'{k}.webp',quality=90,method=6);Path(r.filepath).unlink()
-for k in sys.argv[1:] or['toho','aeon','109','movix','united','sunshine','tjoy','plex','mini']:build(k)
+    r.filepath=str(OUT/f'{name}.png');bpy.ops.render.render(write_still=True)
+    a=Image.open(r.filepath);a=a.crop(a.getbbox());a.thumbnail((200,200),Image.LANCZOS);a.save(OUT/f'{name}.webp',quality=90,method=6);Path(r.filepath).unlink()
+for k in sys.argv[1:] or['toho','aeon','109','movix','united','sunshine','tjoy','plex','mini','other',*WORLD]:build(k)

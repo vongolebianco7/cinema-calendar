@@ -594,7 +594,7 @@
     }
     const handAt = s => (s.country ? null : hands.get(s.row.index));
     /* A low town gets the full hand; near the top of a short screen the hand is smaller, so that it stays clear of the search box. */
-    const handSize = s => (wide.matches ? 1.15 : 1) * (s.row.index === selected ? Math.max(0.6, Math.min(1, (s.by - 60) / 129)) : 0.62);
+    const handSize = s => (wide.matches ? 1.15 : 1) * (s.row.index === selected ? Math.max(0.6, Math.min(1, (s.by - 60) / 129)) : wide.matches ? 0.62 : 0.5);
     const cardTurn = (hand, k) => (k - (hand.cards.length - 1) / 2) * turnOf(hand);
     function handBox(s, hand) {
       const z = handSize(s), far = (hand.cards.length - 1) / 2 * turnOf(hand), side = (CARD.reach + CARD.h) * Math.sin(far) + CARD.w / 2 * Math.cos(far);
@@ -641,7 +641,7 @@
       const before = pen.globalAlpha; pen.globalAlpha = before * late; pen.drawImage(pill, at.x - at.w / 2, at.y - at.h / 2, at.w, at.h); pen.globalAlpha = before;
     }
     /* Of the countries as many as possible are to be seen at once: small posters from afar, larger ones as one comes nearer. */
-    const nowSize = (zoom = map.getZoom()) => { const near = between(zoom, 1.6, 4.4); return wide.matches ? 25 + 17 * near : 17 + 15 * near; };
+    const nowSize = (zoom = map.getZoom()) => { const near = between(zoom, 1.6, 4.4); return wide.matches ? 25 + 17 * near : 14 + 12 * near; };
     /* 舞台 as well: many small posters that may overlap a little. Coming nearer never takes one away, see fanOut(). */
     const many = () => onNow() || state.layer === 'set' && state.film === null;
     /* Each of them opens into a hand where it stands once its own middle and that of every
@@ -661,7 +661,7 @@
         else { taken.set(s, box); s.box = [box[0], box[1], box[2], s.by - 2]; }
       }
     }
-    const signSize = s => { const w = Math.round((many() ? nowSize() + (onNow() ? 4 : 6) : (wide.matches ? 38 : 30) + 6 * Math.min(1, Math.log10(s.row.count + 1) / 3)) * (s.row.index === selected ? 1.2 : 1)); return { w, h: Math.round(w * 1.5) }; };
+    const signSize = s => { const w = Math.round((many() ? nowSize() + (wide.matches ? (onNow() ? 4 : 6) : 4) : (wide.matches ? 38 : 30) + 6 * Math.min(1, Math.log10(s.row.count + 1) / 3)) * (s.row.index === selected ? 1.2 : 1)); return { w, h: Math.round(w * 1.5) }; };
     function signAt(s) {
       const { w, h } = signSize(s), half = Math.max(w / 2 + 4, s.half || 0);
 const hand = handAt(s);
@@ -727,7 +727,7 @@ const hand = handAt(s);
     function paintSign(pen, s, sign) {
       const size = signSize(s), image = print(sign.path), on = s.row.index === selected, own = isFirst(s.row) || gold.has(s.row.index), edge = 14;
       // While one comes nearer the posters grow: in the map one picture serves every size, painted anew for each they made the zoom stumble.
-      const w = inMap() && many() && !on ? (wide.matches ? 48 : 38) : size.w, h = Math.round(w * 1.5), k = size.w / w;
+      const w = inMap() && many() && !on ? (wide.matches ? 48 : 30) : size.w, h = Math.round(w * 1.5), k = size.w / w;
       const card = stamp(`sign|${sign.path}|${w}|${on ? 1 : 0}|${own ? 1 : 0}|${image.ready ? 1 : 0}`, w + edge * 2, h + POLE + edge * 2, sharp(), p => {
         const dots = sharp(), shape = (grow, r) => { p.beginPath(); if (p.roundRect) p.roundRect(edge - grow, edge - grow, w + grow * 2, h + grow * 2, r); else p.rect(edge - grow, edge - grow, w + grow * 2, h + grow * 2); };
         // No frame: only the chosen town gets a thin white edge, and one's own places a gold one.
@@ -1773,7 +1773,7 @@ if (english) $('#mapList').textContent = 'Films';
     const listOnlyAgain = () => { $('#sheetClose').removeEventListener('click', listOnlyAgain); listOnly(); };
 
     /* The strip will take this much of the foot of the screen, so the globe stands in its final place from the first frame. */
-    const footing = () => Math.round(Math.min(116, Math.max(100, (root.innerWidth - 48) / 3.25)) * 1.5 + 200);
+    const footing = () => Math.round(Math.min(100, Math.max(92, (root.innerWidth - 48) / 3.75)) * 1.5 + 200);
     async function raise() {
       lib = await import(at('js/vendor/maplibre/maplibre-gl.mjs?v=6.23.1'));
       // One helper is plenty: only borders need it.

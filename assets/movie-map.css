@@ -305,3 +305,20 @@ html body .mapKey:not(#_),.mapLegend{top:calc(56px + var(--head))}
 /* 駅と路線: on the pale ground the credits are dark. */
 .onRails .mapSource,.onRails .cinemaSource,html body .onRails .mapSource a:not(#_),html body .onRails .cinemaSource a:not(#_){color:#14181f!important;text-shadow:0 0 3px #fff,0 0 3px #fff}
 .railSource{display:none}.onRails .railSource{display:inline}
+/* On a phone the globe comes first: smaller controls, each of which still answers to a finger next to it. */
+@media(max-width:899px){
+html body .mapHead .mapLayers button:not(#_){min-height:36px;font-size:13px}
+.mapHead{height:68px;border-radius:20px}
+.mapMain{--head:76px}
+.mapHead .layerNote{font-size:12px}
+html body .mapKinds button:not(#_){min-height:36px;padding:0 8px;font-size:12px}
+html body .mapEra>button:not(#_){min-height:36px;padding:0 12px;font-size:12px}
+html body .mapList:not(#_),html body .mapSpin:not(#_),html body .mapNear:not(#_){min-height:36px;font-size:12px}
+html body .mapList:not(#_),html body .mapSpin:not(#_){padding:0 12px}
+.mapEra>button::after,.mapKinds button::after,.mapList::after,.mapSpin::after,.mapNear::after{content:"";position:absolute;inset:-8px 0}
+.mapTop:not(:has(.mapFind input:focus)):not(:has(.mapClear:not([hidden]))) .mapFind{width:36px}
+html body .mapFind input:placeholder-shown:not(:focus):not(#_){height:36px;background-size:18px!important;background-position:8px 8px!important}
+html body .sheetTitle h2:not(#_){font-size:15px!important}
+.sheetTitle p{font-size:12px}
+.mapFilm{flex-basis:clamp(92px,calc((100vw - 48px)/3.75),100px)}
+}

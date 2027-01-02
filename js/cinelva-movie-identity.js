@@ -69,6 +69,22 @@
     const releaseText = release ? "日本公開日 " + formatMovieDate(release) : "";
     return [Number.isFinite(runtime) && runtime > 0 ? `${runtime}分` : "", releaseText].filter(Boolean).join(" · ");
   }
+  // Scores on other review sites may not be copied here, so the detail screens link to them instead.
+  // Letterboxd accepts TMDB ids. Rotten Tomatoes is an English search: only for foreign films with a Latin-script original title.
+  const reviewLink = (label, href) => `<a target="_blank" rel="noopener noreferrer" href="${href}">${label} ↗</a>`;
+  function letterboxdLink(m, tmdbId) {
+    const key = positive(tmdbId);
+    return key ? reviewLink("Letterboxd", "https://letterboxd.com/tmdb/" + key + "/") : "";
+  }
+  function rottenTomatoesLink(m) {
+    const original = String(m?.original_title || m?.originalTitle || "").trim();
+    const countries = (m?.countries || m?.production_countries || m?.origin_country || []);
+    const names = (Array.isArray(countries) ? countries : [countries]).map((c) => String(c?.iso_3166_1 || c?.name || c || "")).filter(Boolean);
+    const language = String(m?.original_language || "").toLowerCase();
+    const foreign = language ? language !== "ja" : names.length ? names.some((c) => !/^(?:jp|japan|日本)$/i.test(c)) : original !== String(m?.title || "").trim();
+    return foreign && /\p{Script=Latin}/u.test(original) && !/(?!\p{Script=Latin})\p{L}/u.test(original)
+      ? reviewLink("Rotten Tomatoes", "https://www.rottentomatoes.com/search?search=" + encodeURIComponent(original).replace(/'/g, "%27")) : "";
+  }
   const positive = (v) =>
     Number.isSafeInteger(Number(v)) && Number(v) > 0 ? Number(v) : 0;
   function id(m) {
@@ -686,6 +702,8 @@
     id,
     year,
     movieMetadata,
+    letterboxdLink,
+    rottenTomatoesLink,
     movieReleaseDate,
     formatMovieDate,
     eventDateLabel,

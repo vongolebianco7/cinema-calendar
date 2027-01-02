@@ -125,6 +125,7 @@
   }
   /* Filmarks is in Japanese only: point to the same film on Letterboxd, which accepts TMDB ids. Cinema searches keep Filmarks: Letterboxd does not list Japanese cinemas. */
   function toLetterboxd(el) {
+    if (el.closest('.detailExtLinks')?.querySelector('a[href*="letterboxd.com"]')) { el.style.setProperty('display', 'none', 'important'); return; }
     let box = el.parentElement, tmdb = null; for (let i = 0; i < 3 && box && !tmdb; i++, box = box.parentElement) tmdb = box.querySelector('a[href*="themoviedb.org/movie/"]');
     const id = /\/movie\/(\d+)/.exec(tmdb?.getAttribute('href') || '')?.[1]; if (!id) return;
     el.setAttribute('href', 'https://letterboxd.com/tmdb/' + id + '/');

@@ -113,6 +113,38 @@
       "commercial_use_note": "Link only."
     },
     {
+      "id": "letterboxd",
+      "name": "Letterboxd",
+      "mode": "link_only",
+      "purpose": [
+        "outbound_link"
+      ],
+      "basis": "No licensed data API or explicit permission held by CINEMA DAYS (checked 2027-01-02).",
+      "requirements": [
+        "No scraping",
+        "No ratings/reviews/rankings storage",
+        "Normal outbound text links only, no logos"
+      ],
+      "commercial_use": "not_applicable",
+      "commercial_use_note": "Link only."
+    },
+    {
+      "id": "rotten_tomatoes",
+      "name": "Rotten Tomatoes",
+      "mode": "link_only",
+      "purpose": [
+        "outbound_link"
+      ],
+      "basis": "No licensed data API or explicit permission held by CINEMA DAYS (checked 2027-01-02).",
+      "requirements": [
+        "No scraping",
+        "No ratings/reviews/rankings storage",
+        "Normal outbound text links only, no logos"
+      ],
+      "commercial_use": "not_applicable",
+      "commercial_use_note": "Link only."
+    },
+    {
       "id": "109cinemas",
       "name": "109 Cinemas",
       "mode": "disabled",

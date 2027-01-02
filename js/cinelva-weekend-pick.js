@@ -87,16 +87,10 @@
   const r=item.reasons[0];
   if(r){
    const seen=`「${r.title}」を★${r.rating}にしたあなたに`;
-   if(r.kind==='director')return `${seen}。同じ${r.label}監督`;
    if(r.kind==='theme')return `${seen}。題材が近い作品`;
-   if(r.kind==='cast')return `${seen}。${r.label}が出演`;
    return r.title?seen:'高く評価した作品の関連作';
   }
-  const m=item.movie,s=Number(m.score);
-  if(m.work&&m.director&&Number(m.record)>=7)return `『${m.work}』の${m.director}監督`;
-  if(s>=7.5&&Number(m.votes)>=20&&Number(m.votes)<300)return `観た人の評価が高い作品・${s.toFixed(1)}`;
-  if(s>0&&Number(m.votes)>=30)return `話題作・評価 ${s.toFixed(1)}`;
-  return 'いま上映中';
+  return '';
  }
  async function loadJson(name){
   // One download per file per page when the shared loader is present (read-only use below).
@@ -140,7 +134,9 @@
 @media (prefers-reduced-motion:reduce){#weekendPick .wpHero,#weekendPick .wpItem{animation:none}#weekendPick::before{transition:none}}`;
  function href(m){return 'search.html?'+new URLSearchParams({id:idOf(m),search:m.title});}
  function posterOf(m){return root.CinelvaMovieIdentity?.posterFor?.(m)||m.poster||'';}
- function metaOf(m){return [m.year||'',Number(m.runtime)>0?`${Number(m.runtime)}分`:''].filter(Boolean).join('・');}
+ /* The same five-point figure as the film cards on this page. */
+ function ratingOf(m){const s=Number(m.score);return s>0&&Number(m.votes)>0?`評価 ${(s/2).toFixed(1)}`:'';}
+ function metaOf(m){return [m.year||'',Number(m.runtime)>0?`${Number(m.runtime)}分`:'',ratingOf(m)].filter(Boolean).join('・');}
  function render(section,state){
   const doc=section.ownerDocument;
   section.replaceChildren();
@@ -156,7 +152,7 @@
   const a=el(doc,'a','wpHeroTitle',fm.title);a.href=href(fm);
   info.append(el(doc,'span','wpBadge','いちばんのおすすめ'),a);
   const hm=metaOf(fm);if(hm)info.append(el(doc,'div','wpMeta',hm));
-  info.append(el(doc,'p','wpWhy',reasonText(first,res.personal)));
+  const why=reasonText(first);if(why)info.append(el(doc,'p','wpWhy',why));
   const go=el(doc,'a','wpGo','詳しく見る →');go.href=href(fm);info.append(go);
   hero.append(img,info);section.append(hero);
   if(rest.length){
@@ -165,7 +161,7 @@
     const m=item.movie,li=el(doc,'li','wpItem'),box=el(doc,'div');
     const p=el(doc,'img','wpPoster');p.alt='';p.loading='lazy';p.decoding='async';p.width=56;p.height=84;const u=posterOf(m);if(u)p.src=u;
     const t=el(doc,'a','wpTitle',m.title);t.href=href(m);
-    box.append(t);const mm=metaOf(m);if(mm)box.append(el(doc,'div','wpMeta',mm));box.append(el(doc,'div','wpWhy',reasonText(item,res.personal)));
+    box.append(t);const mm=metaOf(m);if(mm)box.append(el(doc,'div','wpMeta',mm));const why=reasonText(item);if(why)box.append(el(doc,'div','wpWhy',why));
     const chev=el(doc,'span','wpChev','›');chev.setAttribute('aria-hidden','true');
     li.append(p,box,chev);ul.append(li);
    }
@@ -193,5 +189,5 @@
   if(!state.movies.length){section.hidden=true;return;}
   update(section,state);
  }
- return {tasteProfile,pick,worth,commonKeywords,reasonText,mount,loadCandidates};
+ return {tasteProfile,pick,worth,commonKeywords,reasonText,metaOf,mount,loadCandidates};
 });

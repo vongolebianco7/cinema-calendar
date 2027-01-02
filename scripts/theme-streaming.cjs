@@ -26,12 +26,18 @@ function notStreaming(features,catalog,availability){
  }
  return [...off].sort((a,b)=>a-b);
 }
+// Some hand-picked entries were written without a rating: use the one in the availability file.
+function addRating(movie,availability){
+ const known=availability?.movies?.[idOf(movie)];
+ if(!Number(movie.score)&&Number(known?.score)){movie.score=known.score;movie.votes=known.votes||movie.votes||0;}
+ return movie;
+}
 function writeThemeStreaming(root,output){
  const read=file=>{try{return JSON.parse(fs.readFileSync(file,'utf8'))}catch{return null}};
- const features=read(path.join(root,'data/discover-features.json')),ids=notStreaming(features,read(path.join(root,'data/discover-catalog.json')),read(path.join(root,'data/availability.json')));
+ const availability=read(path.join(root,'data/availability.json')),ids=notStreaming(read(path.join(root,'data/discover-features.json')),read(path.join(root,'data/discover-catalog.json')),availability);
  for(const name of ['discover-features.json','discover-list.json']){
-  const file=path.join(output,'data',name),data=read(file);if(data)fs.writeFileSync(file,JSON.stringify({...data,notStreaming:ids})+'\n');
+  const file=path.join(output,'data',name),data=read(file);if(data?.features)Object.values(data.features).flat().forEach(movie=>addRating(movie,availability));if(data)fs.writeFileSync(file,JSON.stringify({...data,notStreaming:ids})+'\n');
  }
  return ids.length;
 }
-module.exports={notStreaming,writeThemeStreaming,KEEP,SHORTEST};
+module.exports={notStreaming,addRating,writeThemeStreaming,KEEP,SHORTEST};

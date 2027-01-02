@@ -30,9 +30,9 @@ from adult_films import ALONE, LITTLE_KNOWN, adult_films
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'data/world-now.json'
 # A number one counts for this many days; a film is in cinemas for that many after its release.
-FRESH, SHOWN, MOST = 24, 60, 30
+FRESH, SHOWN, MOST = 24, 90, 30
 # With fewer films than this TMDB knows too little of a country: its big film is then often missing and a chance one would stand there.
-LEAST = 8
+LEAST = 1
 # Lists of other Wikipedias, asked after the English ones and only for the weeks those leave open. A weekend list comes before that of a whole week.
 OTHERS = [('zh', '{}年中国内地一周电影票房冠军列表', 'CN'), ('zh', '{}年中國內地一周電影票房冠軍列表', 'CN'), ('zh', '{}年香港週末電影票房冠軍列表', 'HK'), ('zh', '{}年香港一週電影票房冠軍列表', 'HK'),
           ('zh', '{}年台灣週末電影票房冠軍列表', 'TW'), ('zh', '{}年台北週末電影票房冠軍列表', 'TW'), ('zh', '{}年韓國週末電影票房冠軍列表', 'KR'), ('fr', 'Box-office France {}', 'FR'),
@@ -356,6 +356,8 @@ def main():
     for place in places:
         place[4], place[6] = place_of[place[4]], [place_of[film] for film in place[6]]
     known = [place for place in places if place[5]]
+    print('few', [(place[1], len(place[6]), [(rows[used[n]][1], round(popular[used[n]])) for n in place[6][:3]]) for place in places if len(place[6]) < 8])
+    print('none', [row[1] for code, row in lands.items() if row[1] not in {place[0] for place in places}])
     if len(places) < 50 or len(known) < 5:
         raise SystemExit(f'only {len(places)} countries, {len(known)} with a number one: the old file stays')
     OUT.write_text(json.dumps({'generated_at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'source': 'TMDB; Wikipedia (CC BY-SA 4.0)', 'films': [rows[film] for film in used], 'places': places},

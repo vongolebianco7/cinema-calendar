@@ -146,25 +146,25 @@ test('the ground is the world and, close up, one layer of finer pictures over it
 test('the globe that turns by itself is drawn in the frame it moves in, in even steps',()=>{
  const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../js/cinelva-movie-map.js'),'utf8'),turn=src.slice(src.indexOf('function turnOn('),src.indexOf('function spin('));
  assert.match(turn,/map\.jumpTo\([^\n]*DRIFT\);[\s\S]{0,300}map\.redraw\(\)/); // otherwise it moves in every second frame only
- assert.match(turn,/step = pace \? beat : taken/);
+ assert.match(turn,/step = pace \? beat \* Math\.max\(1, Math\.min\(4, Math\.round\(taken \/ beat\)\)\) : taken/,'by whole frames of the screen');
 });
 
 test('posters move as smoothly as the globe that turns by itself, and stand on whole pixels otherwise',()=>{
  const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../js/cinelva-movie-map.js'),'utf8'),line=src.match(/const crisp = v => .*;/)[0];
- const at=spinning=>new Function('spinning','sharp',line+'return crisp')(spinning,()=>3);
+ const at=spinning=>new Function('spinning','sharp','moving','inMap',line+'return crisp')(spinning,()=>3,false,()=>true);
  assert.equal(at(true)(10.2),10.2);assert.equal(at(false)(10.2),31/3);
 });
 
 test('while the globe turns by itself Safari must not move posters to whole pixels',()=>{
  const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../js/cinelva-movie-map.js'),'utf8');
- assert.match(src,/const glide = spinning \? glider\(\) : null, pen = glide \|\| canvas\.getContext\('2d'\);/);
+ assert.match(src,/const glide = glider\(\), pen = glide \|\| canvas\.getContext\('2d'\);/);
  // What the overlay paints with has to be known to both pens.
  const overlay=src.slice(src.indexOf('function paintStops('),src.indexOf('function stars('))+src.slice(src.indexOf('function paintHand('),src.indexOf('function signAt('))+src.slice(src.indexOf('function paintGlow('),src.indexOf('const daylight'))+src.slice(src.indexOf('function paintSwarm('),src.indexOf('function buttonFor('));
  const own=src.slice(src.indexOf('function turningPen('),src.indexOf('function boot('));
  for(const [,verb] of overlay.matchAll(/\bpen\.(\w+)\(/g))assert.ok(own.includes(verb+'('),verb);
  assert.ok(!/a\.by - b\.by/.test(src),'overlapping posters keep their order');
  assert.match(src,/turningPen\(map\.getCanvas\(\)\.getContext\('webgl2'\)\)/,'in the picture of the map, not in one more screenful');
- assert.match(src,/if \(spinning\) map\.redraw\(\); else paint\(\);/,'posters go into the map only right after it was drawn');assert.match(src,/if \(spinning \|\| from !== seenFrom\)/,'and every time it was');
+ assert.match(src,/if \(inMap\(\)\) \{ map\.triggerRepaint\(\); return; \}/,'posters go into the map only right after it was drawn');assert.match(src,/if \(from !== seenFrom \|\| inMap\(\)\)/,'and every time it was');
  assert.match(src,/on \? 'M6\.5 4v12M13\.5 4v12'/,'two bars stop it');
 });
 

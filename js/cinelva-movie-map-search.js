@@ -1,4 +1,4 @@
-/* Search of the 映画の舞台マップ. It runs as a worker, so reading and comparing 80,000 titles never holds up the globe.
+/* Search of the 映画の地球儀. It runs as a worker, so reading and comparing 80,000 titles never holds up the globe.
    Only titles and years are read, the best-known films first; answers appear while the rest is still arriving. */
 (function (root, factory) {
   const api = factory();

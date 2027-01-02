@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-02T03:14:39.332Z",
+  "generated_at": "2027-01-02T03:15:48.782Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -40,7 +40,7 @@
       "status": "automated",
       "source": "Wikipedia (en, zh, fr, ru) lists of number-one films (CC BY-SA 4.0); TMDB",
       "source_url": "https://en.wikipedia.org/wiki/Lists_of_box_office_number-one_films",
-      "source_observed_at": "2027-01-02T01:05:51.000Z",
+      "source_observed_at": "2027-01-02T03:15:47.000Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/build-world-now.yml",

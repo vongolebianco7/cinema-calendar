@@ -509,7 +509,7 @@
     const POLE = 6;
     /* Close up a town holds the posters of its films like a hand of cards: best known on top at the right, films one has seen first of all.
        The chosen town has the largest hand; from afar, where there is no room, a town shows a single poster. */
-    const CARD = { w: 62, h: 93, reach: 46, grip: 8 }, CLOSE = 4.6;
+    const CARD = { w: 62, h: 93, reach: 46, grip: 8 }, CLOSE = 7.6; // nearer than that towns stand far enough apart: sooner, a few hands pushed the posters of all towns around them away
     /* A full hand spreads over the same angle whatever its size, so that a few cards do not look like a slipped pile. */
     const turnOf = hand => Math.min(13, (hand.chosen ? 60 : 44) / (hand.cards.length - 1)) * Math.PI / 180;
     const hands = new Map();
@@ -704,12 +704,26 @@ const hand = handAt(s);
       pen.restore();
     }
     const ruler = doc.createElement('canvas').getContext('2d');
-    function paintLabel(pen, text, x, y, font, colour, halo = false) {
-      const key = `text|${font}|${colour}|${text}`, tall = 22;
+    /* White names have no outline, only a soft shadow; those of countries are spaced a little, as on a printed globe. Dark names on the
+       pale map of the theaters keep their white halo. */
+    const SPACED = english ? 0.7 : 1.5;
+    function paintLabel(pen, text, x, y, font, colour, halo = false, gap = 0) {
+      const key = `text|${font}|${colour}|${gap}|${text}`, tall = 28;
       let label = stamps.get(key);
       if (!label) {
-        ruler.font = `${font} ${FONT}`; const wide1 = Math.ceil(ruler.measureText(text).width) + 8;
-        label = stamp(key, wide1, tall, sharp(), p => { p.font = `${font} ${FONT}`; p.textAlign = 'center'; p.textBaseline = 'middle'; p.lineJoin = 'round'; if (halo) { p.strokeStyle = 'rgba(255,255,255,.92)'; p.lineWidth = 3.4; } else { p.strokeStyle = 'rgba(6,16,30,.4)'; p.lineWidth = 2; p.shadowColor = 'rgba(6,16,30,.6)'; p.shadowBlur = 5 * sharp(); } p.strokeText(text, wide1 / 2, tall / 2); p.shadowColor = 'transparent'; p.fillStyle = colour; p.fillText(text, wide1 / 2, tall / 2); });
+        ruler.font = `${font} ${FONT}`; const signs1 = gap ? [...text] : [text], widths = signs1.map(c => ruler.measureText(c).width), all = widths.reduce((a, b) => a + b + gap, -gap), wide1 = Math.ceil(all) + 16;
+        label = stamp(key, wide1, tall, sharp(), p => {
+          p.font = `${font} ${FONT}`; p.textAlign = 'left'; p.textBaseline = 'middle'; p.lineJoin = 'round';
+          const write = verb => { let at = (wide1 - all) / 2; signs1.forEach((c, n) => { p[verb](c, at, tall / 2); at += widths[n] + gap; }); };
+          p.fillStyle = colour;
+          if (halo) { p.strokeStyle = 'rgba(255,255,255,.92)'; p.lineWidth = 3.4; write('strokeText'); }
+          else {
+            p.shadowOffsetY = sharp() / 2;
+            for (const [shade, blur] of [['rgba(4,12,24,.55)', 6], ['rgba(4,12,24,.75)', 1.6]]) { p.shadowColor = shade; p.shadowBlur = blur * sharp(); write('fillText'); }
+            p.shadowColor = 'transparent';
+          }
+          write('fillText');
+        });
       }
       pen.drawImage(label, crisp(x - label.w / 2), crisp(y - tall / 2), label.w, tall);
     }
@@ -829,7 +843,7 @@ const hand = handAt(s);
         if (!l.on) { landNames.delete(land); continue; }
         if (l.on < 1 || !up) restless = true;
         const face = view.eye.facing(l.v), [x, y] = view.eye.project(l.v, face);
-        if (face > 0.2) { pen.globalAlpha = l.on; paintLabel(pen, landName(land), c.x + x, c.y + y, '500 11px', 'rgba(255,255,255,.88)'); }
+        if (face > 0.2) { pen.globalAlpha = l.on; paintLabel(pen, landName(land), c.x + x, c.y + y, '500 11px', '#fff', false, SPACED); }
       }
       for (const s of onCinemas() ? inOrder(spots) : spots) {
         const a = stage.get(s.row.index);
@@ -837,8 +851,8 @@ const hand = handAt(s);
         pen.globalAlpha = a.name;
         const at = labelAt(s), name = captionOf(s.row, zoom);
         if (s.row.cinema) { paintCinema(pen, s, name, at); continue; }
-        if (s.country) { paintLabel(pen, name, at.x, at.y, '600 11px', 'rgba(255,255,255,.8)'); continue; }
-        if (signs.has(s.row.index) || a.here) paintLabel(pen, name, at.x, at.y, '600 13px', '#fff');
+        if (s.country) { paintLabel(pen, name, at.x, at.y, '500 11px', '#fff', false, SPACED); continue; }
+        if (signs.has(s.row.index) || a.here) paintLabel(pen, name, at.x, at.y, onNow() ? '500 12px' : '600 13px', '#fff', false, onNow() ? SPACED : 0);
         else paintLabel(pen, name, at.x, at.y, '500 11px', 'rgba(255,255,255,.88)');
       }
       pen.globalAlpha = 1;

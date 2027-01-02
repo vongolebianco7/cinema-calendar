@@ -17,3 +17,11 @@ test('a hit brought back months after it opened is a revival; a film going wide 
   const at = first => rowsOf({ movies: [{ id: 4, title: 'Hit', poster: '/h.jpg', cinema: '2026-12-04', first }] }, m => m.title, () => 2026)[0].service;
   assert.equal(at('2026-07-31'), 'リバイバル上映'); assert.equal(at('2026-11-20'), '劇場公開'); assert.equal(at('2026-12-04'), '劇場公開');
 });
+test('the English titles of films on the US calendar load first', () => {
+  const fs = require('node:fs'), path = require('node:path'), dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'cinelva-us-'));
+  const put = (f, names) => fs.writeFileSync(path.join(dir, f), JSON.stringify({ names })), get = f => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).names;
+  put('names.json', { 'あ': 'A' }); put('names-more.json', { 'ホリデイ': 'The Holiday', 'い': 'B' });
+  require('../scripts/build-us-data.cjs').titlesFirst(dir, ['ホリデイ', 'The Parade']);
+  assert.deepEqual([get('names.json'), get('names-more.json')], [{ 'あ': 'A', 'ホリデイ': 'The Holiday' }, { 'い': 'B' }]);
+  fs.rmSync(dir, { recursive: true });
+});

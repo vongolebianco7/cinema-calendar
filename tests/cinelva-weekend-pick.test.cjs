@@ -45,11 +45,16 @@ test('this weekend: a new film by a director with a strong record leads, one alr
  const now=Date.parse('2027-01-01T12:00:00+09:00'),base={score:7.2,votes:400,popularity:10,genres:['ドラマ'],runtime:110};
  const rows=[{...base,id:1,title:'古い',date:'2026-10-20'},{...base,id:2,title:'新作',date:'2026-12-25',director:'監督',record:7.6,work:'代表作'},{...base,id:3,title:'配信済み',date:'2026-12-25',record:7.6,streaming:1},{...base,id:4,title:'大作',date:'2026-12-18',score:6.3,popularity:900,votes:2000}];
  const r=api.pick(rows,[],{count:4,now});
- assert.equal(r.picks[0].movie.id,2);assert.equal(api.reasonText(r.picks[0]),'『代表作』の監督監督');
+ assert.equal(r.picks[0].movie.id,2);assert.equal(api.reasonText(r.picks[0]),'','no line about the director');
 });
 test('words that many films share are no reason; a rare shared theme is',()=>{
  const rows=Array.from({length:20},(_,i)=>({id:i+10,title:'x'+i,score:7,votes:100,genres:[],keywords:[1,2,100+i]}));
  rows.push({id:50,title:'近い',score:7,votes:100,genres:[],keywords:[1,2,900,901]});
  const details=new Map([['90',{id:90,keywords:[1,2,900,901]}]]),r=api.pick(rows,[{id:'90',title:'好き',rating:5}],{count:21,details});
  assert.deepEqual(r.picks.filter(p=>p.reasons.length).map(p=>p.movie.id),[50]);
+});
+test('every pick shows its rating on the five-point scale of the film cards, and never names a director or actor',()=>{
+ assert.equal(api.metaOf({year:'2026',runtime:150,score:8.2,votes:900}),'2026・150分・評価 4.1');
+ assert.equal(api.metaOf({year:'2026',runtime:150,score:0,votes:0}),'2026・150分');
+ for(const kind of ['director','cast'])assert.equal(api.reasonText({reasons:[{kind,label:'だれか',title:'X',rating:5}],movie:{}}),'「X」を★5にしたあなたに');
 });

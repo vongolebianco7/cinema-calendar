@@ -10,6 +10,21 @@ const measure=()=>[...document.querySelectorAll('body *')].filter(e=>{
   const own=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
   const a=e.closest('a');return own==='Cinelva'&&a&&a.querySelector('img');
 }).map(e=>{const s=getComputedStyle(e);return {tag:e.tagName+'.'+(typeof e.className==='string'?e.className:''),color:s.color,fill:s.webkitTextFillColor,bg:s.backgroundImage,clip:s.webkitBackgroundClip,font:s.fontFamily.split(',')[0].replace(/"/g,''),weight:s.fontWeight,size:s.fontSize,ls:s.letterSpacing}});
+// The shared stylesheet can arrive late on a busy runner, and WebKit sometimes drops a navigation. Wait for the stylesheet and
+// load the page once more if it never came; the checks below still decide, so a wordmark that is really wrong fails as before.
+const styled=()=>[...document.querySelectorAll('link[rel="stylesheet"]')].some(l=>{
+  if(!/\/assets\/theme\.css/.test(l.href)||!l.sheet)return false;try{return l.sheet.cssRules.length>0}catch{return false}
+});
+async function openStyled(page,url){
+  for(let attempt=1;attempt<=2;attempt++){
+    try{
+      await page.goto(url,{waitUntil:'domcontentloaded'});
+      await page.waitForFunction(styled,null,{timeout:10000});
+      break;
+    }catch(error){if(attempt===2)throw error;console.log('retry '+url+': '+String(error.message).split('\n')[0])}
+  }
+  await page.waitForTimeout(500);
+}
 (async()=>{
   for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     const browser=await engine.launch({headless:true});
@@ -20,8 +35,7 @@ const measure=()=>[...document.querySelectorAll('body *')].filter(e=>{
         let seen=0;
         for(const route of routes){
           const page=await ctx.newPage();
-          await page.goto('http://127.0.0.1:8765/'+route,{waitUntil:'domcontentloaded'});
-          await page.waitForTimeout(500);
+          await openStyled(page,'http://127.0.0.1:8765/'+route);
           const items=await page.evaluate(measure);
           assert.ok(items.length>0,`${name} ${theme} ${route}: wordmark not found`);
           for(const it of items){

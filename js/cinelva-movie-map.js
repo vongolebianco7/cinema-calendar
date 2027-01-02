@@ -1435,6 +1435,23 @@ const hand = handAt(s);
       };
       return m;
     }
+    /* 自動で回す: the globe turns by itself, as the Earth does. A hand on it stops it for a moment; opening a place or a film ends it. */
+    let spinning = false, spinTimer = 0, byHand = false;
+    function turnOn() {
+      clearTimeout(spinTimer);
+      if (!spinning || !map) return;
+      if (!$('#mapSheet').hidden) { spin(false); return; }
+      byHand = false;
+      // The same pace on the screen at every distance, a turn in about a minute from afar.
+      const c = map.getCenter(), flat = Math.max(0.3, Math.cos(c.lat * Math.PI / 180)), pace = Math.min(6, 24 / globe(map.getZoom(), c.lat, map.getContainer().clientHeight).radius * 180 / Math.PI / flat), part = 90;
+      map.easeTo({ center: [c.lng - part, c.lat], duration: part / pace * 1000, easing: t => t, essential: true });
+    }
+    function spin(on) {
+      if (on === spinning) return;
+      spinning = on; clearTimeout(spinTimer);
+      const button = $('#mapSpin'); button.setAttribute('aria-pressed', String(on)); button.querySelector('span').textContent = T(on ? '止める' : '自動で回す');
+      if (on) turnOn(); else map?.stop();
+    }
     async function start() {
       say(T('読み込み中…'));
       // The globe and the films are fetched side by side.
@@ -1453,7 +1470,9 @@ const hand = handAt(s);
       const ready = () => { around(); for (const index of signs.keys()) loadPlace(index).catch(() => {}); };
       map.on('movestart', () => { moving = true; before = null; speed = { across: 0, in: 0 }; clearTimeout(rest); });
       map.on('move', heading);
-      map.on('moveend', () => { moving = flying = false; ended = performance.now(); clearTimeout(settling); settling = setTimeout(() => { if (!moving) { queue(); regain(); } }, REST + 20); const go = slow; slow = []; go.forEach(f => f()); paint(); queue(); refine(); browse(); if (onCinemas()) { explain(); browseNames(); } clearTimeout(rest); rest = setTimeout(ready, 700); });
+      map.on('moveend', () => { moving = flying = false; ended = performance.now(); clearTimeout(settling); settling = setTimeout(() => { if (!moving && !spinning) { queue(); regain(); } }, REST + 20); if (spinning) { clearTimeout(spinTimer); spinTimer = setTimeout(turnOn, byHand ? 2500 : 0); } const go = slow; slow = []; go.forEach(f => f()); paint(); queue(); refine(); browse(); if (onCinemas()) { explain(); browseNames(); } clearTimeout(rest); rest = setTimeout(ready, 700); });
+      for (const touch of ['mousedown', 'touchstart', 'wheel']) map.on(touch, () => { byHand = true; });
+      $('#mapSpin').hidden = false; $('#mapSpin').addEventListener('click', () => spin(!spinning));
       map.on('resize', () => { queue(); stars(); });
       stars();
       map.on('click', e => {

@@ -1,19 +1,29 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
-const root = path.join(__dirname, '..'), rail = JSON.parse(fs.readFileSync(path.join(root, 'assets/map/rail.json'), 'utf8'));
+const root = path.join(__dirname, '..'), read = name => JSON.parse(fs.readFileSync(path.join(root, `assets/map/${name}.json`), 'utf8'));
+const lines = read('rail-lines'), rail = read('rail-stops'), api = require('../js/cinelva-movie-map.js');
 
 test('the railways of Japan lie in Japan and keep their credit', () => {
-  assert.match(rail.source, /国土数値情報.*国土交通省.*CC BY 4\.0/);
+  for (const d of [lines, rail]) assert.match(d.source, /国土数値情報.*国土交通省.*CC BY 4\.0/);
   for (const kind of ['fast', 'jr', 'other']) {
-    assert.ok(rail.lines[kind].length > 10, kind);
-    for (const row of rail.lines[kind]) {
-      assert.equal(row.length % 2, 0);
-      let [x, y] = row;
-      for (let n = 0; n < row.length; n += 2) {
-        if (n) { x += row[n]; y += row[n + 1]; }
-        assert.ok(x > 1225000 && x < 1460000 && y > 240000 && y < 456000, `${kind} ${x} ${y}`);
-      }
+    const rows = lines.features.find(f => f.properties.kind === kind).geometry.coordinates;
+    assert.ok(rows.length > 10, kind);
+    for (const [x, y] of rows.flat()) assert.ok(x > 122.5 && x < 146 && y > 24 && y < 45.6, `${kind} ${x} ${y}`);
+  }
+  const dots = lines.features.filter(f => f.properties.rank).reduce((n, f) => n + f.geometry.coordinates.length, 0);
+  assert.equal(dots, rail.stops.length);
+});
+
+test('only places that can be on the screen are worked out close up, and none of those is missed', () => {
+  for (const zoom of [1.5, 3, 5, 7.6, 9, 12.3]) for (const lat of [0, 35.7, 60]) {
+    const w = 390, h = 760, eye = api.camera(139.7, lat, zoom, h), g = api.globe(zoom, lat, h), seen = api.within(g, h, Math.hypot(w / 2, h / 2)), rim = Math.cos(g.reach * 0.985 * Math.PI / 180), wide = Math.min(60, 800 / 2 ** zoom);
+    let inside = 0;
+    for (let a = -40; a <= 40; a++) for (let b = -40; b <= 40; b++) {
+      const v = api.arrow(Math.max(-89, Math.min(89, lat + a / 40 * wide)), 139.7 + b / 40 * wide), face = eye.facing(v), [x, y] = eye.project(v, face);
+      if (face < rim || Math.abs(x) > w / 2 || Math.abs(y) > h / 2) continue;
+      inside++; assert.ok(face >= seen, `zoom ${zoom} lat ${lat}`);
     }
+    assert.ok(inside > 10);
   }
 });
 
@@ -27,6 +37,6 @@ test('stations come most important first, with the large ones at the front', () 
 
 test('stations belong to the theater layer, and both pages credit their source', () => {
   const js = fs.readFileSync(path.join(root, 'js/cinelva-movie-map.js'), 'utf8');
-  assert.match(js, /want = onCinemas\(\) && map\.getZoom\(\) > RAIL && inJapan/);
+  assert.match(js, /want = onCinemas\(\) && map\.getZoom\(\) > RAIL [^;]*inJapan/);
   for (const page of ['movie-map.html', 'credits.html']) assert.match(fs.readFileSync(path.join(root, page), 'utf8'), /国土数値情報/);
 });

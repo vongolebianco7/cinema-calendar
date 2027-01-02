@@ -167,7 +167,7 @@ Reviewed 2026-12-31. The names of the countries on the globe and the country of 
 
 ## Stations and railways on the theater layer
 
-Reviewed 2027-01-02 at the owner's request. Railways and stations of Japan come from 国土数値情報「鉄道データ」2024年版 (N02-24) of 国土交通省, CC BY 4.0 for the editions from 2020 on (https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2024.html). `scripts/build_rail_map.py` turns the two downloaded files into `assets/map/rail.json` (lines simplified, stations ranked); visitors contact no third party. The files were read from a public copy on GitHub (SHA-256 of the railway sections c9e2a157…). Credit is shown on the map and on `credits.html`.
+Reviewed 2027-01-02 at the owner's request. Railways and stations of Japan come from 国土数値情報「鉄道データ」2024年版 (N02-24) of 国土交通省, CC BY 4.0 for the editions from 2020 on (https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2024.html). `scripts/build_rail_map.py` turns the two downloaded files into `assets/map/rail-lines.json` and `assets/map/rail-stops.json` (lines simplified, stations ranked); visitors contact no third party. The files were read from a public copy on GitHub (SHA-256 of the railway sections c9e2a157…). Credit is shown on the map and on `credits.html`.
 
 ## Colour of the cities on the settings map
 

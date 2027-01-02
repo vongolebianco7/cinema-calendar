@@ -34,6 +34,14 @@
   }
   /* How far from the middle a place may be before the Earth hides it, a little short of the very edge. */
   const horizon = reach => reach * 0.985;
+  /* The cosine of the widest angle at which a place can still be on the screen, whose far corner is `corner` pixels from the middle. Close up this
+     passes over nearly the whole world at the cost of one multiplication per place. */
+  function within({ radius, reach }, height, corner) {
+    const rim = horizon(reach), distance = 1.5 * height, offset = a => radius * Math.sin(a) * distance / (distance + radius * (1 - Math.cos(a)));
+    let angle = Math.min(1, corner / radius);
+    while (angle * 180 / Math.PI < rim && offset(angle) < corner) angle *= 1.15;
+    return Math.cos(Math.min(rim * Math.PI / 180, angle));
+  }
   /* A place is [name, en, lat, lng, level, number of films, its most popular films]; a film ends with the places it is set in.
      Without a filter every place shows; with one, only places of the picked films: [[film, places], ...]. Fullest first. */
   function visiblePlaces(places, picked) {
@@ -310,7 +318,7 @@
         sources: { world: { type: 'raster', tiles: ['ground://{z}/{x}/{y}'], tileSize: 256, maxzoom: 6 },
           ground: { type: 'raster', tiles: ['ground://{z}/{x}/{y}'], tileSize: 256, minzoom: 7, maxzoom: 9 },
           near: { type: 'raster', tiles: ['near://{z}/{x}/{y}'], tileSize: 128, minzoom: 11, maxzoom: 14 },
-          borders: lines(), states: lines(), rail: lines(), stops: { type: 'geojson', data: empty } },
+          borders: lines(), states: lines(), rail: { ...lines(), maxzoom: 11, buffer: 16 } },
         layers: [
           { id: 'sea', type: 'background', paint: { 'background-color': '#2f74b5' } },
           { id: 'world', type: 'raster', source: 'world', paint: ground(200) },
@@ -318,9 +326,9 @@
           { id: 'near', type: 'raster', source: 'near', minzoom: NEAR, paint: { 'raster-fade-duration': calm ? 0 : 220, ...TONE, 'raster-opacity': ['interpolate', ['linear'], ['zoom'], NEAR, 0, NEAR + 0.7, 1] } },
           { id: 'states', type: 'line', source: 'states', minzoom: 4.4, paint: { 'line-color': '#ffffff', 'line-opacity': 0.22, 'line-width': 0.6 } },
           { id: 'borders', type: 'line', source: 'borders', minzoom: 2.6, paint: { 'line-color': '#ffffff', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 2.6, 0, 3.2, 0.3, 5, 0.5], 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.4, 6, 1] } },
-          ...RAILS.flatMap(([kind, tint, from, thin, thick]) => [[2.6, '#ffffff'], [0, tint]].map(([rim, colour], n) => ({ id: `rail-${kind}-${n}`, type: 'line', source: 'rail', minzoom: from, filter: ['==', ['get', 'kind'], kind], layout: { 'line-join': 'round', 'line-cap': 'round' },
-            paint: { 'line-color': colour, 'line-opacity': 0, 'line-width': ['interpolate', ['linear'], ['zoom'], from, thin + rim * 0.5, CLOSEST, thick + rim] } }))),
-          { id: 'stops', type: 'circle', source: 'stops', minzoom: 9.6, filter: ['>=', ['get', 'rank'], ['step', ['zoom'], 3, 10.4, 1]],
+          ...RAILS.map(([kind, tint, from, thin, thick]) => ({ id: `rail-${kind}`, type: 'line', source: 'rail', minzoom: from, filter: ['==', ['get', 'kind'], kind],
+            paint: { 'line-color': tint, 'line-opacity': 0, 'line-width': ['interpolate', ['linear'], ['zoom'], from, thin, CLOSEST, thick] } })),
+          { id: 'stops', type: 'circle', source: 'rail', minzoom: 9.6, filter: ['>=', ['coalesce', ['get', 'rank'], 0], ['step', ['zoom'], 3, 10.4, 1]],
             paint: { 'circle-opacity': 0, 'circle-stroke-opacity': 0, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 9.6, 1.6, CLOSEST, ['case', ['>=', ['get', 'rank'], 4], 4.2, 3.2]], 'circle-color': '#ffffff', 'circle-stroke-color': '#2b3644', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 9.6, 0.9, CLOSEST, 1.6] } },
         ] };
     }
@@ -332,24 +340,27 @@
     async function readRail() {
       if (rail) return;
       rail = 'coming';
+      // The lines go straight to the library, which reads them beside the page: taking them through here made the globe stumble.
+      map.getSource('rail').setData(at('assets/map/rail-lines.json?v=20270103'));
       try {
-        const d = await json('assets/map/rail.json?v=20270102'), points = (x, y) => [x / 1e4, y / 1e4];
-        const line = row => { let [x, y] = row; const out = [points(x, y)]; for (let n = 2; n < row.length; n += 2) out.push(points(x += row[n], y += row[n + 1])); return out; };
-        map.getSource('rail').setData({ type: 'FeatureCollection', features: Object.entries(d.lines).map(([kind, rows]) => ({ type: 'Feature', properties: { kind }, geometry: { type: 'MultiLineString', coordinates: rows.map(line) } })) });
-        map.getSource('stops').setData({ type: 'FeatureCollection', features: d.stops.map(([, lat, lng, rank]) => ({ type: 'Feature', properties: { rank }, geometry: { type: 'Point', coordinates: [lng, lat] } })) });
+        const d = await json('assets/map/rail-stops.json?v=20270103');
         stops = d.stops.map(([name, lat, lng, rank]) => ({ name, rank, half: [...name].length * 5.5 + 5, v: arrow(lat, lng) }));
         rail = 'here'; queue();
       } catch { rail = null; }
     }
     /* Whether the view asks for stations; switches the ground over when that changes. */
     function onRails() {
-      const c = map.getCenter(), want = onCinemas() && map.getZoom() > RAIL && inJapan(c.lng, c.lat);
+      const c = map.getCenter(), want = onCinemas() && map.getZoom() > RAIL - (railed ? 0.3 : 0) && inJapan(c.lng, c.lat); // no to and fro at the border
       if (want) readRail();
       if (want === railed) return;
       railed = want; main.classList.toggle('onRails', want);
       for (const id of ['world', 'ground', 'near']) for (const [name, value] of Object.entries(PALE)) map.setPaintProperty(id, name, want ? value : TONE[name] ?? 0);
 // Hidden by being clear: a layer that is clear costs nothing, and the library has no pictures to load again.
-      for (const [kind, , from] of RAILS) for (const [n, solid] of [0.75, 0.9].entries()) map.setPaintProperty(`rail-${kind}-${n}`, 'line-opacity', want ? ['interpolate', ['linear'], ['zoom'], from, 0, from + 0.5, solid] : 0);
+      for (const [kind, , from] of RAILS) map.setPaintProperty(`rail-${kind}`, 'line-opacity', want ? ['interpolate', ['linear'], ['zoom'], from, 0, from + 0.5, 0.9] : 0);
+      // On the pale ground nobody sees the detail of the photos: they are not fetched, and the picture of the towns lies there instead.
+      map.setLayerZoomRange('near', want ? 23 : NEAR, 24); map.setLayerZoomRange('ground', 0, want ? 24 : NEAR + 1.5);
+      $('#mapSource').hidden = want || map.getZoom() < NEAR;
+      map.setPixelRatio(dots());
       for (const name of ['circle-opacity', 'circle-stroke-opacity']) map.setPaintProperty('stops', name, +want);
       if (!want) calling = [];
     }
@@ -364,7 +375,7 @@
         if (stop.rank < least) break; // the most important come first
         if (!large && stop.rank >= TERMINAL) continue;
         const face = now.eye.facing(stop.v);
-        if (face < 0.9) continue;
+        if (face < now.seen) continue;
         const [x, y] = now.eye.project(stop.v, face), bx = now.c.x + x, by = now.c.y + y;
         if (bx > 8 && by > 8 && bx < now.w - 8 && by < now.h - 8) list.push({ stop, bx, by, old: before.get(stop) });
       }
@@ -481,6 +492,8 @@
       }
       for (const [index, a] of stage) if (a.seen !== now || !a.here && !a.name && !signs.has(index)) stage.delete(index);
     }
+    /* Two dots per point are plenty for pale ground and lines, and less than half the work of three. */
+    const dots = () => coarse || (railed ? Math.min(2, sharp()) : sharp());
     let coarse = 0; // dots per point while the globe turns by itself, otherwise 0
     let spinning = false, turned = 0, pace = 0, held = 0, looked1 = 0;
     let dealt = false; // whether the posters of all towns are here
@@ -695,7 +708,9 @@ const hand = handAt(s);
     function measure() {
       const box = map.getContainer(), w = box.clientWidth, h = box.clientHeight, zoom = map.getZoom(), centre = map.getCenter(), pad = map.getPadding(), list = [];
       const c = { x: (w + pad.left - pad.right) / 2, y: (h + pad.top - pad.bottom) / 2 }, g = globe(zoom, centre.lat, h), eye = camera(centre.lng, centre.lat, zoom, h), near = nearness(), least = fewest(near), rim = Math.cos(horizon(g.reach) * Math.PI / 180);
+      const seen = onNow() ? rim : within(g, h, Math.hypot(w / 2 + Math.abs(pad.left - pad.right) / 2 + 40, h / 2 + Math.abs(pad.top - pad.bottom) / 2 + 50));
       for (const row of state.rows) {
+        if (row.cinema && eye.facing(arrows[row.index] ||= arrow(row.place[2], row.place[3])) < seen) continue;
         const country = row.place[4] === COUNTRY;
         // From afar theaters are dots of their own, see paintSwarm().
         if (row.cinema && row.index !== selected && near < modelFrom(row)) continue;
@@ -714,7 +729,7 @@ const hand = handAt(s);
         if (bx < -40 || by < -10 || bx > w + 40 || by > h + 50) continue;
         list.push({ row, country, away: Math.acos(Math.min(1, facing)) * 180 / Math.PI, bx, by });
       }
-      return { w, h, zoom: near, c, g, eye, list };
+      return { w, h, zoom: near, c, g, eye, seen, list };
     }
     /* The zoom of the map is that of a flat map, where the far north is drawn many times too large: near the poles it is so low that
        the library would take the coarsest pictures. raise() has it take finer ones there, by this much. */
@@ -946,11 +961,11 @@ const hand = handAt(s);
       frame = 0;
       if (!map) return;
       main.classList.toggle('isFar', map.getZoom() < 4.6);
-      $('#mapSource').hidden = map.getZoom() < NEAR;
+      $('#mapSource').hidden = railed || map.getZoom() < NEAR;
       onRails();
       const now = measure(), widthOf = text => Math.min(150, [...text].reduce((n, ch) => n + (ch.charCodeAt(0) > 255 ? 13 : 7.5), 0)) / 2 + 6, wideName = s => widthOf(captionOf(s.row, now.zoom));
       const front = rows => { const at = rows.findIndex(s => s.row.index === selected); if (at > 0) rows.unshift(...rows.splice(at, 1)); return rows; };
-      const head = headed(), controls = [0, -999, wide.matches ? 424 : now.w, head + (wide.matches ? 160 : onNow() ? 8 : 60)], era = onNow() ? [0, 0, 0, 0] : onCinemas() ? (now.zoom > NEAR - 0.3 ? [now.w - 250, 0, now.w, head + 142] : [0, 0, 0, 0]) : [0, 0, wide.matches ? 0 : 116, head + 98], foot = onCinemas() ? (covered() ? [0, 0, 0, 0] : [now.w / 2 - 176, now.h - 68, now.w / 2 + 176, now.h]) : $('#mapList').hidden ? [0, 0, 0, 0] : [now.w / 2 - 176, now.h - 72, now.w / 2 + 176, now.h], floor = now.h - covered();
+      const head = headed(), controls = [0, -999, wide.matches ? 424 : now.w, head + (wide.matches ? 160 : onNow() ? 8 : 60)], era = onNow() ? [0, 0, 0, 0] : onCinemas() ? (now.zoom > NEAR - 0.3 && !railed ? [now.w - 250, 0, now.w, head + 142] : [0, 0, 0, 0]) : [0, 0, wide.matches ? 0 : 116, head + 98], foot = onCinemas() ? (covered() ? [0, 0, 0, 0] : [now.w / 2 - 176, now.h - 68, now.w / 2 + 176, now.h]) : $('#mapList').hidden ? [0, 0, 0, 0] : [now.w / 2 - 176, now.h - 72, now.w / 2 + 176, now.h], floor = now.h - covered();
       // Signs first, for the fullest towns with room around them; then names for as many of the others as fit.
       const lots = many(), strewn = lots && !onNow(), least = onNow() || state.film !== null || state.kind !== 'all' ? 1 : now.zoom < 3 ? (state.era ? 3 : 8) : now.zoom < 5 ? (state.era ? 2 : 4) : 1;
       // Only the best-known towns in view compete for a poster; preparing a hand for hundreds would hold up the movement.
@@ -1676,7 +1691,7 @@ if (english) $('#mapList').textContent = 'Films';
     const MOVING = 2;
     function lighter(on) {
       coarse = on && sharp() > MOVING ? MOVING : 0;
-      map.setPixelRatio(coarse || sharp());
+      map.setPixelRatio(dots());
     }
     function spin(on) {
       if (on === spinning) return;
@@ -1778,5 +1793,5 @@ if (english) $('#mapList').textContent = 'Films';
     }
     start();
   }
-  return { angle, globe, camera, arrow, horizon, declutter, visiblePlaces, boot };
+  return { angle, globe, within, camera, arrow, horizon, declutter, visiblePlaces, boot };
 });

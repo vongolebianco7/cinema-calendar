@@ -276,7 +276,7 @@ html body .boxSource a:not(#_){display:inline;min-height:0;padding:0;color:inher
 .pickRow{position:relative;display:flex;gap:4px;overflow-x:auto;padding:0 8px;scrollbar-width:none;overscroll-behavior-x:contain}
 .pickRow::-webkit-scrollbar{display:none}
 .pickRow+.pickRow{border-top:1px solid rgba(233,191,98,.16)}
-html body .pickRow button:not(#_){flex:none;min-width:52px;min-height:44px;margin:0;padding:0 12px;border:4px solid transparent!important;border-radius:999px;background:transparent!important;background-clip:padding-box!important;color:#f3e6c8!important;font:inherit;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:none}
+html body .pickRow button:not(#_){flex:none;min-width:52px;min-height:44px;margin:0;padding:0 12px;border:4px solid transparent!important;border-radius:999px;background:transparent!important;background-clip:padding-box!important;color:#f3e6c8!important;font:inherit;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:none}
 html body .pickRow button:disabled:not(#_){opacity:.3}
 html body .pickRow button[aria-pressed="true"]:not(#_){background-color:#e9bf62!important;color:#2a1c02!important;font-weight:700}
 .onBox .mapKinds,.onBox .mapEra,.onBox .mapFind{display:none}

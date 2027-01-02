@@ -101,8 +101,9 @@
     const poster = (path, size) => (/^\/[\w-]+\.(jpg|png|webp)$/.test(path || '') ? `https://image.tmdb.org/t/p/${size}${path}` : '');
 
     const sharp = () => Math.min(root.devicePixelRatio || 1, 3);
-    /* Everything is set down on whole pixels of the screen, so that text and posters glide together instead of trembling. */
-    const crisp = v => Math.round(v * sharp()) / sharp();
+    /* Everything is set down on whole pixels of the screen, so that text and posters glide together instead of trembling.
+       Not while the globe turns by itself: that slowly, whole pixels come in uneven steps, and posters would shake on a smooth globe. */
+    const crisp = v => (spinning ? v : Math.round(v * sharp()) / sharp());
 
     /* 観た・観たい come from the records on this device only. */
     function savedIds(kind) {

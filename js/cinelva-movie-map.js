@@ -574,7 +574,7 @@ const hand = handAt(s);
     }
     let ticking = 0;
     /* While the globe turns by itself every frame of the map paints anyway: a second painting in the same frame would only hold it up. */
-    function animate() { if (spinning && pace && !held) return; if (!ticking) ticking = root.requestAnimationFrame(() => { ticking = 0; paint(); }); }
+    function animate() { if (spinning && pace && !held) return; if (!ticking) ticking = root.requestAnimationFrame(() => { ticking = 0; if (spinning) { seenFrom = ''; map.redraw(); } else paint(); }); }
     /* A town without room for a poster is a small bead of gold. */
     const between = (v, from, to) => Math.max(0, Math.min(1, (v - from) / (to - from)));
     const dotSize = s => { const near = between(view.zoom, 2.8, 4); return 1.1 + 0.5 * near + (0.9 + 0.9 * near) * Math.min(1, Math.log10(s.row.count + 1) / 2.5); };
@@ -738,6 +738,9 @@ const hand = handAt(s);
       const c = map.getCenter(), box = map.getContainer(), pad = map.getPadding(), from = [c.lng, c.lat, map.getZoom(), box.clientWidth, box.clientHeight, pad.top, pad.bottom].join();
       if (from !== seenFrom) { seenFrom = from; paint(); }
     }
+    /* What lies further south lies on top. By its place on Earth, not on the screen: there the order changes all the time while the globe
+       turns, and posters that overlap kept jumping in front of each other. */
+    const southward = (a, b) => b.row.place[2] - a.row.place[2] || a.row.index - b.row.index;
     function paint() {
       if (!map) return;
       const canvas = $('#mapPins'), ratio = coarse || sharp();
@@ -745,10 +748,14 @@ const hand = handAt(s);
       const { w, h, zoom, c, g } = view;
       if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) { canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); }
       const pen = canvas.getContext('2d'); pen.setTransform(ratio, 0, 0, ratio, 0, 0); pen.clearRect(0, 0, w, h);
+      /* The globe that turns by itself and its posters are shown as one picture: as two, a phone may show them a frame apart, and the posters
+         tremble on the globe. The map can only be copied right after it was drawn, so all painting then starts from the map, see follow(). */
+      if (spinning) pen.drawImage(map.getCanvas(), 0, 0, w, h);
+      $('#mapCanvas').classList.toggle('isCopied', spinning);
       const far = Math.max(0, Math.min(1, (4.4 - zoom) / 1.2));
       if (far) { const half = 300 * g.edge / 256; pen.globalAlpha = far; pen.drawImage(daylight(), c.x - half, c.y - half, half * 2, half * 2); pen.globalAlpha = 1; }
       advance();
-      const standing = spots.filter(s => stage.get(s.row.index)?.here).sort((a, b) => (a.row.index === selected) - (b.row.index === selected) || isFirst(a.row) - isFirst(b.row) || a.by - b.by);
+      const standing = spots.filter(s => stage.get(s.row.index)?.here).sort((a, b) => (a.row.index === selected) - (b.row.index === selected) || isFirst(a.row) - isFirst(b.row) || southward(a, b));
       paintDots(pen);
       if (onCinemas()) { paintSwarm(pen); paintStops(pen, false); paintModels(pen); paintHere(pen); }
       for (const s of standing) paintTown(pen, s);
@@ -831,7 +838,7 @@ const hand = handAt(s);
     const sizeAt = zoom => { const n = SIZES.findIndex(([z]) => zoom < z); if (n <= 0) return SIZES[n < 0 ? SIZES.length - 1 : 0][1]; const [a, from] = SIZES[n - 1], [b, to] = SIZES[n]; return from + (to - from) * (zoom - a) / (b - a); };
     // A small theater is drawn smaller than a multiplex.
     const modelSize = row => (row.index === selected ? Math.max(36, sizeAt(view.zoom) * 1.3) : sizeAt(view.zoom)) * (row.cinema[6] === 'mini' || row.cinema[6] === 'other' ? 0.8 : 1);
-    const inOrder = list => [...list].sort((a, b) => (a.row.index === selected) - (b.row.index === selected) || !!a.row.cinema[4].length - !!b.row.cinema[4].length || a.by - b.by);
+    const inOrder = list => [...list].sort((a, b) => (a.row.index === selected) - (b.row.index === selected) || !!a.row.cinema[4].length - !!b.row.cinema[4].length || southward(a, b));
     /* From afar every theater is a dot in the colour of its chain: tens of thousands of them, so their places lie in plain arrays by colour
        and are put on the screen without any object in between. Japan, where the formats are known, turns into models earlier. */
     const MODELS = { home: 3.4, world: 5.3 };
@@ -1696,7 +1703,7 @@ if (english) $('#mapList').textContent = 'Films';
       button.querySelector('path').setAttribute('d', on ? 'M6.5 4v12M13.5 4v12' : 'M16.5 10a6.5 6.5 0 1 1-2-4.7M15 2v3.5h-3.5'); // two bars, as on any player
       if (!map) return;
       if (!on) for (const c of stamps.values()) c.even = null;
-      lighter(on);
+      lighter(on); seenFrom = ''; map.redraw();
       if (on) { map.stop(); turned = performance.now(); pace = 0; root.requestAnimationFrame(turnOn); } else if (!map.isMoving()) map.fire('moveend');
     }
     async function start() {

@@ -10,6 +10,7 @@ html body.mapPage{margin:0;height:100dvh;overflow:hidden;display:flex;flex-direc
 .mapPage:not(.noMap) main.mapMain{background:radial-gradient(circle at 50% 45%,#0d1a30,#05070d 70%)}
 html body .isFar .mapKinds button[aria-pressed="true"]:not(#_){border-color:#fff!important}
 .mapCanvas canvas{position:absolute;left:0;top:0;outline:0}
+.mapCanvas.isCopied canvas{opacity:0}
 .mapCanvas .maplibregl-canvas-container{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
 .mapCanvas .maplibregl-canvas-container:active{cursor:grabbing}
 .mapCanvas .maplibregl-canvas-container canvas{touch-action:none}

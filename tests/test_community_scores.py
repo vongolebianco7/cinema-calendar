@@ -10,11 +10,11 @@ def fake(calls, table):
         return table[path] if not callable(table[path]) else table[path](params)
     return get
 
-def test_resolves_zero_rows_only_and_stamps():
+def test_refreshes_every_listed_film_and_stamps():
     movies = [{"id": 1, "title": "A", "score": 0.0}, {"id": 2, "title": "B", "score": 7.1}]
     calls, store = [], {}
-    b.run(movies, store, fake(calls, {"/movie/1": {"vote_average": 6.84}}), NOW, sleep=0)
-    assert calls == ["/movie/1"] and store["id:1"][0] == 6.8
+    b.run(movies, store, fake(calls, {"/movie/1": {"vote_average": 6.84}, "/movie/2": {"vote_average": 7.4}}), NOW, sleep=0)
+    assert calls == ["/movie/1", "/movie/2"] and store["id:1"][0] == 6.8 and store["id:2"][0] == 7.4
 
 def test_no_votes_recorded_as_zero_and_skipped_while_fresh():
     movies = [{"id": 1, "title": "A", "score": 0}]
@@ -52,3 +52,11 @@ def test_unresolved_is_null_not_zero():
     store = {}
     b.run(movies, store, fake([], {"/search/movie": {"results": []}}), NOW, sleep=0)
     assert store["t:zz|2026"][0] is None
+
+def test_new_releases_are_rechecked_daily():
+    movies = [{"id": 1, "title": "New", "date": "2026-12-01"}, {"id": 2, "title": "Old", "date": "2026-01-01"}]
+    calls, store = [], {}
+    g = fake(calls, {"/movie/1": {"vote_average": 0}, "/movie/2": {"vote_average": 7}})
+    b.run(movies, store, g, NOW, sleep=0)
+    b.run(movies, store, g, NOW + datetime.timedelta(days=1), sleep=0)
+    assert calls == ["/movie/1", "/movie/2", "/movie/1"]

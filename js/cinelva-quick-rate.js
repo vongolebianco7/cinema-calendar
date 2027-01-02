@@ -51,6 +51,13 @@ function resolveCommunityRating(movie,done){
  });pumpTmdb();});});
  tmdbCache.set(key,task);task.then(done);
 }
+// The detail screen shows the score the visitor just saw on the list, and gives back the one it found when the list had none.
+const shownKey='cinelva.shownScores',shownScores=new Map();
+const readShown=()=>{try{const v=JSON.parse(root.sessionStorage?.getItem(shownKey)||'{}');return v&&typeof v==='object'?v:{};}catch{return {};}};
+const ratedId=movie=>movie?._localRecord?0:Number(root.CinelvaMovieIdentity?.id?.(movie)||movie?.tmdbId||movie?.tmdb_id||movie?.id||0);
+const listedScore=movie=>{const score=Number(movie?.vote_average??movie?.voteAverage??movie?.tmdbRating??movie?.score);return score>0&&(movie?.vote_count??movie?.voteCount??movie?.votes)!==0?score:0;};
+const noteShown=(movie,score)=>{const id=ratedId(movie);if(id&&score>0){shownScores.delete(id);shownScores.set(id,score);}};
+root.addEventListener?.('pagehide',()=>{if(!shownScores.size)return;try{root.sessionStorage?.setItem(shownKey,JSON.stringify({...readShown(),...Object.fromEntries([...shownScores].slice(-600))}));}catch{}});
 function pumpTmdb(){while(tmdbActive<2&&tmdbQueue.length){tmdbActive++;tmdbQueue.shift()().finally(()=>{tmdbActive--;pumpTmdb()});}}
 const reviewIcon='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>';
 const style=document.createElement('style');
@@ -446,9 +453,8 @@ function attachInlineScore(button,movie) {
    ratings.style.setProperty('grid-template-rows',watched?'17px 17px':'35px','important');
   }
  };
- const tmdbScore=Number(movie?.vote_average??movie?.voteAverage??movie?.tmdbRating??movie?.score);
- const votes=movie?.vote_count??movie?.voteCount??movie?.votes;
- const validTmdb=Number.isFinite(tmdbScore)&&tmdbScore>0&&votes!==0;
+ const tmdbScore=listedScore(movie)||Number(readShown()[ratedId(movie)])||0,validTmdb=tmdbScore>0;
+ noteShown(movie,tmdbScore);
  audience.innerHTML='<span class="rating-caption">TMDB</span><span class="rating-value"></span>';audience.querySelector('.rating-value').textContent=validTmdb?(tmdbScore/2).toFixed(1):'-';
  audience.classList.toggle('is-unrated',!validTmdb);
  if(!validTmdb&&typeof IntersectionObserver!=='undefined'){
@@ -457,6 +463,7 @@ function attachInlineScore(button,movie) {
    observer.disconnect();
    resolveCommunityRating(movie,score=>{
     if(!score||!audience.isConnected)return;
+    noteShown(movie,score);if(!(Number(movie.score)>0))movie.score=score;
     audience.querySelector('.rating-value').textContent=(score/2).toFixed(1);
     audience.classList.remove('is-unrated');
    });

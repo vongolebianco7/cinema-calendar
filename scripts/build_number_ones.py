@@ -190,6 +190,9 @@ def read_list(title, tables, year, today):
             before = day
             name = re.sub(r'^\{\{\|?ill\|([^|]+)\|.*$', r'\1', re.sub(r'\s*\[\w+\]$', '', re.sub(r'^[《「](.+?)[》」].*$', r'\1', r[film][0].strip(' †‡*'))))
             link = next(iter(r[film][1]), None)
+            # A red link of the Chinese Wikipedia carries the English title along: 精武風雲－陳真（英语：Legend of the Fist）
+            foreign = re.search(r'（(?:英语|英語)：(.+?)(?: \((?:\d{4}|film)[^)]*\))?）$', name)
+            name = foreign[1] if foreign else name
             if CLOSED.match(name):
                 continue
             sunday = day + datetime.timedelta(days=(6 - day.weekday()) % 7) if day.weekday() >= 3 else day - datetime.timedelta(days=day.weekday() + 1)

@@ -261,21 +261,24 @@ html body .onCinemas .mapNear:not(#_){display:block}
 html body .mapSheet .cinemaLinks a.route:not(#_){background:#0a6fd6;color:#fff!important}
 
 /* 週末1位。夜の地球。週は左右で1つずつ、つまみで一気に、日付を押すと年から選ぶ */
-.mapYears{display:none;grid-column:1/-1;grid-row:1;gap:0 8px;grid-template-columns:auto minmax(0,1fr);align-items:center;max-width:400px}
-.onBox .mapYears{display:grid}
-.yearStep{position:relative;display:flex;border-radius:999px;background:#17130a;box-shadow:0 0 0 1px rgba(233,191,98,.45),var(--mm-shade)}
+.mapYears{display:none;grid-column:1/-1;grid-row:1;max-width:424px}
+.onBox .mapYears{display:block}
+.yearStep{display:inline-flex;border-radius:999px;background:#17130a;box-shadow:0 0 0 1px rgba(233,191,98,.45),var(--mm-shade)}
 html body .yearStep>button:not(#_){min-width:44px;min-height:44px;margin:0;padding:0;border:0!important;background:none!important;color:#f3d58e!important;font:inherit;font-size:22px;line-height:1;box-shadow:none}
 html body .yearStep>button:disabled:not(#_){opacity:.3}
 html body .yearStep>#yearName:not(#_){min-width:112px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-html body .weekSlide:not(#_){width:100%;min-width:0;height:44px;margin:0;padding:0;border:0!important;background:none!important;accent-color:#e9bf62;touch-action:none}
 .boxSource{display:none;position:absolute;z-index:3;right:12px;bottom:0;margin:0;color:#c9bd9e;font-size:11px;line-height:16px}
 .onBox .boxSource{display:block}
 .mapMain:has(.mapSheet:not([hidden])) .boxSource{display:none}
 html body .boxSource a:not(#_){display:inline;min-height:0;padding:0;color:inherit!important;font-size:11px;text-decoration:underline}
-.yearList{position:absolute;top:calc(100% + 8px);left:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:min(320px,calc(100vw - 32px));max-height:min(336px,50dvh);overflow-y:auto;padding:8px;border-radius:24px;background:#17130a;box-shadow:0 0 0 1px rgba(233,191,98,.45),var(--mm-shade)}
+.yearList{margin-top:8px;padding:4px 0;border-radius:20px;background:#17130a;box-shadow:0 0 0 1px rgba(233,191,98,.45),var(--mm-shade)}
 .yearList[hidden]{display:none}
-html body .yearList button:not(#_){min-height:44px;margin:0;padding:0;border:0!important;border-radius:12px;background:none!important;color:#f3e6c8!important;font:inherit;font-size:13px;box-shadow:none}
-html body .yearList button[aria-pressed="true"]:not(#_){background:#e9bf62!important;color:#2a1c02!important;font-weight:700}
+.pickRow{position:relative;display:flex;gap:4px;overflow-x:auto;padding:0 8px;scrollbar-width:none;overscroll-behavior-x:contain}
+.pickRow::-webkit-scrollbar{display:none}
+.pickRow+.pickRow{border-top:1px solid rgba(233,191,98,.16)}
+html body .pickRow button:not(#_){flex:none;min-width:52px;min-height:44px;margin:0;padding:0 12px;border:4px solid transparent!important;border-radius:999px;background:transparent!important;background-clip:padding-box!important;color:#f3e6c8!important;font:inherit;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:none}
+html body .pickRow button:disabled:not(#_){opacity:.3}
+html body .pickRow button[aria-pressed="true"]:not(#_){background-color:#e9bf62!important;color:#2a1c02!important;font-weight:700}
 .onBox .mapKinds,.onBox .mapEra,.onBox .mapFind{display:none}
 .mapTop:has(.yearList:not([hidden])){z-index:9}
 html[data-theme] body.mapPage main.onBox,html[data-theme] body.mapPage main.onBox.isFar{background:radial-gradient(circle at 50% 45%,#1d1607,#07080c 65%)}

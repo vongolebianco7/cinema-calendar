@@ -475,7 +475,7 @@
       });
       const before = pen.globalAlpha; pen.globalAlpha = before * late; pen.drawImage(pill, at.x - at.w / 2, at.y - at.h / 2, at.w, at.h); pen.globalAlpha = before;
     }
-    const signSize = s => { const w = Math.round(((wide.matches ? 46 : 40) + 8 * Math.min(1, Math.log10(s.row.count + 1) / 3)) * (s.row.index === selected ? 1.2 : 1)); return { w, h: Math.round(w * 1.5) }; };
+    const signSize = s => { const w = Math.round((onBox() ? (wide.matches ? 46 : 36) : (wide.matches ? 46 : 40) + 8 * Math.min(1, Math.log10(s.row.count + 1) / 3)) * (s.row.index === selected ? 1.2 : 1)); return { w, h: Math.round(w * 1.5) }; };
     function signAt(s) {
       const { w, h } = signSize(s), half = Math.max(w / 2 + 4, s.half || 0);
 const hand = handAt(s);
@@ -846,7 +846,7 @@ const hand = handAt(s);
       // A town that already shows its posters keeps them unless a much fuller one needs the room: otherwise every small move dealt anew.
       const weight = new Map(board.map(x => [x, (x.row.rank ?? x.row.count) * (x.row.rank && !holds(x.row.index) ? 1 : holds(x.row.index) || Math.abs((signs.get(x.row.index)?.from ?? 99) - now.zoom) < 0.7 ? 1e6 : signs.has(x.row.index) ? 3 : 1)]));
       const whole = board.sort((x, y) => (y.row.index === selected) - (x.row.index === selected) || weight.get(y) - weight.get(x)).filter(s => s.row.index === selected || state.film !== null || (holds(s.row.index) ? s.away < now.g.reach * (onBox() ? 0.95 : 0.86) : s.box[0] > (loose ? 6 : -4) && s.box[2] < now.w + (loose ? -6 : 4) && s.away < now.g.reach * (onBox() ? (loose ? 0.84 : 0.9) : loose ? 0.58 : 0.66))).filter(once1);
-      const chosen = whole.filter(s => s.row.index === selected), raised = [...chosen, ...settle(whole.filter(s => !chosen.includes(s)), s => holds(s.row.index), state.film !== null ? 40 : onBox() ? (wide.matches ? 20 : 9) : wide.matches ? 14 : now.zoom > WITHIN ? 7 : selected === null ? 6 : 4, chosen.map(s => s.box), [controls, era, foot, ...spoken], 12)], up = new Set(raised.map(s => s.row.index)), used = new Set();
+      const chosen = whole.filter(s => s.row.index === selected), raised = [...chosen, ...settle(whole.filter(s => !chosen.includes(s)), s => holds(s.row.index), state.film !== null ? 40 : onBox() ? (wide.matches ? 24 : 16) : wide.matches ? 14 : now.zoom > WITHIN ? 7 : selected === null ? 6 : 4, chosen.map(s => s.box), [controls, era, foot, ...spoken], 12)], up = new Set(raised.map(s => s.row.index)), used = new Set();
       for (const index of [...signs.keys()]) if (!up.has(index)) signs.delete(index);
       for (const { row } of raised) {
         const covers = coversOf(row), old = signs.get(row.index), path = old && covers.includes(old.path) ? old.path : covers.find(c => !used.has(c)) || covers[0];
@@ -935,6 +935,12 @@ const hand = handAt(s);
       return runs;
     }
     let runs = new Map();
+    /* The newest weekend that most countries have reported: the very last one is often known for a handful only. */
+    function freshest() {
+      const told = week => weeks[week].filter(n => n >= 0).length, last = weeks.length - 1, usual = Math.max(...Array.from({ length: 10 }, (_, k) => told(last - k)));
+      for (let week = last; week > last - 10; week--) if (told(week) >= usual * 0.6) return week;
+      return last;
+    }
     /* Another set of places takes the stage: nothing counted by the old numbers may stay. */
     function swap(next, list) {
       if (data === next) return;
@@ -948,8 +954,7 @@ const hand = handAt(s);
     function showWeek() {
       $('#yearName').textContent = weekName(state.week); weigh();
       $('#yearPrev').disabled = state.week <= 0; $('#yearNext').disabled = state.week >= weeks.length - 1;
-      const slide = $('#weekSlide'); slide.max = weeks.length - 1; slide.value = state.week; slide.setAttribute('aria-valuetext', weekName(state.week));
-      for (const b of doc.querySelectorAll('#yearList button')) b.setAttribute('aria-pressed', String(Number(b.dataset.year) === yearOf(state.week)));
+fillDates();
     }
     let kept = 0;
     async function setWeek(week) {
@@ -962,8 +967,26 @@ const hand = handAt(s);
       // The country one is looking at stays chosen, if its film of that weekend is known.
       if (place !== null && state.rows.some(r => r.index === place)) await openPlace(place, false); else if (listed) { open = true; await browse(); }
     }
-    /* The same time of another year. */
-    const toYear = year => setWeek(Math.round((Date.UTC(year, dayOf(state.week).getUTCMonth(), dayOf(state.week).getUTCDate()) - firstWeek) / DAY / 7));
+    /* 年・月・週末 in three rows. Every tap moves the globe at once, and the rows stay open. */
+    const ofMonth = (year, month) => weeks.flatMap((_, week) => { const d = dayOf(week); return d.getUTCFullYear() === year && d.getUTCMonth() === month ? [week] : []; });
+    function goMonth(year, month) {
+      const all = ofMonth(year, month), nth = ofMonth(yearOf(state.week), dayOf(state.week).getUTCMonth()).indexOf(state.week);
+      if (all.length) setWeek(all[Math.min(nth, all.length - 1)]);
+    }
+    /* Another year keeps the month; the newest year may not have got that far. */
+    function toYear(year) {
+      for (let month = dayOf(state.week).getUTCMonth(); month >= 0; month--) if (ofMonth(year, month).length) { goMonth(year, month); return; }
+      const week = weeks.findIndex((_, k) => yearOf(k) === year); if (week >= 0) setWeek(week);
+    }
+    function fillDates() {
+      const box = $('#yearList'); if (box.hidden) return;
+      const d = dayOf(state.week), year = d.getUTCFullYear(), month = d.getUTCMonth(), last = yearOf(weeks.length - 1), first = yearOf(0);
+      const chip = (kind, value, text, on, off = false) => `<button type="button" data-${kind}="${value}" aria-pressed="${on}"${off ? ' disabled' : ''}>${text}</button>`;
+      const row = (id, name, html) => { const el = box.querySelector(id); if (el.dataset.html !== html) { const keep = el.scrollLeft; el.dataset.html = html; el.innerHTML = html; el.scrollLeft = keep; } const on = el.querySelector('[aria-pressed="true"]'); if (on) el.scrollTo({ left: on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2, behavior: calm || !el.dataset.seen ? 'auto' : 'smooth' }); el.dataset.seen = '1'; };
+      row('#pickYear', '', Array.from({ length: last - first + 1 }, (_, k) => chip('year', first + k, english ? first + k : `${first + k}年`, first + k === year)).join(''));
+      row('#pickMonth', '', Array.from({ length: 12 }, (_, m) => chip('month', m, english ? new Date(Date.UTC(2020, m, 1)).toLocaleDateString('en', { month: 'short', timeZone: 'UTC' }) : `${m + 1}月`, m === month, !ofMonth(year, m).length)).join(''));
+      row('#pickWeek', '', ofMonth(year, month).map(week => chip('week', week, `${month + 1}/${dayOf(week).getUTCDate()}`, week === state.week)).join(''));
+    }
     /* Three layers, three worlds: the settings lie on the photographed Earth by day, the theaters are coloured models on a quiet, almost
        colourless one, and the number ones of the weekend stand on the Earth by night, in gold where a country goes its own way. */
     const LOOKS = { set: { saturation: -0.1, low: 0, high: 1, sea: '#2f74b5', line: '#ffffff' }, cinema: { saturation: -0.78, low: 0.2, high: 0.86, sea: '#7f8b99', line: '#ffffff' }, box: { saturation: -0.55, low: 0, high: 0.4, sea: '#132740', line: '#e9bf62' } };
@@ -999,7 +1022,7 @@ const hand = handAt(s);
       $('#mapSheet').hidden = true; $('#mapList').hidden = layer === 'cinema'; hits([]); orders();
       signs.clear(); hands.clear(); stage.clear(); landNames.clear();
       const u = new URL(root.location.href); u.searchParams.delete('week'); if (layer === 'set') u.searchParams.delete('layer'); else u.searchParams.set('layer', layer); root.history.replaceState(null, '', u);
-      if (layer === 'box') { swap(box.data, box.films); years(); await setWeek(week < 0 ? weeks.length - 1 : week); }
+      if (layer === 'box') { swap(box.data, box.films); await setWeek(week < 0 ? freshest() : week); }
       else { if (data !== settingData) { swap(settingData, settingFilms); readGold().catch(() => {}); } refresh(); remember(); }
       if (to !== null) { openPlace(to); return; }
       if (layer === 'box' && map && !views.box && !aimed) { homeward(); return; }
@@ -1379,11 +1402,6 @@ const hand = handAt(s);
       home.hidden = home.disabled = onBox(); order.value = onBox() && sort === 'home' ? 'popular' : sort;
       $('#sortName').textContent = order.selectedOptions[0].textContent;
     }
-    /* Every year, newest first. */
-    function years() {
-      const list = $('#yearList'), last = yearOf(weeks.length - 1);
-      if (!list.firstChild) list.innerHTML = Array.from({ length: last - yearOf(0) + 1 }, (_, k) => last - k).map(year => `<button type="button" data-year="${year}">${english ? year : `${year}年`}</button>`).join('');
-    }
     function controls() {
       const order = $('#sheetSort');
       order.innerHTML = SORTS.map(([key, name]) => `<option value="${key}">${E(english ? { popular: 'Popular', score: 'Top rated', new: 'Newest', old: 'Oldest', home: 'Set mainly here' }[key] : name)}</option>`).join('');
@@ -1413,14 +1431,14 @@ if (english) $('#mapList').textContent = 'Films';
       // The list stays open for the next choice; a touch anywhere else or Escape puts it away.
       doc.addEventListener('pointerdown', e => { if (!eraList.hidden && !e.target.closest('.mapEra')) unfold(false); }, true);
       doc.addEventListener('keydown', e => { if (e.key === 'Escape' && !eraList.hidden) { unfold(false); eraButton.focus(); } });
-      const yearButton = $('#yearName'), yearList = $('#yearList'), unroll = on => { yearList.hidden = !on; yearButton.setAttribute('aria-expanded', String(on)); if (on) yearList.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' }); };
+      const yearButton = $('#yearName'), yearList = $('#yearList'), unroll = on => { yearList.hidden = !on; yearButton.setAttribute('aria-expanded', String(on)); if (on) { for (const el of yearList.querySelectorAll('[data-seen]')) delete el.dataset.seen; fillDates(); } };
       yearButton.addEventListener('click', () => unroll(yearList.hidden));
-      yearList.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { unroll(false); toYear(Number(b.dataset.year)); } });
+      yearList.addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.year) toYear(Number(b.dataset.year)); else if (b.dataset.month) goMonth(yearOf(state.week), Number(b.dataset.month)); else setWeek(Number(b.dataset.week));
+      });
       $('#yearPrev').addEventListener('click', () => setWeek(state.week - 1));
-let sliding = 0;
-      $('#weekSlide').addEventListener('input', e => { const week = Number(e.target.value); cancelAnimationFrame(sliding); sliding = root.requestAnimationFrame(() => setWeek(week)); });
       $('#yearNext').addEventListener('click', () => setWeek(state.week + 1));
-      doc.addEventListener('pointerdown', e => { if (!yearList.hidden && !e.target.closest('.mapYears')) unroll(false); }, true);
       doc.addEventListener('keydown', e => { if (e.key === 'Escape' && !yearList.hidden) { unroll(false); yearButton.focus(); } });
       $('#mapKinds').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setKind(b.dataset.kind); });
       $('#mapLayers').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.layer !== state.layer) setLayer(b.dataset.layer); });

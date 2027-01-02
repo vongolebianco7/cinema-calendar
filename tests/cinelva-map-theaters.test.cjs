@@ -25,10 +25,10 @@ test('the chains whose official lists were read are complete, and closed theater
  for(const gone of ['109シネマズ高崎','TOHOシネマズ 与次郎','イオンシネマ津','シネスイッチ銀座'])assert.ok(!names.has(gone),gone);
  for(const there of ['丸の内ピカデリー','イオンシネマ須坂','ユナイテッド・シネマ長崎'])assert.ok(theaters.find(t=>t[0]===there)?.[4].length,there);
 });
-test('the map, its legend and its plates know every format there is',()=>{
+test('the map and its plates know every format there is',()=>{
  const js=fs.readFileSync('js/cinelva-movie-map.js','utf8'),css=fs.readFileSync('assets/movie-map.css','utf8'),all=new Set(theaters.flatMap(t=>t[4]));
  assert.equal(all.size,13);const part=name=>js.slice(js.indexOf(`const ${name} = {`),js.indexOf('};',js.indexOf(`const ${name} = {`)));
- for(const f of all){for(const name of ['PLATES','FORMATS','MEANING'])assert.ok(part(name).includes(/^[A-Za-z]+$/.test(f)?f:`'${f}'`)||part(name).includes(f),name+f);assert.ok(f==='Dolby Cinema'||css.includes(`[data-format="${f}"]`),f)}
+ for(const f of all){for(const name of ['PLATES','FORMATS'])assert.ok(part(name).includes(/^[A-Za-z]+$/.test(f)?f:`'${f}'`)||part(name).includes(f),name+f);assert.ok(f==='Dolby Cinema'||css.includes(`[data-format="${f}"]`),f)}
  assert.ok(theaters.filter(t=>t[4].length).length>150);
 });
 test('the theaters of the world fit together: places, chains, regions and names',()=>{

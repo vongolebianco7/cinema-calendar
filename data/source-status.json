@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-02T02:27:14.605Z",
+  "generated_at": "2027-01-02T03:07:05.680Z",
   "sources": [
     {
       "id": "streaming-availability",
@@ -8,15 +8,15 @@
       "status": "automated",
       "source": "TMDB watch/providers (JustWatch)",
       "source_url": "https://developer.themoviedb.org/reference/movie-watch-providers",
-      "source_observed_at": "2027-01-02T01:33:07.622Z",
+      "source_observed_at": "2027-01-02T02:50:12.615Z",
       "max_age_hours": 168,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-movies.yml",
       "trigger": "daily 18:17 UTC and manual",
       "coverage": "Japan observations for configured providers; 7-day UI freshness is evaluated per movie checked_at. Successful observations become due after6days; daily capacity adapts from 60 to 3,000 with a hard cap and twelve-minute batch deadline, proportional to the eligible catalogue. API failures and overflow remain explicit; not a complete provider catalogue.",
       "observations": {
-        "total": 19019,
-        "fresh": 19010,
+        "total": 19083,
+        "fresh": 19074,
         "stale": 9,
         "unknown": 0
       }
@@ -33,6 +33,20 @@
       "workflow": ".github/workflows/build-movie-map.yml",
       "trigger": "毎週火曜・金曜の0時37分（日本時間）と手動",
       "coverage": "映画の地球儀に載せた作品の、日本のサブスク配信先とTMDB評価。確認から7日を過ぎた配信先は表示しない。"
+    },
+    {
+      "id": "world-now",
+      "name": "国ごとの公開中の作品と週末1位",
+      "status": "automated",
+      "source": "Wikipedia (en, zh, fr, ru) lists of number-one films (CC BY-SA 4.0); TMDB",
+      "source_url": "https://en.wikipedia.org/wiki/Lists_of_box_office_number-one_films",
+      "source_observed_at": "2027-01-02T01:05:51.000Z",
+      "max_age_hours": 48,
+      "freshness": "within_window",
+      "workflow": ".github/workflows/build-world-now.yml",
+      "trigger": "毎日4時10分（日本時間）と手動",
+      "coverage": "地球の「公開中」に出す、国ごとの公開中の作品。直近24日以内の週末興行1位が分かる国は、その作品に日付を付ける。ほかの国は話題の作品で、順位ではない。TMDBに登録の少ない国は実際より本数が少ない。",
+      "record_count": 477
     },
     {
       "id": "streaming-premieres",
@@ -111,7 +125,7 @@
       "status": "automated",
       "source": "しょぼいカレンダー公開番組表 API（映画カテゴリ）",
       "source_url": "https://docs.cal.syoboi.jp/spec/rss2.php/",
-      "source_observed_at": "2027-01-02T02:25:08.472Z",
+      "source_observed_at": "2027-01-02T03:00:38.064Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-tv-movie-broadcasts.yml",
@@ -139,7 +153,7 @@
       "status": "automated",
       "source": "TMDB API plus source-reviewed release records",
       "source_url": "https://developer.themoviedb.org/",
-      "source_observed_at": "2027-01-02T01:31:29.219Z",
+      "source_observed_at": "2027-01-02T02:48:46.984Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-movies.yml",
@@ -194,7 +208,7 @@
       "status": "automated",
       "source": "TMDB API",
       "source_url": "https://developer.themoviedb.org/",
-      "source_observed_at": "2027-01-01T04:30:12.019Z",
+      "source_observed_at": "2027-01-02T02:30:16.130Z",
       "max_age_hours": 72,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-movies.yml",
@@ -220,7 +234,7 @@
       "status": "automated",
       "source": "TMDB API",
       "source_url": "https://developer.themoviedb.org/",
-      "source_observed_at": "2027-01-02T02:27:13.536Z",
+      "source_observed_at": "2027-01-02T02:58:55.184Z",
       "max_age_hours": 48,
       "freshness": "within_window",
       "workflow": ".github/workflows/update-now-playing.yml",

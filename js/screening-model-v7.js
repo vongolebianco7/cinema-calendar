@@ -347,7 +347,7 @@
   function showtimesHtml(m,db,now){
     const table=(db&&db.showtime_links)||{},number=Number((table.films||{})[String(m.tmdbId||m.id||'')]);
     const button=(url,label)=>`<a class="sfxShowtimes" target="_blank" rel="noopener noreferrer" href="${url}">${CLOCK}<span>${label}</span></a>`;
-    const age=((now||Date.now())-Date.parse(table.checked_at))/864e5,playing=m._currentlyPlaying===true;
+    const age=((now||Date.now())-Date.parse(table.checked_at))/864e5,playing=m._currentlyPlaying===true||m._inCinemas===true;
     if(Number.isSafeInteger(number)&&number>0&&(playing||age<=14))return button(`https://eigaland.com/movie/${number}/booking`,'上映時間を見る（映画ランド）');
     return playing&&m.title?button('https://filmarks.com/search/movies?q='+encodeURIComponent(m.title).replace(/'/g,'%27'),'上映館を探す（Filmarks）'):'';
   }

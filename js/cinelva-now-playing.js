@@ -34,6 +34,18 @@
   try{const data=await readSnapshot();if(snapshotState(data)==='fresh'&&data.movies.some(m=>String(m.id)===String(identity)))return true;}catch{return false;}
   return recentBigRelease(identity);
  }
+ // Revivals with a published run (午前十時の映画祭, limited reissues): in cinemas from the first day to the last, both included.
+ function runIsOn(row,now=Date.now()){
+  const day=new Date(now+9*3600e3).toISOString().slice(0,10),valid=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v))&&Number.isFinite(Date.parse(v)),weeks=Number(row?.limited_weeks);
+  if(!valid(row?.date))return false;
+  const end=valid(row.end_date)?row.end_date:Number.isInteger(weeks)&&weeks>0?new Date(Date.parse(row.date)+(weeks*7-1)*864e5).toISOString().slice(0,10):'';
+  return !!end&&row.date<=day&&day<=end;
+ }
+ async function isRevivalRunning(identity){
+  if(!positive(identity))return false;
+  const read=async name=>{try{const r=await root.fetch('data/'+name,{signal:AbortSignal.timeout(8000)});return r.ok?(await r.json()).screenings||[]:[];}catch{return [];}};
+  return (await Promise.all(['special_screenings.json','revival_screenings.json'].map(read))).flat().some(row=>String(row.tmdbId??row.tmdb_id??row.id)===String(identity)&&runIsOn(row));
+ }
  // TMDB's now_playing window drops big releases after about a month, so a recent wide release with many votes still counts as showing.
  // Same rule as above, as a list: recent wide releases that TMDB's now_playing window has already dropped.
  // A small copy made at deploy time (scripts/build-lite-data.cjs); the source where none was built.
@@ -124,5 +136,5 @@
    search.addEventListener('input',()=>{expanded=false;render();});sort.addEventListener('change',render);more.addEventListener('click',()=>{expanded=!expanded;render();});render();
   }catch{unavailable('上映情報を取得できません');}
  }
- return {readSnapshot,forgetSnapshot:()=>{snapshot=null},snapshotState,selectMovies,detailFallback,localDetail,isCurrentlyPlaying,recentBigRows,mount,loadCurrent,renderRail};
+ return {readSnapshot,forgetSnapshot:()=>{snapshot=null},snapshotState,selectMovies,detailFallback,localDetail,isCurrentlyPlaying,isRevivalRunning,runIsOn,recentBigRows,mount,loadCurrent,renderRail};
 });

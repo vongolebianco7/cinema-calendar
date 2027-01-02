@@ -72,6 +72,9 @@
     const state = { kind: 'all', film: null, place: null, rows: [], shown: PAGE, layer: 'set', format: '' };
     const pins = new Map();
     let map, lib, data, films = [], selected = null, frame = 0;
+    /* The third layer, 公開中, has places and films of its own; `data` and `films` are then those. */
+    let settingData = null, settingFilms = films;
+    const onNow = () => state.layer === 'now';
 
     const say = text => { const box = $('#mapState'); box.hidden = !text; box.textContent = text || ''; };
     /* A connection that stalls counts as failed after a while: a list that waits for ever helps nobody. */
@@ -85,12 +88,12 @@
     /* On the English map each film's own English title and poster come along with it (scripts/build-en-pages.cjs). A title
        looked up by its Japanese wording would mix up films of the same Japanese name, and change under the reader's eyes. */
     const ownNames = new Map(), englishOf = (kind, k) => (english ? json(`/en/data/movie-map-en/${kind}-${k}.json?v=${encodeURIComponent(data.generated_at)}`).then(d => { for (const [n, row] of Object.entries(d)) ownNames.set(Number(n), row); }).catch(() => { /* the Japanese wording is looked up instead */ }) : null);
-    const nameOf = n => ownNames.get(n)?.[0] || T(films[n][1]), englishCovers = {}, posterOf = n => ownNames.get(n)?.[1] || englishCovers[n] || films[n]?.[3] || data.covers[n];
+    const nameOf = n => onNow() ? films[n][english ? 7 : 1] : ownNames.get(n)?.[0] || T(films[n][1]), englishCovers = {}, posterOf = n => onNow() ? films[n]?.[english ? 8 : 3] : ownNames.get(n)?.[1] || englishCovers[n] || films[n]?.[3] || data.covers[n];
     /* The posters on the globe: the few of the first view come with the map, the rest when it stands. */
     const readCovers = which => (english ? json(`/en/data/movie-map-en/covers-${which}.json?v=${encodeURIComponent(data?.generated_at || '')}`).then(d => { Object.assign(englishCovers, d); }).catch(() => { /* the Japanese posters stay */ }) : null);
-    const loadPart = k => once(parts, k, () => Promise.all([stamped(`data/movie-map-films/${k}.json`), englishOf('part', k)]).then(([d]) => d.films.forEach((f, i) => { films[k * data.part + i] = f; })));
-    const loadPlace = index => once(towns, index, () => Promise.all([stamped(`data/movie-map-places/${index}.json`), englishOf('place', index % 256)]).then(([d]) => { for (const [n, ...f] of d.films) films[n] = f; return d.order; }));
-    const need = list => Promise.all([...new Set(list.filter(n => !films[n]).map(n => Math.floor(n / data.part)))].map(loadPart));
+    const loadPart = (k, into = films) => once(parts, k, () => Promise.all([stamped(`data/movie-map-films/${k}.json`), englishOf('part', k)]).then(([d]) => d.films.forEach((f, i) => { into[k * settingData.part + i] = f; })));
+    const loadPlace = (index, into = films) => once(towns, index, () => Promise.all([stamped(`data/movie-map-places/${index}.json`), englishOf('place', index % 256)]).then(([d]) => { for (const [n, ...f] of d.films) into[n] = f; return d.order; }));
+    const need = list => Promise.all([...new Set(list.filter(n => !films[n]).map(n => Math.floor(n / data.part)))].map(k => loadPart(k)));
     /* TMDB numbers of all films in the same order, for links to a film and for the saved lists. */
     let ids = null;
     const loadIds = () => ids || (ids = stamped('data/movie-map-ids.json').catch(e => { ids = null; throw e; }));
@@ -142,8 +145,8 @@
           const [f, ...files] = await Promise.all([readFacts(), ...eras.map(era => once(eraFiles, era, () => stamped(`data/movie-map-eras/${era}.json`, HANDS)))]);
           const by = new Map();
           for (const d of files) {
-            Object.assign(data.covers, d.covers);
-            for (const [index, count, first] of d.places) { const row = by.get(index); if (row) { row.count += count; row.films = [...row.films, ...first]; } else by.set(index, { index, place: data.places[index], films: first, count }); }
+            Object.assign(settingData.covers, d.covers);
+            for (const [index, count, first] of d.places) { const row = by.get(index); if (row) { row.count += count; row.films = [...row.films, ...first]; } else by.set(index, { index, place: settingData.places[index], films: first, count }); }
           }
           rows = [...by.values()].sort((a, b) => b.count - a.count || a.index - b.index);
           // Several decades together: the best-known films first, whatever decade they are from.
@@ -167,12 +170,14 @@
       if (map) await browse(); else listOnly();
     }
     async function readGold() {
+      if (onNow()) return;
       const wanted = savedIds('seen'), next = new Map();
       if (wanted.size) {
         const list = (await loadIds()).flatMap((id, n) => (wanted.has(id) && inEra(n) ? [n] : []));
         await need(list);
         for (const n of list) for (const i of placesOf(n)) next.set(i, [...next.get(i) || [], n]);
       }
+      if (onNow()) return;
       gold = next; main.classList.toggle('hasGold', gold.size > 0);
       if (map) queue();
     }
@@ -432,7 +437,7 @@
       return [s.bx - side * z, s.by - (CARD.reach + CARD.h - CARD.grip) * z - 4, Math.max(s.bx + side * z, more ? more.x + more.w / 2 : 0), s.by + 24];
     }
     /* Beside the hand, under its last card: how many more films are set in the town. */
-    const moreOf = (s, hand) => { const n = s.row.count - hand.cards.length; return n > 0 ? '+' + n.toLocaleString('en') : ''; };
+    const moreOf = (s, hand) => { const n = onNow() ? 0 : s.row.count - hand.cards.length; return n > 0 ? '+' + n.toLocaleString('en') : ''; };
     function moreAt(s, hand) {
       const z = handSize(s), a = (hand.cards.length - 1) / 2 * turnOf(hand), w = moreOf(s, hand).length * 7 + 12;
       return { w, h: 20, x: s.bx + (CARD.reach * Math.sin(a) + CARD.w / 2 * Math.cos(a)) * z + w / 2 - 2, y: s.by - (CARD.reach * Math.cos(a) - CARD.w / 2 * Math.sin(a) - CARD.grip) * z + 9 };
@@ -470,7 +475,9 @@
       });
       const before = pen.globalAlpha; pen.globalAlpha = before * late; pen.drawImage(pill, at.x - at.w / 2, at.y - at.h / 2, at.w, at.h); pen.globalAlpha = before;
     }
-    const signSize = s => { const w = Math.round(((wide.matches ? 46 : 40) + 8 * Math.min(1, Math.log10(s.row.count + 1) / 3)) * (s.row.index === selected ? 1.2 : 1)); return { w, h: Math.round(w * 1.5) }; };
+    /* Of the countries as many as possible are to be seen at once: small posters from afar, larger ones as one comes nearer. */
+    const nowSize = () => { const near = between(map.getZoom(), 1.6, 4.4); return wide.matches ? 25 + 17 * near : 17 + 15 * near; };
+    const signSize = s => { const w = Math.round((onNow() ? nowSize() : (wide.matches ? 46 : 40) + 8 * Math.min(1, Math.log10(s.row.count + 1) / 3)) * (s.row.index === selected ? 1.2 : 1)); return { w, h: Math.round(w * 1.5) }; };
     function signAt(s) {
       const { w, h } = signSize(s), half = Math.max(w / 2 + 4, s.half || 0);
 const hand = handAt(s);
@@ -497,8 +504,24 @@ const hand = handAt(s);
     });
     /* The posters lie over the dots and do not switch them off: a poster passing by made them blink. Dots fade out towards the edge of the
        globe, where towns pile up, and in as one comes near enough for the smaller towns. */
+    /* A pool of light under every country: golden where its film is the number one, a cool glimmer elsewhere. */
+    function paintGlow(pen) {
+      const { reach } = view.g, lamp = (key, tones) => stamp(`glow|${key}`, 200, 200, 1, p => {
+        const g = p.createRadialGradient(100, 100, 0, 100, 100, 100);
+        for (const [at, tone] of tones) g.addColorStop(at, tone);
+        p.fillStyle = g; p.fillRect(0, 0, 200, 200);
+      });
+      const warm1 = lamp('gold', [[0, 'rgba(255,236,178,.95)'], [0.12, 'rgba(255,214,120,.8)'], [0.38, 'rgba(240,176,64,.36)'], [1, 'rgba(200,120,20,0)']]), cool = lamp('cool', [[0, 'rgba(226,238,255,.9)'], [0.14, 'rgba(160,196,245,.5)'], [0.5, 'rgba(110,150,220,.12)'], [1, 'rgba(90,130,210,0)']]);
+      for (const s of spots) {
+        const alpha = Math.min(1, (reach * 0.96 - s.away) / (reach * 0.25)), own = isFirst(s.row), size = (own ? 46 : 20) * (wide.matches ? 1.25 : 1);
+        if (alpha <= 0.01) continue;
+        pen.globalAlpha = alpha; pen.drawImage(own ? warm1 : cool, s.bx - size, s.by - size, size * 2, size * 2);
+      }
+      pen.globalAlpha = 1;
+    }
     function paintDots(pen) {
-      const { reach } = view.g, bare = state.film === null && state.kind === 'all';
+      if (onNow()) { paintGlow(pen); return; }
+      const { reach } = view.g, bare = state.film === null && state.kind === 'all' && !onNow();
       // One's own places are drawn last, on top of the others.
       for (const own of gold.size ? [false, true] : [false]) for (const s of spots) {
         if (gold.has(s.row.index) !== own || s.country || s.row.cinema) continue;
@@ -514,7 +537,7 @@ const hand = handAt(s);
       pen.globalAlpha = 1;
     }
     function paintSign(pen, s, sign) {
-      const { w, h } = signSize(s), image = print(sign.path), on = s.row.index === selected, own = gold.has(s.row.index), edge = 14;
+      const { w, h } = signSize(s), image = print(sign.path), on = s.row.index === selected, own = isFirst(s.row) || gold.has(s.row.index), edge = 14;
       const card = stamp(`sign|${sign.path}|${w}|${on ? 1 : 0}|${own ? 1 : 0}|${image.ready ? 1 : 0}`, w + edge * 2, h + POLE + edge * 2, sharp(), p => {
         const dots = sharp(), shape = (grow, r) => { p.beginPath(); if (p.roundRect) p.roundRect(edge - grow, edge - grow, w + grow * 2, h + grow * 2, r); else p.rect(edge - grow, edge - grow, w + grow * 2, h + grow * 2); };
         // No frame: only the chosen town gets a thin white edge, and one's own places a gold one.
@@ -548,12 +571,13 @@ const hand = handAt(s);
       pen.drawImage(label, crisp(x - label.w / 2), crisp(y - tall / 2), label.w, tall);
     }
     /* Sunlight from the upper left, a little shade on the other side, and a thin blue atmosphere; drawn for a globe of radius 256. */
-    const daylight = () => stamp('globe', 600, 600, 1, p => {
+    const daylight = (night1 = onNow()) => stamp(night1 ? 'globe|night' : 'globe', 600, 600, 1, p => {
       const c = 300, r = 256, night = p.createRadialGradient(c - r * 0.45, c - r * 0.5, r * 0.5, c - r * 0.2, c - r * 0.22, r * 1.32);
       night.addColorStop(0, 'rgba(2,6,16,0)'); night.addColorStop(0.6, 'rgba(8,30,70,.04)'); night.addColorStop(1, 'rgba(8,30,70,.26)');
       p.fillStyle = night; p.beginPath(); p.arc(c, c, r, 0, 7); p.fill();
       const air = p.createRadialGradient(c, c, r * 0.94, c, c, r * 1.09);
-      air.addColorStop(0, 'rgba(110,175,255,0)'); air.addColorStop(0.38, 'rgba(130,190,255,.5)'); air.addColorStop(0.46, 'rgba(110,175,255,.3)'); air.addColorStop(1, 'rgba(80,140,255,0)');
+      if (night1) for (const [at, tone] of [[0, 'rgba(255,196,92,0)'], [0.38, 'rgba(255,206,120,.55)'], [0.46, 'rgba(240,170,60,.28)'], [1, 'rgba(220,140,30,0)']]) air.addColorStop(at, tone);
+      else { air.addColorStop(0, 'rgba(110,175,255,0)'); air.addColorStop(0.38, 'rgba(130,190,255,.5)'); air.addColorStop(0.46, 'rgba(110,175,255,.3)'); air.addColorStop(1, 'rgba(80,140,255,0)'); }
       p.fillStyle = air; p.beginPath(); p.arc(c, c, r * 1.09, 0, Math.PI * 2); p.moveTo(c + r * 0.94, c); p.arc(c, c, r * 0.94, 0, Math.PI * 2, true); p.fill();
     });
     /* From afar the globe names countries, not towns, and shows one poster for each: the towns take over on the way in. */
@@ -576,7 +600,7 @@ const hand = handAt(s);
       return row.land;
     }
     const landName = land => lands[land][english ? 1 : 0];
-    const isAbroad = zoom => zoom < ABROAD && lands && state.film === null;
+    const isAbroad = zoom => zoom < ABROAD && lands && state.film === null && !onNow();
     const captionOf = (row, zoom) => (isAbroad(zoom) && row.index !== selected && landOf(row) >= 0 ? landName(landOf(row)) : placeName(row.place));
     let spots = [], named = new Set(), view = null;
     const arrows = [];
@@ -591,7 +615,7 @@ const hand = handAt(s);
     /* A quarter of such a city: one goes there close enough to see it apart from the others. */
     const isQuarter = place => place[4] > 1 && data.places.some((p, i) => p[5] >= 60 && p[5] > place[5] * 2 && beside(p, place) && wholeCity(i));
     const steps = () => (state.era ? [[3.6, 2], [2.6, 3]] : [[3.6, 4], [2.6, 10]]);
-    const fewest = zoom => (state.film !== null || state.kind !== 'all' ? 1 : zoom < 2.6 ? steps()[1][1] : zoom < 3.6 ? steps()[0][1] : 1);
+    const fewest = zoom => (onNow() || state.film !== null || state.kind !== 'all' ? 1 : zoom < 2.6 ? steps()[1][1] : zoom < 3.6 ? steps()[0][1] : 1);
     function measure() {
       const box = map.getContainer(), w = box.clientWidth, h = box.clientHeight, zoom = map.getZoom(), centre = map.getCenter(), pad = map.getPadding(), list = [];
       const c = { x: (w + pad.left - pad.right) / 2, y: (h + pad.top - pad.bottom) / 2 }, g = globe(zoom, centre.lat, h), eye = camera(centre.lng, centre.lat, zoom, h), near = nearness(), least = fewest(near), rim = Math.cos(horizon(g.reach) * Math.PI / 180);
@@ -827,7 +851,7 @@ const hand = handAt(s);
     }
     /* Buttons for keyboards and screen readers. They are moved a few times a second, not with every frame. */
     function buttonFor(s) {
-      const { row } = s, name = placeName(row.place), text = row.cinema ? [name, ...row.cinema[4]].join(' ') : `${name} ${works(row.count)}`;
+      const { row } = s, name = placeName(row.place), text = row.cinema ? [name, ...row.cinema[4]].join(' ') : `${name} ${onNow() ? nameOf(row.films[0]) : works(row.count)}`;
       let button = pins.get(row.index);
       if (!button) {
         button = doc.createElement('button'); button.type = 'button'; button.className = 'mapPin';
@@ -846,32 +870,32 @@ const hand = handAt(s);
       $('#mapSource').hidden = map.getZoom() < NEAR;
       const now = measure(), widthOf = text => Math.min(150, [...text].reduce((n, ch) => n + (ch.charCodeAt(0) > 255 ? 13 : 7.5), 0)) / 2 + 6, wideName = s => widthOf(captionOf(s.row, now.zoom));
       const front = rows => { const at = rows.findIndex(s => s.row.index === selected); if (at > 0) rows.unshift(...rows.splice(at, 1)); return rows; };
-      const controls = [0, -999, wide.matches ? 424 : now.w, wide.matches ? 160 : 60], era = onCinemas() ? (now.zoom > NEAR - 0.3 ? [now.w - 250, 0, now.w, 142] : [0, 0, 0, 0]) : [0, 0, wide.matches ? 0 : 116, 98], foot = onCinemas() ? (covered() ? [0, 0, 0, 0] : [now.w / 2 - 88, now.h - 68, now.w / 2 + 88, now.h]) : $('#mapList').hidden ? [0, 0, 0, 0] : [now.w / 2 - 64, now.h - 72, now.w / 2 + 64, now.h], floor = now.h - covered();
+      const controls = [0, -999, wide.matches ? 424 : now.w, wide.matches ? 160 : 60], era = onNow() ? [0, 0, 0, 0] : onCinemas() ? (now.zoom > NEAR - 0.3 ? [now.w - 250, 0, now.w, 142] : [0, 0, 0, 0]) : [0, 0, wide.matches ? 0 : 116, 98], foot = onCinemas() ? (covered() ? [0, 0, 0, 0] : [now.w / 2 - 176, now.h - 68, now.w / 2 + 176, now.h]) : $('#mapList').hidden ? [0, 0, 0, 0] : [now.w / 2 - 176, now.h - 72, now.w / 2 + 176, now.h], floor = now.h - covered();
       // Signs first, for the fullest towns with room around them; then names for as many of the others as fit.
-      const least = state.film !== null || state.kind !== 'all' ? 1 : now.zoom < 3 ? (state.era ? 4 : 12) : now.zoom < 5 ? (state.era ? 2 : 4) : 1;
+      const least = onNow() || state.film !== null || state.kind !== 'all' ? 1 : now.zoom < 3 ? (state.era ? 4 : 12) : now.zoom < 5 ? (state.era ? 2 : 4) : 1;
       // Only the best-known towns in view compete for a poster; preparing a hand for hundreds would hold up the movement.
-      let room = 60;
+      let room = onNow() ? 150 : 60;
       /* While a finger turns the globe, what stands stays: it goes only when it leaves the view or another stands in the same spot, and it may
          pass beneath the buttons. New ones join only in free room well inside the view while it moves slowly, or once it rests. */
-      const loose = !still(), holds = index => loose && signs.has(index), calls = index => loose && named.has(index) && !signs.has(index), rush = loose && state.film === null && (!moving || flying || speed.across > 320 || Math.abs(speed.in) > 0.5);
+      const loose = !still(), holds = index => loose && signs.has(index), calls = index => loose && named.has(index) && (onNow() || !signs.has(index)), rush = loose && state.film === null && (!moving || flying || speed.across > 320 || Math.abs(speed.in) > 0.5);
       const inset = ({ box, ...s }, by) => ({ ...s, box: [box[0] + by, box[1] + by, box[2] - by, box[3] - by] }), boxOf = s => s.box || [s.x - s.half, s.y - 10, s.x + s.half, s.y + 10];
       const settle = (list, held, limit, solid, fixed, by) => {
         const all = list.map(s => ({ ...s, box: boxOf(s) })), stay = declutter(all.filter(held).map(s => inset(s, by)), limit, solid), kept = new Set(stay);
         return [...kept, ...rush ? [] : declutter(all.filter(s => !held(s)), limit - kept.size, [...fixed, ...solid, ...stay.map(s => inset(s, -by).box)])];
       };
       // A poster that rises on the way does not push away a name that is being read.
-      const spoken = !loose ? [] : [...now.list.filter(s => calls(s.row.index)).map(s => boxOf({ ...labelAt(s), half: wideName(s) })),
+      const spoken = !loose || onNow() ? [] : [...now.list.filter(s => calls(s.row.index)).map(s => boxOf({ ...labelAt(s), half: wideName(s) })),
         ...[...landNames].filter(([, l]) => l.up).map(([land, l]) => { const [x, y] = now.eye.project(l.v, now.eye.facing(l.v)); return boxOf({ x: now.c.x + x, y: now.c.y + y, half: widthOf(landName(land)) }); })];
       const able = now.list.filter(s => !s.country && (holds(s.row.index) && s.bx > -20 && s.bx < now.w + 20 && s.by > 0 && s.by < floor + 60 || s.by > 60 && s.bx > 12 && s.bx < now.w - 12 && s.by < floor - (s.row.index === selected ? 0 : 30) && s.row.count >= least && (s.row.index === selected || state.film !== null || room-- > 0)) && coversOf(s.row).length), considered = new Set(able.map(s => s.row.index));
       for (const index of [...hands.keys()]) if (!considered.has(index)) hands.delete(index);
       for (const s of able) if (s.row.count > 1 || s.row.index === selected) deal(s.row);
-      const board = front(able.map(s => { const b = signAt({ ...s, half: wideName(s) }).box; return { ...s, box: [b[0] - 8, b[1] - 6, b[2] + 8, b[3] + 6] }; }));
+      const board = front(able.map(s => { if (onNow()) { const { w, h } = signSize(s); return { ...s, box: [s.bx - w / 2 - 1.5, s.by - POLE - h - 1.5, s.bx + w / 2 + 1.5, s.by - POLE + 1.5] }; } const b = signAt({ ...s, half: wideName(s) }).box; return { ...s, box: [b[0] - 8, b[1] - 6, b[2] + 8, b[3] + 6] }; }));
       // A poster stands whole on the screen and on the face of the globe, never out in space.
       const taken = new Set(), once1 = s => { if (!isAbroad(now.zoom) || s.row.index === selected) return true; const land = landOf(s.row); if (land >= 0 && taken.has(land)) return false; taken.add(land); return true; };
       // A town that already shows its posters keeps them unless a much fuller one needs the room: otherwise every small move dealt anew.
-      const weight = new Map(board.map(x => [x, x.row.count * (holds(x.row.index) || Math.abs((signs.get(x.row.index)?.from ?? 99) - now.zoom) < 0.7 ? 1e6 : signs.has(x.row.index) ? 3 : 1)]));
-      const whole = board.sort((x, y) => (y.row.index === selected) - (x.row.index === selected) || weight.get(y) - weight.get(x)).filter(s => s.row.index === selected || state.film !== null || (holds(s.row.index) ? s.away < now.g.reach * 0.86 : s.box[0] > (loose ? 6 : -4) && s.box[2] < now.w + (loose ? -6 : 4) && s.away < now.g.reach * (loose ? 0.58 : 0.66))).filter(once1);
-      const chosen = whole.filter(s => s.row.index === selected), raised = [...chosen, ...settle(whole.filter(s => !chosen.includes(s)), s => holds(s.row.index), state.film !== null ? 40 : wide.matches ? 14 : now.zoom > WITHIN ? 7 : selected === null ? 6 : 4, chosen.map(s => s.box), [controls, era, foot, ...spoken], 12)], up = new Set(raised.map(s => s.row.index)), used = new Set();
+      const weight = new Map(board.map(x => [x, (x.row.rank ?? x.row.count) * (x.row.rank && !holds(x.row.index) ? 1 : holds(x.row.index) || Math.abs((signs.get(x.row.index)?.from ?? 99) - now.zoom) < 0.7 ? 1e6 : signs.has(x.row.index) ? 3 : 1)]));
+      const whole = board.sort((x, y) => (y.row.index === selected) - (x.row.index === selected) || weight.get(y) - weight.get(x)).filter(s => s.row.index === selected || state.film !== null || (holds(s.row.index) ? s.away < now.g.reach * (onNow() ? 0.95 : 0.86) : s.box[0] > (loose ? 6 : -4) && s.box[2] < now.w + (loose ? -6 : 4) && s.away < now.g.reach * (onNow() ? (loose ? 0.84 : 0.9) : loose ? 0.58 : 0.66))).filter(once1);
+      const chosen = whole.filter(s => s.row.index === selected), raised = [...chosen, ...settle(whole.filter(s => !chosen.includes(s)), s => holds(s.row.index), state.film !== null ? 40 : onNow() ? 80 : wide.matches ? 14 : now.zoom > WITHIN ? 7 : selected === null ? 6 : 4, chosen.map(s => s.box), [controls, era, foot, ...spoken], onNow() ? 4 : 12)], up = new Set(raised.map(s => s.row.index)), used = new Set();
       for (const index of [...signs.keys()]) if (!up.has(index)) signs.delete(index);
       for (const { row } of raised) {
         const covers = coversOf(row), old = signs.get(row.index), path = old && covers.includes(old.path) ? old.path : covers.find(c => !used.has(c)) || covers[0];
@@ -892,11 +916,13 @@ const hand = handAt(s);
         });
         abroad = settle(free, s => s.held, wide.matches ? 16 : 7, raised.map(s => s.box), [controls, era, foot], 7);
       }
-      const rest = isAbroad(now.zoom) ? [] : front(now.list.filter(s => !up.has(s.row.index) && (!s.row.cinema || view && (platesOf(s.row).length || view.zoom > 8 || s.row.index === selected)) && (calls(s.row.index) && (now.zoom > 4 || s.away < 62) || labelAt(s).y < floor - 12 && (now.zoom > 4 || s.away < 55 || s.row.index === selected) && (s.row.index === selected || state.film !== null || state.kind !== 'all' || (s.country ? now.zoom > 3.2 : s.row.count >= (now.zoom < 4.5 ? 40 : now.zoom < 6.5 ? 5 : 1))))).flatMap(s => { const half = wideName(s) + 6, at = { ...labelAt(s), half, row: s.row }; return s.row.cinema ? cinemaParts(s, half, at) : [at]; }).sort((a, b) => (b.row.index === selected) - (a.row.index === selected) || !!b.bubble - !!a.bubble).filter(s => s.row.index === selected || calls(s.row.index) || s.x - s.half > (loose ? 16 : -4) && s.x + s.half < now.w + (loose ? -16 : 4)));
-      const fitting = settle(rest, s => calls(s.row.index), onCinemas() ? (wide.matches ? 80 : 44) : wide.matches ? 12 : now.zoom > WITHIN ? 9 : 4, raised.map(s => s.box), [controls, era, foot], 7);
+      const rest = isAbroad(now.zoom) ? [] : front(now.list.filter(s => up.has(s.row.index) === onNow() && (!s.row.cinema || view && (platesOf(s.row).length || view.zoom > 8 || s.row.index === selected)) && (calls(s.row.index) && (now.zoom > 4 || s.away < 62) || labelAt(s).y < floor - 12 && (now.zoom > 4 || s.away < 55 || s.row.index === selected) && (s.row.index === selected || onNow() || state.film !== null || state.kind !== 'all' || (s.country ? now.zoom > 3.2 : s.row.count >= (now.zoom < 4.5 ? 40 : now.zoom < 6.5 ? 5 : 1))))).flatMap(s => { const half = wideName(s) + 6, at = { ...labelAt(s), half, row: s.row }; return s.row.cinema ? cinemaParts(s, half, at) : [at]; }).sort((a, b) => (b.row.index === selected) - (a.row.index === selected) || !!b.bubble - !!a.bubble).filter(s => s.row.index === selected || calls(s.row.index) || s.x - s.half > (loose ? 16 : -4) && s.x + s.half < now.w + (loose ? -16 : 4)));
+      const fitting = settle(rest, s => calls(s.row.index), onNow() ? 80 : onCinemas() ? (wide.matches ? 80 : 44) : wide.matches ? 12 : now.zoom > WITHIN ? 9 : 4, raised.map(s => s.box), [controls, era, foot], 7);
       named = new Set([...up, ...fitting.map(s => s.row.index)]); titled = new Set(fitting.filter(s => s.title).map(s => s.row.index));
-      for (const [index, button] of pins) if (!named.has(index)) { button.remove(); pins.delete(index); }
-      for (const s of now.list) if (named.has(s.row.index)) buttonFor(s);
+      // Names of countries go under their posters where there is room; a poster answers to a touch and to the keyboard without one, too.
+      if (onNow()) named = new Set(fitting.map(s => s.row.index));
+      for (const [index, button] of pins) if (!named.has(index) && !up.has(index)) { button.remove(); pins.delete(index); }
+      for (const s of now.list) if (named.has(s.row.index) || up.has(s.row.index)) buttonFor(s);
       animate();
     }
     const queue = () => { if (!frame) frame = root.requestAnimationFrame(draw); };
@@ -905,13 +931,12 @@ const hand = handAt(s);
        moves and answers a touch works for them as well; a row with `cinema` tells them apart. */
     let cinemas = null, settingCount = Infinity;
     const onCinemas = () => state.layer === 'cinema' && state.film === null && !!cinemas;
-    const settings = () => (data.places.length > settingCount ? data.places.slice(0, settingCount) : data.places);
+    const settings = () => (settingData.places.length > settingCount ? settingData.places.slice(0, settingCount) : settingData.places);
     const FORMATS = { imax: ['IMAX GT', 'IMAXレーザー', 'IMAX'], dolby: ['Dolby Cinema'], atmos: ['Dolby Atmos'], screenx: ['ScreenX', 'ULTRA 4DX'], '4d': ['ULTRA 4DX', '4DX', 'MX4D'], ultira: ['ULTIRA'], tcx: ['TCX'], loud: ['轟音'], bestia: ['BESTIA'] };
-    /* 凡例: which model is which chain, and what each plate stands for. */
+    /* 凡例: which model is which chain. The plates of the formats carry their own names. */
     const KINDS = { toho: ['TOHOシネマズ', '#3b4bb0'], aeon: ['イオンシネマ', '#d23aa6'], united: ['ユナイテッド・シネマ', '#2a97dd'], movix: ['MOVIX・ピカデリー', '#f0761e'], 109: ['109シネマズ', '#e03243'], tjoy: ['T・ジョイ', '#1bb384'], sunshine: ['シネマサンシャイン', '#f2b92a'],
       plex: ['そのほかのシネコン', '#98a2b0'], mini: ['小さめの映画館', '#f4ead6'], other: ['規模の分からない映画館', '#c9a987'] };
     const kindOf = key => { const [label, tint] = KINDS[key] || KINDS.other; return { label: T(label), tint }; };
-    const MEANING = { 'IMAX GT': '縦にも大きい最大級のIMAX', 'IMAXレーザー': 'レーザー映写のIMAX', IMAX: 'デジタル映写のIMAX。海外は種類を問わない', 'Dolby Cinema': '専用の映像と立体音響', 'ULTRA 4DX': '4DXと3面スクリーン', ScreenX: '正面と左右の3面に映す', '4DX': '座席の動きと風や水の演出', MX4D: '座席の動きと風や水の演出', 'Dolby Atmos': '天井からも鳴る立体音響', ULTIRA: 'イオンシネマの大型スクリーン', TCX: 'TOHOシネマズの大型スクリーン', BESTIA: 'シネマサンシャインの大型スクリーン', '轟音': 'TOHOシネマズの重低音シアター' };
     const plateHtml = f => `<span class="plate" data-format="${E(f)}">${f === 'MX4D' ? '<b>MX</b>4D' : E(f)}</span>`;
     /* The key to the colours is open from the start, as the colours say little without it, and stays closed once it was closed. */
     let keyed = true, explained = '';
@@ -923,11 +948,11 @@ const hand = handAt(s);
       const middle = [view.c.x, view.c.y], wide1 = Math.max(view.w, view.h) * 0.22;
       for (const group of swarm) { let n = 0; eachDot(group, (x, y) => { n += Math.exp(-((x - middle[0]) ** 2 + (y - middle[1]) ** 2) / (wide1 * wide1)); }); if (n > 0.02) count.set(group.kind, (count.get(group.kind) || 0) + n * (group.from === MODELS.home ? 8 : 1)); }
       const all = [...count.values()].reduce((a, b) => a + b, 0), plain = ['plex', 'mini', 'other'], chains = [...count].filter(([kind]) => !plain.includes(kind)).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([kind]) => kind), list = [...chains, ...plain.filter(kind => count.get(kind) > all * 0.02)];
-      const box = $('#mapLegend'), key = list.join(), opened = box.querySelector('details')?.open;
+      const box = $('#mapLegend'), key = list.join();
       if (!list.length || key === explained) return;
       explained = key;
       const lines = kinds => `<ul class="legendChains">${kinds.map(kind => `<li><img src="${at(`assets/map/theater/${kind}.webp?v=4`)}" alt=""><span>${E(kindOf(kind).label)}</span></li>`).join('')}</ul>`, big = list.filter(kind => kind !== 'mini' && kind !== 'other');
-      box.innerHTML = `${big.length ? `<h3>${T('シネコン')}</h3>${lines(big)}` : ''}${list.includes('mini') ? `<h3>${T('ミニシアター')}</h3>${lines(['mini'])}` : ''}${list.includes('other') ? `<h3>${T('そのほか')}</h3>${lines(['other'])}` : ''}<details${opened ? ' open' : ''}><summary>${T('上映方式')}</summary><p>${T('海外の上映方式は一部の館だけです。')}</p><ul class="legendFormats">${Object.entries(MEANING).map(([f, text]) => `<li>${plateHtml(f)}<span>${E(T(text))}</span></li>`).join('')}</ul></details>`;
+      box.innerHTML = `${big.length ? `<h3>${T('シネコン')}</h3>${lines(big)}` : ''}${list.includes('mini') ? `<h3>${T('ミニシアター')}</h3>${lines(['mini'])}` : ''}${list.includes('other') ? `<h3>${T('そのほか')}</h3>${lines(['other'])}` : ''}`;
     }
     function legend(on) {
       const box = $('#mapLegend');
@@ -939,10 +964,10 @@ const hand = handAt(s);
     const signOf = ({ cinema: [, , , , formats] }) => (state.format ? formats.find(f => FORMATS[state.format].includes(f)) : formats[0]);
     let cinemaRead = null;
     const readCinemas = () => (cinemaRead ||= json('data/movie-map-theaters.json?v=20270101kinds').then(d => {
-      settingCount = data.places.length;
+      settingCount = settingData.places.length;
       cinemas = d.theaters.map((cinema, i) => {
         const [name, lat, lng, , formats] = cinema, index = settingCount + i, place = [name, name, lat, lng, 2, 1, [], []];
-        data.places.push(place);
+        settingData.places.push(place);
         // Theaters with a large format come first wherever room is short.
         return { index, place, films: [], more: [], count: formats.length ? 9000 - i : 1000 - i, cinema };
       });
@@ -957,7 +982,7 @@ const hand = handAt(s);
         for (let end = n + size; n < end; n++) {
           lat += d.at[n * 2]; lng += d.at[n * 2 + 1];
           const index = settingCount + cinemas.length, place = ['', '', lat / 1e4, lng / 1e4, 2, 1, [], []];
-          data.places.push(place);
+          settingData.places.push(place);
           cinemas.push({ index, place, films: [], more: [], count: 400, cell: regions.length, cinema: ['', lat / 1e4, lng / 1e4, '', [], '', codes[d.who.charCodeAt(n) - 48]] });
         }
         return { key, from, size };
@@ -983,20 +1008,70 @@ const hand = handAt(s);
     }
     let countries = null;
     const countryName = code => { try { return (countries ||= new Intl.DisplayNames([english ? 'en' : 'ja'], { type: 'region' })).of(code); } catch { return ''; } };
+    /* ---------- 公開中 ----------
+       What is in cinemas now, country by country (scripts/build_world_now.py). Where the number one of a recent weekend is known, that film
+       stands on the globe in a golden frame; elsewhere a film does that is in cinemas there, and nothing on the page calls it a number one. */
+    let nowRead = null, world = null, common = -1;
+    const readNow = () => (nowRead ||= json(`data/world-now.json?v=${new Date().toISOString().slice(0, 10)}`).then(d => {
+      const list = d.films.map(([id, title, year, path, votes, score, en]) => [id, title, String(year), path, votes, [], score, en || title, path]);
+      const places = d.places.map(([ja, en, lat, lng, top, day, shown]) => Object.assign([ja, en, lat, lng, 2, shown.length, [], []], { top, day, shown }));
+      places.forEach(({ shown }, index) => shown.forEach(n => list[n][5].push(index)));
+      // What most countries have in common: a country with another film goes first where posters crowd.
+      const count = new Map(); for (const { top } of places) count.set(top, (count.get(top) || 0) + 1);
+      common = [...count].sort((a, b) => b[1] - a[1])[0][0];
+      return (world = { films: list, data: { generated_at: d.generated_at, places, covers: {}, part: 250 } });
+    }).catch(e => { nowRead = null; throw e; }));
+    const dayName = day => { const d = new Date(day); return english ? d.toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
+    /* Another set of places takes the stage: nothing counted by the old numbers may stay. */
+    function swap(next, list) {
+      if (data === next) return;
+      data = next; films = list; gold = new Map(); main.classList.toggle('hasGold', false);
+      arrows.length = 0; quarters.clear(); named = new Set(); spots = [];
+      for (const button of pins.values()) button.remove();
+      pins.clear();
+    }
+    /* Three layers, three worlds: the settings lie on the photographed Earth by day, the theaters are coloured models on a quiet, almost
+       colourless one, and the films in cinemas now stand on the Earth by night, in gold where the number one is known. */
+    const LOOKS = { set: { saturation: -0.1, low: 0, high: 1, sea: '#2f74b5', line: '#ffffff' }, cinema: { saturation: -0.78, low: 0.2, high: 0.86, sea: '#7f8b99', line: '#ffffff' }, now: { saturation: -0.55, low: 0, high: 0.4, sea: '#132740', line: '#e9bf62' } };
+    function dress() {
+      if (!map) return;
+      const look = LOOKS[state.layer];
+      for (const id of ['world', 'ground', 'near']) for (const [key, value] of [['saturation', look.saturation], ['brightness-min', look.low], ['brightness-max', look.high]]) map.setPaintProperty(id, `raster-${key}`, value);
+      map.setPaintProperty('sea', 'background-color', look.sea);
+      for (const id of ['borders', 'states']) map.setPaintProperty(id, 'line-color', look.line);
+    }
     const views = {};
+    /* The first look at this layer: the globe turns once past America and Europe and comes to rest at Japan, so that one has seen what the
+       others watched before seeing what Japan did. A finger on the globe stops it. */
+    const HOMEWARD = { center: [122, 33], zoom: wide.matches ? 2 : 1.3 };
+    let aimed = false; // the address names a country or a film: no tour then
+    function homeward() {
+      if (calm) { map.jumpTo({ ...HOMEWARD, padding: padding() }); return; }
+      map.jumpTo({ center: [-52, 22], zoom: HOMEWARD.zoom, padding: padding() });
+      setTimeout(() => { if (onNow() && state.place === null && state.film === null && !moving) map.easeTo({ ...HOMEWARD, padding: padding(), duration: 6000, easing: t => (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2), essential: false }); }, 1100);
+    }
+    let switching = 0;
     async function setLayer(layer, to = null) {
+      const turn = ++switching;
+      if (layer === 'now') { try { await readNow(); } catch { say(T('作品を読み込めませんでした。通信を確認して、もう一度開いてください。')); return; } }
       if (layer === 'cinema') { try { await readCinemas(); if (!swarm.length) gather(); readWorld().catch(() => {}); } catch { say(T('映画館を読み込めませんでした。通信を確認して、もう一度開いてください。')); return; } }
+      if (turn !== switching) return;
       if (state.film !== null) clearFilm();
       if (map) views[state.layer] = { center: map.getCenter().toArray(), zoom: map.getZoom() };
+      if (layer === 'now' && state.kind !== 'all') { state.kind = 'all'; doc.querySelectorAll('#mapKinds button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kind === 'all'))); }
       state.layer = layer; state.place = null; selected = null; open = false; stripKey = ''; peopled = 0;
-      main.classList.toggle('onCinemas', layer === 'cinema'); legend(layer === 'cinema' && keyed);
+      main.classList.toggle('onCinemas', layer === 'cinema'); main.classList.toggle('onNow', layer === 'now'); dress(); legend(layer === 'cinema' && keyed);
       for (const b of doc.querySelectorAll('#mapLayers button')) b.setAttribute('aria-pressed', String(b.dataset.layer === layer));
-      $('#mapSheet').hidden = true; $('#mapList').hidden = layer === 'cinema'; hits([]);
-      signs.clear(); hands.clear(); stage.clear(); landNames.clear(); refresh(); remember();
-      const u = new URL(root.location.href); if (layer === 'cinema') u.searchParams.set('layer', 'cinema'); else u.searchParams.delete('layer'); root.history.replaceState(null, '', u);
+      $('#mapSheet').hidden = true; $('#mapList').hidden = layer === 'cinema'; hits([]); orders();
+      signs.clear(); hands.clear(); stage.clear(); landNames.clear();
+      const u = new URL(root.location.href); if (layer === 'set') u.searchParams.delete('layer'); else u.searchParams.set('layer', layer); root.history.replaceState(null, '', u);
+      if (layer === 'now') swap(world.data, world.films);
+      else if (data !== settingData) { swap(settingData, settingFilms); readGold().catch(() => {}); }
+      refresh(); remember();
       if (to !== null) { openPlace(to); return; }
+      if (layer === 'now' && map && !views.now && !aimed) { homeward(); return; }
       // Each layer comes back where it was left; theaters begin with all of Japan.
-      if (map) fly({ ...(views[layer] || (layer === 'cinema' ? { center: [135.4, 36.6], zoom: wide.matches ? 5 : 3.95 } : { center: [128, 30], zoom: wide.matches ? 2 : 1.2 })), padding: padding(), duration: 900 });
+      if (map) fly({ ...(views[layer] || (layer === 'cinema' ? { center: [135.4, 36.6], zoom: wide.matches ? 5 : 3.95 } : layer === 'now' ? HOMEWARD : { center: [128, 30], zoom: wide.matches ? 2 : 1.2 })), padding: padding(), duration: 900 });
     }
     function setFormat(format) {
       state.format = format;
@@ -1029,8 +1104,14 @@ const hand = handAt(s);
       } else if (move) goTo(data.places[index]);
       remember('place', abroad1 ? `${lat},${lng}` : name);
     }
+    const nowRows = () => (data === settingData ? [] : data.places.flatMap((place, index) => {
+      const n = state.film === null ? place.top : place.shown.includes(state.film) ? state.film : -1;
+      return n < 0 ? [] : [{ index, place, films: [n], more: [], count: 1, rank: (place[1] === 'Japan' ? 20 : 1) * (place.day ? 3 : 1) * (n === common ? 1 : 1.5) * place.shown.length }];
+    }).sort((a, b) => b.rank - a.rank));
+    /* Gold is for a film known to be the number one of its country. */
+    const isFirst = row => onNow() && !!row.place.day && row.films[0] === row.place.top;
     function refresh() {
-      state.rows = onCinemas() ? cinemaRows() : eraRows && state.kind === 'all' && state.film === null ? eraRows : visiblePlaces(settings(), picked());
+      state.rows = onCinemas() ? cinemaRows() : onNow() ? nowRows() : eraRows && state.kind === 'all' && state.film === null ? eraRows : visiblePlaces(settings(), picked());
       // What one asks for shows at once.
       ended = -1e9; if (map) queue();
       say('');
@@ -1068,7 +1149,7 @@ const hand = handAt(s);
     };
     function goTo(place) {
       if (!map) return;
-      const least = state.layer === 'cinema' ? 10.2 : place[4] === COUNTRY ? 3.4 : place[4] === 1 ? 4.6 : isQuarter(place) ? 11.6 : 5.6;
+      const least = onNow() ? 3.4 : state.layer === 'cinema' ? 10.2 : place[4] === COUNTRY ? 3.4 : place[4] === 1 ? 4.6 : isQuarter(place) ? 11.6 : 5.6;
       fly({ center: [place[3], place[2]], zoom: Math.max(map.getZoom(), least), padding: padding() });
     }
 
@@ -1143,7 +1224,7 @@ const hand = handAt(s);
       box.hidden = false; open = true; $('#mapList').hidden = true;
       $('#sheetName').textContent = title; $('#sheetNote').textContent = note; $('#sheetNote').hidden = !note;
       $('#sheetClose').hidden = !map && state.place === null && state.film === null;
-      $('#sheetSort').hidden = state.film !== null || !map && state.place === null;
+      $('#sheetSort').hidden = onNow() || state.film !== null || !map && state.place === null;
       $('#sheetBody').innerHTML = html;
       if (state.place === null) $('#sheetNear').hidden = true;
     }
@@ -1173,22 +1254,28 @@ const hand = handAt(s);
     /* The same parts as the film cards of the other screens. The place is added only where the heading does not already name it. */
     function card(n) {
       const [id, title] = films[n], name = nameOf(n), href = at('search.html') + '?' + new URLSearchParams({ id, search: title });
-      const image = poster(posterOf(n), 'w342'), places = placesOf(n), here = places.includes(state.place) ? state.place : places.find(i => inView.has(i)) ?? places[0];
-      const text = placeName(data.places[here]) + (places.length > 1 ? (english ? ` +${places.length - 1}` : 'ほか') : ''), alone = state.film !== null;
+      const image = poster(posterOf(n), 'w342'), places = placesOf(n), here = onNow() ? state.place ?? places[0] : places.includes(state.place) ? state.place : places.find(i => inView.has(i)) ?? places[0];
+      const text = onNow() ? nowLine(n) : placeName(data.places[here]) + (places.length > 1 ? (english ? ` +${places.length - 1}` : 'ほか') : ''), alone = state.film !== null;
       return `<article class="mapFilm" data-film="${n}"><a class="filmArt" href="${E(href)}" tabindex="-1" aria-hidden="true">${image ? `<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${E(image)}" alt="">` : ''}</a><a href="${E(href)}"><h3>${E(name)}</h3></a>`
-        + (!alone && state.place === null ? `<button type="button" class="filmPlaces" data-places="${n}" aria-label="${E((english ? 'Set in ' : '舞台 ') + text)}">${E(text)}</button>` : '') + `<div class="filmServices">${tags(id)}</div><div class="filmReview cinelva-review-slot"></div></article>`;
+        + (!alone && (state.place === null || onNow()) ? `<button type="button" class="filmPlaces" data-places="${n}" aria-label="${E((onNow() ? '' : english ? 'Set in ' : '舞台 ') + text)}">${E(text)}</button>` : '') + `<div class="filmServices">${tags(id)}</div><div class="filmReview cinelva-review-slot"></div></article>`;
     }
     function mountReviews() {
       // The scores come with the services, so the rating boxes wait for them instead of asking for one film at a time.
       if (!services) return;
       for (const node of doc.querySelectorAll('#sheetBody .mapFilm:not([data-on])')) {
         node.dataset.on = '';
-        const n = Number(node.dataset.film), [id, title, year, path, votes] = films[n], score = scoreOf(n);
+        const n = Number(node.dataset.film), [id, title, year, path, votes] = films[n], score = onNow() ? films[n][6] : scoreOf(n);
         root.CinelvaQuickRate?.mountInline(node.querySelector('.filmReview'), { id, tmdbId: id, title, year: Number(year) || null, poster: poster(path, 'w500'), ...(score && { vote_average: score, vote_count: votes }) });
         node.querySelector('img')?.addEventListener('error', e => { e.target.replaceWith(e.target.alt); }, { once: true });
       }
     }
     const placesOf = n => films[n]?.[5] || [];
+    /* Under a film: that it leads in the country one is looking at, otherwise in how many countries it is in cinemas. */
+    function nowLine(n) {
+      const place = state.place === null ? null : data.places[state.place], many = placesOf(n).length;
+      if (place?.day && place.top === n) return english ? `No. 1, ${dayName(place.day)}` : `週末1位（${dayName(place.day)}）`;
+      return english ? `In ${many} ${many > 1 ? 'countries' : 'country'}` : `${many}の国と地域で公開中`;
+    }
     const LEGAL = $('.sheetLegal').outerHTML;
     let inView = new Set(), strip = [], stripKey = '';
     /* ---------- 並べ替え ----------
@@ -1205,11 +1292,12 @@ const hand = handAt(s);
     }).catch(e => { facts = null; throw e; }));
     /* A sorted copy. A film without a year or a score goes last; equals keep the order of popularity. */
     async function sorted(list) {
-      if (sort === 'home') return [...list];
+      if (onNow()) return state.place === null ? [...list].sort((a, b) => a - b) : [...list]; // the number one first, then by popularity
+      if (sort === 'home' && !onNow()) return [...list];
       const out = [...list].sort((a, b) => a - b);
-      if (sort === 'popular') return out;
+      if (sort === 'popular' || sort === 'home') return out;
       let f;
-      try { f = await readFacts(); if (sort === 'score') await servicesRead(); } catch { return out; /* 話題順 is better than no list */ }
+      try { f = onNow() ? { year: n => Number(films[n][2]), worth: n => (films[n][4] * films[n][6] + 300 * 6) / (films[n][4] + 300) } : await readFacts(); if (sort === 'score') await servicesRead(); } catch { return out; /* 話題順 is better than no list */ }
       const key = new Map(out.map(n => [n, sort === 'score' ? f.worth(n) : f.year(n)]));
       return out.sort((a, b) => !key.get(a) - !key.get(b) || (sort === 'old' ? key.get(a) - key.get(b) : key.get(b) - key.get(a)) || a - b);
     }
@@ -1244,7 +1332,7 @@ const hand = handAt(s);
       const rows = measure().list.filter(s => !s.country && s.bx > 0 && s.bx < map.getContainer().clientWidth && s.by > 56 && s.by < floor).map(s => s.row).sort((a, b) => signs.has(b.index) - signs.has(a.index) || b.films.length - a.films.length);
       inView = new Set(rows.map(r => r.index));
       let list;
-      if (sort === 'home') {
+      if (sort === 'home' && !onNow()) {
         list = []; const seen = new Set();
         for (let turn = 0; turn < 8 && list.length < 120; turn++) for (const r of rows) { const n = r.films[turn]; if (n !== undefined && !seen.has(n)) { seen.add(n); list.push(n); } }
         // Better-known films first; they also share one file.
@@ -1259,8 +1347,8 @@ const hand = handAt(s);
       try { await need(list.slice(0, PAGE)); } catch { if (stripKey === key) stripKey = ''; return; }
       if (!open || stripKey !== key || state.place !== null || state.film !== null) return;
       queue();
-      const title = state.kind === 'seen' ? (english ? 'Films you have seen' : '鑑賞済みの舞台') : state.kind === 'want' ? (english ? 'Bookmarked films set here' : 'ここが舞台のブックマーク') : (english ? 'Films set here' : 'ここが舞台の映画');
-      sheet(title, state.kind === 'seen' && list.length ? (english ? `${saved.length} films, ${state.rows.length} places` : `${saved.length}作品・${state.rows.length}か所`) : '', list.length ? '' : `<p class="stripNone">${state.rows.length ? (english ? 'No films are set here. Move the map.' : 'この範囲が舞台の映画はありません。地図を動かしてください。') : T(state.kind === 'seen' ? '舞台が分かる鑑賞済みの作品はまだありません。' : '舞台が分かるブックマークはまだありません。')}</p>`);
+      const title = onNow() ? (english ? 'In cinemas now' : '公開中の映画') : state.kind === 'seen' ? (english ? 'Films you have seen' : '鑑賞済みの舞台') : state.kind === 'want' ? (english ? 'Bookmarked films set here' : 'ここが舞台のブックマーク') : (english ? 'Films set here' : 'ここが舞台の映画');
+      sheet(title, state.kind === 'seen' && list.length ? (english ? `${saved.length} films, ${state.rows.length} places` : `${saved.length}作品・${state.rows.length}か所`) : '', list.length ? '' : `<p class="stripNone">${onNow() ? (english ? 'No films here. Move the map.' : 'この範囲の作品はありません。地図を動かしてください。') : state.rows.length ? (english ? 'No films are set here. Move the map.' : 'この範囲が舞台の映画はありません。地図を動かしてください。') : T(state.kind === 'seen' ? '舞台が分かる鑑賞済みの作品はまだありません。' : '舞台が分かるブックマークはまだありません。')}</p>`);
       if (list.length) lay(list);
     }
     const remember = (key, value) => { const u = new URL(root.location.href); u.searchParams.delete('place'); u.searchParams.delete('film'); if (key) u.searchParams.set(key, value); root.history.replaceState(null, '', u); };
@@ -1281,28 +1369,28 @@ const hand = handAt(s);
       if (state.layer === 'cinema') { await setLayer('set', index); return; }
       // A search may lead to a town without films of the chosen decade: it then opens with all of them.
       if (state.era && state.kind === 'all' && state.film === null && !state.rows.some(r => r.index === index)) await setEras([]);
-      const place = data.places[index], name = placeName(place), title = english ? `Films set in ${name}` : `${name}が舞台の映画`;
+      const place = data.places[index], name = placeName(place), title = onNow() ? (english ? `In cinemas in ${name}` : `${name}で公開中`) : english ? `Films set in ${name}` : `${name}が舞台の映画`;
       selected = index; state.place = index; stripKey = ''; queue(); neighbours(index);
-      const own = state.kind !== 'all' || state.film !== null ? state.rows.find(r => r.index === index)?.films : null;
+      const own = onNow() && state.film === null ? place.shown : state.kind !== 'all' || state.film !== null ? state.rows.find(r => r.index === index)?.films : null;
       // The strip keeps its height, so the camera can leave at once.
       const early = move && map && !arriving && $('#mapFilms') && !$('#mapSheet').hidden, work = (own ? Promise.resolve(own) : loadPlace(index).then(all => all.filter(inEra))).then(sorted).then(async list => { await need(list.slice(0, PAGE)); return list; });
       if (early) { $('#sheetName').textContent = title; $('#sheetNote').textContent = works(state.rows.find(r => r.index === index)?.count ?? place[5]); $('#sheetNote').hidden = !!own; goTo(place); }
       const order = sort;
       if (!(await withFilms(title, work)) || state.place !== index || order !== sort) return;
       const list = [...await work];
-      sheet(title, works(list.length) + (place[4] === COUNTRY ? (english ? ' (city unknown)' : '（街は不明）') : ''), '');
+      sheet(title, (onNow() ? '' : works(list.length)) + (place[4] === COUNTRY ? (english ? ' (city unknown)' : '（街は不明）') : ''), '');
       lay(list);
       if (move && !early) goTo(place);
       if (state.film === null) remember('place', place[0]);
     }
     async function openFilm(n) {
-      if (state.layer === 'cinema') await setLayer('set');
+      if (state.layer === 'cinema') await setLayer('set'); // the films of the world keep their own layer
       if (!(await withFilms(T('読み込み中…'), need([n])))) return;
       const film = films[n], spots = placesOf(n), name = nameOf(n);
       state.film = n; state.place = null; selected = null; stripKey = '';
       $('#mapQuery').value = name; $('#mapClear').hidden = false;
       refresh();
-      sheet(english ? `Where “${name}” is set` : `「${name}」の舞台`, '', '');
+      sheet(onNow() ? (english ? name : `「${name}」`) : english ? `Where “${name}” is set` : `「${name}」の舞台`, onNow() ? (english ? `In cinemas in ${spots.length} ${spots.length > 1 ? 'countries' : 'country'}` : `${spots.length}の国と地域で公開中`) : '', '');
       lay([n], `<div class="sheetPlaces">${spots.map(i => `<button type="button" data-spot="${i}">${E(placeName(data.places[i]))}</button>`).join('')}</div>`);
       remember('film', film[0]);
       if (map) overview(spots.map(i => data.places[i]));
@@ -1357,6 +1445,12 @@ const hand = handAt(s);
       if (!query.trim()) { hits([]); return; }
       wake().postMessage({ turn, query });
     }
+    /* 主な舞台順 means nothing for the films of a country. */
+    function orders() {
+      const order = $('#sheetSort'), home = order.querySelector('[value="home"]');
+      home.hidden = home.disabled = onNow(); order.value = onNow() && sort === 'home' ? 'popular' : sort;
+      $('#sortName').textContent = order.selectedOptions[0].textContent;
+    }
     function controls() {
       const order = $('#sheetSort');
       order.innerHTML = SORTS.map(([key, name]) => `<option value="${key}">${E(english ? { popular: 'Popular', score: 'Top rated', new: 'Newest', old: 'Oldest', home: 'Set mainly here' }[key] : name)}</option>`).join('');
@@ -1367,7 +1461,7 @@ const hand = handAt(s);
         try { root.localStorage.setItem('cinelva.mapSort', sort); } catch { /* the choice lasts for this visit */ }
         if (state.place !== null) openPlace(state.place, false); else browse();
       });
-      if (english) $('#mapList').textContent = 'Show films';
+if (english) $('#mapList').textContent = 'Films';
       const input = $('#mapQuery');
       input.addEventListener('focus', wake);
       input.addEventListener('input', find);
@@ -1456,7 +1550,7 @@ const hand = handAt(s);
       say(T('読み込み中…'));
       // The globe and the films are fetched side by side.
       const ground = raise(); ground.catch(() => {});
-      try { [data] = await Promise.all([json('data/movie-map.json?v=20261230films'), readCovers('first')]); } catch { say(T('地図を読み込めませんでした。通信を確認して、もう一度開いてください。')); return; }
+      try { [data] = await Promise.all([json('data/movie-map.json?v=20261230films'), readCovers('first')]); settingData = data; } catch { say(T('地図を読み込めませんでした。通信を確認して、もう一度開いてください。')); return; }
       loadPart(0).catch(() => {});
       controls(); refresh(); say(T('読み込み中…'));
       try { map = await ground; } catch (error) { console.warn('Map unavailable:', error); say(''); listOnly(); arriving = false; openWanted(); servicesRead(); return; }
@@ -1467,7 +1561,7 @@ const hand = handAt(s);
       // The towns with a poster are the ones to be tapped next: their films (a few KB each) are fetched once the globe rests.
       let rest = 0;
       const around = () => { const c = map.getCenter(), zoom = map.getZoom(); warm([c.lng, c.lat], zoom, { edge: 0.5, most: zoom < 3 ? 12 : 20 }); if (zoom > 2) warm([c.lng, c.lat], zoom - 2); };
-      const ready = () => { around(); for (const index of signs.keys()) loadPlace(index).catch(() => {}); };
+      const ready = () => { around(); if (!onNow()) for (const index of signs.keys()) loadPlace(index).catch(() => {}); };
       map.on('movestart', () => { moving = true; before = null; speed = { across: 0, in: 0 }; clearTimeout(rest); });
       map.on('move', heading);
       map.on('moveend', () => { moving = flying = false; ended = performance.now(); clearTimeout(settling); settling = setTimeout(() => { if (!moving && !spinning) { queue(); regain(); } }, REST + 20); if (spinning) { clearTimeout(spinTimer); spinTimer = setTimeout(turnOn, byHand ? 2500 : 0); } const go = slow; slow = []; go.forEach(f => f()); paint(); queue(); refine(); browse(); if (onCinemas()) { explain(); browseNames(); } clearTimeout(rest); rest = setTimeout(ready, 700); });
@@ -1494,7 +1588,7 @@ const hand = handAt(s);
       if (!wanted) { $('#mapList').hidden = open; await browse(); if (Math.abs(map.getPadding().bottom - covered()) > 4) map.jumpTo({ padding: padding() }); }
       // The posters of the smaller towns can wait until the globe stands.
       const later = f => (root.requestIdleCallback ? root.requestIdleCallback(() => f(), { timeout: 2500 }) : setTimeout(f, 600));
-      later(() => Promise.all([stamped('data/movie-map-covers.json', HANDS), readCovers('all')]).then(([all]) => { Object.assign(data.covers, all); }).catch(() => {}).then(() => { dealt = true; queue(); ready(); }));
+      later(() => Promise.all([stamped('data/movie-map-covers.json', HANDS), readCovers('all')]).then(([all]) => { Object.assign(settingData.covers, all); }).catch(() => {}).then(() => { dealt = true; queue(); ready(); }));
       later(servicesRead);
       later(() => readGold().catch(() => {}));
       readLands().catch(() => {});
@@ -1504,6 +1598,15 @@ const hand = handAt(s);
       const wanted = new URL(root.location.href).searchParams, eras = (wanted.get('era') || '').split('-').map(Number).filter(era => ERAS.includes(era));
       if (eras.length) await setEras(eras);
       const film = Number(wanted.get('film')), place = wanted.get('place');
+      if (wanted.get('layer') === 'now') {
+        try { await readNow(); } catch { /* the layer says so itself */ }
+        aimed = !!(film || place);
+        await setLayer('now');
+        if (!onNow()) return false;
+        const index = place ? data.places.findIndex(p => p[0] === place || p[1] === place) : -1, n = film ? films.findIndex(f => f[0] === film) : -1;
+        if (n >= 0) await openFilm(n); else if (index >= 0) await openPlace(index);
+        return true;
+      }
       if (wanted.get('layer') === 'cinema' && !film) { await setLayer('cinema'); if (!place) return state.layer === 'cinema'; }
       if (film) {
         let n; try { n = await findFilm(film); } catch { return false; }

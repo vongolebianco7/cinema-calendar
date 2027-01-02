@@ -1,4 +1,4 @@
-"""映画の舞台マップの映画館アイコン（系列ごとの一色の建物とスクリーン）をBlenderで描く。pip install bpy pillow
+"""映画の地球儀の映画館アイコン（系列ごとの一色の建物とスクリーン）をBlenderで描く。pip install bpy pillow
 色と形はCinelva独自の案で、各社のロゴや公式色ではない。出力: assets/map/theater/<系列>.webp
 使い方: python3 scripts/render_theater_icons.py [系列 ...]"""
 from pathlib import Path

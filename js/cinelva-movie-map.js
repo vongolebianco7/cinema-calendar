@@ -1,4 +1,4 @@
-/* 映画の舞台マップ: story settings (Wikidata P840) on a self-hosted globe. No tile server or key is contacted. */
+/* 映画の地球儀: story settings (Wikidata P840) on a self-hosted globe. No tile server or key is contacted. */
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;

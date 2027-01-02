@@ -1,4 +1,4 @@
-/* 映画の舞台マップ on a phone: the globe draws, a pin opens its films, search flies to a film. Posters are stubbed. */
+/* 映画の地球儀 on a phone: the globe draws, a pin opens its films, search flies to a film. Posters are stubbed. */
 const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),path=require('node:path');
 const name=process.env.CINELVA_BROWSER||'chromium',engine=require('playwright')[name],root=path.resolve(__dirname,'..');
 const types={'.html':'text/html; charset=utf-8','.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};

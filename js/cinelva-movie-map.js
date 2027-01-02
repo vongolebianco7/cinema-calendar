@@ -1502,7 +1502,7 @@ if (english) $('#mapList').textContent = 'Films';
     /* Without WebGL the same places are still reachable as a list. */
     function listOnly() {
       map = null; doc.body.classList.add('noMap');
-      sheet(T('この端末では地図を表示できません'), T('場所の一覧から選べます'), `<div class="sheetPlaces">${settings().slice(0, 120).map((p, i) => `<button type="button" data-list="${i}">${E(placeName(p))} ${p[5]}</button>`).join('')}</div>`);
+      sheet(T('この端末では地図を表示できません'), T('場所の一覧から選べます'), `<div class="sheetPlaces">${(onNow() ? data.places : settings()).slice(0, 140).map((p, i) => `<button type="button" data-list="${i}">${E(placeName(p))} ${p[5]}</button>`).join('')}</div>`);
       $('#sheetBody').addEventListener('click', e => { const b = e.target.closest('[data-list]'); if (b) openPlace(Number(b.dataset.list)); });
       $('#sheetClose').addEventListener('click', listOnlyAgain);
     }
@@ -1569,18 +1569,29 @@ if (english) $('#mapList').textContent = 'Films';
       $('#mapSpin').hidden = false; $('#mapSpin').addEventListener('click', () => spin(!spinning));
       map.on('resize', () => { queue(); stars(); });
       stars();
-      map.on('click', e => {
-        hits([]);
+      /* What a tap opens. It is looked up at once, as the globe may be turning, and opened only when no second tap follows: two taps come closer
+         and open nothing, wherever they fall. */
+      const under = e => {
         const held = spots.find(s => s.row.index === selected && signs.has(s.row.index) && handAt(s)), film = held ? cardUnder(held, handAt(held), e.point.x, e.point.y) : null;
-        if (film !== null) { openFilm(film); return; }
+        if (film !== null) return () => openFilm(film);
         const plate = spots.filter(s => s.row.cinema && named.has(s.row.index)).reverse().find(s => { const b = cinemaBox(s, 30); return e.point.x > b[0] - 4 && e.point.x < b[2] + 4 && e.point.y > b[1] - 4 && e.point.y < b[3] + 4; });
-        if (plate) { openPlace(plate.row.index); return; }
+        if (plate) return () => openPlace(plate.row.index);
         const sign = spots.filter(s => signs.has(s.row.index)).sort((a, b) => b.by - a.by).find(s => { const g = signAt(s), hand = handAt(s); const more = hand && moreOf(s, hand) ? moreAt(s, hand) : null; if (more && Math.abs(e.point.x - more.x) < more.w / 2 + 8 && Math.abs(e.point.y - more.y) < 20) return true; if (hand) return cardUnder(s, hand, e.point.x, e.point.y) !== null || Math.abs(e.point.x - s.bx) < 30 && Math.abs(e.point.y - s.by) < 24; return Math.abs(e.point.x - g.cx) < g.w / 2 + 6 && e.point.y > g.cy - g.h / 2 - 8 && e.point.y < s.by + 24; });
-        if (sign) { openPlace(sign.row.index); return; }
+        if (sign) return () => openPlace(sign.row.index);
         const closest = spots.filter(p => !p.country || named.has(p.row.index)).map(p => { const n = labelAt(p); return named.has(p.row.index) && Math.abs(n.y - e.point.y) < 12 && Math.abs(n.x - e.point.x) < 40 ? { ...p, on: true } : p; }).filter(p => p.on || !p.country).map(p => p.on ? [Math.hypot((labelAt(p).x - e.point.x) / 4, labelAt(p).y - e.point.y), p.row.index] : [Math.hypot(p.bx - e.point.x, p.by - e.point.y), p.row.index]).filter(p => p[0] < 24).sort((a, b) => a[0] - b[0])[0];
-        if (closest) { openPlace(closest[1]); return; }
+        if (closest) return () => openPlace(closest[1]);
         const dot = onCinemas() && dotAt(e.point.x, e.point.y);
-        if (dot) fly({ center: [dot.place[3], dot.place[2]], zoom: Math.max(6, map.getZoom() + 1.5), padding: padding(), duration: 900 });
+        return dot ? () => fly({ center: [dot.place[3], dot.place[2]], zoom: Math.max(6, map.getZoom() + 1.5), padding: padding(), duration: 900 }) : null;
+      };
+      let waiting = 0, tapped = null;
+      // The second touch itself calls the opening off; the times are those of the fingers, not of a phone that is busy drawing.
+      for (const touch of ['mousedown', 'touchstart']) map.on(touch, () => clearTimeout(waiting));
+      map.on('click', e => {
+        hits([]); clearTimeout(waiting);
+        const now = e.originalEvent?.timeStamp ?? performance.now(), again = tapped && now - tapped.at < 500 && Math.hypot(e.point.x - tapped.x, e.point.y - tapped.y) < 40;
+        tapped = { at: now, x: e.point.x, y: e.point.y };
+        const open1 = again ? null : under(e);
+        if (open1) waiting = setTimeout(open1, 300);
       });
       draw(); main.dataset.ready = 'true';
       const wanted = await openWanted();
@@ -1604,7 +1615,7 @@ if (english) $('#mapList').textContent = 'Films';
         await setLayer('now');
         if (!onNow()) return false;
         const index = place ? data.places.findIndex(p => p[0] === place || p[1] === place) : -1, n = film ? films.findIndex(f => f[0] === film) : -1;
-        if (n >= 0) await openFilm(n); else if (index >= 0) await openPlace(index);
+        if (n >= 0) await openFilm(n); else if (index >= 0) await openPlace(index); else if (!map) listOnly();
         return true;
       }
       if (wanted.get('layer') === 'cinema' && !film) { await setLayer('cinema'); if (!place) return state.layer === 'cinema'; }

@@ -6,10 +6,8 @@ html body.mapPage{margin:0;height:100dvh;overflow:hidden;display:flex;flex-direc
 .mapPage main.mapMain{position:relative;flex:1;min-height:0;width:100%;max-width:none;margin:0;padding:0;overflow:hidden;background:var(--bg)}
 .mapCanvas{position:absolute!important;inset:0;overflow:hidden;-webkit-tap-highlight-color:transparent}
 .mapStars{position:absolute;inset:0;width:100%;height:100%}
-/* Behind the photographed globe: daytime sky in the light theme, space in the dark one. */
-.mapPage main.isFar{background:#05070b}
-html[data-theme=light] .mapPage main.isFar{background:linear-gradient(#dfeaf4,#fff 70%)}
-html[data-theme=light] .mapStars{display:none}
+/* 地球のまわりは、どの表示でも、明るい画面でも宇宙 */
+.mapPage:not(.noMap) main.mapMain{background:radial-gradient(circle at 50% 45%,#0d1a30,#05070d 70%)}
 html body .isFar .mapKinds button[aria-pressed="true"]:not(#_){border-color:#fff!important}
 .mapCanvas canvas{position:absolute;left:0;top:0;outline:0}
 .mapCanvas .maplibregl-canvas-container{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
@@ -265,15 +263,12 @@ html body .mapSpin:not(#_){position:absolute;z-index:4;right:var(--gutter,16px);
 html body .mapSpin[aria-pressed="true"]:not(#_){background:var(--text)!important;color:var(--bg)!important}
 html body .mapSpin[hidden]:not(#_),.mapMain:has(.mapSheet:not([hidden])) .mapSpin:not(#_),.mapPage.noMap .mapSpin:not(#_){display:none}
 
-/* 公開中。夜の地球。金の枠は、その国の週末1位と分かっている作品 */
-.nowSource{display:none;position:absolute;z-index:3;right:12px;bottom:0;margin:0;color:#c9bd9e;font-size:11px;line-height:16px}
+/* 各国の人気作。金の枠は、その国の週末1位と分かっている作品 */
+.nowSource{display:none;position:absolute;z-index:3;right:12px;bottom:0;margin:0;color:#fff;text-shadow:0 1px 3px #000;font-size:11px;line-height:16px}
 .onNow .nowSource{display:block}
 .mapMain:has(.mapSheet:not([hidden])) .nowSource{display:none}
 html body .nowSource a:not(#_){display:inline;min-height:0;padding:0;color:inherit!important;font-size:11px;text-decoration:underline}
 .onNow .mapKinds,.onNow .mapEra,.onNow .mapFind{display:none}
-html[data-theme] body.mapPage main.onNow,html[data-theme] body.mapPage main.onNow.isFar{background:radial-gradient(circle at 50% 45%,#1d1607,#07080c 65%)}
-html[data-theme=light] .onNow .mapStars{display:block}
-html[data-theme] body.mapPage main.onCinemas.isFar{background:linear-gradient(#cfd5dc,#eef0f3 70%)}
 html body .onNow .mapLayers button[aria-pressed="true"]:not(#_){background-color:#e9bf62!important;color:#2a1c02!important}
 .onNow .filmPlaces:not(#_){font-weight:700}
 /* 切り替えが3つになったので、右のボタンと並べて画面に収める */

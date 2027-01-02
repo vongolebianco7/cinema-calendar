@@ -142,3 +142,9 @@ test('the ground is the world and, close up, one layer of finer pictures over it
  assert.match(js,/map\.flyTo[^;]*;[^}]*flying = true/);assert.match(js,/if \(options\.center\) warm\(options\.center/,'the ground of a destination is fetched before the flight');
  assert.ok(!js.includes('setLayoutProperty'),'swapping layers on the way loads all pictures again');
 });
+
+test('the globe that turns by itself is drawn in the frame it moves in, in even steps',()=>{
+ const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../js/cinelva-movie-map.js'),'utf8'),turn=src.slice(src.indexOf('function turnOn('),src.indexOf('function spin('));
+ assert.match(turn,/map\.jumpTo\([^\n]*DRIFT\);[\s\S]{0,300}map\.redraw\(\)/); // otherwise it moves in every second frame only
+ assert.match(turn,/step = pace \? beat : taken/);
+});

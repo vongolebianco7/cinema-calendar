@@ -870,7 +870,7 @@ const hand = handAt(s);
       $('#mapSource').hidden = map.getZoom() < NEAR;
       const now = measure(), widthOf = text => Math.min(150, [...text].reduce((n, ch) => n + (ch.charCodeAt(0) > 255 ? 13 : 7.5), 0)) / 2 + 6, wideName = s => widthOf(captionOf(s.row, now.zoom));
       const front = rows => { const at = rows.findIndex(s => s.row.index === selected); if (at > 0) rows.unshift(...rows.splice(at, 1)); return rows; };
-      const controls = [0, -999, wide.matches ? 424 : now.w, wide.matches ? 160 : 60], era = onNow() ? [0, 0, 0, 0] : onCinemas() ? (now.zoom > NEAR - 0.3 ? [now.w - 250, 0, now.w, 142] : [0, 0, 0, 0]) : [0, 0, wide.matches ? 0 : 116, 98], foot = onCinemas() ? (covered() ? [0, 0, 0, 0] : [now.w / 2 - 176, now.h - 68, now.w / 2 + 176, now.h]) : $('#mapList').hidden ? [0, 0, 0, 0] : [now.w / 2 - 176, now.h - 72, now.w / 2 + 176, now.h], floor = now.h - covered();
+      const head = headed(), controls = [0, -999, wide.matches ? 424 : now.w, head + (wide.matches ? 160 : onNow() ? 8 : 60)], era = onNow() ? [0, 0, 0, 0] : onCinemas() ? (now.zoom > NEAR - 0.3 ? [now.w - 250, 0, now.w, head + 142] : [0, 0, 0, 0]) : [0, 0, wide.matches ? 0 : 116, head + 98], foot = onCinemas() ? (covered() ? [0, 0, 0, 0] : [now.w / 2 - 176, now.h - 68, now.w / 2 + 176, now.h]) : $('#mapList').hidden ? [0, 0, 0, 0] : [now.w / 2 - 176, now.h - 72, now.w / 2 + 176, now.h], floor = now.h - covered();
       // Signs first, for the fullest towns with room around them; then names for as many of the others as fit.
       const least = onNow() || state.film !== null || state.kind !== 'all' ? 1 : now.zoom < 3 ? (state.era ? 3 : 8) : now.zoom < 5 ? (state.era ? 2 : 4) : 1;
       // Only the best-known towns in view compete for a poster; preparing a hand for hundreds would hold up the movement.
@@ -949,7 +949,7 @@ const hand = handAt(s);
       // What lies in the middle counts most: over Japan the chains of Korea at the edge come last.
       const middle = [view.c.x, view.c.y], wide1 = Math.max(view.w, view.h) * 0.22;
       for (const group of swarm) { let n = 0; eachDot(group, (x, y) => { n += Math.exp(-((x - middle[0]) ** 2 + (y - middle[1]) ** 2) / (wide1 * wide1)); }); if (n > 0.02) count.set(group.kind, (count.get(group.kind) || 0) + n * (group.from === MODELS.home ? 8 : 1)); }
-      const all = [...count.values()].reduce((a, b) => a + b, 0), plain = ['plex', 'mini', 'other'], chains = [...count].filter(([kind]) => !plain.includes(kind)).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([kind]) => kind), list = [...chains, ...plain.filter(kind => count.get(kind) > all * 0.02)];
+      const all = [...count.values()].reduce((a, b) => a + b, 0), plain = ['plex', 'mini', 'other'], chains = [...count].filter(([kind]) => !plain.includes(kind)).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([kind]) => kind), list = [...chains, ...plain.filter(kind => count.get(kind) > all * 0.06)];
       const box = $('#mapLegend'), key = list.join();
       if (!list.length || key === explained) return;
       explained = key;
@@ -1053,6 +1053,10 @@ const hand = handAt(s);
       setTimeout(() => { if (onNow() && state.place === null && state.film === null && !moving) map.easeTo({ ...HOMEWARD, padding: padding(), duration: 6000, easing: t => (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2), essential: false }); }, 1100);
     }
     let switching = 0;
+    /* What the chosen layer shows, in one line under its button. */
+    const NOTES = { set: '街を選ぶと、そこが舞台の映画が見られます。', cinema: '世界の映画館です。アイコンの色は系列です。', now: '国ごとの公開中の映画です。金枠は週末1位。' };
+    /* The height the buttons and that line take up; they step aside while a sheet is open. */
+    const headed = () => { const box = doc.querySelector('.mapHead'); return box.offsetHeight ? box.offsetHeight + 8 : 0; };
     async function setLayer(layer, to = null) {
       const turn = ++switching;
       if (layer === 'now') { try { await readNow(); } catch { say(T('作品を読み込めませんでした。通信を確認して、もう一度開いてください。')); return; } }
@@ -1064,6 +1068,7 @@ const hand = handAt(s);
       state.layer = layer; state.place = null; selected = null; open = false; stripKey = ''; peopled = 0;
       main.classList.toggle('onCinemas', layer === 'cinema'); main.classList.toggle('onNow', layer === 'now'); dress(); legend(layer === 'cinema' && keyed);
       for (const b of doc.querySelectorAll('#mapLayers button')) b.setAttribute('aria-pressed', String(b.dataset.layer === layer));
+      $('#layerNote').textContent = T(NOTES[layer]);
       $('#mapSheet').hidden = true; $('#mapList').hidden = layer === 'cinema'; hits([]); orders();
       signs.clear(); hands.clear(); stage.clear(); landNames.clear();
       const u = new URL(root.location.href); if (layer === 'set') u.searchParams.delete('layer'); else u.searchParams.set('layer', layer); root.history.replaceState(null, '', u);
@@ -1073,7 +1078,7 @@ const hand = handAt(s);
       if (to !== null) { openPlace(to); return; }
       if (layer === 'now' && map && !views.now && !aimed) { homeward(); return; }
       // Each layer comes back where it was left; theaters begin with all of Japan.
-      if (map) fly({ ...(views[layer] || (layer === 'cinema' ? { center: [135.4, 36.6], zoom: wide.matches ? 5 : 3.95 } : layer === 'now' ? HOMEWARD : { center: [128, 30], zoom: wide.matches ? 2 : 1.2 })), padding: padding(), duration: 900 });
+      if (map) fly({ ...(views[layer] || (layer === 'cinema' ? { center: wide.matches ? [135.4, 36.6] : [135.4, 39.2], zoom: wide.matches ? 5 : 3.95 } : layer === 'now' ? HOMEWARD : { center: [128, 30], zoom: wide.matches ? 2 : 1.2 })), padding: padding(), duration: 900 });
     }
     function setFormat(format) {
       state.format = format;

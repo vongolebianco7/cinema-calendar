@@ -5,6 +5,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const jaTitles = require('./ja-titles.cjs');
+// The same corrections as genreNames in js/cinelva-movie-identity.js.
+const GENRE_WORDS = { 履歴: '歴史', 謎: 'ミステリー', 西洋: '西部劇' };
 const runIsOn = (() => { try { return require('../js/cinelva-now-playing.js').runIsOn; } catch { return () => false; } })();
 
 const ORIGIN = 'https://cinelva.app';
@@ -249,7 +251,7 @@ function renderPage(work) {
   if (work.director) facts.push(`監督：${work.director}`);
   if (work.cast.length) facts.push(`出演：${work.cast.join('、')}`);
   if (work.runtime) facts.push(`上映時間：${work.runtime}分`);
-  if (work.genres.length) facts.push(`ジャンル：${work.genres.join('、')}`);
+  if (work.genres.length) facts.push(`ジャンル：${work.genres.map(g => GENRE_WORDS[g] || g).join('、')}`);
   const places = (work.places || []).map(([name]) => name);
   const watch = [];
   if (work.flatrate?.length) watch.push(`見放題：${work.flatrate.join('、')}`);

@@ -13,6 +13,6 @@ test('the page does not call a film a number one where nobody counted, and names
  assert.match(js,/place\?\.day && place\.top === n/);assert.match(fs.readFileSync('credits.html','utf8'),/興行の順位ではありません/);
  for(const text of [page,fs.readFileSync('credits.html','utf8')])assert.match(text,/Lists_of_box_office_number-one_films/);
  // A country without a golden frame may have its number one on show too: nobody has confirmed it.
- assert.match(js,/週末1位が確認できたものは金枠/);assert.match(page,/週末1位の出典: <a/);for(const text of [page,js]){assert.doesNotMatch(text,/金枠は週末1位[:。]/);}
+ assert.match(js,/週末1位確認済は金枠/);assert.match(page,/週末1位の出典: <a/);for(const text of [page,js]){assert.doesNotMatch(text,/金枠は週末1位[:。]/);}
  assert.deepEqual([...page.matchAll(/data-layer="(\w+)"/g)].map(m=>m[1]),['set','cinema','now']);
 });

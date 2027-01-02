@@ -163,5 +163,7 @@ test('while the globe turns by itself Safari must not move posters to whole pixe
  const own=src.slice(src.indexOf('function turningPen('),src.indexOf('function boot('));
  for(const [,verb] of overlay.matchAll(/\bpen\.(\w+)\(/g))assert.ok(own.includes(verb+'('),verb);
  assert.ok(!/a\.by - b\.by/.test(src),'overlapping posters keep their order');
+ assert.match(src,/turningPen\(map\.getCanvas\(\)\.getContext\('webgl2'\)\)/,'in the picture of the map, not in one more screenful');
+ assert.match(src,/if \(spinning\) map\.redraw\(\); else paint\(\);/,'posters go into the map only right after it was drawn');assert.match(src,/if \(spinning \|\| from !== seenFrom\)/,'and every time it was');
  assert.match(src,/on \? 'M6\.5 4v12M13\.5 4v12'/,'two bars stop it');
 });

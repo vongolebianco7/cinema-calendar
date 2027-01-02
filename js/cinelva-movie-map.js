@@ -59,36 +59,41 @@
 
   /* Draws pictures like the pen of a canvas does, but on the graphics chip and truly between the pixels. Safari on the iPhone moves the
      edges of every picture that a canvas draws to whole pixels, each edge for itself (GraphicsContextCG::drawNativeImage): posters that glide
-     slowly then change place and size by a pixel with every frame, each in its own way, and tremble. Knows what the overlay needs, no more. */
-  function turningPen(canvas) {
-    const gl = canvas.getContext('webgl2', { premultipliedAlpha: true, antialias: false });
-    if (!gl) return null;
+     slowly then change place and size by a pixel with every frame, each in its own way, and tremble. It draws into the picture of the map itself, right after the map has: one more screenful of its own made phones stutter.
+     Knows what the overlay needs, no more. */
+  function turningPen(gl) {
+    if (!gl?.createVertexArray) return null;
     const part = (type, text) => { const x = gl.createShader(type); gl.shaderSource(x, text); gl.compileShader(x); return x; }, program = gl.createProgram();
     gl.attachShader(program, part(gl.VERTEX_SHADER, '#version 300 es\nin vec4 at; in float solid; uniform vec2 size; out vec2 uv; out float a; void main() { gl_Position = vec4(at.x / size.x * 2. - 1., 1. - at.y / size.y * 2., 0., 1.); uv = at.zw; a = solid; }'));
     gl.attachShader(program, part(gl.FRAGMENT_SHADER, '#version 300 es\nprecision mediump float; in vec2 uv; in float a; uniform sampler2D picture; out vec4 colour; void main() { colour = texture(picture, uv) * a; }'));
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
-    gl.useProgram(program); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    const own = gl.createVertexArray(), store = gl.createBuffer();
+    gl.bindVertexArray(own); gl.bindBuffer(gl.ARRAY_BUFFER, store);
     const at = gl.getAttribLocation(program, 'at'), solid = gl.getAttribLocation(program, 'solid'), size = gl.getUniformLocation(program, 'size');
-    gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 4, gl.FLOAT, false, 20, 0); gl.enableVertexAttribArray(solid); gl.vertexAttribPointer(solid, 1, gl.FLOAT, false, 20, 16);
+    gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 4, gl.FLOAT, false, 20, 0); gl.enableVertexAttribArray(solid); gl.vertexAttribPointer(solid, 1, gl.FLOAT, false, 20, 16); gl.bindVertexArray(null);
     const pictures = new Map(), dabs = new Map(), stack = [];
-    let m = [1, 0, 0, 1, 0, 0], points = [], now = null, turn = 0;
+    let m = [1, 0, 0, 1, 0, 0], points = [], now = null, turn = 0, left = 0;
     const picture = c => {
       let x = pictures.get(c);
       if (!x) {
+        if (left-- <= 0) return null;
         x = { texture: gl.createTexture() }; pictures.set(c, x); gl.bindTexture(gl.TEXTURE_2D, x.texture);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       }
       x.used = turn; return x;
     };
     const pen = {
       globalAlpha: 1, fillStyle: '#fff',
-      start(w, h, ratio) {
-        const broad = Math.round(w * ratio), high = Math.round(h * ratio);
-        if (canvas.width !== broad || canvas.height !== high) { canvas.width = broad; canvas.height = high; }
-        gl.viewport(0, 0, broad, high); gl.uniform2f(size, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); m = [1, 0, 0, 1, 0, 0]; stack.length = 0; pen.globalAlpha = 1; turn++;
+      /* `most` new pictures a frame: many at once would hold up the movement, and one that is late by a frame is not missed. */
+      start(w, h, most) {
+        // The map sets all of this anew before it draws the next time.
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight); gl.colorMask(true, true, true, true);
+        for (const off of [gl.DEPTH_TEST, gl.STENCIL_TEST, gl.CULL_FACE, gl.SCISSOR_TEST]) gl.disable(off);
+        gl.enable(gl.BLEND); gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(program); gl.uniform2f(size, w, h); gl.activeTexture(gl.TEXTURE0);
+        gl.bindVertexArray(own); gl.bindBuffer(gl.ARRAY_BUFFER, store); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        m = [1, 0, 0, 1, 0, 0]; stack.length = 0; points = []; now = null; left = most; pen.globalAlpha = 1; turn++;
       },
       save() { stack.push([m, pen.globalAlpha]); }, restore() { [m, pen.globalAlpha] = stack.pop(); },
       translate(x, y) { m = [m[0], m[1], m[2], m[3], m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]; },
@@ -100,16 +105,16 @@
       },
       fillRect(x, y, w, h) {
         let dab = dabs.get(pen.fillStyle);
-        if (!dab) { dab = canvas.ownerDocument.createElement('canvas'); dab.width = dab.height = 4; const p = dab.getContext('2d'); p.fillStyle = pen.fillStyle; p.fillRect(0, 0, 4, 4); dabs.set(pen.fillStyle, dab); }
+        if (!dab) { dab = document.createElement('canvas'); dab.width = dab.height = 4; const p = dab.getContext('2d'); p.fillStyle = pen.fillStyle; p.fillRect(0, 0, 4, 4); dabs.set(pen.fillStyle, dab); }
         pen.drawImage(dab, x, y, w, h);
       },
       flush() {
         if (!points.length) return;
-        const { texture } = picture(now); gl.bindTexture(gl.TEXTURE_2D, texture); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(points), gl.STREAM_DRAW); gl.drawArrays(gl.TRIANGLES, 0, points.length / 5); points = [];
+        const ready = picture(now);
+        if (!ready) { points = []; return; }
+        gl.bindTexture(gl.TEXTURE_2D, ready.texture); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(points), gl.STREAM_DRAW); gl.drawArrays(gl.TRIANGLES, 0, points.length / 5); points = [];
       },
-      end() { pen.flush(); now = null; if (turn % 120 === 0) for (const [c, x] of pictures) if (turn - x.used > 120) { gl.deleteTexture(x.texture); pictures.delete(c); } },
-      /* All pictures are let go once the globe stands still. */
-      rest() { for (const x of pictures.values()) gl.deleteTexture(x.texture); pictures.clear(); },
+      end() { pen.flush(); now = null; gl.bindVertexArray(null); if (turn % 120 === 0) for (const [c, x] of pictures) if (turn - x.used > 120) { gl.deleteTexture(x.texture); pictures.delete(c); } },
     };
     return pen;
   }
@@ -624,7 +629,7 @@ const hand = handAt(s);
     }
     let ticking = 0;
     /* While the globe turns by itself every frame of the map paints anyway: a second painting in the same frame would only hold it up. */
-    function animate() { if (spinning && pace && !held) return; if (!ticking) ticking = root.requestAnimationFrame(() => { ticking = 0; paint(); }); }
+    function animate() { if (spinning && pace && !held) return; if (!ticking) ticking = root.requestAnimationFrame(() => { ticking = 0; if (spinning) map.redraw(); else paint(); }); }
     /* A town without room for a poster is a small bead of gold. */
     const between = (v, from, to) => Math.max(0, Math.min(1, (v - from) / (to - from)));
     const dotSize = s => { const near = between(view.zoom, 2.8, 4); return 1.1 + 0.5 * near + (0.9 + 0.9 * near) * Math.min(1, Math.log10(s.row.count + 1) / 2.5); };
@@ -786,20 +791,16 @@ const hand = handAt(s);
     /* The map also redraws while its tiles arrive; the overlay is only repainted when the view has moved. */
     function follow() {
       const c = map.getCenter(), box = map.getContainer(), pad = map.getPadding(), from = [c.lng, c.lat, map.getZoom(), box.clientWidth, box.clientHeight, pad.top, pad.bottom].join();
-      if (from !== seenFrom) { seenFrom = from; paint(); }
+      if (spinning || from !== seenFrom) { seenFrom = from; paint(); }
     }
     /* What lies further south lies on top. By its place on Earth, not on the screen: there the order changes all the time while the globe
        turns, and posters that overlap kept jumping in front of each other. */
     const southward = (a, b) => b.row.place[2] - a.row.place[2] || a.row.index - b.row.index;
-    /* While the globe turns by itself a second canvas over the pins takes over; made when first needed. Without it the pins go on as usual. */
+    /* The pen for the globe that turns by itself, made when first needed. Without it the pins go on as usual. */
     let gliding;
     function glider() {
       if (sealed) return null;
-      if (gliding === undefined) {
-        const canvas = doc.createElement('canvas'); canvas.className = 'mapPins mapGlide'; canvas.setAttribute('aria-hidden', 'true'); $('#mapPins').after(canvas);
-        try { gliding = turningPen(canvas); } catch { gliding = null; }
-        canvas.addEventListener('webglcontextlost', () => { gliding = null; canvas.remove(); });
-      }
+      if (gliding === undefined) { try { gliding = turningPen(map.getCanvas().getContext('webgl2')); } catch { gliding = null; } }
       return gliding;
     }
     function paint() {
@@ -809,7 +810,7 @@ const hand = handAt(s);
       const { w, h, zoom, c, g } = view;
       const glide = spinning ? glider() : null, pen = glide || canvas.getContext('2d');
       main.classList.toggle('isTurning', !!glide);
-      if (glide) glide.start(w, h, ratio);
+      if (glide) glide.start(w, h, pace ? 2 : 999);
       else {
         if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) { canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); }
         pen.setTransform(ratio, 0, 0, ratio, 0, 0); pen.clearRect(0, 0, w, h);
@@ -1746,6 +1747,7 @@ if (english) $('#mapList').textContent = 'Films';
       beat += (Math.min(taken, beat * 1.5 + 2) - beat) * 0.12; const step = pace ? beat : taken;
       // A glide of the map's own (a swipe running out, a double tap, a flight) ends first.
       if (held || map.dragPan.isActive() && !map.touchZoomRotate.isActive() || map._camera?.isMoving?.()) { pace = 0; return; }
+      if (pace) keepUp(taken);
       pace += (paceNow() - pace) * Math.min(1, step / 220);
       moving = true;
       const c = map.getCenter(); map.jumpTo({ center: [c.lng - pace * step / 1000, c.lat] }, DRIFT);
@@ -1754,7 +1756,15 @@ if (english) $('#mapList').textContent = 'Films';
       if (now - looked1 > 1500) { looked1 = now; if (onCinemas()) { explain(); browseNames(); } refine(); }
     }
     /* A moving picture needs fewer dots than a resting one: a phone with three to the point draws less than half of them while the globe turns. */
-    const MOVING = 2;
+    let MOVING = 2.5, late = 0, seenFrames = 0;
+    /* Where that is still too much, every third frame or more comes late: then with fewer dots for the rest of the visit. */
+    function keepUp(taken) {
+      if (MOVING <= 2) return;
+      seenFrames++; if (taken > 21) late++;
+      if (seenFrames < 45) return;
+      if (late > 15) { MOVING = 2; lighter(true); }
+      seenFrames = late = 0;
+    }
     function lighter(on) {
       coarse = on && sharp() > MOVING ? MOVING : 0;
       map.setPixelRatio(coarse || sharp());
@@ -1766,7 +1776,7 @@ if (english) $('#mapList').textContent = 'Films';
       button.querySelector('path').setAttribute('d', on ? 'M6.5 4v12M13.5 4v12' : 'M16.5 10a6.5 6.5 0 1 1-2-4.7M15 2v3.5h-3.5'); // two bars, as on any player
       if (!map) return;
       lighter(on);
-      if (on) { map.stop(); turned = performance.now(); pace = 0; root.requestAnimationFrame(turnOn); } else { gliding?.rest(); paint(); if (!map.isMoving()) map.fire('moveend'); }
+      if (on) { map.stop(); turned = performance.now(); pace = 0; root.requestAnimationFrame(turnOn); } else { seenFrom = ''; map.redraw(); if (!map.isMoving()) map.fire('moveend'); }
     }
     async function start() {
       say(T('読み込み中…'));
@@ -1779,7 +1789,7 @@ if (english) $('#mapList').textContent = 'Films';
       refresh();
       let last = 0;
       map.on('move', () => { const now = Date.now(); if (now - last > (spinning ? 450 : 200)) { last = now; queue(); } });
-      map.on('render', follow);
+      map.on('render', follow); map.on('webglcontextrestored', () => { gliding = undefined; });
       // The towns with a poster are the ones to be tapped next: their films (a few KB each) are fetched once the globe rests.
       let rest = 0;
       const around = () => { const c = map.getCenter(), zoom = map.getZoom(); warm([c.lng, c.lat], zoom, { edge: 0.5, most: zoom < 3 ? 12 : 20 }); if (zoom > 2) warm([c.lng, c.lat], zoom - 2); };

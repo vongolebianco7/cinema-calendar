@@ -704,7 +704,7 @@ const hand = handAt(s);
     const platesOf = row => { const list = row.cinema[4], first = signOf(row); return !first ? [] : [first, ...list.filter(f => f !== first && (roomy(row) || SHORT[f]))].slice(0, view.zoom < 5.6 && row.index !== selected ? 2 : 9); };
     /* One speech bubble per theater whose tail points at it. Inside, every format has a plate of its own colour, in as many rows as they need. */
     const BUBBLE = { h: 18, gap: 1.5, pad: 1.5, tail: 6, edge: 6, most: 196 };
-    const bubbleScale = row => (row.index === selected ? 1 : Math.round((0.78 + 0.22 * between(view.zoom, 5, 9) - 0.08 * (1 - between(view.zoom, 3.4, 5))) * 20) / 20);
+    const bubbleScale = row => (row.index === selected ? 1 : Math.round((0.64 + 0.2 * between(view.zoom, 5, 9) - 0.06 * (1 - between(view.zoom, 3.4, 5))) * 50) / 50);
     function bubbleOf(row) {
       const formats = platesOf(row);
       if (!formats.length) return null;

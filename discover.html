@@ -290,9 +290,13 @@ function dedupePopular(list){return CinelvaDataQuality.uniqueMovies(list)}
 function isCurrentTheatrical(m){const raw=m.date||"";if(!raw)return false;const d=new Date(raw+"T00:00:00");if(Number.isNaN(d.getTime()))return false;const now=new Date(),start=new Date(now),end=new Date(now);start.setDate(start.getDate()-60);end.setDate(end.getDate()+21);return d>=start&&d<=end}
 function hasAny(text,words){return words.some(x=>text.includes(x))}
 let featureShelves={};
+/* Films no service in Japan streams stay out of the themes unless they are in cinemas (scripts/theme-streaming.cjs). Not for visitors who chose the US lists. */
+const themeHidden=new Set(),themeForJapan=typeof location==="undefined"||!/^\/en(\/|$)/.test(location.pathname)||(()=>{try{return localStorage.getItem("cinelva.region")==="JP"}catch{return false}})();
+function hideFromThemes(data){if(themeForJapan)for(const id of data?.notStreaming||[])themeHidden.add(String(id))}
 function featureList(axis){return (featureShelves[axis]||[]).map(normalizeLocalMovie)}
-function loadFeatureShelves(){const read=url=>(window.cinelvaSharedJson?window.cinelvaSharedJson(url):fetch(url).then(r=>r.ok?r.json():null)).catch(()=>null);return Promise.all([read("data/discover-features.json"),cinelvaCatalog().catch(()=>null)]).then(([d,c])=>{featureShelves=d?.features||{};const runtimes=c?.featureRuntimes||{};Object.values(featureShelves).flat().forEach(m=>{m.runtime=m.runtime||runtimes[m.tmdbId]||null});if(featureShelves[preset])applyRecommendationAxis(preset)}).catch(()=>{})}
+function loadFeatureShelves(){const read=url=>(window.cinelvaSharedJson?window.cinelvaSharedJson(url):fetch(url).then(r=>r.ok?r.json():null)).catch(()=>null);return Promise.all([read("data/discover-features.json"),cinelvaCatalog().catch(()=>null)]).then(([d,c])=>{hideFromThemes(d);featureShelves=d?.features||{};const runtimes=c?.featureRuntimes||{};Object.values(featureShelves).flat().forEach(m=>{m.runtime=m.runtime||runtimes[m.tmdbId]||null});if(featureShelves[preset])applyRecommendationAxis(preset)}).catch(()=>{})}
 function recMatch(m,axis){
+ if(themeHidden.has(String(m.tmdbId||m.id))&&!isNowInTheaters(m))return false;
  if(Array.isArray(featureShelves[axis]))return (featureShelves[axis]||[]).some(x=>String(x.tmdbId)===String(m.tmdbId||m.id));
  const score=Number(m.score||0),votes=Number(m.votes||0),runtime=Number(m.runtime||0),year=Number(m.year||0),now=new Date().getFullYear();
  const text=[m.title,m.originalTitle,m.overview,...(m.genres||[])].join(" ").toLowerCase();
@@ -332,7 +336,7 @@ function applyRecommendationAxis(axis){if(globalThis.cinelvaPopularPending===tru
 async function localPopularFallback(){const loadJson=window.cinelvaSharedJson||(url=>fetch(url).then(r=>r.ok?r.json():null));const [t,s]=await Promise.all([loadJson("data/theatrical.json"),loadJson("data/streaming.json")]);if(!t||!s)throw Error("local data");theatricalSource=dedupePopular((t.movies||[]).map(normalizeLocalMovie));streamingSource=dedupePopular((s.movies||[]).map(normalizeLocalMovie));await enrichDiscoverySources();globalThis.cinelvaPopularPending=false;applyRecommendationAxis(preset)}
 async function loadStaticCatalog(){
  // Daily snapshot built by scripts/build_discover_catalog.py: zero API calls per visit.
- const sharedCatalog=await cinelvaCatalog();if(!sharedCatalog)throw Error("static catalog unavailable");const response={ok:true,json:async()=>sharedCatalog};
+ const sharedCatalog=await cinelvaCatalog();if(!sharedCatalog)throw Error("static catalog unavailable");hideFromThemes(sharedCatalog);const response={ok:true,json:async()=>sharedCatalog};
  const data=await response.json(),movies=(data.movies||[]).map(normalizeLocalMovie);if(movies.length<100)throw Error("static catalog too small");return movies;
 }
 async function loadHistoricalCatalog(){

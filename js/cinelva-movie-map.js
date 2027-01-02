@@ -927,7 +927,7 @@ const hand = handAt(s);
       if (!list.length || key === explained) return;
       explained = key;
       const lines = kinds => `<ul class="legendChains">${kinds.map(kind => `<li><img src="${at(`assets/map/theater/${kind}.webp?v=4`)}" alt=""><span>${E(kindOf(kind).label)}</span></li>`).join('')}</ul>`, big = list.filter(kind => kind !== 'mini' && kind !== 'other');
-      box.innerHTML = `${big.length ? `<h3>${T('シネコン')}</h3>${lines(big)}` : ''}${list.includes('mini') ? `<h3>${T('ミニシアター')}</h3>${lines(['mini'])}` : ''}${list.includes('other') ? `<h3>${T('そのほか')}</h3>${lines(['other'])}` : ''}<details${opened ? ' open' : ''}><summary>${T('上映方式')}</summary><ul class="legendFormats">${Object.entries(MEANING).map(([f, text]) => `<li>${plateHtml(f)}<span>${E(T(text))}</span></li>`).join('')}</ul></details>`;
+      box.innerHTML = `${big.length ? `<h3>${T('シネコン')}</h3>${lines(big)}` : ''}${list.includes('mini') ? `<h3>${T('ミニシアター')}</h3>${lines(['mini'])}` : ''}${list.includes('other') ? `<h3>${T('そのほか')}</h3>${lines(['other'])}` : ''}<details${opened ? ' open' : ''}><summary>${T('上映方式')}</summary><p>${T('海外の上映方式は一部の館だけです。')}</p><ul class="legendFormats">${Object.entries(MEANING).map(([f, text]) => `<li>${plateHtml(f)}<span>${E(T(text))}</span></li>`).join('')}</ul></details>`;
     }
     function legend(on) {
       const box = $('#mapLegend');
@@ -1003,6 +1003,7 @@ const hand = handAt(s);
       for (const b of doc.querySelectorAll('#mapFormats button')) b.setAttribute('aria-pressed', String(b.dataset.format === format));
       if (state.place !== null) hideList();
       $('#mapList').hidden = true; gather(); refresh();
+      if (format) tell(T('海外の上映方式は一部の館だけです。'));
     }
     /* Directions in Google Maps, from wherever the visitor is: a plain link that is followed only when tapped, and no position goes along.
        A chain's branch is found by its name; for the others the spot itself is safer than a name many places share. */

@@ -822,7 +822,7 @@ const hand = handAt(s);
     function measure() {
       const box = map.getContainer(), w = box.clientWidth, h = box.clientHeight, zoom = map.getZoom(), centre = map.getCenter(), pad = map.getPadding(), list = [];
       const c = { x: (w + pad.left - pad.right) / 2, y: (h + pad.top - pad.bottom) / 2 }, g = globe(zoom, centre.lat, h), eye = camera(centre.lng, centre.lat, zoom, h), near = nearness(), least = fewest(near), rim = Math.cos(horizon(g.reach) * Math.PI / 180);
-      const seen = onNow() ? rim : within(g, h, Math.hypot(w / 2 + Math.abs(pad.left - pad.right) / 2 + 40, h / 2 + Math.abs(pad.top - pad.bottom) / 2 + 50));
+      const seen = onNow() ? rim : within(g, h, Math.hypot(w / 2 + Math.abs(pad.left - pad.right) / 2 + 90, h / 2 + Math.abs(pad.top - pad.bottom) / 2 + 100));
       for (const row of state.rows) {
         if (row.cinema && eye.facing(arrows[row.index] ||= arrow(row.place[2], row.place[3])) < seen) continue;
         const country = row.place[4] === COUNTRY;
@@ -840,7 +840,7 @@ const hand = handAt(s);
         // Close up as well: a town on the far side projects onto the same screen, straight through the Earth.
         if (facing < rim) continue;
         const [x, y] = eye.project(v, facing), bx = c.x + x, by = c.y + y;
-        if (bx < -40 || by < -10 || bx > w + 40 || by > h + 50) continue;
+        if (bx < -90 || by < -60 || bx > w + 90 || by > h + 100) continue;
         list.push({ row, country, away: Math.acos(Math.min(1, facing)) * 180 / Math.PI, bx, by });
       }
       return { w, h, zoom: near, c, g, eye, seen, list };
@@ -1115,7 +1115,7 @@ const hand = handAt(s);
       // A poster that rises on the way does not push away a name that is being read.
       const spoken = !loose || lots || turning ? [] : [...now.list.filter(s => calls(s.row.index)).map(s => boxOf({ ...labelAt(s), half: wideName(s) })),
         ...[...landNames].filter(([, l]) => l.up).map(([land, l]) => { const [x, y] = now.eye.project(l.v, now.eye.facing(l.v)); return boxOf({ x: now.c.x + x, y: now.c.y + y, half: widthOf(landName(land)) }); })];
-      const able = now.list.filter(s => !s.country && (holds(s.row.index) && s.bx > -20 && s.bx < now.w + 20 && s.by > 0 && s.by < floor + 60 || s.by > 60 && s.bx > 12 && s.bx < now.w - 12 && s.by < floor - (s.row.index === selected ? 0 : 30) && s.row.count >= least && (s.row.index === selected || state.film !== null || room-- > 0)) && coversOf(s.row).length), considered = new Set(able.map(s => s.row.index));
+      const able = now.list.filter(s => !s.country && (holds(s.row.index) && s.bx > -80 && s.bx < now.w + 80 && s.by > -50 && s.by < floor + 95 || s.by > 60 && s.bx > 12 && s.bx < now.w - 12 && s.by < floor - (s.row.index === selected ? 0 : 30) && s.row.count >= least && (s.row.index === selected || state.film !== null || room-- > 0)) && coversOf(s.row).length), considered = new Set(able.map(s => s.row.index));
       for (const index of [...hands.keys()]) if (!considered.has(index)) hands.delete(index);
       for (const s of able) if (!lots || s.row.index === selected) deal(s.row);
       const board = front(able.map(s => { if (lots) { const { w, h } = signSize(s); return { ...s, box: [s.bx - w * 0.34, s.by - POLE - h * 0.72, s.bx + w * 0.34, s.by - POLE] }; } const b = signAt({ ...s, half: wideName(s) }).box; return { ...s, box: [b[0] - 8, b[1] - 6, b[2] + 8, b[3] + 6] }; }));
@@ -1880,7 +1880,7 @@ if (english) $('#mapList').textContent = 'Films';
         const plated = inOrder(spots.filter(s => s.row.cinema && named.has(s.row.index))).reverse(), inside = (b, by) => e.point.x > b[0] - by && e.point.x < b[2] + by && e.point.y > b[1] - by && e.point.y < b[3] + by;
         const plate = plated.find(s => { const bubble = bubbleOf(s.row), top = cinemaBox(s, 30)[1]; return bubble && inside([s.bx - bubble.broad / 2, top, s.bx + bubble.broad / 2, top + bubble.high], 0); }) || plated.find(s => inside(cinemaBox(s, 30), 4));
         if (plate) return () => openPlace(plate.row.index);
-        const sign = spots.filter(s => signs.has(s.row.index)).sort((a, b) => isFirst(b.row) - isFirst(a.row) || b.by - a.by).find(s => { const g = signAt(s), hand = handAt(s); const more = hand && moreOf(s, hand) ? moreAt(s, hand) : null; if (more && Math.abs(e.point.x - more.x) < more.w / 2 + 8 && Math.abs(e.point.y - more.y) < 20) return true; if (hand) return cardUnder(s, hand, e.point.x, e.point.y) !== null || Math.abs(e.point.x - s.bx) < 30 && Math.abs(e.point.y - s.by) < 24; return Math.abs(e.point.x - g.cx) < g.w / 2 + 6 && e.point.y > g.cy - g.h / 2 - 8 && e.point.y < s.by + 24; });
+        const sign = spots.filter(s => signs.has(s.row.index)).sort((a, b) => isFirst(b.row) - isFirst(a.row) || southward(b, a)).find(s => { const g = signAt(s), hand = handAt(s); const more = hand && moreOf(s, hand) ? moreAt(s, hand) : null; if (more && Math.abs(e.point.x - more.x) < more.w / 2 + 8 && Math.abs(e.point.y - more.y) < 20) return true; if (hand) return cardUnder(s, hand, e.point.x, e.point.y) !== null || Math.abs(e.point.x - s.bx) < 30 && Math.abs(e.point.y - s.by) < 24; return Math.abs(e.point.x - g.cx) < g.w / 2 + 6 && e.point.y > g.cy - g.h / 2 - 8 && e.point.y < s.by + 24; });
         if (sign) return () => openPlace(sign.row.index);
         const closest = spots.filter(p => !p.country || named.has(p.row.index)).map(p => { const n = labelAt(p); return named.has(p.row.index) && Math.abs(n.y - e.point.y) < 12 && Math.abs(n.x - e.point.x) < 40 ? { ...p, on: true } : p; }).filter(p => p.on || !p.country).map(p => p.on ? [Math.hypot((labelAt(p).x - e.point.x) / 4, labelAt(p).y - e.point.y), p.row.index] : [Math.hypot(p.bx - e.point.x, p.by - e.point.y), p.row.index]).filter(p => p[0] < 24).sort((a, b) => a[0] - b[0])[0];
         if (closest) return () => openPlace(closest[1]);

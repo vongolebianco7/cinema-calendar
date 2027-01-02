@@ -509,7 +509,7 @@
     const POLE = 6;
     /* Close up a town holds the posters of its films like a hand of cards: best known on top at the right, films one has seen first of all.
        The chosen town has the largest hand; from afar, where there is no room, a town shows a single poster. */
-    const CARD = { w: 62, h: 93, reach: 46, grip: 8 }, CLOSE = 7.6; // nearer than that towns stand far enough apart: sooner, a few hands pushed the posters of all towns around them away
+    const CARD = { w: 62, h: 93, reach: 46, grip: 8 }, CLOSE = 5;
     /* A full hand spreads over the same angle whatever its size, so that a few cards do not look like a slipped pile. */
     const turnOf = hand => Math.min(13, (hand.chosen ? 60 : 44) / (hand.cards.length - 1)) * Math.PI / 180;
     const hands = new Map();
@@ -618,8 +618,25 @@
     }
     /* Of the countries as many as possible are to be seen at once: small posters from afar, larger ones as one comes nearer. */
     const nowSize = (zoom = map.getZoom()) => { const near = between(zoom, 1.6, 4.4); return wide.matches ? 25 + 17 * near : 17 + 15 * near; };
-    /* 舞台 from afar as well: many small posters that may overlap, until the towns are near enough for a hand of their own. */
-    const many = () => onNow() || state.layer === 'set' && state.film === null && nearness() < CLOSE - 0.3;
+    /* 舞台 as well: many small posters that may overlap a little. Coming nearer never takes one away, see fanOut(). */
+    const many = () => onNow() || state.layer === 'set' && state.film === null;
+    /* Each of them opens into a hand where it stands once its own middle and that of every
+       other are free: they may overlap, but what each one shows can still be seen and tapped. */
+    function fanOut(raised, now, solid) {
+      const hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1], core = (b, part) => { const x = (b[2] - b[0]) * part, y = (b[3] - b[1]) * part; return [b[0] + x, b[1] + y, b[2] - x, b[3] - y]; };
+      const taken = new Map(raised.map(s => { const { w, h } = signSize(s), hand = s.row.index === selected && handAt(s); return [s, hand ? handBox(s, hand) : [s.bx - w / 2, s.by - POLE - h, s.bx + w / 2, s.by]]; }));
+      for (const s of [...raised].sort((a, b) => hands.has(b.row.index) - hands.has(a.row.index))) {
+        if (s.row.index === selected) { if (handAt(s)) s.box = handBox(s, handAt(s)); continue; }
+        const had = hands.has(s.row.index);
+        if (s.row.count < 2) { hands.delete(s.row.index); continue; }
+        deal(s.row);
+        const hand = handAt(s);
+        if (!hand) continue;
+        const box = handBox(s, hand), room = core(box, had ? 0.3 : 0.24);
+        if (raised.some(o => o !== s && hit(room, core(taken.get(o), had ? 0.3 : 0.24))) || !had && (s.bx < 24 || s.bx > now.w - 24 || solid.some(b => hit(room, b)))) hands.delete(s.row.index);
+        else { taken.set(s, box); s.box = [box[0], box[1], box[2], s.by - 2]; }
+      }
+    }
     const signSize = s => { const w = Math.round((many() ? nowSize() + (onNow() ? 4 : 6) : (wide.matches ? 38 : 30) + 6 * Math.min(1, Math.log10(s.row.count + 1) / 3)) * (s.row.index === selected ? 1.2 : 1)); return { w, h: Math.round(w * 1.5) }; };
     function signAt(s) {
       const { w, h } = signSize(s), half = Math.max(w / 2 + 4, s.half || 0);
@@ -1066,12 +1083,12 @@ const hand = handAt(s);
         ...[...landNames].filter(([, l]) => l.up).map(([land, l]) => { const [x, y] = now.eye.project(l.v, now.eye.facing(l.v)); return boxOf({ x: now.c.x + x, y: now.c.y + y, half: widthOf(landName(land)) }); })];
       const able = now.list.filter(s => !s.country && (holds(s.row.index) && s.bx > -20 && s.bx < now.w + 20 && s.by > 0 && s.by < floor + 60 || s.by > 60 && s.bx > 12 && s.bx < now.w - 12 && s.by < floor - (s.row.index === selected ? 0 : 30) && s.row.count >= least && (s.row.index === selected || state.film !== null || room-- > 0)) && coversOf(s.row).length), considered = new Set(able.map(s => s.row.index));
       for (const index of [...hands.keys()]) if (!considered.has(index)) hands.delete(index);
-      for (const s of able) if (s.row.count > 1 || s.row.index === selected) deal(s.row);
+      for (const s of able) if (!lots || s.row.index === selected) deal(s.row);
       const board = front(able.map(s => { if (lots) { const { w, h } = signSize(s); return { ...s, box: [s.bx - w * 0.34, s.by - POLE - h * 0.72, s.bx + w * 0.34, s.by - POLE] }; } const b = signAt({ ...s, half: wideName(s) }).box; return { ...s, box: [b[0] - 8, b[1] - 6, b[2] + 8, b[3] + 6] }; }));
       // A poster stands whole on the screen and on the face of the globe, never out in space.
       const taken = new Set(), once1 = s => { if (lots || !isAbroad(now.zoom) || s.row.index === selected) return true; const land = landOf(s.row); if (land >= 0 && taken.has(land)) return false; taken.add(land); return true; };
       // A town that already shows its posters keeps them unless a much fuller one needs the room: otherwise every small move dealt anew.
-      const weight = new Map(board.map(x => [x, (x.row.rank ?? x.row.count) * (turning ? Math.max(0.05, 1 - x.away / now.g.reach) ** 2 * (signs.has(x.row.index) ? 4 : 1) : x.row.rank && !holds(x.row.index) ? 1 : holds(x.row.index) || Math.abs((signs.get(x.row.index)?.from ?? 99) - now.zoom) < 0.7 ? 1e6 : signs.has(x.row.index) ? 3 : 1)]));
+      const weight = new Map(board.map(x => [x, (x.row.rank ?? x.row.count) * (turning ? Math.max(0.05, 1 - x.away / now.g.reach) ** 2 * (signs.has(x.row.index) ? 4 : 1) : x.row.rank && !holds(x.row.index) ? 1 : holds(x.row.index) || lots && now.zoom >= (signs.get(x.row.index)?.from ?? 99) || Math.abs((signs.get(x.row.index)?.from ?? 99) - now.zoom) < 0.7 ? 1e6 : signs.has(x.row.index) ? 3 : 1)]));
       const disc = now.g.edge, onDisc = s => { const { w, h } = signSize(s), x = Math.abs(s.bx - now.c.x) + w * 0.3, top = now.c.y - s.by + POLE + h * 0.8; return top <= 0 || Math.hypot(x, top) < disc; };
       const whole = board.sort((x, y) => (y.row.index === selected) - (x.row.index === selected) || weight.get(y) - weight.get(x)).filter(s => s.row.index === selected || state.film !== null || (holds(s.row.index) ? s.away < now.g.reach * (lots ? 0.95 : turning ? 0.72 : 0.86) : s.box[0] > (loose ? 6 : -4) && s.box[2] < now.w + (loose ? -6 : 4) && s.away < now.g.reach * (lots ? (loose ? 0.84 : 0.9) : turning ? 0.66 : loose ? 0.62 : 0.72)))
         .filter(s => !lots || s.row.index === selected || onDisc(s)).filter(once1);
@@ -1082,6 +1099,7 @@ const hand = handAt(s);
         used.add(path);
         if (old?.path !== path) { print(path); signs.set(row.index, { path, from: old?.from ?? now.zoom }); }
       }
+      if (lots) fanOut(raised, now, [controls, era, foot]);
       // Countries are named once the view is close enough to tell them apart, small towns only once there is room for them.
       abroad = [];
       if (isAbroad(now.zoom)) {

@@ -167,3 +167,10 @@ test('while the globe turns by itself Safari must not move posters to whole pixe
  assert.match(src,/if \(spinning\) map\.redraw\(\); else paint\(\);/,'posters go into the map only right after it was drawn');assert.match(src,/if \(spinning \|\| from !== seenFrom\)/,'and every time it was');
  assert.match(src,/on \? 'M6\.5 4v12M13\.5 4v12'/,'two bars stop it');
 });
+
+test('coming nearer opens posters into hands where they stand and takes none away',()=>{
+ const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../js/cinelva-movie-map.js'),'utf8');
+ assert.match(src,/const many = \(\) => onNow\(\) \|\| state\.layer === 'set' && state\.film === null;/,'the same rules for posters at every distance');
+ const draw=src.slice(src.indexOf('    function draw() {'));
+ assert.ok(draw.indexOf('const chosen = whole')<draw.indexOf('if (lots) fanOut(raised'),'hands open only after all posters have their place');
+});

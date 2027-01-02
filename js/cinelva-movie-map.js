@@ -301,13 +301,15 @@
     }
     /* One Earth under all three layers, in full colour: what differs is only what stands on it. */
     const TONE = { 'raster-saturation': 0.08, 'raster-contrast': 0.06 };
+    /* Kind, colour, from which zoom, and how wide at first and close up. */
+    const RAILS = [['other', '#7d8b9b', 9.2, 0.6, 1.5], ['jr', '#46566a', 7.8, 0.7, 2.2], ['fast', '#1d6fc4', 7.6, 1, 2.8]];
     function style() {
       const lines = () => ({ type: 'geojson', data: empty, tolerance: 0.5 }), ground = fade => ({ 'raster-fade-duration': calm ? 0 : fade, ...TONE });
       return { version: 8, projection: { type: 'globe' },
         sources: { world: { type: 'raster', tiles: ['ground://{z}/{x}/{y}'], tileSize: 256, maxzoom: 6 },
           ground: { type: 'raster', tiles: ['ground://{z}/{x}/{y}'], tileSize: 256, minzoom: 7, maxzoom: 9 },
           near: { type: 'raster', tiles: ['near://{z}/{x}/{y}'], tileSize: 128, minzoom: 11, maxzoom: 14 },
-          borders: lines(), states: lines() },
+          borders: lines(), states: lines(), rail: lines(), stops: { type: 'geojson', data: empty } },
         layers: [
           { id: 'sea', type: 'background', paint: { 'background-color': '#2f74b5' } },
           { id: 'world', type: 'raster', source: 'world', paint: ground(200) },
@@ -315,7 +317,74 @@
           { id: 'near', type: 'raster', source: 'near', minzoom: NEAR, paint: { 'raster-fade-duration': calm ? 0 : 220, ...TONE, 'raster-opacity': ['interpolate', ['linear'], ['zoom'], NEAR, 0, NEAR + 0.7, 1] } },
           { id: 'states', type: 'line', source: 'states', minzoom: 4.4, paint: { 'line-color': '#ffffff', 'line-opacity': 0.22, 'line-width': 0.6 } },
           { id: 'borders', type: 'line', source: 'borders', minzoom: 2.6, paint: { 'line-color': '#ffffff', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 2.6, 0, 3.2, 0.3, 5, 0.5], 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.4, 6, 1] } },
+          ...RAILS.flatMap(([kind, tint, from, thin, thick]) => [[2.6, '#ffffff'], [0, tint]].map(([rim, colour], n) => ({ id: `rail-${kind}-${n}`, type: 'line', source: 'rail', minzoom: from, filter: ['==', ['get', 'kind'], kind], layout: { 'line-join': 'round', 'line-cap': 'round' },
+            paint: { 'line-color': colour, 'line-opacity': 0, 'line-width': ['interpolate', ['linear'], ['zoom'], from, thin + rim * 0.5, CLOSEST, thick + rim] } }))),
+          { id: 'stops', type: 'circle', source: 'stops', minzoom: 9.6, filter: ['>=', ['get', 'rank'], ['step', ['zoom'], 3, 10.4, 1]],
+            paint: { 'circle-opacity': 0, 'circle-stroke-opacity': 0, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 9.6, 1.6, CLOSEST, ['case', ['>=', ['get', 'rank'], 4], 4.2, 3.2]], 'circle-color': '#ffffff', 'circle-stroke-color': '#2b3644', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 9.6, 0.9, CLOSEST, 1.6] } },
         ] };
+    }
+    /* ---------- 駅と路線 ----------
+       Someone who looks for a theater in Japan goes by stations, not by mountains. Close up, the layer 映画館 therefore fades the photo to a pale ground
+       and draws railways and stations on it (国土数値情報, scripts/build_rail_map.py). The file is read only by those who come that near. */
+    const RAIL = 7.6, PALE = { 'raster-saturation': -0.62, 'raster-contrast': -0.3, 'raster-brightness-min': 0.58 };
+    let rail = null, railed = false, stops = [], calling = [];
+    async function readRail() {
+      if (rail) return;
+      rail = 'coming';
+      try {
+        const d = await json('assets/map/rail.json?v=20270102'), points = (x, y) => [x / 1e4, y / 1e4];
+        const line = row => { let [x, y] = row; const out = [points(x, y)]; for (let n = 2; n < row.length; n += 2) out.push(points(x += row[n], y += row[n + 1])); return out; };
+        map.getSource('rail').setData({ type: 'FeatureCollection', features: Object.entries(d.lines).map(([kind, rows]) => ({ type: 'Feature', properties: { kind }, geometry: { type: 'MultiLineString', coordinates: rows.map(line) } })) });
+        map.getSource('stops').setData({ type: 'FeatureCollection', features: d.stops.map(([, lat, lng, rank]) => ({ type: 'Feature', properties: { rank }, geometry: { type: 'Point', coordinates: [lng, lat] } })) });
+        stops = d.stops.map(([name, lat, lng, rank]) => ({ name, rank, half: [...name].length * 5.5 + 5, v: arrow(lat, lng) }));
+        rail = 'here'; queue();
+      } catch { rail = null; }
+    }
+    /* Whether the view asks for stations; switches the ground over when that changes. */
+    function onRails() {
+      const c = map.getCenter(), want = onCinemas() && map.getZoom() > RAIL && inJapan(c.lng, c.lat);
+      if (want) readRail();
+      if (want === railed) return;
+      railed = want; main.classList.toggle('onRails', want);
+      for (const id of ['world', 'ground', 'near']) for (const [name, value] of Object.entries(PALE)) map.setPaintProperty(id, name, want ? value : TONE[name] ?? 0);
+// Hidden by being clear: a layer that is clear costs nothing, and the library has no pictures to load again.
+      for (const [kind, , from] of RAILS) for (const [n, solid] of [0.75, 0.9].entries()) map.setPaintProperty(`rail-${kind}-${n}`, 'line-opacity', want ? ['interpolate', ['linear'], ['zoom'], from, 0, from + 0.5, solid] : 0);
+      for (const name of ['circle-opacity', 'circle-stroke-opacity']) map.setPaintProperty('stops', name, +want);
+      if (!want) calling = [];
+    }
+    /* The stations that are named: the important ones from further away. Written in Japanese only, so the English page shows them as dots. */
+    const leastRank = zoom => (zoom < 8.4 ? 9 : zoom < 9.3 ? 7 : zoom < 10.2 ? 4 : zoom < 11 ? 2 : 1), TERMINAL = 6;
+    /* A name stands above its station, or below or beside it where that is taken. */
+    const SIDES = [[0, -12], [0, 13], [1, 0], [-1, 0]];
+    function stopsIn(now, solid, large, soft = []) {
+      if (!railed || english) return [];
+      const least = Math.max(leastRank(now.zoom), large ? TERMINAL : 0), before = new Map(calling.map(c => [c.stop, c.side])), list = [], taken = [...solid], out = [];
+      for (const stop of stops) {
+        if (stop.rank < least) break; // the most important come first
+        if (!large && stop.rank >= TERMINAL) continue;
+        const face = now.eye.facing(stop.v);
+        if (face < 0.9) continue;
+        const [x, y] = now.eye.project(stop.v, face), bx = now.c.x + x, by = now.c.y + y;
+        if (bx > 8 && by > 8 && bx < now.w - 8 && by < now.h - 8) list.push({ stop, bx, by, old: before.get(stop) });
+      }
+      // A name that is being read stays where it is, if it can.
+      for (const { stop, bx, by, old } of list.sort((a, b) => (b.old !== undefined) - (a.old !== undefined))) {
+        const half = stop.half + (large ? 4 : 0), sides = old === undefined ? [0, 1, 2, 3] : [old, ...[0, 1, 2, 3].filter(n => n !== old)];
+        const at = side => { const [right, down] = SIDES[side], x = bx + right * (half + 7); return { stop, side, large, box: [x - half, by + down - 8, x + half, by + down + 8], dx: x - bx, dy: down }; };
+        const free = ({ box }, all) => !all.some(t => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1]), tries = sides.map(at);
+        // Rather on a theater than no 渋谷 at all.
+        const name = tries.find(t => free(t, [...taken, ...soft])) || large && tries.find(t => free(t, taken));
+        if (name) { taken.push(name.box); out.push(name); }
+        if (out.length >= (wide.matches ? 70 : 26)) break;
+      }
+      return out;
+    }
+    function paintStops(pen, large) {
+      for (const { stop, dx, dy, large: own } of calling) {
+        if (own !== large) continue;
+        const face = view.eye.facing(stop.v), [x, y] = view.eye.project(stop.v, face);
+        if (face > 0.9) paintLabel(pen, stop.name, view.c.x + x + dx, view.c.y + y + dy, large ? '800 13px' : '600 10.5px', large ? '#0f3f78' : '#24405f', true);
+      }
     }
     /* A quiet star field behind the dark globe, the same on every visit. */
     function stars() {
@@ -568,12 +637,12 @@ const hand = handAt(s);
       pen.restore();
     }
     const ruler = doc.createElement('canvas').getContext('2d');
-    function paintLabel(pen, text, x, y, font, colour) {
+    function paintLabel(pen, text, x, y, font, colour, halo = false) {
       const key = `text|${font}|${colour}|${text}`, tall = 22;
       let label = stamps.get(key);
       if (!label) {
         ruler.font = `${font} ${FONT}`; const wide1 = Math.ceil(ruler.measureText(text).width) + 8;
-        label = stamp(key, wide1, tall, sharp(), p => { p.font = `${font} ${FONT}`; p.textAlign = 'center'; p.textBaseline = 'middle'; p.lineJoin = 'round'; p.strokeStyle = 'rgba(6,16,30,.4)'; p.lineWidth = 2; p.shadowColor = 'rgba(6,16,30,.6)'; p.shadowBlur = 5 * sharp(); p.strokeText(text, wide1 / 2, tall / 2); p.shadowColor = 'transparent'; p.fillStyle = colour; p.fillText(text, wide1 / 2, tall / 2); });
+        label = stamp(key, wide1, tall, sharp(), p => { p.font = `${font} ${FONT}`; p.textAlign = 'center'; p.textBaseline = 'middle'; p.lineJoin = 'round'; if (halo) { p.strokeStyle = 'rgba(255,255,255,.92)'; p.lineWidth = 3.4; } else { p.strokeStyle = 'rgba(6,16,30,.4)'; p.lineWidth = 2; p.shadowColor = 'rgba(6,16,30,.6)'; p.shadowBlur = 5 * sharp(); } p.strokeText(text, wide1 / 2, tall / 2); p.shadowColor = 'transparent'; p.fillStyle = colour; p.fillText(text, wide1 / 2, tall / 2); });
       }
       pen.drawImage(label, crisp(x - label.w / 2), crisp(y - tall / 2), label.w, tall);
     }
@@ -669,7 +738,7 @@ const hand = handAt(s);
       advance();
       const standing = spots.filter(s => stage.get(s.row.index)?.here).sort((a, b) => (a.row.index === selected) - (b.row.index === selected) || isFirst(a.row) - isFirst(b.row) || a.by - b.by);
       paintDots(pen);
-      if (onCinemas()) { paintSwarm(pen); paintModels(pen); paintHere(pen); }
+      if (onCinemas()) { paintSwarm(pen); paintStops(pen, false); paintModels(pen); paintHere(pen); }
       for (const s of standing) paintTown(pen, s);
       const shownLands = isAbroad(zoom) ? abroad : [];
       for (const { v, land } of shownLands) if (!landNames.has(land)) landNames.set(land, { v, on: 0 });
@@ -691,6 +760,8 @@ const hand = handAt(s);
         else paintLabel(pen, name, at.x, at.y, '500 11px', 'rgba(255,255,255,.88)');
       }
       pen.globalAlpha = 1;
+      // 新宿 and 渋谷 are what one looks for first: the names of the large stations lie on top.
+      if (railed) paintStops(pen, true);
       if (restless) animate();
     }
     const labelAt = s => (s.row.cinema ? { x: s.bx, y: s.by + 13 } : s.country ? { x: s.bx, y: s.by } : signs.has(s.row.index) || stage.get(s.row.index)?.here ? { x: s.bx, y: s.by + 11 } : { x: s.bx, y: s.by - 15 });
@@ -845,7 +916,7 @@ const hand = handAt(s);
     const shownName = row => titled.has(row.index) || row.index === selected;
     function cinemaParts(s, half, at) {
       const bubble = bubbleOf(s.row), [, tall] = modelBox(s.row), parts = [];
-      if (bubble) parts.push({ ...at, half: bubble.broad / 2, bubble: true, box: [s.bx - bubble.broad / 2, s.by - tall * 0.9 - bubble.high, s.bx + bubble.broad / 2, s.by + 1] });
+      if (bubble) parts.push({ ...at, half: bubble.broad / 2, bubble: true, plate: [s.bx - bubble.broad / 2, s.by - tall * 0.9 - bubble.high, s.bx + bubble.broad / 2, s.by - tall * 0.9], box: [s.bx - bubble.broad / 2, s.by - tall * 0.9 - bubble.high, s.bx + bubble.broad / 2, s.by + 1] });
       if (view.zoom > 8 || s.row.index === selected) parts.push({ ...at, title: true, box: [s.bx - half, s.by + 4, s.bx + half, s.by + 22] });
       return parts;
     }
@@ -854,7 +925,7 @@ const hand = handAt(s);
       pen.save(); pen.translate(s.bx, foot); pen.scale(grow, grow); pen.translate(-s.bx, -foot);
       if (bubble) pen.drawImage(bubble.c, crisp(s.bx - bubble.c.w / 2), crisp(foot - bubble.high - bubble.edge), bubble.c.w, bubble.c.h);
       pen.restore();
-      if (shownName(s.row)) paintLabel(pen, name, at.x, at.y, on ? '600 13px' : '500 11px', '#fff');
+      if (shownName(s.row)) paintLabel(pen, name, at.x, at.y, on ? '600 13px' : railed ? '600 11px' : '500 11px', railed ? '#14181f' : '#fff', railed);
     }
     /* Buttons for keyboards and screen readers. They are moved a few times a second, not with every frame. */
     function buttonFor(s) {
@@ -875,6 +946,7 @@ const hand = handAt(s);
       if (!map) return;
       main.classList.toggle('isFar', map.getZoom() < 4.6);
       $('#mapSource').hidden = map.getZoom() < NEAR;
+      onRails();
       const now = measure(), widthOf = text => Math.min(150, [...text].reduce((n, ch) => n + (ch.charCodeAt(0) > 255 ? 13 : 7.5), 0)) / 2 + 6, wideName = s => widthOf(captionOf(s.row, now.zoom));
       const front = rows => { const at = rows.findIndex(s => s.row.index === selected); if (at > 0) rows.unshift(...rows.splice(at, 1)); return rows; };
       const head = headed(), controls = [0, -999, wide.matches ? 424 : now.w, head + (wide.matches ? 160 : onNow() ? 8 : 60)], era = onNow() ? [0, 0, 0, 0] : onCinemas() ? (now.zoom > NEAR - 0.3 ? [now.w - 250, 0, now.w, head + 142] : [0, 0, 0, 0]) : [0, 0, wide.matches ? 0 : 116, head + 98], foot = onCinemas() ? (covered() ? [0, 0, 0, 0] : [now.w / 2 - 176, now.h - 68, now.w / 2 + 176, now.h]) : $('#mapList').hidden ? [0, 0, 0, 0] : [now.w / 2 - 176, now.h - 72, now.w / 2 + 176, now.h], floor = now.h - covered();
@@ -931,10 +1003,14 @@ const hand = handAt(s);
       /* Bubbles may cover each other in part: only the middle of each has to stay free, so that what it says can still be read. Names keep clear. */
       const core = s => { const [l, t, r, b] = s.box; return { ...s, whole: s.box, box: [l + (r - l) * 0.36, t + (b - t) * 0.16, r - (r - l) * 0.36, t + (b - t) * 0.42] }; };
       const bubbles = settle(rest.filter(s => s.bubble).map(core), s => calls(s.row.index), wide.matches ? 260 : 140, [], [], 1);
-      const fitting = [...bubbles, ...settle(rest.filter(s => !s.bubble), s => calls(s.row.index), onNow() ? 80 : strewn ? (wide.matches ? 40 : 18) : onCinemas() ? (wide.matches ? 80 : 44) : wide.matches ? 12 : now.zoom > WITHIN ? 9 : 4, [...raised.map(s => s.box), ...bubbles.map(s => s.whole)], [controls, era, foot], 7)];
+const models1 = railed ? now.list.filter(s => s.row.cinema).map(s => { const [broad, tall] = modelBox(s.row); return [s.bx - broad / 2, s.by - tall * 0.9, s.bx + broad / 2, s.by]; }) : [];
+      const terminals = stopsIn(now, [controls, era, foot, ...bubbles.map(s => s.plate)], true, models1);
+      const fitting = [...bubbles, ...settle(rest.filter(s => !s.bubble), s => calls(s.row.index), onNow() ? 80 : strewn ? (wide.matches ? 40 : 18) : onCinemas() ? (wide.matches ? 80 : 44) : wide.matches ? 12 : now.zoom > WITHIN ? 9 : 4, [...raised.map(s => s.box), ...bubbles.map(s => s.whole), ...terminals.map(t => t.box)], [controls, era, foot], 7)];
       named = new Set([...up, ...fitting.map(s => s.row.index)]); titled = new Set(fitting.filter(s => s.title).map(s => s.row.index));
       // Names of countries go under their posters where there is room; a poster answers to a touch and to the keyboard without one, too.
       if (lots) named = new Set(fitting.map(s => s.row.index));
+      // Names of stations take what room the theaters leave.
+      calling = [...terminals, ...stopsIn(now, [controls, era, foot, ...terminals.map(t => t.box), ...bubbles.map(s => s.whole), ...fitting.filter(s => s.title).map(s => s.box), ...models1], false)];
       for (const [index, button] of pins) if (!named.has(index) && !up.has(index)) { button.remove(); pins.delete(index); }
       for (const s of now.list) if (named.has(s.row.index) || up.has(s.row.index)) buttonFor(s);
       animate();

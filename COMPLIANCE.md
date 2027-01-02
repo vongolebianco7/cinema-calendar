@@ -165,6 +165,10 @@ Reviewed 2026-12-30 at the owner's request. The closer ground around the places 
 
 Reviewed 2026-12-31. The names of the countries on the globe and the country of each town come from Natural Earth 1:50m "Admin 0 - Countries" (public domain, https://www.naturalearthdata.com/about/terms-of-use/), the source of the borders. `scripts/build_country_names.py` turns a downloaded copy into `assets/map/countries.json`; visitors contact no third party. Names follow everyday Japanese usage; a city whose status is disputed keeps its own name instead of a country's.
 
+## Stations and railways on the theater layer
+
+Reviewed 2027-01-02 at the owner's request. Railways and stations of Japan come from 国土数値情報「鉄道データ」2024年版 (N02-24) of 国土交通省, CC BY 4.0 for the editions from 2020 on (https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2024.html). `scripts/build_rail_map.py` turns the two downloaded files into `assets/map/rail.json` (lines simplified, stations ranked); visitors contact no third party. The files were read from a public copy on GitHub (SHA-256 of the railway sections c9e2a157…). Credit is shown on the map and on `credits.html`.
+
 ## Colour of the cities on the settings map
 
 Reviewed 2026-12-31 at the owner's request. Where towns lie comes from the class "built-up" of the ESA WorldCover 10 m 2021 v200 land cover map, open data on AWS (https://registry.opendata.aws/esa-worldcover-vito/) under CC BY 4.0, free and without an account. `scripts/paint_cities.py` reads only the reduced copies inside the files, each file once, in a manual run of the workflow "Build movie settings map", and tints the pictures the site already hosts; `scripts/clear_sea.py` uses its classes "water" and "no data" in the same way to clear green patches out of the sea; visitors contact no third party. The tint is a design choice, not a photograph. Credit and licence are shown on `credits.html`.

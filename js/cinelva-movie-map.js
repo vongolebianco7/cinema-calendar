@@ -1222,7 +1222,12 @@ const hand = handAt(s);
     function shut() {
       if (!map) { close(); return; }
       if (state.film !== null) clearFilm();
+      const town = state.place === null ? null : data.places[state.place];
       hideList(); resettle();
+      // The buttons come back on top: a town they would hide glides down to where it stands free with its posters.
+      if (!town || map.getZoom() < 4) return;
+      const low = headed() + 180 - map.project([town[3], town[2]]).y;
+      if (low > 0 && !wide.matches) map.panBy([0, -low], { duration: calm ? 0 : 300 });
     }
     /* The strip follows the finger down and closes when let go far enough or fast enough. Sideways moves scroll the films. */
     function swipeDown() {
